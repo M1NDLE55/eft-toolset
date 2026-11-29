@@ -1,6 +1,6 @@
 import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
 import { getItemCatalog } from "@/app/lib/api/tarkov-server";
-import { USAGE_DATASET } from "./catalog";
+import { UNSEEN_PAGE_ERROR_KINDS, USAGE_DATASET } from "./catalog";
 import { accountTotals } from "./accounts";
 import { num, runSql, type SqlConfig, type SqlRow } from "./sql";
 
@@ -22,12 +22,14 @@ const DAY = "toStartOfInterval(timestamp, INTERVAL '1' DAY)";
 const ERROR_KINDS = (where: string) =>
   `SELECT blob16 AS kind, ${COUNT} AS n FROM ${T} WHERE ${where} AND blob1 = 'page.error' GROUP BY kind ORDER BY n DESC`;
 /**
- * A page.error a visitor saw: every kind but stale_build, an old version's page that reloaded onto
- * the current one by itself. Those are listed by kind, and counted nowhere else as errors.
+ * A page.error a visitor saw: every kind but the ones that record a page reloading by itself (an
+ * old version's page onto the current one, or a page whose code chunk didn't download). Those are
+ * listed by kind, and counted nowhere else as errors.
  */
-const SEEN_PAGE_ERROR = "(blob1 = 'page.error' AND blob16 != 'stale_build')";
+const SEEN_PAGE_ERROR = `(blob1 = 'page.error'${UNSEEN_PAGE_ERROR_KINDS.map((kind) => ` AND blob16 != '${kind}'`).join("")})`;
 const PAGE_ROWS = `(blob1 = 'page.view' OR ${SEEN_PAGE_ERROR})`;
-const kindLabel = (kind: string) => (kind === "stale_build" ? "stale_build (reloaded, not seen)" : kind || "unknown");
+const kindLabel = (kind: string) =>
+  (UNSEEN_PAGE_ERROR_KINDS as readonly string[]).includes(kind) ? `${kind} (reloaded, not seen)` : kind || "unknown";
 
 export interface Ranked {
   key: string;

@@ -57,7 +57,7 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `plan.host` | server | sharing | map id | A raid plan is created in an account, hosted live |
 | `report.file` | server | sharing | | Shared content is reported (never the reason's text) |
 | `page.view` | web | site | route pattern | Each page navigation |
-| `page.error` | web | site | route pattern, error kind | A page fails: its error screen shows, it first tries once by itself to recover, or a part of it (the map) can't load. Or (kind `stale_build`) a page from an earlier deploy reloads onto the current one. Once per page load per URL and kind |
+| `page.error` | web | site | route pattern, error kind | A page fails: its error screen shows, it first tries once by itself to recover, or a part of it (the map) can't load. Or (kinds `stale_build` and `chunk_reload`) a page reloads by itself: from an earlier deploy onto the current one, or to fetch a code chunk that didn't download. Once per page load per URL and kind |
 | `build.create` | web | gun-builder | weapon id, game mode | A build is created from the weapon picker |
 | `build.optimize` | web | gun-builder | weapon id, game mode, outcome, duration | The optimiser finishes or fails |
 | `build.share` | web | gun-builder | weapon id | A build's share link is copied or shared |
@@ -83,18 +83,26 @@ Field values: game mode `regular` or `pve`; outcome `ok`, `error`, `cancelled`, 
 down: not allowed, over a limit, or an edit conflict); duration `<100ms`, `100ms-1s`, `1-5s`, `5-20s` or `20s+`;
 error kind `unavailable` (the server couldn't load or work out the page's data in time), `chunk_load`
 (a piece of the site's code didn't download), `network` (a request to the server got no answer),
-`crash` (anything else, including anything thrown that isn't an error) or `stale_build`. A
-`stale_build` page was running an earlier deploy's code, its chunk was gone from the site, and it
-reloaded onto the current version by itself, so the visitor saw no error (see "New deploys and open
-pages" in DATA_ARCHITECTURE.md). Such a page records no `chunk_load` as well. If it is still the
-same build after the reload, that failure shows and is recorded as `chunk_load`. The dashboard and
-the daily summary list `stale_build` with the other kinds, labelled as not seen, and leave it out of
-errors by page, the daily error total and the error spike check. The kind is worked out in
+`crash` (anything else, including anything thrown that isn't an error), `stale_build` or
+`chunk_reload`. A `stale_build` page was running an earlier deploy's code, its chunk was gone from
+the site, and it reloaded onto the current version by itself, so the visitor saw no error (see "New
+deploys and open pages" in DATA_ARCHITECTURE.md). Such a page records no `chunk_load` as well. If it
+is still the same build after the reload, that failure shows and is recorded as `chunk_load`. A
+`chunk_reload` page's code chunk didn't download (the file is still on the site, so most likely the
+visitor's connection) and the page reloaded once by itself to fetch it again, showing only its
+loading state; if the chunk fails again after that reload, the error shows and is recorded as
+`chunk_load`. So `chunk_load` counts only the times a visitor saw "couldn't load". The dashboard and
+the daily summary list `stale_build` and `chunk_reload` with the other kinds, labelled as not seen,
+and leave them out of errors by page, the daily error total and the error spike check. The kind is worked out in
 the browser from the error's type and name (`page-error.ts`); the error's message is never sent.
 Every page built since kinds were added sends one, so a `page.error` row with layout version `2`
 and no kind came from a page still running code from before then (an open tab, or a page the
 service worker served from its cache), and the dashboard shows it as `unknown`. A code chunk that
-doesn't download is first fetched again by itself; only a failure after that is recorded.
+doesn't download is first fetched again by itself: a part of a page (the map) by a fresh URL, which
+records nothing, and a page's own code by reloading the page, which records `chunk_reload`. Only a
+failure after that is recorded as `chunk_load`. A chunk that downloads but throws while it starts (a
+bug in it, or code the browser can't run) rejects with that error, not a download failure, and is
+recorded as `crash`.
 
 Adding an event: add it to `USAGE_EVENTS` with the fields it may carry, call `trackUsage` (browser)
 or `recordUsage` (server), and add a row here. A new page route also needs adding to `USAGE_ROUTES`;

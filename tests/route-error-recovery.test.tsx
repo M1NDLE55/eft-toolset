@@ -140,7 +140,7 @@ describe("a page that fails to load", () => {
     expect(errorKinds()).toEqual(["crash"]);
   });
 
-  it("reloads the page once when a code chunk didn't download, and not again", async () => {
+  it("reloads the page once when a code chunk didn't download, and not again; only the failure shown is a chunk_load", async () => {
     const chunkError = () => new TypeError("Failed to fetch dynamically imported module: https://www.eft-toolset.com/assets/map-canvas-CmQ9CYMk.js");
     const loader = vi.fn().mockRejectedValue(chunkError());
     await renderPage("/page/missing-chunk", loader);
@@ -148,7 +148,8 @@ describe("a page that fails to load", () => {
     expect(sessionStorage.getItem("eft:reloaded-for-chunk:/page/missing-chunk")).toBe("1");
     expect(loader).toHaveBeenCalledTimes(1);
     expect(text()).not.toContain("Something went wrong");
-    expect(errorKinds()).toEqual(["chunk_load"]);
+    // Not an error the visitor saw (if the reload works, they never do): recorded apart.
+    expect(errorKinds()).toEqual(["chunk_reload"]);
 
     // After that reload (same tab, so the mark is still there; a new page load, so a new count), a
     // second failure says the page couldn't load, and Try Again loads the page afresh.
@@ -160,7 +161,7 @@ describe("a page that fails to load", () => {
     await renderPage("/page/missing-chunk", vi.fn().mockRejectedValue(chunkError()));
     expect(text()).toContain("Couldn\u2019t load this page. Check your connection and try again.");
     expect(text()).not.toContain("Something went wrong");
-    expect(errorKinds()).toEqual(["chunk_load", "chunk_load"]);
+    expect(errorKinds()).toEqual(["chunk_reload", "chunk_load"]);
     await act(async () => host.querySelector("button")!.click());
     expect(reload).toHaveBeenCalledTimes(1);
   });

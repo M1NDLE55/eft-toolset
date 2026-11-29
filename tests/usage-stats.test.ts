@@ -134,6 +134,7 @@ describe("beacons", () => {
     expect(beaconEvent({ event: "build.share", subject: { kind: "weapon", id: WEAPON } })).toBeNull();
     expect(beaconEvent({ event: "page.view", route: "x".repeat(65) })).toBeNull();
     expect(beaconEvent({ event: "page.error", route: "/item/$itemName", errorKind: "chunk_load" })).toMatchObject({ errorKind: "chunk_load" });
+    expect(beaconEvent({ event: "page.error", route: "/gun-builder", errorKind: "chunk_reload" })).toMatchObject({ errorKind: "chunk_reload" });
     expect(beaconEvent({ event: "page.error", errorKind: "Failed to fetch dynamically imported module" })).toBeNull();
     expect(beaconEvent({ event: "map.view", subject: "customs", errorKind: "crash" })).toBeNull();
     expect(beaconEvent([{ event: "group.create" }])).toBeNull();
@@ -527,13 +528,13 @@ describe("the daily summary", () => {
     expect(bad.status).toBe(400);
   });
 
-  it("lists old-version reloads by kind but doesn't count them as errors visitors saw", async () => {
+  it("lists pages that reloaded by themselves by kind but doesn't count them as errors visitors saw", async () => {
     vi.stubEnv("STATS_READ_TOKEN", TOKEN);
     const date = new Date(Date.now() - DAY).toISOString().slice(0, 10);
     sqlRows = (query) => {
-      if (query.includes("blob16 AS kind")) return [{ kind: "stale_build", n: "3" }, { kind: "chunk_load", n: "2" }];
-      // The day's page.error rows: five in all, two of them seen (the rest reloaded by themselves).
-      if (query.includes("AS page_errors")) return [{ day: `${date} 00:00:00`, event: "page.error", source: "web", feature: "site", n: "5", errors: "0", page_errors: "2" }];
+      if (query.includes("blob16 AS kind")) return [{ kind: "stale_build", n: "3" }, { kind: "chunk_reload", n: "2" }, { kind: "chunk_load", n: "2" }];
+      // The day's page.error rows: seven in all, two of them seen (the rest reloaded by themselves).
+      if (query.includes("AS page_errors")) return [{ day: `${date} 00:00:00`, event: "page.error", source: "web", feature: "site", n: "7", errors: "0", page_errors: "2" }];
       return [];
     };
     const response = await getDailyStats(statsRequest(`/api/admin/stats/daily?date=${date}`, undefined, { Authorization: `Bearer ${TOKEN}` }));
@@ -541,11 +542,13 @@ describe("the daily summary", () => {
     expect(body.errors.total).toBe(2);
     expect(body.errors.byKind).toEqual([
       { key: "stale_build", label: "stale_build (reloaded, not seen)", count: 3 },
+      { key: "chunk_reload", label: "chunk_reload (reloaded, not seen)", count: 2 },
       { key: "chunk_load", label: "chunk_load", count: 2 },
     ]);
-    // Errors by page leave them out too.
-    const byRoute = sqlQueries.find((query) => query.includes("blob15 AS route"))!;
-    expect(byRoute).toContain("blob16 != 'stale_build'");
+    // The day's total and errors by page leave them out too.
+    const seen = "(blob1 = 'page.error' AND blob16 != 'stale_build' AND blob16 != 'chunk_reload')";
+    expect(sqlQueries.find((query) => query.includes("AS page_errors"))).toContain(seen);
+    expect(sqlQueries.find((query) => query.includes("blob15 AS route"))).toContain(seen);
   });
 
   it("rate-limits readers", async () => {
