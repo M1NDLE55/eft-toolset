@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter as useTanStackRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import Link from "@/app/lib/navigation/link";
 import { recoverFromStaleBuild, type StaleBuildRecovery } from "@/app/lib/stale-build";
-import { usageRoute, type UsageRoute } from "@/app/lib/usage/catalog";
+import { usageRoute, type PageErrorKind, type UsageRoute } from "@/app/lib/usage/catalog";
 import { pageErrorKind } from "@/app/lib/usage/page-error";
 import { trackUsage } from "@/app/lib/usage/track";
 
@@ -47,18 +47,19 @@ function currentRoute(router: Router): UsageRoute {
 /**
  * Logs a page's error and records it once: which page (its route pattern) and the kind, never the
  * error itself. Waits while `ready` is false (an old version's page checking whether to reload).
+ * `kind` stands in for the error's own kind when the page does something else than show it.
  */
-export function useReportPageError(error: unknown, ready = true) {
+export function useReportPageError(error: unknown, ready = true, kind?: PageErrorKind) {
   const router = useTanStackRouter();
   useEffect(() => {
     if (!ready) return;
     console.error(error);
-    const errorKind = pageErrorKind(error);
+    const errorKind = kind ?? pageErrorKind(error);
     const key = `${errorKind} ${router.state.location.href}`;
     if (reported.has(key)) return;
     reported.add(key);
     trackUsage("page.error", { route: currentRoute(router), errorKind });
-  }, [error, ready, router]);
+  }, [error, ready, kind, router]);
 }
 
 /**
@@ -147,10 +148,12 @@ function LoadingPage() {
 
 function SettledRouteError({ error, reset, stale }: Pick<ErrorComponentProps, "error" | "reset"> & { stale: StaleBuildRecovery }) {
   const router = useTanStackRouter();
-  useReportPageError(error);
   const loading = useRouterState({ select: (state) => state.isLoading });
   const [href] = useState(() => router.state.location.href);
   const [recovery] = useState(() => recoveryFor(error, href, stale));
+  // A chunk the page reloads to fetch again isn't shown: recorded apart (chunk_reload), so
+  // chunk_load counts only the failures the visitor saw, after that reload.
+  useReportPageError(error, true, recovery === "reload" ? "chunk_reload" : undefined);
   useEffect(() => {
     if (!recovery) return;
     attempted.add(href);

@@ -84,12 +84,16 @@ export const GAME_MODES = ["regular", "pve"] as const;
 /**
  * Why a page failed (page-error.ts): its data wasn't ready on the server (a render that ran out of
  * time or found the server busy), a piece of the site's code didn't download, a request to the
- * server failed, or anything else (a bug). `stale_build` is the one that isn't shown: the page ran
- * an earlier deploy's code whose file is gone, and reloaded onto the current version by itself
- * (stale-build.ts). The stats count it apart from the errors visitors saw.
+ * server failed, or anything else (a bug). Two are page reloads instead of errors shown, and the
+ * stats count them apart from the errors visitors saw (UNSEEN_PAGE_ERROR_KINDS): `stale_build`, a
+ * page running an earlier deploy's code whose file is gone, reloaded onto the current version
+ * (stale-build.ts); and `chunk_reload`, a page whose code chunk didn't download, reloaded once to
+ * fetch it again (route-status.tsx). If that reload fails too, the error shows as `chunk_load`.
  */
-export const PAGE_ERROR_KINDS = ["unavailable", "chunk_load", "network", "crash", "stale_build"] as const;
+export const PAGE_ERROR_KINDS = ["unavailable", "chunk_load", "network", "crash", "stale_build", "chunk_reload"] as const;
 export type PageErrorKind = (typeof PAGE_ERROR_KINDS)[number];
+/** The kinds that record a page reloading by itself, not an error the visitor saw. */
+export const UNSEEN_PAGE_ERROR_KINDS = ["stale_build", "chunk_reload"] as const satisfies readonly PageErrorKind[];
 
 /** Durations are kept only as one of these buckets. */
 export const DURATION_BUCKETS = ["<100ms", "100ms-1s", "1-5s", "5-20s", "20s+"] as const;
