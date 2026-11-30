@@ -10,6 +10,9 @@ import { failedChunkUrl, pageErrorKind } from "@/app/lib/usage/page-error";
 /** The prefix of Vite's hashed build files, the only files that go away with a deploy. */
 const ASSETS = "/assets/";
 const PROBE_TIMEOUT_MS = 5000;
+/** How long a chunk's second try waits for the site to answer, and the pauses between asking. */
+const SITE_WAIT_MS = 10_000;
+const SITE_WAIT_STEPS_MS = [500, 1000, 2000, 4000];
 /** Long enough for the service worker to be let go of; a reload goes ahead regardless after it. */
 const RELEASE_TIMEOUT_MS = 2000;
 const RELOAD_KEY = "eft:stale-build-reload:";
@@ -20,7 +23,8 @@ const PAGE_CACHE_PREFIX = "eft-pages-";
  * The script that started this page: Vite names it by its content, and it names every other chunk,
  * so it stands for the build the page came from. Null outside a built page (development, tests).
  */
-export function pageBuild(doc: Document = document): string | null {
+export function pageBuild(doc: Document | undefined = typeof document === "undefined" ? undefined : document): string | null {
+  if (!doc) return null;
   for (const script of doc.querySelectorAll<HTMLScriptElement>('script[type="module"][src]')) {
     const path = assetPath(script.src);
     if (path) return path;
@@ -38,19 +42,28 @@ function assetPath(url: string): string | null {
   }
 }
 
-/** True when the site answers that the file doesn't exist. No answer, or any other, isn't proof. */
-async function gone(path: string): Promise<boolean> {
+/** The status the site answers for the file, or null when no answer came. */
+async function probe(path: string): Promise<number | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
     // HEAD isn't answered by the service worker (it handles GETs) or the HTTP cache (no-store).
     const response = await fetch(path, { method: "HEAD", cache: "no-store", credentials: "same-origin", signal: controller.signal });
-    return response.status === 404 || response.status === 410;
+    return response.status;
   } catch {
-    return false;
+    return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * The site file to ask about for a chunk that didn't download: the one the browser named or, without
+ * one (Safari doesn't say), the page's own entry script. Null when there's none of this site's.
+ */
+function probePath(error: unknown): string | null {
+  const named = failedChunkUrl(error);
+  return named ? assetPath(named) : pageBuild();
 }
 
 /**
@@ -61,9 +74,43 @@ async function gone(path: string): Promise<boolean> {
  */
 export async function isStaleBuild(error: unknown): Promise<boolean> {
   if (pageErrorKind(error) !== "chunk_load") return false;
-  const named = failedChunkUrl(error);
-  const path = named ? assetPath(named) : pageBuild();
-  return path !== null && (await gone(path));
+  const path = probePath(error);
+  if (path === null) return false;
+  const status = await probe(path);
+  return status === 404 || status === 410;
+}
+
+/** Waits for whichever comes first: `ms`, or the browser saying it's back online. */
+function pause(ms: number) {
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    window.addEventListener("online", done);
+  });
+}
+
+/**
+ * For a chunk that didn't download: waits until the site answers again, so the one automatic second
+ * try (a reload, or the map's fresh request) isn't spent inside the same dropped connection, where
+ * it would fail at once too. A connection that drops or switches networks fails every request for a
+ * moment, the probe included. Resolves as soon as the site answers (any status), when there's no site
+ * file to ask about, or once `limitMs` has passed regardless (a probe already asking gets its few
+ * seconds), so the second try always happens.
+ */
+export async function untilSiteAnswers(error: unknown, limitMs = SITE_WAIT_MS): Promise<void> {
+  const path = probePath(error);
+  if (path === null) return;
+  const deadline = Date.now() + limitMs;
+  for (let step = 0; ; step += 1) {
+    if ((await probe(path)) !== null) return;
+    const left = deadline - Date.now();
+    if (left <= 0) return;
+    await pause(Math.min(left, SITE_WAIT_STEPS_MS[Math.min(step, SITE_WAIT_STEPS_MS.length - 1)]));
+  }
 }
 
 /**

@@ -1,3 +1,4 @@
+import { untilSiteAnswers } from "@/app/lib/stale-build";
 import { failedChunkUrl, pageErrorKind } from "@/app/lib/usage/page-error";
 
 /**
@@ -7,7 +8,8 @@ import { failedChunkUrl, pageErrorKind } from "@/app/lib/usage/page-error";
  * the same URL again fails at once without a request. The second try therefore asks for the script
  * the browser named, with a query that makes its URL new (static assets ignore the query), so it is
  * fetched afresh. Without a script URL in the error (Safari, or a stylesheet that didn't preload) it
- * runs the import again, which re-requests what can be re-requested.
+ * runs the import again, which re-requests what can be re-requested. It waits for the site to answer
+ * first (untilSiteAnswers), so it isn't spent inside the dropped connection that failed the first.
  *
  * `retry` makes the first try the fresh one: for a Retry button, after an earlier failure.
  */
@@ -17,6 +19,7 @@ export async function importChunk<M>(load: () => Promise<M>, options: { retry?: 
     return await load();
   } catch (error) {
     if (pageErrorKind(error) !== "chunk_load") throw error;
+    await untilSiteAnswers(error);
     return importAfresh(load, error);
   }
 }
