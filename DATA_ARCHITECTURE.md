@@ -114,7 +114,10 @@ service worker, drops its kept pages and reloads once, straight from the network
 version (`src/app/lib/stale-build.ts`). That happens at most once per build in a browser tab
 (marked in sessionStorage, or in the window's name when storage is blocked). A page that is still
 that build after the reload shows the usual connection error and Try Again. A file that is still
-there, or no answer, means the connection, and the page recovers as before. The reload is recorded
+there, or no answer, means the connection, and the page recovers as before: it fetches the chunk
+once more by itself (the map by a fresh URL, a page's own code by reloading), after waiting until the
+site answers again, up to ten seconds, so that try doesn't fail inside the same dropped connection
+(`untilSiteAnswers`). The stale-build reload is recorded
 as a `page.error` of kind `stale_build`, which the stats keep apart from the errors visitors saw
 (see USAGE_STATS.md).
 

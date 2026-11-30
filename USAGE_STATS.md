@@ -90,16 +90,18 @@ deploys and open pages" in DATA_ARCHITECTURE.md). Such a page records no `chunk_
 is still the same build after the reload, that failure shows and is recorded as `chunk_load`. A
 `chunk_reload` page's code chunk didn't download (the file is still on the site, so most likely the
 visitor's connection) and the page reloaded once by itself to fetch it again, showing only its
-loading state; if the chunk fails again after that reload, the error shows and is recorded as
-`chunk_load`. So `chunk_load` counts only the times a visitor saw "couldn't load". The dashboard and
+loading state. It reloads once the site answers again (asked every so often, up to ten seconds),
+so the reload isn't spent inside the same dropped connection; if the chunk fails again after that
+reload, the error shows and is recorded as `chunk_load`. So `chunk_load` counts only the times a visitor saw "couldn't load". The dashboard and
 the daily summary list `stale_build` and `chunk_reload` with the other kinds, labelled as not seen,
 and leave them out of errors by page, the daily error total and the error spike check. The kind is worked out in
 the browser from the error's type and name (`page-error.ts`); the error's message is never sent.
 Every page built since kinds were added sends one, so a `page.error` row with layout version `2`
 and no kind came from a page still running code from before then (an open tab, or a page the
 service worker served from its cache), and the dashboard shows it as `unknown`. A code chunk that
-doesn't download is first fetched again by itself: a part of a page (the map) by a fresh URL, which
-records nothing, and a page's own code by reloading the page, which records `chunk_reload`. Only a
+doesn't download is first fetched again by itself, once the site answers: a part of a page (the map)
+by a fresh URL, which records nothing, and a page's own code by reloading the page, which records
+`chunk_reload`. Only a
 failure after that is recorded as `chunk_load`. A chunk that downloads but throws while it starts (a
 bug in it, or code the browser can't run) rejects with that error, not a download failure, and is
 recorded as `crash`.

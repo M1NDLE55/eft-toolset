@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter as useTanStackRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import Link from "@/app/lib/navigation/link";
-import { recoverFromStaleBuild, type StaleBuildRecovery } from "@/app/lib/stale-build";
+import { recoverFromStaleBuild, untilSiteAnswers, type StaleBuildRecovery } from "@/app/lib/stale-build";
 import { usageRoute, type PageErrorKind, type UsageRoute } from "@/app/lib/usage/catalog";
 import { pageErrorKind } from "@/app/lib/usage/page-error";
 import { trackUsage } from "@/app/lib/usage/track";
@@ -157,11 +157,24 @@ function SettledRouteError({ error, reset, stale }: Pick<ErrorComponentProps, "e
   useEffect(() => {
     if (!recovery) return;
     attempted.add(href);
-    // Storage that reads but won't take the mark: a retry instead, so a reload can't loop.
-    if (recovery === "reload" && markReloaded(href)) return window.location.reload();
-    reset();
-    void router.invalidate();
-  }, [href, recovery, reset, router]);
+    const retry = () => {
+      reset();
+      void router.invalidate();
+    };
+    if (recovery !== "reload") return retry();
+    // Reloads once the site answers: a reload inside the dropped connection that failed the chunk
+    // would fail the same way, and the page would show the error it could have recovered from.
+    let live = true;
+    void untilSiteAnswers(error).then(() => {
+      if (!live) return;
+      // Storage that reads but won't take the mark: a retry instead, so a reload can't loop.
+      if (markReloaded(href)) return window.location.reload();
+      retry();
+    });
+    return () => {
+      live = false;
+    };
+  }, [error, href, recovery, reset, router]);
 
   if (recovery || loading) return <LoadingPage />;
   // A download that failed again after its retry: likely the visitor's connection, so say so. A

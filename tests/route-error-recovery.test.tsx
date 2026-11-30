@@ -178,6 +178,71 @@ describe("a page that fails to load", () => {
   });
 });
 
+describe("a page whose code chunk didn't download while the connection is down", () => {
+  // A file still on the site (not an earlier deploy's), which no request reaches until the connection is back.
+  const chunkError = () => new TypeError(`Failed to fetch dynamically imported module: ${location.origin}/assets/_map-Dpo4EcHb.js`);
+  let reload: ReturnType<typeof vi.fn>;
+  let up: boolean;
+
+  beforeEach(() => {
+    reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, origin: window.location.origin, href: window.location.href, reload });
+    up = false;
+    vi.stubGlobal("fetch", vi.fn(() => (up ? Promise.resolve(new Response(null, { status: 200 })) : Promise.reject(new TypeError("Failed to fetch")))));
+  });
+
+  async function connectionBack() {
+    up = true;
+    await act(async () => window.dispatchEvent(new Event("online")));
+    await settle();
+  }
+
+  it("reloads once the site answers again, not into the same dropped connection", async () => {
+    await renderPage("/page/dropped", vi.fn().mockRejectedValue(chunkError()));
+    expect(reload).not.toHaveBeenCalled();
+    expect(text()).toContain("Loading");
+    expect(text()).not.toContain("ERROR");
+    // Not marked yet: the reload it's waiting to make is still the URL's one.
+    expect(sessionStorage.getItem("eft:reloaded-for-chunk:/page/dropped")).toBeNull();
+    expect(errorKinds()).toEqual(["chunk_reload"]);
+
+    await connectionBack();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem("eft:reloaded-for-chunk:/page/dropped")).toBe("1");
+    expect(errorKinds()).toEqual(["chunk_reload"]);
+  });
+
+  it("doesn't reload a page the visitor has left while it waited", async () => {
+    await renderPage("/page/left", vi.fn().mockRejectedValue(chunkError()));
+    act(() => root.unmount());
+    root = createRoot(host);
+    await connectionBack();
+    expect(reload).not.toHaveBeenCalled();
+    // So coming back to it later still gets its one automatic reload.
+    expect(sessionStorage.getItem("eft:reloaded-for-chunk:/page/left")).toBeNull();
+  });
+
+  it("fetches the map's code again once the site answers, without the notice", async () => {
+    // Safari doesn't name the script, so the page's entry script is what's asked about.
+    const entry = Object.assign(document.createElement("script"), { type: "module", src: "/assets/index-AAAAaaaa.js" });
+    document.head.append(entry);
+    try {
+      const load = vi.fn().mockRejectedValueOnce(new TypeError("Importing a module script failed.")).mockResolvedValue({ Canvas: () => <p>Map canvas</p> });
+      const Map = browserOnly(load, (module: { Canvas: () => React.ReactNode }) => module.Canvas);
+      await renderPage("/page/factory", () => null, undefined, () => <Map />);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(text()).toContain("Loading map");
+
+      await connectionBack();
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(text()).toContain("Map canvas");
+      expect(errorKinds()).toEqual([]);
+    } finally {
+      entry.remove();
+    }
+  });
+});
+
 describe("a page from an earlier deploy whose code is gone", () => {
   // The page came from build A; the site now serves build B, so A's chunks answer 404.
   const GONE = "/assets/routes-B5NDp1i5.js";

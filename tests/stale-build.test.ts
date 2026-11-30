@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isStaleBuild, pageBuild, recoverFromStaleBuild, resetStaleBuildReloads } from "@/app/lib/stale-build";
+import { isStaleBuild, pageBuild, recoverFromStaleBuild, resetStaleBuildReloads, untilSiteAnswers } from "@/app/lib/stale-build";
 
 // A page from build A whose chunk the site (now on build B) no longer has.
 const ENTRY = "/assets/index-AAAAaaaa.js";
@@ -159,5 +159,72 @@ describe("an old version's page", () => {
     await recoverFromStaleBuild(chunkError("/assets/routes-B5NDp1i5.js"), () => undefined);
     await settle();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a chunk's second try", () => {
+  // The connection is down (every request fails at once) until `back()`.
+  function connectionDown() {
+    let up = false;
+    probe = vi.fn(() => (up ? Promise.resolve(new Response(null, { status: 200 })) : Promise.reject(new TypeError("Failed to fetch"))));
+    vi.stubGlobal("fetch", probe);
+    return () => {
+      up = true;
+    };
+  }
+
+  /** Whether the promise has settled yet, without waiting for it. */
+  async function settled(promise: Promise<unknown>) {
+    let done = false;
+    void promise.then(() => (done = true));
+    await settle();
+    return done;
+  }
+
+  it("goes ahead at once when the site answers", async () => {
+    siteAnswers({});
+    await untilSiteAnswers(chunkError("/assets/routes-DJ69Fv2e.js"));
+    expect(probe).toHaveBeenCalledTimes(1);
+    expect(probe).toHaveBeenCalledWith("/assets/routes-DJ69Fv2e.js", expect.anything());
+  });
+
+  it("waits while the site doesn't answer, and goes ahead when the browser is back online", async () => {
+    const back = connectionDown();
+    const waiting = untilSiteAnswers(chunkError("/assets/routes-DJ69Fv2e.js"));
+    expect(await settled(waiting)).toBe(false);
+    back();
+    window.dispatchEvent(new Event("online"));
+    expect(await settled(waiting)).toBe(true);
+    expect(probe).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks again every so often, and goes ahead regardless once the wait is over", async () => {
+    vi.useFakeTimers();
+    try {
+      connectionDown();
+      const waiting = untilSiteAnswers(safariError(), 10_000);
+      let done = false;
+      void waiting.then(() => (done = true));
+      await vi.advanceTimersByTimeAsync(9_000);
+      expect(done).toBe(false);
+      // The page's entry script is asked about when the browser didn't name the chunk.
+      expect(probe).toHaveBeenCalledWith(ENTRY, expect.anything());
+      const asked = probe.mock.calls.length;
+      expect(asked).toBeGreaterThan(2);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(done).toBe(true);
+      // Pauses that grow: not a request every moment for as long as the connection is down.
+      expect(asked).toBeLessThan(8);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("doesn't wait when there's no file of this site's to ask about", async () => {
+    connectionDown();
+    script.remove();
+    await untilSiteAnswers(new TypeError("Failed to fetch dynamically imported module: https://cdn.example/assets/a.js"));
+    await untilSiteAnswers(safariError());
+    expect(probe).not.toHaveBeenCalled();
   });
 });
