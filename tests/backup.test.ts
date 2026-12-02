@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { applyRestore, createBackup, parseBackup } from "@/app/lib/storage/backup";
 import { readStore, writeStore } from "@/app/lib/storage/versioned-store";
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
-import { MAX_GROUPS } from "@/app/lib/item-groups/limits";
+import { MAX_STORED_GROUPS } from "@/app/lib/item-groups/limits";
 import { GAME_MODE_STORE } from "@/components/game-mode/mode";
 import { SCOUTED_STORE } from "@/app/lib/scouted-items/store";
 
@@ -73,11 +73,12 @@ describe("backup and restore", () => {
     expect(readStore(GAME_MODE_STORE)).toBe("regular");
   });
 
+  // A restore puts back what was saved, so it is bounded by what browser storage accepts, not the cap on adding.
   it("refuses a merge that would exceed a store's limit", () => {
-    writeStore(GROUP_STORE, Array.from({ length: MAX_GROUPS }, (_, index) => ({ name: `G${index}`, items: [] })));
+    writeStore(GROUP_STORE, Array.from({ length: MAX_STORED_GROUPS }, (_, index) => ({ name: `G${index}`, items: [] })));
     const plan = parseBackup(backup({ [GROUP_STORE.key]: [{ name: "New", items: [] }] }));
     expect(() => applyRestore(plan, "merge")).toThrow(/exceed its limit/);
-    expect(readStore(GROUP_STORE)).toHaveLength(MAX_GROUPS);
+    expect(readStore(GROUP_STORE)).toHaveLength(MAX_STORED_GROUPS);
   });
 });
 

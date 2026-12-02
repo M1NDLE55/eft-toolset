@@ -2,14 +2,14 @@ import type { BuildNode, GunBuild, PriceSources } from "@/app/lib/types/gunBuild
 import { readStore, writeStore, type StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { useStore } from "@/app/lib/storage/use-store";
 import { createId } from "@/app/lib/id";
-import { MAX_BUILD_NAME_LENGTH, MAX_BUILDS } from "./limits";
+import { MAX_BUILD_NAME_LENGTH, MAX_BUILDS, MAX_STORED_BUILDS } from "./limits";
 import { cloneTree, isValidBuildId } from "./tree";
 import { isBuildList, isGunBuild } from "./validation";
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import type { LibraryView } from "@/app/lib/account-sync/account-library";
 import type { BuildRecord } from "@/app/lib/sharing/types";
-import { USER_LIMITS } from "@/app/lib/durable/limits";
+import { capMessage } from "@/app/lib/storage/caps";
 
 export const BUILD_STORE: StoreDefinition<GunBuild[]> = {
   key: STORE_KEYS.gunBuilds,
@@ -19,7 +19,7 @@ export const BUILD_STORE: StoreDefinition<GunBuild[]> = {
   validate: isBuildList,
   migrate: (value, version) => (version === 1 && isBuildList(value) ? value : undefined),
   recover: (value) =>
-    Array.isArray(value) ? value.filter(isGunBuild).slice(0, MAX_BUILDS) : undefined,
+    Array.isArray(value) ? value.filter(isGunBuild).slice(0, MAX_STORED_BUILDS) : undefined,
 };
 
 export const PRICE_SOURCE_STORE: StoreDefinition<PriceSources> = {
@@ -118,10 +118,8 @@ export function validBuildName(name: string) {
 function insert(build: GunBuild) {
   const builds = readBuilds();
   const library = activeLibrary();
-  const limit = library ? USER_LIMITS.builds : MAX_BUILDS;
-  if (builds.length >= limit) {
-    throw new Error(`You can save at most ${limit} builds. Delete one to make room.`);
-  }
+  const atCap = capMessage("builds", builds.length, MAX_BUILDS);
+  if (atCap) throw new Error(atCap);
   if (library) {
     const id = library.createBuild({ name: build.name, weaponId: build.weaponId, root: build.root, ...(build.ammoId ? { ammoId: build.ammoId } : {}) });
     return { ...build, id };

@@ -21,6 +21,7 @@ import { accountCacheKey, linkKeys } from "@/app/lib/sharing/server/secrets";
 import { DEV_USER_COOKIE, devAuthEnabled, devUserId } from "@/app/lib/sharing/server/session";
 import { SIGNED_IN_COOKIE } from "./cookies";
 import { recordRequestUsage } from "@/app/lib/usage/record";
+import { isNudgePlacement } from "@/app/lib/usage/catalog";
 
 // The website account routes. Only these touch sessions, so every page stays cacheable and never
 // reads cookies. See DATA_ARCHITECTURE.md ("Website accounts").
@@ -41,7 +42,7 @@ function statePassword() {
   return accountConfig()?.cookiePassword ?? (devAuthEnabled() ? "development-only-state-key-not-secret-00000" : null);
 }
 
-async function startSignIn(request: Request, details: { intent?: SignInIntent; returnPath?: string; screen: "sign-in" | "sign-up" }) {
+async function startSignIn(request: Request, details: Pick<SignInState, "intent" | "returnPath" | "placement"> & { screen: "sign-in" | "sign-up" }) {
   const config = accountConfig();
   const password = statePassword();
   if (!password) return null;
@@ -73,15 +74,19 @@ function setStateCookie(headers: Headers, sealed: string) {
 /**
  * GET /auth/sign-in: starts AuthKit's hosted sign-in, or sign-up with ?screen=sign-up. ?return=<path>
  * brings the visitor back to an allowlisted page afterwards (§15); anything else falls back to Settings.
+ * ?placement=<nudge> names the sign-in nudge that was clicked (NUDGE_PLACEMENTS); it rides in the
+ * sealed state so the finished sign-in is counted against it. Any other value is ignored.
  */
 export async function signIn(request: Request) {
   const settings = new URL("/settings#account", appOrigin(request));
   if (!accountConfig() && !devAuthEnabled()) return redirect(settings);
   if ((await accountRateLimited(request)) !== null) return redirect(new URL("/settings?account=busy#account", settings));
   const params = new URL(request.url).searchParams;
+  const placement = params.get("placement");
   const started = await startSignIn(request, {
     screen: params.get("screen") === "sign-up" ? "sign-up" : "sign-in",
     ...(params.has("return") ? { returnPath: safeReturnPath(params.get("return")) } : {}),
+    ...(isNudgePlacement(placement) ? { placement } : {}),
   });
   if (!started) return redirect(settings);
   const response = redirect(started.url);
@@ -116,6 +121,16 @@ export async function signInWithIntent(request: Request) {
   return response;
 }
 
+/**
+ * A return path with `account=signed-in` added to its query, which the page reads to say "You're
+ * signed in" (Settings has the same).
+ */
+export function signedInReturn(path: string, origin: string): URL {
+  const url = new URL(path, origin);
+  url.searchParams.set("account", "signed-in");
+  return url;
+}
+
 /** Where the visitor lands after signing in: the finished intent's result, the return path, or Settings. */
 async function landing(request: Request, userId: string, state: SignInState): Promise<URL> {
   const origin = appOrigin(request);
@@ -123,7 +138,7 @@ async function landing(request: Request, userId: string, state: SignInState): Pr
     const destination = await finishIntent(request, userId, state.intent);
     return new URL(destination, origin);
   }
-  if (state.returnPath && state.returnPath !== DEFAULT_RETURN_PATH) return new URL(state.returnPath, origin);
+  if (state.returnPath && state.returnPath !== DEFAULT_RETURN_PATH) return signedInReturn(state.returnPath, origin);
   return new URL("/settings?account=signed-in#account", origin);
 }
 
@@ -138,9 +153,11 @@ export async function authCallback(request: Request) {
     setCookie(response.headers, STATE_COOKIE, "", { path: "/auth/callback", maxAge: 0 });
     return response;
   };
-  // Anonymous: whether sign-in worked, under the day's hashed id, never who signed in.
+  // Anonymous: whether sign-in worked, under the day's hashed id, never who signed in, and which
+  // nudge (if any) the visitor started from, once the sealed state has been read.
+  let placement: SignInState["placement"];
   const record = (outcome: "ok" | "error", userId?: string) =>
-    recordRequestUsage(request, { name: "account.sign_in", outcome }, userId);
+    recordRequestUsage(request, { name: "account.sign_in", outcome, ...(placement ? { placement } : {}) }, userId);
   const done = (outcome: "error" | "busy") => {
     if (outcome === "error") record("error");
     return clear(redirect(new URL(`/settings?account=${outcome}#account`, origin)));
@@ -153,6 +170,7 @@ export async function authCallback(request: Request) {
   const state = params.get("state");
   const expected = await unsealState(readCookie(request, STATE_COOKIE), password);
   if (!state || !expected || state !== expected.state) return done("error");
+  placement = isNudgePlacement(expected.placement) ? expected.placement : undefined;
 
   const devUser = devUserId(params.get("dev_user"));
   if (devUser) {
@@ -180,7 +198,10 @@ export async function authCallback(request: Request) {
   return setSessionCookies(clear(redirect(await landing(request, auth.user.id, expected))), auth.sealedSession);
 }
 
-/** GET /api/account: the signed-in user, or null. configured is false when accounts are off on this server. */
+/**
+ * GET /api/account: the signed-in user, or null. configured is false when accounts are off on this
+ * server; the development sign-in (DEV_AUTH, never in a production build) counts as on.
+ */
 export async function getAccount(request: Request) {
   const devUser = devUserId(readCookie(request, DEV_USER_COOKIE));
   if (devUser) {
@@ -188,7 +209,7 @@ export async function getAccount(request: Request) {
     return json({ configured: true, user: { email: `${name}@dev.local`, name, createdAt: new Date(0).toISOString() }, cacheKey: await accountCacheKey(devUser) });
   }
   const config = accountConfig();
-  if (!config) return json({ configured: false, user: null });
+  if (!config) return json({ configured: devAuthEnabled(), user: null });
   const retryAfter = await accountRateLimited(request);
   if (retryAfter !== null) return json({ error: "Too many requests." }, 429, { "Retry-After": String(retryAfter) });
 
@@ -284,8 +305,9 @@ export async function devSignIn(request: Request) {
     return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
   const name = url.searchParams.get("user") ?? "";
-  const response = redirect(new URL(safeReturnPath(url.searchParams.get("return")), url.origin));
   const valid = devUserId(name) !== null;
+  const returnPath = safeReturnPath(url.searchParams.get("return"));
+  const response = redirect(valid && returnPath !== DEFAULT_RETURN_PATH ? signedInReturn(returnPath, url.origin) : new URL(returnPath, url.origin));
   setCookie(response.headers, DEV_USER_COOKIE, valid ? name : "", { path: "/", sameSite: "lax", httpOnly: true, maxAge: valid ? 86_400 : 0 });
   setCookie(response.headers, SIGNED_IN_COOKIE, valid ? "1" : "", { path: "/", sameSite: "lax", maxAge: valid ? 86_400 : 0 });
   return response;

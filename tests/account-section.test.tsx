@@ -33,15 +33,14 @@ describe("settings account section", () => {
     vi.restoreAllMocks();
   });
 
-  it("offers sign-in and sign-up when signed out", async () => {
+  it("offers one sign-in, back to Settings, when signed out", async () => {
     respondWith({ configured: true, user: null });
     act(() => root.render(<AccountSection />));
     await waitFor(() => host.textContent?.includes("not signed in") ?? false);
     const links = [...host.querySelectorAll("a")].map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
-    expect(links).toEqual([
-      ["Sign in", "/auth/sign-in"],
-      ["Create account", "/auth/sign-in?screen=sign-up"],
-    ]);
+    expect(links).toEqual([["Sign in or create account", "/auth/sign-in?return=%2Fsettings&placement=settings"]]);
+    expect(host.textContent).toContain("on every device");
+    expect(host.textContent).not.toMatch(/lose|clear|delete/i);
   });
 
   it("shows the account with sign-out and delete when signed in", async () => {

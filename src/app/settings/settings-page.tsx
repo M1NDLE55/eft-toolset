@@ -128,7 +128,7 @@ export function SettingsPage() {
           <div className="flex min-w-0 flex-col gap-8">
         <Section
           id="account"
-          description="Optional. Everything on this website works without an account; AI assistants need one to use EFT Toolset."
+          description="Optional. Everything on this website works without an account. With one, your library is on every device you sign in on, and AI assistants can use EFT Toolset."
         >
           <AccountSection />
         </Section>
@@ -203,7 +203,7 @@ export function SettingsPage() {
 
         <Section
           id="data"
-          description="Back up your groups, builds, plans and these settings to a file, or restore them. Signed in, groups, builds and plans are in your account; settings stay in this browser."
+          description="Back up your groups, builds, plans and these settings to a file, or restore them. Signed in, groups, builds and plans are in your account, and quest progress and most preferences sync with it too."
         >
           <Link href="/data" className={cn(linkClass, "self-start")}>
             Back up or restore

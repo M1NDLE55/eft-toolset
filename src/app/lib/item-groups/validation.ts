@@ -2,7 +2,7 @@ import {
   MAX_GROUP_ITEM_NAME_LENGTH,
   MAX_GROUP_ITEMS,
   MAX_GROUP_NAME_LENGTH,
-  MAX_GROUPS,
+  MAX_STORED_GROUPS,
 } from "./limits";
 
 export interface Group {
@@ -11,7 +11,7 @@ export interface Group {
 }
 
 export function isGroupList(value: unknown): value is Group[] {
-  return Array.isArray(value) && value.length <= MAX_GROUPS && value.every(isGroup);
+  return Array.isArray(value) && value.length <= MAX_STORED_GROUPS && value.every(isGroup);
 }
 
 export function isGroup(value: unknown): value is Group {

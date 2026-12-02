@@ -57,7 +57,7 @@ function filtered(query) {
     if (row.timestamp < from || row.timestamp >= to) return false;
     if (query.includes("blob1 = 'mcp.tool_call'") && b(row, 1) !== "mcp.tool_call") return false;
     if (query.includes("(blob1 = 'page.view' OR blob1 = 'page.error')") && !["page.view", "page.error"].includes(b(row, 1))) return false;
-    for (const column of [6, 10, 12, 13]) if (query.includes(`blob${column} != ''`) && b(row, column) === "") return false;
+    for (const column of [6, 10, 12, 13, 17]) if (query.includes(`blob${column} != ''`) && b(row, column) === "") return false;
     return true;
   });
 }
@@ -100,6 +100,15 @@ function answer(query) {
       .map((signed) => perId.filter((entry) => entry.signed_in === signed).map((entry) => entry.n))
       .map((values, index) => ({ signed_in: String(index), ids: values.length, p50: quantile(values, 0.5), p90: quantile(values, 0.9), max: Math.max(0, ...values) }))
       .filter((entry) => entry.ids > 0);
+  }
+  if (query.includes("GROUP BY placement")) {
+    const sum = (entries, event, outcome) => entries.filter((row) => b(row, 1) === event && (!outcome || b(row, 8) === outcome)).reduce((total, row) => total + row.sample, 0);
+    return [...new Set(list.map((row) => b(row, 17)))]
+      .map((placement) => {
+        const entries = list.filter((row) => b(row, 17) === placement);
+        return { placement, shown: sum(entries, "nudge.shown"), clicks: sum(entries, "nudge.click"), dismissals: sum(entries, "nudge.dismiss"), sign_ins: sum(entries, "account.sign_in", "ok") };
+      })
+      .sort((x, y) => y.shown - x.shown);
   }
   if (query.includes("GROUP BY day, event, source, feature")) {
     return group(list, (row) => ({ day: dayOf(row.timestamp), event: b(row, 1), source: b(row, 2), feature: b(row, 3) }), { errors: true });

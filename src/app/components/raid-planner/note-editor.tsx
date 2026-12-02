@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useId, useState } from "react";
 import { Trash2, X } from "lucide-react";
 import type { NotePin } from "@/app/lib/raid-planner/types";
 import { getPlanDisplayColor, PLAN_COLORS } from "@/app/lib/raid-planner/types";
-import { MAX_NOTE_BODY_LENGTH, MAX_NOTE_TITLE_LENGTH } from "@/app/lib/raid-planner/limits";
+import { MAX_NOTE_TITLE_LENGTH, PLAN_EDIT_LIMITS } from "@/app/lib/raid-planner/limits";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { focusRing, iconButton, overlayPanel } from "./ui";
@@ -77,7 +77,7 @@ export function NoteEditor({ note, onChange, onDelete, onClose }: NoteEditorProp
       />
       <textarea
         value={body}
-        maxLength={MAX_NOTE_BODY_LENGTH}
+        maxLength={PLAN_EDIT_LIMITS.noteBodyLength}
         aria-label="Note details"
         placeholder="Details, callouts, reminders…"
         rows={3}

@@ -12,6 +12,7 @@ import { FACTIONS, type Faction, type QuestProgress } from "@/app/lib/quests/typ
 import { plural } from "@/app/lib/seo/format";
 import { Toggle } from "./quest-filters";
 import { heading, panel } from "./quest-bits";
+import { useSettingsSynced } from "@/app/lib/account-sync/settings-sync";
 
 function saving(onError: (message: string) => void) {
   return (work: () => void) => {
@@ -114,6 +115,7 @@ export function ProgressSettings({
   onReset: () => void;
 }) {
   const mode = MODE_LABEL[gameMode];
+  const synced = useSettingsSynced();
   return (
     <div className="flex flex-col gap-6">
       <section className={`${panel} flex flex-col gap-3 p-4`}>
@@ -136,14 +138,18 @@ export function ProgressSettings({
         ))}
       </dl>
       <section className={`${panel} flex flex-col gap-3 p-4`}>
-        <h3 className={heading}>Saved in this browser</h3>
-        <p className="text-sm text-[#999]">
-          Progress is kept for PVP and PVE separately, on this device only. To move it to another browser, use{" "}
-          <Link href="/data" className="text-[#c8b384] underline underline-offset-2">
-            backup and restore
-          </Link>
-          .
-        </p>
+        <h3 className={heading}>{synced ? "Saved to your account" : "Saved in this browser"}</h3>
+        {synced ? (
+          <p className="text-sm text-[#999]">Progress is kept for PVP and PVE separately, on every device you sign in on.</p>
+        ) : (
+          <p className="text-sm text-[#999]">
+            Progress is kept for PVP and PVE separately, in this browser. To move it to another browser, use{" "}
+            <Link href="/data" className="text-[#c8b384] underline underline-offset-2">
+              backup and restore
+            </Link>
+            , or sign in from Settings.
+          </p>
+        )}
         <ConfirmDialog
           trigger={
             <Button variant="outline" className="w-fit" disabled={!hydrated || (progress.completed.length === 0 && progress.objectives.length === 0 && progress.level === null && progress.faction === null)}>
@@ -151,7 +157,7 @@ export function ProgressSettings({
             </Button>
           }
           title={`Reset ${mode} quest progress?`}
-          description={`This clears ${plural(progress.completed.length, "completed quest")}, ${plural(progress.objectives.length, "done objective")}, your level and your faction for ${mode}. ${gameMode === "regular" ? "PVE" : "PVP"} progress is kept. It can't be undone unless you have a backup.`}
+          description={`This clears ${plural(progress.completed.length, "completed quest")}, ${plural(progress.objectives.length, "done objective")}, your level and your faction for ${mode}. ${gameMode === "regular" ? "PVE" : "PVP"} progress is kept.${synced ? " It's cleared on every device you sign in on." : ""} It can't be undone unless you have a backup.`}
           confirmLabel="Reset progress"
           onConfirm={() => {
             try {

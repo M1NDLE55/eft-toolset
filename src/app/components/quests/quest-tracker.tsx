@@ -13,6 +13,7 @@ import { setObjectiveDone, useQuestProgress } from "@/app/lib/quests/progress-st
 import { useQuestList } from "@/app/lib/quests/query";
 import type { QuestMap, QuestObjective, QuestObjectiveCondition, QuestProgress, QuestRef, QuestItem } from "@/app/lib/quests/types";
 import { useHydrated } from "@/app/lib/storage/use-store";
+import { useSettingsSynced } from "@/app/lib/account-sync/settings-sync";
 import type { QuestWikiImage } from "@/app/lib/wiki/wiki-images";
 import { cn } from "@/lib/utils";
 import { ItemLink } from "./items-needed-view";
@@ -68,6 +69,7 @@ export function QuestStateTag({ id }: { id: string }) {
 /** Marks the quest complete, and says where it stands for the player. */
 export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: Record<string, QuestRef> }) {
   const { gameMode, hydrated, progress, statuses, actions } = useTracking();
+  const synced = useSettingsSynced();
   const completed = progress.completed.includes(quest.id);
   const status = statuses?.get(quest.id);
   const nameOf = (id: string) => names[id]?.name ?? "another quest";
@@ -89,7 +91,7 @@ export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: R
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-semibold text-[#ddd]">{completed ? "Completed" : "Mark complete"}</span>
           <span className="text-xs text-[#888]">
-            {summary} {hydrated && <span className="text-[#666]">{MODE_LABEL[gameMode]} progress, saved in this browser.</span>}
+            {summary} {hydrated && <span className="text-[#666]">{MODE_LABEL[gameMode]} progress, saved {synced ? "to your account" : "in this browser"}.</span>}
           </span>
         </div>
         {status && <StatePill state={status.state} />}

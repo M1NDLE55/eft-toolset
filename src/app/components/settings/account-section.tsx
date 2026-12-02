@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LogIn, LogOut, UserPlus, UserRound } from "lucide-react";
+import { LogIn, LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { announceAccountChange } from "@/app/lib/account/signed-in";
@@ -13,6 +13,10 @@ import { BUILD_STORE } from "@/app/lib/builds/store";
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
 import { PLAN_STORE } from "@/app/lib/raid-planner/store";
 import { cn } from "@/lib/utils";
+import { signInHref } from "@/app/lib/account/sign-in-link";
+import { QUEST_PROGRESS_STORE } from "@/app/lib/quests/progress-store";
+import { progressIsEmpty } from "@/app/lib/account-sync/settings-merge";
+import { useSettingsSynced } from "@/app/lib/account-sync/settings-sync";
 
 interface AccountUser {
   email: string;
@@ -136,17 +140,13 @@ export function AccountSection() {
       {state.kind === "signed_out" && (
         <div className="flex flex-col gap-4 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
           <p className="text-sm text-[#bbb]">
-            You&apos;re not signed in. Sign in to connect an AI assistant or to manage the account your assistant created.
+            You&apos;re not signed in, so your builds, plans, item groups and quest progress are saved only in this browser. Sign in to keep
+            them on every device, share links that stay up to date, plan raids live with your squad, and connect an AI assistant.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <a href="/auth/sign-in">
-                <LogIn /> Sign in
-              </a>
-            </Button>
-            <Button variant="outline" asChild>
-              <a href="/auth/sign-in?screen=sign-up">
-                <UserPlus /> Create account
+              <a href={signInHref("settings", "/settings")}>
+                <LogIn /> Sign in or create account
               </a>
             </Button>
           </div>
@@ -272,15 +272,21 @@ function BrowserData() {
   useStore(BUILD_STORE);
   useStore(GROUP_STORE);
   useStore(PLAN_STORE);
+  const quests = useStore(QUEST_PROGRESS_STORE);
+  const synced = useSettingsSynced();
   if (!view?.ready) return null;
   const library = readBrowserLibrary();
   const counts = { builds: library.builds.length, groups: library.groups.length, plans: library.plans.length };
-  if (counts.builds + counts.groups + counts.plans === 0) return null;
+  const questsApart = !synced && !progressIsEmpty(quests);
+  if (counts.builds + counts.groups + counts.plans === 0 && !questsApart) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-[#1a1a1a] pt-4">
-      <p className="text-xs text-[#888]">
-        Data in this browser: {counts.builds} builds, {counts.groups} item groups and {counts.plans} raid plans that aren&apos;t in your account.
-      </p>
+      {counts.builds + counts.groups + counts.plans > 0 && (
+        <p className="text-xs text-[#888]">
+          Data in this browser: {counts.builds} builds, {counts.groups} item groups and {counts.plans} raid plans that aren&apos;t in your account.
+        </p>
+      )}
+      {questsApart && <p className="text-xs text-[#888]">Your quest progress and preferences in this browser don&apos;t sync with your account yet.</p>}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={openLibraryMigration}>
           Move to account

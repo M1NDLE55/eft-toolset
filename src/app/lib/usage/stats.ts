@@ -31,6 +31,31 @@ const PAGE_ROWS = `(blob1 = 'page.view' OR ${SEEN_PAGE_ERROR})`;
 const kindLabel = (kind: string) =>
   (UNSEEN_PAGE_ERROR_KINDS as readonly string[]).includes(kind) ? `${kind} (reloaded, not seen)` : kind || "unknown";
 
+/**
+ * Sign-in nudges by placement: how often each was shown, clicked and dismissed, and the sign-ins
+ * that started from it. Rows from before layout version 3 have no placement and aren't counted.
+ */
+const NUDGES = (where: string) =>
+  `SELECT blob17 AS placement, sumIf(_sample_interval, blob1 = 'nudge.shown') AS shown, sumIf(_sample_interval, blob1 = 'nudge.click') AS clicks, sumIf(_sample_interval, blob1 = 'nudge.dismiss') AS dismissals, sumIf(_sample_interval, blob1 = 'account.sign_in' AND blob8 = 'ok') AS sign_ins FROM ${T} WHERE ${where} AND blob17 != '' GROUP BY placement ORDER BY shown DESC`;
+
+export interface NudgeCounts {
+  placement: string;
+  shown: number;
+  clicks: number;
+  dismissals: number;
+  signIns: number;
+}
+
+function nudgeCounts(rows: SqlRow[]): NudgeCounts[] {
+  return rows.map((row) => ({
+    placement: String(row.placement ?? ""),
+    shown: num(row.shown),
+    clicks: num(row.clicks),
+    dismissals: num(row.dismissals),
+    signIns: num(row.sign_ins),
+  }));
+}
+
 export interface Ranked {
   key: string;
   label: string;
@@ -120,13 +145,14 @@ export interface DashboardStats {
   pageErrors: Ranked[];
   pageErrorKinds: Ranked[];
   countries: Ranked[];
+  nudges: NudgeCounts[];
   accounts: { total: number; capped: boolean; newByDay: { day: string; count: number }[] } | null;
 }
 
 export async function dashboardStats(config: SqlConfig, range: DashboardRange): Promise<DashboardStats> {
   const where = `timestamp > NOW() - INTERVAL '${range}' DAY`;
   const sql = (query: string) => runSql(config, query);
-  const [bySourceDay, uniquesDay, uniquesWeek, perId, events, tools, subjectRows, pages, errorKinds, countries, lookup, accounts] =
+  const [bySourceDay, uniquesDay, uniquesWeek, perId, events, tools, subjectRows, pages, errorKinds, countries, nudges, lookup, accounts] =
     await Promise.all([
       sql(`SELECT ${DAY} AS day, blob2 AS source, ${COUNT} AS n FROM ${T} WHERE ${where} GROUP BY day, source ORDER BY day`),
       sql(`SELECT ${DAY} AS day, blob14 AS signed_in, count(DISTINCT blob12) AS ids FROM ${T} WHERE ${where} AND blob12 != '' GROUP BY day, signed_in ORDER BY day`),
@@ -138,6 +164,7 @@ export async function dashboardStats(config: SqlConfig, range: DashboardRange): 
       sql(`SELECT blob1 AS event, blob15 AS route, ${COUNT} AS n FROM ${T} WHERE ${where} AND ${PAGE_ROWS} GROUP BY event, route ORDER BY n DESC LIMIT 200`),
       sql(ERROR_KINDS(where)),
       sql(`SELECT blob10 AS country, ${COUNT} AS n FROM ${T} WHERE ${where} AND blob10 != '' GROUP BY country ORDER BY n DESC LIMIT 25`),
+      sql(NUDGES(where)),
       names(),
       accountTotals(),
     ]);
@@ -178,6 +205,7 @@ export async function dashboardStats(config: SqlConfig, range: DashboardRange): 
     pageErrors: ranked(pages.filter((row) => row.event === "page.error"), "route"),
     pageErrorKinds: ranked(errorKinds, "kind", kindLabel),
     countries: ranked(countries, "country"),
+    nudges: nudgeCounts(nudges),
     accounts: accounts
       ? {
           total: accounts.total,
@@ -255,6 +283,7 @@ export interface DailySummary {
   topMaps: Ranked[];
   topItems: Ranked[];
   errors: { byTool: Ranked[]; byRoute: Ranked[]; byKind: Ranked[]; total: number };
+  nudges: NudgeCounts[];
   spikes: Record<"visitors" | "pageViews" | "events" | "mcpCalls" | "errors", SpikeCheck>;
 }
 
@@ -265,13 +294,14 @@ export async function dailySummary(config: SqlConfig, date: string): Promise<Dai
   const week = `timestamp >= ${literal(start - 7 * DAY_MS)} AND timestamp < ${literal(start + DAY_MS)}`;
   const day = `timestamp >= ${literal(start)} AND timestamp < ${literal(start + DAY_MS)}`;
   const sql = (query: string) => runSql(config, query);
-  const [perDay, uniques, tools, subjectRows, pages, errorKinds, lookup, accounts] = await Promise.all([
+  const [perDay, uniques, tools, subjectRows, pages, errorKinds, nudges, lookup, accounts] = await Promise.all([
     sql(`SELECT ${DAY} AS day, blob1 AS event, blob2 AS source, blob3 AS feature, ${COUNT} AS n, ${ERRORS} AS errors, sumIf(_sample_interval, ${SEEN_PAGE_ERROR}) AS page_errors FROM ${T} WHERE ${week} GROUP BY day, event, source, feature`),
     sql(`SELECT ${DAY} AS day, blob14 AS signed_in, count(DISTINCT blob12) AS ids FROM ${T} WHERE ${week} AND blob12 != '' GROUP BY day, signed_in`),
     sql(`SELECT blob4 AS tool, ${COUNT} AS n, ${ERRORS} AS errors FROM ${T} WHERE ${day} AND blob1 = 'mcp.tool_call' GROUP BY tool ORDER BY n DESC LIMIT 50`),
     sql(`SELECT blob5 AS kind, blob6 AS id, ${COUNT} AS n FROM ${T} WHERE ${day} AND blob6 != '' GROUP BY kind, id ORDER BY n DESC LIMIT 300`),
     sql(`SELECT blob1 AS event, blob15 AS route, ${COUNT} AS n FROM ${T} WHERE ${day} AND ${PAGE_ROWS} GROUP BY event, route ORDER BY n DESC LIMIT 100`),
     sql(ERROR_KINDS(day)),
+    sql(NUDGES(day)),
     names(),
     accountTotals(),
   ]);
@@ -333,6 +363,7 @@ export async function dailySummary(config: SqlConfig, date: string): Promise<Dai
       byKind: ranked(errorKinds, "kind", kindLabel),
       total: errors[7],
     },
+    nudges: nudgeCounts(nudges),
     spikes: {
       visitors: check(visitorsSeries),
       pageViews: check(pageViews),

@@ -5,12 +5,13 @@ import {
   MAX_GROUP_ITEMS,
   MAX_GROUP_NAME_LENGTH,
   MAX_GROUPS,
+  MAX_STORED_GROUPS,
 } from "./limits";
 import { isGroupList, type Group } from "./validation";
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import type { LibraryView } from "@/app/lib/account-sync/account-library";
-import { USER_LIMITS } from "@/app/lib/durable/limits";
+import { capMessage } from "@/app/lib/storage/caps";
 
 const DEFAULT_GROUPS: Group[] = [
   {
@@ -106,8 +107,8 @@ function validName(name: string, groups: Group[], current?: string) {
 export function createGroup(name: string) {
   const groups = readGroups();
   const library = activeLibrary();
-  const limit = library ? USER_LIMITS.itemGroups : MAX_GROUPS;
-  if (groups.length >= limit) throw new Error(`You can save at most ${limit} groups.`);
+  const atCap = capMessage("item groups", groups.length, MAX_GROUPS);
+  if (atCap) throw new Error(atCap);
   const trimmed = validName(name, groups);
   if (library) {
     library.createGroup({ name: trimmed, items: [] });
@@ -205,5 +206,5 @@ function recoverGroups(value: unknown): Group[] | undefined {
           .slice(0, MAX_GROUP_ITEMS),
       }];
     })
-    .slice(0, MAX_GROUPS);
+    .slice(0, MAX_STORED_GROUPS);
 }

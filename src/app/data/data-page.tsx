@@ -18,6 +18,9 @@ import {
   type RestorePlan,
 } from "@/app/lib/storage/backup";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
+import { useSettingsSynced } from "@/app/lib/account-sync/settings-sync";
+import { useAccountsConfigured } from "@/app/lib/account/configured";
+import { signInHref } from "@/app/lib/account/sign-in-link";
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { decodeSharePayload } from "@/app/lib/share-codec";
 import { BACKUP_IMPORT_PARAM } from "@/app/lib/storage/store-keys";
@@ -105,6 +108,8 @@ export function DataPage() {
   }, [importPayload]);
 
   const account = useAccountView();
+  const settingsSynced = useSettingsSynced();
+  const accountsConfigured = useAccountsConfigured();
 
   const exportAll = async () => {
     const library = activeLibrary();
@@ -175,9 +180,28 @@ export function DataPage() {
         <div>
           <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Your data</h1>
           <p className="mt-1 text-sm text-[#888]">
-            {account
-              ? "Your builds, item groups and plans are in your account; settings are in this browser. Back them up to a file to keep a copy."
-              : "Everything you create is stored only in this browser. Back it up to a file to move it to another device or keep it safe."}
+            {account ? (
+              settingsSynced ? (
+                "Your builds, item groups, plans, quest progress and preferences are in your account; the rest of your settings are in this browser. Back them up to a file to keep a copy."
+              ) : (
+                "Your builds, item groups and plans are in your account; settings are in this browser. Back them up to a file to keep a copy."
+              )
+            ) : (
+              <>
+                Everything you create is saved in this browser. Back it up to a file to move it to another device
+                {accountsConfigured ? (
+                  <>
+                    , or{" "}
+                    <a href={signInHref("data", "/data")} className="text-[#c8b384] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                      sign in to keep it in your account
+                    </a>
+                    .
+                  </>
+                ) : (
+                  "."
+                )}
+              </>
+            )}
           </p>
         </div>
 

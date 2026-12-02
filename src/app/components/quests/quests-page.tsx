@@ -19,6 +19,7 @@ import {
   type QuestView,
 } from "@/app/lib/quests/page-state";
 import { useQuestProgress } from "@/app/lib/quests/progress-store";
+import { QuestProgressNudge } from "@/app/components/account/nudges";
 import { primeQuestList, useQuestList } from "@/app/lib/quests/query";
 import { shoppingList } from "@/app/lib/quests/shopping-list";
 import type { QuestList } from "@/app/lib/quests/types";
@@ -255,6 +256,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
           Showing saved quest data while fresh data loads.
         </p>
       )}
+      {hydrated && <QuestProgressNudge completed={progress.completed.length} />}
       <Notice notice={actions.notice} onDismiss={actions.dismiss} />
       {body}
       {actions.dialog}

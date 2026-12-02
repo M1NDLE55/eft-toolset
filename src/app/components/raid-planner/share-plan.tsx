@@ -19,6 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { iconButton } from "./ui";
+import { PlanLiveNudge } from "@/app/components/account/nudges";
 
 const LONG_URL_THRESHOLD = 8000;
 
@@ -156,6 +157,8 @@ export function SharePlan({ plan }: { plan: RaidPlan }) {
             This link is long because of detailed freehand drawings. Some messengers cut off long links.
           </p>
         )}
+
+        <PlanLiveNudge />
 
         <DialogFooter className="gap-2 sm:items-center sm:justify-between">
           <p className="text-xs text-[#888] max-sm:order-first">

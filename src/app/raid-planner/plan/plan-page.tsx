@@ -5,6 +5,7 @@ import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
 import { usePlans } from "@/app/lib/raid-planner/store";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { LocalMissing } from "@/components/local-missing";
+import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { MapStageSkeleton } from "@/app/components/raid-planner/map-chrome";
 import { PlanEditor } from "@/app/components/raid-planner/plan-editor";
 
@@ -15,7 +16,7 @@ export function PlanPage() {
 
   if (!hydrated) return <MapStageSkeleton>Loading plan</MapStageSkeleton>;
   if (!plan) {
-    return <LocalMissing title="Plan not found" backHref="/raid-planner" backLabel="Back to plans" />;
+    return <MovedOrMissing kind="plan" id={id} />;
   }
   const config = getMapConfig(plan.mapKey);
   if (!config) {

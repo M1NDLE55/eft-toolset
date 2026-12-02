@@ -16,7 +16,7 @@ import { traderLabel } from "@/app/lib/builds/price";
 import { copyText } from "@/app/lib/browser/clipboard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LocalMissing } from "@/components/local-missing";
+import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { PriceSourcesControl } from "@/app/components/gun-builder/stats-panel";
 import { formatRub, modeLabel, shownPrice, taskHint } from "@/app/components/gun-builder/format";
 import { PriceSource } from "@/app/components/gun-builder/price-source";
@@ -54,7 +54,7 @@ export function BuildListPage() {
     );
   }
   if (!build) {
-    return <LocalMissing title="Build not found" backHref="/gun-builder" backLabel="Back to builds" />;
+    return <MovedOrMissing kind="build" id={params.build} suffix="/list" />;
   }
   return <ShoppingList key={build.id} build={build} />;
 }

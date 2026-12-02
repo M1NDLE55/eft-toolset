@@ -1019,8 +1019,27 @@ mutations replayed to `POST /api/library/mutations`; one tab per account (Web Lo
 feed and drains the queue, and other tabs hear about changes on a BroadcastChannel. Every plan in the
 user's index is cached and editable offline as queued op batches, replayed under the live rules. The
 browser stores (`builds/store.ts`, `item-groups/store.ts`, `raid-planner/store.ts`) choose the
-account or the browser, so pages didn't change. Settings and quest progress sync is ready on the
-server (newest change wins; quest progress reports clashes) but no settings store writes to it yet.
+account or the browser, so pages didn't change. Quest progress and preferences keep the browser's own
+stores as the working copy and sync through the account's settings (`settings-sync.ts`): every change
+is sent with `setSetting`, and another device's change is written back into the store. Preferences
+take the newest change; quest progress is spread over 16 settings per game mode (by the last
+character of each id, so each stays under the 16 KB setting cap), and a clash on one is settled in
+the browser by keeping every tick from both. The first time an account is used in a browser that has
+progress or changed preferences of its own, the "Move to your account" step merges them first
+(every tick from either, the newest preference); until then nothing syncs.
+
+### Sign-in nudges
+
+Signed-out visitors on a server with accounts see a few quiet sign-in prompts (`src/app/lib/nudges/`,
+`components/account/nudges.tsx`): a line under the builds, plans and item group lists and on the
+quest tracker, and a box in the raid plan Share dialog. At most one per page, never in a visitor's
+first session, never on item, SEO, map or editor pages, and never as a popup. Their state is one
+localStorage key, `eft-toolset:nudges`. Each signs in with `?return=` to the same page and a
+`placement` sealed into the sign-in state, so `account.sign_in` is counted against the nudge
+(USAGE_STATS.md). After the move step, old browser URLs of moved builds and plans redirect to the
+account's copies (`moved-ids.ts`). Browser caps on builds, item groups and plans, and the plan
+editor's caps, match the account's, so a browser's library always fits in an account; a browser that
+saved more before keeps it all and only can't add more.
 
 ### Development sign-in
 

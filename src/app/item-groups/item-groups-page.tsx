@@ -14,6 +14,10 @@ import { useAccountView } from "@/app/lib/account-sync/account-session";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
 import { useCatalog } from "@/app/lib/cache/hooks";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
+import { readBrowserLibrary } from "@/app/components/account/library-migration";
+import { LibraryPlaceLine } from "@/app/components/account/nudges";
+import { MAX_GROUPS } from "@/app/lib/item-groups/limits";
+import { capMessage } from "@/app/lib/storage/caps";
 
 export function ItemGroupsPage() {
   const router = useRouter();
@@ -21,13 +25,21 @@ export function ItemGroupsPage() {
   const account = useAccountView();
   const hydrated = useHydrated();
   const { itemsByName } = useCatalog();
+  // Signed out, the starter group shows until something is saved; it doesn't count as the visitor's own.
+  const saved = !hydrated ? 0 : account ? groups.length : readBrowserLibrary().groups.length;
+  const atCap = hydrated ? capMessage("item groups", groups.length, MAX_GROUPS) : null;
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Item groups</h1>
-          <p className="mt-1 text-sm text-[#888]">Watchlists with live prices, saved {account ? "to your account" : "in this browser"}.</p>
+          <p className="mt-1 text-sm text-[#888]">Watchlists with live prices.</p>
+          {hydrated && (
+            <div className="mt-1">
+              <LibraryPlaceLine placement="groups-list" count={saved} />
+            </div>
+          )}
         </div>
         <NameDialog
           trigger={
@@ -46,6 +58,12 @@ export function ItemGroupsPage() {
           }}
         />
       </div>
+
+      {atCap && (
+        <p role="status" className="border border-[#3a3326] bg-[#0e0d0b] px-3 py-2 text-sm text-[#ccc]">
+          {atCap}
+        </p>
+      )}
 
       {!hydrated ? (
         <div className="flex flex-col gap-2">

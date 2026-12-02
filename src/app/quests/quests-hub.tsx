@@ -36,8 +36,8 @@ export function QuestsHub({ loaded }: { loaded: { gameMode: GameMode; list: Ques
         <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov quests</h1>
         <p className="max-w-3xl text-sm text-[#999]">
           Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
-          remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is saved in this browser, separately
-          for PVP and PVE; switch modes in the header. Keys for each map are on{" "}
+          remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP and PVE;
+          switch modes in the header. Keys for each map are on{" "}
           <Link href="/keys" className="text-[#c8b384] underline underline-offset-2">
             keys by map
           </Link>

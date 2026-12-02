@@ -13,7 +13,9 @@ import { AccountPlanRows } from "./account-plans";
 import { downloadPlanFile, readPlanFile } from "@/app/lib/raid-planner/plan-file";
 import { formatDistance, routeLength } from "@/app/lib/raid-planner/route-distance";
 import { prefetchMap } from "@/app/lib/raid-planner/prefetch";
-import { MAX_PLAN_NAME_LENGTH } from "@/app/lib/raid-planner/limits";
+import { MAX_PLAN_NAME_LENGTH, MAX_PLANS } from "@/app/lib/raid-planner/limits";
+import { capMessage } from "@/app/lib/storage/caps";
+import { LibraryPlaceLine } from "@/app/components/account/nudges";
 import { getDefaultLayers } from "@/app/lib/raid-planner/layer-options";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { useGameMode } from "@/components/game-mode/context";
@@ -60,6 +62,7 @@ export function PlansHome() {
   const [importing, setImporting] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const atCap = hydrated && !account ? capMessage("raid plans", plans.length, MAX_PLANS) : null;
 
   function run(action: () => void, fallback: string) {
     setNotice("");
@@ -195,6 +198,11 @@ export function PlansHome() {
             <p className="mt-1 max-w-xl text-sm text-[#999]">
               Draw routes, arrows and callouts on interactive maps, then share the plan with your squad as a link.
             </p>
+            {hydrated && (account || plans.length > 0) && (
+              <div className="mt-1">
+                <LibraryPlaceLine placement="plans-list" count={plans.length} />
+              </div>
+            )}
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full">
             <input
@@ -237,6 +245,11 @@ export function PlansHome() {
         {actionError && !createOpen && (
           <p role="alert" className="border border-red-900/60 bg-[#090909] px-3 py-2 text-sm text-red-200">
             {actionError}
+          </p>
+        )}
+        {atCap && !actionError && (
+          <p role="status" className="border border-[#3a3326] bg-[#0e0d0b] px-3 py-2 text-sm text-[#ccc]">
+            {atCap}
           </p>
         )}
         {notice && !actionError && (
