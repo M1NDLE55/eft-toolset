@@ -43,7 +43,7 @@ describe("raid-plan validation", () => {
       notes: [],
     }));
     localStorage.setItem("eft-toolset:raid-plans", JSON.stringify({ version: 1, data: plans }));
-    expect(() => createPlan("One more", "customs")).toThrow(/at most 500 plans/i);
+    expect(() => createPlan("One more", "customs")).toThrow(`You have ${MAX_PLANS} raid plans, the most there's room for.`);
   });
 
   it("trims and bounds plan names on creation", () => {

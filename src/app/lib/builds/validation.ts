@@ -1,10 +1,10 @@
 import type { GunBuild } from "@/app/lib/types/gunBuilder";
 import { isSafeTimestamp } from "@/app/lib/text-safety";
-import { MAX_BUILD_NAME_LENGTH, MAX_BUILDS } from "./limits";
+import { MAX_BUILD_NAME_LENGTH, MAX_STORED_BUILDS } from "./limits";
 import { isBuildTree, isValidBuildId } from "./tree";
 
 export function isBuildList(value: unknown): value is GunBuild[] {
-  return Array.isArray(value) && value.length <= MAX_BUILDS && value.every(isGunBuild);
+  return Array.isArray(value) && value.length <= MAX_STORED_BUILDS && value.every(isGunBuild);
 }
 
 export function isGunBuild(value: unknown): value is GunBuild {

@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "@/app/lib/navigation/hooks";
 import { AlertTriangle, ArrowLeft, Copy, GitCompareArrows, ListChecks, LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import type { BuildNode, GunBuild } from "@/app/lib/types/gunBuilder";
-import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
+import { useAccountMode, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import {
   deleteBuild,
   duplicateBuild,
@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NameDialog } from "@/components/name-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { LocalMissing } from "@/components/local-missing";
+import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { BuildCanvas } from "@/app/components/gun-builder/build-canvas";
 import { StatsPanel, missingKey } from "@/app/components/gun-builder/stats-panel";
 import { OptimizerDialog } from "@/app/components/gun-builder/optimizer-dialog";
@@ -76,7 +76,7 @@ export function BuildPage() {
 
   if (!hydrated) return <EditorSkeleton />;
   if (!build) {
-    return <LocalMissing title="Build not found" backHref="/gun-builder" backLabel="Back to builds" />;
+    return <MovedOrMissing kind="build" id={params.build} />;
   }
   return <BuildEditor key={build.id} build={build} />;
 }
@@ -100,6 +100,7 @@ function EditorSkeleton() {
 
 function BuildEditor({ build }: { build: GunBuild }) {
   const router = useRouter();
+  const account = useAccountMode() === "account";
   const ids = useMemo(() => collectItemIds(build.root), [build.root]);
   const { items, loading, refreshing, unavailable, error, retry, gameMode } = useGunItems(ids, "full");
   const priceSources = usePriceSources();
@@ -385,7 +386,9 @@ function BuildEditor({ build }: { build: GunBuild }) {
               </Button>
             }
             title={`Delete “${build.name}”?`}
-            description="This permanently removes the build from this browser."
+            description={
+              account ? "This deletes the build from your account, on every device you sign in on." : "This permanently removes the build from this browser."
+            }
             confirmLabel="Delete build"
             onConfirm={() =>
               run(() => {

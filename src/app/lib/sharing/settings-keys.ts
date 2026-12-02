@@ -1,6 +1,8 @@
 /**
  * Settings that sync between a user's devices, one row per key (§6.1). Preferences take the newest
- * change; quest progress, which is real work, is kept per quest and asks when two devices disagree.
+ * change; quest progress, which is real work, reports a clash when two devices disagree. The browser
+ * spreads each game mode's progress over several `quest-progress:<mode>-<bucket>` keys and settles
+ * clashes by keeping every tick (account-sync/settings-merge.ts).
  */
 export const SYNCED_PREFERENCES = [
   "settings:home-layout",

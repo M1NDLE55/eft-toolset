@@ -1,7 +1,8 @@
 import { base64url, fromBase64url } from "@/app/lib/sharing/ids";
+import type { NudgePlacement } from "@/app/lib/usage/catalog";
 
 /**
- * The sign-in state cookie (§15): `{ state, intent?, returnPath? }`, encrypted and authenticated
+ * The sign-in state cookie (§15): `{ state, intent?, returnPath?, placement? }`, encrypted and authenticated
  * with AES-GCM under a key derived from WORKOS_COOKIE_PASSWORD, so the browser can neither read nor
  * change where it will be sent or what will be done for it. The intent is what the visitor clicked
  * before signing in ("Save a copy", "Join"); the callback completes it once, then clears the cookie.
@@ -12,6 +13,8 @@ export interface SignInState {
   state: string;
   intent?: SignInIntent;
   returnPath?: string;
+  /** The sign-in nudge the visitor clicked, so account.sign_in can record which one led to it. */
+  placement?: NudgePlacement;
   /** Unix ms; the cookie's Max-Age also bounds it. */
   expiresAt: number;
 }

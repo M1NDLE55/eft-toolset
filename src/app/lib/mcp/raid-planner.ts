@@ -25,15 +25,10 @@ import { floorAt } from "@/app/lib/raid-planner/floors";
 import { encodePlanSharePayload, slugifyPlanName } from "@/app/lib/raid-planner/share";
 import { MAX_SHARE_LINK_LENGTH } from "@/app/lib/share-codec";
 import {
-  MAX_DRAWINGS,
   MAX_LAYERS,
-  MAX_NOTE_BODY_LENGTH,
   MAX_NOTE_TITLE_LENGTH,
-  MAX_NOTES,
   MAX_PLAN_NAME_LENGTH,
-  MAX_POINTS_PER_DRAWING,
-  MAX_ROUTE_POINTS,
-  MAX_TOTAL_DRAWING_POINTS,
+  PLAN_EDIT_LIMITS,
 } from "@/app/lib/raid-planner/limits";
 import { PLAN_COLORS, type GamePoint, type RaidPlan } from "@/app/lib/raid-planner/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
@@ -276,27 +271,27 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       inputSchema: {
         map: z.string().min(1).max(80).describe("Map key or name."),
         name: z.string().max(MAX_PLAN_NAME_LENGTH).optional().describe("Default: the first and last named places."),
-        route: z.array(pointSchema).max(MAX_ROUTE_POINTS).default([]).describe("Waypoints in order."),
+        route: z.array(pointSchema).max(PLAN_EDIT_LIMITS.routePoints).default([]).describe("Waypoints in order."),
         drawings: z
           .array(
             z.object({
               kind: z.enum(["pen", "arrow"]),
               color: z.string().max(20).optional().describe(`${Object.keys(COLOR_NAMES).join(", ")}. Default red.`),
-              points: z.array(pointSchema).min(2).max(MAX_POINTS_PER_DRAWING),
+              points: z.array(pointSchema).min(2).max(PLAN_EDIT_LIMITS.pointsPerDrawing),
             })
           )
-          .max(MAX_DRAWINGS)
+          .max(PLAN_EDIT_LIMITS.drawings)
           .default([]),
         notes: z
           .array(
             z.object({
               at: pointSchema,
               title: z.string().max(MAX_NOTE_TITLE_LENGTH),
-              body: z.string().max(MAX_NOTE_BODY_LENGTH).default(""),
+              body: z.string().max(PLAN_EDIT_LIMITS.noteBodyLength).default(""),
               color: z.string().max(20).optional().describe("Default tan."),
             })
           )
-          .max(MAX_NOTES)
+          .max(PLAN_EDIT_LIMITS.notes)
           .default([]),
         layers: z
           .array(z.string().max(120))
@@ -312,9 +307,9 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       noteSubject({ kind: "map", id: config.key });
       // Checked before any names are resolved, so an oversized plan costs nothing to refuse.
       const drawingPoints = drawings.reduce((total, drawing) => total + drawing.points.length, 0);
-      if (drawingPoints > MAX_TOTAL_DRAWING_POINTS) {
+      if (drawingPoints > PLAN_EDIT_LIMITS.drawingPoints) {
         throw new InputError(
-          `The plan has ${drawingPoints} drawing points; the limit is ${MAX_TOTAL_DRAWING_POINTS}. Simplify the drawings.`
+          `The plan has ${drawingPoints} drawing points; the limit is ${PLAN_EDIT_LIMITS.drawingPoints}. Simplify the drawings.`
         );
       }
       const needsPlaces = [...route, ...drawings.flatMap((d) => d.points), ...notes.map((n) => n.at)].some(

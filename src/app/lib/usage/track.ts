@@ -1,4 +1,4 @@
-import { type DurationBucket, type PageErrorKind, type UsageOutcome, type UsageRoute, type WebEventName } from "./catalog";
+import { type DurationBucket, type NudgePlacement, type PageErrorKind, type UsageOutcome, type UsageRoute, type WebEventName } from "./catalog";
 
 /**
  * Sends one anonymous usage event from the browser to /api/usage with navigator.sendBeacon: no
@@ -14,6 +14,7 @@ export interface TrackFields {
   duration?: DurationBucket;
   route?: UsageRoute;
   errorKind?: PageErrorKind;
+  placement?: NudgePlacement;
 }
 
 export const USAGE_ENDPOINT = "/api/usage";

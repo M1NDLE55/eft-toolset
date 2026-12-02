@@ -165,6 +165,12 @@ function Body({ state }: { state: State }) {
         <Panel title="Countries">
           <RankedBars rows={stats.countries} />
         </Panel>
+        <Panel title="Sign-in nudges">
+          <SimpleTable
+            head={["Placement", "Shown", "Clicks", "Dismissed", "Sign-ins"]}
+            rows={stats.nudges.map((row) => [row.placement, formatNumber(row.shown), formatNumber(row.clicks), formatNumber(row.dismissals), formatNumber(row.signIns)])}
+          />
+        </Panel>
         <Panel title="New accounts per day">
           <SimpleTable
             head={["Day", "New accounts"]}

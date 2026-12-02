@@ -14,7 +14,8 @@ summary endpoint. The code is in `src/app/lib/usage/`; the tests are in `tests/u
 This is enforced by construction, not by care at each call site:
 
 - An event is a name from the catalogue below plus a few fields, each from a closed list (game
-  mode, outcome, duration bucket, MCP tool name, route pattern, page error kind) or a game id checked against its
+  mode, outcome, duration bucket, MCP tool name, route pattern, page error kind, sign-in nudge
+  placement) or a game id checked against its
   format (a 24-character tarkov.dev id, or a map key from the map list). `checkedEvent` in
   `record.ts` refuses anything else, including any extra field.
 - Rows are built column by column from those fields (`usageDataPoint`); there is no column for
@@ -49,7 +50,7 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | Event | Source | Feature | Fields | Recorded when |
 | --- | --- | --- | --- | --- |
 | `mcp.tool_call` | mcp | mcp | tool, weapon/item/map id, game mode, outcome, duration | Every MCP tool call (`runTool`) |
-| `account.sign_in` | server | account | outcome | Website sign-in finishes or fails |
+| `account.sign_in` | server | account | outcome, placement | Website sign-in finishes or fails. The placement is the sign-in nudge the visitor started from, carried in the sealed sign-in state; empty for a plain sign-in |
 | `account.delete` | server | account | outcome | An account is deleted |
 | `link.create` | server | sharing | | A view, copy or invite link is made on the website |
 | `link.copy` | server | sharing | | Something is copied into an account from a link (also after signing in to copy) |
@@ -74,6 +75,9 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `data.import` | web | data | outcome | A backup is restored |
 | `mode.switch` | web | game-mode | game mode | The PVP/PVE switch is used |
 | `mcp.setup_copy` | web | mcp | | An MCP setup snippet is copied |
+| `nudge.shown` | web | account | route pattern, placement | A sign-in nudge is shown to a signed-out visitor. At most once per placement per page view |
+| `nudge.click` | web | account | route pattern, placement | A sign-in nudge's sign-in link or button is clicked |
+| `nudge.dismiss` | web | account | route pattern, placement | A sign-in nudge is dismissed |
 
 The sharing events count website requests only; the same actions over MCP (`share_link`,
 `copy_from_link`, `join_raid_plan`, `report_content`) are counted once, as `mcp.tool_call`.
@@ -97,7 +101,7 @@ the daily summary list `stale_build` and `chunk_reload` with the other kinds, la
 and leave them out of errors by page, the daily error total and the error spike check. The kind is worked out in
 the browser from the error's type and name (`page-error.ts`); the error's message is never sent.
 Every page built since kinds were added sends one, so a `page.error` row with layout version `2`
-and no kind came from a page still running code from before then (an open tab, or a page the
+or later and no kind came from a page still running code from before then (an open tab, or a page the
 service worker served from its cache), and the dashboard shows it as `unknown`. A code chunk that
 doesn't download is first fetched again by itself, once the site answers: a part of a page (the map)
 by a fresh URL, which records nothing, and a page's own code by reloading the page, which records
@@ -105,6 +109,15 @@ by a fresh URL, which records nothing, and a page's own code by reloading the pa
 failure after that is recorded as `chunk_load`. A chunk that downloads but throws while it starts (a
 bug in it, or code the browser can't run) rejects with that error, not a download failure, and is
 recorded as `crash`.
+
+Sign-in nudge placements (`NUDGE_PLACEMENTS` in `catalog.ts`): `plan-share` (the "Plan it together,
+live" box in the raid plan Share dialog), `builds-list`, `plans-list` and `groups-list` (the "Saved in
+this browser · Sign in…" line on the builds, raid plans and item groups lists), `quests` (the quest
+tracker's line), `group-share` (the sign-in gate in the item group Share dialog), `settings` (the
+account section's sign-in button) and `data` (the sign-in link on `/data`). A nudge's sign-in link
+passes its placement as `/auth/sign-in?placement=…`; anything outside the list is ignored. Nudges show
+only to signed-out visitors, so the three nudge events come from signed-out ids; the `account.sign_in`
+that follows tells how many of those clicks became sign-ins.
 
 Adding an event: add it to `USAGE_EVENTS` with the fields it may carry, call `trackUsage` (browser)
 or `recordUsage` (server), and add a row here. A new page route also needs adding to `USAGE_ROUTES`;
@@ -126,11 +139,12 @@ samples per index value, so a low-cardinality index keeps rare events while comm
 | `blob8` | outcome |
 | `blob9` | duration bucket |
 | `blob10` | country |
-| `blob11` | layout version: `2`, or `1` for rows from before `blob16` was added |
+| `blob11` | layout version: `3`; `2` for rows from before `blob17` was added, `1` from before `blob16` |
 | `blob12`, `blob13` | anonymous daily and weekly ids |
 | `blob14` | signed in: `1`, `0`, or empty when unknown |
 | `blob15` | route pattern |
 | `blob16` | page error kind (empty on rows from layout version `1`) |
+| `blob17` | sign-in nudge placement (empty on rows from layout versions `1` and `2`) |
 
 Counts use `SUM(_sample_interval)`, which stays right under sampling. Unique counts use
 `count(DISTINCT blob12)`, which is exact while nothing is sampled and slightly low if Analytics
@@ -144,13 +158,14 @@ months (https://developers.cloudflare.com/analytics/analytics-engine/limits/).
   isolate (a burst of 60, then one every two seconds), per IP across isolates (`WEB_IP_LIMITER`) and
   per isolate overall (429). Answers 204 with no body. The IP is used for the rate limit and the
   hashed id only.
-- `GET /api/admin/stats?days=7|30|90`: the dashboard's data. Needs a website session whose WorkOS
+- `GET /api/admin/stats?days=7|30|90`: the dashboard's data, including sign-in nudges by placement. Needs a website session whose WorkOS
   user id is in `STATS_ADMIN_USER_IDS` (401 signed out, 403 not listed, 404 when the list is empty).
 - `GET /api/admin/stats/daily?date=YYYY-MM-DD` (default yesterday, UTC): one day's summary for
   scripts. Needs `Authorization: Bearer <STATS_READ_TOKEN>`, compared in constant time (401
   otherwise, 404 when the token isn't set). Returns visitors (signed in and out), page views, active
   accounts, new and total accounts, events, the web/MCP/server split, top features, pages, MCP tools,
-  weapons, maps and items, errors by MCP tool, by page and by kind (`stale_build`, an old version's page that
+  weapons, maps and items, sign-in nudges by placement (shown, clicks, dismissals and the sign-ins
+  that started from each), errors by MCP tool, by page and by kind (`stale_build`, an old version's page that
   reloaded by itself, is listed by kind only, not in the total), and a spike check (value, seven-day
   average, ratio, flag) for visitors, page views, events, MCP calls and errors. A spike is at least
   twice the average and at least 20 more.
@@ -171,7 +186,7 @@ WorkOS's user list (creation dates only, counted at most hourly) and are never j
 
 Pricing for Analytics Engine writes and SQL API reads is at
 https://developers.cloudflare.com/analytics/analytics-engine/pricing/. Each event is one row; a
-dashboard load is ten queries and a daily summary six, each cached for five minutes.
+dashboard load is eleven queries and a daily summary seven, each cached for five minutes.
 
 ## Local development
 

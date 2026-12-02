@@ -10,7 +10,7 @@ import {
   MAX_NOTE_TITLE_LENGTH,
   MAX_PLAN_ID_LENGTH,
   MAX_PLAN_NAME_LENGTH,
-  MAX_PLANS,
+  MAX_STORED_PLANS,
   MAX_POINTS_PER_DRAWING,
   MAX_ROUTE_POINTS,
   MAX_TOTAL_DRAWING_POINTS,
@@ -119,7 +119,7 @@ export function isPlan(value: unknown): value is RaidPlan {
 }
 
 export function isPlanList(value: unknown): value is RaidPlan[] {
-  return Array.isArray(value) && value.length <= MAX_PLANS && value.every(isPlan);
+  return Array.isArray(value) && value.length <= MAX_STORED_PLANS && value.every(isPlan);
 }
 
 function pickPoint(point: GamePoint): GamePoint {

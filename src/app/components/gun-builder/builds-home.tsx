@@ -9,7 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
+import { useAccountMode, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
+import { MAX_BUILDS } from "@/app/lib/builds/limits";
+import { capMessage } from "@/app/lib/storage/caps";
+import { LibraryPlaceLine } from "@/app/components/account/nudges";
 import { deleteBuild, duplicateBuild, sortBuilds, useBuilds } from "@/app/lib/builds/store";
 import { collectItemIds, countParts } from "@/app/lib/builds/tree";
 import { prefetchBuildItems } from "@/app/lib/cache/gunBuilder";
@@ -30,7 +33,9 @@ export function BuildsHome() {
   const [filter, setFilter] = useState("");
   const [actionError, setActionError] = useState("");
   const { gameMode } = useGameMode();
+  const account = useAccountMode() === "account";
   const intent = useRef<number | undefined>(undefined);
+  const atCap = hydrated ? capMessage("builds", builds.length, MAX_BUILDS) : null;
 
   function prefetch(build: GunBuild, delay: number) {
     window.clearTimeout(intent.current);
@@ -63,9 +68,12 @@ export function BuildsHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov gun builder</h1>
-          <p className="mt-1 text-sm text-[#888]">
-            Mod any weapon part by part, compare ergonomics, recoil and cost, and share builds. Saved in this browser.
-          </p>
+          <p className="mt-1 text-sm text-[#888]">Mod any weapon part by part, compare ergonomics, recoil and cost, and share builds.</p>
+          {hydrated && (
+            <div className="mt-1">
+              <LibraryPlaceLine placement="builds-list" count={builds.length} />
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
           {hydrated && builds.length >= 2 && (
@@ -89,6 +97,11 @@ export function BuildsHome() {
       {actionError && (
         <p role="alert" className="border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-200">
           {actionError}
+        </p>
+      )}
+      {atCap && !actionError && (
+        <p role="status" className="border border-[#3a3326] bg-[#0e0d0b] px-3 py-2 text-sm text-[#ccc]">
+          {atCap}
         </p>
       )}
 
@@ -184,7 +197,11 @@ export function BuildsHome() {
                         </Button>
                       }
                       title={`Delete “${build.name}”?`}
-                      description="This permanently removes the build from this browser."
+                      description={
+                        account
+                          ? "This deletes the build from your account, on every device you sign in on."
+                          : "This permanently removes the build from this browser."
+                      }
                       confirmLabel="Delete build"
                       onConfirm={() => run(() => deleteBuild(build.id))}
                     />

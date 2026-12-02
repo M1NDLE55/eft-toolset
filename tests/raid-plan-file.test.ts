@@ -84,7 +84,7 @@ describe("raid plan files", () => {
   });
 
   it("caps the number of plans and the file size", async () => {
-    expect(() => parsePlanFile(fileWith(Array.from({ length: MAX_PLANS + 1 }, () => plan())))).toThrow(/At most 500/);
+    expect(() => parsePlanFile(fileWith(Array.from({ length: MAX_PLANS + 1 }, () => plan())))).toThrow(`At most ${MAX_PLANS} can be imported`);
     expect(() => parsePlanFile(" ".repeat(MAX_PLAN_FILE_BYTES + 1))).toThrow(/too large/);
     const huge = { size: MAX_PLAN_FILE_BYTES + 1, text: () => Promise.reject(new Error("should not read")) } as unknown as Blob;
     await expect(readPlanFile(huge)).rejects.toThrow(/too large/);

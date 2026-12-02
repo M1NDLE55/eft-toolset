@@ -9,12 +9,9 @@ import { simplifyPoints } from "@/app/lib/raid-planner/simplify";
 import { buildPlanLayers } from "@/app/lib/raid-planner/plan-layers";
 import { createId } from "@/app/lib/id";
 import {
-  MAX_DRAWINGS,
-  MAX_NOTES,
-  MAX_POINTS_PER_DRAWING,
-  MAX_ROUTE_POINTS,
-  MAX_TOTAL_DRAWING_POINTS,
+  PLAN_EDIT_LIMITS,
 } from "@/app/lib/raid-planner/limits";
+import { capMessage } from "@/app/lib/storage/caps";
 import { MapCanvas } from "./map-canvas";
 
 const PEN_TOLERANCE_METERS = 0.5;
@@ -131,11 +128,11 @@ function PlanOverlay({
       const { plan: latest, color: drawingColor } = current();
       const totalPoints = latest.drawings.reduce((total, entry) => total + entry.points.length, 0);
       if (
-        points.length > MAX_POINTS_PER_DRAWING ||
-        latest.drawings.length >= MAX_DRAWINGS ||
-        totalPoints + points.length > MAX_TOTAL_DRAWING_POINTS
+        points.length > PLAN_EDIT_LIMITS.pointsPerDrawing ||
+        latest.drawings.length >= PLAN_EDIT_LIMITS.drawings ||
+        totalPoints + points.length > PLAN_EDIT_LIMITS.drawingPoints
       ) {
-        reportLimit("This plan has reached its drawing limit.");
+        reportLimit("This plan has as much drawing as a plan can hold. Remove a drawing to add another.");
         return;
       }
       change((plan) => ({
@@ -213,15 +210,15 @@ function PlanOverlay({
     const handleClick = (event: L.LeafletMouseEvent) => {
       const { tool: activeTool, color: noteColor, plan: latest } = current();
       if (activeTool === "route") {
-        if (latest.route.length >= MAX_ROUTE_POINTS) {
-          reportLimit("This plan has reached its route-point limit.");
+        if (latest.route.length >= PLAN_EDIT_LIMITS.routePoints) {
+          reportLimit(capMessage("route points in this plan", latest.route.length, PLAN_EDIT_LIMITS.routePoints)!);
           return;
         }
         const position = latLngToGame(event.latlng);
         change((plan) => ({ ...plan, route: [...plan.route, { id: createId(), position }] }));
       } else if (activeTool === "note") {
-        if (latest.notes.length >= MAX_NOTES) {
-          reportLimit("This plan has reached its note limit.");
+        if (latest.notes.length >= PLAN_EDIT_LIMITS.notes) {
+          reportLimit(capMessage("notes in this plan", latest.notes.length, PLAN_EDIT_LIMITS.notes)!);
           return;
         }
         const position = latLngToGame(event.latlng);

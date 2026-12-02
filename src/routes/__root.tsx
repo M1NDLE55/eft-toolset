@@ -13,6 +13,8 @@ import { ContentScaleSync } from "@/app/components/global/content-scale";
 import { SyncStatus } from "@/app/components/account/sync-status";
 import { LivePricesPaused } from "@/app/components/global/live-prices-paused";
 import { LibraryMigration } from "@/app/components/account/library-migration";
+import { SettingsSync } from "@/app/components/account/settings-sync";
+import { SignedInNotice } from "@/app/components/account/signed-in-notice";
 import { contentScaleScript } from "@/app/lib/settings/content-scale";
 import { pageHead } from "@/app/lib/seo/metadata";
 
@@ -72,6 +74,8 @@ function RootDocument({ children }: { children: ReactNode }) {
         <SyncStatus />
         <LivePricesPaused />
         <LibraryMigration />
+        <SettingsSync />
+        <SignedInNotice />
         <CloudflareAnalytics />
         <UsagePageViews />
         <Scripts />

@@ -3,7 +3,7 @@
  * laid out in Workers Analytics Engine. USAGE_STATS.md describes each event for people.
  *
  * Anonymous by construction: an event is a name plus a few fields from closed lists (game mode,
- * outcome, duration bucket, MCP tool name, route pattern, page error kind) and at most one game id (a weapon, item or
+ * outcome, duration bucket, MCP tool name, route pattern, page error kind, sign-in nudge placement) and at most one game id (a weapon, item or
  * map). There is no field for a user id, IP address, cookie, free text or a raw URL, so none can be
  * recorded. The server adds a daily and a weekly anonymous id (identity.ts): a keyed hash whose key
  * is deleted when the day or week ends, so it can't be traced back to anyone afterwards.
@@ -32,6 +32,8 @@ export interface UsageEventSpec {
   route?: boolean;
   /** Only page.error: what kind of failure it was (PAGE_ERROR_KINDS), never the error's text. */
   errorKind?: boolean;
+  /** Only the nudge events and account.sign_in: which sign-in nudge it was (NUDGE_PLACEMENTS). */
+  placement?: boolean;
 }
 
 export const USAGE_EVENTS = {
@@ -39,7 +41,8 @@ export const USAGE_EVENTS = {
   "mcp.tool_call": { feature: "mcp", source: "mcp", tool: true, subject: "any", gameMode: true, outcome: true, duration: true },
 
   // Server-side actions.
-  "account.sign_in": { feature: "account", source: "server", outcome: true },
+  // The placement is the sign-in nudge the visitor came from, sealed in the sign-in state; none for a plain sign-in.
+  "account.sign_in": { feature: "account", source: "server", outcome: true, placement: true },
   "account.delete": { feature: "account", source: "server", outcome: true },
 
   // Sharing, recorded by the server when a website request succeeds. The same actions over MCP are
@@ -69,6 +72,10 @@ export const USAGE_EVENTS = {
   "data.import": { feature: "data", source: "web", outcome: true },
   "mode.switch": { feature: "game-mode", source: "web", gameMode: true },
   "mcp.setup_copy": { feature: "mcp", source: "web" },
+  // Sign-in nudges: shown once per placement per page view, clicked (to sign in), or dismissed.
+  "nudge.shown": { feature: "account", source: "web", route: true, placement: true },
+  "nudge.click": { feature: "account", source: "web", route: true, placement: true },
+  "nudge.dismiss": { feature: "account", source: "web", route: true, placement: true },
 } as const satisfies Record<string, UsageEventSpec>;
 
 export type UsageEventName = keyof typeof USAGE_EVENTS;
@@ -94,6 +101,19 @@ export const PAGE_ERROR_KINDS = ["unavailable", "chunk_load", "network", "crash"
 export type PageErrorKind = (typeof PAGE_ERROR_KINDS)[number];
 /** The kinds that record a page reloading by itself, not an error the visitor saw. */
 export const UNSEEN_PAGE_ERROR_KINDS = ["stale_build", "chunk_reload"] as const satisfies readonly PageErrorKind[];
+
+/**
+ * Where a sign-in nudge sits, so its shows, clicks and the sign-ins it led to can be told apart even
+ * when two share a route: the raid plan Share dialog's live-planning box, the "Saved in this browser"
+ * line on the builds, plans and item groups lists, the quest tracker's line, the item group Share
+ * dialog's sign-in gate, the Settings account section, and the /data page.
+ */
+export const NUDGE_PLACEMENTS = ["plan-share", "builds-list", "plans-list", "groups-list", "quests", "group-share", "settings", "data"] as const;
+export type NudgePlacement = (typeof NUDGE_PLACEMENTS)[number];
+
+export function isNudgePlacement(value: unknown): value is NudgePlacement {
+  return typeof value === "string" && (NUDGE_PLACEMENTS as readonly string[]).includes(value);
+}
 
 /** Durations are kept only as one of these buckets. */
 export const DURATION_BUCKETS = ["<100ms", "100ms-1s", "1-5s", "5-20s", "20s+"] as const;
@@ -144,6 +164,7 @@ export interface UsageEvent {
   duration?: DurationBucket;
   route?: UsageRoute;
   errorKind?: PageErrorKind;
+  placement?: NudgePlacement;
   /** Two-letter country from Cloudflare's request.cf, never from the client. */
   country?: string;
 }
@@ -156,7 +177,7 @@ export function isUsageEventName(value: unknown): value is UsageEventName {
 export const USAGE_DATASET = "eft_toolset_usage";
 
 /** Bumped if the column layout below ever changes, so old and new rows can be told apart. */
-export const USAGE_SCHEMA_VERSION = "2";
+export const USAGE_SCHEMA_VERSION = "3";
 
 /**
  * Analytics Engine columns, by position. index1 is the event name: a low-cardinality sampling key,
@@ -182,4 +203,6 @@ export const USAGE_COLUMNS = {
   route: "blob15",
   /** Added in layout version 2; empty before. */
   errorKind: "blob16",
+  /** Added in layout version 3; empty before. */
+  placement: "blob17",
 } as const;

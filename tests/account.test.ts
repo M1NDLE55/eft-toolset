@@ -188,7 +188,8 @@ describe("accounts on", () => {
       const { state, cookie } = started(await signIn(request(`/auth/sign-in?return=${encodeURIComponent(path)}`)));
       return (await callback(request(`/auth/callback?code=code_01&state=${state}`, { cookies: { [STATE_COOKIE]: cookie } }))).headers.get("location");
     };
-    expect(await landing("/gun-builder/abc?tab=parts#frag")).toBe("http://localhost:3000/gun-builder/abc?tab=parts");
+    // The page reads account=signed-in to say the visitor is signed in.
+    expect(await landing("/gun-builder/abc?tab=parts#frag")).toBe("http://localhost:3000/gun-builder/abc?tab=parts&account=signed-in");
     expect(await landing("//evil.example/steal")).toBe("http://localhost:3000/settings?account=signed-in#account");
     expect(await landing("https://evil.example")).toBe("http://localhost:3000/settings?account=signed-in#account");
     expect(await landing("/admin/reports")).toBe("http://localhost:3000/settings?account=signed-in#account");

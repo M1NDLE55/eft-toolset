@@ -4,7 +4,8 @@ import { readStore, writeStore, type StoreDefinition } from "@/app/lib/storage/v
 import { useStore } from "@/app/lib/storage/use-store";
 import { createId } from "@/app/lib/id";
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
-import { MAX_LAYERS, MAX_PLAN_NAME_LENGTH, MAX_PLANS } from "./limits";
+import { MAX_LAYERS, MAX_PLAN_NAME_LENGTH, MAX_PLANS, MAX_STORED_PLANS } from "./limits";
+import { capMessage } from "@/app/lib/storage/caps";
 import { isPlan, isPlanList } from "./plan-validation";
 import { activeLibrary } from "@/app/lib/account-sync/account-session";
 import { createAccountPlanLocally } from "@/app/lib/account-sync/plan-session";
@@ -16,7 +17,7 @@ export const PLAN_STORE: StoreDefinition<RaidPlan[]> = {
   defaultValue: () => [],
   validate: isPlanList,
   recover: (value) =>
-    Array.isArray(value) ? value.filter(isPlan).slice(0, MAX_PLANS) : undefined,
+    Array.isArray(value) ? value.filter(isPlan).slice(0, MAX_STORED_PLANS) : undefined,
 };
 
 function readPlans(): RaidPlan[] {
@@ -25,9 +26,8 @@ function readPlans(): RaidPlan[] {
 
 function appendPlan(plan: RaidPlan) {
   const plans = readPlans();
-  if (plans.length >= MAX_PLANS) {
-    throw new Error(`You can save at most ${MAX_PLANS} plans. Delete one to make room.`);
-  }
+  const atCap = capMessage("raid plans", plans.length, MAX_PLANS);
+  if (atCap) throw new Error(atCap);
   writeStore(PLAN_STORE, [...plans, plan]);
   return plan;
 }
@@ -79,7 +79,7 @@ export function importPlans(plans: RaidPlan[]): RaidPlan[] {
   if (plans.length > room) {
     throw new Error(
       room <= 0
-        ? `You already have ${MAX_PLANS} plans. Delete some to make room.`
+        ? capMessage("raid plans", existing.length, MAX_PLANS)!
         : `This file has ${plans.length} plans, but there is only room for ${room} more. Delete some plans first.`
     );
   }

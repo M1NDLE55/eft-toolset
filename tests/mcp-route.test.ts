@@ -1076,9 +1076,9 @@ describe("MCP endpoint", () => {
 
     const oversized = await call("create_raid_plan", {
       map: "factory",
-      drawings: Array.from({ length: 5 }, () => ({ kind: "pen", points: Array.from({ length: 4_100 }, () => ({ place: "nowhere" })) })),
+      drawings: Array.from({ length: 3 }, () => ({ kind: "pen", points: Array.from({ length: 1_900 }, () => ({ place: "nowhere" })) })),
     });
-    expect(oversized.text).toMatch(/^The plan has 20500 drawing points; the limit is 20000/);
+    expect(oversized.text).toMatch(/^The plan has 5700 drawing points; the limit is 5000/);
   });
 
   it("reports every plan problem at once and only warns about cosmetic ones", async () => {

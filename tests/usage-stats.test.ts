@@ -17,7 +17,7 @@ import {
   readTokenGate,
   resetStatsReaders,
 } from "@/app/lib/usage/admin";
-import { USAGE_COLUMNS, USAGE_EVENTS, USAGE_ROUTES, durationBucket, usageRoute } from "@/app/lib/usage/catalog";
+import { NUDGE_PLACEMENTS, USAGE_COLUMNS, USAGE_EVENTS, USAGE_ROUTES, durationBucket, isNudgePlacement, usageRoute } from "@/app/lib/usage/catalog";
 import { beaconEvent, postUsage, resetUsageLimits } from "@/app/lib/usage/endpoint";
 import { anonymousIds, resetUsageKeys } from "@/app/lib/usage/identity";
 import { checkedEvent, usageDataPoint, writeUsageEvent, type UsageDataPoint } from "@/app/lib/usage/record";
@@ -97,6 +97,20 @@ describe("event validation", () => {
     expect(checkedEvent({ name: "map.view", subject: { kind: "map", id: "customs", note: "x" } as never })).toBeNull();
   });
 
+  it("takes a nudge placement only from the closed list, and only on the events that carry one", () => {
+    for (const placement of NUDGE_PLACEMENTS) {
+      expect(checkedEvent({ name: "nudge.shown", route: "/gun-builder", placement })).not.toBeNull();
+    }
+    expect(checkedEvent({ name: "nudge.dismiss", placement: "quests" })).not.toBeNull();
+    expect(checkedEvent({ name: "account.sign_in", outcome: "ok", placement: "plan-share" })).not.toBeNull();
+    expect(checkedEvent({ name: "nudge.click", placement: "homepage-popup" as never })).toBeNull();
+    expect(checkedEvent({ name: "page.view", route: "/", placement: "settings" })).toBeNull();
+    expect(checkedEvent({ name: "build.create", placement: "builds-list" })).toBeNull();
+    expect(isNudgePlacement("data")).toBe(true);
+    expect(isNudgePlacement("Data")).toBe(false);
+    expect(isNudgePlacement(undefined)).toBe(false);
+  });
+
   it("keeps a two-letter country and drops anything else", () => {
     expect(checkedEvent({ name: "group.create", country: "GB" })?.country).toBe("GB");
     expect(checkedEvent({ name: "group.create", country: "XX" })?.country).toBeUndefined();
@@ -137,6 +151,9 @@ describe("beacons", () => {
     expect(beaconEvent({ event: "page.error", route: "/gun-builder", errorKind: "chunk_reload" })).toMatchObject({ errorKind: "chunk_reload" });
     expect(beaconEvent({ event: "page.error", errorKind: "Failed to fetch dynamically imported module" })).toBeNull();
     expect(beaconEvent({ event: "map.view", subject: "customs", errorKind: "crash" })).toBeNull();
+    expect(beaconEvent({ event: "nudge.shown", route: "/quests", placement: "quests" })).toMatchObject({ name: "nudge.shown", route: "/quests", placement: "quests" });
+    expect(beaconEvent({ event: "nudge.shown", placement: "anywhere" })).toBeNull();
+    expect(beaconEvent({ event: "group.create", placement: "groups-list" })).toBeNull();
     expect(beaconEvent([{ event: "group.create" }])).toBeNull();
     expect(beaconEvent("group.create")).toBeNull();
   });
@@ -438,7 +455,11 @@ describe("the admin dashboard gate", () => {
   it("lets a listed admin read the stats, which queries the SQL API server-side", async () => {
     vi.stubEnv("STATS_ADMIN_USER_IDS", USER_ID);
     const session = await sessionFor(USER_ID);
-    sqlRows = (query) => (query.includes("blob16 AS kind") ? [{ kind: "chunk_load", n: "3" }, { kind: "", n: "1" }] : []);
+    sqlRows = (query) => {
+      if (query.includes("blob16 AS kind")) return [{ kind: "chunk_load", n: "3" }, { kind: "", n: "1" }];
+      if (query.includes("GROUP BY placement")) return [{ placement: "builds-list", shown: "8", clicks: "2", dismissals: "1", sign_ins: "0" }];
+      return [];
+    };
     const response = await getAdminStats(statsRequest("/api/admin/stats?days=30", session));
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -449,6 +470,7 @@ describe("the admin dashboard gate", () => {
       { key: "chunk_load", label: "chunk_load", count: 3 },
       { key: "", label: "unknown", count: 1 },
     ]);
+    expect(body.nudges).toEqual([{ placement: "builds-list", shown: 8, clicks: 2, dismissals: 1, signIns: 0 }]);
     expect(sqlQueries.length).toBeGreaterThan(5);
     expect(sqlQueries.every((query) => query.includes("FROM eft_toolset_usage") && query.endsWith("FORMAT JSON"))).toBe(true);
     expect(sqlQueries.some((query) => query.includes("INTERVAL '30' DAY"))).toBe(true);
@@ -472,6 +494,27 @@ describe("the admin dashboard gate", () => {
     await flush();
     expect(written.map((point) => point.blobs[13])).toEqual(["1", "0"]);
     expect(written[0].blobs[11]).toBe((await anonymousIds({ userId: USER_ID })).day);
+    expectAnonymous(written);
+  });
+
+  it("records which nudge a sign-in started from and returns to the page with a signed-in note", async () => {
+    fakeApis(USER_ID);
+    const finish = async (query: string) => {
+      const started = await signIn(new Request(`${ORIGIN}/auth/sign-in?${query}`));
+      const state = new URL(started.headers.get("location")!).searchParams.get("state")!;
+      const sealed = cookieOf(started, STATE_COOKIE);
+      return authCallback(new Request(`${ORIGIN}/auth/callback?code=code_01&state=${state}`, { headers: { cookie: `${STATE_COOKIE}=${encodeURIComponent(sealed)}` } }));
+    };
+    const placed = await finish("placement=plans-list&return=%2Fraid-planner");
+    expect(placed.headers.get("location")).toBe(`${ORIGIN}/raid-planner?account=signed-in`);
+    // An existing query is kept; an unknown placement is dropped, not refused.
+    const unknown = await finish("placement=surprise&return=%2Fgun-builder%3Fsort%3Dname");
+    expect(unknown.headers.get("location")).toBe(`${ORIGIN}/gun-builder?sort=name&account=signed-in`);
+    // No return path: Settings, which already says the visitor signed in.
+    expect((await finish("placement=settings")).headers.get("location")).toBe(`${ORIGIN}/settings?account=signed-in#account`);
+    await flush();
+    const placements = written.filter((point) => point.indexes[0] === "account.sign_in").map((point) => point.blobs[Number(USAGE_COLUMNS.placement.slice(4)) - 1]);
+    expect(placements).toEqual(["plans-list", "", "settings"]);
     expectAnonymous(written);
   });
 
@@ -515,11 +558,20 @@ describe("the daily summary", () => {
     expect(denied.headers.get("www-authenticate")).toContain("Bearer");
 
     const date = new Date(Date.now() - DAY).toISOString().slice(0, 10);
-    sqlRows = (query) => (query.includes("blob16 AS kind") ? [{ kind: "unavailable", n: "2" }] : []);
+    sqlRows = (query) => {
+      if (query.includes("blob16 AS kind")) return [{ kind: "unavailable", n: "2" }];
+      if (query.includes("GROUP BY placement")) return [{ placement: "plan-share", shown: "12", clicks: "3", dismissals: "0", sign_ins: "1" }];
+      return [];
+    };
     const response = await getDailyStats(statsRequest(`/api/admin/stats/daily?date=${date}`, undefined, { Authorization: `Bearer ${TOKEN}` }));
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.errors.byKind).toEqual([{ key: "unavailable", label: "unavailable", count: 2 }]);
+    expect(body.nudges).toEqual([{ placement: "plan-share", shown: 12, clicks: 3, dismissals: 0, signIns: 1 }]);
+    const nudgeQuery = sqlQueries.find((query) => query.includes("GROUP BY placement"))!;
+    // Only rows with a placement: layout version 3 and later.
+    expect(nudgeQuery).toContain("blob17 != ''");
+    expect(nudgeQuery).toContain("blob1 = 'account.sign_in' AND blob8 = 'ok'");
     expect(body).toMatchObject({ date, visitors: { total: 0 }, pageViews: 0, accounts: { total: 2 }, spikes: { events: { spike: false } } });
     expect(Object.keys(body.spikes).sort()).toEqual(["errors", "events", "mcpCalls", "pageViews", "visitors"]);
     expect(sqlQueries.some((query) => query.includes(`toDateTime('${date} 00:00:00')`))).toBe(true);
@@ -588,10 +640,14 @@ describe("the catalogue", () => {
     const columns = Object.fromEntries(Object.entries(USAGE_COLUMNS).map(([name, column]) => [name, point.blobs[Number(column.slice(4)) - 1]]));
     expect(columns).toEqual({
       event: "page.view", source: "web", feature: "site", tool: "", subjectKind: "", subject: "", gameMode: "", outcome: "",
-      duration: "", country: "GB", version: "2", anonDay: "a".repeat(16), anonWeek: "b".repeat(16), signedIn: "0", route: "/mcp",
-      errorKind: "",
+      duration: "", country: "GB", version: "3", anonDay: "a".repeat(16), anonWeek: "b".repeat(16), signedIn: "0", route: "/mcp",
+      errorKind: "", placement: "",
     });
     const error = usageDataPoint({ name: "page.error", route: "/item/$itemName", errorKind: "unavailable" });
     expect(error.blobs[Number(USAGE_COLUMNS.errorKind.slice(4)) - 1]).toBe("unavailable");
+    const nudge = usageDataPoint({ name: "nudge.click", route: "/raid-planner", placement: "plans-list" });
+    expect(nudge.blobs.slice(0, 3)).toEqual(["nudge.click", "web", "account"]);
+    expect(nudge.blobs[Number(USAGE_COLUMNS.placement.slice(4)) - 1]).toBe("plans-list");
+    expect(nudge.blobs[Number(USAGE_COLUMNS.route.slice(4)) - 1]).toBe("/raid-planner");
   });
 });
