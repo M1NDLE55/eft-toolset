@@ -148,4 +148,38 @@ describe("item reference matching", () => {
     expect(matchItemReference(index, "zzzzqqq")).toEqual({ status: "none", suggestions: [] });
     expect(matchItemReference(index, "   ")).toEqual({ status: "none", suggestions: [] });
   });
+
+  it("finds a name inside a reference with extra words, and returns candidates when two different names fit", () => {
+    const keys = indexCatalog([
+      entry("RB-BK marked key", "RB-BK"),
+      entry("RB-PSP1 key", "RB-PSP1"),
+      entry("Dorm room 314 marked key", "314"),
+      entry("5.56x45mm M856A1", "M856A1"),
+      entry("5.56x45mm M856A1 ammo pack (50 pcs)", "M856A1"),
+      entry("Gas analyzer", "GasAn"),
+      entry("Gas mask air filter", "Filter"),
+      entry("Military cable", "MCable"),
+      entry("Factory exit key", "Exit"),
+      entry("Factory emergency exit key", "Exit"),
+      entry("TerraGroup Labs keycard (Red)", "Red"),
+    ]);
+    expect(matchItemReference(keys, "RB-BK marked room key")).toEqual({
+      status: "found",
+      matchedBy: "search",
+      item: expect.objectContaining({ name: "RB-BK marked key" }),
+      assumed: 'No item matches "RB-BK marked room key"; using RB-BK marked key, whose name\'s words are all in it.',
+    });
+    // Repeated words, as a model writes a short name after the name; the pack's extra words keep it out.
+    expect(matchItemReference(keys, "5.56x45mm M856A1 (M856A1)")).toMatchObject({ status: "found", item: { name: "5.56x45mm M856A1" } });
+    expect(matchItemReference(keys, "gas analyzer for quests")).toMatchObject({ status: "found", item: { name: "Gas analyzer" } });
+    // The name with the most of the words wins; two different items that fit equally well are candidates, not a guess.
+    expect(matchItemReference(keys, "factory exit key emergency room")).toMatchObject({ status: "found", item: { name: "Factory emergency exit key" } });
+    expect(matchItemReference(keys, "gas analyzer military cable")).toEqual({
+      status: "ambiguous",
+      candidates: ["Gas analyzer", "Military cable"],
+    });
+    // One word, or a name that covers under half the reference, is not enough.
+    expect(matchItemReference(keys, "red card for the labs please")).toMatchObject({ status: "none" });
+    expect(matchItemReference(keys, "the gas analyzer that my friend told me to find somewhere")).toMatchObject({ status: "none" });
+  });
 });

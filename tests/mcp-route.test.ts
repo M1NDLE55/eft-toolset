@@ -242,6 +242,13 @@ describe("MCP endpoint", () => {
       { input: "graphics zzzz", reason: "not found", candidates: ["Graphics card"] },
     ]);
 
+    // Extra words around a whole name still find it, and say so.
+    const wordy = await call("get_item", { item: "Test Rifle spare" });
+    expect(wordy.data).toMatchObject({ name: "Test Rifle", matchedBy: "search", note: expect.stringContaining("whose name's words are all in it") });
+    const { data: wordyPrices } = await call("get_item_prices", { items: ["graphics card unit"] });
+    expect(wordyPrices.rows.map((row: { name: string }) => row.name)).toEqual(["Graphics card"]);
+    expect(wordyPrices.fuzzyMatches).toEqual([expect.objectContaining({ input: "graphics card unit", matched: "Graphics card" })]);
+
     const btc = await call("get_item", { item: "btc" });
     expect(btc.data).toMatchObject({ name: "Physical Bitcoin", matchedBy: "search", note: expect.stringContaining("chose Physical Bitcoin") });
     expect(btc.data.otherMatches).toContain("Left half of a Physical Bitcoin");

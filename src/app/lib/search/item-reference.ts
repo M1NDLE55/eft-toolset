@@ -120,7 +120,8 @@ function uniqueByName(items: readonly CatalogItem[]) {
  * name reference is ambiguous and returns the candidates instead of guessing ("red" is a
  * keycard and two flares), as is one word found inside more than one distinct item
  * ("injector", "folder"). A multi-word search tie takes the best-ranked match. With no match at all,
- * words may be a typo off ("graphics crad"), flagged as fuzzy.
+ * words may be a typo off ("graphics crad"), flagged as fuzzy, or extra words may surround
+ * a name ("RB-BK marked room key"), which is used when it is the only one.
  */
 export function matchItemReference(index: CatalogIndex, reference: string, options: MatchOptions = {}): ItemMatch {
   const value = cleanReference(reference);
@@ -134,6 +135,8 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
+    const contained = containedNameMatch(index, value);
+    if (contained) return contained;
     if (search.skipped) return { status: "none", suggestions: [], skipped: true };
     return { status: "none", suggestions: suggestNames(index.items, value) };
   }
@@ -191,6 +194,53 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     return { status: "ambiguous", candidates: resolved.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
+}
+
+const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+const nameWordSets = new WeakMap<CatalogIndex, { item: CatalogItem; words: ReadonlySet<string> }[]>();
+
+/** Fewest words a name needs to be found inside a longer reference; one word is too loose ("red"). */
+const MIN_CONTAINED_WORDS = 2;
+const MAX_ECHO = 100;
+
+/**
+ * For a reference nothing matched: the item whose name's words are all in it, so extra words
+ * don't stop a match ("RB-BK marked room key" is the RB-BK marked key). The name must hold at
+ * least two words and half of the reference's; the item with the most such words wins, and a
+ * tie between different items returns them as candidates rather than a guess.
+ */
+function containedNameMatch(index: CatalogIndex, value: string): ItemMatch | null {
+  const words = new Set(wordsOf(value));
+  if (words.size < MIN_CONTAINED_WORDS) return null;
+  let names = nameWordSets.get(index);
+  if (!names) {
+    names = uniqueByName(index.items)
+      .map((item) => ({ item, words: new Set(wordsOf(item.name)) }))
+      .filter((entry) => entry.words.size >= MIN_CONTAINED_WORDS);
+    nameWordSets.set(index, names);
+  }
+  let best = 0;
+  let hits: CatalogItem[] = [];
+  for (const entry of names) {
+    const size = entry.words.size;
+    if (size < best || size * 2 < words.size || size > words.size) continue;
+    if (![...entry.words].every((word) => words.has(word))) continue;
+    if (size > best) {
+      best = size;
+      hits = [];
+    }
+    hits.push(entry.item);
+  }
+  if (hits.length > 1) return { status: "ambiguous", candidates: hits.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+  if (hits.length === 0) return null;
+  const reference = value.length > MAX_ECHO ? `${value.slice(0, MAX_ECHO - 1)}…` : value;
+  return {
+    status: "found",
+    item: hits[0],
+    matchedBy: "search",
+    assumed: `No item matches "${reference}"; using ${hits[0].name}, whose name's words are all in it.`,
+  };
 }
 
 /** Tests whether normalised text has the word as a whole word, not inside a longer one. */
