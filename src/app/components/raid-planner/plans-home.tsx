@@ -2,7 +2,7 @@
 
 import Link from "@/app/lib/navigation/link";
 import { trackUsage } from "@/app/lib/usage/track";
-import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { Copy, Download, FileUp, Map as MapIcon, Plus, Trash2 } from "lucide-react";
 import type { MapConfig, RaidPlan } from "@/app/lib/raid-planner/types";
@@ -41,7 +41,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { MapLinks, MapPicker } from "@/app/components/raid-planner/map-picker";
-import { eyebrow, focusRing } from "@/app/components/raid-planner/ui";
+import { focusRing } from "@/app/components/raid-planner/ui";
+import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -50,7 +51,8 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-export function PlansHome() {
+/** The raid planner's home: your plans and the maps; children (the questions) follow them. */
+export function PlansHome({ children }: { children?: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const plans = usePlans();
@@ -164,7 +166,7 @@ export function PlansHome() {
 
   return (
     <div
-      className="relative flex justify-center px-4 py-6 sm:py-10"
+      className={cn("relative", PAGE_MAIN)}
       onDragOver={(event) => {
         if (!isFileDrag(event)) return;
         event.preventDefault();
@@ -182,84 +184,81 @@ export function PlansHome() {
       }}
     >
       {dragging && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center border-2 border-dashed border-[#9a8866] bg-black/80">
-          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[#e6d9b8]">
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center border-2 border-dashed border-accent bg-black/80">
+          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-ink-title">
             <FileUp className="h-5 w-5" aria-hidden />
             Drop a plan file to import it
           </p>
         </div>
       )}
-      <div className="flex w-full max-w-4xl flex-col gap-8">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-black uppercase tracking-widest text-[#9a8866]">
-              Raid Planner<span className="sr-only"> and interactive maps for Escape from Tarkov</span>
-            </h1>
-            <p className="mt-1 max-w-xl text-sm text-[#999]">
-              Draw routes, arrows and callouts on interactive maps, then share the plan with your squad as a link.
-            </p>
-            {hydrated && (account || plans.length > 0) && (
-              <div className="mt-1">
-                <LibraryPlaceLine placement="plans-list" count={plans.length} />
-              </div>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2 max-sm:w-full">
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".json,application/json"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                void importFile(file);
-              }}
-            />
-            <Button
-              variant="outline"
-              onClick={() => fileInput.current?.click()}
-              disabled={!hydrated || importing}
-              title="Import plans from a .json file"
-              className="max-sm:flex-1"
-            >
-              <FileUp aria-hidden />
-              {importing ? "Importing…" : "Import"}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => run(() => downloadPlanFile(plans), "Could not export your plans.")}
-              disabled={!hydrated || plans.length === 0 || Boolean(account)}
-              title="Download every plan as a .json file"
-              className="max-sm:flex-1"
-            >
-              <Download aria-hidden />
-              Export all
-            </Button>
-            <div className="max-sm:w-full max-sm:[&>button]:w-full">{createDialog}</div>
-          </div>
-        </header>
+      <div className={PAGE_COLUMN}>
+        <PageHeader
+          title={
+            <>
+              Raid planner<span className="sr-only"> and interactive maps for Escape from Tarkov</span>
+            </>
+          }
+          intro="Draw routes, arrows and callouts on interactive maps, then share the plan with your squad as a link."
+          actions={
+            <>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  void importFile(file);
+                }}
+              />
+              <Button
+                variant="outline"
+                onClick={() => fileInput.current?.click()}
+                disabled={!hydrated || importing}
+                title="Import plans from a .json file"
+                className="max-sm:flex-1"
+              >
+                <FileUp aria-hidden />
+                {importing ? "Importing…" : "Import"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => run(() => downloadPlanFile(plans), "Could not export your plans.")}
+                disabled={!hydrated || plans.length === 0 || Boolean(account)}
+                title="Download every plan as a .json file"
+                className="max-sm:flex-1"
+              >
+                <Download aria-hidden />
+                Export all
+              </Button>
+              <div className="max-sm:w-full max-sm:[&>button]:w-full">{createDialog}</div>
+            </>
+          }
+        >
+          {hydrated && (account || plans.length > 0) && <LibraryPlaceLine placement="plans-list" count={plans.length} />}
+        </PageHeader>
 
         {actionError && !createOpen && (
-          <p role="alert" className="border border-red-900/60 bg-[#090909] px-3 py-2 text-sm text-red-200">
+          <p role="alert" className="border border-red-900/60 bg-base px-3 py-2 text-sm text-red-200">
             {actionError}
           </p>
         )}
         {atCap && !actionError && (
-          <p role="status" className="border border-[#3a3326] bg-[#0e0d0b] px-3 py-2 text-sm text-[#ccc]">
+          <p role="status" className="border border-accent-line bg-accent-deep px-3 py-2 text-sm text-ink">
             {atCap}
           </p>
         )}
         {notice && !actionError && (
-          <p role="status" className="border border-[#9a8866]/50 bg-[#0e0d0b] px-3 py-2 text-sm text-[#e6d9b8]">
+          <p role="status" className="border border-accent/50 bg-accent-deep px-3 py-2 text-sm text-ink-title">
             {notice}
           </p>
         )}
 
         <section aria-labelledby="plans-heading" className="flex flex-col gap-3">
-          <h2 id="plans-heading" className={eyebrow}>
+          <h2 id="plans-heading" className={SECTION_HEADING}>
             Your plans
             {account ? ` · ${account.cachedPlans.length}` : hydrated && plans.length > 0 ? ` · ${plans.length}` : ""}
           </h2>
@@ -268,7 +267,7 @@ export function PlansHome() {
           ) : !hydrated ? (
             <div className="flex flex-col gap-2" aria-busy="true">
               {[0, 1].map((index) => (
-                <div key={index} className="h-16.5 animate-pulse border border-[#1d1d1d] bg-[#0c0c0c]" />
+                <div key={index} className="h-16.5 animate-pulse border border-line bg-panel" />
               ))}
             </div>
           ) : plans.length > 0 ? (
@@ -289,9 +288,9 @@ export function PlansHome() {
               ))}
             </ul>
           ) : (
-            <div className="flex flex-col items-start gap-3 border border-dashed border-[#2a2a2a] p-5">
-              <p className="text-sm font-bold uppercase tracking-widest text-[#ccc]">No plans yet</p>
-              <p className="text-sm text-[#888]">
+            <div className="flex flex-col items-start gap-3 border border-dashed border-line-2 p-5">
+              <p className="text-sm font-bold uppercase tracking-widest text-ink">No plans yet</p>
+              <p className="text-sm text-ink-muted">
                 Plans are stored in this browser. Create one, import a plan file, or open a map below to look around
                 first.
               </p>
@@ -300,11 +299,12 @@ export function PlansHome() {
         </section>
 
         <section aria-labelledby="maps-heading" className="flex flex-col gap-3">
-          <h2 id="maps-heading" className={eyebrow}>
+          <h2 id="maps-heading" className={SECTION_HEADING}>
             Interactive Tarkov maps
           </h2>
           <MapLinks />
         </section>
+        {children}
       </div>
     </div>
   );
@@ -332,7 +332,7 @@ function PlanRow({
   ].join(" · ");
 
   return (
-    <li className="flex items-stretch border border-[#2a2a2a] bg-[#090909] transition-colors hover:border-[#3a3a3a]">
+    <li className="flex items-stretch border border-line-2 bg-base transition-colors hover:border-line-3">
       <Link
         href={`/raid-planner/${plan.id}`}
         onPointerEnter={() => config && prefetchMap(config, gameMode)}
@@ -340,11 +340,11 @@ function PlanRow({
         onTouchStart={() => config && prefetchMap(config, gameMode)}
         className={cn("group flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3 sm:px-4", focusRing)}
       >
-        <span className="truncate text-sm font-bold text-[#ddd] group-hover:text-[#c9b88d]">
+        <span className="truncate text-sm font-bold text-ink-strong group-hover:text-accent-hi">
           {plan.name || "Untitled raid"}
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-3xs uppercase tracking-widest text-[#888]">
-          <span className="flex items-center gap-1 text-[#9a8866]">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-3xs uppercase tracking-widest text-ink-muted">
+          <span className="flex items-center gap-1 text-accent">
             <MapIcon className="h-3 w-3" aria-hidden />
             {config?.name ?? "Unknown map"}
           </span>
@@ -352,13 +352,13 @@ function PlanRow({
           <span>{dateFormat.format(plan.updatedAt)}</span>
         </span>
       </Link>
-      <div className="flex shrink-0 items-center border-l border-[#1d1d1d]">
+      <div className="flex shrink-0 items-center border-l border-line">
         <button
           type="button"
           title="Duplicate plan"
           onClick={onDuplicate}
           className={cn(
-            "flex h-full min-h-12 w-12 items-center justify-center text-[#888] transition-colors hover:bg-[#141414] hover:text-[#ddd]",
+            "flex h-full min-h-12 w-12 items-center justify-center text-ink-muted transition-colors hover:bg-raised-2 hover:text-ink-strong",
             focusRing
           )}
         >
@@ -370,7 +370,7 @@ function PlanRow({
           title="Download plan file"
           onClick={onExport}
           className={cn(
-            "flex h-full min-h-12 w-12 items-center justify-center text-[#888] transition-colors hover:bg-[#141414] hover:text-[#ddd]",
+            "flex h-full min-h-12 w-12 items-center justify-center text-ink-muted transition-colors hover:bg-raised-2 hover:text-ink-strong",
             focusRing
           )}
         >
@@ -383,7 +383,7 @@ function PlanRow({
               type="button"
               title="Delete plan"
               className={cn(
-                "flex h-full min-h-12 w-12 items-center justify-center text-[#888] transition-colors hover:bg-[#1a0e0e] hover:text-red-300",
+                "flex h-full min-h-12 w-12 items-center justify-center text-ink-muted transition-colors hover:bg-[#1a0e0e] hover:text-red-300",
                 focusRing
               )}
             >
@@ -395,7 +395,7 @@ function PlanRow({
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this plan?</AlertDialogTitle>
               <AlertDialogDescription>
-                <span className="font-bold text-[#ccc]">{plan.name || "Untitled raid"}</span> will be permanently
+                <span className="font-bold text-ink">{plan.name || "Untitled raid"}</span> will be permanently
                 removed from this browser. Shared links keep working.
               </AlertDialogDescription>
             </AlertDialogHeader>

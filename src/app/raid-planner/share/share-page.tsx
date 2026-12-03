@@ -92,13 +92,13 @@ export function SharedPlanPage() {
   if (error) {
     return (
       <div className="flex justify-center px-4 py-10 sm:py-16">
-        <div className="flex w-full max-w-lg flex-col gap-4 border border-[#2a2a2a] bg-[#090909] p-5">
-          <p className="flex items-center gap-2 text-3xs font-bold uppercase tracking-[0.25em] text-[#c9b88d]">
+        <div className="flex w-full max-w-lg flex-col gap-4 border border-line-2 bg-base p-5">
+          <p className="flex items-center gap-2 text-3xs font-bold uppercase tracking-[0.25em] text-accent-hi">
             <AlertTriangle className="h-4 w-4" aria-hidden />
             Shared plan
           </p>
           <h1 className="text-2xl font-black uppercase tracking-widest">Link can&apos;t be opened</h1>
-          <p className="text-sm text-[#aaa]">{error}</p>
+          <p className="text-sm text-ink-soft">{error}</p>
           <Button asChild variant="outline" className="self-start">
             <Link href="/raid-planner">Go to raid planner</Link>
           </Button>
@@ -120,13 +120,13 @@ export function SharedPlanPage() {
       <div className="flex w-full max-w-4xl flex-col gap-4">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-3xs font-bold uppercase tracking-[0.25em] text-[#9a8866]">Shared plan</p>
+            <p className="text-3xs font-bold uppercase tracking-[0.25em] text-accent">Shared plan</p>
             {shared && config ? (
               <>
-                <h1 className="line-clamp-2 break-words text-2xl font-black uppercase tracking-widest text-[#ddd] sm:text-3xl">
+                <h1 className="line-clamp-2 break-words text-2xl font-black uppercase tracking-widest text-ink-strong sm:text-3xl">
                   {shared.name}
                 </h1>
-                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-3xs uppercase tracking-widest text-[#888]">
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-3xs uppercase tracking-widest text-ink-muted">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="h-3 w-3" aria-hidden />
                     {config.name}
@@ -142,8 +142,8 @@ export function SharedPlanPage() {
               </>
             ) : (
               <div className="mt-1 flex flex-col gap-2" aria-busy="true">
-                <div className="h-8 w-64 max-w-full animate-pulse bg-[#151515]" />
-                <div className="h-3 w-48 animate-pulse bg-[#151515]" />
+                <div className="h-8 w-64 max-w-full animate-pulse bg-raised-2" />
+                <div className="h-3 w-48 animate-pulse bg-raised-2" />
               </div>
             )}
           </div>
@@ -159,7 +159,7 @@ export function SharedPlanPage() {
         </header>
 
         {importError && (
-          <p role="alert" className="border border-red-900/60 bg-[#090909] px-3 py-2 text-sm text-red-200">
+          <p role="alert" className="border border-red-900/60 bg-base px-3 py-2 text-sm text-red-200">
             {importError}
           </p>
         )}
@@ -167,9 +167,9 @@ export function SharedPlanPage() {
         {previewPlan && config ? (
           <SharedPreview config={config} plan={previewPlan} />
         ) : (
-          <div className="h-[min(60dvh,40rem)] min-h-72 w-full animate-pulse border border-[#2a2a2a] bg-[#050505]" />
+          <div className="h-[min(60dvh,40rem)] min-h-72 w-full animate-pulse border border-line-2 bg-well" />
         )}
-        <p className="text-xs text-[#888]">
+        <p className="text-xs text-ink-muted">
           Saving keeps a private copy of your own (in your account when signed in). You can edit it freely without changing the original.
         </p>
       </div>

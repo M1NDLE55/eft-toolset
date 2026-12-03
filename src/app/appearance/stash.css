@@ -1,0 +1,210 @@
+/*
+ * Stash style: the toolset as an extension of the in-game inventory. Condensed Rajdhani for labels
+ * and headings over IBM Plex Sans, a faint stash grid behind the page, panels with title bars, and
+ * a left icon rail in place of the top bar on wide screens. Colours come from the palette
+ * (globals.css, steel.css) and spacing from comfort (comfort.css), so any of them combine.
+ *
+ * It is the default style, so everything is scoped to html without data-style="classic" (Settings →
+ * Appearance, src/app/lib/settings/appearance.ts). Rules sit outside Tailwind's layers, so they win
+ * over its utilities without !important.
+ */
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+
+:root:not([data-style="classic"]) {
+  --font-display: "Rajdhani", "Arial Narrow", sans-serif;
+  --rail: 96px;
+}
+
+:root:not([data-style="classic"]) body {
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  /* The stash grid: faint cell lines behind everything. */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Labels and headings in the condensed face; it runs small, so a touch larger and heavier. */
+:root:not([data-style="classic"]) :is(.uppercase, h1) {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+:root:not([data-style="classic"]) .uppercase {
+  letter-spacing: 0.07em;
+}
+:root:not([data-style="classic"]) .uppercase:is(.text-5xs, .text-4xs, .text-3xs) {
+  font-size: calc(var(--text-3xs) * 1.2);
+}
+:root:not([data-style="classic"]) .uppercase.text-2xs {
+  font-size: calc(var(--text-2xs) * 1.12);
+}
+:root:not([data-style="classic"]) .uppercase.text-xs {
+  font-size: calc(var(--text-xs) * 1.06);
+}
+:root:not([data-style="classic"]) h1 {
+  letter-spacing: 0.04em;
+}
+:root:not([data-style="classic"]) .tabular-nums,
+:root:not([data-style="classic"]) body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls: a hairline of corner, like the game's buttons. */
+:root:not([data-style="classic"]) :is(button, input, select, textarea, kbd) {
+  border-radius: 2px;
+}
+
+/* Docked windows: item page cards get a title bar. */
+:root:not([data-style="classic"]) .item-grid section[aria-labelledby] {
+  border-color: var(--color-line-2);
+}
+:root:not([data-style="classic"]) .item-grid section[aria-labelledby] > header {
+  min-height: 28px;
+  padding: 0 10px;
+  margin-bottom: 8px;
+  background: var(--color-raised);
+  border-bottom: 1px solid var(--color-line-2);
+}
+:root:not([data-style="classic"]) .item-grid section[aria-labelledby] > header h2 {
+  color: var(--color-ink-body);
+}
+
+/* The item pages' recently viewed list moves to the right edge, away from the icon rail. */
+@media (min-width: 1024px) {
+  :root:not([data-style="classic"]) .item-recents {
+    order: 1;
+  }
+  :root:not([data-style="classic"]) .item-recents > * {
+    border-right-width: 0;
+    border-left-width: 1px;
+  }
+  :root:not([data-style="classic"]) .item-recents .recents-toggle-icon {
+    transform: scaleX(-1);
+  }
+}
+
+/* ---------- Shell: a fixed icon rail on wide screens ---------- */
+@media (min-width: 1024px) {
+  :root:not([data-style="classic"]) {
+    --shell-top: 0px;
+  }
+  :root:not([data-style="classic"]) body {
+    padding-left: var(--rail);
+  }
+  :root:not([data-style="classic"]) .site-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: var(--rail);
+    border-bottom: 0;
+    border-right: 1px solid var(--color-line-2);
+    background: var(--color-well);
+  }
+  :root:not([data-style="classic"]) .site-header-bar {
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  :root:not([data-style="classic"]) .site-header-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  /* The logo becomes the rail's first item: Home, shaped like the items below it. */
+  :root:not([data-style="classic"]) .site-header .site-brand {
+    height: 70px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+  }
+  :root:not([data-style="classic"]) .site-brand-logo {
+    display: none;
+  }
+  :root:not([data-style="classic"]) .site-brand-label {
+    display: block;
+  }
+  :root:not([data-style="classic"]) .site-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root:not([data-style="classic"]) .site-nav .site-nav-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    height: 70px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
+  }
+  :root:not([data-style="classic"]) .site-nav-link[aria-current="page"],
+  :root:not([data-style="classic"]) .site-brand[aria-current="page"] {
+    background: var(--color-panel);
+    box-shadow: inset 2px 0 0 var(--color-accent-hi);
+  }
+  :root:not([data-style="classic"]) .site-nav-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+  :root:not([data-style="classic"]) .site-nav-active {
+    display: none;
+  }
+  :root:not([data-style="classic"]) .site-header-tools {
+    margin-top: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 0 0;
+  }
+  /* Settings: the last item of the rail, shaped like the items at its top. */
+  :root:not([data-style="classic"]) .site-header .site-settings {
+    width: 100%;
+    height: 70px;
+    flex-direction: column;
+    gap: 7px;
+    padding: 0 4px;
+    border-top: 1px solid var(--color-line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+  }
+  :root:not([data-style="classic"]) .site-settings-icon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+  :root:not([data-style="classic"]) .site-settings-label {
+    display: block;
+  }
+  :root:not([data-style="classic"]) .site-settings:is([aria-current="page"], [data-open]) {
+    background: var(--color-panel);
+    box-shadow: inset 2px 0 0 var(--color-accent-hi);
+  }
+  /* The game mode: one button showing the mode in use, which opens a menu, in place of the switch. */
+  :root:not([data-style="classic"]) .site-header-tools .game-mode {
+    display: none;
+  }
+  :root:not([data-style="classic"]) .site-header-tools .game-mode-menu {
+    display: flex;
+    margin: 0 8px 6px;
+    width: calc(100% - 16px);
+  }
+  :root:not([data-style="classic"]) .site-header-tools [role="status"]:not(.sr-only) {
+    width: 100%;
+    text-align: center;
+  }
+}

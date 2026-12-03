@@ -25,6 +25,7 @@ import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { decodeSharePayload } from "@/app/lib/share-codec";
 import { BACKUP_IMPORT_PARAM } from "@/app/lib/storage/store-keys";
 import { cn } from "@/lib/utils";
+import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page-header";
 
 function subscribeHash(listener: () => void) {
   window.addEventListener("hashchange", listener);
@@ -62,8 +63,8 @@ function StoreCount({ index }: { index: number }) {
   const count = accountCount ?? countOf(value);
   return (
     <li className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-      <span className="text-[#ccc]">{label}</span>
-      <span className="tabular-nums text-[#888]">{count === null ? "Saved" : count}</span>
+      <span className="text-ink">{label}</span>
+      <span className="tabular-nums text-ink-muted">{count === null ? "Saved" : count}</span>
     </li>
   );
 }
@@ -175,12 +176,12 @@ export function DataPage() {
   };
 
   return (
-    <main className="flex flex-1 justify-center p-4 pb-12">
-      <div className="flex w-full max-w-2xl flex-col gap-5">
-        <div>
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Your data</h1>
-          <p className="mt-1 text-sm text-[#888]">
-            {account ? (
+    <main className={PAGE_MAIN}>
+      <div className={PAGE_COLUMN}>
+        <PageHeader
+          title="Your data"
+          intro={
+            account ? (
               settingsSynced ? (
                 "Your builds, item groups, plans, quest progress and preferences are in your account; the rest of your settings are in this browser. Back them up to a file to keep a copy."
               ) : (
@@ -192,7 +193,7 @@ export function DataPage() {
                 {accountsConfigured ? (
                   <>
                     , or{" "}
-                    <a href={signInHref("data", "/data")} className="text-[#c8b384] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                    <a href={signInHref("data", "/data")} className="text-accent-hi underline-offset-2 hover:text-ink-title hover:underline">
                       sign in to keep it in your account
                     </a>
                     .
@@ -201,15 +202,15 @@ export function DataPage() {
                   "."
                 )}
               </>
-            )}
-          </p>
-        </div>
+            )
+          }
+        />
 
         <section aria-labelledby="saved" className="flex flex-col gap-2">
-          <h2 id="saved" className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+          <h2 id="saved" className="text-xs font-bold uppercase tracking-widest text-accent">
             {account ? "Your data" : "Saved in this browser"}
           </h2>
-          <ul className="divide-y divide-[#1a1a1a] border border-[#1a1a1a] bg-[#0c0c0c]">
+          <ul className="divide-y divide-line border border-line bg-panel">
             {hydrated
               ? BACKUP_STORES.map((store, index) => <StoreCount key={store.definition.key} index={index} />)
               : BACKUP_STORES.map((store) => (
@@ -245,22 +246,22 @@ export function DataPage() {
         )}
 
         {plan && (
-          <section aria-labelledby="restore" className="flex flex-col gap-3 border border-[#3a3326] bg-[#100f0c] p-4">
-            <h2 id="restore" className="text-xs font-bold uppercase tracking-widest text-[#c8b384]">
+          <section aria-labelledby="restore" className="flex flex-col gap-3 border border-accent-line bg-accent-deep p-4">
+            <h2 id="restore" className="text-xs font-bold uppercase tracking-widest text-accent">
               Restore backup{plan.exportedAt ? ` from ${new Date(plan.exportedAt).toLocaleString()}` : ""}
             </h2>
-            <ul className="flex flex-col gap-1 text-sm text-[#ccc]">
+            <ul className="flex flex-col gap-1 text-sm text-ink">
               {plan.entries.map((entry) => (
                 <li key={entry.key} className="flex justify-between gap-3">
                   <span>{entry.label}</span>
-                  <span className="tabular-nums text-[#888]">{entry.count === null ? "Setting" : entry.count}</span>
+                  <span className="tabular-nums text-ink-muted">{entry.count === null ? "Setting" : entry.count}</span>
                 </li>
               ))}
             </ul>
             {plan.rejected.length > 0 && (
               <p className="text-xs text-amber-200">Skipped because they failed validation: {plan.rejected.join(", ")}.</p>
             )}
-            <p className="text-xs text-[#999]">
+            <p className="text-xs text-ink-mid">
               {account
                 ? "Groups, builds and plans are added to your account (exact copies of what you have are skipped, and its limits apply). Merge keeps your settings; Replace overwrites the settings listed above."
                 : "Merge adds groups, builds, plans, and recent items you don't already have and keeps your settings. Replace overwrites everything listed above."}

@@ -114,7 +114,7 @@ export function ItemSearch({
         {label}
       </label>
       <div className="relative">
-        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777]" />
+        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-low" />
         <input
           ref={inputRef}
           id={`${listboxId}-input`}
@@ -142,10 +142,10 @@ export function ItemSearch({
           aria-expanded={showList && results.length > 0}
           aria-controls={listboxId}
           aria-activedescendant={showList && active ? `${listboxId}-${results.indexOf(active)}` : undefined}
-          className="h-12 w-full border border-[#2a2a2a] bg-[#0c0c0c] pl-10 pr-20 text-base text-[#ddd] placeholder:text-[#666] transition-colors focus:border-[#9a8866] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full border border-line-2 bg-panel pl-10 pr-20 text-base text-ink-strong placeholder:text-ink-dim transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-          {loading && search && <LoaderCircle aria-label="Loading items" className="h-4 w-4 animate-spin text-[#9a8866]" />}
+          {loading && search && <LoaderCircle aria-label="Loading items" className="h-4 w-4 animate-spin text-accent" />}
           {search ? (
             <button
               type="button"
@@ -155,22 +155,22 @@ export function ItemSearch({
                 setSearch("");
                 inputRef.current?.focus();
               }}
-              className="flex h-9 w-9 items-center justify-center text-[#888] hover:text-[#ddd]"
+              className="flex h-9 w-9 items-center justify-center text-ink-muted hover:text-ink-strong"
             >
               <X className="h-4 w-4" />
             </button>
           ) : (
             shortcut && (
-              <kbd className="hidden border border-[#2a2a2a] px-1.5 py-0.5 text-3xs text-[#777] sm:inline">/</kbd>
+              <kbd className="hidden border border-line-2 px-1.5 py-0.5 text-3xs text-ink-low sm:inline">/</kbd>
             )
           )}
         </div>
       </div>
 
       {showList && (
-        <div className="absolute inset-x-0 top-full z-40 mt-1 border border-[#2a2a2a] bg-[#0a0a0a] shadow-2xl shadow-black">
+        <div className="absolute inset-x-0 top-full z-40 mt-1 border border-line-2 bg-base shadow-2xl shadow-black">
           {found?.fuzzy && results.length > 0 && (
-            <p className="px-3 pt-2 text-2xs uppercase tracking-wider text-[#777]">No exact match. Close spellings:</p>
+            <p className="px-3 pt-2 text-2xs uppercase tracking-wider text-ink-low">No exact match. Close spellings:</p>
           )}
           {results.length > 0 ? (
             <ul
@@ -190,7 +190,7 @@ export function ItemSearch({
                   onMouseEnter={() => highlight(index)}
                   className={cn(
                     "flex cursor-pointer items-center gap-3 px-3 py-2 text-sm",
-                    item === active ? "bg-[#1a1712] text-[#e6d9b8]" : "text-[#bbb]"
+                    item === active ? "bg-accent-wash text-ink-title" : "text-ink-body"
                   )}
                 >
                   {item.gridImageLink ? (
@@ -202,11 +202,11 @@ export function ItemSearch({
                       className="h-8 w-8 shrink-0 object-contain"
                     />
                   ) : (
-                    <span className="h-8 w-8 shrink-0 bg-[#151515]" />
+                    <span className="h-8 w-8 shrink-0 bg-raised-2" />
                   )}
                   <span className="min-w-0 flex-1 truncate">{item.name}</span>
                   {item.shortName && item.shortName !== item.name && (
-                    <span className="shrink-0 border border-[#2a2a2a] px-1.5 text-3xs uppercase tracking-wider text-[#888]">
+                    <span className="shrink-0 border border-line-2 px-1.5 text-3xs uppercase tracking-wider text-ink-muted">
                       {item.shortName}
                     </span>
                   )}
@@ -214,8 +214,8 @@ export function ItemSearch({
               ))}
             </ul>
           ) : loading ? (
-            <p className="flex items-center gap-2 p-3 text-sm text-[#999]">
-              <LoaderCircle className="h-4 w-4 animate-spin text-[#9a8866]" />
+            <p className="flex items-center gap-2 p-3 text-sm text-ink-mid">
+              <LoaderCircle className="h-4 w-4 animate-spin text-accent" />
               Loading the item catalog…
             </p>
           ) : error && catalog.length === 0 ? (
@@ -223,13 +223,13 @@ export function ItemSearch({
               type="button"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => void refresh()}
-              className="flex w-full items-center gap-2 p-3 text-left text-sm text-[#c9b88d]"
+              className="flex w-full items-center gap-2 p-3 text-left text-sm text-accent-hi"
             >
               <AlertTriangle className="h-4 w-4 shrink-0" />
               Item catalog unavailable. Tap to retry.
             </button>
           ) : (
-            <p className="p-3 text-sm text-[#999]">No items match &ldquo;{search.trim()}&rdquo;</p>
+            <p className="p-3 text-sm text-ink-mid">No items match &ldquo;{search.trim()}&rdquo;</p>
           )}
         </div>
       )}

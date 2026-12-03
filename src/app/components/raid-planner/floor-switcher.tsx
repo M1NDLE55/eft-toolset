@@ -45,14 +45,14 @@ export function FloorSwitcher({ config, activeFloor, onChange }: FloorSwitcherPr
         onClick={() => setExpanded((value) => !value)}
         className={cn(
           overlayPanel,
-          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest text-[#c9b88d]",
+          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest text-accent-hi",
           !compact && "sm:hidden",
           focusRing
         )}
       >
         <span className="sr-only">Map level: </span>
         {activeName}
-        <ChevronsUpDown className="h-3.5 w-3.5 text-[#888]" aria-hidden />
+        <ChevronsUpDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden />
       </button>
       <div
         id={listId}
@@ -79,7 +79,7 @@ export function FloorSwitcher({ config, activeFloor, onChange }: FloorSwitcherPr
               className={cn(
                 "min-h-10 px-3 text-right text-3xs font-bold uppercase tracking-widest transition-colors sm:min-h-8",
                 focusRing,
-                active ? "bg-[#9a8866] text-black" : "text-[#999] hover:bg-[#1a1a1a] hover:text-[#ddd]"
+                active ? "bg-accent text-on-accent" : "text-ink-mid hover:bg-line hover:text-ink-strong"
               )}
             >
               {option.name}

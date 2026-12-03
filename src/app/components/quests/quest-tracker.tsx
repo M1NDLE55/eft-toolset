@@ -89,9 +89,9 @@ export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: R
       <div className={cn(panel, "flex items-center gap-3 p-3")}>
         <CompleteToggle name={quest.name} completed={completed} disabled={!hydrated} onToggle={() => actions.toggle(quest.id, quest.name)} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-semibold text-[#ddd]">{completed ? "Completed" : "Mark complete"}</span>
-          <span className="text-xs text-[#888]">
-            {summary} {hydrated && <span className="text-[#666]">{MODE_LABEL[gameMode]} progress, saved {synced ? "to your account" : "in this browser"}.</span>}
+          <span className="text-sm font-semibold text-ink-strong">{completed ? "Completed" : "Mark complete"}</span>
+          <span className="text-xs text-ink-muted">
+            {summary} {hydrated && <span className="text-ink-dim">{MODE_LABEL[gameMode]} progress, saved {synced ? "to your account" : "in this browser"}.</span>}
           </span>
         </div>
         {status && <StatePill state={status.state} />}
@@ -109,10 +109,10 @@ const CONDITION_LABEL: Record<QuestObjectiveCondition["kind"], string> = {
 };
 
 function Conditions({ conditions, items }: { conditions: QuestObjectiveCondition[]; items: Record<string, QuestItem> }) {
-  const link = "text-[#aaa] underline-offset-2 hover:text-[#e6d9b8] hover:underline";
+  const link = "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline";
   return conditions.map((condition) => (
-    <p key={condition.kind} className="text-xs text-[#888]">
-      <span className="text-[#9a8866]">{CONDITION_LABEL[condition.kind]}:</span>{" "}
+    <p key={condition.kind} className="text-xs text-ink-muted">
+      <span className="text-accent">{CONDITION_LABEL[condition.kind]}:</span>{" "}
       {condition.groups.map((group, index) => (
         <span key={index}>
           {index > 0 && (condition.kind === "usingWeaponMods" || condition.kind === "wearing" ? ", or " : ", ")}
@@ -141,7 +141,7 @@ function ObjectiveCheck({
   const { gameMode, hydrated, actions } = useTracking();
   const box = cn(
     "flex h-6 w-6 shrink-0 items-center justify-center border transition-colors",
-    checked ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-[#2a2a2a] text-transparent"
+    checked ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-line-2 text-transparent"
   );
   return (
     <button
@@ -158,12 +158,12 @@ function ObjectiveCheck({
         }
       }}
       className={cn(
-        "group shrink-0 focus-visible:outline-2 focus-visible:outline-[#9a8866] disabled:opacity-40",
-        touch ? "flex h-10 w-10 items-center justify-center" : cn("mt-0.5", box, !checked && "hover:border-[#9a8866]")
+        "group shrink-0 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40",
+        touch ? "flex h-10 w-10 items-center justify-center" : cn("mt-0.5", box, !checked && "hover:border-accent")
       )}
     >
       {touch ? (
-        <span className={cn(box, !checked && "group-hover:border-[#9a8866]")}>
+        <span className={cn(box, !checked && "group-hover:border-accent")}>
           <Check className="h-3.5 w-3.5" aria-hidden />
         </span>
       ) : (
@@ -188,19 +188,19 @@ export function ObjectiveChecklist({
 }) {
   const { progress } = useTracking();
   const done = new Set(progress.objectives);
-  const link = "text-[#aaa] underline-offset-2 hover:text-[#e6d9b8] hover:underline";
+  const link = "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline";
   return (
-    <ul className={`${panel} divide-y divide-[#151515]`}>
+    <ul className={`${panel} divide-y divide-raised-2`}>
       {objectives.map((objective) => {
         const checked = done.has(objective.id);
         const objectiveMaps = mapLabels(objective.maps, maps);
-        const count = objective.count !== null && objective.count > 1 && <span className="ml-2 text-xs text-[#9a8866]">×{objective.count}</span>;
+        const count = objective.count !== null && objective.count > 1 && <span className="ml-2 text-xs text-accent">×{objective.count}</span>;
         // Item rows repeat the found-in-raid mark down a long list, so they say it short.
         const badges = (short: boolean) => (
           <>
             {objective.optional && <Badge tone="plain">Optional</Badge>}
             {objective.foundInRaid && (short ? <Badge title="Found in raid: bought copies won't count">FIR</Badge> : <Badge>Found in raid</Badge>)}
-            {objectiveMaps.length > 0 && <span className="text-2xs text-[#777]">{objectiveMaps.join(", ")}</span>}
+            {objectiveMaps.length > 0 && <span className="text-2xs text-ink-low">{objectiveMaps.join(", ")}</span>}
           </>
         );
         // "Hand over the item: Salewa" names its one item: a compact row, the name linking to the item.
@@ -211,11 +211,11 @@ export function ObjectiveChecklist({
           return (
             <li key={objective.id} className="flex items-center gap-1 py-0.5 pl-1 pr-3">
               <ObjectiveCheck objective={objective} checked={checked} touch />
-              <p className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm", checked ? "text-[#777] line-through" : "text-[#ddd]")}>
-                {around.before.trim() && <span className="text-xs text-[#999]">{around.before.trim()}</span>}
+              <p className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
+                {around.before.trim() && <span className="text-xs text-ink-mid">{around.before.trim()}</span>}
                 <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-                  {item.image && <Image src={item.image} alt="" width={24} height={24} className="h-6 w-6 shrink-0 bg-[#111] object-contain" />}
-                  <ItemLink item={item} className={cn(link, checked ? "text-[#777]" : "text-[#ddd]")} />
+                  {item.image && <Image src={item.image} alt="" width={24} height={24} className="h-6 w-6 shrink-0 bg-raised object-contain" />}
+                  <ItemLink item={item} className={cn(link, checked ? "text-ink-low" : "text-ink-strong")} />
                   {around.after.trim() && <span>{around.after.trim()}</span>}
                   {count}
                   {badges(true)}
@@ -228,22 +228,22 @@ export function ObjectiveChecklist({
           <li key={objective.id} className="flex items-start gap-3 px-3 py-2.5">
             <ObjectiveCheck objective={objective} checked={checked} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className={cn("text-sm", checked ? "text-[#777] line-through" : "text-[#ddd]")}>
+              <p className={cn("text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
                 {objective.description || "Objective"}
                 {count}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">{badges(false)}</div>
               {objective.questItem && (
-                <p className="flex items-center gap-2 text-xs text-[#999]">
+                <p className="flex items-center gap-2 text-xs text-ink-mid">
                   {objective.questItem.image && (
                     <Image src={objective.questItem.image} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                   )}
                   Quest item: {objective.questItem.name}
-                  <span className="text-[#666]">(only spawns while the quest is active)</span>
+                  <span className="text-ink-dim">(only spawns while the quest is active)</span>
                 </p>
               )}
               {objective.items.length > 0 && (
-                <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-[#888]">
+                <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-ink-muted">
                   {objective.items.length > 1 && "Any of:"}
                   {objective.items.slice(0, 12).map((id) => (
                     <ItemLink key={id} item={items[id]} className={link} />
@@ -252,12 +252,12 @@ export function ObjectiveChecklist({
                 </p>
               )}
               {objective.items.length === 0 && objective.alternatives > 0 && (
-                <p className="text-xs text-[#888]">Any of {objective.alternatives} qualifying items.</p>
+                <p className="text-xs text-ink-muted">Any of {objective.alternatives} qualifying items.</p>
               )}
               <Conditions conditions={objective.conditions} items={items} />
               {objective.requiredKeys.length > 0 && (
-                <p className="text-xs text-[#888]">
-                  <span className="text-[#9a8866]">Keys:</span>{" "}
+                <p className="text-xs text-ink-muted">
+                  <span className="text-accent">Keys:</span>{" "}
                   {objective.requiredKeys.map((group, index) => (
                     <span key={index}>
                       {index > 0 && " and "}
@@ -285,14 +285,14 @@ export function QuestRefLink({ quest, note }: { quest: QuestRef; note?: string }
   return (
     <span className="flex flex-wrap items-center gap-2">
       {quest.slug ? (
-        <Link href={`/quests/${quest.slug}`} className="text-sm text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+        <Link href={`/quests/${quest.slug}`} className="text-sm text-ink underline-offset-2 hover:text-ink-title hover:underline">
           {quest.name}
         </Link>
       ) : (
-        <span className="text-sm text-[#ccc]">{quest.name}</span>
+        <span className="text-sm text-ink">{quest.name}</span>
       )}
       {quest.faction && <Badge tone="plain">{quest.faction}</Badge>}
-      {note && <span className="text-2xs text-[#777]">{note}</span>}
+      {note && <span className="text-2xs text-ink-low">{note}</span>}
       <QuestStateTag id={quest.id} />
     </span>
   );

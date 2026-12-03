@@ -1,0 +1,20 @@
+/*
+ * Comfort: how much room the page gives its contents. --density multiplies Tailwind's spacing
+ * (padding, margins, gaps, and sizes built from it) and --text-comfort its text sizes, in
+ * globals.css. Spacing moves further than text, so Low fits more on screen and High opens it up.
+ * Medium is the original and sets nothing. The header and footer (.unscaled) stay as they are.
+ *
+ * Scoped to html[data-comfort] (Settings → Appearance, src/app/lib/settings/appearance.ts). It
+ * replaced the Content size setting; appearanceScript() moves a saved size onto the nearest level.
+ */
+:root[data-comfort="low"] {
+  --density: 0.8;
+  --text-comfort: 0.93;
+  --item-gap: 8px;
+}
+
+:root[data-comfort="high"] {
+  --density: 1.2;
+  --text-comfort: 1.08;
+  --item-gap: 16px;
+}

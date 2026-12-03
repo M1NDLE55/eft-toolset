@@ -38,7 +38,7 @@ export function MovedOrMissing({ kind, id, suffix = "" }: { kind: MovedKind; id:
   const labels = LABELS[kind];
   if (target) {
     return (
-      <p role="status" className="py-16 text-center text-sm text-[#888]">
+      <p role="status" className="py-16 text-center text-sm text-ink-muted">
         Opening it from your account…
       </p>
     );

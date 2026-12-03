@@ -1,5 +1,6 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { BuildsHome } from "@/app/components/gun-builder/builds-home";
+import { PAGE_COLUMN } from "@/app/components/global/page-header";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { JsonLd, faqPage, webApplication } from "@/app/components/seo/json-ld";
 import { GUN_BUILDER_DESCRIPTION, GUN_BUILDER_TITLE } from "@/app/lib/seo/site-copy";
@@ -34,7 +35,7 @@ const FAQ = [
 
 export function GunBuilderPage() {
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-10">
+    <div className={PAGE_COLUMN}>
       <JsonLd data={webApplication({ name: "EFT Toolset Gun Builder", path: "/gun-builder", description: GUN_BUILDER_DESCRIPTION })} />
       <JsonLd data={faqPage(FAQ)} />
       <BuildsHome />

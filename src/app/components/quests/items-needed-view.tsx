@@ -24,7 +24,7 @@ export function ItemLink({ item, className }: { item: QuestItem | undefined; cla
 
 export function ItemImage({ item }: { item: QuestItem | undefined }) {
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#111]">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-raised">
       {item?.image && <Image src={item.image} alt="" width={32} height={32} className="max-h-8 w-auto" />}
     </span>
   );
@@ -32,13 +32,13 @@ export function ItemImage({ item }: { item: QuestItem | undefined }) {
 
 function QuestLinks({ quests, graph }: { quests: { id: string; count: number }[]; graph: QuestGraph }) {
   return (
-    <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-2xs text-[#777]">
+    <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-2xs text-ink-low">
       {quests.map((entry) => {
         const quest = graph.byId.get(entry.id);
         if (!quest) return null;
         const label = `${questName(quest)}${entry.count > 1 ? ` ×${entry.count.toLocaleString("en-US")}` : ""}`;
         return quest.slug ? (
-          <Link key={entry.id} href={`/quests/${quest.slug}`} className="underline-offset-2 hover:text-[#c8b384] hover:underline">
+          <Link key={entry.id} href={`/quests/${quest.slug}`} className="underline-offset-2 hover:text-accent-hi hover:underline">
             {label}
           </Link>
         ) : (
@@ -54,23 +54,23 @@ function Rows({ title, hint, rows, list, graph }: { title: string; hint: string;
   return (
     <section className="flex flex-col gap-2">
       <h3 className={heading}>
-        {title} <span className="text-[#666]">· {rows.length} items, {total.toLocaleString("en-US")} in all</span>
+        {title} <span className="text-ink-dim">· {rows.length} items, {total.toLocaleString("en-US")} in all</span>
       </h3>
-      <p className="-mt-1 text-xs text-[#777]">{hint}</p>
+      <p className="-mt-1 text-xs text-ink-low">{hint}</p>
       {rows.length === 0 ? (
         <p className={empty}>Nothing here for the quests shown.</p>
       ) : (
-        <ul className={`${panel} divide-y divide-[#151515]`}>
+        <ul className={`${panel} divide-y divide-raised-2`}>
           {rows.map((row) => {
             const item = list.items[row.id];
             return (
-              <li key={row.id} className="flex items-start gap-3 px-3 py-2 hover:bg-[#100f0c]">
+              <li key={row.id} className="flex items-start gap-3 px-3 py-2 hover:bg-accent-deep">
                 <ItemImage item={item} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <ItemLink item={item} className={`${textLink} text-sm`} />
                   <QuestLinks quests={row.quests} graph={graph} />
                 </div>
-                <span className="shrink-0 text-lg font-semibold tabular-nums text-[#e6d9b8]">×{row.count.toLocaleString("en-US")}</span>
+                <span className="shrink-0 text-lg font-semibold tabular-nums text-ink-title">×{row.count.toLocaleString("en-US")}</span>
               </li>
             );
           })}
@@ -110,7 +110,7 @@ export function ItemsNeededView({
   });
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-xs text-[#888]">
+      <p className="text-xs text-ink-muted">
         For {questCount.toLocaleString("en-US")} quests. Mark an objective done on a quest&apos;s page to take its items off this list. Both
         sides of a choice you haven&apos;t made yet are counted, until you complete one.
       </p>
@@ -120,8 +120,8 @@ export function ItemsNeededView({
           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {shopping.money.map((row) => (
               <div key={row.id} className={`${panel} flex flex-col gap-1 p-3`}>
-                <dt className="text-3xs font-bold uppercase tracking-widest text-[#777]">{CURRENCY_ITEMS[row.id]}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-[#e6d9b8]">{moneyLabel(row.id, row.count)}</dd>
+                <dt className="text-3xs font-bold uppercase tracking-widest text-ink-low">{CURRENCY_ITEMS[row.id]}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-ink-title">{moneyLabel(row.id, row.count)}</dd>
                 <dd>
                   <QuestLinks quests={row.quests} graph={graph} />
                 </dd>
@@ -147,10 +147,10 @@ export function ItemsNeededView({
       {choices.length > 0 && (
         <section className="flex flex-col gap-2">
           <h3 className={heading}>
-            Any one of <span className="text-[#666]">· {choices.length}</span>
+            Any one of <span className="text-ink-dim">· {choices.length}</span>
           </h3>
-          <p className="-mt-1 text-xs text-[#777]">Each of these takes one kind of item from a choice, so they aren&apos;t added to the lists above.</p>
-          <ul className={`${panel} divide-y divide-[#151515]`}>
+          <p className="-mt-1 text-xs text-ink-low">Each of these takes one kind of item from a choice, so they aren&apos;t added to the lists above.</p>
+          <ul className={`${panel} divide-y divide-raised-2`}>
             {choices.map((choice) => {
               const quest = graph.byId.get(choice.quest);
               const shown = choice.need.items.slice(0, MAX_CHOICE_ITEMS);
@@ -158,22 +158,22 @@ export function ItemsNeededView({
               return (
                 <li key={`${choice.quest}-${choice.need.objectives[0]}`} className="flex flex-col gap-1 px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold tabular-nums text-[#e6d9b8]">×{choice.need.count}</span>
+                    <span className="text-sm font-semibold tabular-nums text-ink-title">×{choice.need.count}</span>
                     {choice.need.foundInRaid && <Badge>FIR</Badge>}
                     {quest?.slug ? (
                       <Link href={`/quests/${quest.slug}`} className={`${textLink} text-sm`}>
                         {questName(quest)}
                       </Link>
                     ) : (
-                      <span className="text-sm text-[#ccc]">{quest ? questName(quest) : "Quest"}</span>
+                      <span className="text-sm text-ink">{quest ? questName(quest) : "Quest"}</span>
                     )}
                   </div>
-                  {choice.need.label && <p className="text-xs text-[#999]">{choice.need.label}</p>}
+                  {choice.need.label && <p className="text-xs text-ink-mid">{choice.need.label}</p>}
                   {shown.length > 0 && (
-                    <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-[#888]">
+                    <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-ink-muted">
                       Any of:
                       {shown.map((id) => (
-                        <ItemLink key={id} item={list.items[id]} className="text-[#aaa] underline-offset-2 hover:text-[#e6d9b8] hover:underline" />
+                        <ItemLink key={id} item={list.items[id]} className="text-ink-soft underline-offset-2 hover:text-ink-title hover:underline" />
                       ))}
                       {more > 0 && <span>and {more} more</span>}
                     </p>

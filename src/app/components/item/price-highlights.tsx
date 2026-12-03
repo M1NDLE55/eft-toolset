@@ -24,12 +24,12 @@ function HighlightTable({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <div>
-        <h2 id={id} className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+        <h2 id={id} className="text-xs font-bold uppercase tracking-widest text-accent">
           {title}
         </h2>
-        <p className="mt-1 text-xs text-[#888]">{description}</p>
+        <p className="mt-1 text-xs text-ink-muted">{description}</p>
       </div>
-      <table className="w-full table-fixed border border-[#1a1a1a] bg-[#0c0c0c] text-sm">
+      <table className="w-full table-fixed border border-line bg-panel text-sm">
         {/* table-fixed takes widths from the first row, which is the visually hidden header. */}
         <colgroup>
           <col />
@@ -43,13 +43,13 @@ function HighlightTable({
             <th scope="col">{primary === "perSlot" ? "Best sell price" : "Where to sell"}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#151515]">
+        <tbody className="divide-y divide-raised-2">
           {rows.map((row, index) => (
-            <tr key={row.normalizedName} className="hover:bg-[#100f0c]">
+            <tr key={row.normalizedName} className="hover:bg-accent-deep">
               <td className="py-1.5 pl-2 pr-1">
-                <ItemRundownLink item={row} className="flex min-w-0 items-center gap-2 text-[#ccc] hover:text-[#e6d9b8]">
-                  <span className="w-5 shrink-0 text-right text-3xs tabular-nums text-[#555]">{index + 1}</span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#111]">
+                <ItemRundownLink item={row} className="flex min-w-0 items-center gap-2 text-ink hover:text-ink-title">
+                  <span className="w-5 shrink-0 text-right text-3xs tabular-nums text-ink-faint">{index + 1}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-raised">
                     {row.gridImageLink && (
                       <Image src={row.gridImageLink} alt="" width={32} height={32} className="max-h-8 w-auto object-contain" />
                     )}
@@ -57,10 +57,10 @@ function HighlightTable({
                   <span className="truncate">{row.name}</span>
                 </ItemRundownLink>
               </td>
-              <td className="py-1.5 pr-2 text-right tabular-nums text-[#e6d9b8] sm:w-32">
+              <td className="py-1.5 pr-2 text-right tabular-nums text-ink-title sm:w-32">
                 {Rubles.format(primary === "perSlot" ? row.perSlot : row.price)}
               </td>
-              <td className="hidden py-1.5 pr-3 text-right text-xs text-[#888] sm:table-cell">
+              <td className="hidden py-1.5 pr-3 text-right text-xs text-ink-muted sm:table-cell">
                 {primary === "perSlot"
                   ? `${Rubles.format(row.price)} · ${row.slots} slot${row.slots === 1 ? "" : "s"}`
                   : row.flea
@@ -95,7 +95,7 @@ export function FixedModePriceTables({ gameMode, highlights }: { gameMode: GameM
 function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy: boolean; note: string }) {
   return (
     <div className={cn("flex flex-col gap-6 transition-opacity", busy && "opacity-50")} aria-busy={busy}>
-      <p className="text-xs text-[#888]">{note}</p>
+      <p className="text-xs text-ink-muted">{note}</p>
       <HighlightTable
         id="best-per-slot"
         title="Most valuable loot per slot"

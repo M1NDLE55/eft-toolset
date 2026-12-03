@@ -15,6 +15,7 @@ import {
   gunsmithFaq,
 } from "@/app/lib/seo/gunsmith";
 import { FaqSection } from "@/app/components/seo/faq-section";
+import { PAGE_COLUMN, PageHeader, PageMedia, SECTION_HEADING } from "@/app/components/global/page-header";
 
 export interface GunsmithPageData {
   gameMode: GameMode;
@@ -25,8 +26,8 @@ export interface GunsmithPageData {
   metadata: Metadata;
 }
 
-const heading = "text-xs font-bold uppercase tracking-widest text-[#9a8866]";
-const panel = "border border-[#1a1a1a] bg-[#0c0c0c]";
+const heading = SECTION_HEADING;
+const panel = "border border-line bg-panel";
 
 function Status({ status }: { status: "pass" | "fail" | "unknown" }) {
   if (status === "pass") return <Check aria-label="Meets it" className="ml-auto h-4 w-4 text-emerald-400" />;
@@ -40,7 +41,7 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
   return (
     <div className="flex flex-col gap-6">
       {several && (
-        <h2 className="flex items-center gap-3 text-lg font-black uppercase tracking-widest text-[#e6d9b8]">
+        <h2 className="flex items-center gap-3 text-lg font-black uppercase tracking-widest text-ink-title">
           {weapon.gridImageLink && <Image src={weapon.gridImageLink} alt="" width={80} height={40} className="h-10 w-auto" />}
           {weapon.shortName}
         </h2>
@@ -50,19 +51,19 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
           {weapon.shortName} requirements
         </h2>
         <table className={`${panel} w-full text-sm`}>
-          <thead className="text-left text-3xs uppercase tracking-widest text-[#666]">
+          <thead className="text-left text-3xs uppercase tracking-widest text-ink-dim">
             <tr>
               <th scope="col" className="px-3 py-1.5 font-bold">Requirement</th>
               <th scope="col" className="px-3 py-1.5 font-bold">Needs</th>
               <th scope="col" className="px-3 py-1.5 text-right font-bold">{build ? "This build" : "Closest"}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#151515]">
+          <tbody className="divide-y divide-raised-2">
             <tr>
-              <th scope="row" className="px-3 py-1.5 text-left font-normal text-[#ccc]">Weapon</th>
+              <th scope="row" className="px-3 py-1.5 text-left font-normal text-ink">Weapon</th>
               <td className="px-3 py-1.5" colSpan={2}>
                 {weapon.slug ? (
-                  <Link href={`/item/${weapon.slug}`} className="text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                  <Link href={`/item/${weapon.slug}`} className="text-ink underline-offset-2 hover:text-ink-title hover:underline">
                     {weapon.name}
                   </Link>
                 ) : (
@@ -72,15 +73,15 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
             </tr>
             {objective.checks.map((check) => (
               <tr key={check.name}>
-                <th scope="row" className="px-3 py-1.5 text-left font-normal text-[#ccc]">
+                <th scope="row" className="px-3 py-1.5 text-left font-normal text-ink">
                   {check.label}
                   {check.status === "unknown" && UNCHECKED_HINTS[check.name] && (
-                    <span className="block text-2xs text-[#888]">{UNCHECKED_HINTS[check.name]}</span>
+                    <span className="block text-2xs text-ink-muted">{UNCHECKED_HINTS[check.name]}</span>
                   )}
                 </th>
-                <td className="px-3 py-1.5 text-[#999]">{formatRequirement(check)}</td>
+                <td className="px-3 py-1.5 text-ink-mid">{formatRequirement(check)}</td>
                 <td className="px-3 py-1.5">
-                  <span className="flex items-center justify-end gap-2 tabular-nums text-[#ddd]">
+                  <span className="flex items-center justify-end gap-2 tabular-nums text-ink-strong">
                     {check.actual === null ? "—" : `${check.actual}${check.unit}`}
                     <Status status={check.status} />
                   </span>
@@ -91,21 +92,21 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
         </table>
         {(objective.requiredParts.length > 0 || objective.requiredCategories.length > 0) && (
           <div className={`${panel} flex flex-col gap-1 px-3 py-2 text-sm`}>
-            <span className="text-3xs font-bold uppercase tracking-widest text-[#666]">Must include</span>
+            <span className="text-3xs font-bold uppercase tracking-widest text-ink-dim">Must include</span>
             <ul className="flex flex-col gap-0.5">
               {objective.requiredParts.map((part) => (
                 <li key={part.name}>
                   {part.slug ? (
-                    <Link href={`/item/${part.slug}`} className="text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                    <Link href={`/item/${part.slug}`} className="text-ink underline-offset-2 hover:text-ink-title hover:underline">
                       {part.name}
                     </Link>
                   ) : (
-                    <span className="text-[#ccc]">{part.name}</span>
+                    <span className="text-ink">{part.name}</span>
                   )}
                 </li>
               ))}
               {objective.requiredCategories.map((category) => (
-                <li key={category} className="text-[#ccc]">
+                <li key={category} className="text-ink">
                   Any {category.toLowerCase()}
                 </li>
               ))}
@@ -127,8 +128,8 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
               ["Cost", build.costRUB === null ? "—" : Rubles.format(build.costRUB)],
             ].map(([label, value]) => (
               <div key={label} className={`${panel} flex flex-col gap-0.5 p-3`}>
-                <dt className="text-3xs font-bold uppercase tracking-widest text-[#777]">{label}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-[#e6d9b8]">{value}</dd>
+                <dt className="text-3xs font-bold uppercase tracking-widest text-ink-low">{label}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-ink-title">{value}</dd>
               </div>
             ))}
           </dl>
@@ -136,15 +137,15 @@ function Objective({ objective, taskName, several }: { objective: GunsmithObject
         </>
       ) : (
         <section className={`${panel} flex flex-col gap-2 p-4 text-sm`}>
-          <h2 className="font-semibold text-[#ddd]">No ready build yet</h2>
-          <p className="text-[#999]">
+          <h2 className="font-semibold text-ink-strong">No ready build yet</h2>
+          <p className="text-ink-mid">
             We couldn&apos;t find a build from traders and the flea market that meets every requirement automatically
             {objective.missingParts.length > 0 && `: the closest attempt still lacks ${objective.missingParts.join(", ")}`}
             {objective.missingCategories.length > 0 && `${objective.missingParts.length ? " and" : ":"} any ${objective.missingCategories.join(", ").toLowerCase()}`}
             . The table above shows the closest attempt. Start from the weapon with the required parts installed and finish
             it in the gun builder.
           </p>
-          <a href={objective.start.shareHref} className="w-fit text-2xs font-bold uppercase tracking-widest text-[#c8b384] underline-offset-2 hover:underline">
+          <a href={objective.start.shareHref} className="w-fit text-2xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline">
             Start this build in the gun builder
           </a>
         </section>
@@ -158,7 +159,7 @@ export function GunsmithPage({ data: { gameMode, slug, view, neighbours } }: { d
   const faq = gunsmithFaq(view);
   const several = view.objectives.length > 1;
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -167,39 +168,46 @@ export function GunsmithPage({ data: { gameMode, slug, view, neighbours } }: { d
         ])}
       />
       {faq.length > 0 && <JsonLd data={faqPage(faq)} />}
-      <nav aria-label="Breadcrumb" className="-mb-4 text-2xs uppercase tracking-widest text-[#777]">
-        <Link href="/gun-builder/gunsmith" className="hover:text-[#c8b384] hover:underline underline-offset-2">
-          {GUNSMITH_HUB_NAME}
-        </Link>
-      </nav>
-      <header className="flex items-center gap-4">
-        {!several && view.objectives[0]?.weapon.gridImageLink && (
-          <span className="flex h-16 w-28 shrink-0 items-center justify-center bg-[#0c0c0c]">
-            <Image src={view.objectives[0].weapon.gridImageLink} alt="" width={112} height={64} className="max-h-16 w-auto object-contain" />
-          </span>
-        )}
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{task.name} build</h1>
-          <p className="mt-1 text-sm text-[#888]">
+      <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb">
+            <Link href="/gun-builder/gunsmith" className="hover:text-accent-hi hover:underline underline-offset-2">
+              {GUNSMITH_HUB_NAME}
+            </Link>
+          </nav>
+        }
+        title={`${task.name} build`}
+        media={
+          !several &&
+          view.objectives[0]?.weapon.gridImageLink && (
+            <PageMedia>
+              <Image src={view.objectives[0].weapon.gridImageLink} alt="" width={112} height={64} className="max-h-16 w-auto object-contain" />
+            </PageMedia>
+          )
+        }
+        meta={
+          <p>
             {[task.trader, task.minPlayerLevel > 0 ? `level ${task.minPlayerLevel}` : null, task.faction ? `${task.faction} only` : null]
               .filter(Boolean)
               .join(" · ")}
             {task.wikiLink && (
               <>
                 {" · "}
-                <a href={task.wikiLink} rel="noopener noreferrer" className="text-[#c8b384] underline-offset-2 hover:underline">
+                <a href={task.wikiLink} rel="noopener noreferrer" className="text-accent-hi underline-offset-2 hover:underline">
                   Wiki
                 </a>
               </>
             )}
           </p>
-        </div>
-      </header>
-      <p className="text-sm text-[#999]">
-        {task.name} asks for {view.objectives.map((objective) => `a ${objective.weapon.name}`).join(" and ")} built to the
-        requirements below. Each build is worked out by the gun builder from parts sold by traders and on the flea market,
-        then checked against every requirement the data covers. <ServerModeNote rendered={view.gameMode} />
-      </p>
+        }
+        intro={
+          <>
+            {task.name} asks for {view.objectives.map((objective) => `a ${objective.weapon.name}`).join(" and ")} built to the
+            requirements below. Each build is worked out by the gun builder from parts sold by traders and on the flea market,
+            then checked against every requirement the data covers. <ServerModeNote rendered={view.gameMode} />
+          </>
+        }
+      />
       {view.objectives.map((objective) => (
         <Objective key={objective.weapon.id} objective={objective} taskName={task.name} several={several} />
       ))}
@@ -214,7 +222,7 @@ export function GunsmithPage({ data: { gameMode, slug, view, neighbours } }: { d
               <li key={entry!.slug}>
                 <Link
                   href={`/gun-builder/gunsmith/${entry!.slug}`}
-                  className="inline-block border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                  className="inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
                 >
                   {entry!.name}
                 </Link>
@@ -223,7 +231,7 @@ export function GunsmithPage({ data: { gameMode, slug, view, neighbours } }: { d
             <li>
               <Link
                 href="/gun-builder/gunsmith"
-                className="inline-block border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                className="inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
               >
                 All Gunsmith builds
               </Link>

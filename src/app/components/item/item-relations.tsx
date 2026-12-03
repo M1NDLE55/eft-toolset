@@ -45,7 +45,7 @@ function List({ children }: { children: ReactNode }) {
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="shrink-0 border border-[#3a3326] bg-[#1a1610] px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-[#c8b384]">
+    <span className="shrink-0 border border-accent-line bg-accent-wash px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-accent-hi">
       {children}
     </span>
   );
@@ -57,7 +57,7 @@ function WikiLink({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-[#d4b86a] underline underline-offset-2 hover:underline-offset-4"
+      className="inline-flex items-center gap-1 text-accent-gold underline underline-offset-2 hover:underline-offset-4"
     >
       {children}
       <ExternalLink aria-hidden className="h-3 w-3" />
@@ -70,18 +70,18 @@ function ItemLines({ items, tone }: { items: CachedContainedItem[]; tone: "in" |
     <ul className="flex flex-col gap-1">
       {items.map((entry, index) => (
         <li key={`${entry.item.name}-${index}`} className="flex gap-2">
-          <span className="w-10 shrink-0 text-right tabular-nums text-[#888]">{entry.quantity}×</span>
+          <span className="w-10 shrink-0 text-right tabular-nums text-ink-muted">{entry.quantity}×</span>
           <ItemRundownLink
             item={entry.item}
             className={
               tone === "out"
                 ? "text-emerald-400 underline-offset-2 hover:underline"
-                : "text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline"
+                : "text-ink underline-offset-2 hover:text-ink-title hover:underline"
             }
           >
             {entry.item.name}
           </ItemRundownLink>
-          {entry.tool && <span className="text-xs text-[#777]">(tool, kept)</span>}
+          {entry.tool && <span className="text-xs text-ink-low">(tool, kept)</span>}
         </li>
       ))}
     </ul>
@@ -91,7 +91,7 @@ function ItemLines({ items, tone }: { items: CachedContainedItem[]; tone: "in" |
 function Unlock({ unlock }: { unlock: CachedTaskUnlock | null }) {
   if (!unlock) return null;
   return (
-    <p className="mb-2 text-[#bbb]">
+    <p className="mb-2 text-ink-body">
       Requires task:{" "}
       {unlock.wikiLink ? <WikiLink href={unlock.wikiLink}>{unlock.name}</WikiLink> : unlock.name}
     </p>
@@ -115,21 +115,21 @@ export function UsedInTasks({ tasks }: { tasks: CachedTask[] }) {
             </>
           }
         >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[#bbb]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-ink-body">
             <span>
-              Level <span className="font-semibold text-[#e6d9b8]">{task.minPlayerLevel}</span>+
+              Level <span className="font-semibold text-ink-title">{task.minPlayerLevel}</span>+
             </span>
             {task.wikiLink && <WikiLink href={task.wikiLink}>Wiki</WikiLink>}
           </div>
           {task.objectives.length > 0 && (
-            <ul className="ml-5 list-disc space-y-1 text-[#ccc]">
+            <ul className="ml-5 list-disc space-y-1 text-ink">
               {task.objectives.map((objective, objectiveIndex) => {
                 if (!objective.description) return null;
                 const count = objectiveCount(objective);
                 return (
                   <li key={objectiveIndex}>
                     {objective.description}
-                    {count && <span className="ml-2 text-xs text-[#9a8866]">{count}</span>}
+                    {count && <span className="ml-2 text-xs text-accent">{count}</span>}
                   </li>
                 );
               })}
@@ -162,11 +162,11 @@ export function HideoutUses({
     <List>
       <ul>
         {rows.map((row, index) => (
-          <li key={index} className="flex items-center gap-2 border-b border-[#1a1a1a] py-2 text-sm last:border-b-0">
+          <li key={index} className="flex items-center gap-2 border-b border-line py-2 text-sm last:border-b-0">
             <Badge>
               {row.station.name} {RomanLiteral(row.level) ?? row.level}
             </Badge>
-            <span className="text-[#ccc]">{row.text}</span>
+            <span className="text-ink">{row.text}</span>
           </li>
         ))}
       </ul>
@@ -207,7 +207,7 @@ function RecipeList({ recipes, label = "reward" }: { recipes: Recipe[]; label?: 
                 {label === "inputs" ? inputsLabel(recipe) : (recipe.rewardItems[0]?.item.name ?? "Unknown reward")}
               </span>
               {label === "reward" && (
-                <span className="ml-auto shrink-0 text-xs text-[#777]">{recipe.requiredItems.length} in</span>
+                <span className="ml-auto shrink-0 text-xs text-ink-low">{recipe.requiredItems.length} in</span>
               )}
             </>
           }
@@ -215,11 +215,11 @@ function RecipeList({ recipes, label = "reward" }: { recipes: Recipe[]; label?: 
           <Unlock unlock={recipe.taskUnlock} />
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-3xs font-bold uppercase tracking-widest text-[#777]">Requires</p>
+              <p className="mb-1 text-3xs font-bold uppercase tracking-widest text-ink-low">Requires</p>
               <ItemLines items={recipe.requiredItems} tone="in" />
             </div>
             <div>
-              <p className="mb-1 text-3xs font-bold uppercase tracking-widest text-[#777]">Produces</p>
+              <p className="mb-1 text-3xs font-bold uppercase tracking-widest text-ink-low">Produces</p>
               <ItemLines items={recipe.rewardItems} tone="out" />
             </div>
           </div>

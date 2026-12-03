@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import type { BestBuild, BestBuildKind, WeaponBestBuilds } from "@/app/lib/builds/best-builds";
@@ -7,6 +8,7 @@ import { MODE_LABEL, useServerModeSync } from "@/components/game-mode/use-server
 import { Rubles } from "@/app/lib/currency";
 import { cn } from "@/lib/utils";
 import { BuildPartsSection } from "./build-parts";
+import { PageHeader, PageMedia, SECTION_HEADING } from "@/app/components/global/page-header";
 
 const KIND_TITLE: Record<BestBuildKind, string> = {
   preset: "Factory preset",
@@ -14,8 +16,8 @@ const KIND_TITLE: Record<BestBuildKind, string> = {
   ergonomics: "Max ergonomics",
 };
 
-const heading = "text-xs font-bold uppercase tracking-widest text-[#9a8866]";
-const panel = "border border-[#1a1a1a] bg-[#0c0c0c]";
+const heading = SECTION_HEADING;
+const panel = "border border-line bg-panel";
 
 function number(value: number | null, digits = 0) {
   return value === null ? "—" : value.toFixed(digits).replace(/\.0+$/, "");
@@ -40,7 +42,7 @@ function BuildSection({ build, shortName }: { build: BestBuild; shortName: strin
   );
 }
 
-export function BestBuildsView({ result }: { result: WeaponBestBuilds }) {
+export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; eyebrow?: ReactNode }) {
   const { switching, current } = useServerModeSync(result.gameMode);
   const { weapon, builds } = result;
   const extremes = new Map(
@@ -51,26 +53,30 @@ export function BestBuildsView({ result }: { result: WeaponBestBuilds }) {
   );
   return (
     <div className={cn("flex flex-col gap-8 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
-      <header className="flex items-center gap-4">
-        {weapon.gridImageLink && (
-          <span className="flex h-16 w-28 shrink-0 items-center justify-center bg-[#0c0c0c]">
-            <Image src={weapon.gridImageLink} alt="" width={112} height={64} className="max-h-16 w-auto object-contain" />
-          </span>
-        )}
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Best {weapon.shortName} builds</h1>
-          <p className="mt-1 text-sm text-[#888]">
+      <PageHeader
+        eyebrow={eyebrow}
+        title={`Best ${weapon.shortName} builds`}
+        media={
+          weapon.gridImageLink && (
+            <PageMedia>
+              <Image src={weapon.gridImageLink} alt="" width={112} height={64} className="max-h-16 w-auto object-contain" />
+            </PageMedia>
+          )
+        }
+        meta={
+          <p>
             {weapon.name}
             {weapon.caliber && ` · ${weapon.caliber}`} · {weapon.weaponClass.replace(/s$/, "")}
           </p>
-        </div>
-      </header>
-
-      <p className="text-sm text-[#999]">
-        The lowest recoil and highest ergonomics {weapon.shortName} builds the gun builder&apos;s optimiser finds with parts
-        you can buy from traders and the flea market, next to the factory preset.{" "}
-        {switching ? `Loading ${MODE_LABEL[current]} prices…` : `Prices are live ${MODE_LABEL[result.gameMode]} prices.`}
-      </p>
+        }
+        intro={
+          <>
+            The lowest recoil and highest ergonomics {weapon.shortName} builds the gun builder&apos;s optimiser finds with
+            parts you can buy from traders and the flea market, next to the factory preset.{" "}
+            {switching ? `Loading ${MODE_LABEL[current]} prices…` : `Prices are live ${MODE_LABEL[result.gameMode]} prices.`}
+          </>
+        }
+      />
 
       <section aria-labelledby="compare-builds" className="flex flex-col gap-2">
         <h2 id="compare-builds" className={heading}>
@@ -79,21 +85,21 @@ export function BestBuildsView({ result }: { result: WeaponBestBuilds }) {
         <div className="overflow-x-auto">
           <table className={cn(panel, "w-full text-xs sm:text-sm")}>
             <thead>
-              <tr className="text-3xs uppercase tracking-widest text-[#777]">
+              <tr className="text-3xs uppercase tracking-widest text-ink-low">
                 <th scope="col" className="px-2 py-2 text-left font-bold sm:px-3">Stat</th>
                 {builds.map((build) => (
                   <th key={build.kind} scope="col" className="px-2 py-2 text-right font-bold sm:px-3">
-                    <a href={`#${build.kind}-build`} className="hover:text-[#c8b384]">
+                    <a href={`#${build.kind}-build`} className="hover:text-accent-hi">
                       {KIND_TITLE[build.kind]}
                     </a>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#151515]">
+            <tbody className="divide-y divide-raised-2">
               {STATS.map((stat) => (
                 <tr key={stat.label}>
-                  <th scope="row" className="px-2 py-1.5 text-left font-normal text-[#999] sm:px-3">
+                  <th scope="row" className="px-2 py-1.5 text-left font-normal text-ink-mid sm:px-3">
                     {stat.label}
                   </th>
                   {builds.map((build) => (
@@ -101,7 +107,7 @@ export function BestBuildsView({ result }: { result: WeaponBestBuilds }) {
                       key={build.kind}
                       className={cn(
                         "px-2 py-1.5 text-right tabular-nums sm:px-3",
-                        stat.best && stat.read(build) === extremes.get(stat.label) ? "text-emerald-400" : "text-[#ddd]"
+                        stat.best && stat.read(build) === extremes.get(stat.label) ? "text-emerald-400" : "text-ink-strong"
                       )}
                     >
                       {stat.value(build)}

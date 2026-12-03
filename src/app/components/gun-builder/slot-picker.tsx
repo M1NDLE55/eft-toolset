@@ -200,7 +200,7 @@ function PickerBody({
   return (
     <>
       <DialogHeader className="pr-8 text-left">
-        <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+        <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
           {target.slot.name}
         </DialogTitle>
         <DialogDescription className="text-xs">
@@ -212,7 +212,7 @@ function PickerBody({
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
           <Input
             ref={searchRef}
             className="pl-9"
@@ -233,7 +233,7 @@ function PickerBody({
             enterKeyHint="go"
           />
         </div>
-        <div role="group" aria-label="Sort parts" className="flex shrink-0 border border-[#2a2a2a]">
+        <div role="group" aria-label="Sort parts" className="flex shrink-0 border border-line-2">
           {SORTS.map((option) => {
             const active = sort.key === option.key;
             return (
@@ -249,8 +249,8 @@ function PickerBody({
                   )
                 }
                 className={cn(
-                  "flex h-10 flex-1 items-center justify-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] sm:flex-none",
-                  active ? "bg-[#1a1712] text-[#e6d9b8]" : "text-[#888] hover:text-[#ccc]"
+                  "flex h-10 flex-1 items-center justify-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:flex-none",
+                  active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
                 )}
               >
                 {option.label}
@@ -275,11 +275,11 @@ function PickerBody({
         </div>
       )}
 
-      <div className="flex items-center justify-between text-3xs font-bold uppercase tracking-widest text-[#666]">
+      <div className="flex items-center justify-between text-3xs font-bold uppercase tracking-widest text-ink-dim">
         <span aria-live="polite">
           {showSkeleton ? "Loading parts" : `${available} available${candidates.length > available ? ` · ${candidates.length - available} blocked` : ""}`}
         </span>
-        {loading && !showSkeleton && <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[#9a8866]" />}
+        {loading && !showSkeleton && <LoaderCircle className="h-3.5 w-3.5 animate-spin text-accent" />}
       </div>
 
       <p id="picker-keys" className="sr-only">
@@ -289,11 +289,11 @@ function PickerBody({
         ref={listRef}
         onKeyDown={moveFocus}
         aria-label={`Parts for ${target.slot.name}`}
-        className="min-h-24 flex-1 overflow-y-auto overscroll-contain border border-[#1a1a1a] bg-[#080808]"
+        className="min-h-24 flex-1 overflow-y-auto overscroll-contain border border-line bg-base"
       >
         {showSkeleton &&
           Array.from({ length: 6 }, (_, index) => (
-            <li key={index} className="flex items-center gap-3 border-t border-[#141414] p-3 first:border-t-0">
+            <li key={index} className="flex items-center gap-3 border-t border-raised-2 p-3 first:border-t-0">
               <span className="h-10 w-14 shrink-0 animate-shimmer" />
               <span className="h-4 flex-1 animate-shimmer" />
             </li>
@@ -301,7 +301,7 @@ function PickerBody({
         {candidates.map(({ item, price, shown, reason }) => {
           const current = item.id === target.currentItemId;
           return (
-            <li key={item.id} className="border-t border-[#141414] first:border-t-0">
+            <li key={item.id} className="border-t border-raised-2 first:border-t-0">
               <button
                 type="button"
                 data-candidate
@@ -309,21 +309,21 @@ function PickerBody({
                 onClick={() => void choose(item.id)}
                 aria-describedby={reason ? `reason-${item.id}` : undefined}
                 className={cn(
-                  "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[#121212] focus-visible:bg-[#121212] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] disabled:cursor-not-allowed",
+                  "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-raised focus-visible:bg-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed",
                   reason && "opacity-45",
-                  current && "bg-[#14110c]"
+                  current && "bg-accent-deep"
                 )}
               >
-                <span className="flex h-10 w-14 shrink-0 items-center justify-center bg-[#050505]">
+                <span className="flex h-10 w-14 shrink-0 items-center justify-center bg-well">
                   {item.gridImageLink && (
                     <Image src={item.gridImageLink} alt="" width={56} height={40} className="h-full w-full object-contain p-0.5" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-[#ddd]">{item.name}</span>
+                    <span className="truncate text-sm font-semibold text-ink-strong">{item.name}</span>
                     {current && (
-                      <span className="shrink-0 border border-[#9a8866] px-1 text-4xs font-bold uppercase tracking-widest text-[#e6d9b8]">
+                      <span className="shrink-0 border border-accent px-1 text-4xs font-bold uppercase tracking-widest text-ink-title">
                         Installed
                       </span>
                     )}
@@ -333,39 +333,39 @@ function PickerBody({
                       <AlertTriangle className="h-3 w-3 shrink-0" /> {reason}
                     </span>
                   ) : (
-                    <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs tabular-nums text-[#888] sm:hidden">
+                    <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs tabular-nums text-ink-muted sm:hidden">
                       <span>{formatErgo(item.ergonomics)} ergo</span>
                       <span>{formatRecoilModifier(item.recoilModifier)}</span>
                       <span>{formatWeight(item.weight)}</span>
-                      <span className="text-[#ccc]">{formatRub(price)}</span>
+                      <span className="text-ink">{formatRub(price)}</span>
                       <PriceSource shown={shown} />
                     </span>
                   )}
                 </span>
                 <span className="hidden shrink-0 items-center gap-4 text-xs tabular-nums sm:flex">
-                  <span className={cn("w-12 text-right", item.ergonomics > 0 ? "text-emerald-300" : item.ergonomics < 0 ? "text-red-300" : "text-[#888]")}>
+                  <span className={cn("w-12 text-right", item.ergonomics > 0 ? "text-emerald-300" : item.ergonomics < 0 ? "text-red-300" : "text-ink-muted")}>
                     {formatErgo(item.ergonomics)}
                   </span>
-                  <span className={cn("w-14 text-right", item.recoilModifier < 0 ? "text-emerald-300" : item.recoilModifier > 0 ? "text-red-300" : "text-[#888]")}>
+                  <span className={cn("w-14 text-right", item.recoilModifier < 0 ? "text-emerald-300" : item.recoilModifier > 0 ? "text-red-300" : "text-ink-muted")}>
                     {formatRecoilModifier(item.recoilModifier)}
                   </span>
-                  <span className="w-16 text-right text-[#888]">{formatWeight(item.weight)}</span>
+                  <span className="w-16 text-right text-ink-muted">{formatWeight(item.weight)}</span>
                   <span className="flex w-24 flex-col items-end">
-                    <span className="text-[#ccc]">{formatRub(price)}</span>
+                    <span className="text-ink">{formatRub(price)}</span>
                     <PriceSource shown={shown} className="flex max-w-24 text-3xs" lockClassName="h-2.5 w-2.5" />
                   </span>
                 </span>
                 {applying === item.id ? (
-                  <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-[#9a8866]" />
+                  <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-accent" />
                 ) : current ? (
-                  <Check className="h-4 w-4 shrink-0 text-[#9a8866]" />
+                  <Check className="h-4 w-4 shrink-0 text-accent" />
                 ) : null}
               </button>
             </li>
           );
         })}
         {!showSkeleton && candidates.length === 0 && (
-          <li className="p-6 text-center text-sm text-[#888]">
+          <li className="p-6 text-center text-sm text-ink-muted">
             {phrase ? "No compatible parts match this search." : error ? "Parts could not be loaded." : "No compatible parts for this slot."}
           </li>
         )}

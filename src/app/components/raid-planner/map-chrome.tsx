@@ -3,7 +3,7 @@ import type { MapConfig } from "@/app/lib/raid-planner/types";
 import { cn } from "@/lib/utils";
 import { overlayPanel } from "./ui";
 
-export const MAP_STAGE_CLASS = "relative isolate h-[calc(100dvh-65px)] min-h-[22rem] w-full overflow-hidden bg-[#050505]";
+export const MAP_STAGE_CLASS = "relative isolate h-[calc(100dvh-var(--shell-top))] min-h-[22rem] w-full overflow-hidden bg-well";
 
 export const SVG_MAP_SOURCE = "https://github.com/the-hideout/tarkov-dev-svg-maps";
 export const CC_BY_NC_SA_4 = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
@@ -11,8 +11,8 @@ export const CC_BY_NC_SA_4 = "https://creativecommons.org/licenses/by-nc-sa/4.0/
 export const SVG_MAP_CHANGES = "floor visibility, recoloured";
 
 const linkClass =
-  "inline-block py-1 text-[#b8a77e] underline underline-offset-2 hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866] sm:py-0.5";
-const separator = <span aria-hidden className="px-1 text-[#555]">·</span>;
+  "inline-block py-1 text-accent-hi underline underline-offset-2 hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent sm:py-0.5";
+const separator = <span aria-hidden className="px-1 text-ink-faint">·</span>;
 
 interface MapAttributionProps {
   config: MapConfig;
@@ -28,9 +28,9 @@ interface MapAttributionProps {
 export function MapAttribution({ config, className, placement = "overlay" }: MapAttributionProps) {
   if (!config.author) return null;
   const boxClass = cn(
-    "text-3xs leading-4 text-[#999]",
+    "text-3xs leading-4 text-ink-mid",
     placement === "overlay" &&
-      "pointer-events-auto absolute z-999 max-w-[calc(100%-1rem)] bg-[#090909]/85 px-2 py-0.5 backdrop-blur-xs",
+      "pointer-events-auto absolute z-999 max-w-[calc(100%-1rem)] bg-base/85 px-2 py-0.5 backdrop-blur-xs",
     className
   );
 
@@ -85,7 +85,7 @@ export function MapStageSkeleton({ children }: { children?: ReactNode }) {
         <div className={cn(overlayPanel, "ml-auto h-10 w-10 animate-pulse sm:w-28")} />
       </div>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-[#666]">
+        <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-ink-dim">
           {children ?? "Loading"}
         </span>
       </div>
