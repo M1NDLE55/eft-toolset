@@ -254,7 +254,9 @@ export const getItemOutput = result({
 
 export const getItemPricesOutput = result({
   gameMode,
-  totalRUB: num,
+  totalRUB: num.describe("Sell total."),
+  buyTotalRUB: num.describe("Buy total at the cheapest offers, without rows in noSeller."),
+  noSeller: list(text).optional(),
   itemCount: num,
   noBuyer: list(text),
   rows: list(
@@ -268,6 +270,7 @@ export const getItemPricesOutput = result({
       ...priceReasons,
       flea: flea.optional(),
       totalRUB: maybeNum,
+      buyTotalRUB: maybeNum,
       needed,
       usedInTasks: list(text),
     })
@@ -383,6 +386,7 @@ export const optimizeBuildOutput = result({
   goal: text,
   changed: bool,
   withinBudget: bool,
+  budgetLeftRUB: num.optional().describe("0 when over budget."),
   notice: text.optional().describe("Set when nothing fits the budget."),
   minimumCostRUB: num.optional().describe("Set when nothing fits the budget: the cheapest build found (returned)."),
   remainingConflicts: num,
@@ -419,7 +423,11 @@ export const getMapDetailsOutput = result({
   raidDurationMinutes: maybeNum,
   levels: list(text),
   layers: list(object({ group: text, options: list(object({ id: text, label: text, count: num })) })),
-  extracts: named({ faction: text, requiresItem: text.optional().describe("Item handed over to extract.") }),
+  extracts: named({
+    faction: text,
+    requiresItem: text.optional().describe("Item handed over to extract."),
+    switches: list(text).optional().describe("Switches named after the extract; what each does is in switches."),
+  }),
   transits: named(),
   bosses: list(
     object({ name: text, spawnChance: num, locations: list(object({ name: text, chance: num })) })
@@ -435,7 +443,10 @@ export const getMapDetailsOutput = result({
   locks: list(object({ type: text, key: maybeText, keyUrl: maybeText, needsPower: bool, ...position })).optional(),
   nextLockOffset: maybeNum.optional(),
   hazards: named({ count: num.optional() }),
-  switches: named(),
+  switches: named({
+    activates: list(text).optional().describe('What it does to other switches, e.g. "Unlock: D-2 Door Switch".'),
+    activatedBy: text.optional().describe("The switch that enables it."),
+  }),
   stationaryWeapons: named(),
   lootContainerTotal: num.optional(),
   lootContainers: list(object({ type: text, ...position })).optional(),
@@ -559,10 +570,13 @@ export const getDataStatusOutput = result({
       source: z.enum(["tarkov.dev", "deployment"]).nullable(),
       asOf: maybeText,
       ageSeconds: maybeNum,
+      age: maybeText.describe('ageSeconds in words, e.g. "39 minutes".'),
       refreshAfterSeconds: num,
+      refreshAfter: maybeText,
       state: z.enum(["fresh", "refreshing", "due", "failing", "not loaded"]),
       lastError: maybeText,
       retryAfterSeconds: maybeNum,
+      retryAfter: maybeText,
     })
   ),
   /** The shared price-only feed each instance reads prices from; "off" where it isn't used (then prices come from items). */
@@ -573,9 +587,11 @@ export const getDataStatusOutput = result({
       loaded: bool,
       asOf: maybeText,
       ageSeconds: maybeNum,
+      age: maybeText,
       state: z.enum(["off", "fresh", "refreshing", "due", "failing", "not loaded"]),
       lastError: maybeText,
       retryAfterSeconds: maybeNum,
+      retryAfter: maybeText,
     })
   ).optional(),
 });

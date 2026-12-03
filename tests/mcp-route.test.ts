@@ -5,7 +5,7 @@ import { mcpPost as POST } from "./mcp-post";
 import { consumeRequestBudget, resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { DEFAULT_MCP_LIMITS } from "@/app/lib/mcp/http";
-import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
+import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { parseSharedBuildInput } from "@/app/lib/builds/share-import";
 import { decodePlanSharePayload } from "@/app/lib/raid-planner/share";
 import { encodeBuildSharePayload } from "@/app/lib/builds/share";
@@ -103,11 +103,20 @@ describe("MCP endpoint", () => {
     expect(init.body.result.instructions).toContain("gameMode");
     expect(init.body.result.instructions).toContain("flea buy and sell prices are the lowest current listing");
 
-    const { body } = await rpc("tools/list");
+    // Signed in (here, the development sign-in), every tool is listed.
+    vi.stubEnv("DEV_AUTH", "1");
+    requestId += 1;
+    const signedIn = await post({ jsonrpc: "2.0", id: requestId, method: "tools/list" }, { Authorization: "Bearer dev:tester" });
+    const body = await signedIn.json();
     const names = (body.result.tools as { name: string; annotations?: { readOnlyHint?: boolean } }[]).map(
       (tool) => tool.name
     );
     expect(names.toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
+    // Signed out, the tools that need an account aren't listed.
+    const signedOut = await rpc("tools/list");
+    expect(signedOut.body.result.tools.map((tool: { name: string }) => tool.name).toSorted()).toEqual(
+      MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted()
+    );
     // The account tools that change something; every other tool only reads.
     const writes = ["save_to_library", "delete_from_library", "share_link", "revoke_link", "copy_from_link", "join_raid_plan", "edit_raid_plan", "manage_raid_plan", "report_content"];
     for (const tool of body.result.tools) {
@@ -202,6 +211,11 @@ describe("MCP endpoint", () => {
       groupName: "Loot",
     });
     expect(data.rows[0]).toMatchObject({ name: "Test Rifle", count: 2, totalRUB: 94_628, usedInTasks: ["Test Task"] });
+    // Buy totals use each row's cheapest offer times its count, beside the sell totals.
+    expect(data.rows[0].buyTotalRUB).toBe(data.rows[0].cheapestBuy.priceRUB * 2);
+    expect(data.buyTotalRUB).toBe(
+      data.rows.reduce((total: number, row: { buyTotalRUB: number | null }) => total + (row.buyTotalRUB ?? 0), 0)
+    );
     expect(data.unresolved).toEqual(["zzzz qqqq"]);
     expect(data.discordText).toContain("**Loot**");
     expect(data.discordText).toContain("2× Test Rifle");
@@ -236,6 +250,13 @@ describe("MCP endpoint", () => {
       { input: "red", reason: "ambiguous", candidates: ["TerraGroup Labs keycard (Red)", "26x75mm flare cartridge (Red)"] },
       { input: "graphics zzzz", reason: "not found", candidates: ["Graphics card"] },
     ]);
+
+    // Extra words around a whole name still find it, and say so.
+    const wordy = await call("get_item", { item: "Test Rifle spare" });
+    expect(wordy.data).toMatchObject({ name: "Test Rifle", matchedBy: "search", note: expect.stringContaining("whose name's words are all in it") });
+    const { data: wordyPrices } = await call("get_item_prices", { items: ["graphics card unit"] });
+    expect(wordyPrices.rows.map((row: { name: string }) => row.name)).toEqual(["Graphics card"]);
+    expect(wordyPrices.fuzzyMatches).toEqual([expect.objectContaining({ input: "graphics card unit", matched: "Graphics card" })]);
 
     const btc = await call("get_item", { item: "btc" });
     expect(btc.data).toMatchObject({ name: "Physical Bitcoin", matchedBy: "search", note: expect.stringContaining("chose Physical Bitcoin") });
@@ -396,6 +417,10 @@ describe("MCP endpoint", () => {
     });
     expect(prices.data.rows[1].flea).toEqual({ status: "listed", minPlayerLevel: null });
     expect(prices.data.rows[1].noBuyReason).toBeUndefined();
+    // A row nobody sells has no buy total and is named in noSeller instead of counting as free.
+    expect(prices.data.rows[0].buyTotalRUB).toBeNull();
+    expect(prices.data.noSeller).toEqual(["Test Mod"]);
+    expect(prices.data.buyTotalRUB).toBe(prices.data.rows[1].cheapestBuy.priceRUB);
   });
 
   it("gives weapons no per-slot value and reports their default build size", async () => {
@@ -497,11 +522,13 @@ describe("MCP endpoint", () => {
     expect(missingItem.result.isError).toBe(true);
     expect(missingItem.text).toContain("changes[0].item");
 
+    // A bare weapon starts from its default preset, which already has the scope.
     const optimised = await call("optimize_build", { build: { weapon: "weapon" }, goal: "ergonomics" });
-    expect(optimised.data).toMatchObject({ changed: true, withinBudget: true });
-    expect(optimised.data.changes).toEqual([
-      { slot: "Scope", status: "added", before: null, after: "Test Mod" },
-    ]);
+    expect(optimised.data).toMatchObject({ changed: false, withinBudget: true, name: "Test Preset (ergonomics)" });
+    expect(optimised.data.changes).toEqual([]);
+    expect(optimised.data.warnings).toEqual([expect.stringContaining("Started from the weapon's default preset")]);
+    const fromParts = await call("optimize_build", { build: { weapon: "weapon", parts: [] }, goal: "ergonomics" });
+    expect(fromParts.data.changes).toEqual([{ slot: "Scope", status: "added", before: null, after: "Test Mod" }]);
 
     const options = await call("get_slot_options", { build: { weapon: "weapon" }, slotPath: ["slot"] });
     expect(options.data.options[0]).toMatchObject({ id: "mod", priceRUB: 10_000, trader: "Tester" });
@@ -614,8 +641,11 @@ describe("MCP endpoint", () => {
     const smaller = await call("optimize_build", { build: full, goal: "ergonomics", minMagazineCapacity: 0 });
     expect(smaller.data.magazine.capacity).toBe(10);
 
+    // From a bare weapon the optimiser starts from the default preset, so its sights are kept.
     const fromBare = await call("optimize_build", { build: { weapon: "carbine" }, goal: "cost" });
     expect(fromBare.data.magazine).not.toBeNull();
+    expect(fromBare.data.sights.map((sight: { kind: string }) => sight.kind)).toEqual(["rear sight", "front sight"]);
+    expect(fromBare.data.problems).toEqual([]);
 
     const unusable = await call("evaluate_build", {
       build: { weapon: "carbine", parts: [{ slotPath: ["Receiver"], item: "upper" }, { slotPath: ["Gas block"], item: "gbPlain" }] },
@@ -640,6 +670,12 @@ describe("MCP endpoint", () => {
     expect(overBudget.data.withinBudget).toBe(false);
     expect(overBudget.data.minimumCostRUB).toBe(overBudget.data.stats.costRUB);
     expect(overBudget.data.notice).toMatch(/budget of 1,000 RUB can't be met.*weapon alone costs 20,000 RUB/);
+    expect(overBudget.data.budgetLeftRUB).toBe(0);
+    // Within budget, what's left is stated so callers needn't subtract; without a budget it's absent.
+    const withinBudget = await call("optimize_build", { build: full, goal: "recoil", budgetRUB: 100_000 });
+    expect(withinBudget.data.withinBudget).toBe(true);
+    expect(withinBudget.data.budgetLeftRUB).toBe(100_000 - withinBudget.data.stats.costRUB);
+    expect(optimised.data.budgetLeftRUB).toBeUndefined();
 
     // Nested slots can be named alone; the plain gas block needs trader level 3.
     const gas = await call("get_slot_options", {
@@ -693,6 +729,73 @@ describe("MCP endpoint", () => {
     });
     const noAmmo = await call("modify_build", { build: full, changes: [{ action: "set_ammo" }] });
     expect(noAmmo.text).toContain("set_ammo needs item");
+  });
+
+  it("says which empty slots lead to a slot the build doesn't have yet, such as a scope on two mounts", async () => {
+    const items = (fixtures.items as { data: { items: Record<string, unknown> } }).data.items;
+    const translations = (fixtures.items_en as { data: Record<string, string> }).data;
+    const part = (id: string, name: string, price: number, properties: Record<string, unknown>, extra = {}) => {
+      translations[`${id}-name`] = name;
+      items[id] = {
+        id,
+        name: `${id}-name`,
+        normalizedName: id,
+        types: ["mods"],
+        buyFromTrader: [{ trader: "trader", priceRUB: price, minTraderLevel: 1 }],
+        properties: { propertiesType: "ItemPropertiesWeaponMod", ergonomics: 0, recoilModifier: 0, ...properties },
+        ...extra,
+      };
+    };
+    const slot = (id: string, nameId: string, name: string, allowed: string[]) => {
+      translations[`${id}-slot`] = name;
+      return { id, name: `${id}-slot`, nameId, required: false, filters: { allowedItems: allowed } };
+    };
+    part("bolt", "Test Bolt Rifle", 20_000, {
+      propertiesType: "ItemPropertiesWeapon",
+      ergonomics: 40,
+      recoilVertical: 100,
+      recoilHorizontal: 200,
+      slots: [slot("b-mount", "mod_mount", "Mount", ["railA", "railB"]), slot("b-stock", "mod_stock", "Stock", ["stock"])],
+    }, { types: ["gun"] });
+    part("railA", "Test side mount", 3_000, { slots: [slot("a-mount", "mod_mount", "Mount", ["ring"])] });
+    part("railB", "Test cheap side mount", 1_000, { slots: [slot("bb-mount", "mod_mount", "Mount", ["ring"])] });
+    part("ring", "Test scope ring", 2_000, { slots: [slot("r-scope", "mod_scope", "Scope", ["dot"])] });
+    part("dot", "Test red dot", 9_000, { propertiesType: "ItemPropertiesScope" });
+    part("stock", "Test stock", 1_000, {});
+
+    // Two mounts short of a scope: the error names the empty slot, the cheapest first mounts, and the next slot.
+    const twoSteps = await call("get_slot_options", { build: { weapon: "bolt" }, slotPath: ["Scope"] });
+    expect(twoSteps.result.isError).toBe(true);
+    expect(twoSteps.text).toContain('install Test cheap side mount in Mount (slotPath ["b-mount"]), then a part in its Mount slot, with modify_build');
+    const error = JSON.parse(twoSteps.result.content[1].text!).error;
+    expect(error).toMatchObject({ code: "invalid_input", retryable: false });
+    expect(error.details.emptySlots).toEqual([
+      {
+        slotPath: ["b-mount"],
+        slot: "Mount",
+        steps: 2,
+        parts: [
+          { id: "railB", name: "Test cheap side mount", priceRUB: 1_000 },
+          { id: "railA", name: "Test side mount", priceRUB: 3_000 },
+        ],
+        thenSlot: "Mount",
+      },
+    ]);
+
+    // One mount in: the ring is one step away, then the scope's options list as usual.
+    const oneMount = { weapon: "bolt", parts: [{ slotPath: ["Mount"], item: "railA" }] };
+    const oneStep = await call("get_slot_options", { build: oneMount, slotPath: ["Scope"] });
+    expect(JSON.parse(oneStep.result.content[1].text!).error.details.emptySlots).toEqual([
+      { slotPath: ["b-mount", "a-mount"], slot: "Mount / Mount", steps: 1, parts: [{ id: "ring", name: "Test scope ring", priceRUB: 2_000 }] },
+    ]);
+    const mounted = { weapon: "bolt", parts: [...oneMount.parts, { slotPath: ["b-mount", "a-mount"], item: "ring" }] };
+    const options = await call("get_slot_options", { build: mounted, slotPath: ["Scope"] });
+    expect(options.data.options.map((option: { name: string }) => option.name)).toEqual(["Test red dot"]);
+
+    // A slot no part can bring keeps the plain error.
+    const nowhere = await call("get_slot_options", { build: { weapon: "bolt" }, slotPath: ["Muzzle"] });
+    expect(nowhere.text).toContain('has no slot "Muzzle"');
+    expect(JSON.parse(nowhere.result.content[1].text!).error.details).toBeUndefined();
   });
 
   it("prices weapons by their default preset, flags quest-locked offers, prices barters, and lists the tasks a build needs", async () => {
@@ -1013,8 +1116,24 @@ describe("MCP endpoint", () => {
   });
 
   it("summarises map details compactly, with bosses, extract items, and filtered, paged lists", async () => {
+    const mapData = fixtures.maps as { data: { maps: { map: Record<string, unknown> } } };
+    const names = (fixtures.maps_en as { data: Record<string, string> }).data;
+    Object.assign(names, { "sw-power": "Gate Power Switch", "sw-door": "Gate Door Switch", "sw-house": "Gatehouse Switch" });
+    mapData.data.maps.map.switches = [
+      { id: "power", name: "sw-power", position: { x: 5, y: 0, z: 5 }, activatedBy: false, activates: [{ operation: "Unlock", switch: "door" }, { operation: 3 }] },
+      { id: "door", name: "sw-door", position: { x: 6, y: 0, z: 6 }, activatedBy: "power", activates: [] },
+      { id: "house", name: "sw-house", position: { x: 7, y: 0, z: 7 }, activates: "not a list" },
+    ];
     const details = await call("get_map_details", { map: "factory" });
     expect(details.data.extracts[1]).toMatchObject({ name: "Car V-Ex", requiresItem: "Test Rifle" });
+    // Switches say what they unlock and what enables them; an extract lists the switches named after it.
+    expect(details.data.extracts[0].switches).toEqual(["Gate Power Switch", "Gate Door Switch"]);
+    expect(details.data.extracts[1].switches).toBeUndefined();
+    expect(details.data.switches).toEqual([
+      expect.objectContaining({ name: "Gate Power Switch", activates: ["Unlock: Gate Door Switch"] }),
+      expect.objectContaining({ name: "Gate Door Switch", activatedBy: "Gate Power Switch" }),
+      { name: "Gatehouse Switch", x: 7, z: 7, y: 0, level: "Ground" },
+    ]);
     expect(details.data.bosses).toEqual([
       {
         name: "Reshala",

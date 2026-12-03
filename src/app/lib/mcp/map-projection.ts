@@ -158,6 +158,7 @@ export async function describeMap(
   const lockPage = page(locks, lockOffset, rowsPerSection);
   const lootPage = page(loot, lootOffset, rowsPerSection);
   const zoneBosses = bossesByZone(details);
+  const switchName = new Map(details.switches.map((entry) => [entry.id, entry.name]));
 
   return {
     gameMode,
@@ -184,6 +185,7 @@ export async function describeMap(
                       : extract.transferItem.name,
                 }
               : {}),
+            ...namedSwitches(details, extract.name),
             ...describePosition(config, extract.position),
           })),
         }
@@ -235,7 +237,21 @@ export async function describeMap(
       : {}),
     ...(wanted.has("hazards") ? { hazards: groupHazards(config, details) } : {}),
     ...(wanted.has("switches")
-      ? { switches: details.switches.map((entry) => ({ name: entry.name, ...describePosition(config, entry.position) })) }
+      ? {
+          switches: details.switches.map((entry) => {
+            const activates = (entry.activates ?? []).flatMap((link) => {
+              const target = switchName.get(link.switchId);
+              return target ? [`${link.operation}: ${target}`] : [];
+            });
+            const by = entry.activatedBy ? switchName.get(entry.activatedBy) : undefined;
+            return {
+              name: entry.name,
+              ...(activates.length ? { activates } : {}),
+              ...(by ? { activatedBy: by } : {}),
+              ...describePosition(config, entry.position),
+            };
+          }),
+        }
       : {}),
     ...(wanted.has("stationaryWeapons")
       ? {
@@ -256,6 +272,17 @@ export async function describeMap(
         }
       : {}),
   };
+}
+
+/**
+ * Switches named after an extract ("D-2 Power Switch" for D-2). tarkov.dev has no reliable link
+ * from extracts to their switches, nor what an extract requires, so the names are the link, and
+ * what each switch does comes from its own activates.
+ */
+function namedSwitches(details: MapDetails, extractName: string) {
+  const prefix = `${normalizeText(extractName)} `;
+  const names = details.switches.flatMap((entry) => (entry.name && normalizeText(entry.name).startsWith(prefix) ? [entry.name] : []));
+  return names.length ? { switches: [...new Set(names)] } : {};
 }
 
 const HAZARD_CLUSTER_METERS = 60;

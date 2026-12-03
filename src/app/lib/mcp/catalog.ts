@@ -12,6 +12,8 @@ interface McpToolInfo {
   summary: string;
   /** Shown to the model. */
   description: string;
+  /** Works only for a signed-in user, so signed-out callers aren't shown it (tool-list.ts). */
+  signIn?: true;
 }
 
 interface McpToolGroup {
@@ -50,7 +52,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Price a list of items",
         summary: "Price up to 100 items with counts, totals, value per slot, and a Discord-ready list.",
         description:
-          "Prices up to 100 items, each with an optional count, in one call: the best place to sell (flea after its listing fee, or a trader), value per slot, the cheapest place to buy, how many tasks and hideout upgrades need it (needed), totals, and optionally the Discord-ready list the item-groups page copies. Inexact matches are listed in fuzzyMatches; ambiguous or unknown inputs are left unpriced in unmatched, with candidates.",
+          "Prices up to 100 items, each with an optional count, in one call: the best place to sell (flea after its listing fee, or a trader), value per slot, the cheapest place to buy, how many tasks and hideout upgrades need it (needed), sell totals (totalRUB) and buy totals (buyTotalRUB) for the counts given, and optionally the Discord-ready list the item-groups page copies. Inexact matches are listed in fuzzyMatches; ambiguous or unknown inputs are left unpriced in unmatched, with candidates.",
       },
     ],
   },
@@ -77,7 +79,7 @@ export const MCP_TOOL_GROUPS = [
         title: "List parts for a slot",
         summary: "Parts that fit a slot, with stats, prices, and conflicts.",
         description:
-          "Parts that fit one slot of a build: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, slot count, and conflicts with installed parts. Install one with modify_build.",
+          "Parts that fit one slot of a build: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, slot count, and conflicts with installed parts. Install one with modify_build. A slot behind an empty mount fails with details.emptySlots: what to install first.",
       },
       {
         name: "get_ammo_options",
@@ -105,7 +107,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Optimise build",
         summary: "Optimise for ergonomics, recoil, or cost, with an optional budget.",
         description:
-          "Picks parts for the best ergonomics, lowest recoil, or lowest cost, optionally within budgetRUB, avoiding conflicts. Keeps a magazine at least as large as the installed one and replaces sights only with the same kind; does not choose ammo. It may replace installed parts unless keepInstalledParts is set; slotPath limits it to one slot. Returns the build, what changed, stat changes, and a shareLink; an unreachable budget returns the cheapest build with minimumCostRUB.",
+          "Picks parts for the best ergonomics, lowest recoil, or lowest cost, optionally within budgetRUB, avoiding conflicts. A bare weapon starts from its default preset. Keeps the magazine size and sight kinds; does not choose ammo. It may replace installed parts unless keepInstalledParts is set. An unreachable budget returns the cheapest build with minimumCostRUB; budgetLeftRUB is what a budget has left.",
       },
       {
         name: "compare_builds",
@@ -131,14 +133,14 @@ export const MCP_TOOL_GROUPS = [
         title: "Get map details",
         summary: "Extracts, bosses, spawns, areas, locks, hazards, and loot with coordinates and levels.",
         description:
-          "Map data with game coordinates (metres) and levels: player count and raid time, extracts (with any item they take), transits, bosses (chance, locations, escorts), areas named after key-lock groups, spawn zones with counts, hazards, switches, and stationary weapons. Spawn points, key locks, and loot containers are listed on request, filtered and paged. Also the layer ids create_raid_plan accepts.",
+          "Map data with game coordinates (metres) and levels: player count and raid time, extracts (with any item they take and the switches named after them), transits, bosses (chance, locations, escorts), areas named after key-lock groups, spawn zones with counts, hazards, switches (with what each unlocks), and stationary weapons. Spawn points, key locks, and loot containers are listed on request, filtered and paged. Also the layer ids create_raid_plan accepts.",
       },
       {
         name: "create_raid_plan",
         title: "Create raid plan",
         summary: "Draw routes, arrows, and notes, using named places, and get a share link.",
         description:
-          "Draws a plan on a map (a route of waypoints, pen and arrow drawings, note pins, and the layers to show) and returns a shareLink that opens it in the app to view, edit, and save. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, stationary weapons, keys (for their locks), or landmarks like Big Red; case, punctuation, and small typos are ignored. resolvedPlaces shows what each name became; when approximate, call the place by its resolved name. Every problem is reported at once; unknown colours and layers only warn. save: true also saves it to the user's account as a live plan.",
+          "Draws a plan on a map (a route of waypoints, pen and arrow drawings, note pins, and the layers to show) and returns a shareLink that opens it in the app to view, edit, and save. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, stationary weapons, keys (for their locks), or landmarks like Big Red; case, punctuation, and small typos are ignored. resolvedPlaces shows what each name became; when approximate, call the place by its resolved name. Every problem is reported at once; unknown colours and layers only warn.",
       },
       {
         name: "read_raid_plan",
@@ -175,6 +177,7 @@ export const MCP_TOOL_GROUPS = [
     tools: [
       {
         name: "list_library",
+        signIn: true,
         title: "List your library",
         summary: "Your saved builds, item groups, and raid plans, owned and shared, with usage and limits.",
         description:
@@ -182,6 +185,7 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "save_to_library",
+        signIn: true,
         title: "Save to your library",
         summary: "Save a build or item group to your account, or update one.",
         description:
@@ -189,6 +193,7 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "delete_from_library",
+        signIn: true,
         title: "Delete from your library",
         summary: "Delete a saved build or item group, or delete or leave a raid plan.",
         description:
@@ -196,6 +201,7 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "share_link",
+        signIn: true,
         title: "Make a link",
         summary: "A view or copy link to a build, group, or plan, or an invite to a plan.",
         description:
@@ -203,12 +209,14 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "list_links",
+        signIn: true,
         title: "List links",
         summary: "The links to an item, with status, opens, copies, and uses.",
         description: "Lists the links to a build, item group, or raid plan with their status, opens, copies, and invite uses: all for the owner, their own invites for an editor.",
       },
       {
         name: "revoke_link",
+        signIn: true,
         title: "Revoke a link",
         summary: "Stop a link working.",
         description: "Revokes an /s/ link or invite at once. Members who joined through an invite stay members.",
@@ -222,18 +230,21 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "copy_from_link",
+        signIn: true,
         title: "Save a copy from a link",
         summary: "Save a copy of a linked build, group, or plan to your library.",
         description: "Saves a copy from an /s/ copy link (when the owner allows copies) or a share link to the user's library, as a new item of their own.",
       },
       {
         name: "join_raid_plan",
+        signIn: true,
         title: "Join a raid plan",
         summary: "Accept an invite to a raid plan.",
         description: "Accepts a raid plan invite: the user becomes a member with the invite's role. Returns the plan id and URL.",
       },
       {
         name: "edit_raid_plan",
+        signIn: true,
         title: "Edit a raid plan live",
         summary: "Add, move, and delete waypoints, drawings, and notes on a shared plan; everyone sees it at once.",
         description:
@@ -241,6 +252,7 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "manage_raid_plan",
+        signIn: true,
         title: "Manage a raid plan",
         summary: "Rename, allow copies, change roles, remove members, hand over, leave, or delete.",
         description:
@@ -248,12 +260,14 @@ export const MCP_TOOL_GROUPS = [
       },
       {
         name: "list_raid_plan_members",
+        signIn: true,
         title: "List plan members",
         summary: "Who is in a raid plan, their roles, and who is online.",
         description: "Lists a raid plan's members with roles and keys (for manage_raid_plan), who is online now (and via AI), and how many people are watching through a view link.",
       },
       {
         name: "report_content",
+        signIn: true,
         title: "Report content",
         summary: "Report a shared link or plan, as the Report button does.",
         description: "Reports a shared link, invite, or plan the user can see, with a reason (offensive, spam, personal_info, other) and optional detail, for review. The owner isn't told who reported it.",
@@ -282,7 +296,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Data status",
         summary: "How fresh this server's tarkov.dev data is, and whether tarkov.dev can be reached.",
         description:
-          "How fresh this server's copy of each tarkov.dev dataset is, its freshness target, and whether refreshing it is failing (with retryAfterSeconds). Makes no requests: check it before a scheduled run or after an upstream_unavailable error.",
+          "How fresh this server's copy of each tarkov.dev dataset is (with readable ages), its freshness target, and whether refreshing it is failing (with retryAfterSeconds). Makes no requests: check it before a scheduled run or after an upstream_unavailable error.",
       },
     ],
   },
@@ -294,6 +308,11 @@ export const MCP_TOOL_NAMES: McpToolName[] = MCP_TOOL_GROUPS.flatMap((group) => 
 
 const TOOLS_BY_NAME = new Map<string, McpToolInfo>(
   MCP_TOOL_GROUPS.flatMap((group) => group.tools.map((tool) => [tool.name, tool] as const))
+);
+
+/** Tools that work only for a signed-in user. */
+export const SIGN_IN_TOOL_NAMES: ReadonlySet<string> = new Set(
+  MCP_TOOL_GROUPS.flatMap((group) => group.tools.flatMap((tool: McpToolInfo) => (tool.signIn ? [tool.name] : [])))
 );
 
 /** The title and description to register a tool with. */

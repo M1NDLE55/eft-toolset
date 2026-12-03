@@ -21,8 +21,11 @@ import {
   resolveBuild,
   resolveSlotPath,
   resolveWeapon,
+  routesToSlot,
+  SlotNotReachedError,
   slotLabel,
   type BuildSource,
+  type PartLookup,
 } from "@/app/lib/builds/resolve";
 import { buildShoppingList, formatShoppingList } from "@/app/lib/builds/shopping";
 import { computeStats } from "@/app/lib/builds/stats";
@@ -89,6 +92,40 @@ const itemReference = z.string().min(1).max(200);
 
 function formatRoubles(value: number) {
   return `${Math.round(value).toLocaleString("en-US")} RUB`;
+}
+
+/** Cheapest parts named per route in a slot error. */
+const ROUTE_PARTS = 3;
+
+/**
+ * The slot a slotPath names; when it hangs off a part that isn't installed (a scope on a
+ * mount), the error lists the empty slots that lead to it and the cheapest parts for each, so
+ * the caller can install them with modify_build rather than guess.
+ */
+function slotOrRoutes(root: BuildNode, lookup: PartLookup, slotPath: readonly string[], sources: Parameters<typeof effectivePrice>[1]) {
+  try {
+    return resolveSlotPath(root, lookup, slotPath);
+  } catch (error) {
+    if (!(error instanceof SlotNotReachedError)) throw error;
+    const routes = routesToSlot(root, lookup, error.segment);
+    if (!routes.length) throw error;
+    const emptySlots = routes.map((route) => {
+      const parts = route.partIds
+        .flatMap((id) => {
+          const part = lookup.get(id);
+          return part ? [{ id, name: part.name, priceRUB: effectivePrice(part, sources) }] : [];
+        })
+        .toSorted((a, b) => (a.priceRUB ?? Number.POSITIVE_INFINITY) - (b.priceRUB ?? Number.POSITIVE_INFINITY))
+        .slice(0, ROUTE_PARTS);
+      return { slotPath: route.slotPath, slot: route.label, steps: route.steps, parts, ...(route.nextSlot ? { thenSlot: route.nextSlot } : {}) };
+    });
+    const first = emptySlots[0];
+    const how = `install ${first.parts[0].name} in ${first.slot} (slotPath ${JSON.stringify(first.slotPath)})${first.thenSlot ? `, then a part in its ${first.thenSlot} slot` : ""}`;
+    throw new InputError(
+      `${error.message} "${error.segment}" can be reached through an empty slot: for example ${how}, with modify_build. details.emptySlots lists the ways.`,
+      { emptySlots }
+    );
+  }
 }
 
 const buyableOnlySchema = z
@@ -265,7 +302,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       const { data, sources: priceSources, limits } = await loadBuildPricing(read, gameMode, prices);
       const build = await resolveBuild(data, await expandBuildInput(context, input));
       noteSubject({ kind: "weapon", id: build.weaponId });
-      const target = resolveSlotPath(build.root, data.lookup, slotPath);
+      const target = slotOrRoutes(build.root, data.lookup, slotPath, priceSources);
       const installed = installedOutside(build.root, target.current);
       let candidates = Array.from(new Set(target.slot.allowedItemIds)).flatMap((id) => {
         const item = data.lookup.get(id);
@@ -573,7 +610,15 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
     ) => {
       const pricing = await loadBuildPricing(read, gameMode, prices);
       const { data, sources: priceSources } = pricing;
-      const build = await resolveBuild(data, await expandBuildInput(context, input));
+      const expanded = await expandBuildInput(context, input);
+      // A bare weapon has no sights for keepSights to keep, so the optimiser would drop them all:
+      // start from the weapon's default preset when it has one. parts: [] still starts bare.
+      const notes: string[] = [];
+      const bare = expanded.weapon !== undefined && expanded.preset === undefined && expanded.parts === undefined;
+      const bareWeapon = bare ? resolveWeapon(data, expanded.weapon!, notes) : null;
+      const fromPreset = Boolean(bareWeapon?.defaultPresetId);
+      const build = await resolveBuild(data, fromPreset ? { ...expanded, weapon: bareWeapon!.id, preset: "default" } : expanded);
+      if (fromPreset) build.warnings.unshift(...notes, "Started from the weapon's default preset; pass a preset, or parts ([] for none), to start elsewhere.");
       noteSubject({ kind: "weapon", id: build.weaponId });
       const target = slotPath ? resolveSlotPath(build.root, data.lookup, slotPath) : null;
       const bought = await purchaseContext(pricing, build.weaponId);
@@ -612,6 +657,8 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         ...(saved ? { saved } : {}),
         changed: result.changed,
         withinBudget: result.withinBudget,
+        // So callers quote what is left instead of subtracting; 0 when over budget (see notice).
+        ...(budgetRUB === undefined ? {} : { budgetLeftRUB: Math.max(0, budgetRUB - cheapest) }),
         ...(overBudget
           ? {
               minimumCostRUB: cheapest,

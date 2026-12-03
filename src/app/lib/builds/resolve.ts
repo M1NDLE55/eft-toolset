@@ -263,7 +263,8 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
       hit = nested[0];
     }
     if (!hit) {
-      throw new InputError(
+      throw new SlotNotReachedError(
+        segments.at(-1)!,
         `${item.name} has no slot "${segment}", and no installed part below it has one. Its slots are: ${
           item.slots.map((slot) => `${slot.name} (${slot.nameId}, id ${slot.id})`).join(", ") || "none"
         }. Slots in this build: ${slotTree(root, lookup).join("; ") || "none"}.`
@@ -273,7 +274,8 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
     const child = childAt(node, hit.slot.id);
     if (index === segments.length - 1) return { parentPath, parent: node, slot: hit.slot, current: child };
     if (!child) {
-      throw new InputError(
+      throw new SlotNotReachedError(
+        segments.at(-1)!,
         `${slotLabel(root, lookup, [...parentPath, hit.slot.id])} is empty, so it has no slot "${segments[index + 1]}". Install a part there first.`
       );
     }
@@ -281,6 +283,77 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
     node = child;
   }
   throw new InputError("slotPath could not be resolved.");
+}
+
+/** A slotPath that ends past the parts installed: the slot it names may hang off a part not installed yet. */
+export class SlotNotReachedError extends InputError {
+  constructor(
+    readonly segment: string,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+/** An empty slot of the build, and the parts there that bring the wanted slot (directly, or through one more part). */
+export interface SlotRoute {
+  slotPath: string[];
+  label: string;
+  steps: 1 | 2;
+  partIds: string[];
+  /** For two steps: the slot on the first part that takes the second. */
+  nextSlot?: string;
+}
+
+const MAX_SLOT_ROUTES = 5;
+
+/**
+ * Where a slot the build doesn't have could come from: each empty slot whose parts carry it
+ * (one step), or carry a slot whose parts do (two steps, such as a scope on a mount on a mount).
+ */
+export function routesToSlot(root: BuildNode, lookup: PartLookup, segment: string): SlotRoute[] {
+  const carries = new Map<string, boolean>();
+  const carriesSlot = (part: BuildItemData) => {
+    let known = carries.get(part.id);
+    if (known === undefined) {
+      known = isDetailed(part) && slotMatches(part, segment).length > 0;
+      carries.set(part.id, known);
+    }
+    return known;
+  };
+  const routes: SlotRoute[] = [];
+  const walk = (node: BuildNode, path: string[]) => {
+    const item = lookup.get(node.itemId);
+    if (!isDetailed(item)) return;
+    for (const slot of item.slots) {
+      const slotPath = [...path, slot.id];
+      const child = childAt(node, slot.id);
+      if (child) {
+        walk(child, slotPath);
+        continue;
+      }
+      const parts = partsForSlot(slot, lookup);
+      const label = slotLabel(root, lookup, slotPath);
+      const direct = parts.filter(carriesSlot);
+      if (direct.length) {
+        routes.push({ slotPath, label, steps: 1, partIds: direct.map((part) => part.id) });
+        continue;
+      }
+      let nextSlot: string | undefined;
+      const through = parts.filter(
+        (part) =>
+          isDetailed(part) &&
+          part.slots.some((inner) => {
+            const found = partsForSlot(inner, lookup).some(carriesSlot);
+            if (found) nextSlot ??= inner.name;
+            return found;
+          })
+      );
+      if (through.length) routes.push({ slotPath, label, steps: 2, partIds: through.map((part) => part.id), nextSlot });
+    }
+  };
+  walk(root, []);
+  return [...routes].sort((a, b) => a.steps - b.steps).slice(0, MAX_SLOT_ROUTES);
 }
 
 const allowedParts = new WeakMap<PartLookup, WeakMap<ModSlotDef, BuildItemData[]>>();

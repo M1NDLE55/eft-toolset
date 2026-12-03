@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/server";
-import { MCP_TOOL_GROUPS } from "./catalog";
+import { MCP_TOOL_GROUPS, SIGN_IN_TOOL_NAMES } from "./catalog";
 import type { ToolContext } from "./context";
 import { registerItemTools } from "./items";
 import { registerGunBuilderTools } from "./gun-builder";
@@ -13,18 +13,24 @@ import { registerAccountTools } from "./account-tools";
 import { serveCompactToolList } from "./tool-list";
 
 // The MCP interface version: bump the minor for new tools or fields, the major for breaking changes.
-const MCP_SERVER_VERSION = "1.7.0";
+const MCP_SERVER_VERSION = "1.8.0";
 
-const TOOL_LIST = MCP_TOOL_GROUPS.map(
-  (group) => `- ${group.tool}: ${group.tools.map((tool) => tool.name).join(", ")}.`
-).join("\n");
+/** The tools by group; signed-out callers aren't told about the tools that need a signed-in user. */
+function toolList(signedIn: boolean) {
+  return MCP_TOOL_GROUPS.map((group) => {
+    const names = group.tools.map((tool) => tool.name).filter((name) => signedIn || !SIGN_IN_TOOL_NAMES.has(name));
+    return `- ${group.tool}: ${names.join(", ")}.`;
+  }).join("\n");
+}
 
-const INSTRUCTIONS = `EFT Toolset: Escape from Tarkov tools built on live tarkov.dev data.
+const ACCOUNT_LINE_START = "- The user's account:";
 
-${TOOL_LIST}
+const instructions = (signedIn: boolean) => `EFT Toolset: Escape from Tarkov tools built on live tarkov.dev data.
+
+${toolList(signedIn)}
 
 - Every data tool takes gameMode: "regular" (PVP, the default) or "pve". Prices and availability differ, so ask or use the mode the user plays.
-- Names of items, weapons, parts, and ammo can be ids, exact names, short names, or search text, and typos are tolerated. A name several unrelated items share (such as "red") is not guessed: the tool returns the candidates, so call again with the full name. Inexact matches are reported (matchedBy, note, fuzzyMatches, warnings); tell the user what was assumed.
+- Names of items, weapons, parts, and ammo can be ids, exact names, short names, or search text, and typos and extra words are tolerated. A name several unrelated items share (such as "red") is not guessed: the tool returns the candidates, so call again with the full name. Inexact matches are reported (matchedBy, note, fuzzyMatches, warnings); tell the user what was assumed.
 - Prices are in roubles. In get_item and get_item_prices, flea buy and sell prices are the lowest current listing (it can sell out quickly) and each offer's basis says what its price is; the flea buy offer also carries avg24hRUB, the 24-hour average. The best sell price subtracts the flea listing fee. flea.status says whether the item is listed, has no listings, or is banned; noBuyReason and noSellReason explain a missing price. Gun-builder flea prices (fleaPriceRUB, and the costs and shopping lists built from them) are the 24-hour average, so current listings can be cheaper; priceNote explains a missing one.
 - Keep or sell: needed counts what all tasks and hideout upgrades take, with how many must be found in raid. It ignores the player's progress, so ask what they have done before saying an item is still needed.
 - Gun builder: start with list_weapons or get_weapon. Pass builds as {"shareLink": ...} or {"weapon": ..., "preset"?: ..., "parts"?: [{"slotPath", "item"}]}; a result's parts (slotPath and itemId) can be passed back to restate a build, and a nested slot can be named alone in slotPath when its name is unique. Every build result has a shareLink: pass it to the next build tool, and give it to the user to open and save the build in the app. priceSources take maxTraderLevel and traderLevels: ask the player's loyalty levels so builds use parts they can buy. barters: true adds trader barters, priced at what their inputs cost. completedTasks (task names or ids) are tasks the player has done; excludeQuestLocked: true leaves out offers locked behind any other task. Offers locked behind a task carry taskUnlock, and build results list requiredTasks: the tasks still to do to buy the build as priced. Check a build's problems before presenting it, and load ammo (build.ammo) so recoil includes it.
@@ -37,11 +43,21 @@ ${TOOL_LIST}
 - Results built from tarkov.dev data carry dataAsOf: when that data was last confirmed with tarkov.dev. If a result has a dataNotice, tarkov.dev was unreachable or slow and the data is an older copy; mention it when quoting prices. Results with item prices carry priceSource: kind "live" (confirmed within tarkov.dev's update cycle, about 10 minutes), "cached" (an older copy), or "snapshot" (the copy bundled with this server), and ageSeconds since tarkov.dev confirmed them.
 - A failed call ends with its error as JSON: code, retryable, and for upstream_unavailable retryAfterSeconds. Wait that long before retrying, and don't retry invalid_input unchanged. get_data_status shows how fresh each dataset is without fetching anything.`;
 
+/** The server instructions; signed out, without the paragraph on account tools and fields. */
+const INSTRUCTIONS = {
+  user: instructions(true),
+  anonymous: instructions(false)
+    .split("\n")
+    .filter((line) => !line.startsWith(ACCOUNT_LINE_START))
+    .join("\n"),
+};
+
 export interface McpServerOptions {
   securitySchemes?: readonly object[];
 }
 
 export function createEftMcpServer(context: ToolContext, options: McpServerOptions = {}) {
+  const signedIn = context.userId !== undefined;
   const server = new McpServer(
     {
       name: "eft-toolset",
@@ -49,7 +65,7 @@ export function createEftMcpServer(context: ToolContext, options: McpServerOptio
       version: MCP_SERVER_VERSION,
       websiteUrl: context.origin,
     },
-    { instructions: INSTRUCTIONS }
+    { instructions: signedIn ? INSTRUCTIONS.user : INSTRUCTIONS.anonymous }
   );
   registerItemTools(server, context);
   registerGunBuilderTools(server, context);
@@ -59,7 +75,7 @@ export function createEftMcpServer(context: ToolContext, options: McpServerOptio
   registerImportLinkTools(server, context);
   registerAccountTools(server, context);
   registerStatusTools(server, context);
-  serveCompactToolList(server, options.securitySchemes);
+  serveCompactToolList(server, { securitySchemes: options.securitySchemes, signedIn });
   registerPrompts(server);
   return server;
 }

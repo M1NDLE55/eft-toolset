@@ -305,7 +305,11 @@ return 400.
 the SDK's defaults: the list publishes compact schemas, and a call to an unknown tool or with
 arguments that don't fit its schema comes back as a tool error naming the problem
 (`MCP error -32602: Input validation error: …`), as it always has. A successful result is checked
-against the tool's output schema.
+against the tool's output schema. Where MCP sign-in is off (local development without a dev
+token, or a self-hosted copy), a signed-out caller's list and server instructions leave out the
+tools that need a signed-in user and the account-only fields of the rest (`savedBuildId`,
+`saveTo`, `save`, and the `saved` and `planId` results). Only the listing changes: those tools
+and fields still validate and answer as before.
 
 Limits:
 

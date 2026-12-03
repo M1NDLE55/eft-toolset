@@ -64,6 +64,10 @@ export interface MapSwitch {
   id: string;
   name: string | null;
   position: Required<GamePoint>;
+  /** Switches this one acts on, such as a power switch that unlocks a door switch ("Unlock"). */
+  activates?: { operation: string; switchId: string }[];
+  /** The switch that enables this one. */
+  activatedBy?: string;
 }
 
 export interface MapStationaryWeapon {
