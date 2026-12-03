@@ -7,6 +7,7 @@ import {
   applyComfort,
   applyPalette,
   applyStyle,
+  applyWidth,
   BACKGROUND,
   BACKGROUNDS,
   COMFORT,
@@ -16,13 +17,16 @@ import {
   paletteGradient,
   STYLE,
   STYLES,
+  WIDTH,
+  WIDTHS,
   type Background,
   type Comfort,
   type Palette,
   type Style,
+  type Width,
 } from "@/app/lib/settings/appearance";
 import { paintTexture } from "@/app/lib/appearance/texture";
-import { setBackground, setComfort, setPalette, setStyle, useBackground, useComfort, usePalette, useStyle } from "@/app/lib/settings/store";
+import { setBackground, setComfort, setPalette, setStyle, setWidth, useBackground, useComfort, usePalette, useStyle, useWidth } from "@/app/lib/settings/store";
 import { useHydrated } from "@/app/lib/storage/use-store";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +89,36 @@ function ComfortPreview({ comfort }: { comfort: Comfort }) {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+/** A wide screen with the page's column in it: four cards across, or a centred column of prices and stacked cards. */
+function WidthPreview({ width }: { width: Width }) {
+  const full = width === "full";
+  const [left, right] = full ? [6, 114] : [36, 84];
+  const span = right - left;
+  const card = (x: number, y: number, w: number, h: number) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} fill={C("panel")} stroke={C("line-2")} />;
+  const quarter = (span - 3 * 2) / 4;
+  const half = (span - 2) / 2;
+  return (
+    <svg viewBox="0 0 120 56" className="block h-auto w-full [&_*]:[vector-effect:non-scaling-stroke]" aria-hidden>
+      <rect width="120" height="56" fill={C("base")} />
+      <rect x={left} y="5" width={span * 0.55} height="4" fill={C("ink-title")} />
+      {[0, 1, 2, 3].map((index) => card(left + index * (quarter + 2), 13, quarter, full ? 9 : 7))}
+      {full ? (
+        <>
+          {card(left, 25, half, 16)}
+          {card(left + half + 2, 25, quarter, 22)}
+          {card(left + half + quarter + 4, 25, quarter, 10)}
+        </>
+      ) : (
+        <>
+          {card(left, 23, span, 12)}
+          {card(left, 37, half, 15)}
+          {card(left + half + 2, 37, half, 8)}
+        </>
+      )}
     </svg>
   );
 }
@@ -259,6 +293,7 @@ export function AppearanceSetting() {
   const palette = useChoice(usePalette(), setPalette, applyPalette);
   const comfort = useChoice(useComfort(), setComfort, applyComfort);
   const background = useChoice(useBackground(), setBackground, applyBackground);
+  const width = useChoice(useWidth(), setWidth, applyWidth);
   const hasGradient = Boolean(paletteGradient(palette.selected));
 
   return (
@@ -318,6 +353,26 @@ export function AppearanceSetting() {
             preview={<BackgroundPreview background={option.id} palette={palette.selected} />}
             name={option.name}
             isDefault={option.id === BACKGROUND.defaultValue}
+            description={option.description}
+          />
+        ))}
+      </Group>
+
+      <Group
+        id="appearance-width"
+        title="Content width"
+        description="How wide pages run on a big screen. Tools that fill the screen, like maps and the build editor, always use all of it."
+        columns="sm:grid-cols-2"
+        error={width.error}
+      >
+        {WIDTHS.map((option) => (
+          <Option
+            key={option.id}
+            active={hydrated && width.selected === option.id}
+            onChoose={() => width.choose(option.id)}
+            preview={<WidthPreview width={option.id} />}
+            name={option.name}
+            isDefault={option.id === WIDTH.defaultValue}
             description={option.description}
           />
         ))}

@@ -11,7 +11,7 @@ export const SETTINGS_SECTIONS = [
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
-export const DEFAULT_SETTINGS_SECTION: SettingsSectionId = "appearance";
+export const DEFAULT_SETTINGS_SECTION: SettingsSectionId = "account";
 
 export function settingsSection(value: string | null | undefined): SettingsSectionId | null {
   return SETTINGS_SECTIONS.find((section) => section.id === value)?.id ?? null;

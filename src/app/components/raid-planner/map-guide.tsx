@@ -73,7 +73,7 @@ export function MapGuide({
   const name = config.name;
   return (
     <section id={MAP_GUIDE_ID} aria-labelledby="map-guide-title" className="flex justify-center px-4 py-10">
-      <div className="flex w-full max-w-4xl flex-col gap-8">
+      <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h2 id="map-guide-title" className="text-xl font-black uppercase tracking-widest text-ink-title">
             {name} map guide

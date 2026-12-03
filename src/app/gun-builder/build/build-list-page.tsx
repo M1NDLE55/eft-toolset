@@ -46,7 +46,7 @@ export function BuildListPage() {
 
   if (!hydrated) {
     return (
-      <div className="flex w-full max-w-4xl flex-col gap-4" aria-busy="true">
+      <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4" aria-busy="true">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-105 w-full" />
@@ -94,7 +94,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
   }
 
   return (
-    <div data-print-root className="flex w-full max-w-4xl flex-col gap-4">
+    <div data-print-root className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4">
       <style>{PRINT_CSS}</style>
       <Link
         data-print-hide

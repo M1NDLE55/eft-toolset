@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "@/app/lib/navigation/link";
-import { Badge, heading } from "@/app/components/quests/quest-bits";
+import { heading } from "@/app/components/quests/quest-bits";
 import { levelLabel } from "@/app/lib/quests/display";
-import type { ItemQuestAnyOf, ItemQuestKey, ItemQuestNeed, ItemQuests } from "@/app/lib/quests/item-quests";
+import type { ItemQuestKey, ItemQuests } from "@/app/lib/quests/item-quests";
 import type { QuestSummary } from "@/app/lib/quests/types";
 
 /** Rows shown before the rest fold into "Show more"; the folded ones stay in the page. */
 const SHOWN = 12;
-
-const count = (value: number) => value.toLocaleString("en-US");
 
 function QuestSection({ id, title, total, children }: { id: string; title: string; total: number; children: ReactNode }) {
   return (
@@ -58,47 +56,6 @@ function QuestTitle({ quest, name, hint }: { quest: QuestSummary; name: string; 
   );
 }
 
-function FirBadge({ foundInRaid, total }: { foundInRaid: number; total: number }) {
-  if (foundInRaid === 0) return null;
-  const all = foundInRaid === total;
-  return (
-    <Badge title={all ? "Must be found in raid" : `${count(foundInRaid)} of them must be found in raid`}>
-      {all ? "FIR" : `${count(foundInRaid)} FIR`}
-    </Badge>
-  );
-}
-
-function AnyOfLine({ need }: { need: ItemQuestAnyOf }) {
-  return (
-    <span className="flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
-      <span className="font-semibold tabular-nums text-accent-hi">×{count(need.count)}</span>
-      {need.foundInRaid && <Badge title="Must be found in raid">FIR</Badge>}
-      <span>
-        any of {count(need.accepted)} accepted items{need.label ? `: ${need.label}` : ""}
-      </span>
-    </span>
-  );
-}
-
-function NeedRow(row: ItemQuestNeed) {
-  return (
-    <li key={row.quest.id} className="flex flex-col gap-1.5 border border-line bg-panel px-3 py-2">
-      <span className="flex items-start justify-between gap-3">
-        <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
-        {row.count > 0 && (
-          <span className="flex shrink-0 items-center gap-1.5">
-            <FirBadge foundInRaid={row.foundInRaid} total={row.count} />
-            <span className="font-semibold tabular-nums text-ink-title">×{count(row.count)}</span>
-          </span>
-        )}
-      </span>
-      {row.anyOf.map((need, index) => (
-        <AnyOfLine key={index} need={need} />
-      ))}
-    </li>
-  );
-}
-
 function KeyRow(row: ItemQuestKey) {
   return (
     <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-line bg-panel px-3 py-2">
@@ -109,23 +66,17 @@ function KeyRow(row: ItemQuestKey) {
 }
 
 /**
- * The quests that need an item and the quests that use it as a key, with links to their pages. The server page
- * renders it, so it's in the page whatever cards the visitor's layout shows.
+ * The quests that use an item as a key, with links to their pages. The server page renders it, so it's in
+ * the page whatever cards the visitor's layout shows. Quests that need the item handed over are the
+ * "Used in tasks" card's.
  */
 export function ItemQuestLinks({ quests }: { quests: ItemQuests }) {
-  if (quests.needed.length === 0 && quests.keys.length === 0) return null;
+  if (quests.keys.length === 0) return null;
   return (
     <div className="flex flex-col gap-6 pt-2">
-      {quests.needed.length > 0 && (
-        <QuestSection id="item-needed-for-quests" title="Needed for quests" total={quests.needed.length}>
-          <Rows rows={quests.needed} render={NeedRow} />
-        </QuestSection>
-      )}
-      {quests.keys.length > 0 && (
-        <QuestSection id="item-used-in-quests" title="Used in quests" total={quests.keys.length}>
-          <Rows rows={quests.keys} render={KeyRow} />
-        </QuestSection>
-      )}
+      <QuestSection id="item-used-in-quests" title="Used in quests" total={quests.keys.length}>
+        <Rows rows={quests.keys} render={KeyRow} />
+      </QuestSection>
     </div>
   );
 }

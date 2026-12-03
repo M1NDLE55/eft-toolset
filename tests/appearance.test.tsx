@@ -6,15 +6,15 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppearanceSync } from "@/app/components/global/appearance";
 import { AppearanceSetting } from "@/app/components/settings/appearance-setting";
-import { appearanceScript, applyPalette, BACKGROUND, COMFORT, LEGACY_CONTENT_SCALE_KEY, PALETTE, PALETTES, paletteGradient, STYLE } from "@/app/lib/settings/appearance";
-import { setBackground, setComfort, setPalette, setStyle } from "@/app/lib/settings/store";
+import { appearanceScript, applyPalette, BACKGROUND, COMFORT, LEGACY_CONTENT_SCALE_KEY, PALETTE, PALETTES, paletteGradient, STYLE, WIDTH } from "@/app/lib/settings/appearance";
+import { setBackground, setComfort, setPalette, setStyle, setWidth } from "@/app/lib/settings/store";
 import { isSettingKey, SYNCED_PREFERENCES } from "@/app/lib/sharing/settings-keys";
 import { PREFERENCE_STORES } from "@/app/lib/account-sync/settings-sync";
 import { BACKUP_STORES, createBackup, parseBackup, applyRestore } from "@/app/lib/storage/backup";
 import { readStore } from "@/app/lib/storage/versioned-store";
 
 const root = document.documentElement;
-const SETTINGS = [STYLE, PALETTE, COMFORT, BACKGROUND];
+const SETTINGS = [STYLE, PALETTE, COMFORT, BACKGROUND, WIDTH];
 const attributes = () => SETTINGS.map((setting) => root.getAttribute(setting.attribute));
 const runScript = () => new Function(appearanceScript())();
 const save = (key: string, data: unknown, version = 1) => window.localStorage.setItem(key, JSON.stringify({ version, data }));
@@ -34,15 +34,16 @@ afterEach(() => {
 });
 
 describe("appearance settings", () => {
-  it("default to Stash, Rustic, Medium, Solid", () => {
+  it("default to Stash, Rustic, Medium, Solid, Compact", () => {
     expect(readStore(STYLE.store)).toBe("stash");
     expect(readStore(PALETTE.store)).toBe("rustic");
     expect(readStore(COMFORT.store)).toBe("medium");
     expect(readStore(BACKGROUND.store)).toBe("solid");
+    expect(readStore(WIDTH.store)).toBe("compact");
   });
 
   it("have a stylesheet rule for every value other than the default", () => {
-    const sheets = ["stash", "steel", "comfort", "gradients", "texture"].map((sheet) => css(`src/app/appearance/${sheet}.css`)).join("\n");
+    const sheets = ["stash", "steel", "comfort", "width", "gradients", "texture"].map((sheet) => css(`src/app/appearance/${sheet}.css`)).join("\n");
     for (const setting of SETTINGS) {
       for (const value of setting.values.filter((entry) => entry !== setting.defaultValue)) {
         // Stash, the default style, is styled wherever Classic isn't: :root:not([data-style="classic"]).
@@ -50,7 +51,7 @@ describe("appearance settings", () => {
       }
     }
     const globals = css("src/app/globals.css");
-    for (const sheet of ["stash", "steel", "comfort", "gradients", "texture"]) expect(globals).toContain(`@import "./appearance/${sheet}.css"`);
+    for (const sheet of ["stash", "steel", "comfort", "width", "gradients", "texture"]) expect(globals).toContain(`@import "./appearance/${sheet}.css"`);
   });
 
   it("give every gradient palette a backdrop and a glass strength, and Rustic and Steel none", () => {
@@ -72,7 +73,14 @@ describe("appearance settings", () => {
     setPalette("steel");
     setComfort("high");
     setBackground("glass");
-    expect([readStore(STYLE.store), readStore(PALETTE.store), readStore(COMFORT.store), readStore(BACKGROUND.store)]).toEqual(["classic", "steel", "high", "glass"]);
+    setWidth("full");
+    expect([readStore(STYLE.store), readStore(PALETTE.store), readStore(COMFORT.store), readStore(BACKGROUND.store), readStore(WIDTH.store)]).toEqual([
+      "classic",
+      "steel",
+      "high",
+      "glass",
+      "full",
+    ]);
     save(STYLE.store.key, "slate");
     save(COMFORT.store.key, "max");
     expect(readStore(STYLE.store)).toBe("stash");
@@ -80,7 +88,7 @@ describe("appearance settings", () => {
   });
 
   it("are backed up, restored and synced with the account", () => {
-    for (const [key, setting] of [["settings:style", STYLE], ["settings:palette", PALETTE], ["settings:comfort", COMFORT], ["settings:background", BACKGROUND]] as const) {
+    for (const [key, setting] of [["settings:style", STYLE], ["settings:palette", PALETTE], ["settings:comfort", COMFORT], ["settings:background", BACKGROUND], ["settings:width", WIDTH]] as const) {
       expect(BACKUP_STORES.some((store) => store.definition.key === setting.store.key)).toBe(true);
       expect(SYNCED_PREFERENCES).toContain(key);
       expect(PREFERENCE_STORES[key]).toBe(setting.store);
@@ -88,12 +96,14 @@ describe("appearance settings", () => {
     setPalette("steel");
     setComfort("low");
     setBackground("glass");
+    setWidth("full");
     const backup = JSON.stringify(createBackup());
     window.localStorage.clear();
     applyRestore(parseBackup(backup), "replace");
     expect(readStore(PALETTE.store)).toBe("steel");
     expect(readStore(COMFORT.store)).toBe("low");
     expect(readStore(BACKGROUND.store)).toBe("glass");
+    expect(readStore(WIDTH.store)).toBe("full");
   });
 
   it("no longer sync content size, though the server still accepts it from older tabs", () => {
@@ -123,8 +133,9 @@ describe("appearance before first paint", () => {
     setComfort("low");
     setPalette("yuzu-grove");
     setBackground("glass");
+    setWidth("full");
     runScript();
-    expect(attributes()).toEqual(["classic", "yuzu-grove", "low", "glass"]);
+    expect(attributes()).toEqual(["classic", "yuzu-grove", "low", "glass", "full"]);
   });
 
   it("leaves defaults, unknown values and other versions alone, and keeps going past bad JSON", () => {
@@ -132,12 +143,13 @@ describe("appearance before first paint", () => {
     save(PALETTE.store.key, "slate");
     save(COMFORT.store.key, "high", 2);
     save(BACKGROUND.store.key, "glitter");
+    save(WIDTH.store.key, "huge");
     runScript();
-    expect(attributes()).toEqual([null, null, null, null]);
+    expect(attributes()).toEqual([null, null, null, null, null]);
     window.localStorage.setItem(STYLE.store.key, "{not json");
     setPalette("steel");
     expect(runScript).not.toThrow();
-    expect(attributes()).toEqual([null, "steel", null, null]);
+    expect(attributes()).toEqual([null, "steel", null, null, null]);
   });
 
   it("does not throw when storage is unavailable", () => {
@@ -145,7 +157,7 @@ describe("appearance before first paint", () => {
       throw new Error("blocked");
     });
     expect(runScript).not.toThrow();
-    expect(attributes()).toEqual([null, null, null, null]);
+    expect(attributes()).toEqual([null, null, null, null, null]);
   });
 
   it.each([
@@ -196,7 +208,7 @@ describe("appearance after load", () => {
     await act(async () => {
       hydrateRoot(host, <AppearanceSync />);
     });
-    expect(attributes()).toEqual(["classic", null, "high", null]);
+    expect(attributes()).toEqual(["classic", null, "high", null, null]);
   });
 
   it("applies choices from Settings straight away and saves them", () => {
@@ -217,20 +229,24 @@ describe("appearance after load", () => {
     act(() => option("style", "Classic").click());
     act(() => option("colours", "Steel").click());
     act(() => option("comfort", "High").click());
-    expect(attributes()).toEqual(["classic", "steel", "high", null]);
+    expect(attributes()).toEqual(["classic", "steel", "high", null, null]);
     // Steel has no gradient, so Smoked glass isn't open to it.
     expect(option("background", "Smoked glass").disabled).toBe(true);
     expect(option("background", "Solid").getAttribute("aria-checked")).toBe("true");
     act(() => option("colours", "Yuzu grove").click());
     act(() => option("background", "Smoked glass").click());
-    expect(attributes()).toEqual(["classic", "yuzu-grove", "high", "glass"]);
+    expect(attributes()).toEqual(["classic", "yuzu-grove", "high", "glass", null]);
     expect(readStore(BACKGROUND.store)).toBe("glass");
     act(() => option("background", "Solid").click());
     act(() => option("colours", "Steel").click());
     expect(option("comfort", "High").getAttribute("aria-checked")).toBe("true");
     expect(readStore(COMFORT.store)).toBe("high");
+    act(() => option("width", "Full").click());
+    expect(root.getAttribute("data-width")).toBe("full");
+    expect(readStore(WIDTH.store)).toBe("full");
+    act(() => option("width", "Compact").click());
     act(() => option("comfort", "Medium").click());
     act(() => option("style", "Stash").click());
-    expect(attributes()).toEqual([null, "steel", null, null]);
+    expect(attributes()).toEqual([null, "steel", null, null, null]);
   });
 });

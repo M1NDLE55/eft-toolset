@@ -61,7 +61,7 @@ function RecentChips() {
 
 function Dashboard() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <HomeSearch />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <RecentItemsPanel limit={5} />
@@ -91,7 +91,7 @@ function SearchFirst() {
 
 function MarketBoard() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <HomeSearch />
       <MarketBoardPanels />
       <GroupsPanel />
@@ -102,7 +102,7 @@ function MarketBoard() {
 
 function MapsFirst() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-2xl font-black uppercase tracking-widest text-ink-title">Where are you dropping?</p>
@@ -136,7 +136,7 @@ export function HomeScreen() {
   return (
     <main className="flex flex-1 flex-col items-center px-4 pb-12">
       <h1 className="sr-only">EFT Toolset: Escape from Tarkov flea market prices, interactive maps and gun builder</h1>
-      <div className="flex w-full max-w-5xl flex-col items-center">
+      <div className="flex w-full max-w-(--page-width) flex-col items-center">
         <Layout />
         <div className="mt-4 flex w-full justify-end">
           <SettingsLink

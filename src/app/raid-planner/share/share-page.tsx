@@ -117,7 +117,7 @@ export function SharedPlanPage() {
 
   return (
     <div className="flex justify-center p-3 sm:p-6">
-      <div className="flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="text-3xs font-bold uppercase tracking-[0.25em] text-accent">Shared plan</p>

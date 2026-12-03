@@ -7,7 +7,7 @@ import { LAYER_STORE } from "@/app/lib/raid-planner/layer-store";
 import { TOOLBAR_STORE } from "@/app/lib/raid-planner/toolbar-store";
 import { GAME_MODE_STORE } from "@/components/game-mode/mode";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
-import { BACKGROUND, COMFORT, PALETTE, STYLE } from "@/app/lib/settings/appearance";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
 import { ITEM_VIEWS_STORE } from "@/app/lib/item-views/store";
 import { QUEST_PROGRESS_STORE } from "@/app/lib/quests/progress-store";
 import { BACKUP_FORMAT, BACKUP_VERSION, STORE_KEYS } from "./store-keys";
@@ -40,6 +40,7 @@ export const BACKUP_STORES: readonly BackupEntry[] = [
   { label: "Colours", definition: PALETTE.store as StoreDefinition<unknown> },
   { label: "Comfort", definition: COMFORT.store as StoreDefinition<unknown> },
   { label: "Background", definition: BACKGROUND.store as StoreDefinition<unknown> },
+  { label: "Content width", definition: WIDTH.store as StoreDefinition<unknown> },
   { label: "Item page views", definition: ITEM_VIEWS_STORE as StoreDefinition<unknown> },
   { label: "Gun builder price sources", definition: PRICE_SOURCE_STORE as StoreDefinition<unknown> },
   { label: "Gun builder view", definition: VIEW_STORE as StoreDefinition<unknown> },

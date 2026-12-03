@@ -3,6 +3,7 @@
 @import "./appearance/stash.css";
 @import "./appearance/steel.css";
 @import "./appearance/comfort.css";
+@import "./appearance/width.css";
 @import "./appearance/gradients.css";
 @import "./appearance/texture.css";
 
@@ -674,6 +675,33 @@
   }
   .item-grid > [data-card][data-w="4"] {
     grid-column: span 4;
+  }
+}
+
+/*
+ * Compact content width (appearance/width.css): four columns, where single figures keep their
+ * width so the price cards share one row, cards one column wide take half the row, and wider
+ * ones all of it. card-grid.tsx reads --item-compact to place cards the same way.
+ */
+@container (min-width: 600px) {
+  :root:not([data-width="full"]) .item-grid {
+    --cols: 4;
+    --item-compact: 1;
+  }
+  :root:not([data-width="full"]) .item-grid > [data-card] {
+    grid-column: span 4;
+  }
+  :root:not([data-width="full"]) .item-grid > [data-card][data-w="1"] {
+    grid-column: span 2;
+  }
+  :root:not([data-width="full"]) .item-grid > [data-card][data-stat][data-w="1"] {
+    grid-column: span 1;
+  }
+  :root:not([data-width="full"]) .item-grid > [data-card][data-stat][data-w="2"] {
+    grid-column: span 2;
+  }
+  :root:not([data-width="full"]) .item-grid > [data-card][data-stat][data-w="3"] {
+    grid-column: span 3;
   }
 }
 

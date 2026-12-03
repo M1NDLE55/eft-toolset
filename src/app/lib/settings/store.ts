@@ -1,6 +1,6 @@
 import { writeStore, type StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { useStore } from "@/app/lib/storage/use-store";
-import { BACKGROUND, COMFORT, PALETTE, STYLE, type Background, type Comfort, type Palette, type Style } from "./appearance";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH, type Background, type Comfort, type Palette, type Style, type Width } from "./appearance";
 
 export const HOME_LAYOUTS = [
   {
@@ -78,4 +78,12 @@ export function useBackground() {
 
 export function setBackground(background: Background) {
   writeStore(BACKGROUND.store, background);
+}
+
+export function useWidth() {
+  return useStore(WIDTH.store);
+}
+
+export function setWidth(width: Width) {
+  writeStore(WIDTH.store, width);
 }

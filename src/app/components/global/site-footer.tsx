@@ -33,7 +33,7 @@ const linkClass = "hover:text-ink focus-visible:outline-2 focus-visible:outline-
 export function SiteFooter() {
   return (
     <footer className="unscaled border-t border-line bg-base px-4 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <div className="mx-auto flex w-full max-w-(--page-width) flex-col gap-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-[1fr_1fr_1.6fr_1fr]">
           {SECTIONS.map((section) => (
             <nav key={section.title} aria-label={section.title} className={section.className}>

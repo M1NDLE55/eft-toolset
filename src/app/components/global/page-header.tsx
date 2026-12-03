@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 /** The <main> of a page: centres its column, with the same space above and below on every page. */
 export const PAGE_MAIN = "flex min-w-0 flex-1 justify-center px-4 pt-6 pb-12 sm:pt-10";
 
-/** A page's column: one width for every page; long text inside keeps a readable measure. */
-export const PAGE_COLUMN = "flex w-full max-w-5xl flex-col gap-8";
+/** A page's column: one width for every page, set by Content width (appearance/width.css); long text inside keeps a readable measure. */
+export const PAGE_COLUMN = "flex w-full max-w-(--page-width) flex-col gap-8";
 
 /** A page's title. */
 export const PAGE_TITLE = "text-2xl font-black uppercase tracking-widest text-ink-title";
