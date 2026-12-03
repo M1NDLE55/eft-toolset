@@ -20,6 +20,7 @@ import { RENDER_TIMEOUT_MS } from "@/app/lib/api/server-render";
 import { ITEM_RENDER_STALE_WAIT_MS } from "@/app/item/detail/item-route";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { SNAPSHOT_RESOURCES, writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
+import { validationStamp } from "../scripts/validation-stamp.mjs";
 
 // How the adapter behaves when tarkov.dev is down, slow, or flaky: it serves the newest copy it has
 // (from memory or the deployment's snapshot) and says so, and only fails when it has no copy at all.
@@ -301,12 +302,17 @@ describe("the snapshot build script", () => {
     vi.resetModules();
   });
 
-  it("writes every dataset compressed, within the size budget, and keeps going past failures", async () => {
+  it("writes every dataset compressed and checked, within the size budget, and keeps going past failures", async () => {
     vi.mocked(globalThis.fetch).mockRestore();
     server = createServer((request, response) => {
       const [, gameMode, resource] = request.url!.split("/");
       if (gameMode === "pve" && resource === "maps") {
         response.writeHead(503).end();
+        return;
+      }
+      if (gameMode === "pve" && resource === "traders") {
+        // Not the shape the adapter takes: left out, as if it couldn't be fetched.
+        response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ data: { trader: { name: 7 } } }));
         return;
       }
       response.writeHead(200, { "Content-Type": "application/json", ETag: `"${resource}"` }).end(JSON.stringify(fixtures[resource]));
@@ -318,9 +324,23 @@ describe("the snapshot build script", () => {
     const { buildSnapshot } = await import("../scripts/build-tarkov-snapshot.mjs");
     const quiet = { info: () => undefined, warn: () => undefined };
     const manifest = await buildSnapshot(out, quiet);
-    // Every dataset but the failed one, and an item index per mode.
-    expect(Object.keys(manifest.resources)).toHaveLength(2 * RESOURCES.length - 1 + 2);
+    // Every dataset but the failed and the misshapen one, an item index per mode, and a map lookup
+    // for the mode with maps.
+    expect(Object.keys(manifest.resources)).toHaveLength(2 * RESOURCES.length - 2 + 2 + 1);
     expect(manifest.resources["pve/maps"]).toBeUndefined();
+    expect(manifest.resources["pve/traders"]).toBeUndefined();
+    expect(manifest.resources["pve/map-lookup"]).toBeUndefined();
+    // Each dataset carries the stamp of the checks it passed, which the Worker is built with.
+    const stamp = await validationStamp();
+    for (const mode of ["regular", "pve"]) {
+      for (const resource of RESOURCES) {
+        if (manifest.resources[`${mode}/${resource}`]) expect(manifest.resources[`${mode}/${resource}`].validated).toBe(stamp);
+      }
+    }
+    expect(manifest.resources["regular/map-lookup"]).toMatchObject({
+      maps: { etag: '"maps"' },
+      maps_en: { etag: '"maps_en"' },
+    });
     expect(manifest.resources["regular/items"]).toMatchObject({ etag: '"items"', fetchedAt: expect.any(Number) });
     expect(manifest.resources["regular/item-index"]).toMatchObject({
       fetchedAt: manifest.resources["regular/items"].fetchedAt,
@@ -329,7 +349,13 @@ describe("the snapshot build script", () => {
     });
 
     setTarkovSnapshotDirForTests(out);
-    await expect(readSnapshot("regular", "items")).resolves.toMatchObject({ value: fixtures.items });
+    // Checked by the build only for a Worker built with the same checks.
+    await expect(readSnapshot("regular", "items")).resolves.toMatchObject({ value: fixtures.items, validated: false });
+    vi.stubEnv("EFT_VALIDATION_STAMP", stamp);
+    await expect(readSnapshot("regular", "items")).resolves.toMatchObject({ validated: true });
+    vi.stubEnv("EFT_VALIDATION_STAMP", "other-checks");
+    await expect(readSnapshot("regular", "items")).resolves.toMatchObject({ validated: false });
+    vi.unstubAllEnvs();
   }, 20_000);
 });
 

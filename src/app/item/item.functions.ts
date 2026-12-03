@@ -24,7 +24,7 @@ export const fetchItemHub = createServerFn({ method: "GET" })
 export const fetchItemPage = createServerFn({ method: "GET" })
   .validator((input: { itemName: string }) => ({ itemName: String(input.itemName) }))
   .handler(async ({ data }) => {
-    cacheAtEdge(EDGE_TTL.builds);
+    cacheAtEdge(EDGE_TTL.items);
     const gameMode = requestGameMode();
     const page = await renderLivePrices(gameMode, {}, () => loadItemPage(gameMode, data.itemName));
     // Built from stale copies: kept briefly, so a fresh render replaces it soon.

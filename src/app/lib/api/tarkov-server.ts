@@ -90,7 +90,10 @@ import {
   type PriceFeedWire,
 } from "./price-feed";
 import { devTimeScale, refresher } from "./refresher";
+import { clearMapLookupCache, deriveMapLookup, forgetDerivedMapLookup, loadMapLookup, type MapCopies, type MapLookup } from "./map-lookup";
 import { readSnapshot } from "./tarkov-snapshot";
+import { isRecord, isShortString, MAX_OBJECTIVE_NODES, validateResourceData } from "./tarkov-validate";
+import { hasValidationStamp, validationStampOf } from "./validation-stamp";
 import { USER_AGENT } from "./user-agent";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sharedAcrossRequests, type SharedStore } from "@/app/lib/server/platform";
@@ -132,17 +135,13 @@ const SHARED_MAX_CHARS = 12_000_000;
 // Bodies are written once per version. One that expires while still current is written again by
 // the refresher when an instance finds it missing.
 const SHARED_BODY_TTL_SECONDS = 7 * 24 * 60 * 60;
-const MAX_RESOURCE_RECORDS = 100_000;
-const MAX_NESTED_ENTRIES = 20_000;
-const MAX_STRING_LENGTH = 10_000;
-const MAX_OBJECTIVE_NODES = 10_000;
 // tarkov.dev expands "any item" objectives (e.g. "Sell any items to Prapor") into
 // every eligible item: 3,000+ IDs. The largest real category objective is ~110.
 const MAX_ITEM_SPECIFIC_OBJECTIVE_IDS = 1_000;
 const MAX_NAMES = 100;
 const MAX_IDS = 100;
 
-type Resource =
+export type Resource =
   | "items"
   | "items_en"
   | "tasks"
@@ -194,13 +193,13 @@ interface UpstreamEnvelope<T> {
   data: T;
 }
 
-interface RawContainedItem {
+export interface RawContainedItem {
   item?: string;
   count?: number;
   attributes?: { tool?: boolean | null } | null;
 }
 
-interface RawTraderOffer {
+export interface RawTraderOffer {
   trader?: string;
   priceRUB?: number | null;
   minTraderLevel?: number | null;
@@ -208,7 +207,7 @@ interface RawTraderOffer {
   taskUnlock?: string | null;
 }
 
-interface RawSlot {
+export interface RawSlot {
   id?: string;
   name?: string;
   nameId?: string;
@@ -218,7 +217,7 @@ interface RawSlot {
   };
 }
 
-interface RawItemProperties {
+export interface RawItemProperties {
   propertiesType?: string;
   caliber?: string | null;
   ergonomics?: number | null;
@@ -247,7 +246,7 @@ interface RawItemProperties {
   sightingRange?: number | null;
 }
 
-interface RawItem {
+export interface RawItem {
   id?: string;
   normalizedName?: string;
   name?: string;
@@ -282,7 +281,7 @@ interface RawItem {
   containsItems?: RawContainedItem[] | null;
 }
 
-interface RawTaskObjective {
+export interface RawTaskObjective {
   id?: string | null;
   description?: string | null;
   type?: string | null;
@@ -315,7 +314,7 @@ interface RawTaskObjective {
   status?: string[] | null;
 }
 
-interface RawTaskRewards {
+export interface RawTaskRewards {
   traderStanding?: { trader?: string | null; standing?: number | null }[] | null;
   items?: RawContainedItem[] | null;
   offerUnlock?: { trader?: string | null; level?: number | null; item?: string | null }[] | null;
@@ -331,7 +330,7 @@ interface RawQuestItem {
   gridImageLink?: string | null;
 }
 
-interface RawTask {
+export interface RawTask {
   id?: string;
   name?: string;
   normalizedName?: string;
@@ -363,7 +362,7 @@ interface RawTask {
   requiredPrestige?: string | null;
 }
 
-interface RawBarter {
+export interface RawBarter {
   trader?: string;
   taskUnlock?: string | null;
   minTraderLevel?: number | null;
@@ -371,7 +370,7 @@ interface RawBarter {
   offeredItem?: RawContainedItem | null;
 }
 
-interface RawCraft {
+export interface RawCraft {
   station?: string;
   taskUnlock?: string | null;
   level?: number | null;
@@ -379,13 +378,13 @@ interface RawCraft {
   productItem?: RawContainedItem | null;
 }
 
-interface RawNamedEntity {
+export interface RawNamedEntity {
   id?: string;
   name?: string;
   normalizedName?: string;
 }
 
-interface RawHideoutStation extends RawNamedEntity {
+export interface RawHideoutStation extends RawNamedEntity {
   levels?: {
     level?: number | null;
     itemRequirements?: {
@@ -397,13 +396,13 @@ interface RawHideoutStation extends RawNamedEntity {
   }[] | null;
 }
 
-interface RawPosition {
+export interface RawPosition {
   x: number;
   y: number;
   z: number;
 }
 
-interface RawMap {
+export interface RawMap {
   normalizedName?: string;
   name?: string;
   players?: string | null;
@@ -467,7 +466,7 @@ interface RawMap {
   bosses?: Record<string, unknown>[];
 }
 
-interface RawCategory {
+export interface RawCategory {
   name?: string;
   normalizedName?: string;
   parent?: string | null;
@@ -974,6 +973,32 @@ async function itemIndex(gameMode: GameMode): Promise<ExpandedItemIndex> {
   return deriveItemIndex(gameMode, itemsEnvelope, translationsEnvelope);
 }
 
+/**
+ * The map lookup (src/app/lib/api/map-lookup.ts): bundled with the deployment, or derived from a newer
+ * maps copy in hand, so map names and key locks don't load the maps file. Without a bundled lookup
+ * (local runs, tests, a failed snapshot), it's derived from the maps file loaded as for any read.
+ */
+async function mapLookup(gameMode: GameMode): Promise<MapLookup> {
+  const found = await loadMapLookup(gameMode, peekMapCopies(gameMode));
+  if (found) return recordDerivedUse(`${gameMode}/map-lookup`, found.lookup, found.fetchedAt, found.source);
+  const [mapsEnvelope, translationsEnvelope] = await Promise.all([
+    loadResource<MapsData>(gameMode, "maps"),
+    loadResource<TranslationDictionary>(gameMode, "maps_en"),
+  ]);
+  return deriveMapLookup(gameMode, mapsEnvelope, translationsEnvelope);
+}
+
+/** The maps and maps_en copies this instance holds, without loading or refreshing anything; null unless it has both. */
+function peekMapCopies(gameMode: GameMode): MapCopies | null {
+  const maps = resourceCache.get(`${gameMode}/maps`);
+  const translations = resourceCache.get(`${gameMode}/maps_en`);
+  if (!maps?.value || !translations?.value) return null;
+  return {
+    maps: { value: maps.value, fetchedAt: maps.fetchedAt, etag: maps.etag },
+    translations: { value: translations.value, fetchedAt: translations.fetchedAt, etag: translations.etag },
+  };
+}
+
 /** The items and items_en copies this instance holds, without loading or refreshing anything; null unless it has both. */
 export function peekItemCopies(gameMode: GameMode): ItemCopies | null {
   const items = resourceCache.get(`${gameMode}/items`);
@@ -1244,23 +1269,15 @@ type KeyLocks = Map<string, CachedKeyInfo["maps"]>;
 const NO_KEY_LOCKS: KeyLocks = new Map();
 
 async function loadKeyLocks(gameMode: GameMode): Promise<KeyLocks> {
-  const [mapsEnvelope, itemContext] = await Promise.all([
-    loadResource<MapsData>(gameMode, "maps").catch(() => null),
-    loadItems(gameMode),
-  ]);
-  if (!mapsEnvelope) return NO_KEY_LOCKS;
-  return memo(`${gameMode}/key-locks`, [mapsEnvelope, itemContext], () => {
-    const rawMaps = Object.values(mapsEnvelope.data.maps ?? {});
+  const [lookup, itemContext] = await Promise.all([mapLookup(gameMode).catch(() => null), loadItems(gameMode)]);
+  if (!lookup) return NO_KEY_LOCKS;
+  return memo(`${gameMode}/key-locks`, [lookup, itemContext], () => {
     const byKey: KeyLocks = new Map();
     // mapConfigs order, the maps with a keys page; counted as buildMapGuide counts them there.
     for (const config of mapConfigs) {
-      const raw = rawMaps.find((map) => map.normalizedName === config.key);
-      const counts = new Map<string, number>();
-      for (const lock of raw?.locks ?? []) {
-        if (!lock.position || !lock.key || !itemContext.nameById.get(lock.key)) continue;
-        counts.set(lock.key, (counts.get(lock.key) ?? 0) + 1);
-      }
+      const counts = Object.hasOwn(lookup.locks, config.key) ? lookup.locks[config.key] : [];
       for (const [id, locks] of counts) {
+        if (!itemContext.nameById.get(id)) continue;
         byKey.set(id, [...(byKey.get(id) ?? []), { key: config.key, name: config.name, locks }]);
       }
     }
@@ -1914,17 +1931,12 @@ function questSlugs(tasks: RawTask[]): Map<string, string> {
 }
 
 async function loadMapNames(gameMode: GameMode): Promise<Map<string, QuestMap>> {
-  const [mapsEnvelope, translationsEnvelope] = await Promise.all([
-    loadResource<MapsData>(gameMode, "maps"),
-    loadResource<TranslationDictionary>(gameMode, "maps_en"),
-  ]);
-  return memo(`${gameMode}/map-names`, [mapsEnvelope, translationsEnvelope], () =>
+  const lookup = await mapLookup(gameMode);
+  return memo(`${gameMode}/map-names`, [lookup], () =>
     new Map(
-      Object.entries(mapsEnvelope.data.maps ?? {}).flatMap(([id, map]): [string, QuestMap][] => {
-        const key = map.normalizedName;
-        if (!key || !isItemSlug(key)) return [];
-        return [[id, { key, name: translate(map.name, translationsEnvelope.data) || key, page: mapPageKey(key) }]];
-      })
+      lookup.maps.flatMap(([id, key, name]): [string, QuestMap][] =>
+        isItemSlug(key) ? [[id, { key, name, page: mapPageKey(key) }]] : []
+      )
     )
   );
 }
@@ -2344,6 +2356,7 @@ function evictGameMode(gameMode: string) {
   for (const key of [...resourceCache.keys()]) if (key.startsWith(prefix)) resourceCache.delete(key);
   for (const key of [...memoCache.keys()]) if (key.startsWith(prefix)) memoCache.delete(key);
   forgetDerivedItemIndex(gameMode);
+  forgetDerivedMapLookup(gameMode);
   console.info(JSON.stringify({ event: "tarkov_data_evicted", gameMode }));
 }
 
@@ -2407,7 +2420,8 @@ function seedFromSnapshot(gameMode: GameMode, resource: Resource, entry: Resourc
     .then((copy) => {
       if (!copy || entry.value) return;
       const value = copy.value;
-      if (!isRecord(value) || !("data" in value) || !validateResourceData(resource, value.data)) return;
+      // The build checked it, unless it was built by other checks than this build's.
+      if (!isRecord(value) || !("data" in value) || (!copy.validated && !validateResourceData(resource, value.data))) return;
       entry.value = value as unknown as UpstreamEnvelope<unknown>;
       entry.fetchedAt = copy.fetchedAt;
       entry.etag = copy.etag;
@@ -2697,9 +2711,19 @@ function sharedKey(gameMode: GameMode, resource: Resource) {
   return `tarkov:${SHARED_KEY_VERSION}:${gameMode}/${resource}`;
 }
 
+/**
+ * Where the refresher records, in a shared copy, the validation stamp of the checks it passed on the
+ * way in (see fetchSharedDataset); removed when the copy is read.
+ */
+const SHARED_STAMP_FIELD = "eftValidated";
+
 async function readSharedBody(gameMode: GameMode, resource: Resource, version: string): Promise<UpstreamEnvelope<unknown> | null> {
   const body = await regionalCache().get(`${sharedKey(gameMode, resource)}:body:${version}`);
-  return isRecord(body) && "data" in body && validateResourceData(resource, body.data) ? (body as unknown as UpstreamEnvelope<unknown>) : null;
+  if (!isRecord(body) || !("data" in body)) return null;
+  // Checked when the refresher fetched it; checked again only if that was by other checks than this build's.
+  const stamped = hasValidationStamp(body[SHARED_STAMP_FIELD]);
+  delete body[SHARED_STAMP_FIELD];
+  return stamped || validateResourceData(resource, body.data) ? (body as unknown as UpstreamEnvelope<unknown>) : null;
 }
 
 // Shared like the resource cache, so the limit holds per instance, not per bundled copy of this module.
@@ -2877,480 +2901,6 @@ async function readJsonWithLimit(
   } finally {
     reader.releaseLock();
   }
-}
-
-function validateResourceData(resource: Resource, data: unknown): boolean {
-  switch (resource) {
-    case "items":
-      return (
-        isRecord(data) &&
-        optionalDictionary(data.items, isRawItem) &&
-        optionalDictionary(data.itemCategories, isRawCategory) &&
-        optionalDictionary(data.handbookCategories, isRawCategory) &&
-        optional(data.fleaMarket, (value) =>
-          isRecord(value) &&
-          optionalFiniteNumber(value.sellOfferFeeRate) &&
-          optionalFiniteNumber(value.sellRequirementFeeRate)
-        )
-      );
-    case "tasks":
-      return (
-        isRecord(data) &&
-        optionalDictionary(data.tasks, isRawTask) &&
-        optionalDictionary(data.questItems, (item) =>
-          isRecord(item) && [item.name, item.shortName, item.gridImageLink].every(optionalShortString)
-        ) &&
-        optionalArray(data.prestige, (entry) =>
-          isRecord(entry) && optionalShortString(entry.id) && optionalFiniteNumber(entry.prestigeLevel)
-        )
-      );
-    case "maps":
-      return (
-        isRecord(data) &&
-        optionalDictionary(data.maps, isRawMap) &&
-        optionalDictionary(data.lootContainers, isRawNamedEntity) &&
-        optionalDictionary(data.stationaryWeapons, isRawNamedEntity) &&
-        optional(data.mobs, isRecord)
-      );
-    case "barters":
-      return boundedArray(data, isRawBarter, MAX_RESOURCE_RECORDS);
-    case "crafts":
-      return boundedArray(data, isRawCraft, MAX_RESOURCE_RECORDS);
-    case "traders":
-      return dictionary(data, isRawNamedEntity);
-    case "hideout":
-      return dictionary(data, isRawHideoutStation);
-    case "items_en":
-    case "tasks_en":
-    case "traders_en":
-    case "hideout_en":
-    case "maps_en":
-      return dictionary(data, isShortString);
-  }
-}
-
-function isRawItem(value: unknown): value is RawItem {
-  if (!isRecord(value)) return false;
-  const stringFields = [
-    value.id,
-    value.normalizedName,
-    value.name,
-    value.shortName,
-    value.gridImageLink,
-    value.wikiLink,
-    value.description,
-  ];
-  const numberFields = [
-    value.fleaMarketFee,
-    value.minLevelForFlea,
-    value.width,
-    value.height,
-    value.weight,
-    value.basePrice,
-    value.lastLowPrice,
-    value.avg24hPrice,
-    value.low24hPrice,
-    value.high24hPrice,
-    value.lastOfferCount,
-    value.stackMaxSize,
-    value.changeLast48hPercent,
-  ];
-  return (
-    stringFields.every(optionalShortString) &&
-    numberFields.every(optionalFiniteNumber) &&
-    optionalStringArray(value.types) &&
-    optionalStringArray(value.categories) &&
-    optionalStringArray(value.handbookCategories) &&
-    optionalArray(value.buyFromTrader, isRawTraderOffer) &&
-    optionalArray(value.sellToTrader, isRawTraderOffer) &&
-    optionalStringArray(value.conflictingItems) &&
-    optionalStringArray(value.conflictingSlotIds) &&
-    optional(value.properties, isRawItemProperties) &&
-    optionalArray(value.containsItems, isRawContainedItem)
-  );
-}
-
-function isRawItemProperties(value: unknown): value is RawItemProperties {
-  if (!isRecord(value)) return false;
-  return (
-    [
-      value.propertiesType,
-      value.caliber,
-      value.defaultAmmo,
-      value.defaultPreset,
-      value.baseItem,
-    ].every(optionalShortString) &&
-    [
-      value.ergonomics,
-      value.defaultWidth,
-      value.defaultHeight,
-      value.recoilModifier,
-      value.recoilVertical,
-      value.recoilHorizontal,
-      value.fireRate,
-      value.damage,
-      value.armorDamage,
-      value.penetrationPower,
-      value.fragmentationChance,
-      value.projectileCount,
-      value.initialSpeed,
-      value.accuracyModifier,
-      value.capacity,
-    ].every(optionalFiniteNumber) &&
-    optionalStringArray(value.fireModes) &&
-    optionalStringArray(value.presets) &&
-    optionalStringArray(value.allowedAmmo) &&
-    optionalArray(value.slots, isRawSlot)
-  );
-}
-
-function isRawSlot(value: unknown): value is RawSlot {
-  if (!isRecord(value)) return false;
-  return (
-    [value.id, value.name, value.nameId].every(optionalShortString) &&
-    optionalBoolean(value.required) &&
-    optional(value.filters, (filters) =>
-      isRecord(filters) && optionalStringArray(filters.allowedItems)
-    )
-  );
-}
-
-function isRawTraderOffer(value: unknown): value is RawTraderOffer {
-  return (
-    isRecord(value) &&
-    optionalShortString(value.trader) &&
-    optionalFiniteNumber(value.priceRUB) &&
-    optionalFiniteNumber(value.minTraderLevel) &&
-    optionalShortString(value.taskUnlock)
-  );
-}
-
-function isRawContainedItem(value: unknown): value is RawContainedItem {
-  return (
-    isRecord(value) &&
-    optionalShortString(value.item) &&
-    optionalFiniteNumber(value.count) &&
-    optional(value.attributes, (attributes) => isRecord(attributes) && optionalBoolean(attributes.tool))
-  );
-}
-
-function isRawTask(value: unknown): value is RawTask {
-  return (
-    isRecord(value) &&
-    [value.id, value.name, value.normalizedName, value.wikiLink, value.trader, value.factionName].every(
-      optionalShortString
-    ) &&
-    optionalFiniteNumber(value.minPlayerLevel) &&
-    optionalArray(value.objectives, isRawTaskObjective) &&
-    optionalArray(value.taskRequirements, (requirement) =>
-      isRecord(requirement) && optionalShortString(requirement.task) && optionalStringArray(requirement.status)
-    ) &&
-    optionalArray(value.traderRequirements, (requirement) =>
-      isRecord(requirement) &&
-      [requirement.trader, requirement.requirementType, requirement.compareMethod].every(optionalShortString) &&
-      optionalFiniteNumber(requirement.value)
-    ) &&
-    optionalFiniteNumber(value.experience) &&
-    [value.kappaRequired, value.lightkeeperRequired, value.restartable].every(optionalBoolean) &&
-    [value.taskImageLink, value.map, value.requiredPrestige].every(optionalShortString) &&
-    optionalArray(value.neededKeys, (entry) =>
-      isRecord(entry) && optionalShortString(entry.map) && optionalStringArray(entry.keys)
-    ) &&
-    optionalArray(value.failConditions, isRawTaskObjective) &&
-    optional(value.startRewards, isRawTaskRewards) &&
-    optional(value.finishRewards, isRawTaskRewards)
-  );
-}
-
-function isRawTaskRewards(value: unknown): value is RawTaskRewards {
-  return (
-    isRecord(value) &&
-    optionalArray(value.traderStanding, (entry) =>
-      isRecord(entry) && optionalShortString(entry.trader) && optionalFiniteNumber(entry.standing)
-    ) &&
-    optionalArray(value.items, isRawContainedItem) &&
-    optionalArray(value.offerUnlock, (entry) =>
-      isRecord(entry) && [entry.trader, entry.item].every(optionalShortString) && optionalFiniteNumber(entry.level)
-    ) &&
-    optionalArray(value.skillLevelReward, (entry) =>
-      isRecord(entry) && optionalShortString(entry.skill) && optionalFiniteNumber(entry.level)
-    ) &&
-    optionalStringArray(value.traderUnlock) &&
-    optionalArray(value.craftUnlock, (entry) =>
-      isRecord(entry) &&
-      [entry.station, entry.item].every(optionalShortString) &&
-      [entry.level, entry.count].every(optionalFiniteNumber)
-    )
-  );
-}
-
-function isRawTaskObjective(value: unknown): value is RawTaskObjective {
-  if (!isRecord(value)) return false;
-  return (
-    [value.id, value.description, value.type, value.item, value.markerItem, value.questItem, value.task].every(
-      optionalShortString
-    ) &&
-    optionalFiniteNumber(value.count) &&
-    optionalBoolean(value.foundInRaid) &&
-    optionalBoolean(value.optional) &&
-    optionalStringArray(value.items) &&
-    optionalStringArray(value.maps) &&
-    optionalStringArray(value.useAny) &&
-    optionalStringArray(value.status) &&
-    optionalArray(value.requiredKeys, (group) => boundedArray(group, isShortString, MAX_NESTED_ENTRIES)) &&
-    [
-      value.containsAll,
-      value.containsOne,
-      value.wearing,
-      value.usingWeapon,
-      value.usingWeaponMods,
-      value.notWearing,
-    ].every((entry) => optional(entry, isBoundedJsonTree))
-  );
-}
-
-function isRawBarter(value: unknown): value is RawBarter {
-  return (
-    isRecord(value) &&
-    optionalShortString(value.trader) &&
-    optionalShortString(value.taskUnlock) &&
-    optionalFiniteNumber(value.minTraderLevel) &&
-    optionalArray(value.requiredItems, isRawContainedItem) &&
-    optional(value.offeredItem, isRawContainedItem)
-  );
-}
-
-function isRawCraft(value: unknown): value is RawCraft {
-  return (
-    isRecord(value) &&
-    optionalShortString(value.station) &&
-    optionalShortString(value.taskUnlock) &&
-    optionalFiniteNumber(value.level) &&
-    optionalArray(value.requiredItems, isRawContainedItem) &&
-    optional(value.productItem, isRawContainedItem)
-  );
-}
-
-function isRawCategory(value: unknown): value is RawCategory {
-  return (
-    isRecord(value) &&
-    [value.name, value.normalizedName, value.parent].every(optionalShortString)
-  );
-}
-
-function isRawNamedEntity(value: unknown): value is RawNamedEntity {
-  return (
-    isRecord(value) &&
-    [value.id, value.name, value.normalizedName].every(optionalShortString)
-  );
-}
-
-function isRawHideoutStation(value: unknown): value is RawHideoutStation {
-  return (
-    isRawNamedEntity(value) &&
-    optionalArray((value as Record<string, unknown>).levels, (level) =>
-      isRecord(level) &&
-      optionalFiniteNumber(level.level) &&
-      optionalArray(level.itemRequirements, (requirement) =>
-        isRecord(requirement) &&
-        optionalShortString(requirement.item) &&
-        optionalFiniteNumber(requirement.count) &&
-        optional(requirement.attributes, (attributes) =>
-          isRecord(attributes) && optionalBoolean(attributes.foundInRaid)
-        )
-      ) &&
-      optionalArray(level.bonuses, (bonus) =>
-        isRecord(bonus) &&
-        optionalShortString(bonus.type) &&
-        optionalFiniteNumber(bonus.value) &&
-        optionalStringArray(bonus.slotItems)
-      )
-    )
-  );
-}
-
-function isRawMap(value: unknown): value is RawMap {
-  if (!isRecord(value)) return false;
-  return (
-    [value.normalizedName, value.name, value.players].every(optionalShortString) &&
-    optionalFiniteNumber(value.raidDuration) &&
-    optionalArray(value.extracts, (entry) =>
-      isRecord(entry) &&
-      [entry.id, entry.name, entry.faction].every(optionalShortString) &&
-      optional(entry.position, isPosition) &&
-      optionalArray(entry.outline, isOutlinePoint) &&
-      optionalFiniteNumber(entry.top) &&
-      optionalFiniteNumber(entry.bottom) &&
-      optional(entry.transferItem, isRecord)
-    ) &&
-    optionalArray(value.transits, (entry) =>
-      isRecord(entry) &&
-      [entry.id, entry.description, entry.conditions].every(optionalShortString) &&
-      optional(entry.position, isPosition) &&
-      optionalArray(entry.outline, isOutlinePoint) &&
-      optionalFiniteNumber(entry.top) &&
-      optionalFiniteNumber(entry.bottom)
-    ) &&
-    optionalArray(value.spawns, (entry) =>
-      isRecord(entry) &&
-      optionalShortString(entry.zoneName) &&
-      optional(entry.position, isPosition) &&
-      optionalStringArray(entry.sides) &&
-      optionalStringArray(entry.categories)
-    ) &&
-    optionalArray(value.locks, (entry) =>
-      isRecord(entry) &&
-      [entry.lockType, entry.key].every(optionalShortString) &&
-      optionalBoolean(entry.needsPower) &&
-      optional(entry.position, isPosition)
-    ) &&
-    optionalArray(value.hazards, (entry) =>
-      isRecord(entry) &&
-      [entry.name, entry.hazardType].every(optionalShortString) &&
-      optional(entry.position, isPosition) &&
-      optionalArray(entry.outline, isOutlinePoint) &&
-      optionalFiniteNumber(entry.top) &&
-      optionalFiniteNumber(entry.bottom)
-    ) &&
-    optionalArray(value.lootContainers, (entry) =>
-      isRecord(entry) &&
-      optional(entry.position, isPosition) &&
-      optionalShortString(entry.lootContainer)
-    ) &&
-    optionalArray(value.switches, (entry) =>
-      isRecord(entry) &&
-      [entry.id, entry.name].every(optionalShortString) &&
-      optional(entry.position, isPosition)
-    ) &&
-    optionalArray(value.stationaryWeapons, (entry) =>
-      isRecord(entry) &&
-      optional(entry.position, isPosition) &&
-      optionalShortString(entry.stationaryWeapon)
-    ) &&
-    optionalArray(value.bosses, isRecord)
-  );
-}
-
-function isPosition(value: unknown): value is RawPosition {
-  return (
-    isRecord(value) &&
-    typeof value.x === "number" &&
-    Number.isFinite(value.x) &&
-    typeof value.y === "number" &&
-    Number.isFinite(value.y) &&
-    typeof value.z === "number" &&
-    Number.isFinite(value.z)
-  );
-}
-
-function isOutlinePoint(value: unknown): value is { x: number; z: number } {
-  return (
-    isRecord(value) &&
-    typeof value.x === "number" &&
-    Number.isFinite(value.x) &&
-    typeof value.z === "number" &&
-    Number.isFinite(value.z)
-  );
-}
-
-function isBoundedJsonTree(value: unknown): boolean {
-  const pending = [value];
-  let nodes = 0;
-  while (pending.length > 0) {
-    const current = pending.pop();
-    nodes += 1;
-    if (nodes > MAX_OBJECTIVE_NODES) return false;
-    if (typeof current === "string" && !isShortString(current)) return false;
-    if (typeof current === "number" && !Number.isFinite(current)) return false;
-    if (Array.isArray(current)) {
-      if (current.length > MAX_NESTED_ENTRIES) return false;
-      pending.push(...current);
-    } else if (isRecord(current)) {
-      const entries = Object.entries(current);
-      if (entries.length > MAX_NESTED_ENTRIES) return false;
-      for (const [key, entry] of entries) {
-        if (!isShortString(key)) return false;
-        pending.push(entry);
-      }
-    } else if (
-      current !== null &&
-      current !== undefined &&
-      typeof current !== "string" &&
-      typeof current !== "number" &&
-      typeof current !== "boolean"
-    ) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function optional<T>(value: unknown, predicate: (value: unknown) => value is T): value is T | null | undefined;
-function optional(value: unknown, predicate: (value: unknown) => boolean): boolean;
-function optional(value: unknown, predicate: (value: unknown) => boolean) {
-  return value === null || value === undefined || predicate(value);
-}
-
-function optionalArray<T>(
-  value: unknown,
-  predicate: (entry: unknown) => entry is T
-): value is T[] | null | undefined;
-function optionalArray(value: unknown, predicate: (entry: unknown) => boolean): boolean;
-function optionalArray(value: unknown, predicate: (entry: unknown) => boolean) {
-  return optional(value, (entry) => boundedArray(entry, predicate, MAX_NESTED_ENTRIES));
-}
-
-function boundedArray(
-  value: unknown,
-  predicate: (entry: unknown) => boolean,
-  maxEntries: number
-): value is unknown[] {
-  return Array.isArray(value) && value.length <= maxEntries && value.every(predicate);
-}
-
-function dictionary(
-  value: unknown,
-  predicate: (entry: unknown) => boolean
-): value is Record<string, unknown> {
-  if (!isRecord(value)) return false;
-  const entries = Object.entries(value);
-  return (
-    entries.length <= MAX_RESOURCE_RECORDS &&
-    entries.every(([key, entry]) => isShortString(key) && predicate(entry))
-  );
-}
-
-function optionalDictionary(
-  value: unknown,
-  predicate: (entry: unknown) => boolean
-): boolean {
-  return optional(value, (entry) => dictionary(entry, predicate));
-}
-
-function optionalStringArray(value: unknown): boolean {
-  return optionalArray(value, isShortString);
-}
-
-function isShortString(value: unknown): value is string {
-  return typeof value === "string" && value.length <= MAX_STRING_LENGTH;
-}
-
-function optionalShortString(value: unknown): boolean {
-  return optional(value, isShortString);
-}
-
-function optionalBoolean(value: unknown): boolean {
-  return optional(value, (entry): entry is boolean => typeof entry === "boolean");
-}
-
-function optionalFiniteNumber(value: unknown): boolean {
-  return optional(value, (entry): entry is number =>
-    typeof entry === "number" && Number.isFinite(entry)
-  );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function projectCachedItem(
@@ -4167,6 +3717,7 @@ export function clearTarkovResourceCache() {
   memoCache.clear();
   derivedCopies.clear();
   clearItemIndexCache();
+  clearMapLookupCache();
 }
 
 export async function listItemSlugs(gameMode: GameMode = "regular") {
@@ -4313,8 +3864,8 @@ export type SharedDatasetCheck =
 
 /**
  * The refresher's dataset check: asks tarkov.dev for the dataset with the validators of the shared
- * copy. A new copy is validated and written to the shared store under its version; a 304 writes
- * nothing.
+ * copy. A new copy is validated, stamped as such (validation-stamp.ts) and written to the shared
+ * store under its version; a 304 writes nothing.
  */
 export async function fetchSharedDataset(
   gameMode: GameMode,
@@ -4327,7 +3878,8 @@ export async function fetchSharedDataset(
   if (fetched.notModified) return { notModified: true, date: fetched.date };
   const version = fetched.etag ?? fetched.lastModified;
   if (!version) throw new TarkovUpstreamError(`Tarkov.dev sent ${resource} without an ETag or Last-Modified.`, undefined, undefined, true);
-  const text = JSON.stringify(fetched.value);
+  // fetchResource checked it; the stamp lets instances on this build skip checking it again.
+  const text = JSON.stringify({ ...fetched.value, [SHARED_STAMP_FIELD]: validationStampOf() });
   if (text.length > SHARED_MAX_CHARS) throw new TarkovUpstreamError(`${resource} is too large for the shared store.`, undefined, undefined, true);
   await store.put(`${sharedKey(gameMode, resource)}:body:${version}`, text, { expirationTtl: SHARED_BODY_TTL_SECONDS });
   return { notModified: false, date: fetched.date, etag: fetched.etag ?? null, lastModified: fetched.lastModified ?? null, version };

@@ -40,6 +40,11 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
 
 const QUEST_IMAGE = /^\/quests\/([^/]+)\/(?:opengraph|twitter)-image$/;
 
+/** A quest's share image (`/quests/<slug>/opengraph-image`, `/twitter-image`). */
+export function isShareImage(pathname: string) {
+  return QUEST_IMAGE.test(pathname);
+}
+
 function methodNotAllowed(allowed: string[]) {
   return new Response(null, { status: 405, headers: { Allow: allowed.join(", "), "Cache-Control": "no-store" } });
 }
@@ -66,8 +71,8 @@ export function endpointFor(request: Request): Handler | undefined {
   if (quest && request.method === "GET") {
     return async () => {
       const response = await questOgImage(decodeURIComponent(quest[1]));
-      // Share images are kept at the edge like the quest page they belong to.
-      if (response.status === 200) response.headers.set(EDGE_TTL_HEADER, String(EDGE_TTL.daily));
+      // Share images are kept at the edge like the quest page they belong to (a 404 only briefly, see page-cache.ts).
+      if (response.status === 200 || response.status === 404) response.headers.set(EDGE_TTL_HEADER, String(EDGE_TTL.daily));
       return response;
     };
   }

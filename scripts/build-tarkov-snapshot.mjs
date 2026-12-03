@@ -6,22 +6,31 @@
 // If-None-Match, so datasets that haven't changed since the build cost a 304. See
 // DATA_ARCHITECTURE.md ("Deployment snapshot").
 //
-// It also writes each mode's compact item index (scripts/item-index.mjs), built from the items and
-// items_en copies in the snapshot, so item search and name matching never parse the items file.
+// Each copy is run through the adapter's shape checks (src/app/lib/api/tarkov-validate.ts) and
+// stamped with them (scripts/validation-stamp.mjs), so a Worker built from the same checks doesn't
+// run them again on its cold start. It also writes each mode's compact item index
+// (scripts/item-index.mjs), built from the items and items_en copies, so item search and name
+// matching never parse the items file, and its map lookup (scripts/map-lookup.mjs), built from the
+// maps and maps_en copies, so item pages never parse the maps file.
 //
 //   node scripts/build-tarkov-snapshot.mjs              fetch and write data/tarkov
 //   node scripts/build-tarkov-snapshot.mjs --out dir    write elsewhere
-//   node scripts/build-tarkov-snapshot.mjs --index-only rebuild only the item indexes, from the copies on disk
+//   node scripts/build-tarkov-snapshot.mjs --index-only rebuild only the item indexes and map lookups (and
+//                                                       check unchecked copies), from the copies on disk
 //
-// It never fails the build: a dataset that can't be fetched keeps the copy already on disk, if any,
-// and is otherwise left out (the app then waits for tarkov.dev for it, as before). An index that
-// can't be built keeps the previous one, if any (the app then derives one from the items file).
+// It never fails the build: a dataset that can't be fetched, or fails the checks, keeps the copy
+// already on disk, if any, and is otherwise left out (the app then waits for tarkov.dev for it, as
+// before). An index or lookup that can't be built keeps the previous one, if any (the app then
+// derives one from the full files).
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { brotliCompressSync, brotliDecompressSync, constants } from "node:zlib";
+import { validateResourceData } from "../src/app/lib/api/tarkov-validate.ts";
 import { buildItemIndex } from "./item-index.mjs";
+import { buildMapLookup, MAP_LOOKUP } from "./map-lookup.mjs";
+import { validationStamp } from "./validation-stamp.mjs";
 
 export const MODES = ["regular", "pve"];
 export const RESOURCES = [
@@ -66,6 +75,7 @@ async function fetchResource(mode, resource, deadline) {
       if (!json || typeof json !== "object" || !("data" in json)) throw new Error("no data field");
       return {
         text,
+        data: json.data,
         etag: response.headers.get("etag") ?? undefined,
         lastModified: response.headers.get("last-modified") ?? undefined,
       };
@@ -97,6 +107,7 @@ async function readManifest(out) {
  */
 export async function buildSnapshot(out, log = console) {
   const previous = await readManifest(out);
+  const stamp = await validationStamp();
   const resources = {};
   const jobs = MODES.flatMap((mode) => RESOURCES.map((resource) => ({ mode, resource })));
   let failed = 0;
@@ -106,14 +117,16 @@ export async function buildSnapshot(out, log = console) {
     try {
       if (deadline.aborted) throw new Error("out of time");
       const fetchedAt = Date.now();
-      const { text, etag, lastModified } = await fetchResource(mode, resource, deadline);
+      const { text, data, etag, lastModified } = await fetchResource(mode, resource, deadline);
+      // The adapter's own shape checks: a copy that fails them is treated as one that couldn't be fetched.
+      if (!validateResourceData(resource, data)) throw new Error("failed the shape checks");
       const raw = Buffer.from(text);
       const compressed = brotliCompressSync(raw, {
         params: { [constants.BROTLI_PARAM_QUALITY]: 9, [constants.BROTLI_PARAM_SIZE_HINT]: raw.length },
       });
       await mkdir(join(out, mode), { recursive: true });
       await writeAtomic(join(out, mode, `${resource}.json.br`), compressed);
-      resources[key] = { fetchedAt, etag, lastModified, bytes: raw.length, compressedBytes: compressed.length };
+      resources[key] = { fetchedAt, etag, lastModified, bytes: raw.length, compressedBytes: compressed.length, validated: stamp };
     } catch (error) {
       failed += 1;
       const kept = previous?.resources?.[key];
@@ -127,18 +140,22 @@ export async function buildSnapshot(out, log = console) {
       while (queue.length) await run(queue.shift());
     })
   );
+  await stampKeptCopies(out, resources, stamp, log);
   await buildItemIndexes(out, resources, previous, log);
+  await buildMapLookups(out, resources, previous, log);
   const manifest = await writeManifest(out, resources, Date.now());
   const total = Object.values(resources).reduce((sum, entry) => sum + entry.compressedBytes, 0);
   const indexes = MODES.filter((mode) => resources[`${mode}/${ITEM_INDEX}`]).length;
+  const lookups = MODES.filter((mode) => resources[`${mode}/${MAP_LOOKUP}`]).length;
   log.info(
-    `tarkov snapshot: ${Object.keys(resources).length - indexes}/${jobs.length} datasets and ${indexes}/${MODES.length} item indexes, ${(total / 1e6).toFixed(2)} MB compressed${failed ? `, ${failed} not fetched` : ""}`
+    `tarkov snapshot: ${Object.keys(resources).length - indexes - lookups}/${jobs.length} datasets, ${indexes}/${MODES.length} item indexes and ${lookups}/${MODES.length} map lookups, ${(total / 1e6).toFixed(2)} MB compressed${failed ? `, ${failed} not fetched` : ""}`
   );
   return manifest;
 }
 
 /**
- * Rebuilds only the item indexes from the snapshot already in `out`, without fetching anything.
+ * Rebuilds only the item indexes and map lookups from the snapshot already in `out`, without
+ * fetching anything, and checks any copy the current shape checks haven't.
  * @param {string} out
  * @param {Pick<Console, "info" | "warn">} [log]
  */
@@ -149,9 +166,37 @@ export async function rebuildItemIndexes(out, log = console) {
     return null;
   }
   const resources = { ...previous.resources };
+  await stampKeptCopies(out, resources, await validationStamp(), log);
   await buildItemIndexes(out, resources, previous, log);
+  await buildMapLookups(out, resources, previous, log);
   // The datasets are the same as before, so the snapshot keeps its build time.
   return writeManifest(out, resources, previous.builtAt);
+}
+
+/** A dataset copy in `out`, parsed: its data field. */
+async function readCopy(out, mode, resource) {
+  return JSON.parse(brotliDecompressSync(await readFile(join(out, mode, `${resource}.json.br`))).toString("utf8")).data;
+}
+
+/**
+ * Runs the shape checks on copies kept from an earlier build that weren't checked by these checks,
+ * and stamps those that pass. One that fails is left unstamped, so the adapter checks it (and
+ * refuses it) as before.
+ */
+async function stampKeptCopies(out, resources, stamp, log) {
+  for (const mode of MODES) {
+    for (const resource of RESOURCES) {
+      const entry = resources[`${mode}/${resource}`];
+      if (!entry || entry.validated === stamp) continue;
+      delete entry.validated;
+      try {
+        if (validateResourceData(resource, await readCopy(out, mode, resource))) entry.validated = stamp;
+        else log.warn(`tarkov snapshot: ${mode}/${resource} kept from an earlier build fails the shape checks`);
+      } catch (error) {
+        log.warn(`tarkov snapshot: ${mode}/${resource} couldn't be checked (${error?.message ?? error})`);
+      }
+    }
+  }
 }
 
 /** Writes each mode's item index from its items and items_en copies in `out`, and records it in `resources`. */
@@ -163,8 +208,7 @@ async function buildItemIndexes(out, resources, previous, log) {
       const items = resources[`${mode}/items`];
       const translations = resources[`${mode}/items_en`];
       if (!items || !translations) throw new Error("no items copy");
-      const read = async (resource) =>
-        JSON.parse(brotliDecompressSync(await readFile(join(out, mode, `${resource}.json.br`))).toString("utf8")).data;
+      const read = (resource) => readCopy(out, mode, resource);
       const source = {
         items: { fetchedAt: items.fetchedAt, etag: items.etag },
         items_en: { fetchedAt: translations.fetchedAt, etag: translations.etag },
@@ -178,6 +222,39 @@ async function buildItemIndexes(out, resources, previous, log) {
       resources[key] = {
         // The older of its two sources, as a read of both would report.
         fetchedAt: Math.min(items.fetchedAt, translations.fetchedAt),
+        bytes: raw.length,
+        compressedBytes: compressed.length,
+        ...source,
+      };
+    } catch (error) {
+      const kept = previous?.resources?.[key];
+      if (kept) resources[key] = kept;
+      log.warn(`tarkov snapshot: ${key} ${kept ? "kept the previous copy" : "left out"} (${error?.message ?? error})`);
+    }
+  }
+}
+
+/** Writes each mode's map lookup (scripts/map-lookup.mjs) from its maps and maps_en copies in `out`, and records it in `resources`. */
+async function buildMapLookups(out, resources, previous, log) {
+  for (const mode of MODES) {
+    const key = `${mode}/${MAP_LOOKUP}`;
+    delete resources[key];
+    try {
+      const maps = resources[`${mode}/maps`];
+      const translations = resources[`${mode}/maps_en`];
+      if (!maps || !translations) throw new Error("no maps copy");
+      const source = {
+        maps: { fetchedAt: maps.fetchedAt, etag: maps.etag },
+        maps_en: { fetchedAt: translations.fetchedAt, etag: translations.etag },
+      };
+      const lookup = buildMapLookup(await readCopy(out, mode, "maps"), await readCopy(out, mode, "maps_en"));
+      const raw = Buffer.from(JSON.stringify({ ...lookup, source }));
+      const compressed = brotliCompressSync(raw, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: raw.length },
+      });
+      await writeAtomic(join(out, mode, `${MAP_LOOKUP}.json.br`), compressed);
+      resources[key] = {
+        fetchedAt: Math.min(maps.fetchedAt, translations.fetchedAt),
         bytes: raw.length,
         compressedBytes: compressed.length,
         ...source,

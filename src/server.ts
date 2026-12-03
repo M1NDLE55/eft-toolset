@@ -3,7 +3,7 @@ import handler from "@tanstack/react-start/server-entry";
 import { installWorkerPlatform, withExecutionContext } from "@/app/lib/server/worker-platform";
 import { withSecurityHeaders } from "@/app/lib/security/apply";
 import { servePage } from "@/app/lib/server/page-cache";
-import { endpointFor } from "@/app/lib/server/endpoints";
+import { endpointFor, isShareImage } from "@/app/lib/server/endpoints";
 import { handleMcpRequest } from "@/app/lib/mcp/http";
 import { DATA_ASSET_PREFIX } from "@/app/lib/server/data-asset-prefix";
 import { PVE_ROUTE_PREFIX } from "@/app/lib/game-mode-routes";
@@ -20,6 +20,8 @@ export { DataRefreshDO } from "@/app/lib/durable/data-refresh-do";
 installWorkerPlatform(env);
 
 const MCP_PATH = "/api/mcp";
+/** TanStack Start's server functions (its default `serverFns.base`). */
+const SERVER_FN_PREFIX = "/_serverFn/";
 
 /**
  * Every request the static assets don't answer. Order: the private data snapshot, the old PVE copy
@@ -48,10 +50,15 @@ async function fetchHandler(request: Request, _env: Env, ctx: ExecutionContext):
   const socket = sharingSocketEndpoint(request) ?? priceSocketEndpoint(request);
   if (socket) return socket(request);
 
-  const response = await servePage(request, ctx, async (pageRequest) => {
-    const endpoint = endpointFor(pageRequest);
-    return endpoint ? endpoint(pageRequest) : handler.fetch(pageRequest);
-  });
+  const endpoint = endpointFor(request);
+  // Pages and share images read no query on the server, so their cache keys keep only what the browser reads.
+  const page = endpoint ? isShareImage(url.pathname) : !url.pathname.startsWith(SERVER_FN_PREFIX);
+  const response = await servePage(
+    request,
+    ctx,
+    async (pageRequest) => (endpoint ? endpoint(pageRequest) : handler.fetch(pageRequest)),
+    { page }
+  );
   return withSecurityHeaders(request, response);
 }
 
