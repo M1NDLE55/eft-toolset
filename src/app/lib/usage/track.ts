@@ -1,3 +1,4 @@
+import type { CrashName, CrashSite } from "./crash-detail";
 import { type DurationBucket, type NudgePlacement, type PageErrorKind, type UsageOutcome, type UsageRoute, type WebEventName } from "./catalog";
 
 /**
@@ -14,6 +15,9 @@ export interface TrackFields {
   duration?: DurationBucket;
   route?: UsageRoute;
   errorKind?: PageErrorKind;
+  /** Only a page.error of kind crash: the error's type and the place in the site's code (crash-detail.ts), for the Worker's logs. */
+  errorName?: CrashName;
+  errorAt?: CrashSite;
   placement?: NudgePlacement;
 }
 

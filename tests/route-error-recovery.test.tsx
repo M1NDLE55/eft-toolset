@@ -138,6 +138,14 @@ describe("a page that fails to load", () => {
     expect(loader).toHaveBeenCalledTimes(1);
     expect(text()).toContain("Something went wrong");
     expect(errorKinds()).toEqual(["crash"]);
+    // With its type and place in the site's code (here jsdom's, so "other"), never its message.
+    expect(beacons.find((beacon) => beacon.event === "page.error")).toEqual({
+      event: "page.error",
+      route: "other",
+      errorKind: "crash",
+      errorName: "TypeError",
+      errorAt: expect.stringMatching(/^(?:other|none)$/),
+    });
   });
 
   it("reloads the page once when a code chunk didn't download, and not again; only the failure shown is a chunk_load", async () => {

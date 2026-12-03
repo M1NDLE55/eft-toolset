@@ -100,6 +100,15 @@ reload, the error shows and is recorded as `chunk_load`. So `chunk_load` counts 
 the daily summary list `stale_build` and `chunk_reload` with the other kinds, labelled as not seen,
 and leave them out of errors by page, the daily error total and the error spike check. The kind is worked out in
 the browser from the error's type and name (`page-error.ts`); the error's message is never sent.
+A `crash` beacon also carries two values that aren't recorded in the stats, only written to the
+Worker's logs as `Page crash` with the route pattern, so a crash that doesn't happen again can be
+found: the error's type from a closed list (`CRASH_NAMES` in `crash-detail.ts`: `TypeError`,
+`NotFoundError` and the like, `other` or `unnamed`), and where it was thrown, the first frame of its
+stack as `<script>.js:<line>:<column>` when that is one of this build's own `/assets/` scripts, or else
+`extension` (a browser extension's script), `other` or `none`. Both are worked out in the browser and
+checked again by the server against that list and shape, so no text from the error or the page gets
+through. To find the line, build the deploy's commit (the log's script version names the deploy) with
+source maps and look the position up in the named script's map.
 Every page built since kinds were added sends one, so a `page.error` row with layout version `2`
 or later and no kind came from a page still running code from before then (an open tab, or a page the
 service worker served from its cache), and the dashboard shows it as `unknown`. A code chunk that

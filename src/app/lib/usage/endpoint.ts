@@ -5,6 +5,7 @@ import { SESSION_COOKIE } from "@/app/lib/account/cookies";
 import { accountConfig, isSameOriginRequest, workosClient } from "@/app/lib/account/server";
 import { readCookie } from "@/app/lib/server/cookies";
 import { USAGE_EVENTS, isUsageEventName, type UsageEvent } from "./catalog";
+import { isCrashName, isCrashSite } from "./crash-detail";
 import { checkedEvent, recordUsage, requestCountry, requestIdentity } from "./record";
 
 /** The beacon is a few dozen bytes; anything near this is not one. */
@@ -18,7 +19,7 @@ const clients = new MemoryBuckets();
 const isolate = { tokens: ISOLATE_LIMIT.burst, updatedAt: Date.now() };
 
 /** The fields a beacon may send. Anything else, or a field the event doesn't take, refuses it. */
-const BEACON_FIELDS = new Set(["event", "subject", "gameMode", "outcome", "duration", "route", "errorKind", "placement"]);
+const BEACON_FIELDS = new Set(["event", "subject", "gameMode", "outcome", "duration", "route", "errorKind", "placement", "errorName", "errorAt"]);
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -46,6 +47,10 @@ export function beaconEvent(body: unknown): UsageEvent | null {
   const spec = USAGE_EVENTS[name];
   if (spec.source !== "web") return null;
   if (fields.subject !== undefined && !("subject" in spec)) return null;
+  // A crash's type and place come only with a crash, both or neither, and only as crash-detail.ts allows.
+  if (fields.errorName !== undefined || fields.errorAt !== undefined) {
+    if (name !== "page.error" || fields.errorKind !== "crash" || !isCrashName(fields.errorName) || !isCrashSite(fields.errorAt)) return null;
+  }
   const event = {
     name,
     subject: fields.subject !== undefined && "subject" in spec ? { kind: spec.subject, id: fields.subject } : undefined,
@@ -104,6 +109,9 @@ export async function postUsage(request: Request): Promise<Response> {
   const event = beaconEvent(body);
   if (!event) return reply(400);
   recordUsage({ ...event, country: requestCountry(request) }, requestIdentity(request, ip, await sessionUserId(request)));
+  // Not in the stats: the Worker's logs, where the deploy's version tells which build's code it was.
+  const { errorName, errorAt } = body as { errorName?: string; errorAt?: string };
+  if (errorName !== undefined) console.warn("Page crash", { route: event.route ?? "other", errorName, errorAt });
   return reply(204);
 }
 

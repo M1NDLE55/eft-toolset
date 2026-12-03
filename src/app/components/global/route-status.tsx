@@ -3,6 +3,7 @@ import { useRouter as useTanStackRouter, useRouterState, type ErrorComponentProp
 import Link from "@/app/lib/navigation/link";
 import { recoverFromStaleBuild, untilSiteAnswers, type StaleBuildRecovery } from "@/app/lib/stale-build";
 import { usageRoute, type PageErrorKind, type UsageRoute } from "@/app/lib/usage/catalog";
+import { crashDetail } from "@/app/lib/usage/crash-detail";
 import { pageErrorKind } from "@/app/lib/usage/page-error";
 import { trackUsage } from "@/app/lib/usage/track";
 
@@ -46,7 +47,8 @@ function currentRoute(router: Router): UsageRoute {
 
 /**
  * Logs a page's error and records it once: which page (its route pattern) and the kind, never the
- * error itself. Waits while `ready` is false (an old version's page checking whether to reload).
+ * error itself; a crash also sends its type and place in the site's code, which the server only
+ * logs (crash-detail.ts). Waits while `ready` is false (an old version's page checking whether to reload).
  * `kind` stands in for the error's own kind when the page does something else than show it.
  */
 export function useReportPageError(error: unknown, ready = true, kind?: PageErrorKind) {
@@ -58,7 +60,8 @@ export function useReportPageError(error: unknown, ready = true, kind?: PageErro
     const key = `${errorKind} ${router.state.location.href}`;
     if (reported.has(key)) return;
     reported.add(key);
-    trackUsage("page.error", { route: currentRoute(router), errorKind });
+    const detail = errorKind === "crash" ? crashDetail(error, window.location.origin) : {};
+    trackUsage("page.error", { route: currentRoute(router), errorKind, ...detail });
   }, [error, ready, kind, router]);
 }
 
