@@ -150,6 +150,7 @@ export async function runTool(
       // Input errors need a different request; a crash is a bug, so the same call would fail again.
       retryable: outcome === "upstream_error" || outcome === "timeout",
       ...(retryAfterSeconds !== null ? { retryAfterSeconds } : {}),
+      ...(outcome === "input_error" && (error as InputError).details ? { details: (error as InputError).details } : {}),
     };
     return {
       isError: true,

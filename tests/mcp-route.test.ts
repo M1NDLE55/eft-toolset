@@ -709,6 +709,73 @@ describe("MCP endpoint", () => {
     expect(noAmmo.text).toContain("set_ammo needs item");
   });
 
+  it("says which empty slots lead to a slot the build doesn't have yet, such as a scope on two mounts", async () => {
+    const items = (fixtures.items as { data: { items: Record<string, unknown> } }).data.items;
+    const translations = (fixtures.items_en as { data: Record<string, string> }).data;
+    const part = (id: string, name: string, price: number, properties: Record<string, unknown>, extra = {}) => {
+      translations[`${id}-name`] = name;
+      items[id] = {
+        id,
+        name: `${id}-name`,
+        normalizedName: id,
+        types: ["mods"],
+        buyFromTrader: [{ trader: "trader", priceRUB: price, minTraderLevel: 1 }],
+        properties: { propertiesType: "ItemPropertiesWeaponMod", ergonomics: 0, recoilModifier: 0, ...properties },
+        ...extra,
+      };
+    };
+    const slot = (id: string, nameId: string, name: string, allowed: string[]) => {
+      translations[`${id}-slot`] = name;
+      return { id, name: `${id}-slot`, nameId, required: false, filters: { allowedItems: allowed } };
+    };
+    part("bolt", "Test Bolt Rifle", 20_000, {
+      propertiesType: "ItemPropertiesWeapon",
+      ergonomics: 40,
+      recoilVertical: 100,
+      recoilHorizontal: 200,
+      slots: [slot("b-mount", "mod_mount", "Mount", ["railA", "railB"]), slot("b-stock", "mod_stock", "Stock", ["stock"])],
+    }, { types: ["gun"] });
+    part("railA", "Test side mount", 3_000, { slots: [slot("a-mount", "mod_mount", "Mount", ["ring"])] });
+    part("railB", "Test cheap side mount", 1_000, { slots: [slot("bb-mount", "mod_mount", "Mount", ["ring"])] });
+    part("ring", "Test scope ring", 2_000, { slots: [slot("r-scope", "mod_scope", "Scope", ["dot"])] });
+    part("dot", "Test red dot", 9_000, { propertiesType: "ItemPropertiesScope" });
+    part("stock", "Test stock", 1_000, {});
+
+    // Two mounts short of a scope: the error names the empty slot, the cheapest first mounts, and the next slot.
+    const twoSteps = await call("get_slot_options", { build: { weapon: "bolt" }, slotPath: ["Scope"] });
+    expect(twoSteps.result.isError).toBe(true);
+    expect(twoSteps.text).toContain('install Test cheap side mount in Mount (slotPath ["b-mount"]), then a part in its Mount slot, with modify_build');
+    const error = JSON.parse(twoSteps.result.content[1].text!).error;
+    expect(error).toMatchObject({ code: "invalid_input", retryable: false });
+    expect(error.details.emptySlots).toEqual([
+      {
+        slotPath: ["b-mount"],
+        slot: "Mount",
+        steps: 2,
+        parts: [
+          { id: "railB", name: "Test cheap side mount", priceRUB: 1_000 },
+          { id: "railA", name: "Test side mount", priceRUB: 3_000 },
+        ],
+        thenSlot: "Mount",
+      },
+    ]);
+
+    // One mount in: the ring is one step away, then the scope's options list as usual.
+    const oneMount = { weapon: "bolt", parts: [{ slotPath: ["Mount"], item: "railA" }] };
+    const oneStep = await call("get_slot_options", { build: oneMount, slotPath: ["Scope"] });
+    expect(JSON.parse(oneStep.result.content[1].text!).error.details.emptySlots).toEqual([
+      { slotPath: ["b-mount", "a-mount"], slot: "Mount / Mount", steps: 1, parts: [{ id: "ring", name: "Test scope ring", priceRUB: 2_000 }] },
+    ]);
+    const mounted = { weapon: "bolt", parts: [...oneMount.parts, { slotPath: ["b-mount", "a-mount"], item: "ring" }] };
+    const options = await call("get_slot_options", { build: mounted, slotPath: ["Scope"] });
+    expect(options.data.options.map((option: { name: string }) => option.name)).toEqual(["Test red dot"]);
+
+    // A slot no part can bring keeps the plain error.
+    const nowhere = await call("get_slot_options", { build: { weapon: "bolt" }, slotPath: ["Muzzle"] });
+    expect(nowhere.text).toContain('has no slot "Muzzle"');
+    expect(JSON.parse(nowhere.result.content[1].text!).error.details).toBeUndefined();
+  });
+
   it("prices weapons by their default preset, flags quest-locked offers, prices barters, and lists the tasks a build needs", async () => {
     const items = (fixtures.items as { data: { items: Record<string, Record<string, unknown>> } }).data.items;
     const translations = (fixtures.items_en as { data: Record<string, string> }).data;

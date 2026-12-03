@@ -77,7 +77,7 @@ export const MCP_TOOL_GROUPS = [
         title: "List parts for a slot",
         summary: "Parts that fit a slot, with stats, prices, and conflicts.",
         description:
-          "Parts that fit one slot of a build: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, slot count, and conflicts with installed parts. Install one with modify_build.",
+          "Parts that fit one slot of a build: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, slot count, and conflicts with installed parts. Install one with modify_build. A slot behind an empty mount fails with details.emptySlots: what to install first.",
       },
       {
         name: "get_ammo_options",
