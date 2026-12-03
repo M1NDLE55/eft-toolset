@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { mcpPost as POST } from "./mcp-post";
 
 // Every client loads tools/list into its context before the user says anything, so its size
@@ -7,14 +7,26 @@ import { mcpPost as POST } from "./mcp-post";
 // can't do without, and look for something to trim first.
 // 43 KB with get_data_status (under 1 KB); the shared dataAsOf and dataNotice fields are left out of each tool.
 // 58 KB with the thirteen account tools (library, links, live plans, reports; about 15 KB together).
+// The budget is for a signed-in caller, who gets the full list; a signed-out caller (only where
+// MCP sign-in is off) gets it without the tools and fields that need an account.
 const TOOL_LIST_BUDGET_BYTES = 58_500;
+const SIGNED_OUT_BUDGET_BYTES = 44_500;
 const TOOL_BUDGET_BYTES = 4_500;
 
-async function listTools() {
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+async function listTools(signedIn = true) {
+  vi.stubEnv("DEV_AUTH", "1");
   const response = await POST(
     new Request("http://localhost/api/mcp", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        ...(signedIn ? { Authorization: "Bearer dev:tester" } : {}),
+      },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
     })
   );
@@ -27,10 +39,12 @@ it("keeps tools/list within its size budget", async () => {
   const sizes = Object.fromEntries(tools.map((tool) => [tool.name, JSON.stringify(tool).length]));
   expect(bytes, JSON.stringify(sizes)).toBeLessThanOrEqual(TOOL_LIST_BUDGET_BYTES);
   for (const [name, size] of Object.entries(sizes)) expect(size, name).toBeLessThanOrEqual(TOOL_BUDGET_BYTES);
+  const signedOut = await listTools(false);
+  expect(signedOut.bytes).toBeLessThanOrEqual(SIGNED_OUT_BUDGET_BYTES);
 });
 
 it("publishes self-contained schemas that every client can read", async () => {
-  const { tools } = await listTools();
+  const tools = [...(await listTools()).tools, ...(await listTools(false)).tools];
   const json = JSON.stringify(tools);
   // Several clients fail to resolve references in tool schemas, so shapes are inlined.
   expect(json).not.toMatch(/"\$ref"|"\$defs"|"definitions"/);

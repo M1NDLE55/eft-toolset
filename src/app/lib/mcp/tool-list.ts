@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CallToolResult, ListToolsResult, McpServer, Tool, ToolAnnotations } from "@modelcontextprotocol/server";
+import { SIGN_IN_TOOL_NAMES } from "./catalog";
 
 /** What tools/list publishes for one tool, and what tools/call runs; the zod schemas validate every call. */
 export interface ListedTool {
@@ -110,6 +111,32 @@ export function publishedAnnotations(annotations: ToolAnnotations): ToolAnnotati
 const listings = new WeakMap<McpServer, ListedTool[]>();
 const published = new Map<string, Tool>();
 
+/**
+ * Inputs and results that only mean something with an account: a saved build to start from, a
+ * saved build to write to, saving a plan to the account, and what was saved.
+ */
+const ACCOUNT_INPUTS = new Set(["savedBuildId", "saveTo", "save"]);
+const ACCOUNT_RESULTS = new Set(["saved", "planId"]);
+
+/** A published schema without the named properties, at any depth (and no longer required). */
+function withoutFields(node: unknown, fields: ReadonlySet<string>): unknown {
+  if (Array.isArray(node)) return node.map((entry) => withoutFields(entry, fields));
+  if (!node || typeof node !== "object") return node;
+  const out: JsonSchema = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "properties" && value && typeof value === "object") {
+      out[key] = Object.fromEntries(
+        Object.entries(value).filter(([name]) => !fields.has(name)).map(([name, property]) => [name, withoutFields(property, fields)])
+      );
+    } else if (key === "required" && Array.isArray(value)) {
+      out[key] = value.filter((name) => !fields.has(name));
+    } else {
+      out[key] = withoutFields(value, fields);
+    }
+  }
+  return out;
+}
+
 /** Records a registered tool for the compact tools/list. */
 export function listTool(server: McpServer, tool: ListedTool) {
   const tools = listings.get(server) ?? [];
@@ -117,19 +144,22 @@ export function listTool(server: McpServer, tool: ListedTool) {
   listings.set(server, tools);
 }
 
-function publish(tool: ListedTool): Tool {
-  // Schemas never change at runtime, so each tool is converted once per process.
-  let entry = published.get(tool.name);
+function publish(tool: ListedTool, signedIn: boolean): Tool {
+  // Schemas never change at runtime, so each tool is converted once per process and audience.
+  const key = `${tool.name}:${signedIn ? "user" : "anonymous"}`;
+  let entry = published.get(key);
   if (!entry) {
+    const inputSchema = publishedInputSchema(tool.inputSchema);
+    const outputSchema = publishedOutputSchema(tool.outputSchema);
     entry = {
       name: tool.name,
       title: tool.title,
       description: tool.description,
-      inputSchema: publishedInputSchema(tool.inputSchema) as Tool["inputSchema"],
-      outputSchema: publishedOutputSchema(tool.outputSchema) as Tool["outputSchema"],
+      inputSchema: (signedIn ? inputSchema : withoutFields(inputSchema, ACCOUNT_INPUTS)) as Tool["inputSchema"],
+      outputSchema: (signedIn ? outputSchema : withoutFields(outputSchema, ACCOUNT_RESULTS)) as Tool["outputSchema"],
       annotations: publishedAnnotations(tool.annotations),
     };
-    published.set(tool.name, entry);
+    published.set(key, entry);
   }
   return entry;
 }
@@ -180,11 +210,17 @@ function serveToolCalls(server: McpServer, tools: ReadonlyMap<string, ListedTool
  * Answers tools/list with the compact schemas above instead of the SDK's full conversion, and
  * tools/call with serveToolCalls. Call it after registering every tool: the SDK installs its own
  * handlers on the first registration, and these replace them.
+ *
+ * A signed-out caller (only possible where MCP sign-in is off) isn't shown the tools that need a
+ * signed-in user or the account-only fields of the others. This changes only what is listed:
+ * every tool and field still validates and answers as before, a sign-in error included.
  */
-export function serveCompactToolList(server: McpServer, securitySchemes?: readonly object[]) {
+export function serveCompactToolList(server: McpServer, options: { securitySchemes?: readonly object[]; signedIn: boolean }) {
+  const { securitySchemes, signedIn } = options;
   serveToolCalls(server, new Map((listings.get(server) ?? []).map((tool) => [tool.name, tool])));
   const tools = (listings.get(server) ?? [])
-    .map(publish)
+    .filter((tool) => signedIn || !SIGN_IN_TOOL_NAMES.has(tool.name))
+    .map((tool) => publish(tool, signedIn))
     .map((tool) => (securitySchemes ? { ...tool, securitySchemes, _meta: { ...tool._meta, securitySchemes } } : tool)) as unknown as ListToolsResult["tools"];
   server.server.setRequestHandler("tools/list", () => ({ tools }));
 }

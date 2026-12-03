@@ -1,11 +1,11 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import { mcpPost as POST } from "./mcp-post";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
-import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
+import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
@@ -24,14 +24,50 @@ beforeEach(() => {
   });
 });
 
-it("serves every tool to the SDK client, whose output validation accepts each result", async () => {
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+async function connect(headers: Record<string, string> = {}) {
   const transport = new StreamableHTTPClientTransport(new URL("http://localhost/api/mcp"), {
     fetch: (async (url: string | URL, init?: RequestInit) => POST(new Request(url, init))) as typeof fetch,
+    requestInit: { headers },
   });
   const client = new Client({ name: "t", version: "1" });
   await client.connect(transport);
+  return client;
+}
+
+it("lists every tool to a signed-in client, and only those that work signed out to a signed-out one", async () => {
+  vi.stubEnv("DEV_AUTH", "1");
+  const user = await connect({ Authorization: "Bearer dev:knight" });
+  const all = await user.listTools();
+  expect(all.tools.map((tool) => tool.name).toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
+  expect(user.getInstructions()).toContain("savedBuildId");
+  const optimize = all.tools.find((tool) => tool.name === "optimize_build")!;
+  expect(Object.keys(optimize.inputSchema.properties!)).toContain("saveTo");
+  expect(Object.keys((optimize.inputSchema.properties!.build as { properties: object }).properties)).toContain("savedBuildId");
+  await user.close();
+
+  const anonymous = await connect();
+  const listed = (await anonymous.listTools()).tools;
+  expect(listed.map((tool) => tool.name).toSorted()).toEqual(MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted());
+  expect(listed.map((tool) => tool.name)).toContain("open_link");
+  // No account-only field is offered anywhere, nor described in the instructions.
+  const text = JSON.stringify(listed);
+  for (const field of ['"savedBuildId"', '"saveTo"', '"save"', '"saved"', '"planId"']) expect(text).not.toContain(field);
+  expect(anonymous.getInstructions()).not.toMatch(/savedBuildId|saveTo|list_library/);
+  expect(anonymous.getInstructions()).toContain("open_link");
+  // Hiding is listing only: a hidden field still validates and answers as before.
+  const saved = await anonymous.callTool({ name: "evaluate_build", arguments: { build: { weapon: "weapon" }, saveTo: { id: "x" } } });
+  expect(saved.isError).toBe(true);
+  expect(JSON.stringify(saved.content)).not.toContain("Input validation error");
+  await anonymous.close();
+});
+
+it("serves every tool to the SDK client, whose output validation accepts each result", async () => {
+  const client = await connect();
   const tools = await client.listTools();
-  expect(tools.tools.map((tool) => tool.name).toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
   const calls: [string, Record<string, unknown>][] = [
     ["search_items", { query: "rifle" }],
     ["get_item", { item: "Test Rifle" }],

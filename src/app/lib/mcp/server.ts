@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/server";
-import { MCP_TOOL_GROUPS } from "./catalog";
+import { MCP_TOOL_GROUPS, SIGN_IN_TOOL_NAMES } from "./catalog";
 import type { ToolContext } from "./context";
 import { registerItemTools } from "./items";
 import { registerGunBuilderTools } from "./gun-builder";
@@ -15,13 +15,19 @@ import { serveCompactToolList } from "./tool-list";
 // The MCP interface version: bump the minor for new tools or fields, the major for breaking changes.
 const MCP_SERVER_VERSION = "1.8.0";
 
-const TOOL_LIST = MCP_TOOL_GROUPS.map(
-  (group) => `- ${group.tool}: ${group.tools.map((tool) => tool.name).join(", ")}.`
-).join("\n");
+/** The tools by group; signed-out callers aren't told about the tools that need a signed-in user. */
+function toolList(signedIn: boolean) {
+  return MCP_TOOL_GROUPS.map((group) => {
+    const names = group.tools.map((tool) => tool.name).filter((name) => signedIn || !SIGN_IN_TOOL_NAMES.has(name));
+    return `- ${group.tool}: ${names.join(", ")}.`;
+  }).join("\n");
+}
 
-const INSTRUCTIONS = `EFT Toolset: Escape from Tarkov tools built on live tarkov.dev data.
+const ACCOUNT_LINE_START = "- The user's account:";
 
-${TOOL_LIST}
+const instructions = (signedIn: boolean) => `EFT Toolset: Escape from Tarkov tools built on live tarkov.dev data.
+
+${toolList(signedIn)}
 
 - Every data tool takes gameMode: "regular" (PVP, the default) or "pve". Prices and availability differ, so ask or use the mode the user plays.
 - Names of items, weapons, parts, and ammo can be ids, exact names, short names, or search text, and typos and extra words are tolerated. A name several unrelated items share (such as "red") is not guessed: the tool returns the candidates, so call again with the full name. Inexact matches are reported (matchedBy, note, fuzzyMatches, warnings); tell the user what was assumed.
@@ -37,11 +43,21 @@ ${TOOL_LIST}
 - Results built from tarkov.dev data carry dataAsOf: when that data was last confirmed with tarkov.dev. If a result has a dataNotice, tarkov.dev was unreachable or slow and the data is an older copy; mention it when quoting prices. Results with item prices carry priceSource: kind "live" (confirmed within tarkov.dev's update cycle, about 10 minutes), "cached" (an older copy), or "snapshot" (the copy bundled with this server), and ageSeconds since tarkov.dev confirmed them.
 - A failed call ends with its error as JSON: code, retryable, and for upstream_unavailable retryAfterSeconds. Wait that long before retrying, and don't retry invalid_input unchanged. get_data_status shows how fresh each dataset is without fetching anything.`;
 
+/** The server instructions; signed out, without the paragraph on account tools and fields. */
+const INSTRUCTIONS = {
+  user: instructions(true),
+  anonymous: instructions(false)
+    .split("\n")
+    .filter((line) => !line.startsWith(ACCOUNT_LINE_START))
+    .join("\n"),
+};
+
 export interface McpServerOptions {
   securitySchemes?: readonly object[];
 }
 
 export function createEftMcpServer(context: ToolContext, options: McpServerOptions = {}) {
+  const signedIn = context.userId !== undefined;
   const server = new McpServer(
     {
       name: "eft-toolset",
@@ -49,7 +65,7 @@ export function createEftMcpServer(context: ToolContext, options: McpServerOptio
       version: MCP_SERVER_VERSION,
       websiteUrl: context.origin,
     },
-    { instructions: INSTRUCTIONS }
+    { instructions: signedIn ? INSTRUCTIONS.user : INSTRUCTIONS.anonymous }
   );
   registerItemTools(server, context);
   registerGunBuilderTools(server, context);
@@ -59,7 +75,7 @@ export function createEftMcpServer(context: ToolContext, options: McpServerOptio
   registerImportLinkTools(server, context);
   registerAccountTools(server, context);
   registerStatusTools(server, context);
-  serveCompactToolList(server, options.securitySchemes);
+  serveCompactToolList(server, { securitySchemes: options.securitySchemes, signedIn });
   registerPrompts(server);
   return server;
 }

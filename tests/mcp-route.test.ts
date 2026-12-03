@@ -5,7 +5,7 @@ import { mcpPost as POST } from "./mcp-post";
 import { consumeRequestBudget, resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { DEFAULT_MCP_LIMITS } from "@/app/lib/mcp/http";
-import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
+import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { parseSharedBuildInput } from "@/app/lib/builds/share-import";
 import { decodePlanSharePayload } from "@/app/lib/raid-planner/share";
 import { encodeBuildSharePayload } from "@/app/lib/builds/share";
@@ -103,11 +103,20 @@ describe("MCP endpoint", () => {
     expect(init.body.result.instructions).toContain("gameMode");
     expect(init.body.result.instructions).toContain("flea buy and sell prices are the lowest current listing");
 
-    const { body } = await rpc("tools/list");
+    // Signed in (here, the development sign-in), every tool is listed.
+    vi.stubEnv("DEV_AUTH", "1");
+    requestId += 1;
+    const signedIn = await post({ jsonrpc: "2.0", id: requestId, method: "tools/list" }, { Authorization: "Bearer dev:tester" });
+    const body = await signedIn.json();
     const names = (body.result.tools as { name: string; annotations?: { readOnlyHint?: boolean } }[]).map(
       (tool) => tool.name
     );
     expect(names.toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
+    // Signed out, the tools that need an account aren't listed.
+    const signedOut = await rpc("tools/list");
+    expect(signedOut.body.result.tools.map((tool: { name: string }) => tool.name).toSorted()).toEqual(
+      MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted()
+    );
     // The account tools that change something; every other tool only reads.
     const writes = ["save_to_library", "delete_from_library", "share_link", "revoke_link", "copy_from_link", "join_raid_plan", "edit_raid_plan", "manage_raid_plan", "report_content"];
     for (const tool of body.result.tools) {
