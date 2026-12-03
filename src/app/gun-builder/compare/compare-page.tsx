@@ -26,7 +26,7 @@ import { PAGE_COLUMN, PageHeader, SECTION_HEADING } from "@/app/components/globa
 
 function CompareSkeleton() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-4" aria-busy="true">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-4" aria-busy="true">
       <Skeleton className="h-4 w-24" />
       <Skeleton className="h-8 w-56" />
       <div className="grid gap-3 sm:grid-cols-2">

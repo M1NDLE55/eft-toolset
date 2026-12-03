@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyBackground, applyComfort, applyPalette, applyStyle } from "@/app/lib/settings/appearance";
-import { useBackground, useComfort, usePalette, useStyle } from "@/app/lib/settings/store";
+import { applyBackground, applyComfort, applyPalette, applyStyle, applyWidth } from "@/app/lib/settings/appearance";
+import { useBackground, useComfort, usePalette, useStyle, useWidth } from "@/app/lib/settings/store";
 import { useHydrated } from "@/app/lib/storage/use-store";
 
 /**
@@ -15,6 +15,7 @@ export function AppearanceSync() {
   const palette = usePalette();
   const comfort = useComfort();
   const background = useBackground();
+  const width = useWidth();
   const hydrated = useHydrated();
 
   // The hydration render reads the server defaults; wait for the stored values.
@@ -30,6 +31,9 @@ export function AppearanceSync() {
   useEffect(() => {
     if (hydrated) applyBackground(document.documentElement, background);
   }, [hydrated, background]);
+  useEffect(() => {
+    if (hydrated) applyWidth(document.documentElement, width);
+  }, [hydrated, width]);
 
   return null;
 }

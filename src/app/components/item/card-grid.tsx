@@ -17,9 +17,15 @@ const ROW = 4;
 const GAP = 12;
 const PHONE_WIDTH = 520;
 
-/** Columns a card spans: its width, capped; on phones only single figures share a row. */
-function spanOf(entry: ViewCard, columns: number, phone: boolean) {
-  if (phone) return CARD_DEFINITIONS[entry.id].stat ? 1 : columns;
+/**
+ * Columns a card spans: its width, capped; on phones only single figures share a row. In Compact
+ * content width (globals.css, .item-grid) single figures keep their width of four, and other cards
+ * take half the row at width 1 and all of it otherwise, so the page reads top to bottom.
+ */
+function spanOf(entry: ViewCard, columns: number, phone: boolean, compact: boolean) {
+  const stat = CARD_DEFINITIONS[entry.id].stat;
+  if (phone) return stat ? 1 : columns;
+  if (compact && !stat) return entry.w === 1 ? Math.ceil(columns / 2) : columns;
   return Math.min(entry.w, columns);
 }
 
@@ -68,6 +74,7 @@ function GridCard({
   entry,
   context,
   editing,
+  resizable,
   dragging,
   onResize,
   onRemove,
@@ -79,6 +86,7 @@ function GridCard({
   entry: ViewCard;
   context: CardContext;
   editing: boolean;
+  resizable: boolean;
   dragging: boolean;
   onResize: (width: CardWidth) => void;
   onRemove: () => void;
@@ -188,7 +196,7 @@ function GridCard({
           {definition.render(context)}
         </CardFrame>
       </div>
-      {editing && (
+      {editing && resizable && (
         <button
           type="button"
           aria-label={`Resize ${title}, ${entry.w} of 4 columns wide: drag, or use the left and right arrow keys`}
@@ -243,11 +251,14 @@ export function CardGrid({
   cards,
   context,
   editing,
+  resizable = true,
   onChange,
 }: {
   cards: ViewCard[];
   context: CardContext;
   editing: boolean;
+  /** Whether editing offers each card's resize handle: widths only apply in Full content width. */
+  resizable?: boolean;
   onChange: (cards: ViewCard[]) => void;
 }) {
   const grid = useRef<HTMLDivElement>(null);
@@ -279,15 +290,17 @@ export function CardGrid({
   const layout = () => {
     const element = grid.current;
     if (!element) return;
-    const columns = getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const style = getComputedStyle(element);
+    const columns = style.gridTemplateColumns.split(" ").filter(Boolean).length || 1;
     const phone = element.getBoundingClientRect().width < PHONE_WIDTH;
+    const compact = style.getPropertyValue("--item-compact").trim() === "1";
     const boxes = shownNow.current.map((entry) => ({
       id: entry.id,
-      span: previews.current.get(entry.id) ?? spanOf(entry, columns, phone),
+      span: previews.current.get(entry.id) ?? spanOf(entry, columns, phone, compact),
       rows: heights.current.get(entry.id) ?? 1,
     }));
     // A new item, view, order, width or column count chooses columns afresh; anything else keeps them.
-    const key = [context.item.id, columns, ...boxes.map((box) => `${box.id}.${box.span}`)].join(",");
+    const key = [context.item.id, columns, compact, ...boxes.map((box) => `${box.id}.${box.span}`)].join(",");
     if (key !== kept.current.key) kept.current = { key, columns: new Map() };
     for (const [id, place] of placeCards(boxes, columns, kept.current.columns)) {
       kept.current.columns.set(id, place.column);
@@ -403,6 +416,7 @@ export function CardGrid({
             entry={entry}
             context={context}
             editing={editing}
+            resizable={resizable}
             dragging={dragging === entry.id}
             onResize={(w) => onChange(cards.map((card) => (card.id === entry.id ? { ...card, w } : card)))}
             onRemove={() => onChange(cards.filter((card) => card.id !== entry.id))}

@@ -1,0 +1,20 @@
+/*
+ * Content width: how wide pages run. Compact, the default, keeps pages in a centred column about as
+ * wide as a chat app's, so the eye doesn't travel edge to edge; Full gives them more of a wide
+ * screen. Pages read the widths below (page-header.tsx PAGE_COLUMN, item-layout.tsx); tools that
+ * fill the screen (maps, the build and plan editors) don't. Item cards follow in globals.css
+ * (.item-grid) and card-grid.tsx, which reads --item-compact.
+ *
+ * Scoped to html[data-width] (Settings → Appearance, src/app/lib/settings/appearance.ts). Compact
+ * sets nothing, so it's what the page renders before any script runs.
+ */
+:root {
+  /* A page's column, and an item page's (which lays cards out across it). */
+  --page-width: 48rem;
+  --item-page-width: 48rem;
+}
+
+:root[data-width="full"] {
+  --page-width: 64rem;
+  --item-page-width: 110rem;
+}

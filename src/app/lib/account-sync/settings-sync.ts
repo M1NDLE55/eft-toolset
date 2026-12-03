@@ -7,7 +7,7 @@ import { PRICE_SOURCE_STORE, VIEW_STORE } from "@/app/lib/builds/store";
 import { LAYER_STORE } from "@/app/lib/raid-planner/layer-store";
 import { TOOLBAR_STORE } from "@/app/lib/raid-planner/toolbar-store";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
-import { BACKGROUND, COMFORT, PALETTE, STYLE } from "@/app/lib/settings/appearance";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
 import { ITEM_VIEWS_STORE } from "@/app/lib/item-views/store";
 import { QUEST_PROGRESS_STORE, type QuestProgressSettings } from "@/app/lib/quests/progress-store";
 import { SYNCED_PREFERENCES } from "@/app/lib/sharing/settings-keys";
@@ -49,6 +49,7 @@ export const PREFERENCE_STORES: Record<SyncedPreference, StoreDefinition<unknown
   "settings:palette": PALETTE.store as StoreDefinition<unknown>,
   "settings:comfort": COMFORT.store as StoreDefinition<unknown>,
   "settings:background": BACKGROUND.store as StoreDefinition<unknown>,
+  "settings:width": WIDTH.store as StoreDefinition<unknown>,
   "gun-builder:price-sources": PRICE_SOURCE_STORE as StoreDefinition<unknown>,
   "gun-builder:view": VIEW_STORE as StoreDefinition<unknown>,
   "raid-planner:toolbar": TOOLBAR_STORE as StoreDefinition<unknown>,

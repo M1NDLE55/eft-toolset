@@ -24,6 +24,7 @@ import {
   type ViewCard,
 } from "@/app/lib/item-views/views";
 import { copyView, deleteView, setActiveView, updateView, useItemViews } from "@/app/lib/item-views/store";
+import { useWidth } from "@/app/lib/settings/store";
 import { cn } from "@/lib/utils";
 import { CardGrid } from "./card-grid";
 import { ItemHeader } from "./item-header";
@@ -90,6 +91,7 @@ export function ItemPageView({ context }: { context: CardContext }) {
   const [error, setError] = useState("");
   const custom = !isPresetId(active.id);
   const isEditing = editing && custom && hydrated;
+  const compact = useWidth() === "compact";
 
   const attempt = (action: () => void) => {
     try {
@@ -172,12 +174,22 @@ export function ItemPageView({ context }: { context: CardContext }) {
       )}
       {isEditing && (
         <p className="text-xs text-ink-muted">
-          Drag a card&apos;s grip to move it and its right edge to resize it; both also take the arrow keys. Cards with
-          nothing for this item stay hidden outside editing. Views are saved in this browser.
+          {compact ? (
+            <>
+              Drag a card&apos;s grip to move it, or use the arrow keys. Card widths apply with Full content width
+              (Settings, Appearance); Compact puts prices in one row and stacks the rest. Cards with nothing for this
+              item stay hidden outside editing. Views are saved in this browser.
+            </>
+          ) : (
+            <>
+              Drag a card&apos;s grip to move it and its right edge to resize it; both also take the arrow keys. Cards
+              with nothing for this item stay hidden outside editing. Views are saved in this browser.
+            </>
+          )}
         </p>
       )}
       <ItemHeader item={context.item} />
-      <CardGrid cards={active.cards} context={context} editing={isEditing} onChange={changeCards} />
+      <CardGrid cards={active.cards} context={context} editing={isEditing} resizable={!compact} onChange={changeCards} />
     </div>
   );
 }

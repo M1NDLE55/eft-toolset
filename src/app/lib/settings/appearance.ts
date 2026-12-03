@@ -2,7 +2,7 @@ import type { StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { GRADIENT_PALETTES } from "./gradient-palettes";
 
 /**
- * How the site looks, as four independent settings:
+ * How the site looks, as five independent settings:
  * - Style: layout, type and navigation (Classic: top bar; Stash: left icon rail, title-bar panels).
  * - Colours: the palette every component draws from (globals.css tokens). Rustic and Steel, plus
  *   gradient palettes generated from textured gradients (scripts/generate-gradient-palettes.mjs).
@@ -10,6 +10,8 @@ import { GRADIENT_PALETTES } from "./gradient-palettes";
  *   page on a sheet of smoked glass. For the gradient palettes only: Rustic and Steel have no
  *   gradient, so they stay solid.
  * - Comfort: spacing and text size inside pages (Low: tighter; Medium: the original; High: roomier).
+ * - Content width: how wide pages run (Compact: a centred column, item cards stacked; Full: wider pages,
+ *   item cards across up to four columns).
  *
  * Each sets an attribute on <html> that src/app/appearance/*.css read; the default leaves it off,
  * so the stylesheet's own look applies. Kept free of React so the root layout can build its inline
@@ -84,10 +86,16 @@ export const COMFORTS = [
   { id: "high", name: "High", description: "More room around everything and slightly larger text." },
 ] as const satisfies readonly Option[];
 
+export const WIDTHS = [
+  { id: "compact", name: "Compact", description: "A narrower column in the middle of the screen. Item pages put prices in one row and stack the rest." },
+  { id: "full", name: "Full", description: "Pages use more of a wide screen. Item pages spread their cards across up to four columns." },
+] as const satisfies readonly Option[];
+
 export type Style = (typeof STYLES)[number]["id"];
 export type Palette = (typeof PALETTES)[number]["id"];
 export type Comfort = (typeof COMFORTS)[number]["id"];
 export type Background = (typeof BACKGROUNDS)[number]["id"];
+export type Width = (typeof WIDTHS)[number]["id"];
 
 /** The gradient behind a palette's textured backgrounds, or undefined for a solid palette. */
 export function paletteGradient(palette: Palette) {
@@ -121,8 +129,9 @@ export const STYLE = setting<Style>("style", STYLES, "stash");
 export const PALETTE = setting<Palette>("palette", PALETTES, "rustic");
 export const COMFORT = setting<Comfort>("comfort", COMFORTS, "medium");
 export const BACKGROUND = setting<Background>("background", BACKGROUNDS, "solid");
+export const WIDTH = setting<Width>("width", WIDTHS, "compact");
 
-const SETTINGS = [STYLE, PALETTE, COMFORT, BACKGROUND] as Setting<string>[];
+const SETTINGS = [STYLE, PALETTE, COMFORT, BACKGROUND, WIDTH] as Setting<string>[];
 
 function applyAttribute<T extends string>(root: HTMLElement, setting: Setting<T>, value: T) {
   if (value === setting.defaultValue) root.removeAttribute(setting.attribute);
@@ -148,6 +157,10 @@ export function applyBackground(root: HTMLElement, background: Background) {
   applyAttribute(root, BACKGROUND, background);
 }
 
+export function applyWidth(root: HTMLElement, width: Width) {
+  applyAttribute(root, WIDTH, width);
+}
+
 /**
  * The retired Content size setting (percent of the original design, default 125). A size someone
  * picked becomes the nearest comfort level, once, unless they have already chosen one.
@@ -156,7 +169,7 @@ export const LEGACY_CONTENT_SCALE_KEY = "eft-toolset:settings:content-scale";
 export const COMFORT_FROM_CONTENT_SCALE: Record<string, Comfort> = { "100": "low", "112.5": "low", "137.5": "high", "150": "high" };
 
 /**
- * The blocking script in <head>: applies the saved style, colours, comfort and background before the body is
+ * The blocking script in <head>: applies the saved style, colours, comfort, background and content width before the body is
  * parsed, so the page never paints in the wrong look. Only a known, non-default value is applied
  * (the theme-color meta follows once React runs). Mirrors the store's `{ version, data }` envelope.
  * It first moves a saved Content size onto Comfort and removes it, so the stores React reads at

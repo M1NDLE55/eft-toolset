@@ -21,7 +21,7 @@ export function FleaMarketFrame({ children }: { children: ReactNode }) {
 /** Shown while an item group opens. */
 export function ItemGroupSkeleton() {
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-4" aria-busy="true">
+    <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4" aria-busy="true">
       <Skeleton className="h-10 w-64" />
       <Skeleton className="h-12 w-full" />
       {Array.from({ length: 4 }, (_, index) => (

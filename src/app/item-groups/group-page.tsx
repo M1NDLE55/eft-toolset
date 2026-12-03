@@ -114,7 +114,7 @@ export function GroupPage() {
 
   if (!hydrated) {
     return (
-      <div className="flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-12 w-full" />
         {Array.from({ length: 4 }, (_, index) => (
@@ -146,7 +146,7 @@ export function GroupPage() {
   const total = rows.reduce((sum, row) => sum + (row.price ?? 0), 0);
 
   return (
-    <div className="flex w-full max-w-4xl min-w-0 flex-col gap-4">
+    <div className="flex w-full max-w-[min(56rem,var(--page-width))] min-w-0 flex-col gap-4">
       <Link
         href="/item-groups"
         className="inline-flex w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"

@@ -11,6 +11,7 @@ export const SYNCED_PREFERENCES = [
   "settings:palette",
   "settings:comfort",
   "settings:background",
+  "settings:width",
   "gun-builder:price-sources",
   "gun-builder:view",
   "raid-planner:toolbar",
