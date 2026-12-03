@@ -12,15 +12,15 @@ import { STATE_LABEL, heading, panel } from "./quest-bits";
 
 const NODE_TONE: Record<QuestState | "unknown", string> = {
   completed: "border-emerald-800 bg-emerald-950/40 text-emerald-200",
-  available: "border-[#9a8866] bg-[#1a1610] text-[#e6d9b8]",
-  locked: "border-[#2a2a2a] bg-[#0f0f0f] text-[#999]",
+  available: "border-accent bg-accent-wash text-ink-title",
+  locked: "border-line-2 bg-panel text-ink-mid",
   failed: "border-red-900/70 bg-red-950/30 text-red-300 line-through",
-  unknown: "border-[#2a2a2a] bg-[#0f0f0f] text-[#ccc]",
+  unknown: "border-line-2 bg-panel text-ink",
 };
 
 const EDGE_STYLE: Record<ChainEdgeKind, { stroke: string; dash?: string }> = {
-  complete: { stroke: "#4a4234" },
-  active: { stroke: "#7a6a48", dash: "2 4" },
+  complete: { stroke: "var(--color-accent-line-2)" },
+  active: { stroke: "var(--color-accent-dim)", dash: "2 4" },
   failed: { stroke: "#7f1d1d", dash: "6 4" },
 };
 
@@ -41,12 +41,12 @@ function ExternalNote({ layout, id, graph }: { layout: ChainLayout; id: string; 
   return (
     <>
       {external.needs.length > 0 && (
-        <span title={externalTitle("Also needs", external.needs, graph)} className="truncate text-[#b9a473]">
+        <span title={externalTitle("Also needs", external.needs, graph)} className="truncate text-accent-hi">
           ← {traderNames(external.needs, graph).join(", ")}
         </span>
       )}
       {external.unlocks.length > 0 && (
-        <span title={externalTitle("Leads to", external.unlocks, graph)} className="truncate text-[#b9a473]">
+        <span title={externalTitle("Leads to", external.unlocks, graph)} className="truncate text-accent-hi">
           → {traderNames(external.unlocks, graph).join(", ")}
         </span>
       )}
@@ -70,7 +70,7 @@ function Tree({ layout, graph, statuses, hints }: { layout: ChainLayout; graph: 
                 x2={layout.width}
                 y1={chain.top - CHAIN_NODE.chainGap / 2}
                 y2={chain.top - CHAIN_NODE.chainGap / 2}
-                stroke="#1f1f1f"
+                stroke="var(--color-line)"
                 strokeWidth={1}
               />
             ))}
@@ -86,7 +86,7 @@ function Tree({ layout, graph, statuses, hints }: { layout: ChainLayout; graph: 
           const name = questName(quest);
           const hint = hints.get(node.id);
           const className = cn(
-            "absolute flex flex-col justify-center gap-0.5 overflow-hidden border px-2 text-2xs leading-tight transition-colors hover:border-[#c8b384]",
+            "absolute flex flex-col justify-center gap-0.5 overflow-hidden border px-2 text-2xs leading-tight transition-colors hover:border-accent-hi",
             NODE_TONE[state]
           );
           const style = { left: node.x + pad, top: node.y + pad, width: CHAIN_NODE.width, height: CHAIN_NODE.height };
@@ -96,7 +96,7 @@ function Tree({ layout, graph, statuses, hints }: { layout: ChainLayout; graph: 
                 {name}
                 {state !== "unknown" && <span className="sr-only"> ({STATE_LABEL[state]})</span>}
               </span>
-              <span className="flex gap-2 text-3xs text-[#777] no-underline">
+              <span className="flex gap-2 text-3xs text-ink-low no-underline">
                 {hints.has(node.id) && <span className="truncate">{hints.get(node.id)}</span>}
                 {quest.minPlayerLevel > 1 && <span className="shrink-0">Lv {quest.minPlayerLevel}</span>}
                 {quest.faction && <span className="shrink-0">{quest.faction}</span>}
@@ -127,7 +127,7 @@ function Steps({ layout, graph, statuses, hints }: { layout: ChainLayout; graph:
       {layout.columns.map((column, index) => (
         <li key={index} className="flex flex-col gap-2">
           <h3 className={heading}>{index === 0 ? "Start" : `Step ${index + 1}`}</h3>
-          <ul className={`${panel} divide-y divide-[#151515]`}>
+          <ul className={`${panel} divide-y divide-raised-2`}>
             {column.map((id) => {
               const quest = graph.byId.get(id);
               if (!quest) return null;
@@ -138,15 +138,15 @@ function Steps({ layout, graph, statuses, hints }: { layout: ChainLayout; graph:
                   <span className="flex items-center gap-2">
                     <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 border", NODE_TONE[state])} />
                     {quest.slug ? (
-                      <Link href={`/quests/${quest.slug}`} className="font-semibold text-[#ddd] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                      <Link href={`/quests/${quest.slug}`} className="font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline">
                         {questName(quest)}
                       </Link>
                     ) : (
-                      <span className="font-semibold text-[#ddd]">{questName(quest)}</span>
+                      <span className="font-semibold text-ink-strong">{questName(quest)}</span>
                     )}
                     {state !== "unknown" && <span className="sr-only">({STATE_LABEL[state]})</span>}
                   </span>
-                  <span className="flex flex-wrap gap-x-3 text-2xs text-[#777]">
+                  <span className="flex flex-wrap gap-x-3 text-2xs text-ink-low">
                     {hints.has(id) && <span>{hints.get(id)}</span>}
                     {quest.minPlayerLevel > 1 && <span>Level {quest.minPlayerLevel}</span>}
                     {after.length > 0 && (
@@ -179,9 +179,9 @@ function Standalone({ layout, graph, statuses, hints }: { layout: ChainLayout; g
   return (
     <section className="flex flex-col gap-2">
       <h3 className={heading}>
-        Standalone quests <span className="text-[#666]">· {layout.standalone.length}</span>
+        Standalone quests <span className="text-ink-dim">· {layout.standalone.length}</span>
       </h3>
-      <p className="-mt-1 text-xs text-[#777]">No other quest from this trader comes before or after these.</p>
+      <p className="-mt-1 text-xs text-ink-low">No other quest from this trader comes before or after these.</p>
       <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
         {layout.standalone.map((id) => {
           const quest = graph.byId.get(id);
@@ -200,7 +200,7 @@ function Standalone({ layout, graph, statuses, hints }: { layout: ChainLayout; g
                 </span>
               )}
               {state !== "unknown" && <span className="sr-only">({STATE_LABEL[state]})</span>}
-              <span className="ml-auto flex shrink-0 gap-2 text-3xs text-[#777] no-underline">
+              <span className="ml-auto flex shrink-0 gap-2 text-3xs text-ink-low no-underline">
                 {hints.has(id) && <span>{hints.get(id)}</span>}
                 {quest.minPlayerLevel > 1 && <span>Lv {quest.minPlayerLevel}</span>}
                 {quest.faction && <span>{quest.faction}</span>}
@@ -222,7 +222,7 @@ function Legend() {
     </svg>
   );
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-2xs text-[#888]">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-2xs text-ink-muted">
       <li className="flex items-center gap-1.5">{swatch("completed")} Done</li>
       <li className="flex items-center gap-1.5">{swatch("available")} Available</li>
       <li className="flex items-center gap-1.5">{swatch("locked")} Locked</li>
@@ -231,7 +231,7 @@ function Legend() {
       <li className="flex items-center gap-1.5">{line("active")} Start first</li>
       <li className="flex items-center gap-1.5">{line("failed")} Failure branch</li>
       <li className="flex items-center gap-1.5">
-        <span className="text-[#b9a473]">← →</span> Other traders
+        <span className="text-accent-hi">← →</span> Other traders
       </li>
     </ul>
   );
@@ -279,13 +279,13 @@ export function ChainsView({
         </div>
       </div>
       {layout.nodes.length === 0 && layout.standalone.length === 0 ? (
-        <p className="border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]">{trader} gives no quests in this mode.</p>
+        <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">{trader} gives no quests in this mode.</p>
       ) : (
         <>
           {layout.nodes.length > 0 &&
             (mode === "tree" ? (
               <>
-                <p className="text-xs text-[#777]">
+                <p className="text-xs text-ink-low">
                   Each block is one chain, and each column follows the one before it. Scroll the chart sideways on a narrow screen, or switch to
                   steps.
                 </p>

@@ -104,7 +104,7 @@ export function ShareBuild({ build }: { build: GunBuild }) {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-left">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             Share build
           </DialogTitle>
           <DialogDescription>
@@ -113,14 +113,14 @@ export function ShareBuild({ build }: { build: GunBuild }) {
               : "The whole build is stored in the link, so anyone who opens it can save their own copy. Nothing is uploaded."}
           </DialogDescription>
         </DialogHeader>
-        <div className="border border-[#1a1a1a] bg-[#080808] px-3 py-2">
-          <p className="truncate text-sm font-semibold text-[#ddd]">{build.name}</p>
-          <p className="text-xs text-[#888]">
+        <div className="border border-line bg-base px-3 py-2">
+          <p className="truncate text-sm font-semibold text-ink-strong">{build.name}</p>
+          <p className="text-xs text-ink-muted">
             {parts} part{parts === 1 ? "" : "s"}
           </p>
         </div>
         {record && <AccountItemLinks target={{ type: "build", id: build.id }} allowCopy={record.allowCopy} online={account!.status.online} />}
-        {record && <p className="text-3xs font-bold uppercase tracking-widest text-[#888]">Or a link with the build inside</p>}
+        {record && <p className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Or a link with the build inside</p>}
         {link.status === "error" ? (
           <p role="alert" className="border border-red-900/60 bg-red-950/30 p-3 text-sm text-red-200">
             {link.message}
@@ -146,7 +146,7 @@ export function ShareBuild({ build }: { build: GunBuild }) {
             <Share2 /> Share via…
           </Button>
         )}
-        <p aria-live="polite" className="min-h-4 text-xs text-[#888]">
+        <p aria-live="polite" className="min-h-4 text-xs text-ink-muted">
           {notice}
         </p>
       </DialogContent>

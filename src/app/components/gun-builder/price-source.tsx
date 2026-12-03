@@ -7,7 +7,7 @@ export function PriceSource({ shown, className, lockClassName = "h-3 w-3" }: { s
   if (!source) return null;
   const hint = [taskHint(source.task), traderNote].filter(Boolean).join(". ") || undefined;
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-1 text-[#9a8866]", className)} title={hint}>
+    <span className={cn("inline-flex min-w-0 items-center gap-1 text-accent", className)} title={hint}>
       <span className="truncate">{source.label}</span>
       {source.task && <Lock aria-label={taskHint(source.task)} className={cn("shrink-0", lockClassName)} />}
     </span>

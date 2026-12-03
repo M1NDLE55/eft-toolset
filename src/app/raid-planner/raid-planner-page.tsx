@@ -37,12 +37,9 @@ export function RaidPlannerPage() {
     <>
       <JsonLd data={webApplication({ name: "EFT Toolset Raid Planner", path: "/raid-planner", description: RAID_PLANNER_DESCRIPTION })} />
       <JsonLd data={faqPage(FAQ)} />
-      <PlansHome />
-      <div className="flex justify-center px-4 pb-12">
-        <div className="w-full max-w-4xl">
-          <FaqSection id="raid-planner-faq" title="Raid planner questions" entries={FAQ} />
-        </div>
-      </div>
+      <PlansHome>
+        <FaqSection id="raid-planner-faq" title="Raid planner questions" entries={FAQ} />
+      </PlansHome>
     </>
   );
 }

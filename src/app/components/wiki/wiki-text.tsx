@@ -22,7 +22,7 @@ export function WikiText({ text }: { text: string }) {
     else blocks.push({ kind, lines: [line] });
   }
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 text-sm text-[#bbb] [overflow-wrap:anywhere]">
+    <div className="flex min-w-0 flex-col gap-1.5 text-sm text-ink-body [overflow-wrap:anywhere]">
       {blocks.map((block, index) => {
         if (block.kind === "list") {
           return (
@@ -42,7 +42,7 @@ export function WikiText({ text }: { text: string }) {
         }
         if (block.kind === "rows") {
           return (
-            <ul key={index} className="divide-y divide-[#1a1a1a] border border-[#1a1a1a]">
+            <ul key={index} className="divide-y divide-line border border-line">
               {block.lines.map((line, lineIndex) => (
                 <li key={lineIndex} className="px-2 py-1 text-xs">
                   {line
@@ -66,11 +66,11 @@ export function WikiSections({ sections }: { sections: WikiPageSection[] }) {
     <div className="flex flex-col gap-3">
       {sections.map((section) => (
         <div key={`${section.heading}-${section.occurrence ?? 0}`} className="flex flex-col gap-1.5">
-          <h3 className="text-xs font-semibold text-[#ddd]">{section.heading}</h3>
+          <h3 className="text-xs font-semibold text-ink-strong">{section.heading}</h3>
           {section.text && <WikiText text={section.text} />}
           {section.subsections.map((subsection) => (
-            <div key={`${subsection.heading}-${subsection.occurrence ?? 0}`} className="flex flex-col gap-1 border-l border-[#2a2a2a] pl-2">
-              <h4 className="text-2xs font-semibold uppercase tracking-wider text-[#999]">{subsection.heading}</h4>
+            <div key={`${subsection.heading}-${subsection.occurrence ?? 0}`} className="flex flex-col gap-1 border-l border-line-2 pl-2">
+              <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-mid">{subsection.heading}</h4>
               <WikiText text={subsection.text} />
             </div>
           ))}
@@ -83,9 +83,9 @@ export function WikiSections({ sections }: { sections: WikiPageSection[] }) {
 /** The licence asks for credit and a link to the page with every use. */
 export function WikiCredit({ wiki }: { wiki: WikiPageCredit }) {
   return (
-    <p className="mt-3 border-t border-[#1a1a1a] pt-2 text-2xs text-[#777]">
+    <p className="mt-3 border-t border-line pt-2 text-2xs text-ink-low">
       From{" "}
-      <a href={wiki.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[#b9a473] hover:underline">
+      <a href={wiki.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent-hi hover:underline">
         {wiki.title} <ExternalLink aria-hidden className="h-2.5 w-2.5" />
       </a>{" "}
       on the {WIKI_NAME}, by its contributors,{" "}

@@ -1,5 +1,6 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
+import { PAGE_COLUMN, PAGE_MAIN, PAGE_TEXT, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 
 export const DISCLAIMER_METADATA: Metadata = {
   title: "Disclaimer and use policy",
@@ -25,7 +26,7 @@ export function DisclaimerPage() {
         content: (
           <>
             Every source we use, its licence, and how we use it are listed on our{" "}
-            <Link href="/credits" className="text-[#9a8866] underline underline-offset-2">
+            <Link href="/credits" className="text-accent underline underline-offset-2">
               Credits
             </Link>{" "}
             page.
@@ -76,16 +77,16 @@ export function DisclaimerPage() {
   };
 
   return (
-    <main className="flex flex-1 justify-center p-4 pb-12">
-      <article className="flex w-full max-w-2xl flex-col gap-6">
-        <h1 className="pt-6 text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{policy.heading}</h1>
+    <main className={PAGE_MAIN}>
+      <article className={PAGE_COLUMN}>
+        <PageHeader title={policy.heading} />
         <ol className="flex flex-col gap-5">
           {policy.sections.map((section, index) => (
             <li key={section.heading} className="flex flex-col gap-1.5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+              <h2 className={SECTION_HEADING}>
                 {index + 1}. {section.heading}
               </h2>
-              <p className="text-sm leading-relaxed text-[#bbb]">{section.content}</p>
+              <p className={PAGE_TEXT}>{section.content}</p>
             </li>
           ))}
         </ol>

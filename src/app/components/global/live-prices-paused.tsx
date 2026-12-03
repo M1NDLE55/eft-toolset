@@ -59,11 +59,11 @@ export function LivePricesPaused() {
         <button
           type="button"
           onClick={resume}
-          className="pointer-events-auto flex items-center gap-2 border border-[#2a2a2a] bg-[#0c0c0c] px-3 py-2 text-xs text-[#bbb] shadow-lg hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+          className="pointer-events-auto flex items-center gap-2 border border-line-2 bg-panel px-3 py-2 text-xs text-ink-body shadow-lg hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <PauseCircle className="h-3.5 w-3.5 text-[#9a8866]" aria-hidden />
+          <PauseCircle className="h-3.5 w-3.5 text-accent" aria-hidden />
           {age ? `Prices from ${age}` : "Live prices paused"}
-          <span className="font-bold text-[#c8b384]">Resume</span>
+          <span className="font-bold text-accent-hi">Resume</span>
         </button>
       </div>
     );
@@ -71,22 +71,22 @@ export function LivePricesPaused() {
 
   return (
     <div className="pointer-events-none fixed bottom-3 left-3 z-1100 max-w-[calc(100vw-1.5rem)]">
-      <div role="status" className="pointer-events-auto flex max-w-sm items-start gap-3 border border-[#2a2a2a] bg-[#0c0c0c] p-3 text-xs text-[#bbb] shadow-lg">
-        <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9a8866]" aria-hidden />
+      <div role="status" className="pointer-events-auto flex max-w-sm items-start gap-3 border border-line-2 bg-panel p-3 text-xs text-ink-body shadow-lg">
+        <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
         <div className="flex min-w-0 flex-col gap-2">
           <p>
             Live prices paused because the page has been idle.
-            {age && <span className="text-[#888]"> Prices shown are from {age}.</span>}
+            {age && <span className="text-ink-muted"> Prices shown are from {age}.</span>}
           </p>
           <button
             type="button"
             onClick={resume}
-            className="self-start border border-[#5a4a26] bg-[#16130b] px-2.5 py-1 font-bold text-[#e2c98a] hover:bg-[#1f1a0f] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+            className="self-start border border-accent-muted bg-accent-wash px-2.5 py-1 font-bold text-accent-gold hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
           >
             Continue live prices
           </button>
         </div>
-        <button type="button" title="Dismiss" onClick={() => setDismissed(true)} className="text-[#888] hover:text-[#ddd]">
+        <button type="button" title="Dismiss" onClick={() => setDismissed(true)} className="text-ink-muted hover:text-ink-strong">
           <X className="h-4 w-4" aria-hidden />
           <span className="sr-only">Dismiss</span>
         </button>

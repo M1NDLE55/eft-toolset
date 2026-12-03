@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
 import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/raid-planner/map-chrome";
 import wikiSnapshot from "../../../data/wiki/manifest.json";
+import { PAGE_COLUMN, PAGE_MAIN, PAGE_TEXT, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { cn } from "@/lib/utils";
 
 export const CREDITS_METADATA: Metadata = {
   title: "Credits",
@@ -12,7 +14,7 @@ export const CREDITS_METADATA: Metadata = {
 
 function External({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} rel="noopener noreferrer" className="text-[#9a8866] underline underline-offset-2 hover:text-[#e6d9b8]">
+    <a href={href} rel="noopener noreferrer" className="text-accent underline underline-offset-2 hover:text-ink-title">
       {children}
     </a>
   );
@@ -145,20 +147,19 @@ const sections: { heading: string; content: ReactNode }[] = [
 
 export function CreditsPage() {
   return (
-    <main className="flex flex-1 justify-center p-4 pb-12">
-      <article className="flex w-full max-w-2xl flex-col gap-6">
-        <h1 className="pt-6 text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Credits</h1>
-        <p className="text-sm leading-relaxed text-[#bbb]">
-          EFT Toolset is built on other people&apos;s work. These are the sources we use, their licences, and how we
-          use them.
-        </p>
+    <main className={PAGE_MAIN}>
+      <article className={PAGE_COLUMN}>
+        <PageHeader
+          title="Credits"
+          intro="EFT Toolset is built on other people's work. These are the sources we use, their licences, and how we use them."
+        />
         <ol className="flex flex-col gap-5">
           {sections.map((section, index) => (
             <li key={section.heading} className="flex flex-col gap-1.5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+              <h2 className={SECTION_HEADING}>
                 {index + 1}. {section.heading}
               </h2>
-              <div className="flex flex-col gap-3 text-sm leading-relaxed text-[#bbb]">{section.content}</div>
+              <div className={cn("flex flex-col gap-3", PAGE_TEXT)}>{section.content}</div>
             </li>
           ))}
         </ol>

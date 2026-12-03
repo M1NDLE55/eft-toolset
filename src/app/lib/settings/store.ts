@@ -1,6 +1,6 @@
 import { writeStore, type StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { useStore } from "@/app/lib/storage/use-store";
-import { CONTENT_SCALE_STORE, type ContentScale } from "./content-scale";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, type Background, type Comfort, type Palette, type Style } from "./appearance";
 
 export const HOME_LAYOUTS = [
   {
@@ -48,10 +48,34 @@ export function setHomeLayout(layout: HomeLayout) {
   writeStore(HOME_LAYOUT_STORE, layout);
 }
 
-export function useContentScale() {
-  return useStore(CONTENT_SCALE_STORE);
+export function useStyle() {
+  return useStore(STYLE.store);
 }
 
-export function setContentScale(scale: ContentScale) {
-  writeStore(CONTENT_SCALE_STORE, scale);
+export function setStyle(style: Style) {
+  writeStore(STYLE.store, style);
+}
+
+export function usePalette() {
+  return useStore(PALETTE.store);
+}
+
+export function setPalette(palette: Palette) {
+  writeStore(PALETTE.store, palette);
+}
+
+export function useComfort() {
+  return useStore(COMFORT.store);
+}
+
+export function setComfort(comfort: Comfort) {
+  writeStore(COMFORT.store, comfort);
+}
+
+export function useBackground() {
+  return useStore(BACKGROUND.store);
+}
+
+export function setBackground(background: Background) {
+  writeStore(BACKGROUND.store, background);
 }

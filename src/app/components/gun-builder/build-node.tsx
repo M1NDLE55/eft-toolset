@@ -32,7 +32,7 @@ function Thumb({ item, size }: { item: { gridImageLink: string | null } | undefi
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center border border-[#1a1a1a] bg-[#050505]",
+        "flex shrink-0 items-center justify-center border border-line bg-well",
         size === "md" ? "h-12 w-16" : "h-10 w-12"
       )}
     >
@@ -75,15 +75,15 @@ export function BuilderNode({
         style={style}
         className={cn(
           position,
-          "flex items-center gap-3 border border-[#9a8866] bg-[#0f0d0a] p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d9b8]"
+          "flex items-center gap-3 border border-accent bg-accent-deep p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-title"
         )}
       >
         <Thumb item={item ?? fallback} size="md" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-black uppercase tracking-widest text-[#e6d9b8]">
+          <span className="block truncate text-sm font-black uppercase tracking-widest text-ink-title">
             {item?.shortName ?? fallback?.shortName ?? MISSING_LABEL[status]}
           </span>
-          <span className="mt-0.5 block truncate text-3xs font-bold uppercase tracking-widest text-[#9a8866]">
+          <span className="mt-0.5 block truncate text-3xs font-bold uppercase tracking-widest text-accent">
             Weapon
           </span>
         </span>
@@ -93,7 +93,7 @@ export function BuilderNode({
             prefetch={false}
             aria-label={`View ${item.name}`}
             title="View item"
-            className="flex h-8 w-8 shrink-0 items-center justify-center text-[#9a8866] transition-colors hover:bg-[#1a1712] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center text-accent transition-colors hover:bg-accent-wash hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
           >
             <ArrowUpRight className="h-4 w-4" />
           </Link>
@@ -115,21 +115,21 @@ export function BuilderNode({
         onFocus={onIntent}
         className={cn(
           position,
-          "group flex items-center gap-3 border border-dashed p-2.5 text-left transition-colors hover:border-[#9a8866] hover:bg-[#0f0d0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d9b8]",
-          required ? "border-[#7a6a48] bg-[#0c0a07]" : "border-[#2a2a2a] bg-[#080808]"
+          "group flex items-center gap-3 border border-dashed p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-title",
+          required ? "border-accent-dim bg-accent-deep" : "border-line-2 bg-base"
         )}
       >
-        <span className="flex h-10 w-12 shrink-0 items-center justify-center border border-dashed border-[#2a2a2a] text-[#9a8866] group-hover:border-[#9a8866]">
+        <span className="flex h-10 w-12 shrink-0 items-center justify-center border border-dashed border-line-2 text-accent group-hover:border-accent">
           <Plus className="h-4 w-4" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-xs font-bold uppercase tracking-widest text-[#bbb] group-hover:text-[#e6d9b8]">
+          <span className="block truncate text-xs font-bold uppercase tracking-widest text-ink-body group-hover:text-ink-title">
             {slotLabel}
           </span>
           <span
             className={cn(
               "mt-0.5 block text-3xs font-bold uppercase tracking-widest",
-              required ? "text-[#c8b384]" : "text-[#666]"
+              required ? "text-accent-hi" : "text-ink-dim"
             )}
           >
             {required ? "Required" : "Empty"}
@@ -145,10 +145,10 @@ export function BuilderNode({
       style={style}
       className={cn(
         position,
-        "group flex items-stretch border bg-[#0c0c0c] transition-colors",
+        "group flex items-stretch border bg-panel transition-colors",
         node.incompatible
           ? "border-amber-700/70"
-          : "border-[#2a2a2a] hover:border-[#4a4234] focus-within:border-[#9a8866]"
+          : "border-line-2 hover:border-accent-line-2 focus-within:border-accent"
       )}
     >
       <button
@@ -159,14 +159,14 @@ export function BuilderNode({
         onFocus={onIntent}
         disabled={!node.slot}
         aria-label={`${slotLabel}: ${item?.name ?? "unknown item"}. Change part`}
-        className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8] disabled:cursor-default"
+        className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title disabled:cursor-default"
       >
         {item || status !== "loading" ? <Thumb item={item} size="sm" /> : <span className="h-10 w-12 shrink-0 animate-shimmer" />}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-3xs font-bold uppercase tracking-widest text-[#888]">
+          <span className="block truncate text-3xs font-bold uppercase tracking-widest text-ink-muted">
             {slotLabel}
           </span>
-          <span className="mt-0.5 block truncate text-sm font-bold text-[#ddd] group-hover:text-[#e6d9b8]">
+          <span className="mt-0.5 block truncate text-sm font-bold text-ink-strong group-hover:text-ink-title">
             {item?.shortName ?? MISSING_LABEL[status]}
           </span>
           {node.incompatible ? (
@@ -174,20 +174,20 @@ export function BuilderNode({
               <AlertTriangle className="h-3 w-3" /> Not compatible
             </span>
           ) : item ? (
-            <span className="mt-0.5 block truncate text-2xs tabular-nums text-[#888]">
+            <span className="mt-0.5 block truncate text-2xs tabular-nums text-ink-muted">
               {formatErgo(item.ergonomics)} ergo
               {item.recoilModifier ? ` · ${formatRecoilModifier(item.recoilModifier)} recoil` : ""}
             </span>
           ) : null}
         </span>
       </button>
-      <span className={cn("flex shrink-0 flex-col border-l border-[#1a1a1a]", compact ? "w-11" : "w-10")}>
+      <span className={cn("flex shrink-0 flex-col border-l border-line", compact ? "w-11" : "w-10")}>
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${item?.name ?? "part"}`}
           title="Remove part"
-          className="flex flex-1 items-center justify-center text-[#666] transition-colors hover:bg-red-950/40 hover:text-red-300 focus-visible:bg-red-950/40 focus-visible:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
+          className="flex flex-1 items-center justify-center text-ink-dim transition-colors hover:bg-red-950/40 hover:text-red-300 focus-visible:bg-red-950/40 focus-visible:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
         >
           <X className="h-4 w-4" />
         </button>
@@ -197,7 +197,7 @@ export function BuilderNode({
             prefetch={false}
             aria-label={`View ${item.name}`}
             title="View item"
-            className="flex flex-1 items-center justify-center border-t border-[#1a1a1a] text-[#666] transition-colors hover:bg-[#1a1712] hover:text-[#e6d9b8] focus-visible:bg-[#1a1712] focus-visible:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]"
+            className="flex flex-1 items-center justify-center border-t border-line text-ink-dim transition-colors hover:bg-accent-wash hover:text-ink-title focus-visible:bg-accent-wash focus-visible:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
           >
             <ArrowUpRight className="h-4 w-4" />
           </Link>

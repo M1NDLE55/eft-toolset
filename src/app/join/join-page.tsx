@@ -94,17 +94,17 @@ export function JoinPage() {
   return (
     <main className="flex flex-1 justify-center p-4">
       <div className="flex w-full max-w-md flex-col gap-4 py-12">
-        <p className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">Invite</p>
-        {!code && <p className="text-sm text-[#888]">This invite link is missing its code. Make sure you copied the whole link.</p>}
-        {code && !preview && !failure && <div className="h-32 animate-pulse border border-[#1a1a1a] bg-[#0c0c0c]" aria-busy />}
+        <p className="text-2xs font-bold uppercase tracking-widest text-accent">Invite</p>
+        {!code && <p className="text-sm text-ink-muted">This invite link is missing its code. Make sure you copied the whole link.</p>}
+        {code && !preview && !failure && <div className="h-32 animate-pulse border border-line bg-panel" aria-busy />}
         {preview && (
-          <div className="flex flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
-            <h1 className="text-xl font-black uppercase tracking-widest text-[#e6d9b8]">{preview.name}</h1>
-            <p className="text-sm text-[#999]">
+          <div className="flex flex-col gap-2 border border-line bg-panel p-4">
+            <h1 className="text-xl font-black uppercase tracking-widest text-ink-title">{preview.name}</h1>
+            <p className="text-sm text-ink-mid">
               {getMapConfig(preview.mapKey)?.name ?? preview.mapKey} · {preview.inviter} invited you as {preview.role === "editor" ? "an editor" : "a viewer"}
             </p>
             <div className="flex items-center justify-between gap-2">
-              {preview.expiresAt ? <p className="text-xs text-[#777]">Invite expires {new Date(preview.expiresAt).toLocaleString()}.</p> : <span />}
+              {preview.expiresAt ? <p className="text-xs text-ink-low">Invite expires {new Date(preview.expiresAt).toLocaleString()}.</p> : <span />}
               <ReportButton subject={{ invite: code }} />
             </div>
             <Button onClick={() => void join()} disabled={busy} className="mt-2">
@@ -118,7 +118,7 @@ export function JoinPage() {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {failure}
           </p>
         )}
-        <Link href="/raid-planner" className="text-xs text-[#888] hover:text-[#ccc]">
+        <Link href="/raid-planner" className="text-xs text-ink-muted hover:text-ink">
           Go to the raid planner
         </Link>
       </div>

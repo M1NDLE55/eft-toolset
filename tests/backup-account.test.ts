@@ -5,7 +5,7 @@ import { sharingEndpoint } from "@/app/lib/sharing/server/router";
 import { userObject } from "@/app/lib/durable/access";
 import { parseBackup, restoreToAccount } from "@/app/lib/storage/backup";
 import { BACKUP_FORMAT, BACKUP_VERSION, STORE_KEYS } from "@/app/lib/storage/store-keys";
-import { CONTENT_SCALE_STORE } from "@/app/lib/settings/content-scale";
+import { COMFORT } from "@/app/lib/settings/appearance";
 import { readStore } from "@/app/lib/storage/versioned-store";
 import type { AccountLibrary } from "@/app/lib/account-sync/account-library";
 import { durableEnv } from "./helpers/durable-env";
@@ -38,7 +38,7 @@ function backup() {
           notes: Array.from({ length: 101 }, (_, index) => ({ id: `n${index}`, position: { x: 0, z: 0 }, title: "", body: "", color: "#c8b384" })),
         },
       ],
-      [CONTENT_SCALE_STORE.key]: CONTENT_SCALE_STORE.defaultValue(),
+      [COMFORT.store.key]: COMFORT.store.defaultValue(),
     },
   });
 }
@@ -78,7 +78,7 @@ describe("restoring a backup while signed in", () => {
     expect(await userObject(durable.env, "user_dev_restorer").usage()).toMatchObject({ builds: 2, itemGroups: 1, ownedPlans: 1 });
     // Library data went to the account, not the browser; settings were restored here as before.
     expect(window.localStorage.getItem(STORE_KEYS.gunBuilds)).toBeNull();
-    expect(readStore(CONTENT_SCALE_STORE)).toEqual(CONTENT_SCALE_STORE.defaultValue());
+    expect(readStore(COMFORT.store)).toEqual(COMFORT.store.defaultValue());
 
     const again = await restoreToAccount(parseBackup(backup()), library("restorer"), "merge");
     expect(again).toMatchObject({ created: 0, duplicates: 4 });

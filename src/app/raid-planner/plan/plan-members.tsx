@@ -81,11 +81,11 @@ export function PlanMembersButton({ session, view, onLeft }: { session: PlanSess
         </DialogHeader>
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-3xs font-bold uppercase tracking-widest text-[#c8b384]">Members · {members.length}</h3>
+          <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">Members · {members.length}</h3>
           <ul className="flex flex-col gap-1">
             {members.map((member) => (
-              <li key={member.key} className="flex flex-wrap items-center gap-2 border border-[#1a1a1a] px-2 py-1.5 text-sm">
-                <span className="min-w-0 flex-1 truncate text-[#ddd]">
+              <li key={member.key} className="flex flex-wrap items-center gap-2 border border-line px-2 py-1.5 text-sm">
+                <span className="min-w-0 flex-1 truncate text-ink-strong">
                   {member.displayName}
                   {member.you ? " (you)" : ""}
                 </span>
@@ -96,7 +96,7 @@ export function PlanMembersButton({ session, view, onLeft }: { session: PlanSess
                       value={member.role}
                       disabled={busy || !view.online}
                       onChange={(event) => void act(() => call(`/api/plans/${planId}/members/${member.key}`, { method: "PATCH", body: JSON.stringify({ role: event.target.value }) }))}
-                      className="h-8 border border-[#2a2a2a] bg-[#0c0c0c] px-1 text-xs text-[#ddd]"
+                      className="h-8 border border-line-2 bg-panel px-1 text-xs text-ink-strong"
                     >
                       <option value="editor">Editor</option>
                       <option value="viewer">Viewer</option>
@@ -123,7 +123,7 @@ export function PlanMembersButton({ session, view, onLeft }: { session: PlanSess
                     </Button>
                   </>
                 ) : (
-                  <span className="text-3xs uppercase tracking-widest text-[#888]">{ROLE_LABEL[member.role]}</span>
+                  <span className="text-3xs uppercase tracking-widest text-ink-muted">{ROLE_LABEL[member.role]}</span>
                 )}
               </li>
             ))}
@@ -132,7 +132,7 @@ export function PlanMembersButton({ session, view, onLeft }: { session: PlanSess
 
         {(owner || view.role === "editor") && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-3xs font-bold uppercase tracking-widest text-[#c8b384]">{owner ? "Invites and links" : "Invite viewers"}</h3>
+            <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">{owner ? "Invites and links" : "Invite viewers"}</h3>
             <LinksPanel
               target={{ type: "plan", id: planId }}
               role={owner ? "owner" : "editor"}
@@ -143,7 +143,7 @@ export function PlanMembersButton({ session, view, onLeft }: { session: PlanSess
           </section>
         )}
 
-        <section className="flex flex-wrap gap-2 border-t border-[#1a1a1a] pt-3">
+        <section className="flex flex-wrap gap-2 border-t border-line pt-3">
           {canCopy && (
             <>
               <Button

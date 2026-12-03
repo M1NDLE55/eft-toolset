@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import type { Metadata } from "@/app/lib/seo/metadata";
+import { PAGE_MAIN } from "@/app/components/global/page-header";
 
 export const ITEM_GROUPS_LAYOUT_METADATA: Metadata = {
   title: "Item groups",
@@ -21,7 +22,7 @@ export const ITEM_GROUPS_LAYOUT_METADATA: Metadata = {
 
 export function ItemGroupsLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex flex-1 justify-center p-4 pb-10 min-w-0">
+    <main className={PAGE_MAIN}>
       {children}
     </main>
   );

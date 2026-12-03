@@ -4,6 +4,7 @@ import { JsonLd, breadcrumbList } from "@/app/components/seo/json-ld";
 import { GUNSMITH_HUB_DESCRIPTION, GUNSMITH_HUB_NAME, GUNSMITH_HUB_TITLE } from "@/app/lib/seo/gunsmith";
 import { SITE_ORIGIN } from "@/app/lib/site";
 import type { GunsmithTaskSummary } from "@/app/lib/builds/gunsmith-pages";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export const GUNSMITH_HUB_METADATA: Metadata = {
   title: GUNSMITH_HUB_TITLE,
@@ -25,7 +26,7 @@ const GROUPS: { key: GunsmithTaskSummary["group"]; title: string }[] = [
 
 export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -48,19 +49,21 @@ export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
           }}
         />
       )}
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov Gunsmith builds</h1>
-        <p className="max-w-3xl text-sm text-[#999]">
-          A ready build for every Gunsmith task, worked out by the{" "}
-          <Link href="/gun-builder" className="text-[#c8b384] underline underline-offset-2">
-            gun builder
-          </Link>{" "}
-          and checked against the task&apos;s requirements: ergonomics, recoil, weight, magazine, sighting range and
-          required parts. Each part has a live price, and every build opens in the gun builder.
-        </p>
-      </header>
+      <PageHeader
+        title="Tarkov Gunsmith builds"
+        intro={
+          <>
+            A ready build for every Gunsmith task, worked out by the{" "}
+            <Link href="/gun-builder" className="text-accent-hi underline underline-offset-2">
+              gun builder
+            </Link>{" "}
+            and checked against the task&apos;s requirements: ergonomics, recoil, weight, magazine, sighting range and
+            required parts. Each part has a live price, and every build opens in the gun builder.
+          </>
+        }
+      />
       {tasks.length === 0 && (
-        <p className="border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]">
+        <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
           The task list is temporarily unavailable. Try again in a moment.
         </p>
       )}
@@ -69,7 +72,7 @@ export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
         if (list.length === 0) return null;
         return (
           <section key={group.key} aria-labelledby={`group-${group.key}`} className="flex flex-col gap-3">
-            <h2 id={`group-${group.key}`} className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+            <h2 id={`group-${group.key}`} className="text-xs font-bold uppercase tracking-widest text-accent">
               {group.title}
             </h2>
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -77,10 +80,10 @@ export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
                 <li key={task.slug}>
                   <Link
                     href={`/gun-builder/gunsmith/${task.slug}`}
-                    className="group flex flex-col gap-0.5 border border-[#1a1a1a] bg-[#0c0c0c] p-3 transition-colors hover:border-[#9a8866]"
+                    className="group flex flex-col gap-0.5 border border-line bg-panel p-3 transition-colors hover:border-accent"
                   >
-                    <span className="text-sm font-semibold text-[#ddd] group-hover:text-[#e6d9b8]">{task.name}</span>
-                    <span className="text-xs text-[#777]">
+                    <span className="text-sm font-semibold text-ink-strong group-hover:text-ink-title">{task.name}</span>
+                    <span className="text-xs text-ink-low">
                       {task.weapons.join(", ")}
                       {task.trader && ` · ${task.trader}`}
                       {task.minPlayerLevel > 0 && ` · level ${task.minPlayerLevel}`}

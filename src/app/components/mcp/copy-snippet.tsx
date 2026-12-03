@@ -27,8 +27,8 @@ export function CopySnippet({ template, label }: { template: string; label: stri
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   return (
-    <div className="flex items-stretch border border-[#1a1a1a] bg-[#0c0c0c]">
-      <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed text-[#ddd]">
+    <div className="flex items-stretch border border-line bg-panel">
+      <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed text-ink-strong">
         <code>{text}</code>
       </pre>
       <button
@@ -44,7 +44,7 @@ export function CopySnippet({ template, label }: { template: string; label: stri
         }
         aria-label={`Copy ${label}`}
         title={status === "failed" ? "Copy failed. Select the text instead." : `Copy ${label}`}
-        className="flex w-11 shrink-0 items-center justify-center border-l border-[#1a1a1a] text-[#9a8866] hover:bg-[#111] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+        className="flex w-11 shrink-0 items-center justify-center border-l border-line text-accent hover:bg-raised hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
       >
         {status === "copied" ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}
       </button>

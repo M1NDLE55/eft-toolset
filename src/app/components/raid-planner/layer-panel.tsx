@@ -66,9 +66,9 @@ export function LayerPanel({
         aria-controls={panelId}
         className={cn(
           overlayPanel,
-          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors hover:border-[#9a8866] hover:text-[#ddd] max-sm:gap-1.5 max-sm:px-2.5",
+          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors hover:border-accent hover:text-ink-strong max-sm:gap-1.5 max-sm:px-2.5",
           focusRing,
-          open ? "border-[#9a8866] text-[#ddd]" : "text-[#999]"
+          open ? "border-accent text-ink-strong" : "text-ink-mid"
         )}
       >
         {loading ? (
@@ -78,7 +78,7 @@ export function LayerPanel({
         )}
         <span>Layers</span>
         {enabled.size > 0 && (
-          <span className="bg-[#9a8866] px-1.5 py-0.5 text-3xs font-bold leading-none text-black">
+          <span className="bg-accent px-1.5 py-0.5 text-3xs font-bold leading-none text-on-accent">
             {enabled.size}
             <span className="sr-only"> enabled</span>
           </span>
@@ -94,18 +94,18 @@ export function LayerPanel({
           }}
           className={cn(
             overlayPanel,
-            "pointer-events-auto absolute inset-x-2 top-full z-10 flex max-h-[min(45dvh,32rem)] flex-col bg-[#090909]/97 sm:left-auto sm:right-3 sm:max-h-[min(70dvh,32rem)] sm:w-72"
+            "pointer-events-auto absolute inset-x-2 top-full z-10 flex max-h-[min(45dvh,32rem)] flex-col bg-base/97 sm:left-auto sm:right-3 sm:max-h-[min(70dvh,32rem)] sm:w-72"
           )}
         >
-          <header className="flex items-center justify-between border-b border-[#2a2a2a] pl-3">
-            <h2 className="text-3xs font-bold uppercase tracking-widest text-[#9a8866]">Map layers</h2>
+          <header className="flex items-center justify-between border-b border-line-2 pl-3">
+            <h2 className="text-3xs font-bold uppercase tracking-widest text-accent">Map layers</h2>
             <div className="flex items-center">
               {enabled.size > 0 && (
                 <button
                   type="button"
                   onClick={() => onChange(Array.from(enabled), false)}
                   className={cn(
-                    "h-10 px-3 text-3xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ddd] sm:h-9",
+                    "h-10 px-3 text-3xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink-strong sm:h-9",
                     focusRing
                   )}
                 >
@@ -127,7 +127,7 @@ export function LayerPanel({
                   type="button"
                   onClick={onRetry}
                   className={cn(
-                    "h-9 border border-[#2a2a2a] px-3 text-3xs font-bold uppercase tracking-widest text-[#999] hover:border-[#9a8866] hover:text-[#ddd]",
+                    "h-9 border border-line-2 px-3 text-3xs font-bold uppercase tracking-widest text-ink-mid hover:border-accent hover:text-ink-strong",
                     focusRing
                   )}
                 >
@@ -137,11 +137,11 @@ export function LayerPanel({
             ) : !groups ? (
               <div className="flex flex-col gap-1.5 p-1.5" aria-label="Loading map layers">
                 {Array.from({ length: 8 }, (_, index) => (
-                  <div key={index} className="h-7 animate-pulse bg-[#151515]" />
+                  <div key={index} className="h-7 animate-pulse bg-raised-2" />
                 ))}
               </div>
             ) : groups.length === 0 ? (
-              <p className="p-2 text-xs text-[#888]">No layers are available for this map.</p>
+              <p className="p-2 text-xs text-ink-muted">No layers are available for this map.</p>
             ) : (
               groups.map((group) => {
                 const groupIds = group.options.map((option) => option.id);
@@ -149,14 +149,14 @@ export function LayerPanel({
                 return (
                   <div key={group.name} role="group" aria-label={group.name} className="mb-2 last:mb-0">
                     <div className="flex items-center justify-between px-1.5 pb-0.5 pt-1.5">
-                      <h3 className="text-3xs font-bold uppercase tracking-widest text-[#777]">
+                      <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">
                         {group.name}
                       </h3>
                       <button
                         type="button"
                         onClick={() => onChange(groupIds, !allOn)}
                         className={cn(
-                          "min-h-10 px-1.5 text-3xs uppercase tracking-widest text-[#777] hover:text-[#9a8866] sm:min-h-8",
+                          "min-h-10 px-1.5 text-3xs uppercase tracking-widest text-ink-low hover:text-accent sm:min-h-8",
                           focusRing
                         )}
                       >
@@ -174,7 +174,7 @@ export function LayerPanel({
                           aria-checked={checked}
                           onClick={() => onChange([option.id], !checked)}
                           className={cn(
-                            "flex min-h-10 w-full items-center gap-2.5 px-1.5 text-left transition-colors hover:bg-[#141414] sm:min-h-8",
+                            "flex min-h-10 w-full items-center gap-2.5 px-1.5 text-left transition-colors hover:bg-raised-2 sm:min-h-8",
                             focusRing
                           )}
                         >
@@ -182,18 +182,18 @@ export function LayerPanel({
                             aria-hidden
                             className={cn(
                               "flex size-4 shrink-0 items-center justify-center border",
-                              checked ? "border-[#9a8866] bg-[#9a8866]" : "border-[#444]"
+                              checked ? "border-accent bg-accent" : "border-line-3"
                             )}
                           >
-                            {checked && <Check className="size-3 text-black" strokeWidth={3} />}
+                            {checked && <Check className="size-3 text-on-accent" strokeWidth={3} />}
                           </span>
                           <LayerIcon layerId={option.id} />
                           <span
-                            className={cn("min-w-0 flex-1 truncate text-xs", checked ? "text-[#ddd]" : "text-[#999]")}
+                            className={cn("min-w-0 flex-1 truncate text-xs", checked ? "text-ink-strong" : "text-ink-mid")}
                           >
                             {option.label}
                           </span>
-                          <span className="text-3xs tabular-nums text-[#777]">{option.count}</span>
+                          <span className="text-3xs tabular-nums text-ink-low">{option.count}</span>
                         </button>
                       );
                     })}

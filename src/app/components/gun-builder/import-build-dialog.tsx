@@ -39,7 +39,7 @@ export function ImportBuildDialog() {
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader className="pr-8 text-left">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             Import a build
           </DialogTitle>
           <DialogDescription>Paste a gun builder share link to save a copy in this browser.</DialogDescription>
@@ -120,8 +120,8 @@ function ImportForm() {
         autoFocus
       />
       {parsed.status === "checking" && (
-        <p aria-live="polite" className="flex items-center gap-2 text-xs text-[#888]">
-          <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[#9a8866]" /> Checking link
+        <p aria-live="polite" className="flex items-center gap-2 text-xs text-ink-muted">
+          <LoaderCircle className="h-3.5 w-3.5 animate-spin text-accent" /> Checking link
         </p>
       )}
       {parsed.status === "error" && (
@@ -131,9 +131,9 @@ function ImportForm() {
         </p>
       )}
       {build && (
-        <div className="flex flex-col gap-3 border border-[#1a1a1a] bg-[#080808] p-3">
+        <div className="flex flex-col gap-3 border border-line bg-base p-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-20 shrink-0 items-center justify-center bg-[#050505]">
+            <span className="flex h-12 w-20 shrink-0 items-center justify-center bg-well">
               {gun?.gridImageLink ? (
                 <Image src={gun.gridImageLink} alt="" width={80} height={48} className="h-full w-full object-contain p-0.5" />
               ) : gunsLoading ? (
@@ -141,16 +141,16 @@ function ImportForm() {
               ) : null}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold text-[#ddd]">
+              <span className="block truncate text-sm font-semibold text-ink-strong">
                 {gun?.name ?? (gunsLoading ? "Loading weapon…" : gunsError ? "Weapon list unavailable" : "Unknown weapon")}
               </span>
-              <span className="block text-xs text-[#888]">
+              <span className="block text-xs text-ink-muted">
                 {parts} part{parts === 1 ? "" : "s"}
               </span>
             </span>
           </div>
           <label className="flex flex-col gap-1.5">
-            <span className="text-3xs font-bold uppercase tracking-widest text-[#888]">Build name</span>
+            <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Build name</span>
             <Input
               value={name}
               maxLength={MAX_BUILD_NAME_LENGTH}

@@ -4,13 +4,14 @@ import type { QuestState, QuestStatus } from "@/app/lib/quests/availability";
 import { requirementLabel } from "@/app/lib/quests/display";
 import type { QuestSummary } from "@/app/lib/quests/types";
 import { cn } from "@/lib/utils";
+import { SECTION_HEADING } from "@/app/components/global/page-header";
 
-export const heading = "text-xs font-bold uppercase tracking-widest text-[#9a8866]";
-export const panel = "border border-[#1a1a1a] bg-[#0c0c0c]";
+export const heading = SECTION_HEADING;
+export const panel = "border border-line bg-panel";
 export const chip =
-  "inline-block border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]";
-export const textLink = "text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline";
-export const empty = "border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]";
+  "inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title";
+export const textLink = "text-ink underline-offset-2 hover:text-ink-title hover:underline";
+export const empty = "border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted";
 
 export function Badge({ children, tone = "gold", title }: { children: ReactNode; tone?: "gold" | "plain" | "red"; title?: string }) {
   return (
@@ -18,8 +19,8 @@ export function Badge({ children, tone = "gold", title }: { children: ReactNode;
       title={title}
       className={cn(
         "shrink-0 border px-1.5 py-0.5 text-3xs font-semibold uppercase tracking-wider",
-        tone === "gold" && "border-[#3a3326] bg-[#1a1610] text-[#c8b384]",
-        tone === "plain" && "border-[#2a2a2a] text-[#999]",
+        tone === "gold" && "border-accent-line bg-accent-wash text-accent-hi",
+        tone === "plain" && "border-line-2 text-ink-mid",
         tone === "red" && "border-red-900/60 bg-red-950/30 text-red-300"
       )}
     >
@@ -51,8 +52,8 @@ export const STATE_LABEL: Record<QuestState, string> = {
 
 export const STATE_TONE: Record<QuestState, string> = {
   completed: "border-emerald-900/60 bg-emerald-950/30 text-emerald-300",
-  available: "border-[#3a3326] bg-[#1a1610] text-[#c8b384]",
-  locked: "border-[#2a2a2a] text-[#777]",
+  available: "border-accent-line bg-accent-wash text-accent-hi",
+  locked: "border-line-2 text-ink-low",
   failed: "border-red-900/60 bg-red-950/30 text-red-300",
 };
 
@@ -96,8 +97,8 @@ export function CompleteToggle({
       disabled={disabled}
       onClick={onToggle}
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-[#9a8866] disabled:opacity-40",
-        completed ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-[#2a2a2a] text-[#444] hover:border-[#9a8866] hover:text-[#9a8866]",
+        "flex h-10 w-10 shrink-0 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40",
+        completed ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-line-2 text-line-3 hover:border-accent hover:text-accent",
         className
       )}
     >

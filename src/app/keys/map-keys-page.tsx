@@ -10,6 +10,7 @@ import { formatRoubles, plural } from "@/app/lib/seo/format";
 import type { FaqEntry } from "@/app/lib/seo/item";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export function keysFaq(map: MapKeys): FaqEntry[] {
   const entries: FaqEntry[] = [];
@@ -51,7 +52,7 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
   const questSlugs = new Map(Object.entries(data.questSlugs));
   const faq = keysFaq(loaded);
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -60,25 +61,29 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
         ])}
       />
       <JsonLd data={faqPage(faq)} />
-      <nav aria-label="Breadcrumb" className="-mb-4 text-2xs uppercase tracking-widest text-[#777]">
-        <Link href="/keys" className="hover:text-[#c8b384] hover:underline underline-offset-2">
-          Keys by map
-        </Link>
-      </nav>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{config.name} keys</h1>
-        <p className="max-w-3xl text-sm text-[#999]">
-          Every key that opens a lock on {config.name}, most expensive first, with what it costs, what it sells for and
-          the tasks that need it. See where each lock is on the{" "}
-          <Link href={`/raid-planner/map/${config.key}`} className="text-[#c8b384] underline underline-offset-2">
-            interactive {config.name} map
-          </Link>
-          . <ServerModeNote rendered={loaded.gameMode} />
-        </p>
-      </header>
-      <div className="overflow-x-auto border border-[#1a1a1a] bg-[#0c0c0c]">
+      <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb">
+            <Link href="/keys" className="hover:text-accent-hi hover:underline underline-offset-2">
+              Keys by map
+            </Link>
+          </nav>
+        }
+        title={`${config.name} keys`}
+        intro={
+          <>
+            Every key that opens a lock on {config.name}, most expensive first, with what it costs, what it sells for and
+            the tasks that need it. See where each lock is on the{" "}
+            <Link href={`/raid-planner/map/${config.key}`} className="text-accent-hi underline underline-offset-2">
+              interactive {config.name} map
+            </Link>
+            . <ServerModeNote rendered={loaded.gameMode} />
+          </>
+        }
+      />
+      <div className="overflow-x-auto border border-line bg-panel">
         <table className="w-full min-w-144 text-sm">
-          <thead className="text-3xs uppercase tracking-widest text-[#666]">
+          <thead className="text-3xs uppercase tracking-widest text-ink-dim">
             <tr>
               <th scope="col" className="px-3 py-1.5 text-left font-bold">Key</th>
               <th scope="col" className="px-2 py-1.5 text-right font-bold">Locks</th>
@@ -87,33 +92,33 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
               <th scope="col" className="px-3 py-1.5 text-left font-bold">Needed for</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#151515]">
+          <tbody className="divide-y divide-raised-2">
             {loaded.keys.map((key) => (
-              <tr key={key.name} className="hover:bg-[#100f0c]">
+              <tr key={key.name} className="hover:bg-accent-deep">
                 <th scope="row" className="px-3 py-1.5 text-left font-normal">
                   <span className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#111]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-raised">
                       {key.gridImageLink && <Image src={key.gridImageLink} alt="" width={32} height={32} className="max-h-8 w-auto" />}
                     </span>
                     {key.slug ? (
                       <ItemRundownLink
                         item={{ name: key.name, normalizedName: key.slug }}
-                        className="text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline"
+                        className="text-ink underline-offset-2 hover:text-ink-title hover:underline"
                       >
                         {key.name}
                       </ItemRundownLink>
                     ) : (
-                      <span className="text-[#ccc]">{key.name}</span>
+                      <span className="text-ink">{key.name}</span>
                     )}
                   </span>
                 </th>
-                <td className="px-2 py-1.5 text-right tabular-nums text-[#aaa]">{key.locks}</td>
+                <td className="px-2 py-1.5 text-right tabular-nums text-ink-soft">{key.locks}</td>
                 <td className="px-2 py-1.5 text-right">
-                  <span className="block tabular-nums text-[#ddd]">{key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}</span>
-                  <span className="block text-3xs text-[#777]">{key.buySource === "Flea Market" ? "Flea" : (key.buySource ?? "Loot only")}</span>
+                  <span className="block tabular-nums text-ink-strong">{key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}</span>
+                  <span className="block text-3xs text-ink-low">{key.buySource === "Flea Market" ? "Flea" : (key.buySource ?? "Loot only")}</span>
                 </td>
-                <td className="px-2 py-1.5 text-right tabular-nums text-[#aaa]">{key.sellPrice === null ? "—" : Rubles.format(key.sellPrice)}</td>
-                <td className="px-3 py-1.5 text-xs text-[#999]">
+                <td className="px-2 py-1.5 text-right tabular-nums text-ink-soft">{key.sellPrice === null ? "—" : Rubles.format(key.sellPrice)}</td>
+                <td className="px-3 py-1.5 text-xs text-ink-mid">
                   {key.tasks.length
                     ? key.tasks.map((task, index) => {
                         const slug = questSlugs.get(task);
@@ -121,7 +126,7 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
                           <span key={task}>
                             {index > 0 && ", "}
                             {slug ? (
-                              <Link href={`/quests/${slug}`} className="underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+                              <Link href={`/quests/${slug}`} className="underline-offset-2 hover:text-ink-title hover:underline">
                                 {task}
                               </Link>
                             ) : (
@@ -139,13 +144,13 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
       </div>
       <FaqSection id="keys-faq" title={`${config.name} key questions`} entries={faq} />
       <nav aria-label="Keys on other maps" className="flex flex-col gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">Keys on other maps</h2>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-accent">Keys on other maps</h2>
         <ul className="flex flex-wrap gap-2">
           {otherMaps.map((map) => (
               <li key={map.key}>
                 <Link
                   href={`/keys/${map.key}`}
-                  className="inline-block border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                  className="inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
                 >
                   {map.name} keys
                 </Link>

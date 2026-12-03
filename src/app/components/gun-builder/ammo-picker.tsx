@@ -44,7 +44,7 @@ function sortValue(ammo: AmmoItemData, key: SortKey, price: number | null) {
 function penetrationTone(value: number) {
   if (value >= 50) return "text-emerald-300";
   if (value >= 40) return "text-lime-300";
-  if (value >= 30) return "text-[#e6d9b8]";
+  if (value >= 30) return "text-ink-title";
   if (value >= 20) return "text-amber-300";
   return "text-red-300";
 }
@@ -55,7 +55,7 @@ export function formatDamage(ammo: AmmoItemData) {
 
 function AmmoThumb({ ammo, size = "md" }: { ammo: AmmoItemData | undefined; size?: "sm" | "md" }) {
   return (
-    <span className={cn("flex shrink-0 items-center justify-center bg-[#050505]", size === "md" ? "h-10 w-10" : "h-8 w-8")}>
+    <span className={cn("flex shrink-0 items-center justify-center bg-well", size === "md" ? "h-10 w-10" : "h-8 w-8")}>
       {ammo?.gridImageLink && (
         <Image src={ammo.gridImageLink} alt="" width={40} height={40} className="h-full w-full object-contain p-0.5" />
       )}
@@ -85,32 +85,32 @@ export function AmmoPanel({
   const shown = ammo ? shownPrice(ammo, priceSources) : null;
   const price = shown?.price ?? null;
   return (
-    <section aria-label="Ammo" className="flex items-stretch border border-[#1a1a1a] bg-[#0c0c0c]">
+    <section aria-label="Ammo" className="flex items-stretch border border-line bg-panel">
       <button
         type="button"
         onClick={onOpen}
         disabled={options.ids.length === 0}
-        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#101010] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8] disabled:cursor-default"
+        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title disabled:cursor-default"
         aria-label={ammo ? `Ammo: ${ammo.name}. Change ammo` : "Choose ammo"}
       >
-        <span className="hidden w-14 shrink-0 text-3xs font-bold uppercase tracking-widest text-[#888] sm:block">Ammo</span>
+        <span className="hidden w-14 shrink-0 text-3xs font-bold uppercase tracking-widest text-ink-muted sm:block">Ammo</span>
         {ammoId ? (
           <>
             {ammo ? <AmmoThumb ammo={ammo} /> : <span className="h-10 w-10 shrink-0 animate-shimmer" />}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-[#ddd]">
+              <span className="block truncate text-sm font-bold text-ink-strong">
                 {ammo?.name ?? (loading ? "Loading ammo…" : "Unavailable ammo")}
               </span>
               {ammo && (
-                <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-[#888]">
+                <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-ink-muted">
                   <span>
                     Pen <b className={cn("font-bold", penetrationTone(ammo.penetrationPower))}>{ammo.penetrationPower}</b>
                   </span>
                   <span>
-                    Dmg <b className="font-bold text-[#ccc]">{formatDamage(ammo)}</b>
+                    Dmg <b className="font-bold text-ink">{formatDamage(ammo)}</b>
                   </span>
                   {ammo.recoilModifier !== 0 && <span>Recoil {formatRecoilModifier(ammo.recoilModifier)}</span>}
-                  <span className="text-[#ccc]">{price === null ? "No price" : `${formatRub(price)}/round`}</span>
+                  <span className="text-ink">{price === null ? "No price" : `${formatRub(price)}/round`}</span>
                   {shown && <PriceSource shown={shown} />}
                 </span>
               )}
@@ -123,13 +123,13 @@ export function AmmoPanel({
             </span>
           </>
         ) : (
-          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-[#888]">
-            <Crosshair className="h-4 w-4 shrink-0 text-[#9a8866]" />
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-muted">
+            <Crosshair className="h-4 w-4 shrink-0 text-accent" />
             Choose ammo
-            <span className="truncate text-xs text-[#666]">· {options.ids.length} compatible</span>
+            <span className="truncate text-xs text-ink-dim">· {options.ids.length} compatible</span>
           </span>
         )}
-        <span className="shrink-0 text-3xs font-bold uppercase tracking-widest text-[#9a8866]">
+        <span className="shrink-0 text-3xs font-bold uppercase tracking-widest text-accent">
           {ammoId ? "Change" : "Select"}
         </span>
       </button>
@@ -139,7 +139,7 @@ export function AmmoPanel({
           onClick={onClear}
           aria-label="Clear ammo"
           title="Clear ammo"
-          className="flex w-10 shrink-0 items-center justify-center border-l border-[#1a1a1a] text-[#666] transition-colors hover:bg-red-950/40 hover:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
+          className="flex w-10 shrink-0 items-center justify-center border-l border-line text-ink-dim transition-colors hover:bg-red-950/40 hover:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
         >
           <X className="h-4 w-4" />
         </button>
@@ -229,7 +229,7 @@ function AmmoPickerBody({
   return (
     <>
       <DialogHeader className="pr-8 text-left">
-        <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">Ammo</DialogTitle>
+        <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">Ammo</DialogTitle>
         <DialogDescription className="text-xs">
           {options.ids.length} type{options.ids.length === 1 ? "" : "s"} fit the installed{" "}
           {options.source === "magazine" ? "magazine" : "weapon"}. Ammo recoil is added to the build&apos;s recoil.
@@ -238,7 +238,7 @@ function AmmoPickerBody({
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
           <Input
             ref={searchRef}
             className="pl-9"
@@ -257,7 +257,7 @@ function AmmoPickerBody({
             aria-describedby="ammo-keys"
           />
         </div>
-        <div role="group" aria-label="Sort ammo" className="grid shrink-0 grid-cols-6 border border-[#2a2a2a]">
+        <div role="group" aria-label="Sort ammo" className="grid shrink-0 grid-cols-6 border border-line-2">
           {SORTS.map((option) => {
             const active = sort.key === option.key;
             return (
@@ -273,8 +273,8 @@ function AmmoPickerBody({
                   )
                 }
                 className={cn(
-                  "flex h-10 items-center justify-center gap-0.5 px-1.5 text-3xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] sm:px-2.5 sm:tracking-widest",
-                  active ? "bg-[#1a1712] text-[#e6d9b8]" : "text-[#888] hover:text-[#ccc]"
+                  "flex h-10 items-center justify-center gap-0.5 px-1.5 text-3xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-2.5 sm:tracking-widest",
+                  active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
                 )}
               >
                 {option.label}
@@ -296,10 +296,10 @@ function AmmoPickerBody({
         </div>
       )}
 
-      <div className="hidden grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(14)_--spacing(12)_--spacing(14)_--spacing(14)_--spacing(26)_--spacing(4)] gap-3 px-3 text-3xs font-bold uppercase tracking-widest text-[#666] sm:grid">
+      <div className="hidden grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(14)_--spacing(12)_--spacing(14)_--spacing(14)_--spacing(26)_--spacing(4)] gap-3 px-3 text-3xs font-bold uppercase tracking-widest text-ink-dim sm:grid">
         <span className="col-span-2 flex items-center gap-2">
           {showSkeleton ? "Loading ammo" : `${rows.length} shown`}
-          {loading && !showSkeleton && <LoaderCircle className="h-3 w-3 animate-spin text-[#9a8866]" />}
+          {loading && !showSkeleton && <LoaderCircle className="h-3 w-3 animate-spin text-accent" />}
         </span>
         <span className="text-right">Dmg</span>
         <span className="text-right">Pen</span>
@@ -316,11 +316,11 @@ function AmmoPickerBody({
         ref={listRef}
         onKeyDown={moveFocus}
         aria-label="Compatible ammo"
-        className="min-h-24 flex-1 overflow-y-auto overscroll-contain border border-[#1a1a1a] bg-[#080808]"
+        className="min-h-24 flex-1 overflow-y-auto overscroll-contain border border-line bg-base"
       >
         {showSkeleton &&
           Array.from({ length: 6 }, (_, index) => (
-            <li key={index} className="flex items-center gap-3 border-t border-[#141414] p-3 first:border-t-0">
+            <li key={index} className="flex items-center gap-3 border-t border-raised-2 p-3 first:border-t-0">
               <span className="h-8 w-8 shrink-0 animate-shimmer" />
               <span className="h-4 flex-1 animate-shimmer" />
             </li>
@@ -328,56 +328,56 @@ function AmmoPickerBody({
         {rows.map(({ ammo, price, shown }) => {
           const current = ammo.id === selectedId;
           return (
-            <li key={ammo.id} className="border-t border-[#141414] first:border-t-0">
+            <li key={ammo.id} className="border-t border-raised-2 first:border-t-0">
               <button
                 type="button"
                 data-ammo
                 onClick={() => onSelect(ammo.id)}
                 className={cn(
-                  "grid w-full grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(4)] items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#121212] focus-visible:bg-[#121212] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] sm:grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(14)_--spacing(12)_--spacing(14)_--spacing(14)_--spacing(26)_--spacing(4)]",
-                  current && "bg-[#14110c]"
+                  "grid w-full grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(4)] items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-raised focus-visible:bg-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:grid-cols-[--spacing(8)_minmax(0,1fr)_--spacing(14)_--spacing(12)_--spacing(14)_--spacing(14)_--spacing(26)_--spacing(4)]",
+                  current && "bg-accent-deep"
                 )}
               >
                 <AmmoThumb ammo={ammo} size="sm" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[#ddd]">{ammo.name}</span>
-                  <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-[#888] sm:hidden">
+                  <span className="block truncate text-sm font-semibold text-ink-strong">{ammo.name}</span>
+                  <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-ink-muted sm:hidden">
                     <span>
                       Pen <b className={cn("font-bold", penetrationTone(ammo.penetrationPower))}>{ammo.penetrationPower}</b>
                     </span>
                     <span>Dmg {formatDamage(ammo)}</span>
                     <span>Armor {ammo.armorDamage}</span>
                     {ammo.recoilModifier !== 0 && <span>{formatRecoilModifier(ammo.recoilModifier)}</span>}
-                    <span className={price === null ? "text-[#666]" : "text-[#ccc]"}>
+                    <span className={price === null ? "text-ink-dim" : "text-ink"}>
                       {price === null ? "No price" : formatRub(price)}
                     </span>
                     <PriceSource shown={shown} />
                   </span>
                 </span>
-                <span className="hidden text-right text-xs tabular-nums text-[#ccc] sm:block">{formatDamage(ammo)}</span>
+                <span className="hidden text-right text-xs tabular-nums text-ink sm:block">{formatDamage(ammo)}</span>
                 <span className={cn("hidden text-right text-xs font-bold tabular-nums sm:block", penetrationTone(ammo.penetrationPower))}>
                   {ammo.penetrationPower}
                 </span>
-                <span className="hidden text-right text-xs tabular-nums text-[#888] sm:block">{ammo.armorDamage}</span>
+                <span className="hidden text-right text-xs tabular-nums text-ink-muted sm:block">{ammo.armorDamage}</span>
                 <span
                   className={cn(
                     "hidden text-right text-xs tabular-nums sm:block",
-                    ammo.recoilModifier < 0 ? "text-emerald-300" : ammo.recoilModifier > 0 ? "text-red-300" : "text-[#888]"
+                    ammo.recoilModifier < 0 ? "text-emerald-300" : ammo.recoilModifier > 0 ? "text-red-300" : "text-ink-muted"
                   )}
                 >
                   {formatRecoilModifier(ammo.recoilModifier)}
                 </span>
                 <span className="hidden flex-col items-end text-xs tabular-nums sm:flex">
-                  <span className="text-[#ccc]">{formatRub(price)}</span>
+                  <span className="text-ink">{formatRub(price)}</span>
                   <PriceSource shown={shown} className="max-w-full text-3xs" lockClassName="h-2.5 w-2.5" />
                 </span>
-                {current ? <Check className="h-4 w-4 text-[#9a8866]" /> : <span />}
+                {current ? <Check className="h-4 w-4 text-accent" /> : <span />}
               </button>
             </li>
           );
         })}
         {!showSkeleton && rows.length === 0 && (
-          <li className="p-6 text-center text-sm text-[#888]">
+          <li className="p-6 text-center text-sm text-ink-muted">
             {phrase ? "No ammo matches this search." : error ? "Ammo could not be loaded." : "No ammo data for this weapon."}
           </li>
         )}

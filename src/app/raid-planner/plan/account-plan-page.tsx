@@ -38,8 +38,8 @@ export function AccountPlanPage() {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="flex max-w-md flex-col items-center gap-3 text-center">
-          <h1 className="text-xl font-black uppercase tracking-widest text-[#e6d9b8]">Sign in to open this plan</h1>
-          <p className="text-sm text-[#888]">This plan belongs to an account. Sign in to see it if it&apos;s shared with you.</p>
+          <h1 className="text-xl font-black uppercase tracking-widest text-ink-title">Sign in to open this plan</h1>
+          <p className="text-sm text-ink-muted">This plan belongs to an account. Sign in to see it if it&apos;s shared with you.</p>
           <Button asChild>
             <a href={`/auth/sign-in?return=${encodeURIComponent(`/raid-planner/p/${planId}`)}`}>Sign in</a>
           </Button>
@@ -111,8 +111,8 @@ function PlanBanner({ session, view }: { session: PlanSession; view: SessionView
   const items: ReactNode[] = [];
   if (!view.online || view.pendingCreate) {
     items.push(
-      <div key="offline" className={cn(overlayPanel, "flex items-center gap-2 px-3 py-2 text-xs text-[#ccc]")}>
-        <CloudOff className="h-3.5 w-3.5 text-[#c8b384]" aria-hidden />
+      <div key="offline" className={cn(overlayPanel, "flex items-center gap-2 px-3 py-2 text-xs text-ink")}>
+        <CloudOff className="h-3.5 w-3.5 text-accent-hi" aria-hidden />
         <span>
           Offline{view.syncedAt ? ` · last synced ${new Date(view.syncedAt).toLocaleTimeString()}` : ""}
           {view.queued > 0 ? ` · ${view.queued} change${view.queued === 1 ? "" : "s"} waiting` : ""}
@@ -130,7 +130,7 @@ function PlanBanner({ session, view }: { session: PlanSession; view: SessionView
   if (view.issues.length > 0) items.push(<IssuesPanel key="issues" session={session} issues={view.issues} />);
   for (const notice of view.notices) {
     items.push(
-      <p key={notice.id} role="status" className={cn(overlayPanel, "px-3 py-2 text-xs text-[#e2c98a]")}>
+      <p key={notice.id} role="status" className={cn(overlayPanel, "px-3 py-2 text-xs text-accent-gold")}>
         {notice.text}
       </p>
     );
@@ -148,12 +148,12 @@ function PlanBanner({ session, view }: { session: PlanSession; view: SessionView
 /** "Couldn't apply" (§12.8): offline changes the plan refused, kept until the user chooses. */
 function IssuesPanel({ session, issues }: { session: PlanSession; issues: PlanIssue[] }) {
   return (
-    <div className={cn(overlayPanel, "flex flex-col gap-2 border-[#5a4a26] p-3 text-xs")}>
-      <p className="flex items-center gap-2 font-bold uppercase tracking-widest text-[#e2c98a]">
+    <div className={cn(overlayPanel, "flex flex-col gap-2 border-accent-muted p-3 text-xs")}>
+      <p className="flex items-center gap-2 font-bold uppercase tracking-widest text-accent-gold">
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Couldn&apos;t apply
       </p>
       {issues.map((issue) => (
-        <div key={issue.opId} className="flex flex-wrap items-center gap-2 border-t border-[#2a2a2a] pt-2 text-[#ccc]">
+        <div key={issue.opId} className="flex flex-wrap items-center gap-2 border-t border-line-2 pt-2 text-ink">
           <span className="min-w-0 flex-1">{issue.message}</span>
           {issue.kind === "gone" && issue.restore.length > 0 && (
             <Button size="sm" variant="outline" onClick={() => void session.addBack(issue.opId)}>
@@ -192,13 +192,13 @@ function NoteConflictDialog({ session, view }: { session: PlanSession; view: Ses
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="border border-[#2a2a2a] p-2 text-sm">
-            <p className="text-3xs font-bold uppercase tracking-widest text-[#888]">Yours</p>
-            <p className="mt-1 whitespace-pre-wrap text-[#ddd]">{conflict.mine || "(empty)"}</p>
+          <div className="border border-line-2 p-2 text-sm">
+            <p className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Yours</p>
+            <p className="mt-1 whitespace-pre-wrap text-ink-strong">{conflict.mine || "(empty)"}</p>
           </div>
-          <div className="border border-[#2a2a2a] p-2 text-sm">
-            <p className="text-3xs font-bold uppercase tracking-widest text-[#888]">{conflict.byName}&apos;s</p>
-            <p className="mt-1 whitespace-pre-wrap text-[#ddd]">{conflict.theirs || "(empty)"}</p>
+          <div className="border border-line-2 p-2 text-sm">
+            <p className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{conflict.byName}&apos;s</p>
+            <p className="mt-1 whitespace-pre-wrap text-ink-strong">{conflict.theirs || "(empty)"}</p>
           </div>
         </div>
         <DialogFooter className="gap-2">
@@ -231,8 +231,8 @@ function OfflineCopyView({ session, view }: { session: PlanSession; view: Sessio
   return (
     <main className="flex flex-1 justify-center p-4">
       <div className="flex w-full max-w-lg flex-col gap-4 py-10">
-        <h1 className="text-xl font-black uppercase tracking-widest text-[#e6d9b8]">Offline copy</h1>
-        <p className="text-sm text-[#bbb]">
+        <h1 className="text-xl font-black uppercase tracking-widest text-ink-title">Offline copy</h1>
+        <p className="text-sm text-ink-body">
           {copy.reason} Your offline changes are kept here: “{copy.name}”, {counts.route} route points, {counts.drawings} drawings, {counts.notes} notes.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -266,7 +266,7 @@ function OfflineCopyView({ session, view }: { session: PlanSession; view: Sessio
             {error}
           </p>
         )}
-        <Link href="/raid-planner" className="text-xs text-[#888] hover:text-[#ccc]">
+        <Link href="/raid-planner" className="text-xs text-ink-muted hover:text-ink">
           Back to plans
         </Link>
       </div>

@@ -35,8 +35,8 @@ function Stat({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1 bg-[#0c0c0c] px-3 py-2 sm:py-2.5", className)}>
-      <dt className="truncate text-3xs font-bold uppercase tracking-widest text-[#888]">
+    <div className={cn("flex min-w-0 flex-col gap-1 bg-panel px-3 py-2 sm:py-2.5", className)}>
+      <dt className="truncate text-3xs font-bold uppercase tracking-widest text-ink-muted">
         {shortLabel ? (
           <>
             <span className="sm:hidden">{shortLabel}</span>
@@ -51,7 +51,7 @@ function Stat({
           <span className="h-6 w-16 animate-shimmer" />
         ) : (
           <>
-            <span className="truncate text-base font-black tabular-nums text-[#e6d9b8] sm:text-lg">{value}</span>
+            <span className="truncate text-base font-black tabular-nums text-ink-title sm:text-lg">{value}</span>
             {delta}
           </>
         )}
@@ -67,8 +67,8 @@ function SourceToggle({ label, active, onClick }: { label: string; active: boole
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "h-9 px-3 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]",
-        active ? "bg-[#9a8866] text-[#070707]" : "text-[#888] hover:text-[#ccc]"
+        "h-9 px-3 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title",
+        active ? "bg-accent text-base" : "text-ink-muted hover:text-ink"
       )}
     >
       {label}
@@ -89,8 +89,8 @@ export function PriceSourcesControl({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-3xs font-bold uppercase tracking-widest text-[#666]">Prices</span>
-      <div role="group" aria-label="Price sources" className="flex border border-[#2a2a2a]">
+      <span className="text-3xs font-bold uppercase tracking-widest text-ink-dim">Prices</span>
+      <div role="group" aria-label="Price sources" className="flex border border-line-2">
         <SourceToggle
           label="Traders"
           active={priceSources.traders}
@@ -135,7 +135,7 @@ export function StatsPanel({
   const statsLoading = loading && !base;
 
   return (
-    <section aria-label="Build stats" className="flex flex-col gap-px border border-[#1a1a1a] bg-[#1a1a1a]">
+    <section aria-label="Build stats" className="flex flex-col gap-px border border-line bg-line">
       <dl className="grid grid-cols-6 gap-px lg:grid-cols-5">
         <Stat
           label="Ergonomics"
@@ -182,9 +182,9 @@ export function StatsPanel({
         />
       </dl>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-[#0c0c0c] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-panel px-3 py-2">
         <PriceSourcesControl priceSources={priceSources} onChange={onPriceSourcesChange} />
-        <p className="text-xs text-[#777]">
+        <p className="text-xs text-ink-low">
           {noSources
             ? "Select a price source to see the build cost."
             : stats.costMissingCount > 0
@@ -194,9 +194,9 @@ export function StatsPanel({
       </div>
 
       {stats.missingRequired.length > 0 && (
-        <div className="flex flex-col gap-2 bg-[#0e0b07] px-3 py-2 sm:flex-row sm:items-start">
+        <div className="flex flex-col gap-2 bg-accent-deep px-3 py-2 sm:flex-row sm:items-start">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-bold text-[#c8b384]">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-accent-hi">
               <AlertTriangle className="h-3.5 w-3.5" />
               {stats.missingRequired.length} required slot{stats.missingRequired.length === 1 ? "" : "s"} empty
             </span>
@@ -204,12 +204,12 @@ export function StatsPanel({
               const key = missingKey(missing);
               const busy = filling === key || filling === "all";
               return (
-                <span key={key} className="flex h-8 max-w-full items-stretch border border-dashed border-[#7a6a48]">
+                <span key={key} className="flex h-8 max-w-full items-stretch border border-dashed border-accent-dim">
                   <button
                     type="button"
                     onClick={() => onFillSlot(missing)}
                     title={`Choose a part for ${missing.label}`}
-                    className="flex min-w-0 items-center gap-1 px-2 text-3xs font-bold uppercase tracking-widest text-[#c8b384] transition-colors hover:bg-[#1a1610] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]"
+                    className="flex min-w-0 items-center gap-1 px-2 text-3xs font-bold uppercase tracking-widest text-accent-hi transition-colors hover:bg-accent-wash hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
                   >
                     <Plus className="h-3 w-3 shrink-0" />
                     <span className="truncate">{missing.slot.name}</span>
@@ -220,7 +220,7 @@ export function StatsPanel({
                     onClick={() => onFillCheapest(missing)}
                     aria-label={`Fill ${missing.label} with the cheapest compatible part`}
                     title="Fill with the cheapest compatible part"
-                    className="flex w-8 shrink-0 items-center justify-center border-l border-dashed border-[#7a6a48] text-[#9a8866] transition-colors hover:bg-[#1a1610] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8] disabled:opacity-40"
+                    className="flex w-8 shrink-0 items-center justify-center border-l border-dashed border-accent-dim text-accent transition-colors hover:bg-accent-wash hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title disabled:opacity-40"
                   >
                     {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <RussianRuble className="h-3.5 w-3.5" />}
                   </button>
@@ -233,7 +233,7 @@ export function StatsPanel({
             disabled={Boolean(filling) || noSources}
             onClick={() => onFillCheapest(null)}
             title={noSources ? "Select a price source first" : "Fill every empty required slot with the cheapest compatible part"}
-            className="flex h-8 shrink-0 items-center justify-center gap-1.5 border border-[#9a8866] px-3 text-3xs font-bold uppercase tracking-widest text-[#e6d9b8] transition-colors hover:bg-[#9a8866] hover:text-[#070707] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6d9b8] disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-8 shrink-0 items-center justify-center gap-1.5 border border-accent px-3 text-3xs font-bold uppercase tracking-widest text-ink-title transition-colors hover:bg-accent hover:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-title disabled:pointer-events-none disabled:opacity-40"
           >
             {filling === "all" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <RussianRuble className="h-3.5 w-3.5" />}
             Fill all cheapest

@@ -13,6 +13,7 @@ import { CARD_DEFINITIONS, type CardContext } from "./cards";
 // its cards (and on the server) it lays out in ordinary rows. Columns come from the grid's own
 // width, in globals.css (.item-grid); PHONE_WIDTH matches its narrowest step.
 const ROW = 4;
+/** The gap between cards when the grid can't be read; themes set --item-gap (globals.css). */
 const GAP = 12;
 const PHONE_WIDTH = 520;
 
@@ -44,20 +45,20 @@ function CardFrame({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "flex flex-col border bg-[#0c0c0c]",
-        editing ? "border-[#2a2a2a]" : "border-[#1a1a1a]",
+        "flex flex-col border bg-panel",
+        editing ? "border-line-2" : "border-line",
         empty && "opacity-60"
       )}
     >
       <header className="flex min-h-8 items-center gap-2 px-3 pt-2">
-        <h2 id={titleId} className="flex min-w-0 items-baseline gap-2 text-3xs font-bold uppercase tracking-widest text-[#9a8866]">
+        <h2 id={titleId} className="flex min-w-0 items-baseline gap-2 text-3xs font-bold uppercase tracking-widest text-accent">
           <span className="truncate">{ITEM_CARDS[id].title}</span>
-          {count !== undefined && <span className="text-[#666]">{count}</span>}
+          {count !== undefined && <span className="text-ink-dim">{count}</span>}
         </h2>
         {toolbar}
       </header>
       <div className={cn("px-3 pb-3", definition.stat ? "pt-0.5" : "pt-1.5")}>
-        {empty ? <p className="text-sm text-[#777]">{definition.emptyText ?? "Nothing for this item."}</p> : children}
+        {empty ? <p className="text-sm text-ink-low">{definition.emptyText ?? "Nothing for this item."}</p> : children}
       </div>
     </section>
   );
@@ -143,14 +144,14 @@ function GridCard({
   };
 
   const toolbar = editing && (
-    <div className="ml-auto flex shrink-0 items-center gap-0.5 text-[#888]">
+    <div className="ml-auto flex shrink-0 items-center gap-0.5 text-ink-muted">
       <button
         type="button"
         aria-label={`Move ${title}: drag, or use the arrow keys`}
         title="Drag to move"
         onPointerDown={onHandlePointerDown}
         onKeyDown={onHandleKeyDown}
-        className="flex h-7 w-7 cursor-grab touch-none items-center justify-center hover:bg-[#1a1a1a] hover:text-[#ddd] active:cursor-grabbing"
+        className="flex h-7 w-7 cursor-grab touch-none items-center justify-center hover:bg-line hover:text-ink-strong active:cursor-grabbing"
       >
         <GripVertical className="h-4 w-4" />
       </button>
@@ -158,7 +159,7 @@ function GridCard({
         type="button"
         aria-label={`Remove ${title}`}
         onClick={onRemove}
-        className="flex h-7 w-7 items-center justify-center hover:bg-[#1a1a1a] hover:text-red-300"
+        className="flex h-7 w-7 items-center justify-center hover:bg-line hover:text-red-300"
       >
         <X className="h-4 w-4" />
       </button>
@@ -178,8 +179,8 @@ function GridCard({
       data-stat={definition.stat ? "" : undefined}
       className={cn(
         "relative min-w-0",
-        dragging && "pointer-events-none z-20 shadow-[0_12px_40px_rgba(0,0,0,0.8)] [&>div>section]:border-[#9a8866]",
-        resizing && "z-10 [&>div>section]:border-[#c8b384]"
+        dragging && "pointer-events-none z-20 shadow-[0_12px_40px_rgba(0,0,0,0.8)] [&>div>section]:border-accent",
+        resizing && "z-10 [&>div>section]:border-accent-hi"
       )}
     >
       <div>
@@ -199,13 +200,13 @@ function GridCard({
           <span
             className={cn(
               "flex h-12 w-1.5 items-center justify-center transition-colors",
-              resizing ? "bg-[#c8b384]" : "bg-[#3a3326] group-hover:bg-[#c8b384] group-focus-visible:bg-[#c8b384]"
+              resizing ? "bg-accent-hi" : "bg-accent-line group-hover:bg-accent-hi group-focus-visible:bg-accent-hi"
             )}
           />
         </button>
       )}
       {resizing && (
-        <span className="pointer-events-none absolute -top-2.5 right-3 z-20 bg-[#c8b384] px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest text-black">
+        <span className="pointer-events-none absolute -top-2.5 right-3 z-20 bg-accent-hi px-1.5 py-0.5 text-3xs font-bold uppercase tracking-widest text-on-accent">
           {resizing.span} of {resizing.columns} columns
         </span>
       )}
@@ -271,7 +272,8 @@ export function CardGrid({
   const measure = (wrapper: HTMLDivElement) => {
     const content = wrapper.firstElementChild;
     const id = wrapper.dataset.card;
-    if (content && id) heights.current.set(id, Math.max(1, Math.ceil((content.getBoundingClientRect().height + GAP) / ROW)));
+    const gap = wrapper.parentElement ? parseFloat(getComputedStyle(wrapper.parentElement).columnGap) : NaN;
+    if (content && id) heights.current.set(id, Math.max(1, Math.ceil((content.getBoundingClientRect().height + (Number.isFinite(gap) ? gap : GAP)) / ROW)));
   };
 
   const layout = () => {

@@ -108,7 +108,7 @@ export function ItemRundownPopup({ target, onClose }: { target: RundownTarget; o
           data-rundown-layout={sheet ? "sheet" : "card"}
           style={sheet ? undefined : style}
           className={cn(
-            "fixed z-50 flex flex-col overflow-hidden border border-[#2a2a2a] bg-[#0b0b0b] text-[#ccc] shadow-2xl shadow-black/60 outline-none",
+            "fixed z-50 flex flex-col overflow-hidden border border-line-2 bg-base text-ink shadow-2xl shadow-black/60 outline-none",
             sheet
               ? "inset-x-0 bottom-0 max-h-[85dvh] border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
               : "w-88 max-w-[calc(100vw-16px)]"
@@ -128,13 +128,13 @@ export function ItemRundownPopup({ target, onClose }: { target: RundownTarget; o
           {/* The box scrolls inside the dialog, so the close button stays put. */}
           <div className="min-h-0 overflow-y-auto overscroll-contain">
             <div data-rundown-content className="flex flex-col gap-3 p-3">
-              {sheet && <span aria-hidden className="mx-auto -mt-1 h-1 w-10 rounded-full bg-[#333]" />}
+              {sheet && <span aria-hidden className="mx-auto -mt-1 h-1 w-10 rounded-full bg-line-3" />}
               <div className="flex items-start gap-3 pr-8">
                 <RundownImage item={item} />
                 <div className="flex min-w-0 flex-col gap-1">
-                  <DialogPrimitive.Title className="text-base font-semibold leading-tight text-[#eee]">{item?.name ?? target.name}</DialogPrimitive.Title>
+                  <DialogPrimitive.Title className="text-base font-semibold leading-tight text-ink-bright">{item?.name ?? target.name}</DialogPrimitive.Title>
                   {item?.shortName && item.shortName !== item.name && (
-                    <span className="self-start border border-[#2a2a2a] px-1.5 py-0.5 text-2xs uppercase tracking-wider text-[#999]">
+                    <span className="self-start border border-line-2 px-1.5 py-0.5 text-2xs uppercase tracking-wider text-ink-mid">
                       {item.shortName}
                     </span>
                   )}
@@ -143,17 +143,17 @@ export function ItemRundownPopup({ target, onClose }: { target: RundownTarget; o
               {item ? (
                 <ItemRundownBody item={item} quest={target.quest} />
               ) : error ? (
-                <p role="alert" className="text-sm text-[#bbb]">
+                <p role="alert" className="text-sm text-ink-body">
                   Couldn&apos;t load this item&apos;s details. The full page may still have them.
                 </p>
               ) : missing ? (
-                <p className="text-sm text-[#bbb]">No details for this item in this game mode.</p>
+                <p className="text-sm text-ink-body">No details for this item in this game mode.</p>
               ) : (
                 <LoadingBody />
               )}
               <Link
                 href={target.href}
-                className="inline-flex h-9 items-center justify-center border border-[#3a3326] bg-[#1a1610] text-xs font-bold uppercase tracking-widest text-[#e6d9b8] hover:border-[#9a8866] focus-visible:outline-2 focus-visible:outline-[#c8b384]"
+                className="inline-flex h-9 items-center justify-center border border-accent-line bg-accent-wash text-xs font-bold uppercase tracking-widest text-ink-title hover:border-accent focus-visible:outline-2 focus-visible:outline-accent-hi"
               >
                 Open full page
               </Link>
@@ -161,7 +161,7 @@ export function ItemRundownPopup({ target, onClose }: { target: RundownTarget; o
           </div>
           <DialogPrimitive.Close
             aria-label="Close"
-            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center text-[#888] hover:text-[#eee] focus-visible:outline-2 focus-visible:outline-[#c8b384]"
+            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center text-ink-muted hover:text-ink-bright focus-visible:outline-2 focus-visible:outline-accent-hi"
           >
             <X aria-hidden className="h-4 w-4" />
           </DialogPrimitive.Close>

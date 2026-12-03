@@ -75,20 +75,20 @@ function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start gap-3 border border-[#1a1a1a] bg-[#080808] px-3 py-2.5 text-left transition-colors hover:border-[#3a3326] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] disabled:opacity-40"
+      className="flex w-full items-start gap-3 border border-line bg-base px-3 py-2.5 text-left transition-colors hover:border-accent-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
     >
       <span
         aria-hidden
         className={cn(
           "mt-0.5 flex h-4 w-7 shrink-0 items-center border p-0.5 transition-colors",
-          checked ? "justify-end border-[#9a8866] bg-[#9a8866]/20" : "justify-start border-[#3a3a3a]"
+          checked ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
         )}
       >
-        <span className={cn("h-2.5 w-2.5", checked ? "bg-[#e6d9b8]" : "bg-[#555]")} />
+        <span className={cn("h-2.5 w-2.5", checked ? "bg-ink-title" : "bg-ink-faint")} />
       </span>
       <span className="min-w-0">
-        <span className="block text-xs font-bold uppercase tracking-widest text-[#ccc]">{label}</span>
-        <span className="block text-xs text-[#777]">{hint}</span>
+        <span className="block text-xs font-bold uppercase tracking-widest text-ink">{label}</span>
+        <span className="block text-xs text-ink-low">{hint}</span>
       </span>
     </button>
   );
@@ -239,8 +239,8 @@ export function OptimizerDialog({
         </Button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[min(90dvh,820px)] max-w-2xl flex-col gap-0 p-0">
-        <DialogHeader className="border-b border-[#1a1a1a] p-4 pr-10 text-left sm:p-5 sm:pr-12">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+        <DialogHeader className="border-b border-line p-4 pr-10 text-left sm:p-5 sm:pr-12">
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             Optimise build
           </DialogTitle>
           <DialogDescription>
@@ -250,8 +250,8 @@ export function OptimizerDialog({
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-3xs font-bold uppercase tracking-widest text-[#888]">Optimise for</legend>
-            <div role="radiogroup" aria-label="Optimise for" className="grid grid-cols-3 border border-[#2a2a2a]">
+            <legend className="mb-2 text-3xs font-bold uppercase tracking-widest text-ink-muted">Optimise for</legend>
+            <div role="radiogroup" aria-label="Optimise for" className="grid grid-cols-3 border border-line-2">
               {GOALS.map((option) => {
                 const active = goal === option.key;
                 return (
@@ -262,12 +262,12 @@ export function OptimizerDialog({
                     aria-checked={active}
                     onClick={() => change(setGoal)(option.key)}
                     className={cn(
-                      "flex min-h-14 flex-col items-center justify-center gap-0.5 border-l border-[#2a2a2a] px-2 py-2 first:border-l-0 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]",
-                      active ? "bg-[#9a8866] text-[#070707]" : "text-[#aaa] hover:bg-[#121212] hover:text-[#e6d9b8]"
+                      "flex min-h-14 flex-col items-center justify-center gap-0.5 border-l border-line-2 px-2 py-2 first:border-l-0 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title",
+                      active ? "bg-accent text-base" : "text-ink-soft hover:bg-raised hover:text-ink-title"
                     )}
                   >
                     <span className="text-2xs font-black uppercase tracking-widest">{option.label}</span>
-                    <span className={cn("text-3xs leading-tight", active ? "text-[#070707]/80" : "text-[#666]")}>{option.hint}</span>
+                    <span className={cn("text-3xs leading-tight", active ? "text-base/80" : "text-ink-dim")}>{option.hint}</span>
                   </button>
                 );
               })}
@@ -275,8 +275,8 @@ export function OptimizerDialog({
           </fieldset>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="optimizer-budget" className="text-3xs font-bold uppercase tracking-widest text-[#888]">
-              Max build cost <span className="normal-case tracking-normal text-[#666]">(optional, includes the weapon)</span>
+            <label htmlFor="optimizer-budget" className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
+              Max build cost <span className="normal-case tracking-normal text-ink-dim">(optional, includes the weapon)</span>
             </label>
             <div className="relative">
               <Input
@@ -289,9 +289,9 @@ export function OptimizerDialog({
                 placeholder={goal === "cost" ? "Not used when optimising cost" : "No limit"}
                 className="pr-10 tabular-nums"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#666]">₽</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ink-dim">₽</span>
             </div>
-            <p className="text-xs text-[#666]">
+            <p className="text-xs text-ink-dim">
               {budget !== null && goal !== "cost" ? `${formatRub(budget)} · ` : ""}
               Current build {formatRub(currentCost)}
             </p>
@@ -314,15 +314,15 @@ export function OptimizerDialog({
           </div>
 
           {blocked && (
-            <p className="flex items-center gap-2 border border-[#3a3020] bg-[#0e0b07] px-3 py-2 text-xs text-[#c8b384]">
+            <p className="flex items-center gap-2 border border-accent-line bg-accent-deep px-3 py-2 text-xs text-accent-hi">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               Turn on trader or flea prices in the stats panel{goal === "cost" ? "" : ", or include unpriced parts"}.
             </p>
           )}
 
           {running && (
-            <div aria-live="polite" className="flex items-center gap-3 border border-[#1a1a1a] bg-[#080808] px-3 py-3 text-sm text-[#ccc]">
-              <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-[#9a8866]" />
+            <div aria-live="polite" className="flex items-center gap-3 border border-line bg-base px-3 py-3 text-sm text-ink">
+              <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-accent" />
               {phase.status === "loading"
                 ? `Loading compatible parts${phase.loaded ? ` · ${phase.loaded}` : ""}`
                 : `Searching combinations${phase.step ? ` · ${phase.step} passes` : ""}`}
@@ -339,14 +339,14 @@ export function OptimizerDialog({
           {phase.status === "done" && (
             <section ref={previewRef} aria-label="Optimised preview" className="flex scroll-mt-4 flex-col gap-3">
               {!phase.changed ? (
-                <p className="flex items-center gap-2 border border-[#1a1a1a] bg-[#080808] px-3 py-3 text-sm text-[#ccc]">
-                  <Check className="h-4 w-4 shrink-0 text-[#9a8866]" />
+                <p className="flex items-center gap-2 border border-line bg-base px-3 py-3 text-sm text-ink">
+                  <Check className="h-4 w-4 shrink-0 text-accent" />
                   This build is already the best match for these settings.
                 </p>
               ) : (
                 <>
                   {(!phase.withinBudget || phase.conflicts > 0 || phase.missingRequired > 0 || phase.truncated || stale) && (
-                    <ul className="flex flex-col gap-1 border border-[#3a3020] bg-[#0e0b07] px-3 py-2 text-xs text-[#c8b384]">
+                    <ul className="flex flex-col gap-1 border border-accent-line bg-accent-deep px-3 py-2 text-xs text-accent-hi">
                       {stale && <li>The build changed since this preview. Run the optimiser again.</li>}
                       {!phase.withinBudget && <li>No combination fits the budget. Showing the cheapest build found.</li>}
                       {phase.conflicts > 0 && <li>{phase.conflicts} part conflict{phase.conflicts === 1 ? "" : "s"} could not be resolved.</li>}
@@ -357,7 +357,7 @@ export function OptimizerDialog({
                     </ul>
                   )}
                   <StatDeltaTable rows={phase.deltas} leftLabel="Current" rightLabel="Optimised" />
-                  <h3 className="text-3xs font-bold uppercase tracking-widest text-[#888]">
+                  <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
                     {phase.changes.length} change{phase.changes.length === 1 ? "" : "s"}
                   </h3>
                   <DiffList rows={phase.changes} lookup={phase.lookup} leftLabel="Current" rightLabel="Optimised" />
@@ -367,7 +367,7 @@ export function OptimizerDialog({
           )}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-[#1a1a1a] p-4 sm:flex-row sm:justify-end sm:p-5">
+        <div className="flex flex-col-reverse gap-2 border-t border-line p-4 sm:flex-row sm:justify-end sm:p-5">
           {running ? (
             <Button variant="outline" onClick={reset}>
               Cancel

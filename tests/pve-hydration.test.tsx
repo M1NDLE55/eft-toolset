@@ -12,7 +12,14 @@ vi.mock("@/app/lib/navigation/hooks", () => ({
 }));
 vi.mock("@/app/lib/navigation/image", () => ({ default: () => null }));
 vi.mock("@/app/lib/navigation/link", () => ({
-  default: ({ href, prefetch: _prefetch, children, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) => (
+  default: ({
+    href,
+    prefetch: _prefetch,
+    scroll: _scroll,
+    replace: _replace,
+    children,
+    ...props
+  }: ComponentProps<"a"> & { prefetch?: boolean; scroll?: boolean; replace?: boolean }) => (
     <a {...props} href={String(href)}>
       {children}
     </a>

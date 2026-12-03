@@ -7,6 +7,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import type { BestBuildWeapon } from "@/app/lib/builds/best-builds";
 import { caliberFaq, type Caliber } from "@/app/lib/seo/ammo";
 import { FaqSection } from "@/app/components/seo/faq-section";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export interface CaliberPageData {
   gameMode: GameMode;
@@ -19,7 +20,7 @@ export interface CaliberPageData {
 export function CaliberPage({ data: { gameMode, caliber, weapons } }: { data: CaliberPageData }) {
   const faq = caliberFaq(caliber);
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -28,24 +29,28 @@ export function CaliberPage({ data: { gameMode, caliber, weapons } }: { data: Ca
         ])}
       />
       <JsonLd data={faqPage(faq)} />
-      <nav aria-label="Breadcrumb" className="-mb-4 text-2xs uppercase tracking-widest text-[#777]">
-        <Link href="/ammo" className="hover:text-[#c8b384] hover:underline underline-offset-2">
-          Ammo chart
-        </Link>
-      </nav>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{caliber.name} ammo</h1>
-        <p className="max-w-3xl text-sm text-[#999]">
-          All {caliber.rounds.length} {caliber.name} rounds in Escape from Tarkov, highest penetration first, with
-          damage, armor damage, fragmentation chance, speed, recoil and the cheapest place to buy each.{" "}
-          <ServerModeNote rendered={gameMode} />
-        </p>
-      </header>
+      <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb">
+            <Link href="/ammo" className="hover:text-accent-hi hover:underline underline-offset-2">
+              Ammo chart
+            </Link>
+          </nav>
+        }
+        title={`${caliber.name} ammo`}
+        intro={
+          <>
+            All {caliber.rounds.length} {caliber.name} rounds in Escape from Tarkov, highest penetration first, with
+            damage, armor damage, fragmentation chance, speed, recoil and the cheapest place to buy each.{" "}
+            <ServerModeNote rendered={gameMode} />
+          </>
+        }
+      />
       <AmmoTable caliber={caliber} />
       <FaqSection id="caliber-faq" title={`${caliber.name} ammo questions`} entries={faq} />
       {weapons.length > 0 && (
         <nav aria-labelledby="caliber-weapons" className="flex flex-col gap-2">
-          <h2 id="caliber-weapons" className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+          <h2 id="caliber-weapons" className="text-xs font-bold uppercase tracking-widest text-accent">
             {caliber.name} weapon builds
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -53,7 +58,7 @@ export function CaliberPage({ data: { gameMode, caliber, weapons } }: { data: Ca
               <li key={weapon.id}>
                 <Link
                   href={`/gun-builder/best/${weapon.slug}`}
-                  className="inline-block border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                  className="inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
                 >
                   Best {weapon.shortName} build
                 </Link>

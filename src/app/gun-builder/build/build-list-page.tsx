@@ -99,18 +99,18 @@ function ShoppingList({ build }: { build: GunBuild }) {
       <Link
         data-print-hide
         href={`/gun-builder/${build.id}`}
-        className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc]"
+        className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to build
       </Link>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">Shopping list</p>
-          <h1 className="truncate text-xl font-black uppercase tracking-widest text-[#e6d9b8] sm:text-2xl">
+          <p className="text-2xs font-bold uppercase tracking-widest text-accent">Shopping list</p>
+          <h1 className="truncate text-xl font-black uppercase tracking-widest text-ink-title sm:text-2xl">
             {build.name || "Untitled build"}
           </h1>
-          <p className="truncate text-xs text-[#888]">
+          <p className="truncate text-xs text-ink-muted">
             {weaponName ?? "Loading weapon…"} · {modeLabel(gameMode)} prices
           </p>
         </div>
@@ -124,22 +124,22 @@ function ShoppingList({ build }: { build: GunBuild }) {
         </div>
       </div>
 
-      <div data-print-hide className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2">
+      <div data-print-hide className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-line bg-panel px-3 py-2">
         <PriceSourcesControl priceSources={priceSources} onChange={setPriceSources} />
         <button
           type="button"
           aria-pressed={includeWeapon}
           onClick={() => setIncludeWeapon(!includeWeapon)}
-          className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+          className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span
             aria-hidden
             className={cn(
               "flex h-4 w-7 items-center border p-0.5 transition-colors",
-              includeWeapon ? "justify-end border-[#9a8866] bg-[#9a8866]/20" : "justify-start border-[#3a3a3a]"
+              includeWeapon ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
             )}
           >
-            <span className={cn("h-2.5 w-2.5", includeWeapon ? "bg-[#e6d9b8]" : "bg-[#555]")} />
+            <span className={cn("h-2.5 w-2.5", includeWeapon ? "bg-ink-title" : "bg-ink-faint")} />
           </span>
           Include weapon
         </button>
@@ -151,7 +151,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
           data-print-hide
           className={cn(
             "border px-3 py-2 text-sm",
-            notice.ok ? "border-[#3a3326] bg-[#0f0d0a] text-[#e6d9b8]" : "border-red-900/60 bg-red-950/30 text-red-200"
+            notice.ok ? "border-accent-line bg-accent-deep text-ink-title" : "border-red-900/60 bg-red-950/30 text-red-200"
           )}
         >
           {notice.text}
@@ -168,10 +168,10 @@ function ShoppingList({ build }: { build: GunBuild }) {
         </div>
       )}
 
-      <div className="border border-[#1a1a1a] bg-[#0c0c0c]">
+      <div className="border border-line bg-panel">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="text-3xs font-bold uppercase tracking-widest text-[#888]">
+            <tr className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
               <th scope="col" className="px-3 py-2 text-left font-bold">Part</th>
               <th scope="col" className="hidden w-12 px-2 py-2 text-right font-bold sm:table-cell">Qty</th>
               <th scope="col" className="hidden w-32 px-2 py-2 text-right font-bold sm:table-cell">Trader</th>
@@ -182,7 +182,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
           <tbody>
             {loading && list.rows.every((row) => !row.unitPriceRUB)
               ? Array.from({ length: 6 }, (_, index) => (
-                  <tr key={index} className="border-t border-[#161616]">
+                  <tr key={index} className="border-t border-raised-2">
                     <td colSpan={5} className="px-3 py-2.5">
                       <span className="block h-8 w-full animate-shimmer" />
                     </td>
@@ -191,10 +191,10 @@ function ShoppingList({ build }: { build: GunBuild }) {
               : list.rows.map((row) => {
                   const item = items.get(row.itemId);
                   return (
-                    <tr key={row.itemId} className="border-t border-[#161616] align-middle">
+                    <tr key={row.itemId} className="border-t border-raised-2 align-middle">
                       <td className="px-3 py-2">
                         <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-9 w-12 shrink-0 items-center justify-center bg-[#050505]">
+                          <span className="flex h-9 w-12 shrink-0 items-center justify-center bg-well">
                             {item?.gridImageLink && (
                               <Image src={item.gridImageLink} alt="" width={48} height={36} className="h-full w-full object-contain p-0.5" />
                             )}
@@ -204,45 +204,45 @@ function ShoppingList({ build }: { build: GunBuild }) {
                               <ItemRundownLink
                                 item={{ name: row.name, normalizedName: row.normalizedName }}
                                 prefetch={false}
-                                className="line-clamp-2 text-sm font-semibold text-[#ddd] hover:text-[#e6d9b8] hover:underline"
+                                className="line-clamp-2 text-sm font-semibold text-ink-strong hover:text-ink-title hover:underline"
                               >
                                 {row.name}
                               </ItemRundownLink>
                             ) : (
-                              <span className="text-sm text-[#888]">{row.name}</span>
+                              <span className="text-sm text-ink-muted">{row.name}</span>
                             )}
-                            <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-[#777] sm:hidden">
+                            <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-ink-low sm:hidden">
                               {row.count > 1 && <span>×{row.count}</span>}
                               {row.withWeapon > 0 && <span>+{row.withWeapon} with weapon</span>}
-                              <span className={cn(row.source === "trader" && "text-[#c8b384]")}>
+                              <span className={cn(row.source === "trader" && "text-accent-hi")}>
                                 Trader {formatRub(row.traderPriceRUB)}
                                 {row.traderName ? ` · ${traderLabel(row.traderName, row.traderLevel)}` : ""}
                               </span>
-                              <span className={cn(row.source === "flea" && "text-[#c8b384]")}>Flea {formatRub(row.fleaPriceRUB)}</span>
+                              <span className={cn(row.source === "flea" && "text-accent-hi")}>Flea {formatRub(row.fleaPriceRUB)}</span>
                             </span>
                             {row.isWeapon && (
-                              <span className="hidden text-3xs font-bold uppercase tracking-widest text-[#9a8866] sm:block">
+                              <span className="hidden text-3xs font-bold uppercase tracking-widest text-accent sm:block">
                                 {row.offer?.preset || (row.source === "flea" && pricing.preset) ? "Weapon · default preset" : "Weapon"}
                               </span>
                             )}
                             {row.withWeapon > 0 && (
-                              <span className="hidden text-3xs font-bold uppercase tracking-widest text-[#9a8866] sm:block">
+                              <span className="hidden text-3xs font-bold uppercase tracking-widest text-accent sm:block">
                                 {row.count > 0 ? `${row.withWeapon} comes with the weapon` : "Comes with the weapon"}
                               </span>
                             )}
                           </span>
                         </span>
                       </td>
-                      <td className="hidden px-2 py-2 text-right tabular-nums text-[#ccc] sm:table-cell">{row.count}</td>
+                      <td className="hidden px-2 py-2 text-right tabular-nums text-ink sm:table-cell">{row.count}</td>
                       <td
                         className={cn(
                           "hidden px-2 py-2 text-right tabular-nums sm:table-cell",
-                          row.source === "trader" ? "font-bold text-[#e6d9b8]" : "text-[#888]"
+                          row.source === "trader" ? "font-bold text-ink-title" : "text-ink-muted"
                         )}
                       >
                         {formatRub(row.traderPriceRUB)}
                         {row.traderName && (
-                          <span className="flex items-center justify-end gap-1 text-3xs font-normal text-[#9a8866]" title={taskHint(row.traderTask)}>
+                          <span className="flex items-center justify-end gap-1 text-3xs font-normal text-accent" title={taskHint(row.traderTask)}>
                             {traderLabel(row.traderName, row.traderLevel)}
                             {row.traderTask && <Lock aria-label={taskHint(row.traderTask)} className="h-2.5 w-2.5 shrink-0" />}
                           </span>
@@ -251,14 +251,14 @@ function ShoppingList({ build }: { build: GunBuild }) {
                       <td
                         className={cn(
                           "hidden px-2 py-2 text-right tabular-nums sm:table-cell",
-                          row.source === "flea" ? "font-bold text-[#e6d9b8]" : "text-[#888]"
+                          row.source === "flea" ? "font-bold text-ink-title" : "text-ink-muted"
                         )}
                       >
                         {formatRub(row.fleaPriceRUB)}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
-                        <span className="block font-black text-[#e6d9b8]">{formatRub(row.subtotalRUB)}</span>
-                        <span className="block text-3xs uppercase tracking-widest text-[#666]">
+                        <span className="block font-black text-ink-title">{formatRub(row.subtotalRUB)}</span>
+                        <span className="block text-3xs uppercase tracking-widest text-ink-dim">
                           {row.source ?? (row.count === 0 ? "with weapon" : noSources ? "no source" : "no price")}
                         </span>
                       </td>
@@ -267,17 +267,17 @@ function ShoppingList({ build }: { build: GunBuild }) {
                 })}
           </tbody>
           <tfoot>
-            <tr className="border-t border-[#2a2a2a] bg-[#0f0d0a]">
-              <th scope="row" colSpan={1} className="px-3 py-3 text-left text-2xs font-bold uppercase tracking-widest text-[#aaa]">
+            <tr className="border-t border-line-2 bg-accent-deep">
+              <th scope="row" colSpan={1} className="px-3 py-3 text-left text-2xs font-bold uppercase tracking-widest text-ink-soft">
                 Total · {list.itemCount} item{list.itemCount === 1 ? "" : "s"}
                 {list.unpricedCount > 0 && (
-                  <span className="block text-3xs font-normal normal-case tracking-normal text-[#c8b384]">
+                  <span className="block text-3xs font-normal normal-case tracking-normal text-accent-hi">
                     {list.unpricedCount} without a price from the selected sources
                   </span>
                 )}
               </th>
               <td colSpan={3} className="hidden sm:table-cell" />
-              <td className="px-3 py-3 text-right text-base font-black tabular-nums text-[#e6d9b8]">
+              <td className="px-3 py-3 text-right text-base font-black tabular-nums text-ink-title">
                 {noSources ? "—" : formatRub(list.totalRUB)}
               </td>
             </tr>
@@ -285,17 +285,17 @@ function ShoppingList({ build }: { build: GunBuild }) {
         </table>
       </div>
       {ammo && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2 text-sm">
-          <span className="text-3xs font-bold uppercase tracking-widest text-[#888]">Ammo</span>
-          <ItemRundownLink item={ammo} prefetch={false} className="min-w-0 truncate font-semibold text-[#ddd] hover:text-[#e6d9b8] hover:underline">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-panel px-3 py-2 text-sm">
+          <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Ammo</span>
+          <ItemRundownLink item={ammo} prefetch={false} className="min-w-0 truncate font-semibold text-ink-strong hover:text-ink-title hover:underline">
             {ammo.name}
           </ItemRundownLink>
-          <span className="tabular-nums text-[#ccc]">{formatRub(ammoPrice?.price ?? null)} per round</span>
+          <span className="tabular-nums text-ink">{formatRub(ammoPrice?.price ?? null)} per round</span>
           {ammoPrice && <PriceSource shown={ammoPrice} className="text-xs" />}
-          <span className="text-xs text-[#666]">Not included in the total</span>
+          <span className="text-xs text-ink-dim">Not included in the total</span>
         </p>
       )}
-      <p className="text-xs text-[#666]">
+      <p className="text-xs text-ink-dim">
         Best uses the cheaper of your selected sources. Prices refresh every 15 minutes.
       </p>
     </div>

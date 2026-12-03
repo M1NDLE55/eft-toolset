@@ -172,7 +172,7 @@ export function MapCanvas({
   }
 
   return (
-    <div className={cn("relative h-full w-full bg-[#050505]", className)}>
+    <div className={cn("relative h-full w-full bg-well", className)}>
       <div
         ref={containerRef}
         className="rp-map h-full w-full"
@@ -182,7 +182,7 @@ export function MapCanvas({
       />
       {!baseReady && !baseError && (
         <div className="pointer-events-none absolute inset-0 z-500 flex items-center justify-center">
-          <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-[#666]">
+          <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-ink-dim">
             Loading {config.name}
           </span>
         </div>
@@ -190,12 +190,12 @@ export function MapCanvas({
       {baseError && (
         <div
           role="alert"
-          className="absolute bottom-20 left-1/2 z-1001 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-3 border border-red-900/60 bg-[#090909]/95 py-1 pl-3 pr-1 text-xs text-red-200 sm:bottom-3"
+          className="absolute bottom-20 left-1/2 z-1001 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-3 border border-red-900/60 bg-base/95 py-1 pl-3 pr-1 text-xs text-red-200 sm:bottom-3"
         >
           <span className="min-w-0">{baseError}</span>
           <button
             type="button"
-            className="h-9 shrink-0 px-3 text-3xs font-bold uppercase tracking-widest text-[#ccc] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+            className="h-9 shrink-0 px-3 text-3xs font-bold uppercase tracking-widest text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
             onClick={retry}
           >
             Retry

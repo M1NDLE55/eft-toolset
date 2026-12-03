@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { GUN_BUILDER_TITLE, GUN_BUILDER_DESCRIPTION } from "@/app/lib/seo/site-copy";
+import { PAGE_MAIN } from "@/app/components/global/page-header";
 
 export const GUN_BUILDER_LAYOUT_METADATA: Metadata = {
   title: "Gun builder",
@@ -22,7 +23,7 @@ export const GUN_BUILDER_LAYOUT_METADATA: Metadata = {
 
 export function GunBuilderLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-w-0 flex-1 justify-center p-4 pb-10">
+    <main className={PAGE_MAIN}>
       {children}
     </main>
   );
