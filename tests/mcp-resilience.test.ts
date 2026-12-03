@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { mcpPost as POST } from "./mcp-post";
 import { createEftMcpServer } from "@/app/lib/mcp/server";
+import { readableDuration } from "@/app/lib/mcp/status";
 import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache, settleTarkovRefreshes } from "@/app/lib/api/tarkov-server";
 import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
@@ -150,6 +151,28 @@ describe("MCP results with tarkov.dev up", () => {
       source: "tarkov.dev",
       state: "fresh",
       refreshAfterSeconds: 300,
+      refreshAfter: "5 minutes",
+      age: expect.stringMatching(/^\d+ seconds?$/),
+      retryAfter: null,
     });
+  });
+});
+
+describe("readable durations", () => {
+  it("words seconds in the unit a person would use", () => {
+    expect([null, 1, 45, 89, 90, 2_340, 5_399, 5_400, 7_200, 172_799, 172_800, 864_000].map(readableDuration)).toEqual([
+      null,
+      "1 second",
+      "45 seconds",
+      "89 seconds",
+      "2 minutes",
+      "39 minutes",
+      "90 minutes",
+      "2 hours",
+      "2 hours",
+      "48 hours",
+      "2 days",
+      "10 days",
+    ]);
   });
 });

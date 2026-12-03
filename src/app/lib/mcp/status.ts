@@ -7,6 +7,20 @@ import type { ToolContext } from "./context";
 import { toolDefiner } from "./define-tool";
 import { getDataStatusOutput } from "./output-schemas";
 
+/** "39 minutes" for 2,340 seconds, so callers quote ages without converting units. */
+export function readableDuration(seconds: number | null): string | null {
+  if (seconds === null) return null;
+  const [amount, unit] =
+    seconds < 90 ? [seconds, "second"] : seconds < 90 * 60 ? [seconds / 60, "minute"] : seconds < 48 * 3600 ? [seconds / 3600, "hour"] : [seconds / 86_400, "day"];
+  const rounded = Math.round(amount);
+  return `${rounded} ${unit}${rounded === 1 ? "" : "s"}`;
+}
+
+/** Readable twins of a status row's seconds fields, to sit beside them. */
+function readableAges(row: { ageSeconds: number | null; retryAfterSeconds: number | null }) {
+  return { age: readableDuration(row.ageSeconds), retryAfter: readableDuration(row.retryAfterSeconds) };
+}
+
 export function registerStatusTools(server: McpServer, context: ToolContext) {
   const define = toolDefiner(server, context);
   define(
@@ -37,8 +51,8 @@ export function registerStatusTools(server: McpServer, context: ToolContext) {
           catalog: "1 hour (changes with game patches)",
         },
         // With the price feed on, items is only read for what changes with patches, so it isn't refreshed on a timer.
-        datasets: datasets.map((dataset) => ({ ...dataset })),
-        priceFeed: feeds.map((feed) => ({ ...feed })),
+        datasets: datasets.map((dataset) => ({ ...dataset, ...readableAges(dataset), refreshAfter: readableDuration(dataset.refreshAfterSeconds) })),
+        priceFeed: feeds.map((feed) => ({ ...feed, ...readableAges(feed) })),
       };
     }
   );

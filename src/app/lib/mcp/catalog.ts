@@ -282,7 +282,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Data status",
         summary: "How fresh this server's tarkov.dev data is, and whether tarkov.dev can be reached.",
         description:
-          "How fresh this server's copy of each tarkov.dev dataset is, its freshness target, and whether refreshing it is failing (with retryAfterSeconds). Makes no requests: check it before a scheduled run or after an upstream_unavailable error.",
+          "How fresh this server's copy of each tarkov.dev dataset is (with readable ages), its freshness target, and whether refreshing it is failing (with retryAfterSeconds). Makes no requests: check it before a scheduled run or after an upstream_unavailable error.",
       },
     ],
   },

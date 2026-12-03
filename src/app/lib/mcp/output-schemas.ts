@@ -570,10 +570,13 @@ export const getDataStatusOutput = result({
       source: z.enum(["tarkov.dev", "deployment"]).nullable(),
       asOf: maybeText,
       ageSeconds: maybeNum,
+      age: maybeText.describe('ageSeconds in words, e.g. "39 minutes".'),
       refreshAfterSeconds: num,
+      refreshAfter: maybeText,
       state: z.enum(["fresh", "refreshing", "due", "failing", "not loaded"]),
       lastError: maybeText,
       retryAfterSeconds: maybeNum,
+      retryAfter: maybeText,
     })
   ),
   /** The shared price-only feed each instance reads prices from; "off" where it isn't used (then prices come from items). */
@@ -584,9 +587,11 @@ export const getDataStatusOutput = result({
       loaded: bool,
       asOf: maybeText,
       ageSeconds: maybeNum,
+      age: maybeText,
       state: z.enum(["off", "fresh", "refreshing", "due", "failing", "not loaded"]),
       lastError: maybeText,
       retryAfterSeconds: maybeNum,
+      retryAfter: maybeText,
     })
   ).optional(),
 });
