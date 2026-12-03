@@ -12,12 +12,21 @@ export const EDGE_TTL = {
   prices: 300,
   /** A priced page asked for a price version it couldn't be rendered from yet: kept only until it can. */
   behind: 15,
-  /** Item pages (prices also refresh in the browser), best and Gunsmith builds. */
+  /**
+   * Item pages. Their prices are pushed to the open page (live-prices.ts) and aren't marked up for
+   * search engines, so the HTML's own prices only matter until the page is up.
+   */
+  items: 86_400,
+  /** Best and Gunsmith builds: picked by price, so a build can change when prices do. */
   builds: 21_600,
   /** Quests, the keys hub, raid-planner maps, the sitemap. */
   daily: 86_400,
   /** Pages whose HTML depends only on the code: kept until the next deployment, a year at most. */
   static: 31_536_000,
+  /** A permanent redirect a page answers with (an item's old name link): changes only when the item is renamed. */
+  redirect: 7 * 86_400,
+  /** The longest a page's 404 is kept, never served stale, so an item tarkov.dev adds gets its page soon. */
+  notFound: 600,
 } as const;
 
 export function edgeCacheHeaders(seconds: number): Record<string, string> {

@@ -1,10 +1,21 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TARKOV_OPERATIONS } from "@/app/lib/api/operations";
-import { clearTarkovResourceCache, executeTarkovOperation } from "@/app/lib/api/tarkov-server";
+import {
+  clearTarkovResourceCache,
+  executeTarkovOperation,
+  getMapDetails,
+  getQuestList,
+  settleTarkovRefreshes,
+  tarkovDataStatus,
+} from "@/app/lib/api/tarkov-server";
+import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
+import { rebuildItemIndexes } from "../scripts/build-tarkov-snapshot.mjs";
+import { writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
 import { isKeyInfo, itemDetailQuery } from "@/app/lib/cache/fetcher";
 import type { ComposedItem } from "@/app/lib/cache/types";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
@@ -111,6 +122,48 @@ describe("item.detail for keys", () => {
     await detail("Test Rifle");
     const urls = vi.mocked(globalThis.fetch).mock.calls.map(([input]) => new URL(String(input)).pathname);
     expect(urls.some((path) => path.endsWith("/maps"))).toBe(false);
+  });
+});
+
+describe("item pages with the deployment's map lookup", () => {
+  let snapshotDir: string | undefined;
+  const mapsLoaded = () =>
+    tarkovDataStatus(["regular"]).filter((status) => status.loaded && status.dataset.startsWith("maps")).map((status) => status.dataset);
+
+  /** The deployment snapshot of the fixtures, fetched ageMs ago, with its item indexes and map lookups. */
+  async function deploy(ageMs: number) {
+    snapshotDir = await writeTarkovSnapshot(fixtures, ageMs);
+    await rebuildItemIndexes(snapshotDir, { info: () => undefined, warn: () => undefined });
+    clearTarkovResourceCache();
+  }
+
+  afterEach(async () => {
+    await settleTarkovRefreshes();
+    setTarkovSnapshotDirForTests(null);
+    if (snapshotDir) await rm(snapshotDir, { recursive: true, force: true });
+    snapshotDir = undefined;
+    vi.useRealTimers();
+  });
+
+  it("give keys and quests the maps the maps file gave, without loading it", async () => {
+    const fromFile = { key: (await detail("Tanker key")).key, quests: await getQuestList("regular") };
+    await deploy(60_000);
+    expect((await detail("Tanker key")).key).toEqual(fromFile.key);
+    expect(await getQuestList("regular")).toEqual(fromFile.quests);
+    expect(mapsLoaded()).toEqual([]);
+  });
+
+  it("follow a newer maps copy this instance holds", async () => {
+    await deploy(2 * 60 * 60_000);
+    expect((await detail("Tanker key")).key?.maps).toHaveLength(2);
+    // A new lock in tarkov.dev's maps file, which the map planner brings in.
+    const maps = fixtures.maps.data.maps as Record<string, { locks: unknown[] }>;
+    maps.customs.locks.push({ key: TANKER, position: { x: 4, y: 5, z: 6 } });
+    clearTarkovResourceCache();
+    await getMapDetails("regular", "customs");
+    await settleTarkovRefreshes();
+    expect(mapsLoaded()).toEqual(["maps", "maps_en"]);
+    expect((await detail("Tanker key")).key?.maps).toContainEqual({ key: "customs", name: "Customs", locks: 2 });
   });
 });
 

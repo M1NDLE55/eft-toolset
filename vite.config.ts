@@ -8,6 +8,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { CLIENT_BUILD_TARGET, findTooNewApis } from "./scripts/browser-support.mjs";
+import { validationStamp } from "./scripts/validation-stamp.mjs";
 import { DATA_ASSET_PREFIX } from "./src/app/lib/server/data-asset-prefix.ts";
 import { PRERENDERED_PAGES } from "./src/app/lib/seo/prerendered-pages.ts";
 import { staticAssetHeaders } from "./src/app/lib/security/static-headers.ts";
@@ -123,10 +124,13 @@ function browserSupportCheck(): Plugin {
 
 /** Names this build, so the edge page cache never mixes two deployments' pages. */
 const BUILD_ID = process.env.EFT_BUILD_ID ?? `${Date.now().toString(36)}`;
+const VALIDATION_STAMP = await validationStamp();
 
 export default defineConfig({
   define: {
     "import.meta.env.EFT_BUILD_ID": JSON.stringify(BUILD_ID),
+    // The tarkov.dev copies the snapshot build checked carry the same stamp (src/app/lib/api/validation-stamp.ts).
+    "import.meta.env.EFT_VALIDATION_STAMP": JSON.stringify(VALIDATION_STAMP),
     // Local end-to-end runs of a built bundle under `wrangler dev` (EFT_LOCAL_E2E=1 at build time):
     // keeps the development sign-in, which still needs DEV_AUTH=1 at runtime. Never set for deploys.
     "import.meta.env.EFT_LOCAL_E2E": JSON.stringify(process.env.EFT_LOCAL_E2E === "1"),
