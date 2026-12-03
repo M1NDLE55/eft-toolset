@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textured Gradients Deck</title>
+<style>
+:root{--bg:#121211;--panel:#1b1b19;--line:#32312d;--fg:#ecebe6;--muted:#9c988e;--accent:#c8b384;color-scheme:dark;
+--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);padding:20px 16px 32px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font-size:20px;margin:0;font-weight:700}
+.hint{color:var(--muted);font-size:12px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);width:64px;flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{padding:7px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;flex:1;min-width:0}
+.chip{position:relative;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--panel);aspect-ratio:1/1.35}
+.chip canvas,.chip .flat{display:block;width:100%;height:100%}
+.chip .flat{background:linear-gradient(#0e0e0e,#131313);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.chip span.n{position:absolute;left:4px;top:3px;font:10px var(--mono);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.chip[aria-pressed="true"]{border-color:var(--fg)}
+.stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);aspect-ratio:1440/900}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
+.stage img.on{opacity:1}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:18px;opacity:.85}
+.nav.prev{left:10px}.nav.next{right:10px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 32px;align-items:start}
+@media (max-width:720px){.cap{grid-template-columns:minmax(0,1fr)}}
+.cap h2{font-size:24px;margin:0}
+.meta{color:var(--accent);font-weight:600;margin:2px 0 10px}
+.sw{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.sw span{width:72px;padding:22px 6px 4px;font:10px var(--mono)}
+.swl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 4px}
+.note{color:var(--muted);font-size:12px;margin:0;max-width:90ch}
+.preview{width:180px;height:220px;border-radius:8px;border:1px solid var(--line);display:block}
+</style>
+<div class="wrap">
+  <div class="top"><h1>Textured gradients in EFT Toolset</h1>
+    <div class="hint"><kbd>←</kbd> <kbd>→</kbd> gradient &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> page &nbsp; <kbd>S</kbd> what to show &nbsp; hold <kbd>C</kbd> for the current look</div></div>
+  <div class="row"><span class="label">Gradient</span><div class="chips" id="chips"></div></div>
+  <div class="row"><span class="label">Page</span><div class="seg" id="pages"></div></div>
+  <div class="row"><span class="label">Show</span><div class="seg" id="modes"></div></div>
+  <div class="stage" id="stage">
+    <button class="nav prev" id="prev" aria-label="Previous gradient">‹</button>
+    <button class="nav next" id="next" aria-label="Next gradient">›</button>
+  </div>
+  <div class="cap">
+    <div><h2 id="name"></h2><div class="meta" id="meta"></div><div class="swl">Gradient stops</div><div class="sw" id="sw"></div><div class="swl">App palette made from them</div><div class="sw" id="tok"></div></div>
+    <canvas class="preview" id="preview" width="180" height="220" aria-label="Texture close-up"></canvas>
+  </div>
+  <p class="note">Screenshots of the real site (Classic style). <b>Palette</b> replaces every colour the app uses (surfaces, borders, text, titles and the accent family) with a palette made from the gradient: surfaces from its darkest stop, the accent from its most saturated stop and titles from its lightest, at the same lightness levels Rustic and Steel use so text stays as readable. <b>Palette + texture</b> adds the gradient’s texture faintly behind the page. <b>Palette + bright texture</b> has the palette with the texture at full strength behind the page. <b>Backdrop only</b> is the earlier version: Rustic colours with the gradient painted behind the page. The palettes are generated by <code>make-palettes.py</code>; <code>palettes.css</code> has them in the same format as the app’s Steel palette. The gradients and their settings come from the “20 textured gradients” set by @heydamir; the textures are redrawn in <code>textures.js</code>, so they're close to the originals, not exact.</p>
+</div>
+<script src="textures.js"></script>
+<script src="palettes.js"></script>
+<script>
+const G=[{id:"current",name:"Current",effect:"No texture",setting:"Today's Rustic background",stops:[]},...TEXTURED_GRADIENTS];
+const PAGES=[["home","Home"],["item","Item page"],["quests","Quests"],["maps","Raid planner"]];
+const MODES=[["palette","Palette"],["textured","Palette + texture"],["vivid","Palette + bright texture"],["full","Backdrop only"],["subtle","Backdrop only, subtle"]];
+let gi=1,pi=0,mi=0,flash=false;
+try{const h=decodeURIComponent(location.hash.slice(1)).split("/");const a=G.findIndex(g=>g.id===h[0]),b=PAGES.findIndex(p=>p[0]===h[1]),c=MODES.findIndex(m=>m[0]===h[2]);if(a>=0)gi=a;if(b>=0)pi=b;if(c>=0)mi=c}catch(e){}
+const $=id=>document.getElementById(id),stage=$("stage"),imgs={};
+const key=(g,p,m)=>g==="current"?`current-${p}`:`${g}-${p}-${m}`;
+function img(k){if(!imgs[k]){const im=new Image();im.alt="";im.src=`shots/${k}.webp`;stage.insertBefore(im,$("prev"));imgs[k]=im}return imgs[k]}
+// Chips: a live close-up of each texture.
+G.forEach((g,i)=>{const b=document.createElement("button");b.className="chip";b.title=g.name+(g.stops.length?` · ${g.effect}`:"");b.setAttribute("aria-label",g.name);
+  if(g.stops.length){const full=paintTexture(document.createElement("canvas"),g,{width:64,height:240});const c=document.createElement("canvas");c.width=64;c.height=86;c.getContext("2d").drawImage(full,0,0,64,240,0,0,64,86);b.appendChild(c)}
+  else{const d=document.createElement("div");d.className="flat";d.textContent="Now";b.appendChild(d)}
+  const n=document.createElement("span");n.className="n";n.textContent=i===0?"":String(i).padStart(2,"0");b.appendChild(n);
+  b.onclick=()=>{gi=i;render()};$("chips").appendChild(b)});
+function seg(host,list,cur,set){host.innerHTML="";list.forEach(([,label],i)=>{const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",i===cur);b.onclick=()=>set(i);host.appendChild(b)})}
+function render(){
+  const g=G[flash?0:gi],p=PAGES[pi][0],m=MODES[mi][0],k=key(g.id,p,m);
+  img(k);for(const q of PAGES)img(key(G[gi].id,q[0],m));for(const t of [G[(gi+1)%G.length],G[(gi+G.length-1)%G.length]])img(key(t.id,p,m));
+  for(const kk in imgs)imgs[kk].classList.toggle("on",kk===k);
+  [...$("chips").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===(flash?0:gi)));
+  seg($("pages"),PAGES,pi,i=>{pi=i;render()});seg($("modes"),MODES,mi,i=>{mi=i;render()});
+  $("name").textContent=(gi&&!flash?String(gi).padStart(2,"0")+" · ":"")+g.name;
+  $("meta").textContent=g.stops.length?`${g.effect} · ${g.setting}`:g.setting;
+  const T=GRADIENT_PALETTES[g.id]?.tokens;const fg=c=>parseInt(c.slice(1,3),16)*.3+parseInt(c.slice(3,5),16)*.59+parseInt(c.slice(5,7),16)*.11>140?"#111":"#fff";
+  $("tok").innerHTML=T?[["base","base"],["panel","panel"],["line-2","line"],["ink-muted","muted"],["ink","text"],["ink-title","title"],["accent","accent"],["accent-hi","accent hi"]].map(([k,l])=>`<span style="background:${T[k]};color:${fg(T[k])}">${l}<br>${T[k]}</span>`).join(""):"";
+  $("tok").previousElementSibling.style.display=$("sw").previousElementSibling.style.display=T?"block":"none";
+  $("sw").innerHTML=g.stops.map((c,i)=>`<span style="background:${c};color:${parseInt(c.slice(1,3),16)*.3+parseInt(c.slice(3,5),16)*.59+parseInt(c.slice(5,7),16)*.11>140?"#111":"#fff"}">${i*25}%<br>${c}</span>`).join("");
+  const pv=$("preview");pv.style.display=g.stops.length?"block":"none";
+  if(g.stops.length){const full=paintTexture(document.createElement("canvas"),g,{width:180,height:900});pv.getContext("2d").drawImage(full,0,340,180,220,0,0,180,220)}
+  try{history.replaceState(null,"","#"+[G[gi].id,p,m].join("/"))}catch(e){}
+}
+const step=d=>{gi=(gi+d+G.length)%G.length;render()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k==="ArrowRight")step(1);else if(k==="ArrowLeft")step(-1);
+  else if(k==="ArrowDown"){pi=(pi+1)%PAGES.length;render()}else if(k==="ArrowUp"){pi=(pi+PAGES.length-1)%PAGES.length;render()}
+  else if(k==="s"||k==="S"){mi=(mi+1)%MODES.length;render()}
+  else if(k==="c"||k==="C"){if(!flash){flash=true;render()}}else return;e.preventDefault()});
+addEventListener("keyup",e=>{if((e.key==="c"||e.key==="C")&&flash){flash=false;render()}});
+render();
+</script>
+</html>

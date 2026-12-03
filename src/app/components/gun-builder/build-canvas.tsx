@@ -199,23 +199,23 @@ function TreeCanvas({
   }
 
   const toolButton =
-    "flex h-8 w-8 items-center justify-center text-[#888] transition-colors hover:bg-[#151515] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] disabled:pointer-events-none disabled:opacity-40";
+    "flex h-8 w-8 items-center justify-center text-ink-muted transition-colors hover:bg-raised-2 hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div
       ref={shellRef}
       className={cn(
-        "relative border border-[#1a1a1a] bg-[#070707]",
+        "relative border border-line bg-base",
         isFullscreen && "flex h-screen w-screen flex-col"
       )}
     >
-      <div className="absolute right-2 top-2 z-10 flex items-center border border-[#1a1a1a] bg-[#0c0c0c]/95 backdrop-blur-sm">
+      <div className="absolute right-2 top-2 z-10 flex items-center border border-line bg-panel/95 backdrop-blur-sm">
         <button type="button" className={toolButton} onClick={() => zoomTo(scale / 1.2)} disabled={scale <= MIN_ZOOM} aria-label="Zoom out">
           <ZoomOut className="h-4 w-4" />
         </button>
         <button
           type="button"
-          className="h-8 min-w-12 px-1 text-3xs font-bold tabular-nums tracking-widest text-[#888] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866]"
+          className="h-8 min-w-12 px-1 text-3xs font-bold tabular-nums tracking-widest text-ink-muted hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           onClick={() => zoomTo(1)}
           aria-label="Reset zoom to 100%"
         >
@@ -224,12 +224,12 @@ function TreeCanvas({
         <button type="button" className={toolButton} onClick={() => zoomTo(scale * 1.2)} disabled={scale >= MAX_ZOOM} aria-label="Zoom in">
           <ZoomIn className="h-4 w-4" />
         </button>
-        <button type="button" className={cn(toolButton, "border-l border-[#1a1a1a]")} onClick={fit} aria-label="Fit tree to width">
+        <button type="button" className={cn(toolButton, "border-l border-line")} onClick={fit} aria-label="Fit tree to width">
           <Scan className="h-4 w-4" />
         </button>
         <button
           type="button"
-          className={cn(toolButton, "border-l border-[#1a1a1a]")}
+          className={cn(toolButton, "border-l border-line")}
           onClick={toggleFullscreen}
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
@@ -257,7 +257,7 @@ function TreeCanvas({
                     key={edge.id}
                     d={`M ${edge.x1} ${edge.y1} H ${mid} V ${edge.y2} H ${edge.x2}`}
                     fill="none"
-                    stroke={edge.empty ? "#333" : "#9a8866"}
+                    stroke={edge.empty ? "var(--color-line-3)" : "var(--color-accent)"}
                     strokeOpacity={edge.empty ? 1 : 0.6}
                     strokeWidth="1"
                   />
@@ -301,20 +301,20 @@ function TreeList({
       aria-label="Build parts"
       aria-describedby="build-tree-keys"
       onKeyDown={(event) => handleTreeKeys(event, flow.nodes)}
-      className="flex flex-col border border-[#1a1a1a] bg-[#070707] p-2"
+      className="flex flex-col border border-line bg-base p-2"
     >
       {flow.nodes.map((node) => (
         <li key={node.id} className="flex items-stretch">
           {node.ancestorGuides.map((hasSibling, index) => (
             <span key={index} className="relative w-3 shrink-0" aria-hidden>
-              {hasSibling && <span className="absolute inset-y-0 left-1/2 w-px bg-[#9a8866]/40" />}
+              {hasSibling && <span className="absolute inset-y-0 left-1/2 w-px bg-accent/40" />}
             </span>
           ))}
           {node.path.length > 0 && (
             <span className="relative w-3 shrink-0" aria-hidden>
-              <span className="absolute left-1/2 top-0 h-1/2 w-px bg-[#9a8866]/40" />
-              <span className="absolute left-1/2 right-0 top-1/2 h-px bg-[#9a8866]/40" />
-              {!node.isLastChild && <span className="absolute bottom-0 left-1/2 top-1/2 w-px bg-[#9a8866]/40" />}
+              <span className="absolute left-1/2 top-0 h-1/2 w-px bg-accent/40" />
+              <span className="absolute left-1/2 right-0 top-1/2 h-px bg-accent/40" />
+              {!node.isLastChild && <span className="absolute bottom-0 left-1/2 top-1/2 w-px bg-accent/40" />}
             </span>
           )}
           <div className="flex min-w-0 flex-1 py-0.5">

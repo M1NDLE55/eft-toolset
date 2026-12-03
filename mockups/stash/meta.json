@@ -1,0 +1,14 @@
+{
+  "id": "stash",
+  "name": "Stash",
+  "tagline": "Native to the inventory",
+  "blurb": "The toolset as an extension of Tarkov's own inventory UI: items are slot-sized tiles on a visible cell grid, and every page is a set of thin-barred windows docked edge to edge. It replaces the top nav and stacked bordered boxes with a fixed icon rail, a slim search strip and dense tiled layouts such as an inspect-item window, a trader-tabbed task screen and a weapon-modding view.",
+  "specs": {
+    "Type": "Rajdhani (headings, labels, figures) + IBM Plex Sans (body), tabular numerals",
+    "Corners": "0px, 2px on controls",
+    "Spacing": "Dense 4/8px scale, 1px seams between docked windows, 72px stash cell",
+    "Navigation": "Fixed left icon rail with PVP/PVE and account at the foot, slim top strip for breadcrumb and search",
+    "Mode": "Dark"
+  },
+  "swatches": ["#161a1e", "#1c2126", "#333c45", "#838d97", "#cfc08f", "#e1e5e8"]
+}

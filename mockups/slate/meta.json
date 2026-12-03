@@ -1,0 +1,14 @@
+{
+  "id": "slate",
+  "name": "Slate",
+  "tagline": "Calm, rounded, bento-first",
+  "blurb": "A soft, spacious consumer-app direction: lifted graphite surfaces separated by tone instead of borders, big radii, sentence-case type in one sans and a single apricot accent. It replaces the top nav bar, square bordered boxes and tracked uppercase labels with a floating sidebar, a centred command search and bento pages built around one dominant hero card.",
+  "specs": {
+    "Type": "Geist, sentence case, 15px base, tabular figures, tight display sizes",
+    "Corners": "20px cards, 14px inner panels, 11px controls, full pills",
+    "Spacing": "4px scale, 24px card padding, 16px bento gaps",
+    "Navigation": "Floating rounded sidebar with recents, PVP/PVE and account; centred command search",
+    "Mode": "Dark"
+  },
+  "swatches": ["#1b1d21", "#24272c", "#393e45", "#9096a0", "#f6a55c", "#f3f4f6"]
+}

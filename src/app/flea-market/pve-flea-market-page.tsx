@@ -5,6 +5,7 @@ import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import type { PriceHighlights } from "@/app/lib/api/tarkov-server";
 import { UseModeButton } from "@/components/game-mode/use-mode-button";
 import { FaqSection } from "@/app/components/seo/faq-section";
+import { PageHeader } from "@/app/components/global/page-header";
 
 const TITLE = "Tarkov PVE Flea Market Prices: Live PVE Item Values";
 const DESCRIPTION =
@@ -47,22 +48,24 @@ export function PveFleaMarketPage({ highlights }: { highlights: PriceHighlights 
         ])}
       />
       <JsonLd data={faqPage(FAQ)} />
-      <div className="flex flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
-        <h1 className="text-sm font-bold uppercase tracking-widest text-[#c8b384]">Tarkov PVE flea market prices</h1>
-        <p className="text-sm text-[#999]">
-          Live flea market prices for Escape from Tarkov PVE. To check any item, switch the header to PVE and{" "}
-          <Link href="/item" className="text-[#c8b384] underline underline-offset-2">
-            search the item prices
-          </Link>
-          : every item shows its PVE flea and trader prices, the best place to sell it, and the tasks and hideout upgrades
-          that need it.
-        </p>
-        <UseModeButton mode="pve" />
-      </div>
+      <PageHeader
+        title="Tarkov PVE flea market prices"
+        actions={<UseModeButton mode="pve" />}
+        intro={
+          <>
+            Live flea market prices for Escape from Tarkov PVE. To check any item, switch the header to PVE and{" "}
+            <Link href="/item" className="text-accent-hi underline underline-offset-2">
+              search the item prices
+            </Link>
+            : every item shows its PVE flea and trader prices, the best place to sell it, and the tasks and hideout upgrades
+            that need it.
+          </>
+        }
+      />
       {highlights ? (
         <FixedModePriceTables gameMode="pve" highlights={highlights} />
       ) : (
-        <p className="text-sm text-[#888]">PVE prices are temporarily unavailable. Try again in a moment.</p>
+        <p className="text-sm text-ink-muted">PVE prices are temporarily unavailable. Try again in a moment.</p>
       )}
       <FaqSection id="pve-faq" title="PVE price questions" entries={FAQ} />
     </>

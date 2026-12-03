@@ -56,7 +56,7 @@ export function ReportButton({ subject, compact = true }: { subject: ReportTarge
     >
       <DialogTrigger asChild>
         {compact ? (
-          <button type="button" className="inline-flex items-center gap-1 text-xs text-[#777] underline-offset-2 hover:text-[#ccc] hover:underline">
+          <button type="button" className="inline-flex items-center gap-1 text-xs text-ink-low underline-offset-2 hover:text-ink hover:underline">
             <Flag className="h-3 w-3" aria-hidden /> Report
           </button>
         ) : (
@@ -71,7 +71,7 @@ export function ReportButton({ subject, compact = true }: { subject: ReportTarge
           <DialogDescription>Tell us what&apos;s wrong. The owner won&apos;t see who reported it.</DialogDescription>
         </DialogHeader>
         {state === "done" ? (
-          <p role="status" className="text-sm text-[#ccc]">
+          <p role="status" className="text-sm text-ink">
             Thanks, we&apos;ll take a look.
           </p>
         ) : (
@@ -79,20 +79,20 @@ export function ReportButton({ subject, compact = true }: { subject: ReportTarge
             <fieldset className="flex flex-col gap-1.5">
               <legend className="sr-only">Reason</legend>
               {REASONS.map((option) => (
-                <label key={option.value} className="flex items-center gap-2 text-sm text-[#ccc]">
+                <label key={option.value} className="flex items-center gap-2 text-sm text-ink">
                   <input type="radio" name="report-reason" value={option.value} checked={reason === option.value} onChange={() => setReason(option.value)} />
                   {option.label}
                 </label>
               ))}
             </fieldset>
-            <label className="flex flex-col gap-1 text-xs text-[#888]">
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">
               Details (optional)
               <textarea
                 value={detail}
                 maxLength={500}
                 rows={3}
                 onChange={(event) => setDetail(event.target.value)}
-                className="border border-[#2a2a2a] bg-[#0c0c0c] p-2 text-sm text-[#ddd]"
+                className="border border-line-2 bg-panel p-2 text-sm text-ink-strong"
               />
             </label>
             {error && (

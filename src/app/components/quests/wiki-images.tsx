@@ -16,7 +16,7 @@ import {
 } from "@/app/lib/wiki/wiki-images";
 import { cn } from "@/lib/utils";
 
-const link = "text-[#b9a473] underline-offset-2 hover:underline";
+const link = "text-accent-hi underline-offset-2 hover:underline";
 
 /** How long to wait before each new try of an image that failed to load; then it gives up. */
 export const IMAGE_RETRY_DELAYS_MS = [800, 2_000];
@@ -33,7 +33,7 @@ function fileName(image: QuestWikiImage) {
 
 function Credit({ parts, className }: { parts: CreditPart[]; className?: string }) {
   return (
-    <span className={cn("text-2xs text-[#777] [overflow-wrap:anywhere]", className)}>
+    <span className={cn("text-2xs text-ink-low [overflow-wrap:anywhere]", className)}>
       {parts.map((part, index) =>
         part.href ? (
           <a key={index} href={part.href} target="_blank" rel={part.license ? "license noopener noreferrer" : "noopener noreferrer"} className={link}>
@@ -59,7 +59,7 @@ function WikiLinkInstead({ image, className }: { image: QuestWikiImage; classNam
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "flex items-center justify-center gap-1 border border-dashed border-[#2a2a2a] bg-[#0c0c0c] p-3 text-center text-xs text-[#c8b384] underline-offset-2 hover:underline",
+        "flex items-center justify-center gap-1 border border-dashed border-line-2 bg-panel p-3 text-center text-xs text-accent-hi underline-offset-2 hover:underline",
         className
       )}
     >
@@ -127,7 +127,7 @@ function WikiFigure({ image }: { image: QuestWikiImage }) {
             <button
               type="button"
               aria-label={`Enlarge image: ${title}`}
-              className="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden border border-[#1f1f1f] bg-[#0c0c0c] focus-visible:outline-2 focus-visible:outline-[#c8b384]"
+              className="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden border border-line bg-panel focus-visible:outline-2 focus-visible:outline-accent-hi"
             >
               {/* A plain img: loaded by the visitor's browser from the wiki, never through our server. */}
               <img
@@ -144,28 +144,28 @@ function WikiFigure({ image }: { image: QuestWikiImage }) {
               />
               <Maximize2
                 aria-hidden
-                className="absolute right-1 bottom-1 h-5 w-5 bg-black/60 p-0.5 text-[#ddd] opacity-70 group-hover:opacity-100"
+                className="absolute right-1 bottom-1 h-5 w-5 bg-black/60 p-0.5 text-ink-strong opacity-70 group-hover:opacity-100"
               />
             </button>
           </DialogTrigger>
           <DialogContent
-            className="flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-6xl flex-col gap-2 border-[#2a2a2a] bg-[#080808] p-2 pt-12 sm:w-[calc(100vw-2rem)] sm:p-3 sm:pt-12"
-            closeClassName="right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-[#555] bg-[#1a1a1a] text-[#eee] opacity-100 hover:border-[#c8b384] hover:bg-[#2a2a2a] focus:ring-[#c8b384] focus:ring-offset-[#080808] data-[state=open]:bg-[#1a1a1a] data-[state=open]:text-[#eee] [&_svg]:h-5 [&_svg]:w-5"
+            className="flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-6xl flex-col gap-2 border-line-2 bg-base p-2 pt-12 sm:w-[calc(100vw-2rem)] sm:p-3 sm:pt-12"
+            closeClassName="right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-ink-faint bg-line text-ink-bright opacity-100 hover:border-accent-hi hover:bg-line-2 focus:ring-accent-hi focus:ring-offset-base data-[state=open]:bg-line data-[state=open]:text-ink-bright [&_svg]:h-5 [&_svg]:w-5"
           >
-            <DialogTitle className="absolute top-4 right-14 left-3 truncate text-sm font-semibold text-[#ddd]">{title}</DialogTitle>
+            <DialogTitle className="absolute top-4 right-14 left-3 truncate text-sm font-semibold text-ink-strong">{title}</DialogTitle>
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto">
               <EnlargedImage image={image} alt={title} />
             </div>
             <DialogDescription asChild>
               <p className="flex flex-col gap-0.5">
-                {image.caption && <span className="text-xs text-[#bbb]">{image.caption}</span>}
+                {image.caption && <span className="text-xs text-ink-body">{image.caption}</span>}
                 <WikiImageCredit image={image} />
               </p>
             </DialogDescription>
           </DialogContent>
         </Dialog>
       )}
-      {image.caption && <figcaption className="line-clamp-2 text-xs text-[#bbb] [overflow-wrap:anywhere]">{image.caption}</figcaption>}
+      {image.caption && <figcaption className="line-clamp-2 text-xs text-ink-body [overflow-wrap:anywhere]">{image.caption}</figcaption>}
     </figure>
   );
 }
@@ -190,7 +190,7 @@ export function WikiImages({
   if (!hydrated || images.length === 0) return null;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      {title && <Title className="text-3xs font-bold uppercase tracking-widest text-[#777]">{title}</Title>}
+      {title && <Title className="text-3xs font-bold uppercase tracking-widest text-ink-low">{title}</Title>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {images.map((image, index) => (
           <WikiFigure key={`${image.file}-${index}`} image={image} />
@@ -208,7 +208,7 @@ export function WikiImageStrip({ groups }: { groups: { label: string | null; ima
   if (!hydrated || groups.length === 0) return null;
   return (
     <section aria-labelledby={headingId} className="mt-1 flex flex-col gap-3">
-      <h3 id={headingId} className="text-3xs font-bold uppercase tracking-widest text-[#777]">
+      <h3 id={headingId} className="text-3xs font-bold uppercase tracking-widest text-ink-low">
         From the EFT Wiki
       </h3>
       {groups.map((group, index) => (

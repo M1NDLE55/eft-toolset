@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Quests · EFT Toolset — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol><symbol id="i-prices" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M9 6v3M9 16v2M15 4v3M15 13v4"/><path d="M7 9h4v7H7zM13 7h4v6h-4z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol><symbol id="i-quests" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></symbol><symbol id="i-gun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol><symbol id="i-groups" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-ai" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h12M21 18h0"/><path d="M14 4h4v4h-4zM7 10h4v4H7zM16 16h4v4h-4z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M4 10h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4z"/><path d="m8 11 8-4M8 13l8 4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></symbol><symbol id="i-flea" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M15 10v4M10 16v4"/></symbol></defs></svg>
+<div class="app">
+  <header class="cmd">
+    <div class="brand">
+      <a class="logo" href="home.html" aria-label="EFT Toolset"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+      <span class="crumb">Quests<i>/</i><b>All</b></span>
+    </div>
+    <label class="cline">
+      <span class="prompt">&gt;</span>
+      <span class="scope">QUESTS</span>
+      <span class="hint"><i class="caret"></i>Search quests, traders or items</span>
+      <kbd>/</kbd><kbd>Ctrl K</kbd>
+    </label>
+    <div class="cmd-r">
+      <div class="mode" role="group" aria-label="Game mode"><b class="on">PVP</b><b>PVE</b></div>
+      <a class="ibtn" href="#" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></a>
+      <a class="ibtn" href="#" aria-label="Settings"><svg class="i"><use href="#i-settings"/></svg></a>
+    </div>
+  </header>
+  <nav class="act" aria-label="Tools">
+    <a href="home.html"><svg class="i"><use href="#i-home"/></svg><span>HOME</span></a>
+    <a href="item.html"><svg class="i"><use href="#i-prices"/></svg><span>PRICES</span></a>
+    <a href="map.html"><svg class="i"><use href="#i-map"/></svg><span>MAPS</span></a>
+    <a href="quests.html" class="on"><svg class="i"><use href="#i-quests"/></svg><span>QUESTS</span></a>
+    <a href="build.html"><svg class="i"><use href="#i-gun"/></svg><span>BUILD</span></a>
+    <a href="#"><svg class="i"><use href="#i-groups"/></svg><span>GROUPS</span></a>
+    <a href="#"><svg class="i"><use href="#i-ai"/></svg><span>AI</span></a>
+  </nav>
+
+  <main class="ws ws-quests">
+    <aside class="pane">
+      <div class="ph">Filter<span class="sp"></span><span class="x">Reset</span></div>
+      <div class="fsearch"><svg class="i"><use href="#i-search"/></svg><span>Quests, traders or items</span></div>
+      <div class="sub"><b>Trader</b><span class="sp"></span>11</div>
+      <div class="fgrid"><a href="#" class="on"><span class="ell">Any trader</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""><span class="ell">Prapor</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt=""><span class="ell">Therapist</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/579dc571d53a0658a154fbec.webp" alt=""><span class="ell">Fence</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt=""><span class="ell">Skier</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt=""><span class="ell">Peacekeeper</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt=""><span class="ell">Mechanic</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/5ac3b934156ae10c4430e83c.webp" alt=""><span class="ell">Ragman</span></a><a href="#"><img class="tp" src="https://assets.tarkov.dev/5c0647fdd443bc2504c2d371.webp" alt=""><span class="ell">Jaeger</span></a><a href="#"><span class="ell">Ref</span></a><a href="#"><span class="ell">Lightkeeper</span></a><a href="#"><span class="ell">BTR Driver</span></a></div>
+      <div class="sub"><b>Map</b><span class="sp"></span>12</div>
+      <div class="fgrid"><a href="#" class="on"><span class="ell">Any map</span></a><a href="#"><span class="ell">Customs</span></a><a href="#"><span class="ell">Factory</span></a><a href="#"><span class="ell">Ground Zero</span></a><a href="#"><span class="ell">Icebreaker</span></a><a href="#"><span class="ell">Interchange</span></a><a href="#"><span class="ell">Lighthouse</span></a><a href="#"><span class="ell">Reserve</span></a><a href="#"><span class="ell">Shoreline</span></a><a href="#"><span class="ell">The Lab</span></a><a href="#"><span class="ell">The Labyrinth</span></a><a href="#"><span class="ell">Woods</span></a><a href="#" class="wide"><span class="ell">Streets of Tarkov</span></a></div>
+      <div class="sub"><b>Level</b></div>
+      <div class="lvl"><div><span>FROM</span><b>Any</b></div><div><span>TO</span><b>Any</b></div></div>
+      <div class="sub"><b>Show only</b></div>
+      <div class="frow"><span class="cb"></span>Kappa</div>
+      <div class="frow"><span class="cb"></span>FIR items</div>
+      <div class="frow off"><span class="cb"></span>My faction</div>
+      <div class="sub"><b>Status</b></div>
+      <div class="fgrid"><a href="#"><span class="cb"></span>Available</a><a href="#"><span class="cb"></span>Locked</a><a href="#"><span class="cb"></span>Done</a><a href="#"><span class="cb"></span>Failed</a></div>
+      <div class="sub" style="margin-top:auto;border-top:1px solid var(--line)"><b>PVP progress</b><span class="sp"></span>Kept per mode</div>
+      <div class="prog">
+        <div class="tot"><b>0</b><span class="t3">/ 506 done</span></div>
+        <span class="t2">Prapor</span><span class="bar "><i style="width:0%"></i></span><span class="num t3">0/66</span>
+        <span class="t2">Therapist</span><span class="bar "><i style="width:0%"></i></span><span class="num t3">0/53</span>
+        <span class="t2">Fence</span><span class="bar "><i style="width:0%"></i></span><span class="num t3">0/16</span>
+      </div>
+    </aside>
+
+    <section class="pane">
+      <div class="ph tabs">
+        <span class="tab on">All quests <span class="n">506</span></span><span class="tab">Available now</span><span class="tab">Items needed</span><span class="tab">Chains</span><span class="tab">Progress</span>
+        <span class="tail"><span class="x">Group: Trader</span><span class="x">Sort: Level</span></span>
+      </div>
+      <table class="t">
+        <colgroup><col style="width:34px"><col style="width:38px"><col><col style="width:44px"><col style="width:46px"><col style="width:148px"><col style="width:184px"><col style="width:108px"></colgroup>
+        <thead><tr><th></th><th class="num">#</th><th>Quest</th><th class="num sort">Lvl</th><th>LL</th><th>Map</th><th>Needs</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="5"><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""><span class="t1">Prapor</span><span class="t3">· 66 quests · 0 done</span></span></td><td colspan="3" class="num t3">33–61 of 66</td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">33</td><td class="t1"><span class="cellflex"><span class="ell">Forge a Friendship</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td>Shoreline</td><td class="t3">Swift Retribution +1</td><td><span class="st lk">Locked</span></td></tr>
+          <tr class="sel"><td><span class="cb"></span></td><td class="num t3">34</td><td class="t1"><span class="cellflex"><span class="ell">Half-Empty</span><span class="tag fir">FIR</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3">Forge a Friendship</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">35</td><td class="t1"><span class="cellflex"><span class="ell">Stick in the Wheel</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3">Half-Empty</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">36</td><td class="t1"><span class="cellflex"><span class="ell">Belka and Strelka</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td>Customs</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">37</td><td class="t1"><span class="cellflex"><span class="ell">Special Order</span><span class="tag fir">FIR</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">38</td><td class="t1"><span class="cellflex"><span class="ell">Oil Change</span><span class="tag fir">FIR</span></span></td><td class="num"><span class="t4">—</span></td><td><span class="t4">—</span></td><td>Icebreaker</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">39</td><td class="t1"><span class="cellflex"><span class="ell">Ice Cream Cones</span><span class="tag fir">FIR</span></span></td><td class="num">6</td><td>LL2</td><td>Woods</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">40</td><td class="t1"><span class="cellflex"><span class="ell">Grenadier</span></span></td><td class="num">6</td><td>LL2</td><td><span class="t4">—</span></td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">41</td><td class="t1"><span class="cellflex"><span class="ell">Glory to CPSU</span></span></td><td class="num">6</td><td>LL2</td><td>Streets of Tarkov</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">42</td><td class="t1"><span class="cellflex"><span class="ell">Big Customer</span></span></td><td class="num">9</td><td><span class="t4">—</span></td><td>Customs</td><td class="t3">start Chemical - Part 4</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">43</td><td class="t1"><span class="cellflex"><span class="ell">The Good Times - Part 1</span></span></td><td class="num">12</td><td>LL2</td><td>Factory</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">44</td><td class="t1"><span class="cellflex"><span class="ell">Hell on Earth - Part 1</span></span></td><td class="num">12</td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">45</td><td class="t1"><span class="cellflex"><span class="ell">The Good Times - Part 2</span></span></td><td class="num">12</td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3">Airmail</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">46</td><td class="t1"><span class="cellflex"><span class="ell">Viewer</span></span></td><td class="num">12</td><td><span class="t4">—</span></td><td>Factory +2</td><td class="t3">Minute of Fame</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">47</td><td class="t1"><span class="cellflex"><span class="ell">Glory to CPSU - Part 1</span></span></td><td class="num">17</td><td><span class="t4">—</span></td><td>Streets of Tarkov</td><td class="t3">You've Got Mail</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">48</td><td class="t1"><span class="cellflex"><span class="ell">The Punisher - Part 3</span><span class="tag fir">FIR</span></span></td><td class="num">21</td><td>LL3</td><td>Reserve</td><td class="t3">The Punisher - Part 2</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">49</td><td class="t1"><span class="cellflex"><span class="ell">The Bunker</span></span></td><td class="num">21</td><td>LL3</td><td>Reserve</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">50</td><td class="t1"><span class="cellflex"><span class="ell">The Bunker - Part 2</span></span></td><td class="num">21</td><td><span class="t4">—</span></td><td>Reserve</td><td class="t3">The Bunker</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">51</td><td class="t1"><span class="cellflex"><span class="ell">No Place for Renegades</span></span></td><td class="num">21</td><td>LL3</td><td>Reserve</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">52</td><td class="t1"><span class="cellflex"><span class="ell">Easy Job</span></span></td><td class="num">21</td><td>LL3</td><td>Lighthouse</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">53</td><td class="t1"><span class="cellflex"><span class="ell">Easy Job - Part 2</span></span></td><td class="num">21</td><td><span class="t4">—</span></td><td>Lighthouse</td><td class="t3">Easy Job</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">54</td><td class="t1"><span class="cellflex"><span class="ell">Hell on Earth - Part 2</span></span></td><td class="num">21</td><td>LL3</td><td>Ground Zero +4</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">55</td><td class="t1"><span class="cellflex"><span class="ell">Job for a Patriot</span></span></td><td class="num">25</td><td><span class="t4">—</span></td><td>Lighthouse +2</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">56</td><td class="t1"><span class="cellflex"><span class="ell">Perfect Mediator</span></span></td><td class="num">35</td><td><span class="t4">—</span></td><td><span class="t4">—</span></td><td class="t3">Shaking Up the Teller</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">57</td><td class="t1"><span class="cellflex"><span class="ell">Unique Experience</span></span></td><td class="num">35</td><td><span class="t4">—</span></td><td>Lighthouse +1</td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">58</td><td class="t1"><span class="cellflex"><span class="ell">The Punisher - Part 4</span><span class="tag fir">FIR</span></span></td><td class="num">36</td><td>LL4</td><td>Lighthouse</td><td class="t3">The Punisher - Part 3</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">59</td><td class="t1"><span class="cellflex"><span class="ell">The Punisher - Part 5</span><span class="tag fir">FIR</span></span></td><td class="num">36</td><td><span class="t4">—</span></td><td>Any map</td><td class="t3">The Punisher - Part 4</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">60</td><td class="t1"><span class="cellflex"><span class="ell">The Punisher - Part 6</span></span></td><td class="num">36</td><td><span class="t4">—</span></td><td>Any map</td><td class="t3">The Punisher - Part 5</td><td><span class="st lk">Locked</span></td></tr>
+          <tr><td><span class="cb"></span></td><td class="num t3">61</td><td class="t1"><span class="cellflex"><span class="ell">Regulated Materials</span><span class="tag fir">FIR</span></span></td><td class="num">36</td><td>LL4</td><td><span class="t4">—</span></td><td class="t3"><span class="t4">—</span></td><td><span class="st av">Available</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <aside class="pane">
+      <div class="ph">Quest <span class="n">34 / 66</span><span class="sp"></span><a class="x" href="#">Wiki <svg class="i"><use href="#i-ext"/></svg></a></div>
+      <div class="qd-head">
+        <img src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="Prapor">
+        <div>
+          <span class="lbl">Prapor · Level 0+</span>
+          <h1>Half-Empty</h1>
+          <div class="m"><span class="st lk">Locked</span><span class="tag fir">FIR</span></div>
+        </div>
+      </div>
+      <div class="sub"><b>Objective</b><span class="sp"></span>1</div>
+      <div class="obj">
+        <p>Hand over the found in raid PC component items</p>
+        <div class="pg"><span class="bar a"><i style="width:0%"></i></span><span><b class="t1">0</b> / 10</span></div>
+        <div class="meta"><span class="chip">Any of 11 items</span><span class="chip a">Found in raid</span></div>
+      </div>
+      <div class="sub"><b>Accepted items</b><span class="sp"></span>1 of 11 shown</div>
+      <a class="li" href="item.html" style="height:34px"><img src="https://assets.tarkov.dev/57347ca924597744596b4e71-grid-image.webp" alt="" style="width:40px;height:20px;object-fit:contain;background:var(--raised)"><span class="nm t1">Graphics card</span><span class="down" style="font-size:11px">▼ 2.2%</span><span class="v">188 605 ₽</span></a>
+      <div class="sub"><b>Chain</b><span class="sp"></span>Needs: complete Forge a Friendship</div>
+      <div class="chain">
+        <div class="c"><i></i><span>Swift Retribution</span><span class="st lk" style="visibility:hidden">–</span></div>
+        <div class="c"><i></i><span>Natural Exchange</span><span></span></div>
+        <div class="c"><i></i><span>Forge a Friendship <span class="t3">· Shoreline</span></span><span class="st lk">Locked</span></div>
+        <div class="c cur"><i></i><span>Half-Empty</span><span class="st lk">Locked</span></div>
+        <div class="c"><i></i><span>Stick in the Wheel</span><span class="st lk">Locked</span></div>
+      </div>
+      <div class="sub" style="border-top:1px solid var(--line)"><b>Details</b></div>
+      <dl class="kv">
+        <dt>Trader</dt><dd><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></dd>
+        <dt>Level</dt><dd>0+</dd>
+        <dt>Hand over</dt><dd>10×, found in raid</dd>
+        <dt>Unlocks</dt><dd>Stick in the Wheel</dd>
+      </dl>
+      <div class="sub"><b>Also takes Graphics card</b><span class="sp"></span>2 tasks</div>
+      <a class="li" href="#"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt=""><span class="nm">Profit Retention</span><span class="t3">Lvl 50+</span><span class="v" style="width:36px;text-align:right">30×</span></a>
+      <a class="li" href="#"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt=""><span class="nm">Semiconductor Crisis</span><span class="tag fir">FIR</span><span class="v" style="width:36px;text-align:right">1×</span></a>
+      <div class="qd-actions"><a class="btn pri lg" href="#"><svg class="i"><use href="#i-check"/></svg>Mark done</a><a class="btn lg" href="#">Mark failed</a><span class="sp"></span><kbd>Space</kbd><kbd>J</kbd><kbd>K</kbd></div>
+    </aside>
+  </main>
+  <footer class="status">
+    <span class="m">PVP</span>
+    <span class="live">Live PVP prices</span>
+    <span><b>506</b> quests</span>
+    <span>PVP progress · <b>0</b> done</span>
+    <span>Selected <b>Half-Empty</b></span>
+    <span class="sp" style="border:0"></span>
+    <span class="r"><kbd>/</kbd> Search</span>
+    <span class="r"><kbd>G</kbd><kbd>P</kbd> Prices</span>
+    <span class="r"><kbd>G</kbd><kbd>M</kbd> Maps</span>
+    <span class="r"><kbd>G</kbd><kbd>Q</kbd> Quests</span>
+    <span class="r"><kbd>?</kbd> Keys</span>
+  </footer>
+</div>
+</body>
+</html>

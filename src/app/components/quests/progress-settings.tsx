@@ -71,7 +71,7 @@ export function LevelAndFaction({
   return (
     <div className="flex flex-wrap items-end gap-4">
       <label className="flex flex-col gap-1">
-        <span className="text-3xs font-bold uppercase tracking-widest text-[#777]">Your level</span>
+        <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">Your level</span>
         <input
           type="number"
           inputMode="numeric"
@@ -88,11 +88,11 @@ export function LevelAndFaction({
             if (Number.isInteger(level) && level >= 1 && level <= MAX_PLAYER_LEVEL) save(() => setPlayerLevel(gameMode, level));
           }}
           onBlur={() => setDraft(null)}
-          className="h-10 w-28 border border-[#2a2a2a] bg-[#0c0c0c] px-2 text-sm tabular-nums text-[#ddd] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9a8866]"
+          className="h-10 w-28 border border-line-2 bg-panel px-2 text-sm tabular-nums text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         />
       </label>
       <div className="flex flex-col gap-1">
-        <span className="text-3xs font-bold uppercase tracking-widest text-[#777]">Faction</span>
+        <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">Faction</span>
         <FactionToggles gameMode={gameMode} progress={progress} disabled={disabled} onError={onError} />
       </div>
     </div>
@@ -120,7 +120,7 @@ export function ProgressSettings({
     <div className="flex flex-col gap-6">
       <section className={`${panel} flex flex-col gap-3 p-4`}>
         <h3 className={heading}>{mode} profile</h3>
-        <p className="text-sm text-[#999]">
+        <p className="text-sm text-ink-mid">
           Your level hides quests you can&apos;t take yet, and your faction hides the other faction&apos;s. Leave either unset to see
           everything.
         </p>
@@ -132,19 +132,19 @@ export function ProgressSettings({
           ["Objectives done", hydrated ? String(progress.objectives.length) : "—"],
         ].map(([label, value]) => (
           <div key={label} className={`${panel} flex flex-col gap-0.5 p-3`}>
-            <dt className="text-3xs font-bold uppercase tracking-widest text-[#777]">{label}</dt>
-            <dd className="text-lg font-semibold tabular-nums text-[#e6d9b8]">{value}</dd>
+            <dt className="text-3xs font-bold uppercase tracking-widest text-ink-low">{label}</dt>
+            <dd className="text-lg font-semibold tabular-nums text-ink-title">{value}</dd>
           </div>
         ))}
       </dl>
       <section className={`${panel} flex flex-col gap-3 p-4`}>
         <h3 className={heading}>{synced ? "Saved to your account" : "Saved in this browser"}</h3>
         {synced ? (
-          <p className="text-sm text-[#999]">Progress is kept for PVP and PVE separately, on every device you sign in on.</p>
+          <p className="text-sm text-ink-mid">Progress is kept for PVP and PVE separately, on every device you sign in on.</p>
         ) : (
-          <p className="text-sm text-[#999]">
+          <p className="text-sm text-ink-mid">
             Progress is kept for PVP and PVE separately, in this browser. To move it to another browser, use{" "}
-            <Link href="/data" className="text-[#c8b384] underline underline-offset-2">
+            <Link href="/data" className="text-accent-hi underline underline-offset-2">
               backup and restore
             </Link>
             , or sign in from Settings.

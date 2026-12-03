@@ -39,12 +39,12 @@ function StatValue({ value, hint, tone }: { value: string; hint?: string; tone?:
       <span
         className={cn(
           "truncate text-lg font-semibold tabular-nums",
-          tone === "good" ? "text-emerald-400" : tone === "bad" ? "text-red-400" : "text-[#e6d9b8]"
+          tone === "good" ? "text-emerald-400" : tone === "bad" ? "text-red-400" : "text-ink-title"
         )}
       >
         {value}
       </span>
-      {hint && <span className="truncate text-xs text-[#888]">{hint}</span>}
+      {hint && <span className="truncate text-xs text-ink-muted">{hint}</span>}
     </div>
   );
 }
@@ -58,18 +58,18 @@ function PriceList({ offers, best, fleaNote }: { offers: CachedVendorPrice[]; be
           key={`${offer.vendor.name}-${index}`}
           className={cn(
             "flex items-center justify-between gap-3 px-3 py-1.5 text-sm",
-            offer === best ? "text-[#e6d9b8]" : "text-[#aaa]"
+            offer === best ? "text-ink-title" : "text-ink-soft"
           )}
         >
           <span className="min-w-0">
             <span className="block truncate">
               {offer.vendor.name}
-              {offer.minTraderLevel && <span className="ml-1.5 text-xs text-[#777]">LL{offer.minTraderLevel}</span>}
-              {fleaNote && offer.vendor.name === FLEA_MARKET && <span className="ml-2 text-xs text-[#777]">{fleaNote}</span>}
-              {offer === best && <span className="ml-2 text-3xs uppercase tracking-widest text-[#9a8866]">Best</span>}
+              {offer.minTraderLevel && <span className="ml-1.5 text-xs text-ink-low">LL{offer.minTraderLevel}</span>}
+              {fleaNote && offer.vendor.name === FLEA_MARKET && <span className="ml-2 text-xs text-ink-low">{fleaNote}</span>}
+              {offer === best && <span className="ml-2 text-3xs uppercase tracking-widest text-accent">Best</span>}
             </span>
             {offer.preset && (
-              <span className="block truncate text-xs text-[#777]" title={offer.preset}>
+              <span className="block truncate text-xs text-ink-low" title={offer.preset}>
                 As the default preset
               </span>
             )}
@@ -92,8 +92,8 @@ function Facts({ rows }: { rows: [label: string, value: ReactNode][] }) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-[#888]">{label}</dt>
-          <dd className="min-w-0 text-right tabular-nums text-[#ccc]">{value}</dd>
+          <dt className="text-ink-muted">{label}</dt>
+          <dd className="min-w-0 text-right tabular-nums text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -113,7 +113,7 @@ function NeedsBody({ needs }: { needs: ItemNeeds | null }) {
     return (
       <div className="flex flex-col gap-1">
         <p className="text-lg font-semibold text-emerald-400">Safe to sell</p>
-        <p className="text-xs text-[#888]">No task or hideout upgrade needs it.</p>
+        <p className="text-xs text-ink-muted">No task or hideout upgrade needs it.</p>
       </div>
     );
   }
@@ -125,11 +125,11 @@ function NeedsBody({ needs }: { needs: ItemNeeds | null }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="text-lg font-semibold text-[#e6d9b8]">
+        <p className="text-lg font-semibold text-ink-title">
           {needs.total > 0 ? `Keep ${needs.total}` : needs.hideoutSlots > 0 ? "Keep for the hideout" : "Check its tasks"}
         </p>
         {needs.foundInRaid > 0 && (
-          <span className="border border-[#3a3326] bg-[#1a1610] px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-[#c8b384]">
+          <span className="border border-accent-line bg-accent-wash px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-accent-hi">
             {needs.foundInRaid} found in raid
           </span>
         )}
@@ -237,7 +237,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       if (info?.lastOfferCount != null && !item.fleaBanned) rows.push(["Listings", info.lastOfferCount.toLocaleString("en-US")]);
       if (item.fleaMinLevel) rows.push(["Flea level", `Level ${item.fleaMinLevel}`]);
       if (info?.basePrice) rows.push(["Base price", Rubles.format(info.basePrice)]);
-      return rows.length > 0 ? <Facts rows={rows} /> : <p className="text-sm text-[#888]">No flea market data.</p>;
+      return rows.length > 0 ? <Facts rows={rows} /> : <p className="text-sm text-ink-muted">No flea market data.</p>;
     },
   },
   needs: {
@@ -253,7 +253,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       if (info?.stackMaxSize && info.stackMaxSize > 1) rows.push(["Stacks to", info.stackMaxSize.toLocaleString("en-US")]);
       return (
         <div className="flex flex-col gap-3">
-          {info?.description && <p className="text-sm leading-relaxed text-[#bbb]">{info.description}</p>}
+          {info?.description && <p className="text-sm leading-relaxed text-ink-body">{info.description}</p>}
           <Facts rows={rows} />
         </div>
       );

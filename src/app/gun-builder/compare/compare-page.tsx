@@ -22,6 +22,7 @@ import { PriceSourcesControl } from "@/app/components/gun-builder/stats-panel";
 import { formatDate, modeLabel } from "@/app/components/gun-builder/format";
 import { useDocumentTitle } from "@/app/components/gun-builder/use-document-title";
 import { cn } from "@/lib/utils";
+import { PAGE_COLUMN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 
 function CompareSkeleton() {
   return (
@@ -72,19 +73,20 @@ function CompareBuilds() {
   }
 
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-4">
-      <Link
-        href="/gun-builder"
-        className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" /> All builds
-      </Link>
-      <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Compare builds</h1>
+    <div className={PAGE_COLUMN}>
+      <PageHeader
+        eyebrow={
+          <Link href="/gun-builder" className="inline-flex w-fit items-center gap-1 hover:text-accent-hi">
+            <ArrowLeft className="h-3.5 w-3.5" /> All builds
+          </Link>
+        }
+        title="Compare builds"
+      />
 
       {!left || !right ? (
-        <div className="flex flex-col items-center gap-3 border border-dashed border-[#2a2a2a] px-6 py-12 text-center">
-          <p className="font-semibold text-[#ccc]">You need at least two saved builds</p>
-          <p className="max-w-sm text-sm text-[#888]">Duplicate a build and change some parts to see the difference side by side.</p>
+        <div className="flex flex-col items-center gap-3 border border-dashed border-line-2 px-6 py-12 text-center">
+          <p className="font-semibold text-ink">You need at least two saved builds</p>
+          <p className="max-w-sm text-sm text-ink-muted">Duplicate a build and change some parts to see the difference side by side.</p>
           <Button asChild variant="outline" className="mt-1">
             <Link href={left ? `/gun-builder/${left.id}` : "/gun-builder"}>{left ? "Open your build" : "Go to builds"}</Link>
           </Button>
@@ -122,11 +124,11 @@ function BuildSelect({
   const { byId } = useGunList();
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <span className="text-3xs font-bold uppercase tracking-widest text-[#888]">{label}</span>
+      <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full min-w-0 border border-[#2a2a2a] bg-[#0c0c0c] px-2 text-sm text-[#ddd] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9a8866]"
+        className="h-10 w-full min-w-0 border border-line-2 bg-panel px-2 text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
       >
         {builds.map((build) => (
           <option key={build.id} value={build.id} disabled={build.id === exclude}>
@@ -203,9 +205,9 @@ function Comparison({
             <Link
               key={build.id}
               href={`/gun-builder/${build.id}`}
-              className="group flex min-w-0 flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-2.5 transition-colors hover:border-[#9a8866] sm:flex-row sm:items-center sm:gap-3 sm:p-3"
+              className="group flex min-w-0 flex-col gap-2 border border-line bg-panel p-2.5 transition-colors hover:border-accent sm:flex-row sm:items-center sm:gap-3 sm:p-3"
             >
-              <span className="flex h-12 w-full shrink-0 items-center justify-center bg-[#080808] sm:h-14 sm:w-24">
+              <span className="flex h-12 w-full shrink-0 items-center justify-center bg-base sm:h-14 sm:w-24">
                 {weapon?.gridImageLink ? (
                   <Image src={weapon.gridImageLink} alt="" width={96} height={56} className="h-full w-full object-contain p-0.5" />
                 ) : (
@@ -213,19 +215,19 @@ function Comparison({
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-3xs font-bold uppercase tracking-widest text-[#9a8866]">Build {index === 0 ? "A" : "B"}</span>
+                <span className="block text-3xs font-bold uppercase tracking-widest text-accent">Build {index === 0 ? "A" : "B"}</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-black uppercase tracking-widest text-[#e6d9b8] group-hover:underline">
+                  <span className="truncate text-sm font-black uppercase tracking-widest text-ink-title group-hover:underline">
                     {build.name || "Untitled build"}
                   </span>
-                  <ExternalLink className="h-3 w-3 shrink-0 text-[#666]" aria-hidden />
+                  <ExternalLink className="h-3 w-3 shrink-0 text-ink-dim" aria-hidden />
                 </span>
-                <span className="block truncate text-xs text-[#888]">
+                <span className="block truncate text-xs text-ink-muted">
                   {weapon?.shortName ?? "Weapon"} · {parts} part{parts === 1 ? "" : "s"}
                   <span className="max-sm:hidden"> · {formatDate(build.updatedAt)}</span>
                 </span>
                 {build.ammoId && (
-                  <span className="block truncate text-xs text-[#9a8866]">
+                  <span className="block truncate text-xs text-accent">
                     {ammoItems.get(build.ammoId)?.shortName ?? "Ammo"}
                   </span>
                 )}
@@ -248,8 +250,8 @@ function Comparison({
 
       <section aria-labelledby="compare-stats" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="compare-stats" className="text-2xs font-bold uppercase tracking-widest text-[#888]">
-            Stats <span className="text-[#555]">· Δ is B minus A · {modeLabel(gameMode)} prices</span>
+          <h2 id="compare-stats" className={SECTION_HEADING}>
+            Stats <span className="text-ink-faint">· Δ is B minus A · {modeLabel(gameMode)} prices</span>
           </h2>
           <PriceSourcesControl priceSources={priceSources} onChange={setPriceSources} />
         </div>
@@ -258,23 +260,23 @@ function Comparison({
 
       <section aria-labelledby="compare-parts" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="compare-parts" className="text-2xs font-bold uppercase tracking-widest text-[#888]">
-            Parts <span className="text-[#555]">· {changed.length} difference{changed.length === 1 ? "" : "s"}</span>
+          <h2 id="compare-parts" className={SECTION_HEADING}>
+            Parts <span className="text-ink-faint">· {changed.length} difference{changed.length === 1 ? "" : "s"}</span>
           </h2>
           <button
             type="button"
             aria-pressed={showSame}
             onClick={() => setShowSame(!showSame)}
-            className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+            className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
             <span
               aria-hidden
               className={cn(
                 "flex h-4 w-7 items-center border p-0.5 transition-colors",
-                showSame ? "justify-end border-[#9a8866] bg-[#9a8866]/20" : "justify-start border-[#3a3a3a]"
+                showSame ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
               )}
             >
-              <span className={cn("h-2.5 w-2.5", showSame ? "bg-[#e6d9b8]" : "bg-[#555]")} />
+              <span className={cn("h-2.5 w-2.5", showSame ? "bg-ink-title" : "bg-ink-faint")} />
             </span>
             Show identical
           </button>
@@ -282,7 +284,7 @@ function Comparison({
         {visible.length > 0 ? (
           <DiffList rows={visible} lookup={items} leftLabel={leftLabel} rightLabel={rightLabel} links />
         ) : (
-          <p className="border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]">
+          <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
             {loading ? "Loading parts…" : "These builds use exactly the same parts."}
           </p>
         )}

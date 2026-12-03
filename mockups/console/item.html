@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Graphics card (GPU) · EFT Toolset — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol><symbol id="i-prices" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M9 6v3M9 16v2M15 4v3M15 13v4"/><path d="M7 9h4v7H7zM13 7h4v6h-4z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol><symbol id="i-quests" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></symbol><symbol id="i-gun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol><symbol id="i-groups" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-ai" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h12M21 18h0"/><path d="M14 4h4v4h-4zM7 10h4v4H7zM16 16h4v4h-4z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M4 10h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4z"/><path d="m8 11 8-4M8 13l8 4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></symbol><symbol id="i-flea" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M15 10v4M10 16v4"/></symbol></defs></svg>
+<div class="app">
+  <header class="cmd">
+    <div class="brand">
+      <a class="logo" href="home.html" aria-label="EFT Toolset"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+      <span class="crumb">Prices<i>/</i><b>GPU</b></span>
+    </div>
+    <label class="cline">
+      <span class="prompt">&gt;</span>
+      <span class="scope">ITEMS</span>
+      <span class="hint"><i class="caret"></i>Search by name or short name</span>
+      <kbd>/</kbd><kbd>Ctrl K</kbd>
+    </label>
+    <div class="cmd-r">
+      <div class="mode" role="group" aria-label="Game mode"><b class="on">PVP</b><b>PVE</b></div>
+      <a class="ibtn" href="#" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></a>
+      <a class="ibtn" href="#" aria-label="Settings"><svg class="i"><use href="#i-settings"/></svg></a>
+    </div>
+  </header>
+  <nav class="act" aria-label="Tools">
+    <a href="home.html"><svg class="i"><use href="#i-home"/></svg><span>HOME</span></a>
+    <a href="item.html" class="on"><svg class="i"><use href="#i-prices"/></svg><span>PRICES</span></a>
+    <a href="map.html"><svg class="i"><use href="#i-map"/></svg><span>MAPS</span></a>
+    <a href="quests.html"><svg class="i"><use href="#i-quests"/></svg><span>QUESTS</span></a>
+    <a href="build.html"><svg class="i"><use href="#i-gun"/></svg><span>BUILD</span></a>
+    <a href="#"><svg class="i"><use href="#i-groups"/></svg><span>GROUPS</span></a>
+    <a href="#"><svg class="i"><use href="#i-ai"/></svg><span>AI</span></a>
+  </nav>
+
+  <main class="ws ws-item">
+    <aside class="pane">
+      <div class="ph tabs"><span class="tab on">Watch</span><span class="tab">Groups <span class="n">1</span></span><span class="tail"><span class="x"><svg class="i"><use href="#i-sliders"/></svg></span></span></div>
+      <div class="sub"><b>Recent</b><span class="sp"></span>5</div>
+      <a class="li on" href="#"><span class="nm">Graphics card</span><span class="v">188 605</span></a>
+      <a class="li" href="#"><span class="nm">Raptor-SD ch. handle</span><span class="v">217 777</span></a>
+      <a class="li" href="#"><span class="nm">Model 1 upper</span><span class="v">197 777</span></a>
+      <a class="li" href="#"><span class="nm">AX-15 15.8" handguard</span><span class="v">67 899</span></a>
+      <a class="li" href="#"><span class="nm">A2 20" barrel</span><span class="v">63 960</span></a>
+      <div class="sub"><b>M4A1 · Max ergonomics</b><span class="sp"></span>12</div>
+      <a class="li" href="#"><span class="nm">AR-15 18" barrel</span><span class="v">49 770</span></a>
+      <a class="li" href="#"><span class="nm">AX-15 upper receiver</span><span class="v">43 379</span></a>
+      <a class="li" href="#"><span class="nm">Viper PDW stock</span><span class="v">20 948</span></a>
+      <a class="li" href="#"><span class="nm">Cobra Tactical grip</span><span class="v">20 577</span></a>
+      <a class="li" href="#"><span class="nm">SPR Brake 5.56x45</span><span class="v">18 441</span></a>
+      <a class="li" href="#"><span class="nm">Mk12 Gen.1 gas block</span><span class="v">14 678</span></a>
+      <a class="li" href="#"><span class="nm">MIAD pistol grip</span><span class="v">11 102</span></a>
+      <a class="li" href="#"><span class="nm">HK PM Gen.2 30-rnd</span><span class="v">5 800</span></a>
+      <a class="li" href="#"><span class="nm">KAC rear sight</span><span class="v">3 666</span></a>
+      <a class="li" href="#"><span class="nm">MBUS Gen2 front</span><span class="v">3 000</span></a>
+      <a class="li" href="#"><span class="nm">M-LOK 4.1" rail</span><span class="v">1 947</span></a>
+      <a class="li" href="#"><span class="nm">SPR thread protector</span><span class="v">1 322</span></a>
+      <div class="sub"><b>5.45x39mm</b><span class="sp"></span>9</div>
+      <a class="li" href="#"><span class="nm">7N40</span><span class="v">1 424</span></a>
+      <a class="li" href="#"><span class="nm">BT gs</span><span class="v">955</span></a>
+      <a class="li" href="#"><span class="nm">PS gs</span><span class="v">191</span></a>
+      <a class="li" href="#"><span class="nm">T gs</span><span class="v">123</span></a>
+      <a class="li" href="#"><span class="nm">US gs</span><span class="v">120</span></a>
+      <a class="li" href="#"><span class="nm">SP</span><span class="v">100</span></a>
+      <a class="li" href="#"><span class="nm">FMJ</span><span class="v">89</span></a>
+      <a class="li" href="#"><span class="nm">PRS gs</span><span class="v">81</span></a>
+      <a class="li" href="#"><span class="nm">HP</span><span class="v">66</span></a>
+    </aside>
+
+    <div class="stack item-main">
+      <section class="quote">
+        <div class="ph tabs">
+          <span class="tab">Raid</span><span class="tab on">Standard</span><span class="tab">Full</span>
+          <span class="tail"><a class="btn" href="#"><svg class="i"><use href="#i-sliders"/></svg>Customise</a><a class="btn" href="#"><svg class="i"><use href="#i-share"/></svg>Share</a><a class="btn" href="#">Wiki<svg class="i"><use href="#i-ext"/></svg></a></span>
+        </div>
+        <div class="quote-body">
+          <div class="q-id">
+            <div class="tile"><img src="https://assets.tarkov.dev/57347ca924597744596b4e71-grid-image.webp" alt="Graphics card"></div>
+            <div>
+              <div class="q-tk"><b>GPU</b><span class="chip">2×1</span><span class="chip">0.6 kg</span></div>
+              <h1>Graphics card</h1>
+              <p>Electronics · Barter item</p>
+            </div>
+          </div>
+          <div class="q-px">
+            <div class="lbl"><b>Best sell</b> · Flea, after fee</div>
+            <div class="px">188 605<span>₽</span></div>
+          </div>
+          <div class="q-st"><span class="lbl">Per slot</span><span class="v">94 303<small>₽</small></span><span class="s">2 slots</span></div>
+          <div class="q-st"><span class="lbl">Flea fee</span><span class="v">20 283<small>₽</small></span><span class="s">Lists at 208 888 ₽</span></div>
+          <div class="q-st"><span class="lbl">48h change</span><span class="v down">▼ 2.2%</span><span class="s">Flea average</span></div>
+        </div>
+      </section>
+
+      <div class="stack item-body">
+        <div class="stack item-center">
+          <div class="stack item-rowA">
+            <section class="pane">
+              <div class="ph">Sell to <span class="n">6</span><span class="sp"></span><span class="x">Net of flea fee</span></div>
+              <table class="t">
+                <colgroup><col style="width:28px"><col><col style="width:92px"><col style="width:96px"><col style="width:128px"></colgroup>
+                <thead><tr><th>#</th><th>Venue</th><th class="num">Lists at</th><th class="num sort">Net</th><th>vs best</th></tr></thead>
+                <tbody>
+                <tr class="sel"><td class="t3">1</td><td class="t1"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span><span>Flea Market</span></span></td><td class="num t3">208 888</td><td class="num best b">188 605</td><td><span class="cellflex"><span class="bar a"><i style="width:100%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">BEST</span></span></td></tr>
+                <tr><td class="t3">2</td><td class="t1"><span class="venue"><img class="tp" src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt=""><span>Therapist</span></span></td><td class="num t3">—</td><td class="num t1">100 980</td><td><span class="cellflex"><span class="bar "><i style="width:53.5%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">54%</span></span></td></tr>
+                <tr><td class="t3">3</td><td class="t1"><span class="venue"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt=""><span>Mechanic</span></span></td><td class="num t3">—</td><td class="num t1">89 100</td><td><span class="cellflex"><span class="bar "><i style="width:47.2%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">47%</span></span></td></tr>
+                <tr><td class="t3">4</td><td class="t1"><span class="venue"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt=""><span>Skier</span></span></td><td class="num t3">—</td><td class="num t1">77 220</td><td><span class="cellflex"><span class="bar "><i style="width:40.9%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">41%</span></span></td></tr>
+                <tr><td class="t3">5</td><td class="t1"><span class="venue"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt=""><span>Peacekeeper</span></span></td><td class="num t3">—</td><td class="num t1">71 280</td><td><span class="cellflex"><span class="bar "><i style="width:37.8%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">38%</span></span></td></tr>
+                <tr><td class="t3">6</td><td class="t1"><span class="venue"><img class="tp" src="https://assets.tarkov.dev/579dc571d53a0658a154fbec.webp" alt=""><span>Fence</span></span></td><td class="num t3">—</td><td class="num t1">47 520</td><td><span class="cellflex"><span class="bar "><i style="width:25.2%"></i></span><span class="t3" style="width:34px;text-align:right;flex:none">25%</span></span></td></tr>
+                </tbody>
+              </table>
+            </section>
+            <div class="stack right">
+              <section class="pane">
+                <div class="ph">Buy from <span class="n">1</span></div>
+                <table class="t">
+                  <colgroup><col><col style="width:84px"><col style="width:92px"></colgroup>
+                  <thead><tr><th>Venue</th><th>Basis</th><th class="num">Price</th></tr></thead>
+                  <tbody><tr><td class="t1"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span><span>Flea Market</span></span></td><td class="t3">24h avg</td><td class="num t1 b">208 253</td></tr></tbody>
+                </table>
+              </section>
+              <section class="pane">
+                <div class="ph">Hideout <span class="n">3</span><span class="sp"></span><span class="x">Slots to install it in</span></div>
+                <table class="t">
+                  <colgroup><col><col style="width:128px"><col style="width:52px"></colgroup>
+                  <tbody>
+                    <tr><td class="t1">Bitcoin Farm I</td><td><span class="bar "><i style="width:40%"></i></span></td><td class="num t1">+10</td></tr>
+                    <tr><td class="t1">Bitcoin Farm II</td><td><span class="bar "><i style="width:60%"></i></span></td><td class="num t1">+15</td></tr>
+                    <tr><td class="t1">Bitcoin Farm III</td><td><span class="bar "><i style="width:100%"></i></span></td><td class="num t1">+25</td></tr>
+                    <tr class="foot"><td>Installed, up to</td><td></td><td class="num acc b">50</td></tr>
+                  </tbody>
+                </table>
+              </section>
+            </div>
+          </div>
+
+          <section class="pane">
+            <div class="ph">Used in tasks <span class="n">3</span><span class="sp"></span><span class="x">31 for 2 tasks · 1 more accepts it among other items</span></div>
+            <table class="t">
+              <colgroup><col style="width:118px"><col style="width:176px"><col style="width:52px"><col><col style="width:52px"><col style="width:48px"></colgroup>
+              <thead><tr><th>Trader</th><th>Task</th><th class="num">Lvl</th><th>Objective</th><th class="num">Qty</th><th>FIR</th></tr></thead>
+              <tbody>
+                <tr><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="">Skier</span></td><td class="t1">Profit Retention</td><td class="num">50+</td><td>Hand over the item: Graphics card</td><td class="num t1 b">30×</td><td class="t4">—</td></tr>
+                <tr><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic</span></td><td class="t1">Semiconductor Crisis</td><td class="num">0+</td><td>Find the item in raid, then hand it over</td><td class="num t1 b">1×</td><td><span class="tag fir">FIR</span></td></tr>
+                <tr><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></td><td class="t1">Half-Empty</td><td class="num">0+</td><td>Hand over PC component items, any of 11</td><td class="num t1 b">10×</td><td><span class="tag fir">FIR</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <div class="stack item-rowC">
+            <section class="pane">
+              <div class="ph">Ways to get it <span class="n">4</span><span class="sp"></span><span class="x">3 barters · 1 craft · each gives 1× Graphics card</span></div>
+              <div class="rcp"><div class="rh"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic III<span class="lbl">Barter</span><span class="sp"></span><span class="lbl">Task: The Price of Independence</span></div><div class="ing"><span class="q">7×</span><span class="ell">Car battery</span></div></div>
+              <div class="rcp"><div class="rh"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic III<span class="lbl">Barter</span><span class="sp"></span><span class="lbl">Task: The Price of Independence</span></div><div class="ing"><span class="q">7×</span><span class="ell">Car battery</span></div></div>
+              <div class="rcp"><div class="rh">Ref IV<span class="lbl">Barter</span><span class="sp"></span></div><div class="ing"><span class="q">155.1×</span><span class="ell">GP coin</span></div></div>
+              <div class="rcp"><div class="rh">Intelligence Center III<span class="lbl">Craft</span><span class="sp"></span><span class="lbl">7 inputs</span></div><div class="ing"><span class="q">2×</span><span class="ell">Printed circuit board</span></div><div class="ing"><span class="q">2×</span><span class="ell">PC CPU</span></div><div class="ing"><span class="q">2×</span><span class="ell">CPU fan</span></div><div class="ing"><span class="q">1×</span><span class="ell">VPX Flash Storage Module</span></div><div class="ing"><span class="q">1×</span><span class="ell">Advanced Electronic Materials textbook <em>(tool, kept)</em></span></div><div class="ing"><span class="q">1×</span><span class="ell">RAM stick</span></div><div class="ing"><span class="q">4×</span><span class="ell">Electronic components</span></div></div>
+            </section>
+            <section class="pane">
+              <div class="ph">Barters using <span class="n">2</span></div>
+              <div class="rcp"><div class="rh"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic IV<span class="lbl">Barter</span><span class="sp"></span><span class="lbl">Task: Missing Informant</span></div><div class="ing"><span class="q">3×</span><span class="ell">Virtex programmable processor</span></div><div class="ing"><span class="q">1×</span><span class="ell me">Graphics card</span></div><div class="ing"><span class="q">5×</span><span class="ell">Broken GPhone X smartphone</span></div><div class="ing"><span class="q">5×</span><span class="ell">VPX Flash Storage Module</span></div><div class="ing out"><span class="q acc">→</span><span class="ell">1× Microcontroller board</span></div></div>
+              <div class="rcp"><div class="rh"><img class="tp" src="https://assets.tarkov.dev/5ac3b934156ae10c4430e83c.webp" alt="">Ragman IV<span class="lbl">Barter</span><span class="sp"></span></div><div class="ing"><span class="q">1×</span><span class="ell me">Graphics card</span></div><div class="ing out"><span class="q acc">→</span><span class="ell">1× Vulkan-5 LShZ-5 helmet (Black)</span></div></div>
+              <div class="ph" style="border-top:1px solid var(--line);margin-top:-1px">Crafts using <span class="n">1</span></div>
+              <div class="rcp"><div class="rh">Intelligence Center I<span class="lbl">Craft</span><span class="sp"></span></div><div class="ing"><span class="q">1×</span><span class="ell">Printer paper</span></div><div class="ing"><span class="q">1×</span><span class="ell me">Graphics card <em>(tool, kept)</em></span></div><div class="ing out"><span class="q acc">→</span><span class="ell">1× Data from Fence's laptop</span></div></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="stack item-side">
+          <section class="pane">
+            <div class="ph">Flea market <span class="sp"></span><span class="x">26 listings</span></div>
+            <div class="range">
+              <div class="hd"><span class="lbl">24h range</span><span class="lbl">Spread 71 331 ₽</span></div>
+              <div class="track">
+                <i class="fill" style="width:100%"></i>
+                <i class="end" style="left:0"></i><i class="end" style="right:0"></i>
+                <i class="m-base" style="left:50.5%"></i>
+                <i class="m-avg" style="left:64.8%"></i>
+                <i class="m-low" style="left:65.7%"></i>
+              </div>
+              <div class="ax"><span><small>LOW</small>162 000</span><span style="text-align:right"><small>HIGH</small>233 331</span></div>
+            </div>
+            <dl class="kv">
+              <dt><i class="mk" style="width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid var(--t1)"></i>Lowest listing</dt><dd>208 888 ₽</dd>
+              <dt><i class="mk" style="width:2px;height:10px;margin:0 3px;background:var(--accent)"></i>24h average</dt><dd>208 253 ₽</dd>
+              <dt><i class="mk" style="width:1px;height:10px;margin:0 3px 0 4px;background:var(--t2)"></i>Base price</dt><dd>198 000 ₽</dd>
+              <dt>Listings</dt><dd>26</dd>
+              <dt>Flea level</dt><dd>Level 40</dd>
+            </dl>
+          </section>
+          <section class="pane">
+            <div class="ph">Keep or sell</div>
+            <div class="keep"><b><small>KEEP</small>31</b><span class="chip a">1 found in raid</span></div>
+            <dl class="kv">
+              <dt>Tasks</dt><dd>31 for 2 tasks</dd>
+              <dt>Installed</dt><dd>Up to 50 in the hideout</dd>
+              <dt>Also</dt><dd>1 task takes other items</dd>
+            </dl>
+          </section>
+          <section class="pane">
+            <div class="ph">About</div>
+            <div class="about prose">
+              <p><b>A graphics card is just as good a source of electronic components as anything else</b> - fans, CPUs, IC, etc.</p>
+              <p>On the flea market it costs about 210,000 ₽, from player level 40. It also comes from 3 barters and 1 craft.</p>
+              <p>2 quests need 31 of it (1 found in raid): Semiconductor Crisis and Profit Retention. It goes into 2 barters and 1 craft.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="status">
+    <span class="m">PVP</span>
+    <span class="live">Live PVP prices</span>
+    <span><b>GPU</b> Graphics card</span>
+    <span>Best sell <b>188 605 ₽</b></span>
+    <span>26 listings</span>
+    <span>Flea level 40</span>
+    <span class="sp" style="border:0"></span>
+    <span class="r"><kbd>/</kbd> Search</span>
+    <span class="r"><kbd>G</kbd><kbd>P</kbd> Prices</span>
+    <span class="r"><kbd>G</kbd><kbd>M</kbd> Maps</span>
+    <span class="r"><kbd>G</kbd><kbd>Q</kbd> Quests</span>
+    <span class="r"><kbd>?</kbd> Keys</span>
+  </footer>
+</div>
+</body>
+</html>

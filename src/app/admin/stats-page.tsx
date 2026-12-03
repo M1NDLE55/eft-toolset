@@ -23,7 +23,7 @@ type State =
 // Series colours: validated as a set against the dark surface (dataviz validator: CVD and contrast pass).
 const SERIES = { web: "#3987e5", mcp: "#d95926", server: "#199e70" } as const;
 const SERIES_LABEL = { web: "Website", mcp: "AI agents (MCP)", server: "Server" } as const;
-const BAR = "#9a8866";
+const BAR = "var(--color-accent)";
 
 async function loadStats(range: Range): Promise<State> {
   try {
@@ -59,8 +59,8 @@ export function AdminStatsPage() {
       <div className="flex w-full max-w-5xl flex-col gap-6">
         <header className="flex flex-wrap items-end justify-between gap-3 pt-6">
           <div>
-            <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Usage stats</h1>
-            <p className="text-xs text-[#888]">Anonymous events from the website and AI agents. Admins only.</p>
+            <h1 className="text-2xl font-black uppercase tracking-widest text-ink-title">Usage stats</h1>
+            <p className="text-xs text-ink-muted">Anonymous events from the website and AI agents. Admins only.</p>
           </div>
           <div role="group" aria-label="Time range" className="flex gap-1">
             {RANGES.map((option) => (
@@ -74,7 +74,7 @@ export function AdminStatsPage() {
                 }}
                 className={cn(
                   "border px-3 py-1.5 text-xs font-bold uppercase tracking-widest",
-                  range === option ? "border-[#9a8866] bg-[#9a8866] text-black" : "border-[#333] text-[#bbb] hover:border-[#9a8866]"
+                  range === option ? "border-accent bg-accent text-on-accent" : "border-line-3 text-ink-body hover:border-accent"
                 )}
               >
                 {option} days
@@ -89,12 +89,12 @@ export function AdminStatsPage() {
 }
 
 function Body({ state }: { state: State }) {
-  if (state.kind === "loading") return <p className="text-sm text-[#888]">Loading…</p>;
+  if (state.kind === "loading") return <p className="text-sm text-ink-muted">Loading…</p>;
   if (state.kind === "signed_out") {
     return (
-      <p className="text-sm text-[#bbb]">
+      <p className="text-sm text-ink-body">
         Sign in with an admin account to see the stats.{" "}
-        <a href="/auth/sign-in" className="text-[#9a8866] underline underline-offset-2">
+        <a href="/auth/sign-in" className="text-accent underline underline-offset-2">
           Sign in
         </a>
       </p>
@@ -179,17 +179,17 @@ function Body({ state }: { state: State }) {
           />
         </Panel>
       </div>
-      <p className="text-2xs text-[#666]">Generated {new Date(stats.generatedAt).toLocaleString("en-GB")}; refreshed at most every 5 minutes.</p>
+      <p className="text-2xs text-ink-dim">Generated {new Date(stats.generatedAt).toLocaleString("en-GB")}; refreshed at most every 5 minutes.</p>
     </>
   );
 }
 
 function Tile({ label, value, note }: { label: string; value: number | null; note?: string }) {
   return (
-    <div className="border border-[#222] bg-[#111] p-3">
-      <div className="text-2xs font-bold uppercase tracking-widest text-[#888]">{label}</div>
-      <div className="text-2xl font-black text-[#e6d9b8]">
-        {note ? <span className="mr-1 text-xs font-normal text-[#888]">{note}</span> : null}
+    <div className="border border-line-2 bg-raised p-3">
+      <div className="text-2xs font-bold uppercase tracking-widest text-ink-muted">{label}</div>
+      <div className="text-2xl font-black text-ink-title">
+        {note ? <span className="mr-1 text-xs font-normal text-ink-muted">{note}</span> : null}
         {value === null ? "—" : formatNumber(value)}
       </div>
     </div>
@@ -198,15 +198,15 @@ function Tile({ label, value, note }: { label: string; value: number | null; not
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 border border-[#222] bg-[#111] p-4">
-      <h2 className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">{title}</h2>
+    <section className="flex flex-col gap-3 border border-line-2 bg-raised p-4">
+      <h2 className="text-xs font-bold uppercase tracking-widest text-accent">{title}</h2>
       {children}
     </section>
   );
 }
 
 function Empty({ text = "No data in this range." }: { text?: string }) {
-  return <p className="text-xs text-[#666]">{text}</p>;
+  return <p className="text-xs text-ink-dim">{text}</p>;
 }
 
 function RankedBars({ rows, showErrors = false }: { rows: Ranked[]; showErrors?: boolean }) {
@@ -224,15 +224,15 @@ function RankedBars({ rows, showErrors = false }: { rows: Ranked[]; showErrors?:
       <tbody>
         {rows.slice(0, 15).map((row) => (
           <tr key={row.key} title={`${row.label}: ${formatNumber(row.count)}`}>
-            <td className="w-1/2 truncate py-1 pr-2 text-[#ccc]">{row.label || "(none)"}</td>
+            <td className="w-1/2 truncate py-1 pr-2 text-ink">{row.label || "(none)"}</td>
             <td className="py-1">
               <div className="flex items-center gap-2">
                 <div className="h-2 rounded-r-sm" style={{ width: `${(row.count / max) * 100}%`, minWidth: 2, background: BAR }} />
-                <span className="tabular-nums text-[#bbb]">{formatNumber(row.count)}</span>
+                <span className="tabular-nums text-ink-body">{formatNumber(row.count)}</span>
               </div>
             </td>
             {showErrors ? (
-              <td className="py-1 pl-2 text-right tabular-nums text-[#888]">{row.errors ? `${formatNumber(row.errors)} err` : ""}</td>
+              <td className="py-1 pl-2 text-right tabular-nums text-ink-muted">{row.errors ? `${formatNumber(row.errors)} err` : ""}</td>
             ) : null}
           </tr>
         ))}
@@ -248,7 +248,7 @@ function SimpleTable({ head, rows, empty }: { head: string[]; rows: string[][]; 
       <thead>
         <tr>
           {head.map((cell, index) => (
-            <th key={cell} className={cn("pb-1 font-bold uppercase tracking-widest text-[#888]", index > 0 && "text-right")}>
+            <th key={cell} className={cn("pb-1 font-bold uppercase tracking-widest text-ink-muted", index > 0 && "text-right")}>
               {cell}
             </th>
           ))}
@@ -258,7 +258,7 @@ function SimpleTable({ head, rows, empty }: { head: string[]; rows: string[][]; 
         {rows.map((row) => (
           <tr key={row[0]}>
             {row.map((cell, index) => (
-              <td key={index} className={cn("py-0.5 text-[#ccc]", index > 0 && "text-right tabular-nums")}>
+              <td key={index} className={cn("py-0.5 text-ink", index > 0 && "text-right tabular-nums")}>
                 {cell}
               </td>
             ))}
@@ -282,7 +282,7 @@ function DistributionTable({ rows }: { rows: Distribution[] }) {
           formatNumber(row.max),
         ])}
       />
-      <p className="text-2xs text-[#666]">Actions are every event except page views, per anonymous id per day.</p>
+      <p className="text-2xs text-ink-dim">Actions are every event except page views, per anonymous id per day.</p>
     </>
   );
 }
@@ -293,7 +293,7 @@ const PAD = { top: 8, right: 8, bottom: 22, left: 40 };
 
 function Legend({ keys }: { keys: { label: string; color: string }[] }) {
   return (
-    <ul className="flex flex-wrap gap-4 text-2xs text-[#bbb]">
+    <ul className="flex flex-wrap gap-4 text-2xs text-ink-body">
       {keys.map((key) => (
         <li key={key.label} className="flex items-center gap-1.5">
           <span aria-hidden className="inline-block size-2.5 rounded-sm" style={{ background: key.color }} />
@@ -311,8 +311,8 @@ function Axis({ max }: { max: number }) {
     <g>
       {ticks.map((tick) => (
         <g key={tick}>
-          <line x1={PAD.left} x2={CHART_W - PAD.right} y1={y(tick)} y2={y(tick)} stroke="#222" />
-          <text x={PAD.left - 6} y={y(tick) + 3} textAnchor="end" fontSize="10" fill="#888">
+          <line x1={PAD.left} x2={CHART_W - PAD.right} y1={y(tick)} y2={y(tick)} stroke="var(--color-line-2)" />
+          <text x={PAD.left - 6} y={y(tick) + 3} textAnchor="end" fontSize="10" fill="var(--color-ink-muted)">
             {formatNumber(tick)}
           </text>
         </g>
@@ -333,7 +333,7 @@ function StackedDays({ rows }: { rows: DashboardStats["daily"] }) {
   return (
     <div className="flex flex-col gap-2">
       <Legend keys={keys.map((key) => ({ label: SERIES_LABEL[key], color: SERIES[key] }))} />
-      <p className="h-4 text-2xs text-[#bbb]" aria-live="polite">
+      <p className="h-4 text-2xs text-ink-body" aria-live="polite">
         {active
           ? `${active.day}: website ${formatNumber(active.web)} · MCP ${formatNumber(active.mcp)} · server ${formatNumber(active.server)}`
           : "Hover a day for its numbers."}
@@ -356,14 +356,14 @@ function StackedDays({ rows }: { rows: DashboardStats["daily"] }) {
             </g>
           );
         })}
-        <text x={PAD.left} y={CHART_H - 6} fontSize="10" fill="#888">
+        <text x={PAD.left} y={CHART_H - 6} fontSize="10" fill="var(--color-ink-muted)">
           {rows[0].day}
         </text>
-        <text x={CHART_W - PAD.right} y={CHART_H - 6} fontSize="10" fill="#888" textAnchor="end">
+        <text x={CHART_W - PAD.right} y={CHART_H - 6} fontSize="10" fill="var(--color-ink-muted)" textAnchor="end">
           {rows.at(-1)!.day}
         </text>
       </svg>
-      <details className="text-xs text-[#888]">
+      <details className="text-xs text-ink-muted">
         <summary className="cursor-pointer">Table</summary>
         <SimpleTable
           head={["Day", "Website", "MCP", "Server"]}
@@ -390,7 +390,7 @@ function ActiveLines({ rows }: { rows: { period: string; visitors: number; accou
   return (
     <div className="flex flex-col gap-2">
       <Legend keys={series} />
-      <p className="h-4 text-2xs text-[#bbb]" aria-live="polite">
+      <p className="h-4 text-2xs text-ink-body" aria-live="polite">
         {active
           ? `${active.period}: ${formatNumber(active.visitors)} visitors · ${formatNumber(active.accounts)} accounts`
           : "Hover a day for its numbers."}
@@ -409,7 +409,7 @@ function ActiveLines({ rows }: { rows: { period: string; visitors: number; accou
         }}
       >
         <Axis max={max} />
-        {hover !== null ? <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="#555" /> : null}
+        {hover !== null ? <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="var(--color-ink-faint)" /> : null}
         {series.map((entry) => (
           <g key={entry.key}>
             <polyline
@@ -426,18 +426,18 @@ function ActiveLines({ rows }: { rows: { period: string; visitors: number; accou
                 ))
               : null}
             {hover !== null ? (
-              <circle cx={x(hover)} cy={y(rows[hover][entry.key])} r={4} fill={entry.color} stroke="#111" strokeWidth={2} />
+              <circle cx={x(hover)} cy={y(rows[hover][entry.key])} r={4} fill={entry.color} stroke="var(--color-raised)" strokeWidth={2} />
             ) : null}
           </g>
         ))}
-        <text x={PAD.left} y={CHART_H - 6} fontSize="10" fill="#888">
+        <text x={PAD.left} y={CHART_H - 6} fontSize="10" fill="var(--color-ink-muted)">
           {rows[0].period}
         </text>
-        <text x={CHART_W - PAD.right} y={CHART_H - 6} fontSize="10" fill="#888" textAnchor="end">
+        <text x={CHART_W - PAD.right} y={CHART_H - 6} fontSize="10" fill="var(--color-ink-muted)" textAnchor="end">
           {rows.at(-1)!.period}
         </text>
       </svg>
-      <details className="text-xs text-[#888]">
+      <details className="text-xs text-ink-muted">
         <summary className="cursor-pointer">Table</summary>
         <SimpleTable
           head={["Day", "Visitors", "Accounts"]}

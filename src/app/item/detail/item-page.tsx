@@ -51,7 +51,7 @@ export function ItemPage({ data }: { data: ItemPageData }) {
         <h2 id="item-summary" className={heading}>
           About {item.name}
         </h2>
-        <div className="flex flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-4 text-sm leading-relaxed text-[#ccc]">
+        <div className="flex flex-col gap-2 border border-line bg-panel p-4 text-sm leading-relaxed text-ink">
           {itemSummary(item, usedBy).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

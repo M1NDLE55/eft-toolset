@@ -11,19 +11,19 @@ export function NotFoundPage() {
   return (
     <main className="flex justify-center flex-col gap-6 items-center p-4 flex-1">
       <div className="text-center space-y-3">
-        <div className="bg-[#9a8866] text-black text-3xs font-bold px-2 py-0.5 inline-block uppercase tracking-[0.2em]">
+        <div className="bg-accent text-on-accent text-3xs font-bold px-2 py-0.5 inline-block uppercase tracking-[0.2em]">
           Error 404
         </div>
-        <h1 className="text-5xl font-black tracking-[0.3em] text-[#9a8866] uppercase">
+        <h1 className="text-5xl font-black tracking-[0.3em] text-accent uppercase">
           NOT FOUND
         </h1>
-        <p className="text-2xs text-[#888] uppercase tracking-[0.3em] font-bold">
+        <p className="text-2xs text-ink-muted uppercase tracking-[0.3em] font-bold">
           The page you&apos;re looking for doesn&apos;t exist
         </p>
       </div>
       <Link
         href="/"
-        className="border border-[#9a8866] text-[#9a8866] hover:bg-[#9a8866] hover:text-black transition-colors px-6 py-2 text-xs uppercase tracking-widest font-bold"
+        className="border border-accent text-accent hover:bg-accent hover:text-on-accent transition-colors px-6 py-2 text-xs uppercase tracking-widest font-bold"
       >
         Return to Base
       </Link>
@@ -141,7 +141,7 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
 function LoadingPage() {
   return (
     <main aria-busy="true" className="flex justify-center items-center p-4 flex-1">
-      <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-[#666]">Loading</span>
+      <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-ink-dim">Loading</span>
     </main>
   );
 }
@@ -184,13 +184,13 @@ function SettledRouteError({ error, reset, stale }: Pick<ErrorComponentProps, "e
   return (
     <main className="flex justify-center flex-col gap-6 items-center p-4 flex-1">
       <div className="text-center space-y-3">
-        <div className="bg-[#9a8866] text-black text-3xs font-bold px-2 py-0.5 inline-block uppercase tracking-[0.2em]">
+        <div className="bg-accent text-on-accent text-3xs font-bold px-2 py-0.5 inline-block uppercase tracking-[0.2em]">
           {connection ? "Connection Error" : "System Error"}
         </div>
-        <h1 className="text-5xl font-black tracking-[0.3em] text-[#9a8866] uppercase">
+        <h1 className="text-5xl font-black tracking-[0.3em] text-accent uppercase">
           ERROR
         </h1>
-        <p className="text-2xs text-[#888] uppercase tracking-[0.3em] font-bold">
+        <p className="text-2xs text-ink-muted uppercase tracking-[0.3em] font-bold">
           {connection ? "Couldn’t load this page. Check your connection and try again." : "Something went wrong"}
         </p>
       </div>
@@ -200,7 +200,7 @@ function SettledRouteError({ error, reset, stale }: Pick<ErrorComponentProps, "e
           reset();
           void router.invalidate();
         }}
-        className="border border-[#9a8866] text-[#9a8866] hover:bg-[#9a8866] hover:text-black transition-colors px-6 py-2 text-xs uppercase tracking-widest font-bold"
+        className="border border-accent text-accent hover:bg-accent hover:text-on-accent transition-colors px-6 py-2 text-xs uppercase tracking-widest font-bold"
       >
         Try Again
       </button>
@@ -220,19 +220,19 @@ export function ChunkErrorNotice({ error, what, onRetry, loading }: { error: unk
   useReportPageError(error, settled);
   if (!settled) return loading;
   return (
-    <div role="alert" className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[#050505] p-4 text-center">
-      <p className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">Couldn&apos;t load the {what}</p>
-      <p className="text-2xs text-[#888]">Check your connection and try again.</p>
+    <div role="alert" className="flex h-full w-full flex-col items-center justify-center gap-4 bg-well p-4 text-center">
+      <p className="text-2xs font-bold uppercase tracking-widest text-accent">Couldn&apos;t load the {what}</p>
+      <p className="text-2xs text-ink-muted">Check your connection and try again.</p>
       <div className="flex gap-3">
         <button
           onClick={onRetry}
-          className="border border-[#9a8866] text-[#9a8866] hover:bg-[#9a8866] hover:text-black transition-colors px-4 py-1.5 text-3xs uppercase tracking-widest font-bold"
+          className="border border-accent text-accent hover:bg-accent hover:text-on-accent transition-colors px-4 py-1.5 text-3xs uppercase tracking-widest font-bold"
         >
           Retry
         </button>
         <button
           onClick={() => window.location.reload()}
-          className="text-[#666] hover:text-[#9a8866] transition-colors px-2 py-1.5 text-3xs uppercase tracking-widest font-bold"
+          className="text-ink-dim hover:text-accent transition-colors px-2 py-1.5 text-3xs uppercase tracking-widest font-bold"
         >
           Reload page
         </button>

@@ -9,13 +9,14 @@ import { UsagePageViews } from "@/app/components/global/usage-page-views";
 import { Header } from "@/app/components/global/header";
 import { SiteFooter } from "@/app/components/global/site-footer";
 import { ServiceWorker } from "@/app/components/global/service-worker";
-import { ContentScaleSync } from "@/app/components/global/content-scale";
 import { SyncStatus } from "@/app/components/account/sync-status";
 import { LivePricesPaused } from "@/app/components/global/live-prices-paused";
 import { LibraryMigration } from "@/app/components/account/library-migration";
 import { SettingsSync } from "@/app/components/account/settings-sync";
 import { SignedInNotice } from "@/app/components/account/signed-in-notice";
-import { contentScaleScript } from "@/app/lib/settings/content-scale";
+import { appearanceScript } from "@/app/lib/settings/appearance";
+import { AppearanceSync } from "@/app/components/global/appearance";
+import { TextureBackground } from "@/app/components/global/texture-background";
 import { pageHead } from "@/app/lib/seo/metadata";
 
 export const Route = createRootRoute({
@@ -27,7 +28,7 @@ export const Route = createRootRoute({
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#070707" },
+        { name: "theme-color", content: "#0e0e0e" },
         { name: "color-scheme", content: "dark" },
         ...(notFound ? [{ name: "robots", content: "noindex" }] : []),
         ...site.meta,
@@ -49,28 +50,29 @@ export const Route = createRootRoute({
 // nonce (see src/app/lib/security/headers.ts) and no cookies.
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    // The inline script sets the saved content size on <html> before hydration.
+    // The inline script sets the saved appearance on <html> before hydration.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: contentScaleScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />
         <HeadContent />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#content"
-          className="unscaled sr-only z-50 bg-[#9a8866] px-3 py-2 text-xs font-bold uppercase tracking-widest text-black focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
+          className="unscaled sr-only z-50 bg-accent px-3 py-2 text-xs font-bold uppercase tracking-widest text-on-accent focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
         >
           Skip to content
         </a>
         <GameModeProvider>
           <Header />
           <div id="content" className="flex flex-1 flex-col">
+            <TextureBackground />
             <ItemRundownProvider>{children}</ItemRundownProvider>
           </div>
         </GameModeProvider>
         <SiteFooter />
         <ServiceWorker />
-        <ContentScaleSync />
+        <AppearanceSync />
         <SyncStatus />
         <LivePricesPaused />
         <LibraryMigration />

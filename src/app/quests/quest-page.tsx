@@ -71,24 +71,24 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
 }
 
 function Price({ item }: { item: PricedQuestItem | undefined }) {
-  if (!item?.buy) return <span className="text-3xs text-[#777]">Loot only</span>;
+  if (!item?.buy) return <span className="text-3xs text-ink-low">Loot only</span>;
   return (
     <span className="flex flex-col items-end">
-      <span className="tabular-nums text-[#ddd]">{Rubles.format(item.buy.price)}</span>
-      <span className="text-3xs text-[#777]">{item.buy.vendor === "Flea Market" ? "Flea" : item.buy.vendor}</span>
+      <span className="tabular-nums text-ink-strong">{Rubles.format(item.buy.price)}</span>
+      <span className="text-3xs text-ink-low">{item.buy.vendor === "Flea Market" ? "Flea" : item.buy.vendor}</span>
     </span>
   );
 }
 
 function ItemRow({ item, count, badge }: { item: PricedQuestItem | undefined; count?: number; badge?: ReactNode }) {
   return (
-    <li className="flex items-center gap-3 px-3 py-2 hover:bg-[#100f0c]">
+    <li className="flex items-center gap-3 px-3 py-2 hover:bg-accent-deep">
       <ItemImage item={item} />
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
         <ItemLink item={item} />
         {badge}
       </span>
-      {count !== undefined && <span className="shrink-0 font-semibold tabular-nums text-[#e6d9b8]">×{count.toLocaleString("en-US")}</span>}
+      {count !== undefined && <span className="shrink-0 font-semibold tabular-nums text-ink-title">×{count.toLocaleString("en-US")}</span>}
       <span className="w-24 shrink-0 text-right text-sm">
         <Price item={item} />
       </span>
@@ -98,7 +98,7 @@ function ItemRow({ item, count, badge }: { item: PricedQuestItem | undefined; co
 
 function ItemsNeeded({ detail }: { detail: QuestDetail }) {
   return (
-    <ul className={`${panel} divide-y divide-[#151515]`}>
+    <ul className={`${panel} divide-y divide-raised-2`}>
       {detail.quest.needs.map((need) => {
         const key = need.objectives.join("-");
         const fir = need.foundInRaid ? <Badge>FIR</Badge> : null;
@@ -109,8 +109,8 @@ function ItemsNeeded({ detail }: { detail: QuestDetail }) {
             return (
               <li key={key} className="flex items-center gap-3 px-3 py-2">
                 <ItemImage item={detail.items[id]} />
-                <span className="flex-1 text-sm text-[#ccc]">Hand over money</span>
-                <span className="font-semibold tabular-nums text-[#e6d9b8]">{money}</span>
+                <span className="flex-1 text-sm text-ink">Hand over money</span>
+                <span className="font-semibold tabular-nums text-ink-title">{money}</span>
               </li>
             );
           }
@@ -120,16 +120,16 @@ function ItemsNeeded({ detail }: { detail: QuestDetail }) {
         const more = Math.max(need.alternatives ?? 0, need.items.length) - shown.length;
         return (
           <li key={key} className="flex flex-col gap-1 px-3 py-2">
-            <span className="flex flex-wrap items-center gap-2 text-sm text-[#ccc]">
-              <span className="font-semibold tabular-nums text-[#e6d9b8]">×{need.count}</span>
+            <span className="flex flex-wrap items-center gap-2 text-sm text-ink">
+              <span className="font-semibold tabular-nums text-ink-title">×{need.count}</span>
               {fir}
               {need.label ?? "Any one of these"}
             </span>
             {shown.length > 0 && (
-              <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-[#888]">
+              <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-ink-muted">
                 Any of:
                 {shown.map((id) => (
-                  <ItemLink key={id} item={detail.items[id]} className="text-[#aaa] underline-offset-2 hover:text-[#e6d9b8] hover:underline" />
+                  <ItemLink key={id} item={detail.items[id]} className="text-ink-soft underline-offset-2 hover:text-ink-title hover:underline" />
                 ))}
                 {more > 0 && <span>and {more} more</span>}
               </span>
@@ -149,14 +149,14 @@ function Rewards({ detail, rewards, withExperience }: { detail: QuestDetail; rew
       {other.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {other.map((phrase) => (
-            <li key={phrase} className="border border-[#2a2a2a] bg-[#0c0c0c] px-2.5 py-1.5 text-xs text-[#ccc]">
+            <li key={phrase} className="border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink">
               {phrase}
             </li>
           ))}
         </ul>
       )}
       {items.length > 0 && (
-        <ul className={`${panel} divide-y divide-[#151515]`}>
+        <ul className={`${panel} divide-y divide-raised-2`}>
           {items.map((entry) => (
             <ItemRow key={entry.id} item={detail.items[entry.id]} count={entry.count} />
           ))}
@@ -186,13 +186,13 @@ function ChainList({ ids, quests, label }: { ids: string[]; quests: Record<strin
     ));
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="text-3xs font-bold uppercase tracking-widest text-[#777]">
+      <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">
         {label} · {refs.length}
       </h3>
       <ol className="flex flex-wrap gap-1.5">{links(refs.slice(0, MAX_CHAIN_SHOWN))}</ol>
       {refs.length > MAX_CHAIN_SHOWN && (
         <details>
-          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-[#c8b384]">
+          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi">
             {refs.length - MAX_CHAIN_SHOWN} more
           </summary>
           <ol className="mt-1.5 flex flex-wrap gap-1.5">{links(refs.slice(MAX_CHAIN_SHOWN))}</ol>
@@ -246,8 +246,8 @@ export function QuestPage({ data }: { data: QuestPageData }) {
         ])}
       />
       {faq.length > 0 && <JsonLd data={faqPage(faq)} />}
-      <nav aria-label="Breadcrumb" className="-mb-4 text-2xs uppercase tracking-widest text-[#777]">
-        <Link href="/quests" className="hover:text-[#c8b384] hover:underline underline-offset-2">
+      <nav aria-label="Breadcrumb" className="-mb-4 text-2xs uppercase tracking-widest text-ink-low">
+        <Link href="/quests" className="hover:text-accent-hi hover:underline underline-offset-2">
           {QUEST_HUB_NAME}
         </Link>
         {quest.trader && (
@@ -255,7 +255,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
             {" / "}
             <Link
               href={`/quests?view=chains&trader=${encodeURIComponent(quest.trader)}`}
-              className="hover:text-[#c8b384] hover:underline underline-offset-2"
+              className="hover:text-accent-hi hover:underline underline-offset-2"
             >
               {quest.trader}
             </Link>
@@ -264,18 +264,18 @@ export function QuestPage({ data }: { data: QuestPageData }) {
       </nav>
       <header className="flex items-center gap-4">
         {quest.image && (
-          <span className="hidden h-16 w-28 shrink-0 items-center justify-center overflow-hidden bg-[#0c0c0c] sm:flex">
+          <span className="hidden h-16 w-28 shrink-0 items-center justify-center overflow-hidden bg-panel sm:flex">
             <Image src={quest.image} alt="" width={112} height={64} className="h-16 w-auto object-cover" />
           </span>
         )}
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{name}</h1>
-          <p className="text-sm text-[#888]">
+          <h1 className="text-2xl font-black uppercase tracking-widest text-ink-title">{name}</h1>
+          <p className="text-sm text-ink-muted">
             {meta.join(" · ")}
             {detail.wikiLink && (
               <>
                 {" · "}
-                <a href={detail.wikiLink} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-0.5 text-[#c8b384] underline-offset-2 hover:underline">
+                <a href={detail.wikiLink} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-0.5 text-accent-hi underline-offset-2 hover:underline">
                   Wiki <ExternalLink aria-hidden className="h-3 w-3" />
                 </a>
               </>
@@ -286,7 +286,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           </div>
         </div>
       </header>
-      <p className="text-sm text-[#999]">
+      <p className="text-sm text-ink-mid">
         {otherMode && (
           <strong className="font-semibold text-amber-200">
             Only in {MODE_LABEL[detail.gameMode]}: this quest isn&apos;t in {MODE_LABEL[gameMode]}, so this page shows {MODE_LABEL[detail.gameMode]} data.{" "}
@@ -312,7 +312,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
       )}
 
       <Section id="summary" title="Quest summary">
-        <div className={`${panel} flex flex-col gap-2 p-4 text-sm leading-relaxed text-[#ccc]`}>
+        <div className={`${panel} flex flex-col gap-2 p-4 text-sm leading-relaxed text-ink`}>
           {summary.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -328,7 +328,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
             title="Objectives"
             aside={
               buildPage && (
-                <Link href={buildPage} className="text-2xs font-bold uppercase tracking-widest text-[#c8b384] underline-offset-2 hover:underline">
+                <Link href={buildPage} className="text-2xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline">
                   Ready build for this quest
                 </Link>
               )
@@ -337,13 +337,13 @@ export function QuestPage({ data }: { data: QuestPageData }) {
             {objectives.length > 0 ? (
               <ObjectiveChecklist objectives={objectives} items={detail.items} maps={detail.maps} images={images?.objectives} />
             ) : (
-              <p className="border border-dashed border-[#2a2a2a] p-4 text-sm text-[#888]">tarkov.dev lists no objectives for this quest.</p>
+              <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">tarkov.dev lists no objectives for this quest.</p>
             )}
             {images && <WikiImageStrip groups={images.strip} />}
           </Section>
 
           {quest.needs.length > 0 && (
-            <Section id="items" title="Items to hand over" aside={<span className="text-3xs uppercase tracking-widest text-[#666]">Buy price</span>}>
+            <Section id="items" title="Items to hand over" aside={<span className="text-3xs uppercase tracking-widest text-ink-dim">Buy price</span>}>
               <ItemsNeeded detail={detail} />
             </Section>
           )}
@@ -354,9 +354,9 @@ export function QuestPage({ data }: { data: QuestPageData }) {
                 {keys.map((group) => (
                   <div key={group.map ?? "any"} className="flex flex-col gap-1">
                     {group.map && detail.maps[group.map] && (
-                      <span className="text-3xs font-bold uppercase tracking-widest text-[#777]">{detail.maps[group.map].name}</span>
+                      <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">{detail.maps[group.map].name}</span>
                     )}
-                    <ul className={`${panel} divide-y divide-[#151515]`}>
+                    <ul className={`${panel} divide-y divide-raised-2`}>
                       {group.ids.map((id) => (
                         <ItemRow key={id} item={detail.items[id]} />
                       ))}
@@ -371,11 +371,11 @@ export function QuestPage({ data }: { data: QuestPageData }) {
             {hasRewards(detail.rewards) || quest.experience > 0 ? (
               <Rewards detail={detail} rewards={detail.rewards} withExperience />
             ) : (
-              <p className="text-sm text-[#888]">No rewards listed.</p>
+              <p className="text-sm text-ink-muted">No rewards listed.</p>
             )}
             {hasRewards(detail.startRewards) && (
               <div className="mt-2 flex flex-col gap-2">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-[#777]">On accepting</h3>
+                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">On accepting</h3>
                 <Rewards detail={detail} rewards={detail.startRewards} withExperience={false} />
               </div>
             )}
@@ -384,14 +384,14 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           <Section id="requirements" title="Before and after">
             <div className={`${panel} grid grid-cols-1 gap-4 p-3 sm:grid-cols-2`}>
               <div className="flex flex-col gap-1.5">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-[#777]">Needs</h3>
+                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Needs</h3>
                 {detail.prerequisites.length === 0 && quest.minPlayerLevel <= 1 ? (
-                  <p className="text-sm text-[#888]">Nothing: it&apos;s open from the start.</p>
+                  <p className="text-sm text-ink-muted">Nothing: it&apos;s open from the start.</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
-                    {quest.minPlayerLevel > 1 && <li className="text-sm text-[#ccc]">Level {quest.minPlayerLevel}</li>}
+                    {quest.minPlayerLevel > 1 && <li className="text-sm text-ink">Level {quest.minPlayerLevel}</li>}
                     {quest.traderLevels.map((entry) => (
-                      <li key={entry.trader} className="text-sm text-[#ccc]">
+                      <li key={entry.trader} className="text-sm text-ink">
                         {entry.trader} loyalty level {entry.level}
                       </li>
                     ))}
@@ -420,9 +420,9 @@ export function QuestPage({ data }: { data: QuestPageData }) {
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-[#777]">Leads to</h3>
+                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Leads to</h3>
                 {detail.unlocks.length === 0 ? (
-                  <p className="text-sm text-[#888]">No quest needs this one.</p>
+                  <p className="text-sm text-ink-muted">No quest needs this one.</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
                     {detail.unlocks.map((entry) =>
@@ -458,12 +458,12 @@ export function QuestPage({ data }: { data: QuestPageData }) {
         </Section>
       ) : (
         <Section id="guide" title="Wiki guide">
-          <p className="border border-dashed border-[#2a2a2a] p-4 text-sm text-[#888]">
+          <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">
             {wiki ? "The wiki has no guide for this quest yet." : "The wiki has no page for this quest; it may have been removed from the game."}
             {detail.wikiLink && (
               <>
                 {" "}
-                <a href={detail.wikiLink} target="_blank" rel="noopener noreferrer" className="text-[#c8b384] underline underline-offset-2">
+                <a href={detail.wikiLink} target="_blank" rel="noopener noreferrer" className="text-accent-hi underline underline-offset-2">
                   Check the wiki
                 </a>
                 .
@@ -474,7 +474,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
       )}
       {wiki && wiki.dialogue.length > 0 && (
         <details className={`${panel} p-4`}>
-          <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-[#9a8866]">Dialogue</summary>
+          <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-accent">Dialogue</summary>
           <div className="mt-3">
             <WikiSections sections={wiki.dialogue} />
             <WikiCredit wiki={wiki} />

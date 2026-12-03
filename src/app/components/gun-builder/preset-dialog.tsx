@@ -59,29 +59,29 @@ export function PresetDialog({
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-left">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             Presets
           </DialogTitle>
           <DialogDescription>
             Loading a preset replaces every part on this build. You can undo it afterwards.
           </DialogDescription>
         </DialogHeader>
-        <ul className="flex max-h-[50dvh] flex-col overflow-y-auto border border-[#1a1a1a] bg-[#080808]">
+        <ul className="flex max-h-[50dvh] flex-col overflow-y-auto border border-line bg-base">
           {presets.map((preset) => (
-            <li key={preset.id} className="border-t border-[#141414] first:border-t-0">
+            <li key={preset.id} className="border-t border-raised-2 first:border-t-0">
               <button
                 type="button"
                 disabled={Boolean(loading)}
                 onClick={() => load(preset.id, preset.name)}
-                className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm text-[#ddd] transition-colors hover:bg-[#121212] hover:text-[#e6d9b8] focus-visible:bg-[#121212] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#9a8866] disabled:opacity-50"
+                className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm text-ink-strong transition-colors hover:bg-raised hover:text-ink-title focus-visible:bg-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
               >
                 <span className="min-w-0 truncate">{preset.name}</span>
-                {loading === preset.id && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-[#9a8866]" />}
+                {loading === preset.id && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-accent" />}
               </button>
             </li>
           ))}
           {presets.length === 0 && (
-            <li className="p-4 text-center text-sm text-[#888]">This weapon has no presets.</li>
+            <li className="p-4 text-center text-sm text-ink-muted">This weapon has no presets.</li>
           )}
         </ul>
         {error && (

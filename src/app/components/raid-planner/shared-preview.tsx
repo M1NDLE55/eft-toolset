@@ -30,7 +30,7 @@ export function SharedPreview({ config, plan }: { config: MapConfig; plan: RaidP
 
   return (
     <>
-      <div className="relative isolate h-[min(60dvh,40rem)] min-h-72 w-full overflow-hidden border border-[#2a2a2a] bg-[#050505]">
+      <div className="relative isolate h-[min(60dvh,40rem)] min-h-72 w-full overflow-hidden border border-line-2 bg-well">
         <LazyPlanEditorCanvas
           config={config}
           activeFloor={activeFloor}
@@ -44,8 +44,8 @@ export function SharedPreview({ config, plan }: { config: MapConfig; plan: RaidP
       </div>
       <MapAttribution config={config} placement="inline" className="-mt-1" />
       {hasLayers && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-3xs uppercase tracking-widest text-[#888]">
-          <span className="flex items-center gap-1.5 text-[#9a8866]">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-3xs uppercase tracking-widest text-ink-muted">
+          <span className="flex items-center gap-1.5 text-accent">
             {loading ? (
               <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden />
             ) : (
@@ -59,14 +59,14 @@ export function SharedPreview({ config, plan }: { config: MapConfig; plan: RaidP
               <button
                 type="button"
                 onClick={retry}
-                className="text-[#ccc] underline underline-offset-2 hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+                className="text-ink underline underline-offset-2 hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
               >
                 Retry
               </button>
             </>
           ) : layerLabels.length > 0 ? (
             layerLabels.map(({ id, label }) => (
-              <span key={id} className="flex items-center gap-1 border border-[#2a2a2a] bg-[#090909] px-1.5 py-0.5 text-[#bbb]">
+              <span key={id} className="flex items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5 text-ink-body">
                 <LayerIcon layerId={id} className="size-3.5" />
                 {label}
               </span>

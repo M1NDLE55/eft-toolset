@@ -10,11 +10,11 @@ import { FLEA_MARKET, LOOT_ONLY, bestBuy, bestSell, fleaBuyBasis, sellSourceLabe
 /** How many quests, upgrades or maps to list before "+N more". */
 export const SHOWN = 3;
 
-const label = "text-3xs font-bold uppercase tracking-widest text-[#9a8866]";
+const label = "text-3xs font-bold uppercase tracking-widest text-accent";
 
 export function RundownImage({ item }: { item: Pick<ComposedItem, "gridImageLink"> | null }) {
   return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#111]">
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-raised">
       {item?.gridImageLink && <Image src={item.gridImageLink} alt="" width={48} height={48} className="h-auto max-h-12 w-auto max-w-12 object-contain" />}
     </span>
   );
@@ -22,10 +22,10 @@ export function RundownImage({ item }: { item: Pick<ComposedItem, "gridImageLink
 
 function Price({ title, value, source, note }: { title: string; value: string; source: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 border border-[#1a1a1a] bg-[#0e0e0e] px-2.5 py-2">
+    <div className="flex min-w-0 flex-col gap-0.5 border border-line bg-panel px-2.5 py-2">
       <span className={label}>{title}</span>
-      <span className="truncate text-base font-semibold tabular-nums text-[#e6d9b8]">{value}</span>
-      <span className="truncate text-xs text-[#888]">{source}</span>
+      <span className="truncate text-base font-semibold tabular-nums text-ink-title">{value}</span>
+      <span className="truncate text-xs text-ink-muted">{source}</span>
       {note}
     </div>
   );
@@ -44,7 +44,7 @@ function Prices({ item }: { item: ComposedItem }) {
             <>
               {buy.vendor.name}
               {buy.minTraderLevel ? ` LL${buy.minTraderLevel}` : ""}
-              {buy.vendor.name === FLEA_MARKET && <span className="text-[#666]"> · {fleaBuyBasis(item)}</span>}
+              {buy.vendor.name === FLEA_MARKET && <span className="text-ink-dim"> · {fleaBuyBasis(item)}</span>}
             </>
           ) : item.fleaBanned ? (
             <span className="whitespace-normal">{LOOT_ONLY}</span>
@@ -55,7 +55,7 @@ function Prices({ item }: { item: ComposedItem }) {
         note={
           <>
             {buy?.preset && (
-              <span className="truncate text-2xs text-[#777]" title={buy.preset}>
+              <span className="truncate text-2xs text-ink-low" title={buy.preset}>
                 As the default preset
               </span>
             )}
@@ -74,12 +74,12 @@ function Prices({ item }: { item: ComposedItem }) {
 }
 
 function Count({ need }: { need: TaskNeed }) {
-  if (need.count === 0) return <span className="text-[#777]">uses it</span>;
+  if (need.count === 0) return <span className="text-ink-low">uses it</span>;
   return (
-    <span className="tabular-nums text-[#e6d9b8]">
+    <span className="tabular-nums text-ink-title">
       ×{need.count.toLocaleString("en-US")}
       {need.foundInRaid > 0 && (
-        <span className="ml-1 text-3xs font-semibold uppercase tracking-wider text-[#c8b384]">
+        <span className="ml-1 text-3xs font-semibold uppercase tracking-wider text-accent-hi">
           {need.foundInRaid === need.count ? "FIR" : `${need.foundInRaid} FIR`}
         </span>
       )}
@@ -92,11 +92,11 @@ function Rows({ rows, more }: { rows: { key: string; name: ReactNode; value: Rea
     <ul className="flex flex-col gap-0.5 text-sm">
       {rows.map((row) => (
         <li key={row.key} className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 truncate text-[#bbb]">{row.name}</span>
+          <span className="min-w-0 truncate text-ink-body">{row.name}</span>
           <span className="shrink-0 text-xs">{row.value}</span>
         </li>
       ))}
-      {more > 0 && <li className="text-xs text-[#777]">+{more} more</li>}
+      {more > 0 && <li className="text-xs text-ink-low">+{more} more</li>}
     </ul>
   );
 }
@@ -108,8 +108,8 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
   return (
     <section aria-label="Where it's needed" className="flex flex-col gap-2">
       {current && (
-        <div className="flex items-baseline justify-between gap-3 border border-[#3a3326] bg-[#1a1610] px-2.5 py-1.5 text-sm">
-          <span className="text-[#ddd]">This quest</span>
+        <div className="flex items-baseline justify-between gap-3 border border-accent-line bg-accent-wash px-2.5 py-1.5 text-sm">
+          <span className="text-ink-strong">This quest</span>
           <span className="text-xs">
             <Count need={current.need} />
           </span>
@@ -119,13 +119,13 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
         <h3 className={label}>{current ? "Also needed for" : "Needed for"}</h3>
         {/* Totals take in every use, so beside "Also needed for" they would read as the other uses' count. */}
         {!current && needs && needs.total > 0 && (
-          <span className="text-xs tabular-nums text-[#888]">
+          <span className="text-xs tabular-nums text-ink-muted">
             {needs.total.toLocaleString("en-US")} in all{needs.foundInRaid > 0 ? `, ${needs.foundInRaid} FIR` : ""}
           </span>
         )}
       </div>
       {others.length === 0 && upgrades.length === 0 ? (
-        <p className="text-sm text-[#888]">{current ? "Nothing else." : "No quest or hideout upgrade needs it."}</p>
+        <p className="text-sm text-ink-muted">{current ? "Nothing else." : "No quest or hideout upgrade needs it."}</p>
       ) : (
         <>
           {others.length > 0 && (
@@ -135,7 +135,7 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
                 name: (
                   <>
                     {task.name}
-                    <span className="ml-1.5 text-xs text-[#666]">
+                    <span className="ml-1.5 text-xs text-ink-dim">
                       {task.trader.name}
                       {task.faction ? ` · ${task.faction}` : ""}
                     </span>
@@ -152,7 +152,7 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
                 key: `${entry.station.name}-${entry.level}-${index}`,
                 name: (
                   <>
-                    {entry.station.name} <span className="text-xs text-[#666]">level {entry.level}</span>
+                    {entry.station.name} <span className="text-xs text-ink-dim">level {entry.level}</span>
                   </>
                 ),
                 value: <Count need={{ count: entry.count, foundInRaid: entry.foundInRaid ? entry.count : 0 }} />,
@@ -170,17 +170,17 @@ function KeyInfo({ info }: { info: NonNullable<ComposedItem["key"]> }) {
   return (
     <section aria-label="What it opens" className="flex flex-col gap-1.5">
       <h3 className={label}>Opens</h3>
-      {info.opens && <p className="text-sm leading-snug text-[#bbb]">{info.opens}</p>}
+      {info.opens && <p className="text-sm leading-snug text-ink-body">{info.opens}</p>}
       {info.maps.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {info.maps.map((map) => (
             <li key={map.key}>
               <Link
                 href={`/keys/${map.key}`}
-                className="inline-block border border-[#2a2a2a] px-2 py-1 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                className="inline-block border border-line-2 px-2 py-1 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
               >
                 {map.name} keys
-                <span className="ml-1 text-[#666]">
+                <span className="ml-1 text-ink-dim">
                   · {map.locks} lock{map.locks === 1 ? "" : "s"}
                 </span>
               </Link>

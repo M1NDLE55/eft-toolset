@@ -7,8 +7,8 @@ import { pageErrorKind } from "@/app/lib/usage/page-error";
 
 function CanvasFallback() {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#050505]">
-      <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-[#666]">Loading map</span>
+    <div className="flex h-full w-full items-center justify-center bg-well">
+      <span className="animate-pulse text-3xs font-bold uppercase tracking-widest text-ink-dim">Loading map</span>
     </div>
   );
 }

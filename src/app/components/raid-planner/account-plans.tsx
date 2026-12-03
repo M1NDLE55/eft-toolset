@@ -52,7 +52,7 @@ export function AccountPlanRows({ view, onError }: { view: LibraryView; onError:
               type="button"
               onClick={() => setFilter(choice)}
               aria-pressed={filter === choice}
-              className={cn(eyebrow, "border px-2 py-1", filter === choice ? "border-[#9a8866] text-[#e6d9b8]" : "border-[#2a2a2a] text-[#888]")}
+              className={cn(eyebrow, "border px-2 py-1", filter === choice ? "border-accent text-ink-title" : "border-line-2 text-ink-muted")}
             >
               {choice === "all" ? "All" : choice === "owned" ? "Mine" : "Shared with me"}
             </button>
@@ -60,9 +60,9 @@ export function AccountPlanRows({ view, onError }: { view: LibraryView; onError:
         </div>
       )}
       {rows.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 border border-dashed border-[#2a2a2a] p-5">
-          <p className="text-sm font-bold uppercase tracking-widest text-[#ccc]">No plans yet</p>
-          <p className="text-sm text-[#888]">Plans are saved to your account, on every device you sign in on. Create one, import a plan file, or open a map below.</p>
+        <div className="flex flex-col items-start gap-3 border border-dashed border-line-2 p-5">
+          <p className="text-sm font-bold uppercase tracking-widest text-ink">No plans yet</p>
+          <p className="text-sm text-ink-muted">Plans are saved to your account, on every device you sign in on. Create one, import a plan file, or open a map below.</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -81,19 +81,19 @@ function AccountPlanRow({ plan }: { plan: LibraryView["cachedPlans"][number] }) 
   const badge =
     plan.kind === "offline-copy" ? "Offline copy" : plan.kind === "pending-create" ? "Not saved yet" : plan.relation === "shared" ? (plan.role === "editor" ? "Editor" : "Viewer") : null;
   return (
-    <li className="flex items-stretch border border-[#2a2a2a] bg-[#090909] transition-colors hover:border-[#3a3a3a]">
+    <li className="flex items-stretch border border-line-2 bg-base transition-colors hover:border-line-3">
       <Link
         href={`/raid-planner/p/${plan.planId}`}
         onPointerEnter={() => config && prefetchMap(config, gameMode)}
         onFocus={() => config && prefetchMap(config, gameMode)}
         className={cn("group flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3 sm:px-4", focusRing)}
       >
-        <span className="flex items-center gap-2 truncate text-sm font-bold text-[#ddd] group-hover:text-[#c9b88d]">
+        <span className="flex items-center gap-2 truncate text-sm font-bold text-ink-strong group-hover:text-accent-hi">
           {plan.name || "Untitled raid"}
-          {badge && <span className="border border-[#3a3326] px-1.5 text-3xs font-bold uppercase tracking-widest text-[#c8b384]">{badge}</span>}
+          {badge && <span className="border border-accent-line px-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi">{badge}</span>}
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-3xs uppercase tracking-widest text-[#888]">
-          <span className="flex items-center gap-1 text-[#9a8866]">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-3xs uppercase tracking-widest text-ink-muted">
+          <span className="flex items-center gap-1 text-accent">
             <MapIcon className="h-3 w-3" aria-hidden />
             {config?.name ?? "Unknown map"}
           </span>
@@ -108,7 +108,7 @@ function AccountPlanRow({ plan }: { plan: LibraryView["cachedPlans"][number] }) 
             </span>
           )}
           {plan.queued > 0 && (
-            <span className="flex items-center gap-1 text-[#c8b384]">
+            <span className="flex items-center gap-1 text-accent-hi">
               <CloudOff className="h-3 w-3" aria-hidden /> {plan.queued} waiting
             </span>
           )}

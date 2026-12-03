@@ -7,16 +7,17 @@ import { GameModeToggle } from "@/components/game-mode/toggle";
 import { LayoutPreview } from "@/app/components/home/layout-previews";
 import { CopySnippet } from "@/app/components/mcp/copy-snippet";
 import { AccountSection } from "@/app/components/settings/account-section";
-import { ContentScaleSetting } from "@/app/components/settings/content-scale-setting";
+import { AppearanceSetting } from "@/app/components/settings/appearance-setting";
 import { useHydrated } from "@/app/lib/storage/use-store";
 import { DEFAULT_HOME_LAYOUT, HOME_LAYOUTS, setHomeLayout, useHomeLayout, type HomeLayout } from "@/app/lib/settings/store";
 import { cn } from "@/lib/utils";
+import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 
 const SECTIONS = [
   { id: "account", title: "Account" },
   { id: "ai-assistants", title: "AI assistants" },
+  { id: "appearance", title: "Appearance" },
   { id: "home-screen", title: "Home screen" },
-  { id: "content-size", title: "Content size" },
   { id: "game-mode", title: "Game mode" },
   { id: "data", title: "Your data" },
 ] as const;
@@ -24,17 +25,17 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 const linkClass =
-  "text-xs font-bold uppercase tracking-widest text-[#c8b384] underline underline-offset-4 hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866]";
+  "text-xs font-bold uppercase tracking-widest text-accent-hi underline underline-offset-4 hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent";
 
 function Section({ id, description, children }: { id: SectionId; description: string; children: ReactNode }) {
   const title = SECTIONS.find((section) => section.id === id)!.title;
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4 border-t border-[#1a1a1a] pt-6 first:border-t-0 first:pt-0">
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4 border-t border-line pt-6 first:border-t-0 first:pt-0">
       <div>
-        <h2 id={`${id}-title`} className="text-xs font-bold uppercase tracking-widest text-[#c8b384]">
+        <h2 id={`${id}-title`} className={SECTION_HEADING}>
           {title}
         </h2>
-        <p className="mt-1 text-sm text-[#888]">{description}</p>
+        <p className="mt-1 text-sm text-ink-muted">{description}</p>
       </div>
       {children}
     </section>
@@ -82,10 +83,10 @@ function SectionNav() {
               href={`#${section.id}`}
               aria-current={active === section.id ? "location" : undefined}
               className={cn(
-                "block border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-[#9a8866] lg:border-0 lg:border-l-2",
+                "block border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent lg:border-0 lg:border-l-2",
                 active === section.id
-                  ? "border-[#9a8866] text-[#c8b384]"
-                  : "border-[#1a1a1a] text-[#888] hover:border-[#3a3a3a] hover:text-[#ccc] lg:border-transparent"
+                  ? "border-accent text-accent-hi"
+                  : "border-line text-ink-muted hover:border-line-3 hover:text-ink lg:border-transparent"
               )}
             >
               {section.title}
@@ -116,12 +117,9 @@ export function SettingsPage() {
   };
 
   return (
-    <main className="flex flex-1 justify-center px-4 py-6 sm:py-10">
-      <div className="flex w-full max-w-5xl flex-col gap-6">
-        <div>
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Settings</h1>
-          <p className="mt-1 text-sm text-[#888]">Your account, AI assistants, and how the site works for you.</p>
-        </div>
+    <main className={PAGE_MAIN}>
+      <div className={PAGE_COLUMN}>
+        <PageHeader title="Settings" intro="Your account, AI assistants, and how the site works for you." />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[--spacing(44)_minmax(0,1fr)] lg:gap-10">
           <SectionNav />
@@ -143,6 +141,10 @@ export function SettingsPage() {
           </Link>
         </Section>
 
+        <Section id="appearance" description="How the whole site looks. Mix any style with any colours and comfort level; your content stays the same.">
+          <AppearanceSetting />
+        </Section>
+
         <Section id="home-screen" description="Pick what the home page shows. Each one keeps the item search and links to every tool.">
           <div role="radiogroup" aria-labelledby="home-screen" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {HOME_LAYOUTS.map((layout) => {
@@ -155,8 +157,8 @@ export function SettingsPage() {
                   aria-checked={active}
                   onClick={() => choose(layout.id)}
                   className={cn(
-                    "group flex flex-col gap-3 border bg-[#0c0c0c] p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9a8866]",
-                    active ? "border-[#9a8866]" : "border-[#1a1a1a] hover:border-[#3a3a3a]"
+                    "group flex flex-col gap-3 border bg-panel p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+                    active ? "border-accent" : "border-line hover:border-line-3"
                   )}
                 >
                   <LayoutPreview layout={layout.id} />
@@ -164,19 +166,19 @@ export function SettingsPage() {
                     <span
                       className={cn(
                         "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border",
-                        active ? "border-[#9a8866] bg-[#9a8866] text-black" : "border-[#3a3a3a]"
+                        active ? "border-accent bg-accent text-on-accent" : "border-line-3"
                       )}
                     >
                       {active && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
                     </span>
                     <span className="flex min-w-0 flex-col gap-1">
-                      <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#ddd]">
+                      <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-strong">
                         {layout.name}
                         {layout.id === DEFAULT_HOME_LAYOUT && (
-                          <span className="border border-[#2a2a2a] px-1.5 py-0.5 text-4xs text-[#888]">Default</span>
+                          <span className="border border-line-2 px-1.5 py-0.5 text-4xs text-ink-muted">Default</span>
                         )}
                       </span>
-                      <span className="text-sm text-[#888]">{layout.description}</span>
+                      <span className="text-sm text-ink-muted">{layout.description}</span>
                     </span>
                   </span>
                 </button>
@@ -188,13 +190,6 @@ export function SettingsPage() {
               {error}
             </p>
           )}
-        </Section>
-
-        <Section
-          id="content-size"
-          description="How large text and controls appear across the site. Phones show at most 112.5%. Maps and the build and quest chain trees have their own zoom."
-        >
-          <ContentScaleSetting />
         </Section>
 
         <Section id="game-mode" description="Switches every price and data set between PVP and PVE. The same switch is in the header.">

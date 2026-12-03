@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { focusRing } from "./ui";
 
 const tileClass = cn(
-  "group flex min-h-16 items-center justify-between gap-2 border border-[#2a2a2a] bg-[#090909] px-3 py-2.5 text-left transition-colors hover:border-[#9a8866] hover:bg-[#0e0d0b] disabled:opacity-50",
+  "group flex min-h-16 items-center justify-between gap-2 border border-line-2 bg-base px-3 py-2.5 text-left transition-colors hover:border-accent hover:bg-accent-deep disabled:opacity-50",
   focusRing
 );
 
@@ -23,15 +23,15 @@ function TileBody({ config }: { config: MapConfig }) {
   return (
     <>
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="line-clamp-2 text-xs font-bold uppercase tracking-widest text-[#ccc] group-hover:text-[#c9b88d]">
+        <span className="line-clamp-2 text-xs font-bold uppercase tracking-widest text-ink group-hover:text-accent-hi">
           {config.name}
         </span>
-        <span className="flex items-center gap-1.5 text-3xs uppercase tracking-widest text-[#777]">
+        <span className="flex items-center gap-1.5 text-3xs uppercase tracking-widest text-ink-low">
           <Layers className="h-3 w-3" aria-hidden />
           {levelLabel(config)}
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-[#555] transition-colors group-hover:text-[#9a8866]" aria-hidden />
+      <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
     </>
   );
 }

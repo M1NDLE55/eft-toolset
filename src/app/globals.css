@@ -1,57 +1,99 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./appearance/stash.css";
+@import "./appearance/steel.css";
+@import "./appearance/comfort.css";
+@import "./appearance/gradients.css";
+@import "./appearance/texture.css";
 
 @theme {
   --radius-lg: 0;
   --radius-md: 0;
   --radius-sm: 0;
 
-  --color-background: hsl(0 0% 3%);
-  --color-foreground: hsl(0 0% 80%);
-  --color-card: hsl(0 0% 5%);
-  --color-card-foreground: hsl(0 0% 80%);
-  --color-popover: hsl(0 0% 5%);
-  --color-popover-foreground: hsl(0 0% 80%);
-  --color-primary: hsl(38 23% 50%);
-  --color-primary-foreground: hsl(0 0% 0%);
-  --color-secondary: hsl(0 0% 9%);
-  --color-secondary-foreground: hsl(0 0% 80%);
-  --color-muted: hsl(0 0% 7%);
-  --color-muted-foreground: hsl(0 0% 55%);
-  --color-accent: hsl(38 23% 50%);
-  --color-accent-foreground: hsl(0 0% 0%);
+  /*
+   * Colour tokens. These are the Rustic palette; src/app/appearance/steel.css redefines them under
+   * html[data-palette="steel"]. Components use these (bg-panel, text-ink-muted, border-line…) and
+   * never literal colours, so a theme can restyle the whole app.
+   */
+  --color-well: #0a0a0a;
+  --color-base: #0e0e0e;
+  --color-panel: #131313;
+  --color-raised: #181818;
+  --color-raised-2: #1d1d1d;
+  --color-line: #232323;
+  --color-line-2: #323232;
+  --color-line-3: #424242;
+
+  --color-ink-faint: #555;
+  --color-ink-dim: #666;
+  --color-ink-low: #777;
+  --color-ink-muted: #888;
+  --color-ink-mid: #999;
+  --color-ink-soft: #aaa;
+  --color-ink-body: #bbb;
+  --color-ink: #ccc;
+  --color-ink-strong: #ddd;
+  --color-ink-bright: #eee;
+  --color-ink-title: #e6d9b8;
+
+  --color-accent: #9a8866;
+  --color-accent-hi: #c8b384;
+  --color-accent-gold: #e2c98a;
+  --color-accent-dim: #7a6a48;
+  --color-accent-muted: #5a4a26;
+  --color-accent-line: #3a3326;
+  --color-accent-line-2: #4a4234;
+  --color-accent-wash: #201c14;
+  --color-accent-deep: #15130f;
+  --color-on-accent: #000;
+
+  /* shadcn/ui names, mapped onto the tokens above. */
+  --color-background: var(--color-base);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-panel);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-panel);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-on-accent);
+  --color-secondary: var(--color-raised-2);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-raised);
+  --color-muted-foreground: var(--color-ink-muted);
+  --color-accent-foreground: var(--color-on-accent);
   --color-destructive: hsl(0 63% 31%);
   --color-destructive-foreground: hsl(0 93% 82%);
-  --color-border: hsl(0 0% 10%);
-  --color-input: hsl(0 0% 10%);
-  --color-ring: hsl(38 23% 50%);
-
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-accent);
 }
 
 /*
- * Content size (Settings). Spacing, text and container widths are multiplied by --content-zoom,
+ * Sizing. Spacing, text and container widths are multiplied by --content-zoom (the site renders
+ * at 125% of its original design), and comfort (appearance/comfort.css) multiplies spacing by --density and text by --text-comfort,
  * which each element inherits, so `.unscaled` subtrees (header, footer) keep their size.
  * `inline` makes utilities use these expressions directly instead of reading the variables
  * once on :root. Breakpoints are not scaled. Container-query variants (@sm: etc.) would read these
  * --container-* values, where var() is invalid, so don't use them without unscaled sizes.
  */
 @theme inline {
-  --spacing: calc(0.25rem * var(--content-zoom, 1));
+  --spacing: calc(0.25rem * var(--content-zoom, 1) * var(--density, 1));
 
-  --text-5xs: calc(0.4375rem * var(--content-zoom, 1));
-  --text-4xs: calc(0.5625rem * var(--content-zoom, 1));
-  --text-3xs: calc(0.625rem * var(--content-zoom, 1));
-  --text-2xs: calc(0.6875rem * var(--content-zoom, 1));
-  --text-xs: calc(0.75rem * var(--content-zoom, 1));
-  --text-sm: calc(0.875rem * var(--content-zoom, 1));
-  --text-base: calc(1rem * var(--content-zoom, 1));
-  --text-lg: calc(1.125rem * var(--content-zoom, 1));
-  --text-xl: calc(1.25rem * var(--content-zoom, 1));
-  --text-2xl: calc(1.5rem * var(--content-zoom, 1));
-  --text-3xl: calc(1.875rem * var(--content-zoom, 1));
-  --text-4xl: calc(2.25rem * var(--content-zoom, 1));
-  --text-5xl: calc(3rem * var(--content-zoom, 1));
-  --text-6xl: calc(3.75rem * var(--content-zoom, 1));
+  --text-5xs: calc(0.4375rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-4xs: calc(0.5625rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-3xs: calc(0.625rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-2xs: calc(0.6875rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-xs: calc(0.75rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-sm: calc(0.875rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-base: calc(1rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-lg: calc(1.125rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-xl: calc(1.25rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-2xl: calc(1.5rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-3xl: calc(1.875rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-4xl: calc(2.25rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-5xl: calc(3rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-6xl: calc(3.75rem * var(--content-zoom, 1) * var(--text-comfort, 1));
 
   --container-3xs: calc(16rem * var(--content-zoom, 1));
   --container-2xs: calc(18rem * var(--content-zoom, 1));
@@ -69,25 +111,29 @@
 }
 
 :root {
-  /* The default size. A saved choice is set inline on <html> before first paint. */
-  --content-scale: 1.25;
-  --content-zoom: var(--content-scale);
+  /* Space above full-height views (the raid planner map): the top bar. Rail themes clear it. */
+  --shell-top: 65px;
+  /* The size the site renders at, relative to its original design. Comfort adjusts it from here. */
+  --content-zoom: 1.25;
 }
 
-/* Phones: cap the size so tight rows (the raid planner toolbar) still fit. Settings says so. */
+/* Phones: a little smaller so tight rows (the raid planner toolbar) still fit. */
 @media (max-width: 479px) {
   :root {
-    --content-zoom: min(var(--content-scale), 1.125);
+    --content-zoom: 1.125;
   }
 }
 
 .unscaled {
   --content-zoom: 1;
+  /* Comfort's spacing and text too: the top bar's height is what full-height views subtract (--shell-top). */
+  --density: 1;
+  --text-comfort: 1;
 }
 
 @utility animate-shimmer {
   animation: shimmer 1.5s infinite linear;
-  background: linear-gradient(90deg, #111 0%, #1a1a1a 50%, #111 100%);
+  background: linear-gradient(90deg, var(--color-raised) 0%, var(--color-line) 50%, var(--color-raised) 100%);
   background-size: 200% 100%;
 }
 
@@ -113,7 +159,7 @@
   }
   body,
   .unscaled {
-    font-size: calc(1rem * var(--content-zoom, 1));
+    font-size: calc(1rem * var(--content-zoom, 1) * var(--text-comfort, 1));
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -122,12 +168,12 @@
 }
 
 .rp-map.leaflet-container {
-  background: #050505;
+  background: var(--color-well);
   font-family: inherit;
 }
 
 .rp-map.leaflet-container:focus-visible {
-  outline: 2px solid #9a8866;
+  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
 }
 
@@ -243,7 +289,7 @@
 }
 
 .rp-map .leaflet-control-zoom {
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--color-line-2);
   border-radius: 0;
   box-shadow: none;
 }
@@ -253,9 +299,9 @@
   height: 34px;
   line-height: 34px;
   border-radius: 0 !important;
-  border-bottom: 1px solid #2a2a2a;
-  background: rgba(9, 9, 9, 0.9);
-  color: #9a8866;
+  border-bottom: 1px solid var(--color-line-2);
+  background: color-mix(in srgb, var(--color-base) 90%, transparent);
+  color: var(--color-accent);
 }
 
 .rp-map .leaflet-control-zoom a:last-child {
@@ -263,13 +309,13 @@
 }
 
 .rp-map .leaflet-control-zoom a:hover {
-  background: #1a1a1a;
-  color: #ccc;
+  background: var(--color-line);
+  color: var(--color-ink);
 }
 
 .rp-map .leaflet-control-zoom a.leaflet-disabled {
-  background: rgba(9, 9, 9, 0.9);
-  color: #444;
+  background: color-mix(in srgb, var(--color-base) 90%, transparent);
+  color: var(--color-line-3);
 }
 
 .rp-glyph-wrap {
@@ -355,7 +401,7 @@
   padding: 3px 7px 3px 5px;
   border: 1.5px solid var(--glyph);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--glyph) 22%, rgb(8 8 8 / 0.88));
+  background: color-mix(in srgb, var(--glyph) 22%, rgb(14 14 14 / 0.88));
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
   color: #f2ead6;
   font-size: 10px;
@@ -453,7 +499,7 @@
   width: 20px;
   height: 20px;
   border: 1px solid #000;
-  background: #c8b384;
+  background: var(--color-accent-hi);
   color: #000;
   font-size: 11px;
   font-weight: 700;
@@ -494,9 +540,9 @@
 
 .rp-measure-label {
   padding: 1px 6px;
-  border: 1px solid #2a2a2a;
-  background: rgba(9, 9, 9, 0.9);
-  color: #c8b384;
+  border: 1px solid var(--color-line-2);
+  background: color-mix(in srgb, var(--color-base) 90%, transparent);
+  color: var(--color-accent-hi);
   font-size: 11px;
   white-space: nowrap;
   transform: translate(-50%, -100%) translateY(-6px);
@@ -505,41 +551,41 @@
 
 .rp-map .leaflet-tooltip {
   padding: 2px 8px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--color-line-2);
   border-radius: 0;
-  background: rgba(9, 9, 9, 0.95);
-  color: #ccc;
+  background: color-mix(in srgb, var(--color-base) 95%, transparent);
+  color: var(--color-ink);
   font-size: 11px;
   box-shadow: none;
 }
 
 .rp-map .leaflet-tooltip-top::before {
-  border-top-color: #2a2a2a;
+  border-top-color: var(--color-line-2);
 }
 
 .rp-map .leaflet-tooltip-bottom::before {
-  border-bottom-color: #2a2a2a;
+  border-bottom-color: var(--color-line-2);
 }
 
 .rp-map .leaflet-tooltip-left::before {
-  border-left-color: #2a2a2a;
+  border-left-color: var(--color-line-2);
 }
 
 .rp-map .leaflet-tooltip-right::before {
-  border-right-color: #2a2a2a;
+  border-right-color: var(--color-line-2);
 }
 
 .rp-map .leaflet-popup-content-wrapper {
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--color-line-2);
   border-radius: 0;
-  background: #090909;
-  color: #ccc;
+  background: var(--color-base);
+  color: var(--color-ink);
   box-shadow: none;
 }
 
 .rp-map .leaflet-popup-tip {
-  border: 1px solid #2a2a2a;
-  background: #090909;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-base);
   box-shadow: none;
 }
 
@@ -554,11 +600,11 @@
   letter-spacing: 0.1em;
   font-size: 10px;
   font-weight: 700;
-  color: #9a8866;
+  color: var(--color-accent);
 }
 
 .rp-popup a {
-  color: #9a8866;
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -577,7 +623,7 @@
   --cols: 2;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--item-gap, 12px);
 }
 
 .item-grid > [data-card] {
@@ -594,7 +640,7 @@
 }
 
 .item-grid[data-packed] > [data-card] {
-  padding-bottom: 12px;
+  padding-bottom: var(--item-gap, 12px);
 }
 
 @container (min-width: 520px) {
@@ -635,7 +681,7 @@
 .item-grid > [data-drop]::after {
   content: "";
   position: absolute;
-  background: #c8b384;
+  background: var(--color-accent-hi);
   pointer-events: none;
 }
 

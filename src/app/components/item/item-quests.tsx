@@ -17,7 +17,7 @@ function QuestSection({ id, title, total, children }: { id: string; title: strin
         <h2 id={id} className={heading}>
           {title}
         </h2>
-        <span className="text-3xs uppercase tracking-widest text-[#666]">
+        <span className="text-3xs uppercase tracking-widest text-ink-dim">
           {total} {total === 1 ? "quest" : "quests"}
         </span>
       </div>
@@ -34,7 +34,7 @@ function Rows<T>({ rows, render }: { rows: T[]; render: (row: T) => ReactNode })
       <ul className={list}>{rows.slice(0, SHOWN).map(render)}</ul>
       {rest.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-[#c8b384]">
+          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi">
             Show {rest.length} more
           </summary>
           <ul className={`${list} mt-2`}>{rest.map(render)}</ul>
@@ -48,10 +48,10 @@ function QuestTitle({ quest, name, hint }: { quest: QuestSummary; name: string; 
   const level = levelLabel(quest.minPlayerLevel);
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <Link href={`/quests/${quest.slug}`} className="text-sm text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+      <Link href={`/quests/${quest.slug}`} className="text-sm text-ink underline-offset-2 hover:text-ink-title hover:underline">
         {name}
       </Link>
-      <span className="text-2xs text-[#777]">
+      <span className="text-2xs text-ink-low">
         {[quest.trader, level ?? "Any level", hint].filter(Boolean).join(" · ")}
       </span>
     </span>
@@ -70,8 +70,8 @@ function FirBadge({ foundInRaid, total }: { foundInRaid: number; total: number }
 
 function AnyOfLine({ need }: { need: ItemQuestAnyOf }) {
   return (
-    <span className="flex flex-wrap items-center gap-1.5 text-2xs text-[#888]">
-      <span className="font-semibold tabular-nums text-[#c8b384]">×{count(need.count)}</span>
+    <span className="flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
+      <span className="font-semibold tabular-nums text-accent-hi">×{count(need.count)}</span>
       {need.foundInRaid && <Badge title="Must be found in raid">FIR</Badge>}
       <span>
         any of {count(need.accepted)} accepted items{need.label ? `: ${need.label}` : ""}
@@ -82,13 +82,13 @@ function AnyOfLine({ need }: { need: ItemQuestAnyOf }) {
 
 function NeedRow(row: ItemQuestNeed) {
   return (
-    <li key={row.quest.id} className="flex flex-col gap-1.5 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2">
+    <li key={row.quest.id} className="flex flex-col gap-1.5 border border-line bg-panel px-3 py-2">
       <span className="flex items-start justify-between gap-3">
         <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
         {row.count > 0 && (
           <span className="flex shrink-0 items-center gap-1.5">
             <FirBadge foundInRaid={row.foundInRaid} total={row.count} />
-            <span className="font-semibold tabular-nums text-[#e6d9b8]">×{count(row.count)}</span>
+            <span className="font-semibold tabular-nums text-ink-title">×{count(row.count)}</span>
           </span>
         )}
       </span>
@@ -101,9 +101,9 @@ function NeedRow(row: ItemQuestNeed) {
 
 function KeyRow(row: ItemQuestKey) {
   return (
-    <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2">
+    <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-line bg-panel px-3 py-2">
       <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
-      {row.maps.length > 0 && <span className="shrink-0 text-right text-2xs text-[#888]">{row.maps.join(", ")}</span>}
+      {row.maps.length > 0 && <span className="shrink-0 text-right text-2xs text-ink-muted">{row.maps.join(", ")}</span>}
     </li>
   );
 }

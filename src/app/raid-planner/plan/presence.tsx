@@ -30,7 +30,7 @@ export function PresenceBar({ view }: { session: PlanSession; view: SessionView 
   if (!view.live && view.presence.length === 0) {
     if (view.online) return null;
     return (
-      <div className={cn(overlayPanel, "flex items-center gap-2 px-3 py-1.5 text-xs text-[#999]")}>
+      <div className={cn(overlayPanel, "flex items-center gap-2 px-3 py-1.5 text-xs text-ink-mid")}>
         <WifiOff className="h-3.5 w-3.5" aria-hidden /> Not live
       </div>
     );
@@ -41,18 +41,18 @@ export function PresenceBar({ view }: { session: PlanSession; view: SessionView 
       {view.presence.map((entry) => (
         <span
           key={`${entry.key}:${entry.via}`}
-          className="flex items-center gap-1 border px-1.5 py-0.5 text-[#ddd]"
+          className="flex items-center gap-1 border px-1.5 py-0.5 text-ink-strong"
           style={{ borderColor: presenceColor(entry.key) }}
           title={`${entry.name} · ${entry.role}${entry.via === "mcp" ? ` · via AI${entry.client ? ` (${entry.client})` : ""}` : ""}${entry.editing ? " · editing" : ""}`}
         >
           {entry.via === "mcp" && <Bot className="h-3 w-3" aria-hidden />}
           {entry.name}
           {entry.key === view.myKey && entry.via === "web" ? " (you)" : ""}
-          {entry.via === "mcp" && <span className="text-3xs uppercase tracking-widest text-[#888]">via AI</span>}
+          {entry.via === "mcp" && <span className="text-3xs uppercase tracking-widest text-ink-muted">via AI</span>}
         </span>
       ))}
       {view.anonymous > 0 && (
-        <span className="flex items-center gap-1 text-[#999]" title="People watching through a view link">
+        <span className="flex items-center gap-1 text-ink-mid" title="People watching through a view link">
           <Eye className="h-3 w-3" aria-hidden /> {view.anonymous}
         </span>
       )}

@@ -1,0 +1,14 @@
+{
+  "id": "console",
+  "name": "Console",
+  "tagline": "A flea-market trading desk",
+  "blurb": "A fixed, full-viewport market terminal: a command line, an activity rail and a status bar frame edge-to-edge panes of dense, tabular data with inline bars and range tracks. It replaces the current scrolling pages of bordered boxes with a multi-pane workspace where an item reads as a quote screen and every list is a sortable table.",
+  "specs": {
+    "Type": "JetBrains Mono 10-13px for data and labels, IBM Plex Sans for prose only",
+    "Corners": "0, panes share 1px edges",
+    "Spacing": "4px base scale, 26px rows, 28px pane headers",
+    "Navigation": "Command bar, icon activity rail, pane tabs, status bar with key hints",
+    "Mode": "Dark"
+  },
+  "swatches": ["#0a0d12", "#0f131a", "#1f2631", "#7b8594", "#f5a524", "#e9edf3"]
+}

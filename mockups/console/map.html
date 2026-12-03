@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Customs map · EFT Toolset — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol><symbol id="i-prices" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M9 6v3M9 16v2M15 4v3M15 13v4"/><path d="M7 9h4v7H7zM13 7h4v6h-4z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol><symbol id="i-quests" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></symbol><symbol id="i-gun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol><symbol id="i-groups" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-ai" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h12M21 18h0"/><path d="M14 4h4v4h-4zM7 10h4v4H7zM16 16h4v4h-4z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M4 10h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4z"/><path d="m8 11 8-4M8 13l8 4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></symbol><symbol id="i-flea" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M15 10v4M10 16v4"/></symbol></defs></svg>
+<div class="app">
+  <header class="cmd">
+    <div class="brand">
+      <a class="logo" href="home.html" aria-label="EFT Toolset"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+      <span class="crumb">Maps<i>/</i><b>Customs</b></span>
+    </div>
+    <label class="cline">
+      <span class="prompt">&gt;</span>
+      <span class="scope">CUSTOMS</span>
+      <span class="hint"><i class="caret"></i>Find a place, extract, key or container</span>
+      <kbd>/</kbd><kbd>Ctrl K</kbd>
+    </label>
+    <div class="cmd-r">
+      <div class="mode" role="group" aria-label="Game mode"><b class="on">PVP</b><b>PVE</b></div>
+      <a class="ibtn" href="#" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></a>
+      <a class="ibtn" href="#" aria-label="Settings"><svg class="i"><use href="#i-settings"/></svg></a>
+    </div>
+  </header>
+  <nav class="act" aria-label="Tools">
+    <a href="home.html"><svg class="i"><use href="#i-home"/></svg><span>HOME</span></a>
+    <a href="item.html"><svg class="i"><use href="#i-prices"/></svg><span>PRICES</span></a>
+    <a href="map.html" class="on"><svg class="i"><use href="#i-map"/></svg><span>MAPS</span></a>
+    <a href="quests.html"><svg class="i"><use href="#i-quests"/></svg><span>QUESTS</span></a>
+    <a href="build.html"><svg class="i"><use href="#i-gun"/></svg><span>BUILD</span></a>
+    <a href="#"><svg class="i"><use href="#i-groups"/></svg><span>GROUPS</span></a>
+    <a href="#"><svg class="i"><use href="#i-ai"/></svg><span>AI</span></a>
+  </nav>
+
+  <main class="ws ws-map">
+    <aside class="pane">
+      <div class="ph">Layers <span class="n">5 enabled</span><span class="sp"></span><span class="x">Clear</span></div>
+      <div class="ly g" style="border-top:0">Map<a href="#">Hide all</a></div>
+      <div class="ly on"><span class="cb on"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><i class="k"></i><span class="ell">Place names</span><span class="c">24</span></div>
+      <div class="ly g">Extractions<a href="#">Show all</a></div>
+      <div class="ly on"><span class="cb on"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><i class="k" style="background:var(--k-pmc)"></i><span class="ell">PMC</span><span class="c">11</span></div>
+      <div class="ly"><span class="cb"></span><i class="k" style="background:var(--k-scav)"></i><span class="ell">Scav</span><span class="c">16</span></div>
+      <div class="ly on"><span class="cb on"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><i class="k" style="background:var(--k-shared)"></i><span class="ell">Shared</span><span class="c">1</span></div>
+      <div class="ly on"><span class="cb on"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><i class="k" style="background:var(--k-transit)"></i><span class="ell">Transits</span><span class="c">4</span></div>
+      <div class="ly g">Spawns<a href="#">Show all</a></div>
+      <div class="ly on"><span class="cb on"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><i class="k"></i><span class="ell">PMC</span><span class="c">120</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Scav</span><span class="c">107</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Boss</span><span class="c">32</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Raider / Rogue</span><span class="c">19</span></div>
+      <div class="ly g">Points of interest<a href="#">Show all</a></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Locks</span><span class="c">37</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Hazards</span><span class="c">5</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Switches</span><span class="c">1</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Stationary weapons</span><span class="c">4</span></div>
+      <div class="ly g">Loot containers<a href="#">Show all</a></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Weapon box</span><span class="c">87</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Duffle bag</span><span class="c">78</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Wooden crate</span><span class="c">59</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Jacket</span><span class="c">56</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Drawer</span><span class="c">56</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Buried barrel cache</span><span class="c">56</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Toolbox</span><span class="c">52</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">PMC body</span><span class="c">17</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">PC block</span><span class="c">14</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Dead Scav</span><span class="c">10</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Ground cache</span><span class="c">9</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Safe</span><span class="c">8</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Medcase</span><span class="c">8</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Technical supply crate</span><span class="c">8</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Wooden ammo box</span><span class="c">8</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Grenade box</span><span class="c">7</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Cash register</span><span class="c">6</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Medical supply crate</span><span class="c">5</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Medbag</span><span class="c">5</span></div>
+      <div class="ly"><span class="cb"></span><i class="k"></i><span class="ell">Ration supply crate</span><span class="c">2</span></div>
+    </aside>
+
+    <div class="stack map-col">
+      <div class="maptool">
+        <div><h1>Customs</h1><span class="lbl">35 min · 10-12 players</span></div>
+        <div class="seg"><a href="#">4th floor</a><a href="#">3rd floor</a><a href="#">2nd floor</a><a class="on" href="#">Ground</a><a href="#">Underground</a></div>
+        <div class="end"><a class="btn pri" href="#"><svg class="i"><use href="#i-pen"/></svg>Plan a raid</a><a class="btn" href="#"><svg class="i"><use href="#i-share"/></svg>Share</a></div>
+      </div>
+      <section class="pane mapview">
+        <div class="mapimg">
+          <img src="../assets/map-customs.webp" alt="Customs map">
+          <i class="pick" style="left:63.1%;top:76.3%;width:9.7%;height:3.3%"></i>
+          <div class="callout" style="left:67.95%;top:81.4%">
+            <h3><i style="width:8px;height:8px;background:var(--k-pmc)"></i>Smugglers' Boat <span class="chip a">PMC</span></h3>
+            <p>Needs Note with code word Voron</p>
+          </div>
+        </div>
+        <div class="credit">Map by<b>Shebuka</b></div>
+        <div class="mapctl"><a href="#" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></a><a href="#" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></a><a href="#">FIT</a></div>
+      </section>
+      <div class="stack dock">
+        <section class="pane">
+          <div class="ph tabs"><span class="tab on">PMC extracts <span class="n">12</span></span><span class="tab">Scav <span class="n">16</span></span><span class="tab">Transits <span class="n">4</span></span><span class="tail"><span class="x">11 PMC + 1 shared</span></span></div>
+          <div class="ex2">
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Crossroads</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Dorms V-Ex</span><span class="chip a">Costs 20 000 ₽</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Old Gas Station</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Railroad Passage (Flare)</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Railroad to Reserve</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">RUAF Roadblock</span></a>
+            <a class="li on" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm t1">Smugglers' Boat</span><span class="chip a">Voron note</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Smugglers' Bunker (ZB-1012)</span><span class="chip a">Voron note</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">Trailer Park</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">ZB-1011</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-pmc)"></i><span class="nm">ZB-1013</span></a>
+            <a class="li" href="#"><i class="k" style="background:var(--k-shared)"></i><span class="nm">Boiler Room Basement (Co-op)</span><span class="chip dim">Shared</span></a>
+          </div>
+        </section>
+        <section class="pane">
+          <div class="ph">Bosses <span class="n">4</span><span class="sp"></span><span class="x">Spawn chance</span></div>
+          <div class="boss"><b>Reshala</b><span class="bar a"><i style="width:60%"></i></span><span class="pc b">60%</span><small>Dorms, New Gas Station, Stronghold · up to 4 guards</small></div>
+          <div class="boss"><b>Partisan</b><span class="bar l"><i style="width:25%"></i></span><span class="pc">25%</span><small>&nbsp;</small></div>
+          <div class="boss"><b>Cultist Priest</b><span class="bar l"><i style="width:20%"></i></span><span class="pc">20%</span><small>Stronghold · up to 4 guards</small></div>
+          <div class="boss" style="border-bottom:0"><b>Knight</b><span class="bar l"><i style="width:20%"></i></span><span class="pc">20%</span><small>Stronghold · up to 2 guards</small></div>
+        </section>
+        <section class="pane">
+          <div class="ph">Keys <span class="n">36</span><span class="sp"></span><a class="x acc" href="#">Prices <svg class="i"><use href="#i-ext"/></svg></a></div>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Company director's room key</span></a>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Dorm guard desk key</span></a>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Dorm overseer key</span></a>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Dorm room 103 key</span></a>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Dorm room 104 key</span></a>
+          <a class="li" href="#" style="font-size:11px"><span class="nm">Dorm room 105 key</span></a>
+          <div class="li" style="border:0;font-size:11px"><span class="nm t3">+ 30 more keys</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="status">
+    <span class="m">PVP</span>
+    <span class="live">Live PVP prices</span>
+    <span><b>Customs</b> · Ground</span>
+    <span>5 layers on</span>
+    <span>Selected <b>Smugglers' Boat</b></span>
+    <span class="sp" style="border:0"></span>
+    <span class="r"><kbd>/</kbd> Search</span>
+    <span class="r"><kbd>G</kbd><kbd>P</kbd> Prices</span>
+    <span class="r"><kbd>G</kbd><kbd>M</kbd> Maps</span>
+    <span class="r"><kbd>G</kbd><kbd>Q</kbd> Quests</span>
+    <span class="r"><kbd>?</kbd> Keys</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -215,10 +215,10 @@ export function PlanEditor({ storedPlan, config, session }: { storedPlan: RaidPl
             <span className="sr-only">Back to plans</span>
           </Link>
           <div className="min-w-0 flex-1 px-1 sm:max-w-xs">
-            <h1 className="truncate text-xs font-bold uppercase tracking-widest text-[#c9b88d] sm:text-sm">
+            <h1 className="truncate text-xs font-bold uppercase tracking-widest text-accent-hi sm:text-sm">
               {plan.name || "Untitled raid"}
             </h1>
-            <p className="truncate text-3xs uppercase tracking-widest text-[#888]">
+            <p className="truncate text-3xs uppercase tracking-widest text-ink-muted">
               {config.name}
               {plan.route.length > 1 ? ` · ${formatDistance(routeLength(plan.route))} route` : ""}
               {details?.raidDuration ? ` · ${details.raidDuration} min` : ""}
@@ -266,7 +266,7 @@ export function PlanEditor({ storedPlan, config, session }: { storedPlan: RaidPl
           className={cn(
             overlayPanel,
             "absolute left-1/2 z-1001 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-3 py-1 pl-3 pr-1 text-xs max-sm:top-15 sm:top-3",
-            saveError ? "border-red-900/60 text-red-200" : "text-[#ddd]"
+            saveError ? "border-red-900/60 text-red-200" : "text-ink-strong"
           )}
         >
           <span className="min-w-0 py-2">{saveError ? `Not saved: ${saveError}` : notice}</span>
@@ -274,7 +274,7 @@ export function PlanEditor({ storedPlan, config, session }: { storedPlan: RaidPl
             <button
               type="button"
               onClick={() => persist(draft)}
-              className="h-9 shrink-0 px-3 text-3xs font-bold uppercase tracking-widest text-[#ddd] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+              className="h-9 shrink-0 px-3 text-3xs font-bold uppercase tracking-widest text-ink-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
             >
               Retry
             </button>
@@ -307,9 +307,9 @@ export function PlanEditor({ storedPlan, config, session }: { storedPlan: RaidPl
       {selectedNote && readOnly && (
         <div className="pointer-events-none absolute z-1001 max-sm:inset-x-2 max-sm:top-16 sm:bottom-12 sm:left-16">
           <div className={cn(overlayPanel, "pointer-events-auto max-w-sm p-3 text-sm")}>
-            <p className="font-bold text-[#e6d9b8]">{selectedNote.title || "Note"}</p>
-            <p className="mt-1 whitespace-pre-wrap text-[#ccc]">{selectedNote.body}</p>
-            <button type="button" className="mt-2 text-3xs uppercase tracking-widest text-[#888] hover:text-[#ddd]" onClick={() => setSelectedNoteId(null)}>
+            <p className="font-bold text-ink-title">{selectedNote.title || "Note"}</p>
+            <p className="mt-1 whitespace-pre-wrap text-ink">{selectedNote.body}</p>
+            <button type="button" className="mt-2 text-3xs uppercase tracking-widest text-ink-muted hover:text-ink-strong" onClick={() => setSelectedNoteId(null)}>
               Close
             </button>
           </div>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Customs map — EFT Toolset — Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="mark" href="home.html"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+  <nav class="nav-links">
+    <a href="item.html">Item Prices</a>
+    <a class="on" href="map.html">Maps</a>
+    <a href="quests.html">Quests</a>
+    <a href="build.html">Gun Builder</a>
+    <a href="#">Item Groups</a>
+    <a href="#">AI</a>
+  </nav>
+  <div class="nav-search">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <span>Search any item</span><i class="kbd" style="font-style:normal">/</i>
+  </div>
+  <div class="nav-right">
+    <div class="mode"><span class="on">PVP</span><span class="sep">/</span><span>PVE</span></div>
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  </div>
+</header>
+
+<main class="map-app">
+  <aside class="map-side">
+    <a class="back arrow" href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Raid planner</a>
+    <h1 class="display">Customs</h1>
+    <p class="meta">35 min · 10–12 players</p>
+    <a class="plan link arrow" href="#">Plan a raid on Customs <svg class="ic" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+
+    <div class="layers">
+      <div class="grp"><span class="label">Layers · 5 enabled</span><span class="act">Clear</span></div>
+      <ul><li class="on"><span class="box on"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>Place names<span class="num">24</span></li></ul>
+      <div class="grp end"><span class="label">Extractions</span><span class="act">Show all</span></div>
+      <ul><li class="on"><span class="box on"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span class="dot" style="background:#9bb07c"></span>PMC<span class="num">11</span></li><li><span class="box"></span><span class="dot" style="background:#c9a15f"></span>Scav<span class="num">16</span></li><li class="on"><span class="box on"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span class="dot" style="background:#8fa7b8"></span>Shared<span class="num">1</span></li><li class="on"><span class="box on"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span class="dot" style="background:#a394b8"></span>Transits<span class="num">4</span></li></ul>
+      <div class="grp end"><span class="label">Spawns</span><span class="act">Show all</span></div>
+      <ul><li class="on"><span class="box on"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>PMC<span class="num">120</span></li><li><span class="box"></span>Scav<span class="num">107</span></li><li><span class="box"></span>Boss<span class="num">32</span></li><li><span class="box"></span>Raider / Rogue<span class="num">19</span></li></ul>
+      <div class="grp end"><span class="label">Points of interest</span><span class="act">Show all</span></div>
+      <ul><li><span class="box"></span>Locks<span class="num">37</span></li><li><span class="box"></span>Hazards<span class="num">5</span></li><li><span class="box"></span>Switches<span class="num">1</span></li><li><span class="box"></span>Stationary weapons<span class="num">4</span></li></ul>
+      <div class="grp end"><span class="label">Loot containers</span><span class="act">20 types</span></div>
+      <ul><li><span class="box"></span>Weapon box<span class="num">87</span></li><li><span class="box"></span>Duffle bag<span class="num">78</span></li><li><span class="box"></span>Wooden crate<span class="num">59</span></li><li><span class="box"></span>Jacket<span class="num">56</span></li></ul>
+    </div>
+  </aside>
+
+  <div class="map-main">
+    <div class="canvas">
+      <img src="../assets/map-customs.webp" alt="Customs map">
+      <ul class="floors"><li>4th floor</li><li>3rd floor</li><li>2nd floor</li><li class="on">Ground</li><li>Underground</li></ul>
+      <span class="credit">Map by <a class="link-quiet" href="#">Shebuka</a></span>
+      <div class="zoom"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span></div>
+    </div>
+    <div class="map-foot">
+      <section>
+        <div class="foot-head"><h2>PMC extracts</h2><span class="num">11</span><span class="more">Scav 16 · Shared 1</span></div>
+        <ul class="extracts">
+          <li>Crossroads</li><li>Dorms V-Ex <small>20,000 ₽</small></li><li>Old Gas Station</li><li>Railroad Passage (Flare)</li>
+          <li>Railroad to Reserve</li><li>RUAF Roadblock</li><li>Smugglers' Boat <small>Voron note</small></li><li>Smugglers' Bunker <small>Voron note</small></li>
+          <li>Trailer Park</li><li>ZB-1011</li><li>ZB-1013</li><li class="muted">Boiler Room Basement <small>Co-op</small></li>
+        </ul>
+      </section>
+      <section>
+        <div class="foot-head"><h2>Bosses</h2><span class="num">4</span><span class="more">spawn chance</span></div>
+        <ul class="boss">
+          <li>Reshala<div class="bar best"><i style="width:60%"></i></div><span class="num">60%</span></li>
+          <li>Partisan<div class="bar"><i style="width:25%"></i></div><span class="num">25%</span></li>
+          <li>Cultist Priest<div class="bar"><i style="width:20%"></i></div><span class="num">20%</span></li>
+          <li>Knight<div class="bar"><i style="width:20%"></i></div><span class="num">20%</span></li>
+        </ul>
+      </section>
+      <section>
+        <div class="foot-head"><h2>Transits</h2><span class="num">4</span></div>
+        <ul class="plain"><li>Reserve</li><li>Factory</li><li>Interchange</li><li>Shoreline</li><li style="justify-content:space-between"><a class="link" href="#">Customs keys</a><span class="num muted">36</span></li></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

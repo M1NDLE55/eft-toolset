@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EFT Toolset Style Deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a viewer. Controls on top, one large screenshot stage, a caption strip beneath. */
+:root{--bg:#f3f2ef;--panel:#ffffff;--line:#d9d6cf;--fg:#1b1a17;--muted:#6b675f;--accent:#7a6a3f;--on-accent:#ffffff;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121211;--panel:#1b1b19;--line:#32312d;--fg:#ecebe6;--muted:#9c988e;--accent:#c8b384;--on-accent:#15130d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--panel:#1b1b19;--line:#32312d;--fg:#ecebe6;--muted:#9c988e;--accent:#c8b384;--on-accent:#15130d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font-family:var(--display);font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+.hint{color:var(--muted);font-size:12px}
+kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);width:44px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.seg button:focus-visible,.nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}
+.n{font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
+.stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);aspect-ratio:1440/900;max-width:100%}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .12s}
+.stage img.on{opacity:1}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:18px;opacity:.85}
+.nav.prev{left:10px}.nav.next{right:10px}
+.cap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px 40px;align-items:start}
+@media (max-width:800px){.cap{grid-template-columns:minmax(0,1fr)}}
+.cap h2{font-family:var(--display);font-size:26px;margin:0;letter-spacing:-.01em}
+.tag{color:var(--accent);font-weight:600;margin:2px 0 8px}
+.blurb{color:var(--muted);line-height:1.55;margin:0;max-width:62ch}
+.sw{display:flex;gap:0;margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.sw span{width:38px;height:22px}
+dl{margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:0}
+dt,dd{margin:0;padding:7px 0;border-top:1px solid var(--line);line-height:1.45}
+dt{color:var(--muted);font-size:12px}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style>
+<div class="wrap">
+  <div class="top"><h1>EFT Toolset style deck</h1>
+    <div class="hint"><kbd>←</kbd> <kbd>→</kbd> style &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> page &nbsp; hold <kbd>C</kbd> to flash the current design</div></div>
+  <div class="row"><span class="label">Style</span><div class="seg" id="styles"></div></div>
+  <div class="row"><span class="label">Page</span><div class="seg" id="pages"></div></div>
+  <div class="stage" id="stage">
+    <button class="nav prev" id="prev" aria-label="Previous style">‹</button>
+    <button class="nav next" id="next" aria-label="Next style">›</button>
+  </div>
+  <div class="cap"><div><h2 id="name"></h2><div class="tag" id="tag"></div><p class="blurb" id="blurb"></p><div class="sw" id="sw"></div></div><dl id="specs"></dl></div>
+  <p class="note">Rustic is a screenshot of the live site. Stash and Slate are static HTML mockups (in <code>mockups/&lt;style&gt;/</code>) rendered at 1440×900 with the site's real content; a few figures such as percentage deltas are derived from it, and some item tiles use placeholder icons where no image was available.</p>
+</div>
+<script>
+const STYLES=[{"id": "rustic", "name": "Rustic", "tagline": "What ships today", "blurb": "The live site, for reference: near-black, khaki accent, square bordered boxes, Inter with wide-tracked uppercase labels, top navigation.", "specs": {"Type": "Inter", "Corners": "0px", "Spacing": "Medium, boxed cards with 12px gaps", "Navigation": "Top bar with text links", "Mode": "Dark"}, "swatches": ["#080808", "#0c0c0c", "#2a2a2a", "#888888", "#9a8866", "#e6d9b8"]}, {"id": "ledger", "name": "Ledger", "tagline": "Quiet editorial price ledger", "blurb": "A private-bank ledger rendered dark: the warm near-black and khaki mood stays, but every bordered box is gone and structure comes from hairline rules, a narrow margin column and serif display figures. Versus the current app it trades uppercase-label cards for an asymmetric editorial grid, catalogue-style item entries with a hero price, ruled registers and side-by-side spec sheets.", "specs": {"Type": "Fraunces display and figures, Instrument Sans UI", "Corners": "0px, 2px on image plates", "Spacing": "Roomy 8px rhythm, 64px page margins, 208px margin column", "Navigation": "Slim top bar: wordmark, text links, underlined serif search, PVP / PVE text toggle", "Mode": "Dark"}, "swatches": ["#15120e", "#1c1813", "#2f2a22", "#958b7b", "#b99c61", "#ece5d5"]}, {"id": "stash", "name": "Stash", "tagline": "Native to the inventory", "blurb": "The toolset as an extension of Tarkov's own inventory UI: items are slot-sized tiles on a visible cell grid, and every page is a set of thin-barred windows docked edge to edge. It replaces the top nav and stacked bordered boxes with a fixed icon rail, a slim search strip and dense tiled layouts such as an inspect-item window, a trader-tabbed task screen and a weapon-modding view.", "specs": {"Type": "Rajdhani (headings, labels, figures) + IBM Plex Sans (body), tabular numerals", "Corners": "0px, 2px on controls", "Spacing": "Dense 4/8px scale, 1px seams between docked windows, 72px stash cell", "Navigation": "Fixed left icon rail with PVP/PVE and account at the foot, slim top strip for breadcrumb and search", "Mode": "Dark"}, "swatches": ["#161a1e", "#1c2126", "#333c45", "#838d97", "#cfc08f", "#e1e5e8"]}, {"id": "console", "name": "Console", "tagline": "A flea-market trading desk", "blurb": "A fixed, full-viewport market terminal: a command line, an activity rail and a status bar frame edge-to-edge panes of dense, tabular data with inline bars and range tracks. It replaces the current scrolling pages of bordered boxes with a multi-pane workspace where an item reads as a quote screen and every list is a sortable table.", "specs": {"Type": "JetBrains Mono 10-13px for data and labels, IBM Plex Sans for prose only", "Corners": "0, panes share 1px edges", "Spacing": "4px base scale, 26px rows, 28px pane headers", "Navigation": "Command bar, icon activity rail, pane tabs, status bar with key hints", "Mode": "Dark"}, "swatches": ["#0a0d12", "#0f131a", "#1f2631", "#7b8594", "#f5a524", "#e9edf3"]}, {"id": "slate", "name": "Slate", "tagline": "Calm, rounded, bento-first", "blurb": "A soft, spacious consumer-app direction: lifted graphite surfaces separated by tone instead of borders, big radii, sentence-case type in one sans and a single apricot accent. It replaces the top nav bar, square bordered boxes and tracked uppercase labels with a floating sidebar, a centred command search and bento pages built around one dominant hero card.", "specs": {"Type": "Geist, sentence case, 15px base, tabular figures, tight display sizes", "Corners": "20px cards, 14px inner panels, 11px controls, full pills", "Spacing": "4px scale, 24px card padding, 16px bento gaps", "Navigation": "Floating rounded sidebar with recents, PVP/PVE and account; centred command search", "Mode": "Dark"}, "swatches": ["#1b1d21", "#24272c", "#393e45", "#9096a0", "#f6a55c", "#f3f4f6"]}, {"id": "fieldguide", "name": "Field Guide", "tagline": "Printed survey-map handbook", "blurb": "A light, paper-and-ink direction modelled on ordnance-survey sheets and outdoor field guides: serif titles and figures, ruled notes, index-tab navigation and one survey-orange signal colour. It replaces the dark bordered-box dashboard with editorial layouts: a specimen entry for items, a checklist register for quests, a comparison chart for builds and a framed map sheet with a legend.", "specs": {"Type": "Source Serif 4 titles and figures, Archivo UI, IBM Plex Mono marginalia", "Corners": "7px cards and controls, 1px ink-tinted rules, no shadows", "Spacing": "Medium-roomy, 12-column grid, 32px gutters, 48px margins", "Navigation": "Top masthead with numbered index tabs, breadcrumb running head, left index column on list pages", "Mode": "Light"}, "swatches": ["#f4f0e4", "#eae7d7", "#cdcbb5", "#5a6658", "#d4501c", "#16261d"]}].filter(s=>["rustic","stash","slate"].includes(s.id));
+const PAGES=[["home","Home"],["item","Item page"],["quests","Quests"],["build","Best builds"],["map","Raid map"]];
+let si=1,pi=1,flash=false;
+try{const h=location.hash.slice(1).split("-");const a=STYLES.findIndex(s=>s.id===h[0]),b=PAGES.findIndex(p=>p[0]===h[1]);if(a>=0)si=a;if(b>=0)pi=b}catch(e){}
+const $=id=>document.getElementById(id),stage=$("stage"),imgs={};
+for(const s of STYLES)for(const p of PAGES){const im=new Image();im.alt=s.name+" — "+p[1];im.dataset.k=s.id+"-"+p[0];imgs[im.dataset.k]=im;stage.insertBefore(im,$("prev"))}
+function load(k){const im=imgs[k];if(!im.src)im.src="shots/"+k+".webp"}
+function btns(host,list,cur,set){host.innerHTML="";list.forEach((it,i)=>{const b=document.createElement("button");b.setAttribute("aria-pressed",i===cur);b.innerHTML=it;b.onclick=()=>set(i);host.appendChild(b)})}
+function render(){
+  const s=STYLES[flash?0:si],p=PAGES[pi],k=s.id+"-"+p[0];load(k);
+  for(const q of PAGES)load(STYLES[si].id+"-"+q[0]);for(const t of STYLES)load(t.id+"-"+p[0]);
+  for(const key in imgs)imgs[key].classList.toggle("on",key===k);
+  btns($("styles"),STYLES.map((t,i)=>`<span class="dot" style="background:linear-gradient(135deg,${t.swatches[0]} 50%,${t.swatches[4]} 50%)"></span>${t.name}<span class="n">${i===0?"current":i}</span>`),flash?0:si,i=>{si=i;render()});
+  btns($("pages"),PAGES.map(q=>q[1]),pi,i=>{pi=i;render()});
+  $("name").textContent=s.name;$("tag").textContent=s.tagline;$("blurb").textContent=s.blurb;
+  $("sw").innerHTML=s.swatches.map(c=>`<span style="background:${c}" title="${c}"></span>`).join("");
+  $("specs").innerHTML=Object.entries(s.specs).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  try{history.replaceState(null,"","#"+STYLES[si].id+"-"+p[0])}catch(e){}
+}
+const step=(d)=>{si=(si+d+STYLES.length)%STYLES.length;render()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k==="ArrowRight")step(1);else if(k==="ArrowLeft")step(-1);
+  else if(k==="ArrowDown"){pi=(pi+1)%PAGES.length;render()}else if(k==="ArrowUp"){pi=(pi+PAGES.length-1)%PAGES.length;render()}
+  else if(k==="c"||k==="C"){if(!flash){flash=true;render()}return}
+  else if(k>="0"&&k<String(STYLES.length)){si=+k;render()}else return;e.preventDefault()});
+addEventListener("keyup",e=>{if((e.key==="c"||e.key==="C")&&flash){flash=false;render()}});
+render();
+</script>

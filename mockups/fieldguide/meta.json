@@ -1,0 +1,21 @@
+{
+  "id": "fieldguide",
+  "name": "Field Guide",
+  "tagline": "Printed survey-map handbook",
+  "blurb": "A light, paper-and-ink direction modelled on ordnance-survey sheets and outdoor field guides: serif titles and figures, ruled notes, index-tab navigation and one survey-orange signal colour. It replaces the dark bordered-box dashboard with editorial layouts: a specimen entry for items, a checklist register for quests, a comparison chart for builds and a framed map sheet with a legend.",
+  "specs": {
+    "Type": "Source Serif 4 titles and figures, Archivo UI, IBM Plex Mono marginalia",
+    "Corners": "7px cards and controls, 1px ink-tinted rules, no shadows",
+    "Spacing": "Medium-roomy, 12-column grid, 32px gutters, 48px margins",
+    "Navigation": "Top masthead with numbered index tabs, breadcrumb running head, left index column on list pages",
+    "Mode": "Light"
+  },
+  "swatches": [
+    "#f4f0e4",
+    "#eae7d7",
+    "#cdcbb5",
+    "#5a6658",
+    "#d4501c",
+    "#16261d"
+  ]
+}

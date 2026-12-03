@@ -53,9 +53,9 @@ export function PriceTrend({ points, price, now }: { points: readonly PricePoint
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs text-[#888]">Best sell, as you&apos;ve seen it</p>
+        <p className="text-xs text-ink-muted">Best sell, as you&apos;ve seen it</p>
         {change && (
-          <p className="text-xs text-[#999]">
+          <p className="text-xs text-ink-mid">
             <span className={cn("font-semibold tabular-nums", up ? "text-emerald-400" : "text-red-400")}>
               {change.ratio > 0 ? "+" : ""}
               {(change.ratio * 100).toFixed(1)}%
@@ -67,7 +67,7 @@ export function PriceTrend({ points, price, now }: { points: readonly PricePoint
       <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-12 w-full" role="img" aria-label={`Price ranged from ${Rubles.format(min)} to ${Rubles.format(max)}`}>
         <path d={path} fill="none" stroke={up ? "#34d399" : "#f87171"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="flex justify-between text-3xs tabular-nums text-[#777]">
+      <div className="flex justify-between text-3xs tabular-nums text-ink-low">
         <span>{ago(start, now)}</span>
         <span>
           {Rubles.format(min)} – {Rubles.format(max)}

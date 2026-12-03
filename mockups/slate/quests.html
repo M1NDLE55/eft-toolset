@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quests · EFT Toolset (Slate)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="p-quests">
+
+<aside class="side">
+  <a class="brand" href="home.html"><img src="../assets/logo-light-ink.png" alt="EFT Toolset" style="height:64px;margin:-10px 0 -10px -6px"></a>
+  <nav class="nav"><a class="" href="home.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="" href="item.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Item prices</span></a><a class="" href="map.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Maps</span></a><a class="on" href="quests.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Quests</span></a><a class="" href="build.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Gun builder</span></a><a class="" href="#"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Item groups</span></a><a class="" href="#"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.500l5.1-1.9z"/><path d="M18.5 15.500v5M16 18h5"/></svg><span>AI</span></a></nav>
+  <div class="sec">Recent</div>
+  <nav class="nav">
+    <a class="rec" href="item.html"><span class="thumb"><img src="https://assets.tarkov.dev/57347ca924597744596b4e71-base-image.webp" alt=""></span><span>Graphics card</span></a>
+    <a class="rec" href="build.html"><span class="thumb"><img src="https://assets.tarkov.dev/5447a9cd4bdc2dbd208b4567-base-image.webp" alt=""></span><span>Best M4A1 builds</span></a>
+    <a class="rec" href="map.html"><span class="thumb cover"><img src="../assets/map-customs.webp" alt="" style="transform:scale(2.4)"></span><span>Customs</span></a>
+    <a class="rec" href="#"><span class="thumb"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span>Injectors</span></a>
+  </nav>
+  <div class="foot">
+    <div class="seg"><a class="on">PVP</a><a>PVE</a></div>
+    <div class="acct">
+      <span class="av md mono"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg></span>
+      <div class="who"><b>Account</b><small>Progress synced</small></div>
+      <a class="icon-btn" title="Settings"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h9M19 18h1"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/></svg></a>
+    </div>
+  </div>
+</aside>
+<main class="app">
+  <header class="top">
+    <div class="crumb"><b>Quests</b><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>All quests</span></div>
+    <div class="search"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Search items, maps and quests</span><kbd>/</kbd></div>
+    <div class="acts"><a class="btn quiet sm"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>Keys by map</a></div>
+  </header>
+
+<div class="q-cols">
+  <div class="stack">
+    <section class="card q-head">
+      <div class="row1">
+        <h1 class="title">Quests</h1>
+        <span class="sp"></span>
+        <div class="seg inline"><a class="on">All quests</a><a>Available now</a><a>Items needed</a><a>Chains</a><a>Progress</a></div>
+      </div>
+      <p class="muted" style="max-width:640px">Tick off what you've done to see what's available now, every item your remaining quests need, and each trader's chain.</p>
+      <div class="traders"><a class="chip text on">Any trader <span class="cnt">506</span></a><a class="chip"><img class="av " src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="Prapor">Prapor <span class=cnt>66</span></a><a class="chip"><img class="av " src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt="Therapist">Therapist <span class=cnt>53</span></a><a class="chip"><img class="av " src="https://assets.tarkov.dev/579dc571d53a0658a154fbec.webp" alt="Fence">Fence <span class=cnt>16</span></a><a class="chip"><img class="av " src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="Skier">Skier</a><a class="chip"><img class="av " src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="Peacekeeper">Peacekeeper</a><a class="chip"><img class="av " src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="Mechanic">Mechanic</a><a class="chip"><img class="av " src="https://assets.tarkov.dev/5ac3b934156ae10c4430e83c.webp" alt="Ragman">Ragman</a><a class="chip"><img class="av " src="https://assets.tarkov.dev/5c0647fdd443bc2504c2d371.webp" alt="Jaeger">Jaeger</a><a class="chip"><span class="av mono ">R</span>Ref</a><a class="chip"><span class="av mono ">L</span>Lightkeeper</a><a class="chip"><span class="av mono ">BD</span>BTR Driver</a></div>
+    </section>
+    <section class="card">
+      <div class="grp"><img class="av md" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="Prapor"><h3>Prapor</h3><span class="faint">4 of 66 done</span><div class="track"><i class="acc" style="width:6.1%"></i></div></div>
+      <div class="qrow done"><span class="chk done"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><div class="t"><b>Debut</b><small>Ground Zero, Woods, Interchange, Customs</small></div><span class="pill dim">Done</span></div>
+      <div class="qrow done"><span class="chk done"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><div class="t"><b>Background Check</b><small>Customs</small></div><span class="pill dim">Done</span></div>
+      <div class="qrow done"><span class="chk done"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><div class="t"><b>Shootout Picnic</b><small>Woods, Ground Zero, Customs, Interchange</small></div><span class="pill dim">Done</span></div>
+      <div class="qrow done"><span class="chk done"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><div class="t"><b>Delivery From the Past</b><small>Customs, Factory</small></div><span class="pill dim">Done</span></div>
+      <div class="qrow hl"><span class="chk"></span><div class="t"><b>Bad Rep Evidence</b><small>Customs, Factory</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Postman Pat - Part 1</b><small>Factory</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Shaking Up the Teller<span class="pill ">USEC</span></b><small>Customs</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Oil Run<span class="pill ">BEAR</span></b><small>Customs</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>The Punisher - Part 1</b><small>Customs</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow lock"><span class="chk locked"></span><div class="t"><b>The Punisher - Part 2</b><small>Shoreline · needs The Punisher - Part 1</small></div><span class="pill dim"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Ironclad Proof<span class="pill acc">FIR</span></b><small>Any map</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>The Tarkov Import</b><small>Lighthouse, Reserve</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Anesthesia</b><small>Shoreline</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Search Mission</b><small>Woods</small></div><span class="pill pos">Available</span></div>
+    </section>
+    <section class="card">
+      <div class="grp"><img class="av md" src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt="Therapist"><h3>Therapist</h3><span class="faint">0 of 53 done</span><div class="track"></div></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Postman Pat - Part 2</b><small>Any map</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Shortage<span class="pill acc">FIR</span></b><small>Any map</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Sanitary Standards<span class="pill acc">FIR</span></b><small>Factory</small></div><span class="pill pos">Available</span></div>
+      <div class="qrow"><span class="chk"></span><div class="t"><b>Operation Aquarius<span class="pill acc">FIR</span></b><small>Customs</small></div><span class="pill pos">Available</span></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-h"><h3>PVP progress</h3><span class="more">Kept apart from PVE</span></div>
+      <div class="ringbox">
+        <div class="ring "><svg viewBox="0 0 124 124"><circle cx="62" cy="62" r="54" fill="none" stroke="#2d3137" stroke-width="10"/><circle cx="62" cy="62" r="54" fill="none" stroke="#f6a55c" stroke-width="10" stroke-linecap="round" stroke-dasharray="4.1 339.3"/></svg><div class="c"><b>4</b><small>of 506 done</small></div></div>
+        <div style="flex:1;min-width:0">
+          <div class="tprog"><img class="av " src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="Prapor"><div><div style="font-weight:500;line-height:1.2">Prapor</div><div class="track"><i class="acc" style="width:6.1%"></i></div></div><span class="v">4 / 66</span></div>
+          <div class="tprog"><img class="av " src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt="Therapist"><div><div style="font-weight:500;line-height:1.2">Therapist</div><div class="track"></div></div><span class="v">0 / 53</span></div>
+          <div class="tprog"><img class="av " src="https://assets.tarkov.dev/579dc571d53a0658a154fbec.webp" alt="Fence"><div><div style="font-weight:500;line-height:1.2">Fence</div><div class="track"></div></div><span class="v">0 / 16</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h" style="margin-bottom:12px"><h3>Filters</h3><span class="more">Clear</span></div>
+      <div class="search" style="background:var(--surface-2);height:40px;border-radius:var(--r-ctl);padding-left:12px"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Quests, traders or items</span></div>
+      <div class="flabel">Status</div>
+      <div class="chips"><a class="chip text" style="height:32px">Available</a><a class="chip text" style="height:32px">Locked</a><a class="chip text" style="height:32px">Done</a><a class="chip text" style="height:32px">Failed</a></div>
+      <div class="flabel">Map</div>
+      <div class="field"><span>Any map</span><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="flabel">Level</div>
+      <div class="two"><div class="field"><small>From</small><span>Any</span></div><div class="field"><small>To</small><span>Any</span></div></div>
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)">
+        <div class="sw"><span>Kappa quests only</span><i class="tgl"></i></div>
+        <div class="sw"><span>Needs found-in-raid items</span><i class="tgl"></i></div>
+        <div class="sw"><span>My faction only</span><i class="tgl"></i></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+</main>
+</body>
+</html>

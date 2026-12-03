@@ -125,10 +125,10 @@ export function AccountSection() {
 
   return (
     <div className="flex flex-col gap-3">
-      {state.kind === "loading" && <div className="h-24 border border-[#1a1a1a] bg-[#0c0c0c] animate-shimmer" aria-busy />}
+      {state.kind === "loading" && <div className="h-24 border border-line bg-panel animate-shimmer" aria-busy />}
 
       {state.kind === "off" && (
-        <p className="border border-[#1a1a1a] bg-[#0c0c0c] px-4 py-3 text-sm text-[#888]">Accounts aren&apos;t set up on this server.</p>
+        <p className="border border-line bg-panel px-4 py-3 text-sm text-ink-muted">Accounts aren&apos;t set up on this server.</p>
       )}
 
       {state.kind === "error" && (
@@ -138,8 +138,8 @@ export function AccountSection() {
       )}
 
       {state.kind === "signed_out" && (
-        <div className="flex flex-col gap-4 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
-          <p className="text-sm text-[#bbb]">
+        <div className="flex flex-col gap-4 border border-line bg-panel p-4">
+          <p className="text-sm text-ink-body">
             You&apos;re not signed in, so your builds, plans, item groups and quest progress are saved only in this browser. Sign in to keep
             them on every device, share links that stay up to date, plan raids live with your squad, and connect an AI assistant.
           </p>
@@ -154,15 +154,15 @@ export function AccountSection() {
       )}
 
       {state.kind === "signed_in" && (
-        <div className="flex flex-col gap-4 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
+        <div className="flex flex-col gap-4 border border-line bg-panel p-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#3a3326] text-[#c8b384]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-accent-line text-accent-hi">
               <UserRound className="h-5 w-5" aria-hidden />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate text-sm font-bold text-[#ddd]">{state.user.name ?? state.user.email}</span>
-              {state.user.name && <span className="truncate text-sm text-[#999]">{state.user.email}</span>}
-              <span className="text-xs text-[#777]">
+              <span className="truncate text-sm font-bold text-ink-strong">{state.user.name ?? state.user.email}</span>
+              {state.user.name && <span className="truncate text-sm text-ink-mid">{state.user.email}</span>}
+              <span className="text-xs text-ink-low">
                 Member since {new Date(state.user.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}
               </span>
             </div>
@@ -173,7 +173,7 @@ export function AccountSection() {
             </Button>
           </div>
           {unsynced !== null && (
-            <div role="alert" className="flex flex-col gap-2 border border-[#5a4a26] bg-[#16130b] p-3 text-sm text-[#e2c98a]">
+            <div role="alert" className="flex flex-col gap-2 border border-accent-muted bg-accent-wash p-3 text-sm text-accent-gold">
               <span>
                 {unsynced} change{unsynced === 1 ? " hasn't" : "s haven't"} synced yet. Signing out will discard {unsynced === 1 ? "it" : "them"}.
               </span>
@@ -189,8 +189,8 @@ export function AccountSection() {
           )}
           <DisplayNameField />
           <BrowserData />
-          <div className="flex flex-col gap-2 border-t border-[#1a1a1a] pt-4">
-            <p className="text-xs text-[#888]">
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
+            <p className="text-xs text-ink-muted">
               Deleting your account signs you out everywhere, ends your AI assistants&apos; access, and deletes your account&apos;s builds, item
               groups and links. Plans you own pass to their next member, or are deleted if no one else is in them. Data in this browser is
               kept.
@@ -245,13 +245,13 @@ function DisplayNameField() {
   };
   return (
     <form
-      className="flex flex-col gap-2 border-t border-[#1a1a1a] pt-4"
+      className="flex flex-col gap-2 border-t border-line pt-4"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <label htmlFor="display-name" className="text-xs text-[#888]">
+      <label htmlFor="display-name" className="text-xs text-ink-muted">
         Display name, shown to people on plans you share. Your email is never shown.
       </label>
       <div className="flex gap-2">
@@ -260,7 +260,7 @@ function DisplayNameField() {
           Save
         </Button>
       </div>
-      {message && <p className="text-xs text-[#999]">{message}</p>}
+      {message && <p className="text-xs text-ink-mid">{message}</p>}
     </form>
   );
 }
@@ -280,13 +280,13 @@ function BrowserData() {
   const questsApart = !synced && !progressIsEmpty(quests);
   if (counts.builds + counts.groups + counts.plans === 0 && !questsApart) return null;
   return (
-    <div className="flex flex-col gap-2 border-t border-[#1a1a1a] pt-4">
+    <div className="flex flex-col gap-2 border-t border-line pt-4">
       {counts.builds + counts.groups + counts.plans > 0 && (
-        <p className="text-xs text-[#888]">
+        <p className="text-xs text-ink-muted">
           Data in this browser: {counts.builds} builds, {counts.groups} item groups and {counts.plans} raid plans that aren&apos;t in your account.
         </p>
       )}
-      {questsApart && <p className="text-xs text-[#888]">Your quest progress and preferences in this browser don&apos;t sync with your account yet.</p>}
+      {questsApart && <p className="text-xs text-ink-muted">Your quest progress and preferences in this browser don&apos;t sync with your account yet.</p>}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={openLibraryMigration}>
           Move to account

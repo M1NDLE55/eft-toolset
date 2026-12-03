@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Workspace · EFT Toolset — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol><symbol id="i-prices" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M9 6v3M9 16v2M15 4v3M15 13v4"/><path d="M7 9h4v7H7zM13 7h4v6h-4z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol><symbol id="i-quests" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></symbol><symbol id="i-gun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol><symbol id="i-groups" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-ai" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h12M21 18h0"/><path d="M14 4h4v4h-4zM7 10h4v4H7zM16 16h4v4h-4z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M4 10h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4z"/><path d="m8 11 8-4M8 13l8 4"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></symbol><symbol id="i-flea" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M15 10v4M10 16v4"/></symbol></defs></svg>
+<div class="app">
+  <header class="cmd">
+    <div class="brand">
+      <a class="logo" href="home.html" aria-label="EFT Toolset"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+      <span class="crumb"><b>Workspace</b></span>
+    </div>
+    <label class="cline">
+      <span class="prompt">&gt;</span>
+      <span class="scope">ALL</span>
+      <span class="hint"><i class="caret"></i>Search any item, quest, map or weapon</span>
+      <kbd>/</kbd><kbd>Ctrl K</kbd>
+    </label>
+    <div class="cmd-r">
+      <div class="mode" role="group" aria-label="Game mode"><b class="on">PVP</b><b>PVE</b></div>
+      <a class="ibtn" href="#" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></a>
+      <a class="ibtn" href="#" aria-label="Settings"><svg class="i"><use href="#i-settings"/></svg></a>
+    </div>
+  </header>
+  <nav class="act" aria-label="Tools">
+    <a href="home.html" class="on"><svg class="i"><use href="#i-home"/></svg><span>HOME</span></a>
+    <a href="item.html"><svg class="i"><use href="#i-prices"/></svg><span>PRICES</span></a>
+    <a href="map.html"><svg class="i"><use href="#i-map"/></svg><span>MAPS</span></a>
+    <a href="quests.html"><svg class="i"><use href="#i-quests"/></svg><span>QUESTS</span></a>
+    <a href="build.html"><svg class="i"><use href="#i-gun"/></svg><span>BUILD</span></a>
+    <a href="#"><svg class="i"><use href="#i-groups"/></svg><span>GROUPS</span></a>
+    <a href="#"><svg class="i"><use href="#i-ai"/></svg><span>AI</span></a>
+  </nav>
+
+  <main class="ws ws-home">
+    <div class="stack home-a">
+      <section class="pane">
+        <div class="ph">Last viewed<span class="sp"></span><a class="x acc" href="item.html">Open quote <svg class="i"><use href="#i-ext"/></svg></a></div>
+        <div class="last">
+          <div>
+            <div class="id"><img src="https://assets.tarkov.dev/57347ca924597744596b4e71-grid-image.webp" alt=""><b>GPU</b><span class="t2 ell">Graphics card</span></div>
+            <div class="lbl" style="margin-top:12px"><b class="acc">Best sell</b> · Flea, after fee</div>
+            <div class="px">188 605<span>₽</span></div>
+          </div>
+          <div>
+            <div class="range">
+              <div class="hd"><span class="lbl">24h range</span><span class="down" style="font-size:11px">▼ 2.2% <span class="t3">48h</span></span></div>
+              <div class="track">
+                <i class="fill" style="width:100%"></i><i class="end" style="left:0"></i><i class="end" style="right:0"></i>
+                <i class="m-base" style="left:50.5%"></i><i class="m-avg" style="left:64.8%"></i><i class="m-low" style="left:65.7%"></i>
+              </div>
+              <div class="ax"><span>162 000</span><span class="t3">avg <span class="t1">208 253</span></span><span>233 331</span></div>
+            </div>
+            <div class="mini-kv"><span>Per slot<b>94 303</b></span><span>Flea fee<b>20 283</b></span><span>Keep<b>31</b></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="ph tabs"><span class="tab on">Recently viewed <span class="n">23</span></span><span class="tab">Injectors <span class="n">22</span></span><span class="tail"><span class="x">Clear</span></span></div>
+        <table class="t">
+          <colgroup><col style="width:36px"><col><col style="width:112px"><col style="width:80px"></colgroup>
+          <thead><tr><th>#</th><th>Item</th><th>Best price at</th><th class="num">Price ₽</th></tr></thead>
+          <tbody>
+          <tr class="sel"><td class="t3">01</td><td class="t1">Graphics card <span class="down" style="margin-left:8px;font-size:11px">▼ 2.2%</span></td><td><span class="cellflex"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span></span>Flea</span></td><td class="num t1 b">188 605</td></tr>
+          <tr><td class="t3">02</td><td class="t1">AR-15 Radian Weapons Raptor-SD charging handle</td><td><span class="cellflex"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span></span>Flea</span></td><td class="num t1">217 777</td></tr>
+          <tr><td class="t3">03</td><td class="t1">AR-15 Radian Weapons Model 1 5.56x45 upper receiver</td><td><span class="cellflex"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span></span>Flea</span></td><td class="num t1">197 777</td></tr>
+          <tr><td class="t3">04</td><td class="t1">AR-15 Aeroknox AX-15 15.8 inch M-LOK handguard</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="">Skier</span></td><td class="num t1">67 899</td></tr>
+          <tr><td class="t3">05</td><td class="t1">AR-15 5.56x45 A2 type 20 inch barrel</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">63 960</td></tr>
+          <tr><td class="t3">06</td><td class="t1">AR-15 5.56x45 18 inch barrel</td><td><span class="cellflex"><span class="venue"><span class="fl"><svg class="i"><use href="#i-flea"/></svg></span></span>Flea</span></td><td class="num t1">49 770</td></tr>
+          <tr><td class="t3">07</td><td class="t1">AR-15 Magpul PRS GEN3 stock (Black)</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">49 527</td></tr>
+          <tr><td class="t3">08</td><td class="t1">AR-15 Aeroknox AX-15 5.56x45 upper receiver</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="">Skier</span></td><td class="num t1">43 379</td></tr>
+          <tr><td class="t3">09</td><td class="t1">BCM GUNFIGHTER MOD 3 M-LOK foregrip (Black)</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic</span></td><td class="num t1">25 625</td></tr>
+          <tr><td class="t3">10</td><td class="t1">AR-15 Strike Industries Viper PDW stock</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic</span></td><td class="num t1">20 948</td></tr>
+          <tr><td class="t3">11</td><td class="t1">Strike Industries Cobra Tactical foregrip (FDE)</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic</span></td><td class="num t1">20 577</td></tr>
+          <tr><td class="t3">12</td><td class="t1">AR-15 Naroh Arms GRAL-S pistol grip</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="">Skier</span></td><td class="num t1">18 738</td></tr>
+          <tr><td class="t3">13</td><td class="t1">AR-15 Allen Engineering SPR Brake 5.56x45</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">18 441</td></tr>
+          <tr><td class="t3">14</td><td class="t1">Ferfrans CRD 5.56x45 Concussion Reduction Device</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">18 159</td></tr>
+          <tr><td class="t3">15</td><td class="t1">AR-15 Ferfrans CQB 5.56x45 muzzle brake</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">15 807</td></tr>
+          <tr><td class="t3">16</td><td class="t1">AR-15 Precision Reflex Mk12 Gen.1 Gas Block</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">14 678</td></tr>
+          <tr><td class="t3">17</td><td class="t1">AR-15 Magpul MIAD pistol grip (FDE)</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">11 102</td></tr>
+          <tr><td class="t3">18</td><td class="t1">AR-15 Magpul B.A.D. Lever bolt release</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic</span></td><td class="num t1">6 475</td></tr>
+          <tr><td class="t3">19</td><td class="t1">AR-15 5.56x45 HK PM Gen.2 STANAG 30-round magazine</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper</span></td><td class="num t1">5 800</td></tr>
+          <tr><td class="t3">20</td><td class="t1">5.45x39mm 7N40</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></td><td class="num t1">1 424</td></tr>
+          <tr><td class="t3">21</td><td class="t1">5.45x39mm BT gs</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></td><td class="num t1">955</td></tr>
+          <tr><td class="t3">22</td><td class="t1">5.45x39mm PS gs</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></td><td class="num t1">191</td></tr>
+          <tr><td class="t3">23</td><td class="t1">5.45x39mm T gs</td><td><span class="cellflex"><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor</span></td><td class="num t1">123</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="stack home-b">
+      <section class="pane">
+        <div class="ph">Gun builder <span class="n">M4A1</span><span class="sp"></span><a class="x acc" href="build.html">Best builds <svg class="i"><use href="#i-ext"/></svg></a></div>
+        <table class="t">
+          <colgroup><col><col style="width:78px"><col style="width:84px"><col style="width:84px"></colgroup>
+          <thead><tr><th>Stat</th><th class="num">Factory</th><th class="num">Low recoil</th><th class="num">Max ergo</th></tr></thead>
+          <tbody>
+          <tr><td>Vertical recoil</td><td class="num">78</td><td class="num acc b">49</td><td class="num t1">69</td></tr>
+          <tr><td>Horizontal recoil</td><td class="num">224</td><td class="num acc b">141</td><td class="num t1">197</td></tr>
+          <tr><td>Ergonomics</td><td class="num">55</td><td class="num t1">36.5</td><td class="num acc b">96.8</td></tr>
+          <tr><td>Weight, kg</td><td class="num">2.85</td><td class="num t1">4.17</td><td class="num t1">3.50</td></tr>
+          <tr><td>Cost, ₽</td><td class="num">100 446</td><td class="num t1">737 606</td><td class="num t1">503 303</td></tr>
+          </tbody>
+        </table>
+        <div class="li" style="border:0;margin-top:auto;background:var(--surface);border-top:1px solid var(--line)"><span class="nm t3">Lowest recoil is 37% less vertical than factory</span></div>
+      </section>
+      <section class="pane">
+        <div class="ph">Ammo <span class="n">5.45x39mm · 13 rounds</span><span class="sp"></span><span class="x">By penetration</span></div>
+        <table class="t">
+          <colgroup><col><col style="width:36px"><col style="width:54px"><col style="width:36px"><col style="width:52px"><col style="width:90px"></colgroup>
+          <thead><tr><th>Round</th><th class="num sort">Pen</th><th></th><th class="num">Dmg</th><th class="num">Price</th><th>From</th></tr></thead>
+          <tbody>
+          <tr><td class="t1">PPBS gs Igolnik</td><td class="num t1">62</td><td><span class="bar a"><i style="width:100%"></i></span></td><td class="num">37</td><td class="num t4">—</td><td class="t3">Loot only</td></tr>
+          <tr><td class="t1">BS gs</td><td class="num t1">54</td><td><span class="bar a"><i style="width:87.09677419354838%"></i></span></td><td class="num">45</td><td class="num t4">—</td><td class="t3">Loot only</td></tr>
+          <tr><td class="t1">BP gs</td><td class="num t1">45</td><td><span class="bar a"><i style="width:72.58064516129032%"></i></span></td><td class="num">48</td><td class="num t4">—</td><td class="t3">Loot only</td></tr>
+          <tr><td class="t1">7N40</td><td class="num t1">42</td><td><span class="bar a"><i style="width:67.74193548387096%"></i></span></td><td class="num">55</td><td class="num t1">1 424</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">BT gs</td><td class="num t1">37</td><td><span class="bar "><i style="width:59.67741935483871%"></i></span></td><td class="num">54</td><td class="num t1">955</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">PP gs</td><td class="num t1">34</td><td><span class="bar "><i style="width:54.83870967741935%"></i></span></td><td class="num">51</td><td class="num t4">—</td><td class="t3">Loot only</td></tr>
+          <tr><td class="t1">PS gs</td><td class="num t1">28</td><td><span class="bar "><i style="width:45.16129032258064%"></i></span></td><td class="num">56</td><td class="num t1">191</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">FMJ</td><td class="num t1">24</td><td><span class="bar "><i style="width:38.70967741935484%"></i></span></td><td class="num">55</td><td class="num t1">89</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">T gs</td><td class="num t1">20</td><td><span class="bar "><i style="width:32.25806451612903%"></i></span></td><td class="num">59</td><td class="num t1">123</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">US gs</td><td class="num t1">17</td><td><span class="bar "><i style="width:27.419354838709676%"></i></span></td><td class="num">65</td><td class="num t1">120</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">SP</td><td class="num t1">15</td><td><span class="bar "><i style="width:24.193548387096776%"></i></span></td><td class="num">67</td><td class="num t1">100</td><td class="t3">Skier</td></tr>
+          <tr><td class="t1">PRS gs</td><td class="num t1">13</td><td><span class="bar "><i style="width:20.967741935483872%"></i></span></td><td class="num">70</td><td class="num t1">81</td><td class="t3">Prapor</td></tr>
+          <tr><td class="t1">HP</td><td class="num t1">9</td><td><span class="bar "><i style="width:14.516129032258066%"></i></span></td><td class="num">76</td><td class="num t1">66</td><td class="t3">Jaeger</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="pane">
+        <div class="ph">Quests <span class="n">Available now · Prapor</span><span class="sp"></span><a class="x acc" href="quests.html">Tracker <svg class="i"><use href="#i-ext"/></svg></a></div>
+        <div class="qprog"><b>0</b><span class="t3">/ 506 done</span><span class="sp"><span class="bar "><i style="width:0%"></i></span></span><span class="lbl">PVP progress</span></div>
+        <table class="t">
+          <colgroup><col style="width:30px"><col><col style="width:136px"><col style="width:40px"></colgroup>
+          <tbody>
+          <tr><td><span class="cb"></span></td><td class="t1">Debut</td><td class="t3">Ground Zero +3</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          <tr><td><span class="cb"></span></td><td class="t1">Background Check</td><td class="t3">Customs</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          <tr><td><span class="cb"></span></td><td class="t1">Shootout Picnic</td><td class="t3">Woods +3</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          <tr><td><span class="cb"></span></td><td class="t1">Delivery From the Past</td><td class="t3">Customs, Factory</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          <tr><td><span class="cb"></span></td><td class="t1">Bad Rep Evidence</td><td class="t3">Customs, Factory</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          <tr><td><span class="cb"></span></td><td class="t1">Postman Pat - Part 1</td><td class="t3">Factory</td><td><img class="tp" src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="stack home-c">
+      <section class="pane">
+        <div class="ph">Tools<span class="sp"></span><span class="x"><kbd>G</kbd> then key</span></div>
+        <div class="tiles">
+          <a class="tile-l" href="item.html"><span class="h"><svg class="i"><use href="#i-prices"/></svg>Item Prices<span class="sp"></span><kbd>P</kbd></span><p>Flea and trader prices, fees and what to keep.</p></a>
+          <a class="tile-l" href="map.html"><span class="h"><svg class="i"><use href="#i-map"/></svg>Maps<span class="sp"></span><kbd>M</kbd></span><p>Draw routes and notes on any map, share as a link.</p></a>
+          <a class="tile-l" href="quests.html"><span class="h"><svg class="i"><use href="#i-quests"/></svg>Quests<span class="sp"></span><kbd>Q</kbd></span><p>Every quest by trader, level and map.</p></a>
+          <a class="tile-l" href="build.html"><span class="h"><svg class="i"><use href="#i-gun"/></svg>Gun Builder<span class="sp"></span><kbd>B</kbd></span><p>Swap parts, watch recoil, ergonomics and cost.</p></a>
+          <a class="tile-l" href="#"><span class="h"><svg class="i"><use href="#i-groups"/></svg>Item Groups<span class="sp"></span><kbd>G</kbd></span><p>Watchlists of items, priced as a set.</p></a>
+          <a class="tile-l" href="#"><span class="h"><svg class="i"><use href="#i-ai"/></svg>AI<span class="sp"></span><kbd>A</kbd></span><p>Prices, quests and builds from an AI assistant.</p></a>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="ph">Maps <span class="n">12</span><span class="sp"></span><span class="x">Interactive · raid planner</span></div>
+        <div class="maps2">
+          <a class="li on" href="map.html"><span class="ix">01</span><span class="nm">Customs</span><span class="t3" style="font-size:10px">35 MIN</span></a>
+          <a class="li" href="#"><span class="ix">02</span><span class="nm">Factory</span></a>
+          <a class="li" href="#"><span class="ix">03</span><span class="nm">Ground Zero</span></a>
+          <a class="li" href="#"><span class="ix">04</span><span class="nm">Icebreaker</span></a>
+          <a class="li" href="#"><span class="ix">05</span><span class="nm">Interchange</span></a>
+          <a class="li" href="#"><span class="ix">06</span><span class="nm">Lighthouse</span></a>
+          <a class="li" href="#"><span class="ix">07</span><span class="nm">Reserve</span></a>
+          <a class="li" href="#"><span class="ix">08</span><span class="nm">Shoreline</span></a>
+          <a class="li" href="#"><span class="ix">09</span><span class="nm">Streets of Tarkov</span></a>
+          <a class="li" href="#"><span class="ix">10</span><span class="nm">The Lab</span></a>
+          <a class="li" href="#"><span class="ix">11</span><span class="nm">The Labyrinth</span></a>
+          <a class="li" href="#"><span class="ix">12</span><span class="nm">Woods</span></a>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="ph">Item groups <span class="n">1</span><span class="sp"></span><span class="x"><svg class="i"><use href="#i-plus"/></svg> New group</span></div>
+        <table class="t">
+          <colgroup><col><col style="width:84px"><col style="width:110px"></colgroup>
+          <thead><tr><th>Watchlist</th><th class="num">Items</th><th class="num">Value ₽</th></tr></thead>
+          <tbody><tr><td class="t1"><span class="cellflex"><span class="acc"><svg class="i"><use href="#i-groups"/></svg></span>Injectors</span></td><td class="num">22</td><td class="num t1 b">838 353</td></tr></tbody>
+        </table>
+      </section>
+      <section class="pane">
+        <div class="ph">Raid planner <span class="n">Customs</span><span class="sp"></span><span class="x">35 min · 10-12 players</span></div>
+        <div class="planner">
+          <div class="crop"><img src="../assets/map-customs.webp" alt="Customs map"></div>
+          <div class="txt">
+            <p class="prose" style="font-size:12px;line-height:17px">Draw routes, arrows and notes on any map, then share the plan with your squad as a link.</p>
+            <div style="display:flex;gap:8px;align-items:center"><a class="btn pri lg" href="map.html"><svg class="i"><use href="#i-pen"/></svg>Plan a raid</a><a class="btn lg" href="map.html">Open map</a></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="status">
+    <span class="m">PVP</span>
+    <span class="live">Live PVP prices</span>
+    <span>23 recently viewed</span>
+    <span>1 item group · 22 items</span>
+    <span>Quests <b>0</b> / 506</span>
+    <span class="sp" style="border:0"></span>
+    <span class="r"><kbd>/</kbd> Search</span>
+    <span class="r"><kbd>G</kbd><kbd>P</kbd> Prices</span>
+    <span class="r"><kbd>G</kbd><kbd>M</kbd> Maps</span>
+    <span class="r"><kbd>G</kbd><kbd>Q</kbd> Quests</span>
+    <span class="r"><kbd>?</kbd> Keys</span>
+  </footer>
+</div>
+</body>
+</html>

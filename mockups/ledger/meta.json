@@ -1,0 +1,14 @@
+{
+  "id": "ledger",
+  "name": "Ledger",
+  "tagline": "Quiet editorial price ledger",
+  "blurb": "A private-bank ledger rendered dark: the warm near-black and khaki mood stays, but every bordered box is gone and structure comes from hairline rules, a narrow margin column and serif display figures. Versus the current app it trades uppercase-label cards for an asymmetric editorial grid, catalogue-style item entries with a hero price, ruled registers and side-by-side spec sheets.",
+  "specs": {
+    "Type": "Fraunces display and figures, Instrument Sans UI",
+    "Corners": "0px, 2px on image plates",
+    "Spacing": "Roomy 8px rhythm, 64px page margins, 208px margin column",
+    "Navigation": "Slim top bar: wordmark, text links, underlined serif search, PVP / PVE text toggle",
+    "Mode": "Dark"
+  },
+  "swatches": ["#15120e", "#1c1813", "#2f2a22", "#958b7b", "#b99c61", "#ece5d5"]
+}

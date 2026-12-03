@@ -1,0 +1,189 @@
+/*
+ * Stash style: the toolset as an extension of the in-game inventory. Condensed Rajdhani for labels
+ * and headings over IBM Plex Sans, a faint stash grid behind the page, panels with title bars, and
+ * a left icon rail in place of the top bar on wide screens. Colours come from the palette
+ * (globals.css, steel.css) and spacing from comfort (comfort.css), so any of them combine.
+ *
+ * Everything is scoped to html[data-style="stash"] (Settings → Appearance,
+ * src/app/lib/settings/appearance.ts). Rules sit outside Tailwind's layers, so they win over its
+ * utilities without !important.
+ */
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+
+:root[data-style="stash"] {
+  --font-display: "Rajdhani", "Arial Narrow", sans-serif;
+  --rail: 96px;
+}
+
+:root[data-style="stash"] body {
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  /* The stash grid: faint cell lines behind everything. */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Labels and headings in the condensed face; it runs small, so a touch larger and heavier. */
+:root[data-style="stash"] :is(.uppercase, h1) {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+:root[data-style="stash"] .uppercase {
+  letter-spacing: 0.07em;
+}
+:root[data-style="stash"] .uppercase:is(.text-5xs, .text-4xs, .text-3xs) {
+  font-size: calc(var(--text-3xs) * 1.2);
+}
+:root[data-style="stash"] .uppercase.text-2xs {
+  font-size: calc(var(--text-2xs) * 1.12);
+}
+:root[data-style="stash"] .uppercase.text-xs {
+  font-size: calc(var(--text-xs) * 1.06);
+}
+:root[data-style="stash"] h1 {
+  letter-spacing: 0.04em;
+}
+:root[data-style="stash"] .tabular-nums,
+:root[data-style="stash"] body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls: a hairline of corner, like the game's buttons. */
+:root[data-style="stash"] :is(button, input, select, textarea, kbd) {
+  border-radius: 2px;
+}
+
+/* Docked windows: item page cards get a title bar. */
+:root[data-style="stash"] .item-grid section[aria-labelledby] {
+  border-color: var(--color-line-2);
+}
+:root[data-style="stash"] .item-grid section[aria-labelledby] > header {
+  min-height: 28px;
+  padding: 0 10px;
+  margin-bottom: 8px;
+  background: var(--color-raised);
+  border-bottom: 1px solid var(--color-line-2);
+}
+:root[data-style="stash"] .item-grid section[aria-labelledby] > header h2 {
+  color: var(--color-ink-body);
+}
+
+/* The item pages' recently viewed list moves to the right edge, away from the icon rail. */
+@media (min-width: 1024px) {
+  :root[data-style="stash"] .item-recents {
+    order: 1;
+  }
+  :root[data-style="stash"] .item-recents > * {
+    border-right-width: 0;
+    border-left-width: 1px;
+  }
+  :root[data-style="stash"] .item-recents .recents-toggle-icon {
+    transform: scaleX(-1);
+  }
+}
+
+/* ---------- Shell: a fixed icon rail on wide screens ---------- */
+@media (min-width: 1024px) {
+  :root[data-style="stash"] {
+    --shell-top: 0px;
+  }
+  :root[data-style="stash"] body {
+    padding-left: var(--rail);
+  }
+  :root[data-style="stash"] .site-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: var(--rail);
+    border-bottom: 0;
+    border-right: 1px solid var(--color-line-2);
+    background: var(--color-well);
+  }
+  :root[data-style="stash"] .site-header-bar {
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  :root[data-style="stash"] .site-header-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  /* The logo becomes the rail's first item: Home, shaped like the items below it. */
+  :root[data-style="stash"] .site-header .site-brand {
+    height: 70px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+  }
+  :root[data-style="stash"] .site-brand-logo {
+    display: none;
+  }
+  :root[data-style="stash"] .site-brand-label {
+    display: block;
+  }
+  :root[data-style="stash"] .site-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root[data-style="stash"] .site-nav .site-nav-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    height: 70px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
+  }
+  :root[data-style="stash"] .site-nav-link[aria-current="page"],
+  :root[data-style="stash"] .site-brand[aria-current="page"] {
+    background: var(--color-panel);
+    box-shadow: inset 2px 0 0 var(--color-accent-hi);
+  }
+  :root[data-style="stash"] .site-nav-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+  :root[data-style="stash"] .site-nav-active {
+    display: none;
+  }
+  :root[data-style="stash"] .site-header-tools {
+    margin-top: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border-top: 1px solid var(--color-line-2);
+  }
+  :root[data-style="stash"] .site-header-tools .game-mode,
+  :root[data-style="stash"] .site-header-tools .game-mode-switch {
+    width: 100%;
+  }
+  :root[data-style="stash"] .site-header-tools .game-mode-option {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  :root[data-style="stash"] .site-header-tools [role="status"]:not(.sr-only) {
+    width: 100%;
+    text-align: center;
+  }
+}

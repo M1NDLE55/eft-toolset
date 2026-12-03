@@ -153,7 +153,7 @@ export function SharePlan({ plan }: { plan: RaidPlan }) {
         )}
 
         {url.length > LONG_URL_THRESHOLD && (
-          <p className="text-xs text-[#888]">
+          <p className="text-xs text-ink-muted">
             This link is long because of detailed freehand drawings. Some messengers cut off long links.
           </p>
         )}
@@ -161,7 +161,7 @@ export function SharePlan({ plan }: { plan: RaidPlan }) {
         <PlanLiveNudge />
 
         <DialogFooter className="gap-2 sm:items-center sm:justify-between">
-          <p className="text-xs text-[#888] max-sm:order-first">
+          <p className="text-xs text-ink-muted max-sm:order-first">
             Prefer a file? Download it and import it from the raid planner page.
           </p>
           <div className="flex gap-2 max-sm:[&>*]:flex-1">

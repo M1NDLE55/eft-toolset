@@ -65,7 +65,7 @@ export function MapViewer({ mapKey, withGuide = false }: { mapKey: string; withG
   }
 
   return (
-    <div className={cn(MAP_STAGE_CLASS, withGuide && "h-[calc(100dvh-65px-(--spacing(11)))]")}>
+    <div className={cn(MAP_STAGE_CLASS, withGuide && "h-[calc(100dvh-var(--shell-top)-(--spacing(11)))]")}>
       <LazyMapCanvas
         config={config}
         activeFloor={activeFloor}
@@ -80,11 +80,11 @@ export function MapViewer({ mapKey, withGuide = false }: { mapKey: string; withG
             <span className="sr-only">Back to raid planner</span>
           </Link>
           <div className="min-w-0 flex-1 px-1">
-            <h1 className="truncate text-xs font-bold uppercase tracking-widest text-[#c9b88d] sm:text-sm">
+            <h1 className="truncate text-xs font-bold uppercase tracking-widest text-accent-hi sm:text-sm">
               {config.name}
               <span className="sr-only"> interactive map</span>
             </h1>
-            <p className="truncate text-3xs uppercase tracking-widest text-[#888]">
+            <p className="truncate text-3xs uppercase tracking-widest text-ink-muted">
               {details?.raidDuration || details?.players
                 ? [details.raidDuration && `${details.raidDuration} min`, details.players && `${details.players} players`]
                     .filter(Boolean)
@@ -96,7 +96,7 @@ export function MapViewer({ mapKey, withGuide = false }: { mapKey: string; withG
             type="button"
             onClick={startPlan}
             className={cn(
-              "ml-1 flex h-10 shrink-0 items-center gap-1.5 border-l border-[#2a2a2a] px-3 text-3xs font-bold uppercase tracking-widest text-[#9a8866] transition-colors hover:bg-[#1a1a1a] hover:text-[#c9b88d] sm:h-9",
+              "ml-1 flex h-10 shrink-0 items-center gap-1.5 border-l border-line-2 px-3 text-3xs font-bold uppercase tracking-widest text-accent transition-colors hover:bg-line hover:text-accent-hi sm:h-9",
               focusRing
             )}
           >

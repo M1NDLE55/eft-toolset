@@ -12,11 +12,11 @@ export function GameModeToggle() {
   const { gameMode, hydrated, setGameMode, storageError } = useGameMode();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="game-mode flex items-center gap-2">
       <div
         role="radiogroup"
         aria-label="Game mode"
-        className="flex h-10 border border-[#2a2a2a] bg-[#0c0c0c] p-0.5"
+        className="game-mode-switch flex h-10 border border-line-2 bg-panel p-0.5"
       >
         {MODES.map((mode) => {
           const active = hydrated && gameMode === mode.value;
@@ -29,8 +29,8 @@ export function GameModeToggle() {
               title={mode.title}
               onClick={() => setGameMode(mode.value)}
               className={cn(
-                "min-w-11 px-2.5 text-2xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9a8866]",
-                active ? "bg-[#9a8866] text-black" : "text-[#888] hover:text-[#ccc]"
+                "game-mode-option min-w-11 px-2.5 text-2xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+                active ? "bg-accent text-on-accent" : "text-ink-muted hover:text-ink"
               )}
             >
               {mode.label}

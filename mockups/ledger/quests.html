@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Quests — EFT Toolset — Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="mark" href="home.html"><img src="../assets/logo-light-ink.png" alt="EFT Toolset"></a>
+  <nav class="nav-links">
+    <a href="item.html">Item Prices</a>
+    <a href="map.html">Maps</a>
+    <a class="on" href="quests.html">Quests</a>
+    <a href="build.html">Gun Builder</a>
+    <a href="#">Item Groups</a>
+    <a href="#">AI</a>
+  </nav>
+  <div class="nav-search">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <span>Search any item</span><i class="kbd" style="font-style:normal">/</i>
+  </div>
+  <div class="nav-right">
+    <div class="mode"><span class="on">PVP</span><span class="sep">/</span><span>PVE</span></div>
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  </div>
+</header>
+
+<main class="page">
+  <div class="sheet q-head">
+    <aside style="align-self:end;padding-bottom:6px">
+      <p class="marg">Progress is kept separately for PVP and PVE; switch modes in the header.</p>
+    </aside>
+    <div>
+      <div class="q-title">
+        <div>
+          <h1 class="display">Quests</h1>
+          <p class="lead" style="margin-top:14px;max-width:640px">Every quest by trader, level and map. Tick off what you've done to see what's available now.</p>
+        </div>
+        <div style="text-align:right">
+          <div class="count">506<small>quests</small></div>
+          <div class="small muted" style="margin-top:10px">PVP progress · 0 done</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <aside style="padding-top:28px">
+      <div class="label" style="padding-bottom:12px;border-bottom:1px solid var(--line-strong)">Trader</div>
+      <ul class="traders">
+        <li class="on"><img src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt="">Prapor<span class="num">66</span></li>
+        <li><img src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt="">Therapist<span class="num">53</span></li>
+        <li><img src="https://assets.tarkov.dev/579dc571d53a0658a154fbec.webp" alt="">Fence<span class="num">16</span></li>
+        <li><img src="https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp" alt="">Skier<span class="num"></span></li>
+        <li><img src="https://assets.tarkov.dev/5935c25fb3acc3127c3d8cd9.webp" alt="">Peacekeeper<span class="num"></span></li>
+        <li><img src="https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp" alt="">Mechanic<span class="num"></span></li>
+        <li><img src="https://assets.tarkov.dev/5ac3b934156ae10c4430e83c.webp" alt="">Ragman<span class="num"></span></li>
+        <li><img src="https://assets.tarkov.dev/5c0647fdd443bc2504c2d371.webp" alt="">Jaeger<span class="num"></span></li>
+        <li><span class="mono">R</span>Ref</li>
+        <li><span class="mono">L</span>Lightkeeper</li>
+        <li><span class="mono">B</span>BTR Driver</li>
+        </ul>
+      <p class="marg" style="margin-top:20px">Keys for each map are on <a class="link" href="#">keys by map</a>.</p>
+    </aside>
+
+    <div>
+      <nav class="tabs">
+        <a class="on" href="#">All quests</a><a href="#">Available now</a><a href="#">Items needed</a><a href="#">Chains</a><a href="#">Progress</a>
+        <span class="end"><span class="chk"><span class="box"></span>Available</span><span class="chk"><span class="box"></span>Locked</span><span class="chk"><span class="box"></span>Done</span><span class="chk"><span class="box"></span>Failed</span></span>
+      </nav>
+      <div class="filters">
+        <div class="find"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search quests, traders or items</span></div>
+        <span class="vr"></span>
+        <span class="sel">Any map <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        <span class="sel">Level <span class="muted">any – any</span></span>
+        <span class="vr"></span>
+        <span class="chk"><span class="box"></span>Kappa</span>
+        <span class="chk"><span class="box"></span>FIR items</span>
+        <span class="chk faint"><span class="box"></span>My faction</span>
+        <span class="count-note">506 quests</span>
+      </div>
+
+      <div class="trader-head"><img src="https://assets.tarkov.dev/54cb50c76803fa8b248b4571.webp" alt=""><h2>Prapor</h2><span class="meta">66 quests</span></div>
+      <table class="register">
+        <tr><td class="c"><span class="box"></span></td><td class="no">1</td><td class="q">Debut</td><td class="maps">Ground Zero, Woods, Interchange, Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">2</td><td class="q">Background Check</td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">3</td><td class="q">Shootout Picnic</td><td class="maps">Woods, Ground Zero, Customs, Interchange</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">4</td><td class="q">Delivery From the Past</td><td class="maps">Customs, Factory</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">5</td><td class="q">Bad Rep Evidence</td><td class="maps">Customs, Factory</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">6</td><td class="q">Postman Pat - Part 1</td><td class="maps">Factory</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">7</td><td class="q">Shaking Up the Teller<span class="tag fac">USEC</span></td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">8</td><td class="q">Oil Run<span class="tag fac">BEAR</span></td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">9</td><td class="q">The Punisher - Part 1</td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr class="locked"><td class="c"><span class="box"></span></td><td class="no">10</td><td class="q">The Punisher - Part 2</td><td class="maps">Shoreline</td><td>Needs: complete The Punisher - Part 1</td><td class="st">Locked</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">11</td><td class="q">Ironclad Proof<span class="tag">FIR</span></td><td class="maps">—</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">12</td><td class="q">The Tarkov Import</td><td class="maps">Lighthouse, Reserve</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">13</td><td class="q">Anesthesia</td><td class="maps">Shoreline</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">14</td><td class="q">Search Mission</td><td class="maps">Woods</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">15</td><td class="q">Documents</td><td class="maps">Reserve</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">16</td><td class="q">Capturing Outposts</td><td class="maps">Customs, Shoreline, Woods</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">17</td><td class="q">Intimidator</td><td class="maps">Any map</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">18</td><td class="q">Our Own Land<span class="tag fac">BEAR</span></td><td class="maps">Lighthouse</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">19</td><td class="q">Reconnaissance</td><td class="maps">Lighthouse</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">20</td><td class="q">You've Got Mail</td><td class="maps">Streets of Tarkov</td><td></td><td class="st av">Available</td></tr>
+        <tr class="locked"><td class="c"><span class="box"></span></td><td class="no">21</td><td class="q">Forge a Friendship</td><td class="maps">Shoreline</td><td>Needs: complete Swift Retribution · Natural Exchange</td><td class="st">Locked</td></tr>
+        <tr class="locked"><td class="c"><span class="box"></span></td><td class="no">22</td><td class="q">Half-Empty<span class="tag">FIR</span></td><td class="maps">—</td><td>Needs: complete Forge a Friendship</td><td class="st">Locked</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">23</td><td class="q">Ice Cream Cones<span class="tag">FIR</span></td><td class="maps">Woods</td><td>Level 6 · Prapor LL2</td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">24</td><td class="q">Grenadier</td><td class="maps">—</td><td>Level 6 · Prapor LL2</td><td class="st av">Available</td></tr>
+        <tr class="locked"><td class="c"><span class="box"></span></td><td class="no">25</td><td class="q">Big Customer</td><td class="maps">Customs</td><td>Level 9 · Needs: start Chemical - Part 4</td><td class="st">Locked</td></tr>
+      </table>
+      <p class="small muted" style="padding:14px 0">Showing 25 of 66 · <a class="link" href="#">show all Prapor quests</a></p>
+
+      <div class="trader-head"><img src="https://assets.tarkov.dev/54cb57776803fa99248b456e.webp" alt=""><h2>Therapist</h2><span class="meta">53 quests</span></div>
+      <table class="register">
+        <tr><td class="c"><span class="box"></span></td><td class="no">1</td><td class="q">Postman Pat - Part 2</td><td class="maps">—</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">2</td><td class="q">Shortage<span class="tag">FIR</span></td><td class="maps">—</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">3</td><td class="q">Sanitary Standards<span class="tag">FIR</span></td><td class="maps">Factory</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">4</td><td class="q">Operation Aquarius<span class="tag">FIR</span></td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">5</td><td class="q">Blood in the Water</td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">6</td><td class="q">Pharmacist</td><td class="maps">Customs</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">7</td><td class="q">Supply Plans</td><td class="maps">Woods</td><td></td><td class="st av">Available</td></tr>
+        <tr><td class="c"><span class="box"></span></td><td class="no">8</td><td class="q">General Wares<span class="tag">FIR</span></td><td class="maps">—</td><td></td><td class="st av">Available</td></tr>
+      </table>
+      <p class="small muted" style="padding:14px 0">Showing 8 of 53 · <a class="link" href="#">show all Therapist quests</a></p>
+    </div>
+  </div>
+</main>
+<footer class="colophon"><span>EFT Toolset · live PVP prices</span><span>Item Prices · Maps · Quests · Gun Builder · Item Groups · AI</span></footer>
+
+</body>
+</html>
