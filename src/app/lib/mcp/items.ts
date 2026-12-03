@@ -270,6 +270,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         const summary = data ? priceSummary(data) : null;
         const itemUses = uses.get(item.name);
         const unit = summary?.bestSell?.priceRUB ?? null;
+        const buyUnit = summary?.cheapestBuy?.priceRUB ?? null;
         return {
           inputs,
           name: item.name,
@@ -279,6 +280,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
           size: data ? `${data.width}x${data.height}` : null,
           ...summary,
           totalRUB: unit === null ? null : unit * count,
+          buyTotalRUB: buyUnit === null ? null : buyUnit * count,
           needed: itemUses ? neededSummary(itemUses) : null,
           usedInTasks: data ? Array.from(new Set(data.usedInTasks.map((task) => task.name))) : [],
         };
@@ -291,9 +293,12 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         rows = rows.toSorted((a, b) => a.name.localeCompare(b.name));
       }
       const totalRUB = rows.reduce((total, row) => total + (row.totalRUB ?? 0), 0);
+      const noSeller = rows.filter((row) => row.buyTotalRUB === null).map((row) => row.name);
       return {
         gameMode,
         totalRUB,
+        buyTotalRUB: rows.reduce((total, row) => total + (row.buyTotalRUB ?? 0), 0),
+        ...(noSeller.length ? { noSeller } : {}),
         itemCount: rows.reduce((total, row) => total + row.count, 0),
         noBuyer: rows.filter((row) => !row.bestSell).map((row) => row.name),
         rows,

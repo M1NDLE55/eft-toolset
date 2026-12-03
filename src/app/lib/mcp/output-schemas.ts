@@ -254,7 +254,9 @@ export const getItemOutput = result({
 
 export const getItemPricesOutput = result({
   gameMode,
-  totalRUB: num,
+  totalRUB: num.describe("Sell total."),
+  buyTotalRUB: num.describe("Buy total at the cheapest offers, without rows in noSeller."),
+  noSeller: list(text).optional(),
   itemCount: num,
   noBuyer: list(text),
   rows: list(
@@ -268,6 +270,7 @@ export const getItemPricesOutput = result({
       ...priceReasons,
       flea: flea.optional(),
       totalRUB: maybeNum,
+      buyTotalRUB: maybeNum,
       needed,
       usedInTasks: list(text),
     })

@@ -202,6 +202,11 @@ describe("MCP endpoint", () => {
       groupName: "Loot",
     });
     expect(data.rows[0]).toMatchObject({ name: "Test Rifle", count: 2, totalRUB: 94_628, usedInTasks: ["Test Task"] });
+    // Buy totals use each row's cheapest offer times its count, beside the sell totals.
+    expect(data.rows[0].buyTotalRUB).toBe(data.rows[0].cheapestBuy.priceRUB * 2);
+    expect(data.buyTotalRUB).toBe(
+      data.rows.reduce((total: number, row: { buyTotalRUB: number | null }) => total + (row.buyTotalRUB ?? 0), 0)
+    );
     expect(data.unresolved).toEqual(["zzzz qqqq"]);
     expect(data.discordText).toContain("**Loot**");
     expect(data.discordText).toContain("2× Test Rifle");
@@ -396,6 +401,10 @@ describe("MCP endpoint", () => {
     });
     expect(prices.data.rows[1].flea).toEqual({ status: "listed", minPlayerLevel: null });
     expect(prices.data.rows[1].noBuyReason).toBeUndefined();
+    // A row nobody sells has no buy total and is named in noSeller instead of counting as free.
+    expect(prices.data.rows[0].buyTotalRUB).toBeNull();
+    expect(prices.data.noSeller).toEqual(["Test Mod"]);
+    expect(prices.data.buyTotalRUB).toBe(prices.data.rows[1].cheapestBuy.priceRUB);
   });
 
   it("gives weapons no per-slot value and reports their default build size", async () => {

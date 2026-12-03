@@ -13,7 +13,7 @@ import { registerAccountTools } from "./account-tools";
 import { serveCompactToolList } from "./tool-list";
 
 // The MCP interface version: bump the minor for new tools or fields, the major for breaking changes.
-const MCP_SERVER_VERSION = "1.7.0";
+const MCP_SERVER_VERSION = "1.8.0";
 
 const TOOL_LIST = MCP_TOOL_GROUPS.map(
   (group) => `- ${group.tool}: ${group.tools.map((tool) => tool.name).join(", ")}.`

@@ -50,7 +50,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Price a list of items",
         summary: "Price up to 100 items with counts, totals, value per slot, and a Discord-ready list.",
         description:
-          "Prices up to 100 items, each with an optional count, in one call: the best place to sell (flea after its listing fee, or a trader), value per slot, the cheapest place to buy, how many tasks and hideout upgrades need it (needed), totals, and optionally the Discord-ready list the item-groups page copies. Inexact matches are listed in fuzzyMatches; ambiguous or unknown inputs are left unpriced in unmatched, with candidates.",
+          "Prices up to 100 items, each with an optional count, in one call: the best place to sell (flea after its listing fee, or a trader), value per slot, the cheapest place to buy, how many tasks and hideout upgrades need it (needed), sell totals (totalRUB) and buy totals (buyTotalRUB) for the counts given, and optionally the Discord-ready list the item-groups page copies. Inexact matches are listed in fuzzyMatches; ambiguous or unknown inputs are left unpriced in unmatched, with candidates.",
       },
     ],
   },
