@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { ComposedItem } from "@/app/lib/cache/types";
 import type { ItemReference } from "@/app/lib/cache/fetcher";
 import type { Metadata } from "@/app/lib/seo/metadata";
@@ -47,16 +48,19 @@ export function ItemPage({ data }: { data: ItemPageData }) {
         />
       )}
       <ItemPageClient reference={reference} initial={{ gameMode, item, renderedAt, pricesVersion: pricesVersion ?? undefined }} wiki={wiki} />
-      <section aria-labelledby="item-summary" className="flex flex-col gap-2 pt-2">
-        <h2 id="item-summary" className={heading}>
-          About {item.name}
-        </h2>
-        <div className="flex flex-col gap-2 border border-line bg-panel p-4 text-sm leading-relaxed text-ink">
+      <details className="group flex flex-col gap-2 pt-2">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-dim transition-transform group-open:rotate-90" aria-hidden />
+          <h2 id="item-summary" className={heading}>
+            About {item.name}
+          </h2>
+        </summary>
+        <div className="mt-2 flex flex-col gap-2 border border-line bg-panel p-4 text-sm leading-relaxed text-ink">
           {itemSummary(item, usedBy).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
-      </section>
+      </details>
       {usedBy && <ItemQuestLinks quests={usedBy} />}
     </>
   );

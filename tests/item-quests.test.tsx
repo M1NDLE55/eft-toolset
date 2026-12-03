@@ -43,33 +43,17 @@ function render(quests: QuestSummary[], itemId: string) {
 const rowOf = (host: HTMLElement, href: string) => host.querySelector(`a[href="${href}"]`)!.closest("li")!;
 
 describe("ItemQuestLinks", () => {
-  it("links each quest that needs the item, with its count, FIR, trader and level", () => {
+  it("leaves out quests that only need the item handed over, which the Used in tasks card lists", () => {
     const host = render(
       [
-        quest("Sanitary Standards", {
-          needs: [
-            { objectives: ["a"], items: ["gas"], count: 2, foundInRaid: true },
-            { objectives: ["b"], items: ["gas"], count: 1, foundInRaid: false },
-          ],
-        }),
-        quest("Part 2", { minPlayerLevel: 8, needs: [{ objectives: ["a"], items: ["gas"], count: 2, foundInRaid: true }] }),
-        quest("Shopping", { needs: [{ objectives: ["a"], items: ["gas", "x"], count: 4, foundInRaid: false, label: "Hand over electronics", alternatives: 7 }] }),
+        quest("Sanitary Standards", { needs: [{ objectives: ["a"], items: ["gas"], count: 2, foundInRaid: true }] }),
+        quest("Key Quest", { keys: [{ map: "factory", keys: ["gas"] }] }),
       ],
       "gas"
     );
-    expect(host.querySelector("h2")?.textContent).toBe("Needed for quests");
-    expect(Array.from(host.querySelectorAll("a"), (a) => a.getAttribute("href"))).toEqual([
-      "/quests/sanitary-standards",
-      "/quests/part-2",
-      "/quests/shopping",
-    ]);
-    expect(rowOf(host, "/quests/sanitary-standards").textContent).toContain("×3");
-    expect(rowOf(host, "/quests/sanitary-standards").textContent).toContain("2 FIR");
-    expect(rowOf(host, "/quests/part-2").textContent).toContain("Therapist · Level 8");
-    expect(rowOf(host, "/quests/part-2").textContent).toMatch(/FIR.*×2/);
-    expect(rowOf(host, "/quests/shopping").textContent).toContain("×4any of 7 accepted items: Hand over electronics");
-    expect(rowOf(host, "/quests/shopping").textContent).not.toContain("FIR");
-    expect(host.textContent).not.toContain("Used in quests");
+    expect(host.querySelector("h2")?.textContent).toBe("Used in quests");
+    expect(Array.from(host.querySelectorAll("a"), (a) => a.getAttribute("href"))).toEqual(["/quests/key-quest"]);
+    expect(render([quest("Sanitary Standards", { needs: [{ objectives: ["a"], items: ["gas"], count: 2, foundInRaid: true }] })], "gas").innerHTML).toBe("");
   });
 
   it("links the quests that use a key, with the map, and folds long lists into Show more", () => {
@@ -80,7 +64,6 @@ describe("ItemQuestLinks", () => {
     expect(rowOf(host, "/quests/key-quest-1").textContent).toContain("Factory");
     expect(host.querySelector("details summary")?.textContent).toBe("Show 2 more");
     expect(host.querySelector('details a[href="/quests/key-quest-14"]')).not.toBeNull();
-    expect(host.textContent).not.toContain("Needed for quests");
   });
 
   it("renders nothing when no quest uses the item", () => {
