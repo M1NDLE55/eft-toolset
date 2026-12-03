@@ -1,8 +1,9 @@
-import { env } from "cloudflare:workers";
+import { env, WorkerEntrypoint } from "cloudflare:workers";
 import handler from "@tanstack/react-start/server-entry";
 import { installWorkerPlatform, withExecutionContext } from "@/app/lib/server/worker-platform";
 import { withSecurityHeaders } from "@/app/lib/security/apply";
 import { servePage } from "@/app/lib/server/page-cache";
+import { serveThroughSharedCache, usesSharedCache, type CachedEntrypoint } from "@/app/lib/server/worker-cache";
 import { endpointFor, isShareImage } from "@/app/lib/server/endpoints";
 import { handleMcpRequest } from "@/app/lib/mcp/http";
 import { DATA_ASSET_PREFIX } from "@/app/lib/server/data-asset-prefix";
@@ -50,16 +51,38 @@ async function fetchHandler(request: Request, _env: Env, ctx: ExecutionContext):
   const socket = sharingSocketEndpoint(request) ?? priceSocketEndpoint(request);
   if (socket) return socket(request);
 
+  // The shared cache's routes go through the cached entrypoint (worker-cache.ts). ctx.exports is
+  // missing only outside the Workers runtime.
+  const cached = (ctx as ExecutionContext & { exports?: { CachedPages?: CachedEntrypoint } }).exports?.CachedPages;
+  if (cached && usesSharedCache(request)) return withSecurityHeaders(request, await serveThroughSharedCache(request, cached));
+
   const endpoint = endpointFor(request);
   // Pages and share images read no query on the server, so their cache keys keep only what the browser reads.
   const page = endpoint ? isShareImage(url.pathname) : !url.pathname.startsWith(SERVER_FN_PREFIX);
-  const response = await servePage(
-    request,
-    ctx,
-    async (pageRequest) => (endpoint ? endpoint(pageRequest) : handler.fetch(pageRequest)),
-    { page }
-  );
+  const response = await servePage(request, ctx, render, { page });
   return withSecurityHeaders(request, response);
+}
+
+/** A page or endpoint, rendered: one of the endpoints (endpoints.ts), else TanStack Start. */
+function render(request: Request): Promise<Response> {
+  const endpoint = endpointFor(request);
+  return Promise.resolve(endpoint ? endpoint(request) : handler.fetch(request));
+}
+
+/**
+ * The shared cache's entrypoint: Workers Caching keeps its responses (wrangler.jsonc, `exports`),
+ * under the key the handler above passes as cf.cacheKey. It renders through the page cache and says
+ * how long the shared cache may keep each response (see worker-cache.ts). Only the handler above
+ * calls it, through ctx.exports; it has no route of its own.
+ */
+export class CachedPages extends WorkerEntrypoint<Env> {
+  override fetch(request: Request): Promise<Response> {
+    const ctx = this.ctx;
+    return withExecutionContext(ctx, () => {
+      installWorkerPlatform(env, request);
+      return servePage(request, ctx, render, { page: true, sharedCache: true });
+    });
+  }
 }
 
 export default {
