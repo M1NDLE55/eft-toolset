@@ -573,7 +573,15 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
     ) => {
       const pricing = await loadBuildPricing(read, gameMode, prices);
       const { data, sources: priceSources } = pricing;
-      const build = await resolveBuild(data, await expandBuildInput(context, input));
+      const expanded = await expandBuildInput(context, input);
+      // A bare weapon has no sights for keepSights to keep, so the optimiser would drop them all:
+      // start from the weapon's default preset when it has one. parts: [] still starts bare.
+      const notes: string[] = [];
+      const bare = expanded.weapon !== undefined && expanded.preset === undefined && expanded.parts === undefined;
+      const bareWeapon = bare ? resolveWeapon(data, expanded.weapon!, notes) : null;
+      const fromPreset = Boolean(bareWeapon?.defaultPresetId);
+      const build = await resolveBuild(data, fromPreset ? { ...expanded, weapon: bareWeapon!.id, preset: "default" } : expanded);
+      if (fromPreset) build.warnings.unshift(...notes, "Started from the weapon's default preset; pass a preset, or parts ([] for none), to start elsewhere.");
       noteSubject({ kind: "weapon", id: build.weaponId });
       const target = slotPath ? resolveSlotPath(build.root, data.lookup, slotPath) : null;
       const bought = await purchaseContext(pricing, build.weaponId);

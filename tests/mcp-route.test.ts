@@ -506,11 +506,13 @@ describe("MCP endpoint", () => {
     expect(missingItem.result.isError).toBe(true);
     expect(missingItem.text).toContain("changes[0].item");
 
+    // A bare weapon starts from its default preset, which already has the scope.
     const optimised = await call("optimize_build", { build: { weapon: "weapon" }, goal: "ergonomics" });
-    expect(optimised.data).toMatchObject({ changed: true, withinBudget: true });
-    expect(optimised.data.changes).toEqual([
-      { slot: "Scope", status: "added", before: null, after: "Test Mod" },
-    ]);
+    expect(optimised.data).toMatchObject({ changed: false, withinBudget: true, name: "Test Preset (ergonomics)" });
+    expect(optimised.data.changes).toEqual([]);
+    expect(optimised.data.warnings).toEqual([expect.stringContaining("Started from the weapon's default preset")]);
+    const fromParts = await call("optimize_build", { build: { weapon: "weapon", parts: [] }, goal: "ergonomics" });
+    expect(fromParts.data.changes).toEqual([{ slot: "Scope", status: "added", before: null, after: "Test Mod" }]);
 
     const options = await call("get_slot_options", { build: { weapon: "weapon" }, slotPath: ["slot"] });
     expect(options.data.options[0]).toMatchObject({ id: "mod", priceRUB: 10_000, trader: "Tester" });
@@ -623,8 +625,11 @@ describe("MCP endpoint", () => {
     const smaller = await call("optimize_build", { build: full, goal: "ergonomics", minMagazineCapacity: 0 });
     expect(smaller.data.magazine.capacity).toBe(10);
 
+    // From a bare weapon the optimiser starts from the default preset, so its sights are kept.
     const fromBare = await call("optimize_build", { build: { weapon: "carbine" }, goal: "cost" });
     expect(fromBare.data.magazine).not.toBeNull();
+    expect(fromBare.data.sights.map((sight: { kind: string }) => sight.kind)).toEqual(["rear sight", "front sight"]);
+    expect(fromBare.data.problems).toEqual([]);
 
     const unusable = await call("evaluate_build", {
       build: { weapon: "carbine", parts: [{ slotPath: ["Receiver"], item: "upper" }, { slotPath: ["Gas block"], item: "gbPlain" }] },
