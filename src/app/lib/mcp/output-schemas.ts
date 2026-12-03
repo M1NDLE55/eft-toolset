@@ -386,6 +386,7 @@ export const optimizeBuildOutput = result({
   goal: text,
   changed: bool,
   withinBudget: bool,
+  budgetLeftRUB: num.optional().describe("0 when over budget."),
   notice: text.optional().describe("Set when nothing fits the budget."),
   minimumCostRUB: num.optional().describe("Set when nothing fits the budget: the cheapest build found (returned)."),
   remainingConflicts: num,

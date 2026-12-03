@@ -657,6 +657,8 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         ...(saved ? { saved } : {}),
         changed: result.changed,
         withinBudget: result.withinBudget,
+        // So callers quote what is left instead of subtracting; 0 when over budget (see notice).
+        ...(budgetRUB === undefined ? {} : { budgetLeftRUB: Math.max(0, budgetRUB - cheapest) }),
         ...(overBudget
           ? {
               minimumCostRUB: cheapest,

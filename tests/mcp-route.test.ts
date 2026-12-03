@@ -654,6 +654,12 @@ describe("MCP endpoint", () => {
     expect(overBudget.data.withinBudget).toBe(false);
     expect(overBudget.data.minimumCostRUB).toBe(overBudget.data.stats.costRUB);
     expect(overBudget.data.notice).toMatch(/budget of 1,000 RUB can't be met.*weapon alone costs 20,000 RUB/);
+    expect(overBudget.data.budgetLeftRUB).toBe(0);
+    // Within budget, what's left is stated so callers needn't subtract; without a budget it's absent.
+    const withinBudget = await call("optimize_build", { build: full, goal: "recoil", budgetRUB: 100_000 });
+    expect(withinBudget.data.withinBudget).toBe(true);
+    expect(withinBudget.data.budgetLeftRUB).toBe(100_000 - withinBudget.data.stats.costRUB);
+    expect(optimised.data.budgetLeftRUB).toBeUndefined();
 
     // Nested slots can be named alone; the plain gas block needs trader level 3.
     const gas = await call("get_slot_options", {

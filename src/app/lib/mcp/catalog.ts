@@ -105,7 +105,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Optimise build",
         summary: "Optimise for ergonomics, recoil, or cost, with an optional budget.",
         description:
-          "Picks parts for the best ergonomics, lowest recoil, or lowest cost, optionally within budgetRUB, avoiding conflicts. A bare weapon starts from its default preset. Keeps the magazine size and sight kinds; does not choose ammo. It may replace installed parts unless keepInstalledParts is set; slotPath limits it to one slot. Returns the build, what changed, stat changes, and a shareLink; an unreachable budget returns the cheapest build with minimumCostRUB.",
+          "Picks parts for the best ergonomics, lowest recoil, or lowest cost, optionally within budgetRUB, avoiding conflicts. A bare weapon starts from its default preset. Keeps the magazine size and sight kinds; does not choose ammo. It may replace installed parts unless keepInstalledParts is set. An unreachable budget returns the cheapest build with minimumCostRUB; budgetLeftRUB is what a budget has left.",
       },
       {
         name: "compare_builds",
