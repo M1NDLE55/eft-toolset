@@ -45,9 +45,19 @@ export interface PageCacheOptions {
    * False for server functions and API endpoints, whose query is their input.
    */
   page: boolean;
+  /**
+   * Rendering for the shared cache in front of the cached entrypoint (worker-cache.ts): each response
+   * also says, in Cloudflare-CDN-Cache-Control, how long that cache may keep it (or no-store), and
+   * no log line is written here; the caller logs.
+   */
+  sharedCache?: boolean;
 }
 
-function gameModeOf(request: Request): GameMode {
+/** The header the shared cache (Workers Caching) reads first and strips before the response leaves Cloudflare. */
+export const SHARED_CACHE_CONTROL_HEADER = "Cloudflare-CDN-Cache-Control";
+
+/** The visitor's game mode, by their cookie: PVP without one (crawlers). */
+export function gameModeOf(request: Request): GameMode {
   const cookies = request.headers.get("cookie") ?? "";
   const match = new RegExp(`(?:^|;\\s*)${GAME_MODE_COOKIE}=([^;]*)`).exec(cookies);
   return match?.[1] === "pve" ? "pve" : "regular";
@@ -149,32 +159,68 @@ function pageRequest(request: Request): Request {
  * first path segment with any further segments as `*` (`/item/*`), and the game mode. Nothing that
  * identifies a visitor: no full path, query, address or user agent.
  */
-function logPageCache(request: Request, page: boolean, cache: CacheResult, status: number) {
+export function logPageCache(request: Request, page: boolean, cache: CacheResult, status: number, extra: Record<string, string | null> = {}) {
   const { pathname } = new URL(request.url);
   const [first = "", ...rest] = pathname.split("/").filter(Boolean);
   const kind = page ? "page" : pathname.startsWith("/_serverFn/") ? "server-fn" : pathname.startsWith("/api/") ? "api" : "other";
   const route = `/${first.slice(0, 40)}${"/*".repeat(Math.min(rest.length, 3))}`;
-  console.info(JSON.stringify({ event: "page_cache", cache, status, kind, route, mode: gameModeOf(request) }));
+  console.info(JSON.stringify({ event: "page_cache", cache, status, kind, route, mode: gameModeOf(request), ...extra }));
 }
 
 export async function servePage(
   request: Request,
   ctx: ExecutionContext,
   render: (request: Request) => Promise<Response>,
-  { page }: PageCacheOptions = { page: false }
+  { page, sharedCache = false }: PageCacheOptions = { page: false }
 ): Promise<Response> {
   // The dev server always renders afresh.
-  if (request.method !== "GET" || import.meta.env.DEV || typeof caches === "undefined") return render(request);
-  const response = await serveFromCache(page ? pageRequest(request) : request, ctx, render);
-  logPageCache(request, page, (response.headers.get("X-EFT-Cache") as CacheResult | null) ?? "BYPASS", response.status);
-  return response;
+  if (request.method !== "GET" || import.meta.env.DEV || typeof caches === "undefined") {
+    const response = await render(request);
+    return sharedCache ? withSharedCacheControl(response, null) : response;
+  }
+  const answer = await serveFromCache(page ? pageRequest(request) : request, ctx, render);
+  if (sharedCache) return withSharedCacheControl(answer.response, answer.sharedFor);
+  logPageCache(request, page, cacheResultOf(answer.response), answer.response.status);
+  return answer.response;
+}
+
+/** How the cache answered, by the response's X-EFT-Cache: BYPASS without one. */
+export function cacheResultOf(response: Response): CacheResult {
+  return (response.headers.get("X-EFT-Cache") as CacheResult | null) ?? "BYPASS";
+}
+
+/**
+ * What the shared cache may do with a response: keep it fresh for `fresh` seconds and then serve it
+ * stale for `stale` while it renders again (or when that fails); null for not at all. max-age, not
+ * s-maxage, which would turn stale serving off. A 404 is never served stale.
+ */
+interface SharedFor {
+  fresh: number;
+  stale: number;
+}
+
+function withSharedCacheControl(response: Response, sharedFor: SharedFor | null): Response {
+  const value =
+    !sharedFor || sharedFor.fresh <= 0
+      ? "no-store"
+      : `max-age=${sharedFor.fresh}, stale-while-revalidate=${sharedFor.stale}, stale-if-error=${sharedFor.stale}`;
+  // A copy: a response's own headers can be immutable (Response.redirect).
+  const headers = new Headers(response.headers);
+  headers.set(SHARED_CACHE_CONTROL_HEADER, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+interface Answer {
+  response: Response;
+  /** How long the shared cache may keep it: only a copy fresh in this cache, never a stale one. */
+  sharedFor: SharedFor | null;
 }
 
 async function serveFromCache(
   request: Request,
   ctx: ExecutionContext,
   render: (request: Request) => Promise<Response>
-): Promise<Response> {
+): Promise<Answer> {
   const cache = (caches as unknown as { default: Cache }).default;
   const key = cacheKey(request);
   const cached = await cache.match(key);
@@ -183,7 +229,9 @@ async function serveFromCache(
     const origin = restore(cached);
     const lifetime = storedLifetime(origin);
     const age = (Date.now() - renderedAt) / 1000;
-    if (age < lifetime.ttl) return forClient(origin, lifetime, "HIT");
+    if (age < lifetime.ttl) {
+      return { response: forClient(origin, lifetime, "HIT"), sharedFor: { fresh: Math.floor(lifetime.ttl - age), stale: lifetime.stale } };
+    }
     if (age < lifetime.ttl + lifetime.stale) {
       if (!revalidating.has(key.url)) {
         revalidating.add(key.url);
@@ -202,16 +250,16 @@ async function serveFromCache(
           })()
         );
       }
-      return forClient(origin, lifetime, "STALE");
+      return { response: forClient(origin, lifetime, "STALE"), sharedFor: null };
     }
   }
 
   const response = await render(request);
   const lifetime = lifetimeOf(response);
-  if (!lifetime) return response.headers.has(EDGE_TTL_HEADER) ? forClient(response, null, "BYPASS") : response;
+  if (!lifetime) return { response: response.headers.has(EDGE_TTL_HEADER) ? forClient(response, null, "BYPASS") : response, sharedFor: null };
   // Never kept, here or by any cache after this one.
-  if (setsCookie(response)) return forClient(response, null, "BYPASS");
+  if (setsCookie(response)) return { response: forClient(response, null, "BYPASS"), sharedFor: null };
   const [forCache, forVisitor] = response.body ? response.body.tee() : [null, null];
   ctx.waitUntil(store(cache, key, new Response(forCache, response), lifetime).catch(() => undefined));
-  return forClient(new Response(forVisitor, response), lifetime, "MISS");
+  return { response: forClient(new Response(forVisitor, response), lifetime, "MISS"), sharedFor: { fresh: lifetime.ttl, stale: lifetime.stale } };
 }

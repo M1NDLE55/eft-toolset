@@ -83,6 +83,30 @@ Each GET through the cache logs one line for Workers Observability:
 `{"event":"page_cache","cache":"HIT|STALE|MISS|BYPASS","status":200,"kind":"page|server-fn|api|other","route":"/item/*","mode":"regular|pve"}`.
 `route` is the first path segment with any further segments as `*`; nothing identifies the visitor.
 
+### Shared cache (Workers Caching)
+
+Item pages and quest share images also go through Cloudflare's Workers Caching, which is tiered
+across data centres where the Cache API above is one data centre's (`src/app/lib/server/worker-cache.ts`).
+The Worker's own handler stays uncached and calls a second entrypoint, `CachedPages` in
+`src/server.ts`, through `ctx.exports` with a cache key of the game mode, the path and the query
+page-query.ts keeps (`/pve/item/<slug>`). Workers Caching keys on that alone, never on cookies, so
+PVP and PVE never share an entry, and a visitor without the cookie (a crawler) gets PVP. The
+entrypoint gets no cookie but the game mode and no `Authorization` header, so nothing signed-in is
+ever rendered into a shared copy, and it renders through the page cache as before.
+
+`CachedPages` says how long the shared copy may be kept in `Cloudflare-CDN-Cache-Control`, which
+Cloudflare reads and strips: a page `max-age=<ttl>, stale-while-revalidate=<week>,
+stale-if-error=<week>`, a permanent redirect the same for a week, a 404
+`max-age=600, stale-while-revalidate=0, stale-if-error=0`, and `no-store` for anything else and for
+any response that sets a cookie (without it, Cloudflare would keep a response for two hours by
+default). It never uses `s-maxage`, which would turn stale serving off. Caching is turned on for
+that entrypoint only, in `wrangler.jsonc`'s `exports`. Entries are kept per Worker version (no
+`cross_version_cache`): an older deployment's HTML names script chunks the new one no longer serves,
+so each deploy starts empty and needs no purge. The log line for these routes adds
+`"layer":"shared"`, the shared cache's `CF-Cache-Status` as `shared`, and the page cache's answer as
+`pageCache`. Another page joins by adding its route to `SHARED_CACHE_ROUTES`, once its HTML is shown
+to depend only on the game mode and the query parameters it reads.
+
 Pages whose HTML depends only on the code (`/`, `/credits`, the policy, `/mcp`, `/settings`, `/data`,
 `/gun-builder`, `/gun-builder/compare`, `/item-groups`, `/raid-planner`; see
 `src/app/lib/seo/prerendered-pages.ts`) are prerendered at build time and served as static assets
