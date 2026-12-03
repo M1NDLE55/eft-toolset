@@ -1107,8 +1107,24 @@ describe("MCP endpoint", () => {
   });
 
   it("summarises map details compactly, with bosses, extract items, and filtered, paged lists", async () => {
+    const mapData = fixtures.maps as { data: { maps: { map: Record<string, unknown> } } };
+    const names = (fixtures.maps_en as { data: Record<string, string> }).data;
+    Object.assign(names, { "sw-power": "Gate Power Switch", "sw-door": "Gate Door Switch", "sw-house": "Gatehouse Switch" });
+    mapData.data.maps.map.switches = [
+      { id: "power", name: "sw-power", position: { x: 5, y: 0, z: 5 }, activatedBy: false, activates: [{ operation: "Unlock", switch: "door" }, { operation: 3 }] },
+      { id: "door", name: "sw-door", position: { x: 6, y: 0, z: 6 }, activatedBy: "power", activates: [] },
+      { id: "house", name: "sw-house", position: { x: 7, y: 0, z: 7 }, activates: "not a list" },
+    ];
     const details = await call("get_map_details", { map: "factory" });
     expect(details.data.extracts[1]).toMatchObject({ name: "Car V-Ex", requiresItem: "Test Rifle" });
+    // Switches say what they unlock and what enables them; an extract lists the switches named after it.
+    expect(details.data.extracts[0].switches).toEqual(["Gate Power Switch", "Gate Door Switch"]);
+    expect(details.data.extracts[1].switches).toBeUndefined();
+    expect(details.data.switches).toEqual([
+      expect.objectContaining({ name: "Gate Power Switch", activates: ["Unlock: Gate Door Switch"] }),
+      expect.objectContaining({ name: "Gate Door Switch", activatedBy: "Gate Power Switch" }),
+      { name: "Gatehouse Switch", x: 7, z: 7, y: 0, level: "Ground" },
+    ]);
     expect(details.data.bosses).toEqual([
       {
         name: "Reshala",

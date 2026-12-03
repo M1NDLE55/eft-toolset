@@ -455,6 +455,9 @@ interface RawMap {
     id?: string;
     name?: string | null;
     position?: RawPosition | null;
+    // Read defensively in projectSwitchLinks, so a format change drops the links rather than the map.
+    activatedBy?: unknown;
+    activates?: unknown;
   }[];
   stationaryWeapons?: {
     position?: RawPosition | null;
@@ -3933,6 +3936,7 @@ function projectMap(
               id: mapSwitch.id,
               name: translateNullable(mapSwitch.name, translations),
               position: mapSwitch.position,
+              ...projectSwitchLinks(mapSwitch),
             },
           ]
         : []
@@ -3948,6 +3952,18 @@ function projectMap(
       ];
     }),
     bosses: projectBosses(raw.bosses ?? [], translations, mobs),
+  };
+}
+
+/** What a switch does to other switches (tarkov.dev's activates and activatedBy), by switch id. */
+function projectSwitchLinks(mapSwitch: { activatedBy?: unknown; activates?: unknown }) {
+  const activates = (Array.isArray(mapSwitch.activates) ? mapSwitch.activates : []).flatMap((entry: unknown) => {
+    if (!isRecord(entry) || !isShortString(entry.operation) || !isShortString(entry.switch)) return [];
+    return [{ operation: entry.operation, switchId: entry.switch }];
+  });
+  return {
+    ...(activates.length ? { activates } : {}),
+    ...(isShortString(mapSwitch.activatedBy) ? { activatedBy: mapSwitch.activatedBy } : {}),
   };
 }
 

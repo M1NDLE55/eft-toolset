@@ -131,7 +131,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Get map details",
         summary: "Extracts, bosses, spawns, areas, locks, hazards, and loot with coordinates and levels.",
         description:
-          "Map data with game coordinates (metres) and levels: player count and raid time, extracts (with any item they take), transits, bosses (chance, locations, escorts), areas named after key-lock groups, spawn zones with counts, hazards, switches, and stationary weapons. Spawn points, key locks, and loot containers are listed on request, filtered and paged. Also the layer ids create_raid_plan accepts.",
+          "Map data with game coordinates (metres) and levels: player count and raid time, extracts (with any item they take and the switches named after them), transits, bosses (chance, locations, escorts), areas named after key-lock groups, spawn zones with counts, hazards, switches (with what each unlocks), and stationary weapons. Spawn points, key locks, and loot containers are listed on request, filtered and paged. Also the layer ids create_raid_plan accepts.",
       },
       {
         name: "create_raid_plan",

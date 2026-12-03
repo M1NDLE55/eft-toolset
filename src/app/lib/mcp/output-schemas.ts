@@ -423,7 +423,11 @@ export const getMapDetailsOutput = result({
   raidDurationMinutes: maybeNum,
   levels: list(text),
   layers: list(object({ group: text, options: list(object({ id: text, label: text, count: num })) })),
-  extracts: named({ faction: text, requiresItem: text.optional().describe("Item handed over to extract.") }),
+  extracts: named({
+    faction: text,
+    requiresItem: text.optional().describe("Item handed over to extract."),
+    switches: list(text).optional().describe("Switches named after the extract; what each does is in switches."),
+  }),
   transits: named(),
   bosses: list(
     object({ name: text, spawnChance: num, locations: list(object({ name: text, chance: num })) })
@@ -439,7 +443,10 @@ export const getMapDetailsOutput = result({
   locks: list(object({ type: text, key: maybeText, keyUrl: maybeText, needsPower: bool, ...position })).optional(),
   nextLockOffset: maybeNum.optional(),
   hazards: named({ count: num.optional() }),
-  switches: named(),
+  switches: named({
+    activates: list(text).optional().describe('What it does to other switches, e.g. "Unlock: D-2 Door Switch".'),
+    activatedBy: text.optional().describe("The switch that enables it."),
+  }),
   stationaryWeapons: named(),
   lootContainerTotal: num.optional(),
   lootContainers: list(object({ type: text, ...position })).optional(),
