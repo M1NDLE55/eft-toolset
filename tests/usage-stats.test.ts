@@ -151,6 +151,15 @@ describe("beacons", () => {
     expect(beaconEvent({ event: "page.error", route: "/gun-builder", errorKind: "chunk_reload" })).toMatchObject({ errorKind: "chunk_reload" });
     expect(beaconEvent({ event: "page.error", errorKind: "Failed to fetch dynamically imported module" })).toBeNull();
     expect(beaconEvent({ event: "map.view", subject: "customs", errorKind: "crash" })).toBeNull();
+    // A crash's type and place (crash-detail.ts): only with a crash, both together, and only checked values.
+    const crash = { event: "page.error", route: "/item", errorKind: "crash", errorName: "TypeError", errorAt: "index-B3x_kq9-.js:12:345" };
+    expect(beaconEvent(crash)).toMatchObject({ name: "page.error", route: "/item", errorKind: "crash" });
+    expect(beaconEvent(crash)).not.toHaveProperty("errorName");
+    expect(beaconEvent({ ...crash, errorKind: "network" })).toBeNull();
+    expect(beaconEvent({ ...crash, errorName: "TypeError: Cannot read properties of undefined" })).toBeNull();
+    expect(beaconEvent({ ...crash, errorAt: "https://www.eft-toolset.com/item/x:1:2" })).toBeNull();
+    expect(beaconEvent({ ...crash, errorAt: undefined })).toBeNull();
+    expect(beaconEvent({ event: "page.view", route: "/item", errorName: "TypeError", errorAt: "none" })).toBeNull();
     expect(beaconEvent({ event: "nudge.shown", route: "/quests", placement: "quests" })).toMatchObject({ name: "nudge.shown", route: "/quests", placement: "quests" });
     expect(beaconEvent({ event: "nudge.shown", placement: "anywhere" })).toBeNull();
     expect(beaconEvent({ event: "group.create", placement: "groups-list" })).toBeNull();
@@ -178,6 +187,24 @@ describe("beacons", () => {
     expect(point.blobs[12]).toMatch(/^[0-9a-f]{16}$/);
     expect(point.blobs[13]).toBe("0");
     expectAnonymous(written);
+  });
+
+  it("logs a crash's type and place for the Worker's logs, and records only the usual fields", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const body = { event: "page.error", route: "/item", errorKind: "crash", errorName: "NotFoundError", errorAt: "index-B3x_kq9-.js:8:100" };
+      expect((await postUsage(beacon(body))).status).toBe(204);
+      expect((await postUsage(beacon({ ...body, errorAt: "somewhere private" }))).status).toBe(400);
+      await flush();
+      expect(warn).toHaveBeenCalledWith("Page crash", { route: "/item", errorName: "NotFoundError", errorAt: "index-B3x_kq9-.js:8:100" });
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(written).toHaveLength(1);
+      expect(written[0].blobs).not.toContain("NotFoundError");
+      expect(written[0].blobs).not.toContain("index-B3x_kq9-.js:8:100");
+      expectAnonymous(written);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("refuses other sites, bad bodies and oversized bodies", async () => {
