@@ -36,6 +36,8 @@ import { cn } from "@/lib/utils";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
 import { ShareGroup } from "@/app/components/sharing/share-group";
 import { useAccountView } from "@/app/lib/account-sync/account-session";
+import { GROUP_PAGE_SIZES, pageWindow, setGroupPageSize, useGroupPageSize, type GroupPageSize } from "@/app/lib/item-groups/page-size";
+import { GroupPagination } from "./group-pagination";
 
 type SortKey = "order" | "name" | "price" | "slot";
 
@@ -100,6 +102,14 @@ export function GroupPage() {
   const { gameMode } = useGameMode();
   const [now] = useState(() => Date.now());
   const history = usePriceHistories(gameMode, names, hydrated);
+  const storedPageSize = useGroupPageSize();
+  // When this browser can't save the page size, it still applies until the page is left.
+  const [unsavedPageSize, setUnsavedPageSize] = useState<GroupPageSize | null>(null);
+  const pageSize = unsavedPageSize ?? storedPageSize;
+  // The page belongs to the group it was chosen on, so opening another group starts at its first page.
+  const [paging, setPaging] = useState({ group: routeName, page: 1 });
+  const requestedPage = paging.group === routeName ? paging.page : 1;
+  const showPage = (page: number) => setPaging({ group: routeName, page });
 
   useEffect(() => {
     if (stale || items.length === 0) return;
@@ -144,6 +154,8 @@ export function GroupPage() {
     sort.descending
   );
   const total = rows.reduce((sum, row) => sum + (row.price ?? 0), 0);
+  const view = pageWindow(rows.length, pageSize, requestedPage);
+  const pageRows = rows.slice(view.start, view.end);
 
   return (
     <div className="flex w-full max-w-[min(56rem,var(--page-width))] min-w-0 flex-col gap-4">
@@ -257,13 +269,14 @@ export function GroupPage() {
                     key={option.key}
                     type="button"
                     aria-pressed={active}
-                    onClick={() =>
+                    onClick={() => {
+                      showPage(1);
                       setSort((current) =>
                         current.key === option.key && option.key !== "order"
                           ? { key: option.key, descending: !current.descending }
                           : { key: option.key, descending: option.key === "price" || option.key === "slot" }
-                      )
-                    }
+                      );
+                    }}
                     className={cn(
                       "flex h-9 items-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors",
                       active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
@@ -280,7 +293,7 @@ export function GroupPage() {
           </div>
 
           <ul className="border border-line bg-panel">
-            {rows.map((row) => (
+            {pageRows.map((row) => (
               <li key={row.name} className="flex items-center gap-3 border-t border-line px-3 py-2 first:border-t-0">
                 {row.image ? (
                   <Image src={row.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 bg-raised object-contain" />
@@ -337,6 +350,27 @@ export function GroupPage() {
               </li>
             ))}
           </ul>
+
+          {rows.length > GROUP_PAGE_SIZES[0] && (
+            <GroupPagination
+              count={rows.length}
+              size={pageSize}
+              page={view.current}
+              pages={view.pages}
+              start={view.start}
+              end={view.end}
+              onPage={showPage}
+              onSize={(size) => {
+                try {
+                  setGroupPageSize(size);
+                  setUnsavedPageSize(null);
+                } catch {
+                  setUnsavedPageSize(size);
+                }
+                showPage(1);
+              }}
+            />
+          )}
         </>
       )}
     </div>

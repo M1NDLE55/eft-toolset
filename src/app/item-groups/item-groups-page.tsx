@@ -10,24 +10,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NameDialog } from "@/components/name-dialog";
 import { customEncodeURI } from "@/app/lib/URIEncoding";
 import { createGroup, useGroups } from "@/app/lib/item-groups/store";
-import { useAccountView } from "@/app/lib/account-sync/account-session";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
 import { useCatalog } from "@/app/lib/cache/hooks";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
-import { readBrowserLibrary } from "@/app/components/account/library-migration";
 import { LibraryPlaceLine } from "@/app/components/account/nudges";
 import { MAX_GROUPS } from "@/app/lib/item-groups/limits";
 import { capMessage } from "@/app/lib/storage/caps";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { PresetPicker } from "./preset-picker";
 
 export function ItemGroupsPage() {
   const router = useRouter();
   const groups = useGroups();
-  const account = useAccountView();
   const hydrated = useHydrated();
   const { itemsByName } = useCatalog();
-  // Signed out, the starter group shows until something is saved; it doesn't count as the visitor's own.
-  const saved = !hydrated ? 0 : account ? groups.length : readBrowserLibrary().groups.length;
+  const saved = hydrated ? groups.length : 0;
   const atCap = hydrated ? capMessage("item groups", groups.length, MAX_GROUPS) : null;
 
   return (
@@ -36,6 +33,8 @@ export function ItemGroupsPage() {
         title="Item groups"
         intro="Watchlists with live prices."
         actions={
+          <div className="flex flex-wrap gap-2">
+          <PresetPicker groups={groups} disabled={!hydrated} />
           <NameDialog
             trigger={
               <Button>
@@ -52,6 +51,7 @@ export function ItemGroupsPage() {
               router.push(`/item-groups/${customEncodeURI(created)}`);
             }}
           />
+          </div>
         }
       >
         {hydrated && <LibraryPlaceLine placement="groups-list" count={saved} />}
@@ -101,7 +101,7 @@ export function ItemGroupsPage() {
       ) : (
         <div className="flex flex-col items-center gap-2 border border-dashed border-line-2 p-8 text-center">
           <p className="font-semibold text-ink">No item groups yet</p>
-          <p className="text-sm text-ink-muted">Create one to track prices for the loot you care about.</p>
+          <p className="text-sm text-ink-muted">Create one, or add a preset, to track prices for the loot you care about.</p>
         </div>
       )}
     </div>

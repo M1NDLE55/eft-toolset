@@ -25,7 +25,7 @@ export function SettingsDialog() {
   const pathname = usePublicPathname();
   const shownAt = useRef(pathname);
 
-  // Following a link inside (to /data, /mcp) leaves the window behind.
+  // Following a link inside (to /data) leaves the window behind.
   useEffect(() => {
     if (shownAt.current !== pathname) closeSettings();
     shownAt.current = pathname;

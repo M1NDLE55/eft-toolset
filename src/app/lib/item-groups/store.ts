@@ -12,42 +12,14 @@ import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import type { LibraryView } from "@/app/lib/account-sync/account-library";
 import { capMessage } from "@/app/lib/storage/caps";
-
-const DEFAULT_GROUPS: Group[] = [
-  {
-    name: "Injectors",
-    items: [
-      "Morphine injector",
-      "L1 (Norepinephrine) injector",
-      "Trimadol stimulant injector",
-      "Adrenaline injector",
-      "Propital regenerative stimulant injector",
-      "eTG-change regenerative stimulant injector",
-      "xTG-12 antidote injector",
-      "Perfotoran (Blue Blood) stimulant injector",
-      "AHF1-M stimulant injector",
-      "Zagustin hemostatic drug injector",
-      "PNB (Product 16) stimulant injector",
-      "P22 (Product 22) stimulant injector",
-      "Meldonin injector",
-      "SJ1 TGLabs combat stimulant injector",
-      "SJ6 TGLabs combat stimulant injector",
-      "3-(b-TG) stimulant injector",
-      "2A2-(b-TG) stimulant injector",
-      "Obdolbos cocktail injector",
-      "Obdolbos 2 cocktail injector",
-      "M.U.L.E. stimulant injector",
-      "SJ9 TGLabs combat stimulant injector",
-      "SJ12 TGLabs combat stimulant injector",
-    ],
-  },
-];
+import type { GroupPreset } from "./presets";
 
 export const GROUP_STORE: StoreDefinition<Group[]> = {
   key: STORE_KEYS.itemGroups,
   legacyKeys: ["item-groups"],
   version: 1,
-  defaultValue: () => structuredClone(DEFAULT_GROUPS),
+  // A new browser starts with no groups; ready-made ones come from the presets (./presets).
+  defaultValue: () => [],
   validate: isGroupList,
   recover: recoverGroups,
 };
@@ -116,6 +88,27 @@ export function createGroup(name: string) {
   }
   writeStore(GROUP_STORE, [...groups, { name: trimmed, items: [] }]);
   return trimmed;
+}
+
+/** The preset's name, or "Name 2", "Name 3"… when a group already has it. */
+function freeName(name: string, groups: Group[]) {
+  if (!findGroup(groups, name)) return name;
+  for (let n = 2; ; n++) {
+    const candidate = `${name} ${n}`;
+    if (!findGroup(groups, candidate)) return candidate;
+  }
+}
+
+/** Adds a preset as a new group of the user's own and returns its name. */
+export function createGroupFromPreset(preset: GroupPreset) {
+  const groups = readGroups();
+  const atCap = capMessage("item groups", groups.length, MAX_GROUPS);
+  if (atCap) throw new Error(atCap);
+  const group = { name: freeName(preset.name, groups), items: [...new Set(preset.items)].slice(0, MAX_GROUP_ITEMS) };
+  const library = activeLibrary();
+  if (library) library.createGroup(group);
+  else writeStore(GROUP_STORE, [...groups, group]);
+  return group.name;
 }
 
 export function renameGroup(current: string, name: string) {

@@ -20,7 +20,7 @@ export function SettingsPage() {
   return (
     <main className={PAGE_MAIN}>
       <div className={PAGE_COLUMN}>
-        <PageHeader title="Settings" intro="Your account, AI assistants, and how the site works for you." />
+        <PageHeader title="Settings" intro="Your account and how the site works for you." />
         <div className="flex flex-col gap-6 sm:flex-row sm:gap-10">
           <SettingsNav active={section} hrefs className="shrink-0 sm:sticky sm:top-6 sm:w-52 sm:self-start" />
           <div className="min-w-0 flex-1">
