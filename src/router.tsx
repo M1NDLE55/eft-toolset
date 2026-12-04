@@ -2,9 +2,14 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { NotFoundPage, RouteErrorPage } from "@/app/components/global/route-status";
 import { handOverChunkErrors } from "@/app/lib/stale-build";
+import { guardTranslatedDom } from "@/app/lib/browser/translated-dom";
 
 // Before any route's chunk loads: a chunk that doesn't download goes to RouteErrorPage.
-if (typeof window !== "undefined") handOverChunkErrors();
+// Before React touches the page: a translated page's DOM doesn't crash React's updates.
+if (typeof window !== "undefined") {
+  handOverChunkErrors();
+  guardTranslatedDom();
+}
 
 /** Query strings are kept as plain strings, as URLSearchParams reads them; nothing is JSON-encoded. */
 function parseSearch(search: string): Record<string, string> {

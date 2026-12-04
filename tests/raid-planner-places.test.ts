@@ -100,6 +100,27 @@ describe("place names", () => {
     expect(resolve("the Smugglers Boat extract")).toBe("Smugglers' Boat (pmc extract) exact");
   });
 
+  it("matches a name with a filler word in it exactly, as get_map_details lists it", () => {
+    const withFillers = placesOf(
+      details({
+        extracts: [extract("Exit to Woods", "pmc", 10, 10), extract("Transit to Woods", "pmc", 20, 20), extract("Hole in the Fence", "pmc", 30, 30)],
+        switches: [
+          { id: "a", name: "Saferoom Exfil Switch", position: at(40, 40) },
+          { id: "b", name: "Saferoom Exfil Unlock Switch", position: at(50, 50) },
+        ],
+      })
+    );
+    const exact = (name: string) => {
+      const result = matchPlace(withFillers, name);
+      return "error" in result ? result.error : `${result.place.name} ${result.match}`;
+    };
+    // Before, "exfil" and "exit" were dropped first, so these were ambiguous or only partial.
+    expect(exact("Saferoom Exfil Switch")).toBe("Saferoom Exfil Switch exact");
+    expect(exact("Saferoom Exfil Unlock Switch")).toBe("Saferoom Exfil Unlock Switch exact");
+    expect(exact("Exit to Woods")).toBe("Exit to Woods exact");
+    expect(exact("Hole in the Fence")).toBe("Hole in the Fence exact");
+  });
+
   it("prefers the PMC side of an extract and lists the other places with the name", () => {
     const result = matchPlace(places, "crossroads");
     expect(result).toMatchObject({ place: { kind: "pmc extract" }, match: "exact" });

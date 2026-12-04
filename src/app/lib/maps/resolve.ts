@@ -377,7 +377,8 @@ export function matchPlace(places: readonly Place[], reference: string, options:
     };
   };
 
-  const exact = index.byCompact.get(compact);
+  // A name with a filler word in it, such as Exit to Woods or Saferoom Exfil Switch, is matched whole first.
+  const exact = index.byCompact.get(given.join("")) ?? index.byCompact.get(compact);
   if (exact) return found(exact, "exact");
 
   // A reference longer than every name can't be part of one.
