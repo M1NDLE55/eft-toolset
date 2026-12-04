@@ -13,7 +13,7 @@ export const Route = createFileRoute("/item/$itemName")({
   staticData: { pageHead: true },
   head: ({ loaderData }) => pageHead({ layouts: [ITEM_LAYOUT_METADATA], page: loaderData?.metadata }),
   // A page built from stale copies is kept only briefly, so a fresh render replaces it soon.
-  headers: ({ loaderData }) => edgeCacheHeaders(loaderData?.stale ? EDGE_TTL.prices : EDGE_TTL.builds),
+  headers: ({ loaderData }) => edgeCacheHeaders(loaderData?.stale ? EDGE_TTL.prices : EDGE_TTL.items),
   pendingComponent: LoadingSkeleton,
   errorComponent: function ItemRouteError(props) {
     const { itemName } = Route.useParams();

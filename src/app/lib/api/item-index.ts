@@ -32,7 +32,7 @@ export interface ItemIndexRead {
   source: "deployment" | "tarkov.dev";
 }
 
-interface SourceStamp {
+export interface SourceStamp {
   fetchedAt: number;
   etag?: string;
 }
@@ -66,25 +66,37 @@ export async function loadItemIndex(gameMode: string, copies: ItemCopies | null)
   const bundled = await readBundledIndex(gameMode);
   if (!bundled) return null;
   if (!copies) return { index: bundled.index, fetchedAt: bundled.fetchedAt, source: "deployment" };
-  const pairs = [
+  const choice = bundledOrHeld(bundled.fetchedAt, [
     [copies.items, bundled.items],
     [copies.translations, bundled.translations],
-  ] as const;
-  const same = pairs.every(([copy, built]) => copy.etag !== undefined && copy.etag === built.etag);
-  if (same) {
-    // The same files, confirmed since the build.
-    const confirmedAt = Math.min(copies.items.fetchedAt, copies.translations.fetchedAt);
-    return { index: bundled.index, fetchedAt: Math.max(bundled.fetchedAt, confirmedAt), source: "deployment" };
+  ]);
+  if (choice.use === "bundled") return { index: bundled.index, fetchedAt: choice.fetchedAt, source: "deployment" };
+  return {
+    index: deriveItemIndex(gameMode, copies.items.value, copies.translations.value),
+    fetchedAt: choice.fetchedAt,
+    source: "tarkov.dev",
+  };
+}
+
+/**
+ * For a file the deployment bundles, built from dataset copies (the item index, the map lookup):
+ * whether to serve the bundled file or derive one from the copies this instance holds, and how
+ * current it is. The held copies win when one of them is newer than what the bundled file was built
+ * from; the bundled file counts as confirmed when both are the very same copies.
+ */
+export function bundledOrHeld(
+  bundledFetchedAt: number,
+  pairs: readonly (readonly [held: DatasetCopy, built: SourceStamp])[]
+): { use: "bundled" | "held"; fetchedAt: number } {
+  const heldAt = Math.min(...pairs.map(([copy]) => copy.fetchedAt));
+  // The same files, confirmed since the build.
+  if (pairs.every(([copy, built]) => copy.etag !== undefined && copy.etag === built.etag)) {
+    return { use: "bundled", fetchedAt: Math.max(bundledFetchedAt, heldAt) };
   }
   const newer = pairs.some(
     ([copy, built]) => (copy.etag === undefined || copy.etag !== built.etag) && copy.fetchedAt > built.fetchedAt
   );
-  if (!newer) return { index: bundled.index, fetchedAt: bundled.fetchedAt, source: "deployment" };
-  return {
-    index: deriveItemIndex(gameMode, copies.items.value, copies.translations.value),
-    fetchedAt: Math.min(copies.items.fetchedAt, copies.translations.fetchedAt),
-    source: "tarkov.dev",
-  };
+  return newer ? { use: "held", fetchedAt: heldAt } : { use: "bundled", fetchedAt: bundledFetchedAt };
 }
 
 /** The index of these items and items_en files, built once per pair of copies. */

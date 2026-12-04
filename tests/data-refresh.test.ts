@@ -19,6 +19,13 @@ import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
 import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
 import { rm } from "node:fs/promises";
+import { validateResourceData } from "@/app/lib/api/tarkov-validate";
+
+// The shape checks, still run, but counted.
+vi.mock("@/app/lib/api/tarkov-validate", async (original) => {
+  const actual = await original<typeof import("@/app/lib/api/tarkov-validate")>();
+  return { ...actual, validateResourceData: vi.fn(actual.validateResourceData) };
+});
 
 // The refresher (DataRefreshDO): the only caller of tarkov.dev for prices and the shared datasets.
 // It checks only when a check is due, shares one check among every caller, writes KV only when
@@ -456,6 +463,33 @@ describe("the refresher's shared datasets", () => {
     // The refresher's check, its rewrite (which the corrupt copy prompted), and the isolate's own request.
     expect(datasetChecks("crafts").length).toBeGreaterThanOrEqual(2);
     expect(datasetChecks("crafts").at(-1)!.status).toBe(200);
+  });
+
+  it("are stamped with the checks they passed, which isolates built with the same checks don't run again", async () => {
+    // A deployment snapshot checked at build time, by this build's checks.
+    await rm(snapshotDir, { recursive: true, force: true });
+    snapshotDir = await writeTarkovSnapshot(fixtures, 26 * HOUR, { validated: "this-build" });
+    vi.stubEnv("EFT_VALIDATION_STAMP", "this-build");
+    datasetVersions.crafts = 2;
+    await read(() => getItemDetail("regular", { name: "Test Rifle" }));
+    const body = [...durable.kv.values].find(([key]) => key.includes("/crafts:body:"))![1];
+    expect(JSON.parse(body).eftValidated).toBe("this-build");
+
+    const checks = () => vi.mocked(validateResourceData).mock.calls.filter(([resource]) => resource === "crafts").length;
+    newIsolate();
+    let before = checks();
+    const { data } = await read(() => getItemDetail("regular", { name: "Test Rifle" }));
+    // Neither the snapshot copy nor the refresher's copy is checked again.
+    expect(checks()).toBe(before);
+    expect(data?.craftsUsing).toBeDefined();
+
+    // A build with other checks runs them on both.
+    vi.stubEnv("EFT_VALIDATION_STAMP", "next-build");
+    newIsolate();
+    before = checks();
+    await read(() => getItemDetail("regular", { name: "Test Rifle" }));
+    expect(checks()).toBe(before + 2);
+    vi.unstubAllEnvs();
   });
 
   it("make the isolates back off while tarkov.dev fails, serving their copies", async () => {

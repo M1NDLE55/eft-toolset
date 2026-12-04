@@ -50,7 +50,7 @@ so each logical request has exactly one URL. Successful GETs are sent with
 `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=<n>`, where the
 stale window is capped so shared caches never serve data past the six-hour stale ceiling.
 Responses built from a failed upstream refresh get a 30-second shared cache, and errors
-are `no-store`. The Worker's edge cache keys on the full query string (see Page caching).
+are `no-store`. The Worker's edge cache keys API responses on the full query string (see Page caching).
 
 `price.feed` has its own, shorter cache (see [Price feed](#price-feed)).
 
@@ -65,11 +65,47 @@ incremental static regeneration (`src/app/lib/server/page-cache.ts`). Each route
 its page stays fresh with an `X-EFT-Edge-TTL` header (`src/app/lib/server/edge-cache.ts`), and its
 server function sets the same on its own response for client-side navigations. The Worker keeps
 such GET responses in the data centre's Cache API, keyed by the deployment, the visitor's
-`eft-game-mode` cookie and the full URL. Within its time a copy is served as it is; for a week after,
+`eft-game-mode` cookie and the URL. Within its time a copy is served as it is; for a week after,
 it is served while a fresh copy renders in the background (`waitUntil`), and a failed re-render
 keeps the old copy. Visitors get the `Cache-Control` the old site sent (`s-maxage=<n>,
-stale-while-revalidate=…`). Responses other than 200, and any that set a cookie, are never stored.
-The dev server always renders afresh.
+stale-while-revalidate=…`). A page's permanent redirect (an item's old name link) is kept for a
+week; its 404 for at most ten minutes and never served stale, so an item tarkov.dev adds gets its
+page soon after. Other statuses, and any response that sets a cookie, are never stored; one that
+sets a cookie is sent as `private, no-store`. The dev server always renders afresh.
+
+A page's URL keeps only the query parameters the page reads (`src/app/lib/server/page-query.ts`:
+the quest list's filters, the compared builds, `error` and `account`); the rest (`fbclid`, `utm_*`
+and the like) are dropped from the cache key and from the URL the page renders from, so those visits
+share one copy and no visitor's tracking id is cached into a page. A page that starts reading a new
+parameter must list it there. Server functions and API endpoints keep their whole query.
+
+Each GET through the cache logs one line for Workers Observability:
+`{"event":"page_cache","cache":"HIT|STALE|MISS|BYPASS","status":200,"kind":"page|server-fn|api|other","route":"/item/*","mode":"regular|pve"}`.
+`route` is the first path segment with any further segments as `*`; nothing identifies the visitor.
+
+### Shared cache (Workers Caching)
+
+Item pages and quest share images also go through Cloudflare's Workers Caching, which is tiered
+across data centres where the Cache API above is one data centre's (`src/app/lib/server/worker-cache.ts`).
+The Worker's own handler stays uncached and calls a second entrypoint, `CachedPages` in
+`src/server.ts`, through `ctx.exports` with a cache key of the game mode, the path and the query
+page-query.ts keeps (`/pve/item/<slug>`). Workers Caching keys on that alone, never on cookies, so
+PVP and PVE never share an entry, and a visitor without the cookie (a crawler) gets PVP. The
+entrypoint gets no cookie but the game mode and no `Authorization` header, so nothing signed-in is
+ever rendered into a shared copy, and it renders through the page cache as before.
+
+`CachedPages` says how long the shared copy may be kept in `Cloudflare-CDN-Cache-Control`, which
+Cloudflare reads and strips: a page `max-age=<ttl>, stale-while-revalidate=<week>,
+stale-if-error=<week>`, a permanent redirect the same for a week, a 404
+`max-age=600, stale-while-revalidate=0, stale-if-error=0`, and `no-store` for anything else and for
+any response that sets a cookie (without it, Cloudflare would keep a response for two hours by
+default). It never uses `s-maxage`, which would turn stale serving off. Caching is turned on for
+that entrypoint only, in `wrangler.jsonc`'s `exports`. Entries are kept per Worker version (no
+`cross_version_cache`): an older deployment's HTML names script chunks the new one no longer serves,
+so each deploy starts empty and needs no purge. The log line for these routes adds
+`"layer":"shared"`, the shared cache's `CF-Cache-Status` as `shared`, and the page cache's answer as
+`pageCache`. Another page joins by adding its route to `SHARED_CACHE_ROUTES`, once its HTML is shown
+to depend only on the game mode and the query parameters it reads.
 
 Pages whose HTML depends only on the code (`/`, `/credits`, the policy, `/mcp`, `/settings`, `/data`,
 `/gun-builder`, `/gun-builder/compare`, `/item-groups`, `/raid-planner`; see
@@ -82,7 +118,7 @@ request apart from the game mode cookie, so there is no per-request CSP nonce.
 | Pages | Edge TTL |
 | --- | --- |
 | `/item`, `/flea-market/pve`, `/ammo`, `/ammo/<calibre>`, `/keys/<map>` (prices are the content; open pages get new prices pushed, see [Live prices](#live-prices)) | 5 minutes |
-| `/item/<slug>` (prices are pushed to the open page) | 6 hours |
+| `/item/<slug>` (prices are pushed to the open page, and aren't marked up for search engines) | 24 hours |
 | A priced page or API read for a price version it couldn't get yet (see [Live prices](#live-prices)) | 15 seconds |
 | `/gun-builder/best`, `/gun-builder/best/<weapon>`, `/gun-builder/gunsmith`, `/gun-builder/gunsmith/<task>` | 6 hours |
 | `/quests`, `/quests/<slug>`, `/keys`, `/raid-planner/map/<map>`, `/sitemap.xml` | 24 hours |
@@ -713,9 +749,16 @@ dataset in both game modes (four at a time, each tried up to 3 times, all within
 and writes each as brotli-compressed JSON to `data/tarkov/<mode>/`,
 with `data/tarkov/manifest.json` recording when each was fetched and its `ETag` and
 `Last-Modified` (about 4 MB in all; `data/tarkov` isn't committed). It then writes each mode's
-[item index](#item-index) from those copies. The build copies the snapshot into the static assets
+[item index](#item-index) and [map lookup](#map-lookup) from those copies. The build copies the snapshot into the static assets
 under `/_data/tarkov`, which the Worker reads through its `ASSETS` binding. A failure never fails the build: a dataset that can't be fetched keeps the
 copy already on disk, if any, or is left out, and the app waits for tarkov.dev for it as before.
+Each copy is run through the adapter's shape checks (`src/app/lib/api/tarkov-validate.ts`) first:
+one that fails them is treated as one that couldn't be fetched, and each that passes is stamped in
+the manifest with a hash of that file (`scripts/validation-stamp.mjs`), which `vite.config.ts` also
+builds into the Worker. An instance skips the checks for a snapshot copy with its own build's stamp,
+and so does an instance reading a shared copy the refresher stamped (it checked the copy when it
+fetched it). Any change to the checks changes the stamp, so copies checked by other code are
+checked again; copies from tarkov.dev are always checked where they enter.
 Pages prerendered during the build read the fresh snapshot, so the build itself barely asks
 tarkov.dev for anything.
 
@@ -749,6 +792,18 @@ runs, tests, a failed snapshot) it is derived from the items file, loaded as bef
 Names change only with game patches, so the index is a static input: like the static part of the
 items file below, its age never makes a result stale or dated, and catalog responses keep their
 usual edge cache however old the deployment is.
+
+### Map lookup
+
+Item and quest pages name maps (a quest's maps, where a key is needed) and key item pages count the
+locks a key opens on each map, but none of them draw a map. They read a small lookup instead of the
+maps file: each map's id, key and English name, and each map's lock count per key
+(`scripts/map-lookup.mjs`), so an item page never loads the maps file.
+It is bundled and chosen like the item index: `data/tarkov/<mode>/map-lookup.json.br`, recording the
+`maps` and `maps_en` copies it came from, derived instead from newer `maps` and `maps_en` copies the
+instance already holds (the map planner and the keys pages load them), and derived from the maps
+file when the deployment has none (`src/app/lib/api/map-lookup.ts`). A map tarkov.dev adds after the
+deployment is named on item pages once the instance holds a newer maps copy or the next deploy.
 
 ### Price feed
 

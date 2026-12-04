@@ -1,6 +1,7 @@
 import { promisify } from "node:util";
 import { brotliDecompress } from "node:zlib";
 import { readDataText, platform, sharedAcrossRequests } from "@/app/lib/server/platform";
+import { hasValidationStamp } from "./validation-stamp";
 
 // The tarkov.dev copy bundled with the deployment by scripts/build-tarkov-snapshot.mjs. The adapter
 // starts from it on a fresh instance and falls back to it when tarkov.dev can't be reached.
@@ -16,12 +17,16 @@ export interface SnapshotCopy {
   fetchedAt: number;
   etag?: string;
   lastModified?: string;
+  /** Whether the build checked it with this build's shape checks (validation-stamp.ts). */
+  validated: boolean;
 }
 
 interface ManifestEntry {
   fetchedAt: number;
   etag?: string;
   lastModified?: string;
+  /** The validation stamp of the checks the build ran on it, if it ran them. */
+  validated?: string;
 }
 
 interface Manifest {
@@ -70,7 +75,14 @@ export async function readSnapshot(gameMode: string, resource: string): Promise<
     if (!compressed) throw new Error(`${gameMode}/${resource}.json.br is missing.`);
     const text = (await decompress(compressed)).toString("utf8");
     const value = JSON.parse(text) as unknown;
-    return { value, chars: text.length, fetchedAt: entry.fetchedAt, etag: entry.etag, lastModified: entry.lastModified };
+    return {
+      value,
+      chars: text.length,
+      fetchedAt: entry.fetchedAt,
+      etag: entry.etag,
+      lastModified: entry.lastModified,
+      validated: hasValidationStamp(entry.validated),
+    };
   } catch (error) {
     if (!warned) {
       warned = true;

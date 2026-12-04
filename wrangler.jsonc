@@ -6,6 +6,15 @@
   "compatibility_date": "2026-11-17",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Workers Caching, for the CachedPages entrypoint only (src/server.ts, src/app/lib/server/worker-cache.ts):
+  // a cache shared across data centres in front of item pages and quest share images. The default
+  // handler stays uncached and calls the entrypoint with a cache key that names the game mode.
+  // No cross_version_cache: an older version's pages name script chunks a new deploy no longer
+  // serves, so each version starts empty, as the page cache does, and a deploy needs no purge.
+  "exports": {
+    "default": { "type": "worker", "cache": { "enabled": false } },
+    "CachedPages": { "type": "worker", "cache": { "enabled": true } }
+  },
   // The site's custom domain. The apex (eft-toolset.com) is a separate redirect Worker in
   // workers/apex-redirect, because static assets are served before this Worker runs.
   "routes": [{ "pattern": "www.eft-toolset.com", "custom_domain": true }],
