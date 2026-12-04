@@ -1,7 +1,7 @@
-import { floorAt } from "@/app/lib/raid-planner/floors";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import type { Place } from "@/app/lib/raid-planner/resolve";
-import type { GamePoint, MapConfig } from "@/app/lib/raid-planner/types";
+import { floorAt } from "@/app/lib/maps/floors";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
+import type { Place } from "@/app/lib/maps/resolve";
+import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import { editDistance, nameWords, typoAllowance } from "@/app/lib/search/name-match";
 import labelData from "./map-labels.json";
 import termData from "./terms.json";

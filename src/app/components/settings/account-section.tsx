@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { useStore } from "@/app/lib/storage/use-store";
 import { BUILD_STORE } from "@/app/lib/builds/store";
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
 import { cn } from "@/lib/utils";
 import { signInHref } from "@/app/lib/account/sign-in-link";
 import { QUEST_PROGRESS_STORE } from "@/app/lib/quests/progress-store";

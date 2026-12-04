@@ -18,6 +18,7 @@ import {
 import { libraryUrl } from "./link-routes";
 import { requireUser, withSession } from "./session";
 import { recordRequestUsage } from "@/app/lib/usage/record";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 /** Plan routes (§10.2) and invites (§10.3). Non-members get 404, never 403, so ids reveal nothing. */
 
@@ -32,7 +33,7 @@ export function postPlan(request: Request) {
     if (!body.content || typeof body.content !== "object") fail("invalid", "Send the plan's content.");
     const created = await createAccountPlan(bindings(), session.userId, body.content, { kind: body.offlineCopy ? "offline-copy" : "create", id: body.id });
     recordRequestUsage(request, { name: "plan.host", subject: { kind: "map", id: created.summary.mapKey } }, session.userId);
-    return withSession(json({ planId: created.planId, summary: created.summary, url: `/raid-planner/p/${created.planId}` }, 201), session);
+    return withSession(json({ planId: created.planId, summary: created.summary, url: accountPlanPath(created.planId, body.content) }, 201), session);
   });
 }
 
@@ -167,6 +168,6 @@ export function postInviteAccept(request: Request) {
     const body = await readJson<{ code?: string }>(request);
     const joined = await acceptInvite(bindings(), session.userId, String(body.code ?? ""));
     if (joined.joined) recordRequestUsage(request, { name: "link.join" }, session.userId);
-    return withSession(json({ ...joined, url: `/raid-planner/p/${joined.planId}` }), session);
+    return withSession(json({ ...joined, url: accountPlanPath(joined.planId, null, "raid") }), session);
   }, NOINDEX);
 }

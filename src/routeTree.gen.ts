@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AmmoRouteRouteImport } from './routes/ammo/route'
+import { Route as BriefingRouteRouteImport } from './routes/briefing/route'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as GunBuilderRouteRouteImport } from './routes/gun-builder/route'
@@ -18,13 +19,16 @@ import { Route as ItemRouteRouteImport } from './routes/item/route'
 import { Route as ItemGroupsRouteRouteImport } from './routes/item-groups/route'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as KeysRouteRouteImport } from './routes/keys/route'
+import { Route as MapsRouteRouteImport } from './routes/maps/route'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as QuestsRouteRouteImport } from './routes/quests/route'
-import { Route as RaidPlannerRouteRouteImport } from './routes/raid-planner/route'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AdminStatsRouteImport } from './routes/admin/stats'
 import { Route as AmmoIndexRouteImport } from './routes/ammo/index'
 import { Route as AmmoCaliberRouteImport } from './routes/ammo/$caliber'
+import { Route as BriefingIndexRouteImport } from './routes/briefing/index'
+import { Route as BriefingPlanRouteImport } from './routes/briefing/$plan'
+import { Route as BriefingGoRouteImport } from './routes/briefing/go'
 import { Route as FleaMarketPveRouteImport } from './routes/flea-market/pve'
 import { Route as GunBuilderIndexRouteImport } from './routes/gun-builder/index'
 import { Route as GunBuilderCompareRouteImport } from './routes/gun-builder/compare'
@@ -34,12 +38,13 @@ import { Route as ItemIndexRouteImport } from './routes/item/index'
 import { Route as ItemItemNameRouteImport } from './routes/item/$itemName'
 import { Route as KeysIndexRouteImport } from './routes/keys/index'
 import { Route as KeysMapRouteImport } from './routes/keys/$map'
+import { Route as MapsIndexRouteImport } from './routes/maps/index'
+import { Route as MapsMapRouteImport } from './routes/maps/$map'
 import { Route as PoliciesDisclaimerAndUsePolicyRouteImport } from './routes/policies/disclaimer-and-use-policy'
 import { Route as QuestsIndexRouteImport } from './routes/quests/index'
 import { Route as QuestsSlugRouteImport } from './routes/quests/$slug'
-import { Route as RaidPlannerIndexRouteImport } from './routes/raid-planner/index'
-import { Route as RaidPlannerPlanRouteImport } from './routes/raid-planner/$plan'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as BriefingPPlanIdRouteImport } from './routes/briefing/p/$planId'
 import { Route as GunBuilderBuildIndexRouteImport } from './routes/gun-builder/$build/index'
 import { Route as GunBuilderBuildListRouteImport } from './routes/gun-builder/$build/list'
 import { Route as GunBuilderBestIndexRouteImport } from './routes/gun-builder/best/index'
@@ -47,9 +52,9 @@ import { Route as GunBuilderBestWeaponRouteImport } from './routes/gun-builder/b
 import { Route as GunBuilderGunsmithIndexRouteImport } from './routes/gun-builder/gunsmith/index'
 import { Route as GunBuilderGunsmithTaskRouteImport } from './routes/gun-builder/gunsmith/$task'
 import { Route as GunBuilderShareSlugRouteImport } from './routes/gun-builder/share/$slug'
-import { Route as RaidPlannerMapMapRouteImport } from './routes/raid-planner/map/$map'
-import { Route as RaidPlannerPPlanIdRouteImport } from './routes/raid-planner/p/$planId'
-import { Route as RaidPlannerShareSlugRouteImport } from './routes/raid-planner/share/$slug'
+import { Route as MapsPPlanIdRouteImport } from './routes/maps/p/$planId'
+import { Route as MapsShareSlugRouteImport } from './routes/maps/share/$slug'
+import { Route as MapsSketchSketchRouteImport } from './routes/maps/sketch/$sketch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,6 +64,11 @@ const IndexRoute = IndexRouteImport.update({
 const AmmoRouteRoute = AmmoRouteRouteImport.update({
   id: '/ammo',
   path: '/ammo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BriefingRouteRoute = BriefingRouteRouteImport.update({
+  id: '/briefing',
+  path: '/briefing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreditsRoute = CreditsRouteImport.update({
@@ -96,6 +106,11 @@ const KeysRouteRoute = KeysRouteRouteImport.update({
   path: '/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapsRouteRoute = MapsRouteRouteImport.update({
+  id: '/maps',
+  path: '/maps',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
@@ -104,11 +119,6 @@ const McpRoute = McpRouteImport.update({
 const QuestsRouteRoute = QuestsRouteRouteImport.update({
   id: '/quests',
   path: '/quests',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RaidPlannerRouteRoute = RaidPlannerRouteRouteImport.update({
-  id: '/raid-planner',
-  path: '/raid-planner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -130,6 +140,21 @@ const AmmoCaliberRoute = AmmoCaliberRouteImport.update({
   id: '/$caliber',
   path: '/$caliber',
   getParentRoute: () => AmmoRouteRoute,
+} as any)
+const BriefingIndexRoute = BriefingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BriefingRouteRoute,
+} as any)
+const BriefingPlanRoute = BriefingPlanRouteImport.update({
+  id: '/$plan',
+  path: '/$plan',
+  getParentRoute: () => BriefingRouteRoute,
+} as any)
+const BriefingGoRoute = BriefingGoRouteImport.update({
+  id: '/go',
+  path: '/go',
+  getParentRoute: () => BriefingRouteRoute,
 } as any)
 const FleaMarketPveRoute = FleaMarketPveRouteImport.update({
   id: '/flea-market/pve',
@@ -176,6 +201,16 @@ const KeysMapRoute = KeysMapRouteImport.update({
   path: '/$map',
   getParentRoute: () => KeysRouteRoute,
 } as any)
+const MapsIndexRoute = MapsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MapsRouteRoute,
+} as any)
+const MapsMapRoute = MapsMapRouteImport.update({
+  id: '/$map',
+  path: '/$map',
+  getParentRoute: () => MapsRouteRoute,
+} as any)
 const PoliciesDisclaimerAndUsePolicyRoute =
   PoliciesDisclaimerAndUsePolicyRouteImport.update({
     id: '/policies/disclaimer-and-use-policy',
@@ -192,20 +227,15 @@ const QuestsSlugRoute = QuestsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => QuestsRouteRoute,
 } as any)
-const RaidPlannerIndexRoute = RaidPlannerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => RaidPlannerRouteRoute,
-} as any)
-const RaidPlannerPlanRoute = RaidPlannerPlanRouteImport.update({
-  id: '/$plan',
-  path: '/$plan',
-  getParentRoute: () => RaidPlannerRouteRoute,
-} as any)
 const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BriefingPPlanIdRoute = BriefingPPlanIdRouteImport.update({
+  id: '/p/$planId',
+  path: '/p/$planId',
+  getParentRoute: () => BriefingRouteRoute,
 } as any)
 const GunBuilderBuildIndexRoute = GunBuilderBuildIndexRouteImport.update({
   id: '/$build/',
@@ -242,31 +272,32 @@ const GunBuilderShareSlugRoute = GunBuilderShareSlugRouteImport.update({
   path: '/share/$slug',
   getParentRoute: () => GunBuilderRouteRoute,
 } as any)
-const RaidPlannerMapMapRoute = RaidPlannerMapMapRouteImport.update({
-  id: '/map/$map',
-  path: '/map/$map',
-  getParentRoute: () => RaidPlannerRouteRoute,
-} as any)
-const RaidPlannerPPlanIdRoute = RaidPlannerPPlanIdRouteImport.update({
+const MapsPPlanIdRoute = MapsPPlanIdRouteImport.update({
   id: '/p/$planId',
   path: '/p/$planId',
-  getParentRoute: () => RaidPlannerRouteRoute,
+  getParentRoute: () => MapsRouteRoute,
 } as any)
-const RaidPlannerShareSlugRoute = RaidPlannerShareSlugRouteImport.update({
+const MapsShareSlugRoute = MapsShareSlugRouteImport.update({
   id: '/share/$slug',
   path: '/share/$slug',
-  getParentRoute: () => RaidPlannerRouteRoute,
+  getParentRoute: () => MapsRouteRoute,
+} as any)
+const MapsSketchSketchRoute = MapsSketchSketchRouteImport.update({
+  id: '/sketch/$sketch',
+  path: '/sketch/$sketch',
+  getParentRoute: () => MapsRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ammo': typeof AmmoRouteRouteWithChildren
+  '/briefing': typeof BriefingRouteRouteWithChildren
   '/gun-builder': typeof GunBuilderRouteRouteWithChildren
   '/item': typeof ItemRouteRouteWithChildren
   '/item-groups': typeof ItemGroupsRouteRouteWithChildren
   '/keys': typeof KeysRouteRouteWithChildren
+  '/maps': typeof MapsRouteRouteWithChildren
   '/quests': typeof QuestsRouteRouteWithChildren
-  '/raid-planner': typeof RaidPlannerRouteRouteWithChildren
   '/credits': typeof CreditsRoute
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
@@ -274,29 +305,33 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
+  '/briefing/$plan': typeof BriefingPlanRoute
+  '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
   '/keys/$map': typeof KeysMapRoute
+  '/maps/$map': typeof MapsMapRoute
   '/policies/disclaimer-and-use-policy': typeof PoliciesDisclaimerAndUsePolicyRoute
   '/quests/$slug': typeof QuestsSlugRoute
-  '/raid-planner/$plan': typeof RaidPlannerPlanRoute
   '/s/$code': typeof SCodeRoute
   '/ammo/': typeof AmmoIndexRoute
+  '/briefing/': typeof BriefingIndexRoute
   '/gun-builder/': typeof GunBuilderIndexRoute
   '/item-groups/': typeof ItemGroupsIndexRoute
   '/item/': typeof ItemIndexRoute
   '/keys/': typeof KeysIndexRoute
+  '/maps/': typeof MapsIndexRoute
   '/quests/': typeof QuestsIndexRoute
-  '/raid-planner/': typeof RaidPlannerIndexRoute
+  '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
   '/gun-builder/gunsmith/$task': typeof GunBuilderGunsmithTaskRoute
   '/gun-builder/share/$slug': typeof GunBuilderShareSlugRoute
-  '/raid-planner/map/$map': typeof RaidPlannerMapMapRoute
-  '/raid-planner/p/$planId': typeof RaidPlannerPPlanIdRoute
-  '/raid-planner/share/$slug': typeof RaidPlannerShareSlugRoute
+  '/maps/p/$planId': typeof MapsPPlanIdRoute
+  '/maps/share/$slug': typeof MapsShareSlugRoute
+  '/maps/sketch/$sketch': typeof MapsSketchSketchRoute
   '/gun-builder/$build/': typeof GunBuilderBuildIndexRoute
   '/gun-builder/best/': typeof GunBuilderBestIndexRoute
   '/gun-builder/gunsmith/': typeof GunBuilderGunsmithIndexRoute
@@ -310,29 +345,33 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
+  '/briefing/$plan': typeof BriefingPlanRoute
+  '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
   '/keys/$map': typeof KeysMapRoute
+  '/maps/$map': typeof MapsMapRoute
   '/policies/disclaimer-and-use-policy': typeof PoliciesDisclaimerAndUsePolicyRoute
   '/quests/$slug': typeof QuestsSlugRoute
-  '/raid-planner/$plan': typeof RaidPlannerPlanRoute
   '/s/$code': typeof SCodeRoute
   '/ammo': typeof AmmoIndexRoute
+  '/briefing': typeof BriefingIndexRoute
   '/gun-builder': typeof GunBuilderIndexRoute
   '/item-groups': typeof ItemGroupsIndexRoute
   '/item': typeof ItemIndexRoute
   '/keys': typeof KeysIndexRoute
+  '/maps': typeof MapsIndexRoute
   '/quests': typeof QuestsIndexRoute
-  '/raid-planner': typeof RaidPlannerIndexRoute
+  '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
   '/gun-builder/gunsmith/$task': typeof GunBuilderGunsmithTaskRoute
   '/gun-builder/share/$slug': typeof GunBuilderShareSlugRoute
-  '/raid-planner/map/$map': typeof RaidPlannerMapMapRoute
-  '/raid-planner/p/$planId': typeof RaidPlannerPPlanIdRoute
-  '/raid-planner/share/$slug': typeof RaidPlannerShareSlugRoute
+  '/maps/p/$planId': typeof MapsPPlanIdRoute
+  '/maps/share/$slug': typeof MapsShareSlugRoute
+  '/maps/sketch/$sketch': typeof MapsSketchSketchRoute
   '/gun-builder/$build': typeof GunBuilderBuildIndexRoute
   '/gun-builder/best': typeof GunBuilderBestIndexRoute
   '/gun-builder/gunsmith': typeof GunBuilderGunsmithIndexRoute
@@ -341,12 +380,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ammo': typeof AmmoRouteRouteWithChildren
+  '/briefing': typeof BriefingRouteRouteWithChildren
   '/gun-builder': typeof GunBuilderRouteRouteWithChildren
   '/item': typeof ItemRouteRouteWithChildren
   '/item-groups': typeof ItemGroupsRouteRouteWithChildren
   '/keys': typeof KeysRouteRouteWithChildren
+  '/maps': typeof MapsRouteRouteWithChildren
   '/quests': typeof QuestsRouteRouteWithChildren
-  '/raid-planner': typeof RaidPlannerRouteRouteWithChildren
   '/credits': typeof CreditsRoute
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
@@ -354,29 +394,33 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
+  '/briefing/$plan': typeof BriefingPlanRoute
+  '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
   '/keys/$map': typeof KeysMapRoute
+  '/maps/$map': typeof MapsMapRoute
   '/policies/disclaimer-and-use-policy': typeof PoliciesDisclaimerAndUsePolicyRoute
   '/quests/$slug': typeof QuestsSlugRoute
-  '/raid-planner/$plan': typeof RaidPlannerPlanRoute
   '/s/$code': typeof SCodeRoute
   '/ammo/': typeof AmmoIndexRoute
+  '/briefing/': typeof BriefingIndexRoute
   '/gun-builder/': typeof GunBuilderIndexRoute
   '/item-groups/': typeof ItemGroupsIndexRoute
   '/item/': typeof ItemIndexRoute
   '/keys/': typeof KeysIndexRoute
+  '/maps/': typeof MapsIndexRoute
   '/quests/': typeof QuestsIndexRoute
-  '/raid-planner/': typeof RaidPlannerIndexRoute
+  '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
   '/gun-builder/gunsmith/$task': typeof GunBuilderGunsmithTaskRoute
   '/gun-builder/share/$slug': typeof GunBuilderShareSlugRoute
-  '/raid-planner/map/$map': typeof RaidPlannerMapMapRoute
-  '/raid-planner/p/$planId': typeof RaidPlannerPPlanIdRoute
-  '/raid-planner/share/$slug': typeof RaidPlannerShareSlugRoute
+  '/maps/p/$planId': typeof MapsPPlanIdRoute
+  '/maps/share/$slug': typeof MapsShareSlugRoute
+  '/maps/sketch/$sketch': typeof MapsSketchSketchRoute
   '/gun-builder/$build/': typeof GunBuilderBuildIndexRoute
   '/gun-builder/best/': typeof GunBuilderBestIndexRoute
   '/gun-builder/gunsmith/': typeof GunBuilderGunsmithIndexRoute
@@ -386,12 +430,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ammo'
+    | '/briefing'
     | '/gun-builder'
     | '/item'
     | '/item-groups'
     | '/keys'
+    | '/maps'
     | '/quests'
-    | '/raid-planner'
     | '/credits'
     | '/data'
     | '/join'
@@ -399,29 +444,33 @@ export interface FileRouteTypes {
     | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
+    | '/briefing/$plan'
+    | '/briefing/go'
     | '/flea-market/pve'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
     | '/keys/$map'
+    | '/maps/$map'
     | '/policies/disclaimer-and-use-policy'
     | '/quests/$slug'
-    | '/raid-planner/$plan'
     | '/s/$code'
     | '/ammo/'
+    | '/briefing/'
     | '/gun-builder/'
     | '/item-groups/'
     | '/item/'
     | '/keys/'
+    | '/maps/'
     | '/quests/'
-    | '/raid-planner/'
+    | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
     | '/gun-builder/gunsmith/$task'
     | '/gun-builder/share/$slug'
-    | '/raid-planner/map/$map'
-    | '/raid-planner/p/$planId'
-    | '/raid-planner/share/$slug'
+    | '/maps/p/$planId'
+    | '/maps/share/$slug'
+    | '/maps/sketch/$sketch'
     | '/gun-builder/$build/'
     | '/gun-builder/best/'
     | '/gun-builder/gunsmith/'
@@ -435,29 +484,33 @@ export interface FileRouteTypes {
     | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
+    | '/briefing/$plan'
+    | '/briefing/go'
     | '/flea-market/pve'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
     | '/keys/$map'
+    | '/maps/$map'
     | '/policies/disclaimer-and-use-policy'
     | '/quests/$slug'
-    | '/raid-planner/$plan'
     | '/s/$code'
     | '/ammo'
+    | '/briefing'
     | '/gun-builder'
     | '/item-groups'
     | '/item'
     | '/keys'
+    | '/maps'
     | '/quests'
-    | '/raid-planner'
+    | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
     | '/gun-builder/gunsmith/$task'
     | '/gun-builder/share/$slug'
-    | '/raid-planner/map/$map'
-    | '/raid-planner/p/$planId'
-    | '/raid-planner/share/$slug'
+    | '/maps/p/$planId'
+    | '/maps/share/$slug'
+    | '/maps/sketch/$sketch'
     | '/gun-builder/$build'
     | '/gun-builder/best'
     | '/gun-builder/gunsmith'
@@ -465,12 +518,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ammo'
+    | '/briefing'
     | '/gun-builder'
     | '/item'
     | '/item-groups'
     | '/keys'
+    | '/maps'
     | '/quests'
-    | '/raid-planner'
     | '/credits'
     | '/data'
     | '/join'
@@ -478,29 +532,33 @@ export interface FileRouteTypes {
     | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
+    | '/briefing/$plan'
+    | '/briefing/go'
     | '/flea-market/pve'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
     | '/keys/$map'
+    | '/maps/$map'
     | '/policies/disclaimer-and-use-policy'
     | '/quests/$slug'
-    | '/raid-planner/$plan'
     | '/s/$code'
     | '/ammo/'
+    | '/briefing/'
     | '/gun-builder/'
     | '/item-groups/'
     | '/item/'
     | '/keys/'
+    | '/maps/'
     | '/quests/'
-    | '/raid-planner/'
+    | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
     | '/gun-builder/gunsmith/$task'
     | '/gun-builder/share/$slug'
-    | '/raid-planner/map/$map'
-    | '/raid-planner/p/$planId'
-    | '/raid-planner/share/$slug'
+    | '/maps/p/$planId'
+    | '/maps/share/$slug'
+    | '/maps/sketch/$sketch'
     | '/gun-builder/$build/'
     | '/gun-builder/best/'
     | '/gun-builder/gunsmith/'
@@ -509,12 +567,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AmmoRouteRoute: typeof AmmoRouteRouteWithChildren
+  BriefingRouteRoute: typeof BriefingRouteRouteWithChildren
   GunBuilderRouteRoute: typeof GunBuilderRouteRouteWithChildren
   ItemRouteRoute: typeof ItemRouteRouteWithChildren
   ItemGroupsRouteRoute: typeof ItemGroupsRouteRouteWithChildren
   KeysRouteRoute: typeof KeysRouteRouteWithChildren
+  MapsRouteRoute: typeof MapsRouteRouteWithChildren
   QuestsRouteRoute: typeof QuestsRouteRouteWithChildren
-  RaidPlannerRouteRoute: typeof RaidPlannerRouteRouteWithChildren
   CreditsRoute: typeof CreditsRoute
   DataRoute: typeof DataRoute
   JoinRoute: typeof JoinRoute
@@ -540,6 +599,13 @@ declare module '@tanstack/react-router' {
       path: '/ammo'
       fullPath: '/ammo'
       preLoaderRoute: typeof AmmoRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/briefing': {
+      id: '/briefing'
+      path: '/briefing'
+      fullPath: '/briefing'
+      preLoaderRoute: typeof BriefingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/credits': {
@@ -591,6 +657,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KeysRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/maps': {
+      id: '/maps'
+      path: '/maps'
+      fullPath: '/maps'
+      preLoaderRoute: typeof MapsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
@@ -603,13 +676,6 @@ declare module '@tanstack/react-router' {
       path: '/quests'
       fullPath: '/quests'
       preLoaderRoute: typeof QuestsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/raid-planner': {
-      id: '/raid-planner'
-      path: '/raid-planner'
-      fullPath: '/raid-planner'
-      preLoaderRoute: typeof RaidPlannerRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -639,6 +705,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/ammo/$caliber'
       preLoaderRoute: typeof AmmoCaliberRouteImport
       parentRoute: typeof AmmoRouteRoute
+    }
+    '/briefing/': {
+      id: '/briefing/'
+      path: '/'
+      fullPath: '/briefing/'
+      preLoaderRoute: typeof BriefingIndexRouteImport
+      parentRoute: typeof BriefingRouteRoute
+    }
+    '/briefing/$plan': {
+      id: '/briefing/$plan'
+      path: '/$plan'
+      fullPath: '/briefing/$plan'
+      preLoaderRoute: typeof BriefingPlanRouteImport
+      parentRoute: typeof BriefingRouteRoute
+    }
+    '/briefing/go': {
+      id: '/briefing/go'
+      path: '/go'
+      fullPath: '/briefing/go'
+      preLoaderRoute: typeof BriefingGoRouteImport
+      parentRoute: typeof BriefingRouteRoute
     }
     '/flea-market/pve': {
       id: '/flea-market/pve'
@@ -703,6 +790,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KeysMapRouteImport
       parentRoute: typeof KeysRouteRoute
     }
+    '/maps/': {
+      id: '/maps/'
+      path: '/'
+      fullPath: '/maps/'
+      preLoaderRoute: typeof MapsIndexRouteImport
+      parentRoute: typeof MapsRouteRoute
+    }
+    '/maps/$map': {
+      id: '/maps/$map'
+      path: '/$map'
+      fullPath: '/maps/$map'
+      preLoaderRoute: typeof MapsMapRouteImport
+      parentRoute: typeof MapsRouteRoute
+    }
     '/policies/disclaimer-and-use-policy': {
       id: '/policies/disclaimer-and-use-policy'
       path: '/policies/disclaimer-and-use-policy'
@@ -724,26 +825,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestsSlugRouteImport
       parentRoute: typeof QuestsRouteRoute
     }
-    '/raid-planner/': {
-      id: '/raid-planner/'
-      path: '/'
-      fullPath: '/raid-planner/'
-      preLoaderRoute: typeof RaidPlannerIndexRouteImport
-      parentRoute: typeof RaidPlannerRouteRoute
-    }
-    '/raid-planner/$plan': {
-      id: '/raid-planner/$plan'
-      path: '/$plan'
-      fullPath: '/raid-planner/$plan'
-      preLoaderRoute: typeof RaidPlannerPlanRouteImport
-      parentRoute: typeof RaidPlannerRouteRoute
-    }
     '/s/$code': {
       id: '/s/$code'
       path: '/s/$code'
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/briefing/p/$planId': {
+      id: '/briefing/p/$planId'
+      path: '/p/$planId'
+      fullPath: '/briefing/p/$planId'
+      preLoaderRoute: typeof BriefingPPlanIdRouteImport
+      parentRoute: typeof BriefingRouteRoute
     }
     '/gun-builder/$build/': {
       id: '/gun-builder/$build/'
@@ -794,26 +888,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GunBuilderShareSlugRouteImport
       parentRoute: typeof GunBuilderRouteRoute
     }
-    '/raid-planner/map/$map': {
-      id: '/raid-planner/map/$map'
-      path: '/map/$map'
-      fullPath: '/raid-planner/map/$map'
-      preLoaderRoute: typeof RaidPlannerMapMapRouteImport
-      parentRoute: typeof RaidPlannerRouteRoute
-    }
-    '/raid-planner/p/$planId': {
-      id: '/raid-planner/p/$planId'
+    '/maps/p/$planId': {
+      id: '/maps/p/$planId'
       path: '/p/$planId'
-      fullPath: '/raid-planner/p/$planId'
-      preLoaderRoute: typeof RaidPlannerPPlanIdRouteImport
-      parentRoute: typeof RaidPlannerRouteRoute
+      fullPath: '/maps/p/$planId'
+      preLoaderRoute: typeof MapsPPlanIdRouteImport
+      parentRoute: typeof MapsRouteRoute
     }
-    '/raid-planner/share/$slug': {
-      id: '/raid-planner/share/$slug'
+    '/maps/share/$slug': {
+      id: '/maps/share/$slug'
       path: '/share/$slug'
-      fullPath: '/raid-planner/share/$slug'
-      preLoaderRoute: typeof RaidPlannerShareSlugRouteImport
-      parentRoute: typeof RaidPlannerRouteRoute
+      fullPath: '/maps/share/$slug'
+      preLoaderRoute: typeof MapsShareSlugRouteImport
+      parentRoute: typeof MapsRouteRoute
+    }
+    '/maps/sketch/$sketch': {
+      id: '/maps/sketch/$sketch'
+      path: '/sketch/$sketch'
+      fullPath: '/maps/sketch/$sketch'
+      preLoaderRoute: typeof MapsSketchSketchRouteImport
+      parentRoute: typeof MapsRouteRoute
     }
   }
 }
@@ -830,6 +924,24 @@ const AmmoRouteRouteChildren: AmmoRouteRouteChildren = {
 
 const AmmoRouteRouteWithChildren = AmmoRouteRoute._addFileChildren(
   AmmoRouteRouteChildren,
+)
+
+interface BriefingRouteRouteChildren {
+  BriefingPlanRoute: typeof BriefingPlanRoute
+  BriefingGoRoute: typeof BriefingGoRoute
+  BriefingIndexRoute: typeof BriefingIndexRoute
+  BriefingPPlanIdRoute: typeof BriefingPPlanIdRoute
+}
+
+const BriefingRouteRouteChildren: BriefingRouteRouteChildren = {
+  BriefingPlanRoute: BriefingPlanRoute,
+  BriefingGoRoute: BriefingGoRoute,
+  BriefingIndexRoute: BriefingIndexRoute,
+  BriefingPPlanIdRoute: BriefingPPlanIdRoute,
+}
+
+const BriefingRouteRouteWithChildren = BriefingRouteRoute._addFileChildren(
+  BriefingRouteRouteChildren,
 )
 
 interface GunBuilderRouteRouteChildren {
@@ -902,6 +1014,26 @@ const KeysRouteRouteWithChildren = KeysRouteRoute._addFileChildren(
   KeysRouteRouteChildren,
 )
 
+interface MapsRouteRouteChildren {
+  MapsMapRoute: typeof MapsMapRoute
+  MapsIndexRoute: typeof MapsIndexRoute
+  MapsPPlanIdRoute: typeof MapsPPlanIdRoute
+  MapsShareSlugRoute: typeof MapsShareSlugRoute
+  MapsSketchSketchRoute: typeof MapsSketchSketchRoute
+}
+
+const MapsRouteRouteChildren: MapsRouteRouteChildren = {
+  MapsMapRoute: MapsMapRoute,
+  MapsIndexRoute: MapsIndexRoute,
+  MapsPPlanIdRoute: MapsPPlanIdRoute,
+  MapsShareSlugRoute: MapsShareSlugRoute,
+  MapsSketchSketchRoute: MapsSketchSketchRoute,
+}
+
+const MapsRouteRouteWithChildren = MapsRouteRoute._addFileChildren(
+  MapsRouteRouteChildren,
+)
+
 interface QuestsRouteRouteChildren {
   QuestsSlugRoute: typeof QuestsSlugRoute
   QuestsIndexRoute: typeof QuestsIndexRoute
@@ -916,34 +1048,16 @@ const QuestsRouteRouteWithChildren = QuestsRouteRoute._addFileChildren(
   QuestsRouteRouteChildren,
 )
 
-interface RaidPlannerRouteRouteChildren {
-  RaidPlannerPlanRoute: typeof RaidPlannerPlanRoute
-  RaidPlannerIndexRoute: typeof RaidPlannerIndexRoute
-  RaidPlannerMapMapRoute: typeof RaidPlannerMapMapRoute
-  RaidPlannerPPlanIdRoute: typeof RaidPlannerPPlanIdRoute
-  RaidPlannerShareSlugRoute: typeof RaidPlannerShareSlugRoute
-}
-
-const RaidPlannerRouteRouteChildren: RaidPlannerRouteRouteChildren = {
-  RaidPlannerPlanRoute: RaidPlannerPlanRoute,
-  RaidPlannerIndexRoute: RaidPlannerIndexRoute,
-  RaidPlannerMapMapRoute: RaidPlannerMapMapRoute,
-  RaidPlannerPPlanIdRoute: RaidPlannerPPlanIdRoute,
-  RaidPlannerShareSlugRoute: RaidPlannerShareSlugRoute,
-}
-
-const RaidPlannerRouteRouteWithChildren =
-  RaidPlannerRouteRoute._addFileChildren(RaidPlannerRouteRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AmmoRouteRoute: AmmoRouteRouteWithChildren,
+  BriefingRouteRoute: BriefingRouteRouteWithChildren,
   GunBuilderRouteRoute: GunBuilderRouteRouteWithChildren,
   ItemRouteRoute: ItemRouteRouteWithChildren,
   ItemGroupsRouteRoute: ItemGroupsRouteRouteWithChildren,
   KeysRouteRoute: KeysRouteRouteWithChildren,
+  MapsRouteRoute: MapsRouteRouteWithChildren,
   QuestsRouteRoute: QuestsRouteRouteWithChildren,
-  RaidPlannerRouteRoute: RaidPlannerRouteRouteWithChildren,
   CreditsRoute: CreditsRoute,
   DataRoute: DataRoute,
   JoinRoute: JoinRoute,

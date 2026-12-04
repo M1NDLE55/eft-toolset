@@ -6,8 +6,8 @@ import {
   redoStep,
   undoStep,
   type PlanHistory,
-} from "@/app/lib/raid-planner/history";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+} from "@/app/lib/maps/history";
+import type { RaidPlan } from "@/app/lib/maps/types";
 
 function plan(name: string, enabledLayers: string[] = []): RaidPlan {
   return {

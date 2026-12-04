@@ -14,8 +14,8 @@ import {
 } from "@/app/lib/glossary/glossary";
 import labels from "@/app/lib/glossary/map-labels.json";
 import notes from "@/app/lib/glossary/label-notes.json";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { matchPlace } from "@/app/lib/raid-planner/resolve";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { matchPlace } from "@/app/lib/maps/resolve";
 import { nameWords } from "@/app/lib/search/name-match";
 
 const MAP_KEYS = new Set(mapConfigs.map((config) => config.key));

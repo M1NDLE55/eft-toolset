@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { cloudflareAnalyticsToken, cloudflareBeaconAttribute, CLOUDFLARE_BEACON_SRC } from "@/app/lib/analytics/cloudflare";
 
 /** Pages whose paths carry link codes, or that need no analytics: no beacon (§16.4). */
-const NO_ANALYTICS = [/^\/s\//, /^\/join(?:\/|$)/, /^\/raid-planner\/p\//];
+const NO_ANALYTICS = [/^\/s\//, /^\/join(?:\/|$)/, /^\/maps\/p\//, /^\/briefing\/p\//];
 
 export function CloudflareAnalytics() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });

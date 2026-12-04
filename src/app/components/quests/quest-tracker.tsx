@@ -13,7 +13,6 @@ import { setObjectiveDone, useQuestProgress } from "@/app/lib/quests/progress-st
 import { useQuestList } from "@/app/lib/quests/query";
 import type { QuestMap, QuestObjective, QuestObjectiveCondition, QuestProgress, QuestRef, QuestItem } from "@/app/lib/quests/types";
 import { useHydrated } from "@/app/lib/storage/use-store";
-import { useSettingsSynced } from "@/app/lib/account-sync/settings-sync";
 import type { QuestWikiImage } from "@/app/lib/wiki/wiki-images";
 import { cn } from "@/lib/utils";
 import { ItemLink } from "./items-needed-view";
@@ -69,16 +68,16 @@ export function QuestStateTag({ id }: { id: string }) {
 /** Marks the quest complete, and says where it stands for the player. */
 export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: Record<string, QuestRef> }) {
   const { gameMode, hydrated, progress, statuses, actions } = useTracking();
-  const synced = useSettingsSynced();
   const completed = progress.completed.includes(quest.id);
   const status = statuses?.get(quest.id);
   const nameOf = (id: string) => names[id]?.name ?? "another quest";
+  // "Available" needs no words: the pill beside it says so.
   const summary = !hydrated
     ? "Loading your progress…"
     : completed
       ? "You marked this quest complete."
       : status?.state === "available"
-        ? "Available to you now."
+        ? ""
         : status?.state === "failed"
           ? "Failed: you completed the other branch."
           : status?.state === "locked"
@@ -91,7 +90,7 @@ export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: R
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-semibold text-ink-strong">{completed ? "Completed" : "Mark complete"}</span>
           <span className="text-xs text-ink-muted">
-            {summary} {hydrated && <span className="text-ink-dim">{MODE_LABEL[gameMode]} progress, saved {synced ? "to your account" : "in this browser"}.</span>}
+            {summary} {hydrated && <span className="text-ink-dim">{MODE_LABEL[gameMode]} progress.</span>}
           </span>
         </div>
         {status && <StatePill state={status.state} />}
@@ -239,7 +238,6 @@ export function ObjectiveChecklist({
                     <Image src={objective.questItem.image} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                   )}
                   Quest item: {objective.questItem.name}
-                  <span className="text-ink-dim">(only spawns while the quest is active)</span>
                 </p>
               )}
               {objective.items.length > 0 && (

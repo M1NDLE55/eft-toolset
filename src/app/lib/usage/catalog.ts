@@ -142,8 +142,9 @@ export const USAGE_ROUTES = [
   "/gun-builder", "/gun-builder/$build", "/gun-builder/$build/list", "/gun-builder/best",
   "/gun-builder/best/$weapon", "/gun-builder/compare", "/gun-builder/gunsmith", "/gun-builder/gunsmith/$task",
   "/gun-builder/share/$slug", "/item", "/item/$itemName", "/item-groups", "/item-groups/$group", "/join", "/keys",
-  "/keys/$map", "/mcp", "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/raid-planner",
-  "/raid-planner/$plan", "/raid-planner/map/$map", "/raid-planner/p/$planId", "/raid-planner/share/$slug",
+  "/keys/$map", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
+  "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/briefing", "/briefing/$plan",
+  "/briefing/go", "/briefing/p/$planId",
   "/s/$code", "/settings",
 ] as const;
 export type UsageRoute = (typeof USAGE_ROUTES)[number] | "other";

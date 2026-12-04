@@ -4,6 +4,7 @@ import { platform } from "@/app/lib/server/platform";
 import { newOperationId } from "@/app/lib/sharing/ids";
 import type { LibraryRecord, Mutation, MutationResult } from "@/app/lib/sharing/types";
 import { InputError, type ToolContext } from "./context";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 /** Shared by the account tools and the tools that read account plans and saved builds. */
 
@@ -41,7 +42,7 @@ export function requestRef(requestId: string | undefined) {
 export function recordUrl(origin: string, record: LibraryRecord) {
   if (record.kind === "build") return `${origin}/gun-builder/${record.id}`;
   if (record.kind === "item_group") return `${origin}/item-groups/${encodeURIComponent(record.name)}`;
-  return `${origin}/raid-planner/p/${record.id}`;
+  return `${origin}${accountPlanPath(record.id, null)}`;
 }
 
 /** A link as callers give it: /s/<code>, /join#<code>, a plan URL, a legacy share link, or a bare code. */
@@ -60,10 +61,10 @@ export function parseLink(input: string): ParsedLink {
   if (match) return { kind: "share", code: match[1] };
   match = new RegExp(`/join#${code}$`).exec(text);
   if (match) return { kind: "invite" as const, code: match[1] };
-  match = /\/raid-planner\/p\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(text);
+  match = /\/(?:raid-planner|maps|briefing)\/p\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(text);
   if (match) return { kind: "plan", planId: match[1] };
   if (/#b=|\/gun-builder\/share\//.test(text)) return { kind: "legacy-build", link: text };
-  if (/#p=|\/raid-planner\/share\//.test(text)) return { kind: "legacy-plan", link: text };
+  if (/#p=|\/(?:raid-planner|maps)\/share\//.test(text)) return { kind: "legacy-plan", link: text };
   if (new RegExp(`^${code}$`).test(text)) return { kind: "code", code: text };
   if (/^[A-Za-z0-9_-]{22}$/.test(text)) return { kind: "plan", planId: text };
   throw new InputError("That isn't a link this site makes: use an /s/ link, an invite (/join#…), a plan URL, or a share link.");
@@ -71,7 +72,7 @@ export function parseLink(input: string): ParsedLink {
 
 export function planIdOf(input: string) {
   const parsed = parseLink(input);
-  if (parsed.kind !== "plan") throw new InputError("Give the plan's id or its /raid-planner/p/ URL.");
+  if (parsed.kind !== "plan") throw new InputError("Give the plan's id or its page URL.");
   return parsed.planId;
 }
 

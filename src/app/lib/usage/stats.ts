@@ -1,4 +1,4 @@
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getItemCatalog } from "@/app/lib/api/tarkov-server";
 import { UNSEEN_PAGE_ERROR_KINDS, USAGE_DATASET } from "./catalog";
 import { accountTotals } from "./accounts";

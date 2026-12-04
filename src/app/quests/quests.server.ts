@@ -2,7 +2,8 @@ import { notFound, redirect } from "@tanstack/react-router";
 import { readForRender } from "@/app/lib/api/server-render";
 import { isItemSlug } from "@/app/lib/item-links";
 import { getKeyCounts } from "@/app/lib/reference/keys";
-import { readQuestWiki } from "@/app/lib/wiki/quest-wiki";
+import { readQuestWiki, type QuestWiki } from "@/app/lib/wiki/quest-wiki";
+import type { QuestDetail } from "@/app/lib/quests/types";
 import { loadGunsmithTasks } from "@/app/gun-builder/gunsmith/load";
 import type { GameMode } from "@/components/game-mode/mode";
 import { loadQuestDetail, loadQuestList } from "./load";
@@ -23,6 +24,17 @@ export async function loadQuestsHub(gameMode: GameMode) {
 }
 
 /**
+ * What the quest page shows besides the tarkov.dev data, also shown in a raid briefing's quest tabs:
+ * the quest's wiki page (guide, dialogue, pictures) and its Gunsmith build page, if any.
+ */
+export async function loadQuestExtras(detail: QuestDetail): Promise<{ wiki: QuestWiki | null; buildPage: string | null }> {
+  const { quest } = detail;
+  const builds = detail.objectives.some((objective) => objective.type === "buildWeapon");
+  const [wiki, gunsmith] = await Promise.all([readQuestWiki({ wikiLink: detail.wikiLink, name: quest.name }), builds ? loadGunsmithTasks() : undefined]);
+  return { wiki, buildPage: quest.slug && gunsmith?.some((task) => task.slug === quest.slug) ? `/gun-builder/gunsmith/${quest.slug}` : null };
+}
+
+/**
  * One quest. Unknown quests are 404s; a quest that couldn't be read in time fails the render. A
  * zone quest asked for under the other mode's slug redirects (temporarily) to this mode's copy.
  */
@@ -35,12 +47,10 @@ export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<Q
   const { quest } = detail;
   if (quest.slug && quest.slug !== slug) throw redirect({ href: `/quests/${quest.slug}`, statusCode: 307 });
 
-  const builds = detail.objectives.some((objective) => objective.type === "buildWeapon");
-  const [wiki, keyMaps, questList, gunsmith] = await Promise.all([
-    readQuestWiki({ wikiLink: detail.wikiLink, name: quest.name }),
+  const [{ wiki, buildPage }, keyMaps, questList] = await Promise.all([
+    loadQuestExtras(detail),
     readForRender("Keys list", () => getKeyCounts("regular")),
     loadQuestList(gameMode),
-    builds ? loadGunsmithTasks() : undefined,
   ]);
   const traderQuests =
     questList && questList.gameMode === detail.gameMode ? questList.list.quests.filter((entry) => entry.trader === quest.trader && entry.slug) : [];
@@ -51,7 +61,7 @@ export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<Q
     detail,
     wiki,
     mapsWithKeys: (keyMaps ?? []).map((map) => map.key),
-    buildPage: quest.slug && gunsmith?.some((task) => task.slug === quest.slug) ? `/gun-builder/gunsmith/${quest.slug}` : null,
+    buildPage,
     neighbours: index >= 0 ? [traderQuests[index - 1], traderQuests[index + 1]].filter((entry) => entry !== undefined) : [],
     metadata: questMetadata(detail, slug),
   };

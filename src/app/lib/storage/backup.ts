@@ -2,9 +2,9 @@ import { readStore, writeStores, type StoreDefinition } from "./versioned-store"
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
 import { COLLAPSED_STORE, SCOUTED_STORE } from "@/app/lib/scouted-items/store";
 import { BUILD_STORE, PRICE_SOURCE_STORE, VIEW_STORE } from "@/app/lib/builds/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
-import { LAYER_STORE } from "@/app/lib/raid-planner/layer-store";
-import { TOOLBAR_STORE } from "@/app/lib/raid-planner/toolbar-store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
+import { LAYER_STORE } from "@/app/lib/maps/layer-store";
+import { TOOLBAR_STORE } from "@/app/lib/maps/toolbar-store";
 import { GAME_MODE_STORE } from "@/components/game-mode/mode";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
 import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
@@ -44,8 +44,8 @@ export const BACKUP_STORES: readonly BackupEntry[] = [
   { label: "Item page views", definition: ITEM_VIEWS_STORE as StoreDefinition<unknown> },
   { label: "Gun builder price sources", definition: PRICE_SOURCE_STORE as StoreDefinition<unknown> },
   { label: "Gun builder view", definition: VIEW_STORE as StoreDefinition<unknown> },
-  { label: "Raid planner layers", definition: LAYER_STORE as StoreDefinition<unknown> },
-  { label: "Raid planner toolbar", definition: TOOLBAR_STORE as StoreDefinition<unknown> },
+  { label: "Map layers", definition: LAYER_STORE as StoreDefinition<unknown> },
+  { label: "Map drawing toolbar", definition: TOOLBAR_STORE as StoreDefinition<unknown> },
   { label: "Sidebar", definition: COLLAPSED_STORE as StoreDefinition<unknown> },
 ];
 

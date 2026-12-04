@@ -112,13 +112,13 @@
 }
 
 :root {
-  /* Space above full-height views (the raid planner map): the top bar. Rail themes clear it. */
+  /* Space above full-height views (a map): the top bar. Rail themes clear it. */
   --shell-top: 65px;
   /* The size the site renders at, relative to its original design. Comfort adjusts it from here. */
   --content-zoom: 1.25;
 }
 
-/* Phones: a little smaller so tight rows (the raid planner toolbar) still fit. */
+/* Phones: a little smaller so tight rows (the map toolbar) still fit. */
 @media (max-width: 479px) {
   :root {
     --content-zoom: 1.125;
@@ -447,6 +447,37 @@
   outline-offset: 2px;
 }
 
+/* A briefing's quest objective: a numbered pin in its quest's colour (src/app/components/raid-planner/quest-markers.tsx). */
+.rp-quest-pin-wrap {
+  background: none;
+  border: none;
+}
+
+.rp-quest-pin {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--quest);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--quest) 30%, rgb(14 14 14 / 0.9));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rp-map .leaflet-marker-icon.rp-quest-pin-wrap:focus-visible {
+  outline: none;
+}
+
+.rp-map .leaflet-marker-icon.rp-quest-pin-wrap:focus-visible .rp-quest-pin {
+  outline: 2px solid #f0f0f0;
+  outline-offset: 2px;
+}
+
 .rp-label-wrap {
   background: none;
   border: none;
@@ -514,6 +545,34 @@
   background: color-mix(in srgb, var(--glyph) 75%, transparent);
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
+}
+
+.rp-map-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  max-width: 16rem;
+  width: max-content;
+  padding: 1px 3px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--glyph);
+  text-shadow:
+    0 0 2px #050505,
+    0 0 2px #050505,
+    0 1px 3px rgb(0 0 0 / 0.95);
+  user-select: none;
+}
+
+.rp-map-text--empty {
+  opacity: 0.6;
+  font-style: italic;
+  font-weight: 400;
+  outline: 1px dashed var(--glyph);
 }
 
 .rp-arrowhead {

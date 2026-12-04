@@ -32,7 +32,7 @@ import type {
 import type { TaskIndex, TaskNode } from "@/app/lib/builds/quests";
 import { chainAfter, chainBefore, questGraph } from "@/app/lib/quests/graph";
 import { mapPageKey } from "@/app/lib/quests/maps";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { infoboxFact } from "@/app/lib/wiki/item-wiki";
 import { findItemWikiPage } from "@/app/lib/wiki/snapshot";
 import {
@@ -47,6 +47,7 @@ import {
   type QuestMap,
   type QuestObjective,
   type QuestObjectiveCondition,
+  type QuestObjectiveLocation,
   type QuestRef,
   type QuestRequirement,
   type QuestRewards,
@@ -312,6 +313,10 @@ export interface RawTaskObjective {
   /** taskStatus objectives and fail conditions: the other task and the statuses that count. */
   task?: string | null;
   status?: string[] | null;
+  /** visit, mark, plant and similar objectives: where. Not shape-checked; read with `objectiveLocations`. */
+  zones?: unknown;
+  /** findQuestItem objectives: the spots the item can be. Not shape-checked; read with `objectiveLocations`. */
+  possibleLocations?: unknown;
 }
 
 export interface RawTaskRewards {
@@ -2114,6 +2119,55 @@ function projectRewards(
   };
 }
 
+const MAX_OBJECTIVE_LOCATIONS = 40;
+const MAX_ZONE_OUTLINE = 64;
+
+function gamePoint(value: unknown): { x: number; y: number | null; z: number } | null {
+  if (!value || typeof value !== "object") return null;
+  const point = value as Record<string, unknown>;
+  const x = finiteNumber(point.x);
+  const z = finiteNumber(point.z);
+  return x === null || z === null ? null : { x, z, y: finiteNumber(point.y) };
+}
+
+/**
+ * Where an objective is: its zones (a centre and an outline) and the spots its quest item can be,
+ * on maps the tasks data names by id. The raw fields aren't shape-checked, so anything malformed
+ * is dropped here, and both lists are capped.
+ */
+export function objectiveLocations(objective: RawTaskObjective, mapKey: (id: string) => string | undefined): QuestObjectiveLocation[] {
+  const locations: QuestObjectiveLocation[] = [];
+  const add = (map: unknown, position: unknown, outline: unknown) => {
+    if (locations.length >= MAX_OBJECTIVE_LOCATIONS || typeof map !== "string") return;
+    const key = mapKey(map);
+    const point = gamePoint(position);
+    if (!key || !point) return;
+    const corners = Array.isArray(outline)
+      ? outline.slice(0, MAX_ZONE_OUTLINE).flatMap((corner): [number, number][] => {
+          const at = gamePoint(corner);
+          return at ? [[at.x, at.z]] : [];
+        })
+      : [];
+    locations.push({ map: key, ...point, outline: corners.length >= 3 ? corners : [] });
+  };
+  if (Array.isArray(objective.zones)) {
+    for (const zone of objective.zones) {
+      if (zone && typeof zone === "object") {
+        const entry = zone as Record<string, unknown>;
+        add(entry.map, entry.position, entry.outline);
+      }
+    }
+  }
+  if (Array.isArray(objective.possibleLocations)) {
+    for (const place of objective.possibleLocations) {
+      if (!place || typeof place !== "object") continue;
+      const entry = place as Record<string, unknown>;
+      if (Array.isArray(entry.positions)) for (const position of entry.positions) add(entry.map, position, null);
+    }
+  }
+  return locations;
+}
+
 function pricedQuestItem(item: RawItem, items: ItemsContext, offers: OfferContext): PricedQuestItem {
   const base = questItem(item, items.translations);
   const cached = projectCachedItem(item, base.name, offers, [], items.fleaMarket);
@@ -2177,6 +2231,7 @@ export async function getQuestDetail(gameMode: GameMode, slug: string): Promise<
           .map((group) => Array.from(new Set(group.filter(known))))
           .filter((group) => group.length > 0),
         conditions: objectiveConditions(objective, known),
+        locations: objectiveLocations(objective, (id) => mapNames.get(id)?.key),
       },
     ];
   });

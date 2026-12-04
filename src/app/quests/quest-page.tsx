@@ -1,30 +1,19 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
-import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
-import { ItemImage, ItemLink } from "@/app/components/quests/items-needed-view";
-import { ItemRundownQuest } from "@/app/components/item/rundown/rundown-link";
-import { Badge, chip, heading, panel, QuestBadges } from "@/app/components/quests/quest-bits";
-import { ObjectiveChecklist, QuestCompletePanel, QuestRefLink, QuestTrackingProvider } from "@/app/components/quests/quest-tracker";
+import { chip, heading, QuestBadges } from "@/app/components/quests/quest-bits";
+import { isAnyMapQuest, QuestBody, questMetaParts } from "@/app/components/quests/quest-body";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
-import { WikiImageStrip } from "@/app/components/quests/wiki-images";
-import { WikiCredit, WikiSections } from "@/app/components/wiki/wiki-text";
 import { ServerModeNote } from "@/components/game-mode/server-mode-note";
 import { MODE_LABEL, type GameMode } from "@/components/game-mode/mode";
-import { Rubles } from "@/app/lib/currency";
-import { isItemSlug } from "@/app/lib/item-links";
-import { ANY_MAP, mapLabels, questName, requirementLabel } from "@/app/lib/quests/display";
-import { moneyLabel } from "@/app/lib/quests/shopping-list";
-import type { PricedQuestItem, QuestDetail, QuestRef, QuestRewards, QuestSummary } from "@/app/lib/quests/types";
-import { QUEST_HUB_NAME, questDescription, questFaq, questKeyGroups, questSummary, questTitle, rewardPhrases } from "@/app/lib/seo/quests";
-import { placeWikiImages } from "@/app/lib/quests/wiki-images";
+import { questName } from "@/app/lib/quests/display";
+import type { QuestDetail, QuestSummary } from "@/app/lib/quests/types";
+import { QUEST_HUB_NAME, questDescription, questFaq, questTitle } from "@/app/lib/seo/quests";
 import type { QuestWiki } from "@/app/lib/wiki/quest-wiki";
 import { QUEST_OG_ALT } from "@/app/lib/seo/quest-og";
 import { PAGE_COLUMN, PageHeader, PageMedia } from "@/app/components/global/page-header";
-
-const MAX_CHAIN_SHOWN = 12;
 
 /** What the quest page renders, read on the server for the visitor's game mode (quest-page.server.ts). */
 export interface QuestPageData {
@@ -57,161 +46,14 @@ export function questMetadata(detail: QuestDetail, slug: string): Metadata {
   };
 }
 
-function Section({ id, title, children, aside }: { id: string; title: string; children: ReactNode; aside?: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className={heading}>
-          {title}
-        </h2>
-        {aside}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Price({ item }: { item: PricedQuestItem | undefined }) {
-  if (!item?.buy) return <span className="text-3xs text-ink-low">Loot only</span>;
-  return (
-    <span className="flex flex-col items-end">
-      <span className="tabular-nums text-ink-strong">{Rubles.format(item.buy.price)}</span>
-      <span className="text-3xs text-ink-low">{item.buy.vendor === "Flea Market" ? "Flea" : item.buy.vendor}</span>
-    </span>
-  );
-}
-
-function ItemRow({ item, count, badge }: { item: PricedQuestItem | undefined; count?: number; badge?: ReactNode }) {
-  return (
-    <li className="flex items-center gap-3 px-3 py-2 hover:bg-accent-deep">
-      <ItemImage item={item} />
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-        <ItemLink item={item} />
-        {badge}
-      </span>
-      {count !== undefined && <span className="shrink-0 font-semibold tabular-nums text-ink-title">×{count.toLocaleString("en-US")}</span>}
-      <span className="w-24 shrink-0 text-right text-sm">
-        <Price item={item} />
-      </span>
-    </li>
-  );
-}
-
-function ItemsNeeded({ detail }: { detail: QuestDetail }) {
-  return (
-    <ul className={`${panel} divide-y divide-raised-2`}>
-      {detail.quest.needs.map((need) => {
-        const key = need.objectives.join("-");
-        const fir = need.foundInRaid ? <Badge>FIR</Badge> : null;
-        if (need.items.length === 1 && need.alternatives === undefined) {
-          const id = need.items[0];
-          const money = moneyLabel(id, need.count);
-          if (money) {
-            return (
-              <li key={key} className="flex items-center gap-3 px-3 py-2">
-                <ItemImage item={detail.items[id]} />
-                <span className="flex-1 text-sm text-ink">Hand over money</span>
-                <span className="font-semibold tabular-nums text-ink-title">{money}</span>
-              </li>
-            );
-          }
-          return <ItemRow key={key} item={detail.items[id]} count={need.count} badge={fir} />;
-        }
-        const shown = need.items.slice(0, 12);
-        const more = Math.max(need.alternatives ?? 0, need.items.length) - shown.length;
-        return (
-          <li key={key} className="flex flex-col gap-1 px-3 py-2">
-            <span className="flex flex-wrap items-center gap-2 text-sm text-ink">
-              <span className="font-semibold tabular-nums text-ink-title">×{need.count}</span>
-              {fir}
-              {need.label ?? "Any one of these"}
-            </span>
-            {shown.length > 0 && (
-              <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-ink-muted">
-                Any of:
-                {shown.map((id) => (
-                  <ItemLink key={id} item={detail.items[id]} className="text-ink-soft underline-offset-2 hover:text-ink-title hover:underline" />
-                ))}
-                {more > 0 && <span>and {more} more</span>}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Rewards({ detail, rewards, withExperience }: { detail: QuestDetail; rewards: QuestRewards; withExperience: boolean }) {
-  const items = rewards.items.filter((entry) => !moneyLabel(entry.id, entry.count));
-  const other = rewardPhrases(detail, { ...rewards, items: rewards.items.filter((entry) => moneyLabel(entry.id, entry.count)) }, withExperience);
-  return (
-    <div className="flex flex-col gap-2">
-      {other.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {other.map((phrase) => (
-            <li key={phrase} className="border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink">
-              {phrase}
-            </li>
-          ))}
-        </ul>
-      )}
-      {items.length > 0 && (
-        <ul className={`${panel} divide-y divide-raised-2`}>
-          {items.map((entry) => (
-            <ItemRow key={entry.id} item={detail.items[entry.id]} count={entry.count} />
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function hasRewards(rewards: QuestRewards) {
-  return Object.values(rewards).some((entries) => entries.length > 0);
-}
-
-function ChainList({ ids, quests, label }: { ids: string[]; quests: Record<string, QuestRef>; label: string }) {
-  const refs = ids.map((id) => quests[id]).filter((quest): quest is QuestRef => Boolean(quest));
-  const links = (entries: QuestRef[]) =>
-    entries.map((quest) => (
-      <li key={quest.id}>
-        {quest.slug ? (
-          <Link href={`/quests/${quest.slug}`} className={chip}>
-            {quest.name}
-          </Link>
-        ) : (
-          <span className={chip}>{quest.name}</span>
-        )}
-      </li>
-    ));
-  return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">
-        {label} · {refs.length}
-      </h3>
-      <ol className="flex flex-wrap gap-1.5">{links(refs.slice(0, MAX_CHAIN_SHOWN))}</ol>
-      {refs.length > MAX_CHAIN_SHOWN && (
-        <details>
-          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi">
-            {refs.length - MAX_CHAIN_SHOWN} more
-          </summary>
-          <ol className="mt-1.5 flex flex-wrap gap-1.5">{links(refs.slice(MAX_CHAIN_SHOWN))}</ol>
-        </details>
-      )}
-    </div>
-  );
-}
-
 export function QuestPage({ data }: { data: QuestPageData }) {
   const { gameMode, slug, detail, wiki, buildPage, neighbours } = data;
   const { quest } = detail;
   const withKeys = new Set(data.mapsWithKeys);
   const name = questName(quest);
   const faq = questFaq(detail);
-  const self: QuestRef = { ...detail.quests[quest.id], name };
   const otherMode = detail.gameMode !== gameMode;
-  const anyMap = mapLabels(quest.maps, detail.maps)[0] === ANY_MAP;
+  const anyMap = isAnyMapQuest(detail);
   // A quest for any map would link every map: the header and objectives say "any map" instead.
   const pages = anyMap
     ? []
@@ -223,19 +65,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           })
         )
       );
-  const keys = questKeyGroups(detail);
-  const summary = questSummary(detail, { buildPage: buildPage !== null });
-  const objectives = detail.objectives;
-  const images = wiki ? placeWikiImages(wiki.images, objectives, detail.maps) : null;
-  const meta = [
-    quest.trader,
-    quest.minPlayerLevel > 1 ? `level ${quest.minPlayerLevel}` : null,
-    quest.faction ? `${quest.faction} only` : null,
-    anyMap ? "any map" : null,
-    ...quest.traderLevels.map((entry) => `${entry.trader} LL${entry.level}`),
-    quest.experience > 0 ? `${quest.experience.toLocaleString("en-US")} XP` : null,
-    detail.restartable ? "restartable" : null,
-  ].filter(Boolean);
+  const meta = questMetaParts(detail);
 
   return (
     <div className={PAGE_COLUMN}>
@@ -307,7 +137,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           <nav aria-label="Maps" className="flex flex-wrap gap-1.5">
             {pages.map(([page, mapName]) => (
               <span key={page} className="contents">
-                <Link href={`/raid-planner/map/${page}`} className={chip}>
+                <Link href={`/maps/${page}`} className={chip}>
                   {mapName} map
                 </Link>
                 {withKeys.has(page) && (
@@ -321,176 +151,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
         )}
       </PageHeader>
 
-      <Section id="summary" title="Quest summary">
-        <div className={`${panel} flex flex-col gap-2 p-4 text-sm leading-relaxed text-ink`}>
-          {summary.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-      </Section>
-
-      <ItemRundownQuest quest={{ name: quest.name, trader: quest.trader, faction: quest.faction }}>
-        <QuestTrackingProvider gameMode={detail.gameMode}>
-          <QuestCompletePanel quest={self} names={detail.quests} />
-
-          <Section
-            id="objectives"
-            title="Objectives"
-            aside={
-              buildPage && (
-                <Link href={buildPage} className="text-2xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline">
-                  Ready build for this quest
-                </Link>
-              )
-            }
-          >
-            {objectives.length > 0 ? (
-              <ObjectiveChecklist objectives={objectives} items={detail.items} maps={detail.maps} images={images?.objectives} />
-            ) : (
-              <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">tarkov.dev lists no objectives for this quest.</p>
-            )}
-            {images && <WikiImageStrip groups={images.strip} />}
-          </Section>
-
-          {quest.needs.length > 0 && (
-            <Section id="items" title="Items to hand over" aside={<span className="text-3xs uppercase tracking-widest text-ink-dim">Buy price</span>}>
-              <ItemsNeeded detail={detail} />
-            </Section>
-          )}
-
-          {keys.length > 0 && (
-            <Section id="keys" title="Keys">
-              <div className="flex flex-col gap-2">
-                {keys.map((group) => (
-                  <div key={group.map ?? "any"} className="flex flex-col gap-1">
-                    {group.map && detail.maps[group.map] && (
-                      <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">{detail.maps[group.map].name}</span>
-                    )}
-                    <ul className={`${panel} divide-y divide-raised-2`}>
-                      {group.ids.map((id) => (
-                        <ItemRow key={id} item={detail.items[id]} />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          <Section id="rewards" title="Rewards">
-            {hasRewards(detail.rewards) || quest.experience > 0 ? (
-              <Rewards detail={detail} rewards={detail.rewards} withExperience />
-            ) : (
-              <p className="text-sm text-ink-muted">No rewards listed.</p>
-            )}
-            {hasRewards(detail.startRewards) && (
-              <div className="mt-2 flex flex-col gap-2">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">On accepting</h3>
-                <Rewards detail={detail} rewards={detail.startRewards} withExperience={false} />
-              </div>
-            )}
-          </Section>
-
-          <Section id="requirements" title="Before and after">
-            <div className={`${panel} grid grid-cols-1 gap-4 p-3 sm:grid-cols-2`}>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Needs</h3>
-                {detail.prerequisites.length === 0 && quest.minPlayerLevel <= 1 ? (
-                  <p className="text-sm text-ink-muted">Nothing: it&apos;s open from the start.</p>
-                ) : (
-                  <ul className="flex flex-col gap-1.5">
-                    {quest.minPlayerLevel > 1 && <li className="text-sm text-ink">Level {quest.minPlayerLevel}</li>}
-                    {quest.traderLevels.map((entry) => (
-                      <li key={entry.trader} className="text-sm text-ink">
-                        {entry.trader} loyalty level {entry.level}
-                      </li>
-                    ))}
-                    {detail.prerequisites.map((requirement) =>
-                      detail.quests[requirement.id] ? (
-                        <li key={requirement.id}>
-                          <QuestRefLink quest={detail.quests[requirement.id]} note={requirementLabel(requirement.status)} />
-                        </li>
-                      ) : null
-                    )}
-                  </ul>
-                )}
-                {quest.failedBy.length > 0 && (
-                  <>
-                    <h3 className="mt-2 text-3xs font-bold uppercase tracking-widest text-red-300/80">Fails if you complete</h3>
-                    <ul className="flex flex-col gap-1.5">
-                      {quest.failedBy.map((entry) =>
-                        detail.quests[entry.id] ? (
-                          <li key={entry.id}>
-                            <QuestRefLink quest={detail.quests[entry.id]} />
-                          </li>
-                        ) : null
-                      )}
-                    </ul>
-                  </>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Leads to</h3>
-                {detail.unlocks.length === 0 ? (
-                  <p className="text-sm text-ink-muted">No quest needs this one.</p>
-                ) : (
-                  <ul className="flex flex-col gap-1.5">
-                    {detail.unlocks.map((entry) =>
-                      detail.quests[entry.id] ? (
-                        <li key={entry.id}>
-                          <QuestRefLink
-                            quest={detail.quests[entry.id]}
-                            note={entry.status.length === 1 && entry.status[0] === "failed" ? "if this one fails" : entry.status.includes("complete") ? undefined : "once started"}
-                          />
-                        </li>
-                      ) : null
-                    )}
-                  </ul>
-                )}
-              </div>
-            </div>
-            {(detail.chain.before.length > detail.prerequisites.length || detail.chain.after.length > detail.unlocks.length) && (
-              <div className="mt-2 flex flex-col gap-3">
-                {detail.chain.before.length > 0 && <ChainList ids={detail.chain.before} quests={detail.quests} label="Whole chain before, in order" />}
-                {detail.chain.after.length > 0 && <ChainList ids={detail.chain.after} quests={detail.quests} label="Everything it leads to" />}
-              </div>
-            )}
-          </Section>
-        </QuestTrackingProvider>
-      </ItemRundownQuest>
-
-      {wiki && wiki.guide.length > 0 ? (
-        <Section id="guide" title="Wiki guide">
-          <div className={`${panel} p-4`}>
-            <WikiSections sections={wiki.guide} />
-            <WikiCredit wiki={wiki} />
-          </div>
-        </Section>
-      ) : (
-        <Section id="guide" title="Wiki guide">
-          <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">
-            {wiki ? "The wiki has no guide for this quest yet." : "The wiki has no page for this quest; it may have been removed from the game."}
-            {detail.wikiLink && (
-              <>
-                {" "}
-                <a href={detail.wikiLink} target="_blank" rel="noopener noreferrer" className="text-accent-hi underline underline-offset-2">
-                  Check the wiki
-                </a>
-                .
-              </>
-            )}
-          </p>
-        </Section>
-      )}
-      {wiki && wiki.dialogue.length > 0 && (
-        <details className={`${panel} p-4`}>
-          <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-accent">Dialogue</summary>
-          <div className="mt-3">
-            <WikiSections sections={wiki.dialogue} />
-            <WikiCredit wiki={wiki} />
-          </div>
-        </details>
-      )}
+      <QuestBody detail={detail} wiki={wiki} buildPage={buildPage} />
 
       {faq.length > 0 && <FaqSection id="quest-faq" title={`${name} questions`} entries={faq} />}
 

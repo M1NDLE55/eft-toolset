@@ -1,5 +1,5 @@
 import type { BuildNode } from "@/app/lib/types/gunBuilder";
-import type { GamePoint } from "@/app/lib/raid-planner/types";
+import type { GamePoint } from "@/app/lib/maps/types";
 import type { BuildContent } from "./build-patch";
 import type { GroupContent } from "./group-patch";
 import type { PlanContent } from "./plan-content";

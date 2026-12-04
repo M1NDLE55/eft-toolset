@@ -9,7 +9,7 @@ import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page
 export const MCP_PAGE_METADATA: Metadata = {
   title: "AI assistants (MCP)",
   description:
-    "Connect Claude and other AI assistants to EFT Toolset's item scanner, item groups, gun builder, and raid planner through the Model Context Protocol.",
+    "Connect Claude and other AI assistants to EFT Toolset's item scanner, item groups, gun builder, and interactive maps through the Model Context Protocol.",
   alternates: { canonical: "/mcp" },
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import type { ReactNode } from "react";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/raid-planner/map-chrome";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/maps/map-chrome";
 import wikiSnapshot from "../../../data/wiki/manifest.json";
 import { PAGE_COLUMN, PAGE_MAIN, PAGE_TEXT, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ const sections: { heading: string; content: ReactNode }[] = [
         <p>
           Item, price, trader, quest, and map data comes from the free{" "}
           <External href="https://tarkov.dev/api/">tarkov.dev API</External> by{" "}
-          <External href="https://github.com/the-hideout">The Hideout</External>. The raid planner&apos;s map
+          <External href="https://github.com/the-hideout">The Hideout</External>. The interactive maps&apos;
           setup and place names are generated from tarkov.dev&apos;s{" "}
           <External href="https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json">maps.json</External>,
           and item images, map tiles, and map SVGs load from assets.tarkov.dev.
@@ -55,14 +55,14 @@ const sections: { heading: string; content: ReactNode }[] = [
     ),
   },
   {
-    heading: "Raid planner maps",
+    heading: "Interactive maps",
     content: (
       <>
         <p>
           The SVG maps of {mapNames((map) => map.strategy === "svg")} are by Shebuka, from{" "}
           <External href={SVG_MAP_SOURCE}>tarkov-dev-svg-maps</External>, licensed{" "}
           <External href={CC_BY_NC_SA_4}>CC BY-NC-SA 4.0</External>. Each map credits them the same way. We modify
-          them in two ways, noted on each map as &ldquo;Modified: floor visibility, recoloured&rdquo;: the planner
+          them in two ways, noted on each map as &ldquo;Modified: floor visibility, recoloured&rdquo;: the map
           shows only the floor you pick and fades or hides the others, and it draws the artwork in our own colour
           scheme (for example green land, grey rock and outlined buildings). We don&apos;t redraw the shapes, and
           your plan&apos;s markings, place names and map layers are drawn on separate layers on top.

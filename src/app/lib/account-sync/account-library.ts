@@ -16,6 +16,7 @@ import type {
 } from "@/app/lib/sharing/types";
 import { openAccountDb, readAll, readMeta, transact } from "./idb";
 import { readAllPlans, type CachedPlan } from "./plan-cache";
+import { documentKind, raidQuestIds, type DocumentKind } from "@/app/lib/maps/plan-kind";
 import {
   actionFor,
   applyMutationLocally,
@@ -876,6 +877,16 @@ export interface CachedPlanSummary {
   queued: number;
   updatedAt: number;
   counts: { route: number; drawings: number; notes: number } | null;
+  /** A sketch or a briefing (src/app/lib/maps/plan-kind.ts); null until its content is cached. */
+  documentKind: DocumentKind | null;
+  /** A briefing's quest count. */
+  quests: number;
+}
+
+function kindOf(doc: { layers: string[] } | undefined): Pick<CachedPlanSummary, "documentKind" | "quests"> {
+  if (!doc) return { documentKind: null, quests: 0 };
+  const layers = { enabledLayers: doc.layers };
+  return { documentKind: documentKind(layers), quests: raidQuestIds(layers).length };
 }
 
 function summarizePlans(plans: CachedPlan[]): CachedPlanSummary[] {
@@ -893,6 +904,7 @@ function summarizePlans(plans: CachedPlan[]): CachedPlanSummary[] {
           queued: 0,
           updatedAt: plan.offlineCopy.createdAt,
           counts: { route: Object.keys(doc.waypoints).length, drawings: Object.keys(doc.drawings).length, notes: Object.keys(doc.notes).length },
+          ...kindOf(doc),
         },
       ];
     }
@@ -909,6 +921,7 @@ function summarizePlans(plans: CachedPlan[]): CachedPlanSummary[] {
         queued: plan.queued ?? 0,
         updatedAt: Math.max(plan.index?.updatedAt ?? 0, plan.state?.updatedAt ?? 0),
         counts: doc ? { route: Object.keys(doc.waypoints).length, drawings: Object.keys(doc.drawings).length, notes: Object.keys(doc.notes).length } : null,
+        ...kindOf(doc ?? (plan.pendingCreate ? { layers: plan.pendingCreate.content.enabledLayers } : undefined)),
       },
     ];
   });

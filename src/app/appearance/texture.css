@@ -1,8 +1,8 @@
 /*
- * Background: Smoked glass, for the gradient palettes (gradients.css). The gradient sits behind
- * every page, with its texture drawn on a canvas by <TextureBackground />, and each page's column
- * is a sheet of smoked glass, so its text and controls sit on a dark surface while the texture
- * glows around it. Rustic and Steel define no --backdrop, so they stay solid.
+ * Background: Smoked glass, for every palette (gradients.css has each one's --backdrop). The
+ * gradient sits behind every page, with its texture drawn on a canvas by <TextureBackground />,
+ * and each page's column is a sheet of smoked glass, so its text and controls sit on a dark
+ * surface while the texture glows around it.
  *
  * Scoped to html[data-background] (Settings → Appearance, src/app/lib/settings/appearance.ts).
  */

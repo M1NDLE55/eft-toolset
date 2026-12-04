@@ -1,4 +1,4 @@
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import { noteStyle, type RaidPlan } from "@/app/lib/maps/types";
 import { newOperationId, newRecordId } from "@/app/lib/sharing/ids";
 import { keyBetween, compareOrder } from "@/app/lib/sharing/order-key";
 import {
@@ -839,7 +839,7 @@ export class PlanSession {
         const previous = ordered.findLast((waypoint) => waypoint.ord <= ord);
         ops.push({ t: "wp.add", id: newRecordId(), at, ord: keyBetween(previous?.ord ?? null, next?.ord ?? null) });
       } else if (target.startsWith("note:")) {
-        ops.push({ t: "note.add", id: newRecordId(), at, title: row.title as string, body: row.body as string, color: row.color as string });
+        ops.push({ t: "note.add", id: newRecordId(), at, title: row.title as string, body: row.body as string, color: row.color as string, ...noteStyle(row.style) });
       } else if (target.startsWith("draw:")) {
         ops.push({ t: "draw.add", id: newRecordId(), kind: row.kind as "pen" | "arrow", color: row.color as string, points: row.points as PlanDoc["drawings"][string]["points"] });
       }
@@ -887,6 +887,7 @@ export class PlanSession {
             title: `${(conflict.field === "title" ? conflict.mine : note.title).slice(0, 107)} (my version)`,
             body: conflict.field === "body" ? conflict.mine : note.body,
             color: note.color,
+            ...noteStyle(note.style),
           },
         ];
       }

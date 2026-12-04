@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapStageSkeleton } from "@/app/components/raid-planner/map-chrome";
+import { MapStageSkeleton } from "@/app/components/maps/map-chrome";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { PAGE_COLUMN, PAGE_MAIN } from "@/app/components/global/page-header";
 

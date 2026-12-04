@@ -12,7 +12,7 @@ import { PlanSession, createAccountPlanLocally, type PlanTransport, type SendRes
 import { readPlan } from "@/app/lib/account-sync/plan-cache";
 import { newOperationId } from "@/app/lib/sharing/ids";
 import type { AccountLibrary } from "@/app/lib/account-sync/account-library";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import type { RaidPlan } from "@/app/lib/maps/types";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import { durableEnv } from "./helpers/durable-env";
 

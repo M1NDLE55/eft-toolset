@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { floorName, getFloorStack } from "@/app/lib/raid-planner/floors";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { floorName, getFloorStack } from "@/app/lib/maps/floors";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 
 const stack = (key: string) => getFloorStack(getMapConfig(key)!).map((option) => option.name);
 

@@ -59,7 +59,7 @@ export function QuestProgressNudge({ completed }: { completed: number }) {
   );
 }
 
-/** The raid plan Share dialog's "Plan it together, live" box; a one-line link after a few showings. */
+/** The briefing Share dialog's "Plan it together, live" box; a one-line link after a few showings. */
 export function PlanLiveNudge() {
   const account = useAccountMode() === "account";
   const nudge = useNudge("plan-share", "box", !account);
@@ -67,7 +67,7 @@ export function PlanLiveNudge() {
   if (nudge.look === "compact") {
     return (
       <p className="text-xs text-ink-muted">
-        Plan it together, live:{" "}
+        Raid together, live:{" "}
         <a href={nudge.href} onClick={nudge.onClick} className={link}>
           sign in to share live
         </a>
@@ -79,9 +79,9 @@ export function PlanLiveNudge() {
       <div className="flex min-w-0 flex-1 gap-2">
         <Users className="mt-0.5 h-4 w-4 shrink-0 text-accent-hi" aria-hidden />
         <div className="flex flex-col gap-0.5">
-          <p className="text-sm font-bold text-ink-title">Plan it together, live</p>
+          <p className="text-sm font-bold text-ink-title">Raid together, live</p>
           <p className="text-xs text-ink-mid">
-            Signed in, you can invite your squad to see or edit this plan as you draw. The link above keeps working either way.
+            Signed in, you can invite your squad to follow this briefing as it changes: the map, your drawings and the quests.
           </p>
         </div>
       </div>

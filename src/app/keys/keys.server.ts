@@ -1,6 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import { readForRender, requireForRender } from "@/app/lib/api/server-render";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { getKeyCounts, getMapKeys } from "@/app/lib/reference/keys";
 import { formatRoubles } from "@/app/lib/seo/format";
 import { loadQuestList } from "@/app/quests/load";

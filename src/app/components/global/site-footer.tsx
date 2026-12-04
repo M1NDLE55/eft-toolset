@@ -1,6 +1,6 @@
 import Link from "@/app/lib/navigation/link";
 import { appLinks, guideLinks } from "@/app/lib/links";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 
 type FooterLink = { text: string; href: string };
 
@@ -20,7 +20,7 @@ const SECTIONS: { title: string; links: FooterLink[]; className?: string; listCl
   { title: "Guides", links: guideLinks },
   {
     title: "Maps",
-    links: mapConfigs.map((map) => ({ text: map.name, href: `/raid-planner/map/${map.key}` })),
+    links: mapConfigs.map((map) => ({ text: map.name, href: `/maps/${map.key}` })),
     className: "col-span-2 md:col-span-1",
     listClassName: "grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-ink-muted sm:grid-cols-3 md:grid-cols-2",
   },

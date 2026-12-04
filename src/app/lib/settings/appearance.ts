@@ -1,5 +1,5 @@
 import type { StoreDefinition } from "@/app/lib/storage/versioned-store";
-import { GRADIENT_PALETTES } from "./gradient-palettes";
+import { BUILT_IN_GRADIENTS, GRADIENT_PALETTES } from "./gradient-palettes";
 
 /**
  * How the site looks, as five independent settings:
@@ -8,8 +8,7 @@ import { GRADIENT_PALETTES } from "./gradient-palettes";
  *   gradient palettes generated from textured gradients (scripts/generate-gradient-palettes.mjs),
  *   among them a Christmas set with festive textures.
  * - Background: Solid, or Smoked glass: the palette's gradient and texture behind every page, the
- *   page on a sheet of smoked glass. For the gradient palettes only: Rustic and Steel have no
- *   gradient, so they stay solid.
+ *   page on a sheet of smoked glass. Rustic and Steel have a gradient for it too, in their own colours.
  * - Comfort: spacing and text size inside pages (Low: tighter; Medium: the original; High: roomier).
  * - Content width: how wide pages run (Compact: a centred column, item cards stacked; Full: wider pages,
  *   item cards across up to four columns).
@@ -59,7 +58,9 @@ const TEXTURE_NAMES: Record<(typeof GRADIENT_PALETTES)[number]["effect"], string
   stars: "Starry",
 };
 
-type PaletteOption = Option & { themeColor: string; swatch: readonly string[]; gradient?: (typeof GRADIENT_PALETTES)[number] };
+type PaletteGradient = (typeof GRADIENT_PALETTES)[number] | (typeof BUILT_IN_GRADIENTS)[keyof typeof BUILT_IN_GRADIENTS];
+/** `generated`: the colours come from the gradient (the tile shows it smooth); Rustic's and Steel's are hand-made. */
+type PaletteOption = Option & { themeColor: string; swatch: readonly string[]; gradient: PaletteGradient; generated: boolean };
 
 export const PALETTES = [
   {
@@ -68,6 +69,8 @@ export const PALETTES = [
     description: "Near-black with a khaki accent.",
     themeColor: "#0e0e0e",
     swatch: ["#0e0e0e", "#131313", "#323232", "#888888", "#9a8866", "#e6d9b8"],
+    gradient: BUILT_IN_GRADIENTS.rustic,
+    generated: false,
   },
   {
     id: "steel",
@@ -75,6 +78,8 @@ export const PALETTES = [
     description: "Cool steel greys with a pale military tan.",
     themeColor: "#14181b",
     swatch: ["#14181b", "#1b2025", "#343e48", "#8a949e", "#b8ab7d", "#e9ecee"],
+    gradient: BUILT_IN_GRADIENTS.steel,
+    generated: false,
   },
   ...GRADIENT_PALETTES.map((gradient) => ({
     id: gradient.id,
@@ -83,6 +88,7 @@ export const PALETTES = [
     themeColor: gradient.base,
     swatch: gradient.stops,
     gradient,
+    generated: true,
   })),
 ] as const satisfies readonly PaletteOption[];
 
@@ -108,9 +114,9 @@ export type Comfort = (typeof COMFORTS)[number]["id"];
 export type Background = (typeof BACKGROUNDS)[number]["id"];
 export type Width = (typeof WIDTHS)[number]["id"];
 
-/** The gradient behind a palette's textured backgrounds, or undefined for a solid palette. */
-export function paletteGradient(palette: Palette) {
-  return (PALETTES as readonly PaletteOption[]).find((entry) => entry.id === palette)?.gradient;
+/** The gradient behind a palette's Smoked glass background. */
+export function paletteGradient(palette: Palette): PaletteGradient {
+  return (PALETTES as readonly PaletteOption[]).find((entry) => entry.id === palette)!.gradient;
 }
 
 type Setting<T extends string> = {

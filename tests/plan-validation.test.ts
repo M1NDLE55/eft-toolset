@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createPlan, importPlan } from "@/app/lib/raid-planner/store";
-import { MAX_PLAN_NAME_LENGTH, MAX_PLANS } from "@/app/lib/raid-planner/limits";
-import { getPlanDisplayColor, PLAN_COLORS } from "@/app/lib/raid-planner/types";
+import { createPlan, importPlan } from "@/app/lib/maps/store";
+import { MAX_PLAN_NAME_LENGTH, MAX_PLANS } from "@/app/lib/maps/limits";
+import { getPlanDisplayColor, PLAN_COLORS } from "@/app/lib/maps/types";
 
 describe("raid-plan validation", () => {
   beforeEach(() => localStorage.clear());
@@ -43,11 +43,11 @@ describe("raid-plan validation", () => {
       notes: [],
     }));
     localStorage.setItem("eft-toolset:raid-plans", JSON.stringify({ version: 1, data: plans }));
-    expect(() => createPlan("One more", "customs")).toThrow(`You have ${MAX_PLANS} raid plans, the most there's room for.`);
+    expect(() => createPlan("One more", "customs")).toThrow(`You have ${MAX_PLANS} sketches and briefings, the most there's room for.`);
   });
 
   it("trims and bounds plan names on creation", () => {
-    expect(createPlan("   ", "customs").name).toBe("Untitled raid");
+    expect(createPlan("   ", "customs").name).toBe("Untitled sketch");
     expect(createPlan("x".repeat(500), "customs").name).toHaveLength(MAX_PLAN_NAME_LENGTH);
   });
 

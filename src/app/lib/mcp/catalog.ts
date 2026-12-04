@@ -119,14 +119,14 @@ export const MCP_TOOL_GROUPS = [
     ],
   },
   {
-    tool: "Raid planner",
-    href: "/raid-planner",
+    tool: "Maps",
+    href: "/maps",
     tools: [
       {
         name: "list_maps",
         title: "List maps",
-        summary: "Maps the planner supports, with their levels.",
-        description: "Lists the maps the raid planner supports, with keys, levels, and links to each interactive map.",
+        summary: "Supported maps, with their levels.",
+        description: "Lists the supported maps, with keys, levels, and links to each interactive map.",
       },
       {
         name: "get_map_details",

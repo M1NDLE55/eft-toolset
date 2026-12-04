@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { useHydrated } from "@/app/lib/storage/use-store";
 import {
   imageCreditParts,
-  imagesCreditParts,
   wikiImageUrl,
   wikiThumbSrcSet,
   wikiThumbUrl,
@@ -171,8 +170,8 @@ function WikiFigure({ image }: { image: QuestWikiImage }) {
 }
 
 /**
- * Images from a quest's EFT Wiki page as a compact grid of thumbnails, each opening the full image, with one
- * credit line for them all. They render only after mount, so the server's HTML holds no image URL: the visitor's
+ * Images from a quest's EFT Wiki page as a compact grid of thumbnails, each opening the full image with its
+ * credit (the thumbnails are too small to read; the full image is where it's seen). They render only after mount, so the server's HTML holds no image URL: the visitor's
  * browser builds it and loads the image straight from the wiki.
  */
 export function WikiImages({
@@ -196,7 +195,6 @@ export function WikiImages({
           <WikiFigure key={`${image.file}-${index}`} image={image} />
         ))}
       </div>
-      <Credit parts={imagesCreditParts(images)} />
     </div>
   );
 }

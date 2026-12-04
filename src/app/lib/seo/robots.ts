@@ -12,7 +12,7 @@ export interface RobotsRules {
 }
 
 /** Shared links, invites and members' plan pages: unlisted, never indexed (§16.1). */
-export const PRIVATE_PATHS = ["/s/", "/join", "/raid-planner/p/"];
+export const PRIVATE_PATHS = ["/s/", "/join", "/maps/p/", "/briefing/p/"];
 
 export default function robots(): RobotsRules {
   return {

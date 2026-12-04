@@ -8,6 +8,7 @@ import { endpointFor, isShareImage } from "@/app/lib/server/endpoints";
 import { handleMcpRequest } from "@/app/lib/mcp/http";
 import { DATA_ASSET_PREFIX } from "@/app/lib/server/data-asset-prefix";
 import { PVE_ROUTE_PREFIX } from "@/app/lib/game-mode-routes";
+import { legacyRedirect } from "@/app/lib/server/legacy-redirects";
 import { sharingSocketEndpoint } from "@/app/lib/sharing/server/router";
 import { priceSocketEndpoint } from "@/app/lib/prices/live-route";
 
@@ -44,6 +45,10 @@ async function fetchHandler(request: Request, _env: Env, ctx: ExecutionContext):
     target.pathname = url.pathname.slice(PVE_ROUTE_PREFIX.length) || "/";
     return withSecurityHeaders(request, Response.redirect(target.href, 308));
   }
+
+  // The old /raid-planner pages (the interactive maps) moved to /maps.
+  const moved = legacyRedirect(url);
+  if (moved) return withSecurityHeaders(request, Response.redirect(moved, 308));
 
   if (url.pathname === MCP_PATH) return handleMcpRequest(request);
 

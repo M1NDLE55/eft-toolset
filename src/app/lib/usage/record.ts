@@ -1,4 +1,4 @@
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { platform } from "@/app/lib/server/platform";
 import { clientIp } from "@/app/lib/api/rate-limit";
