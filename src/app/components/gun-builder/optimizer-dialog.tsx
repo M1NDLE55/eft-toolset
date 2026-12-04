@@ -119,9 +119,16 @@ export function OptimizerDialog({
   const [phase, setPhase] = useState<Phase>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
   const previewRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
+  // Brings the result into view by scrolling the dialog's body only: scrollIntoView would also scroll
+  // the dialog box itself (overflow hidden still scrolls), pushing its header out and leaving a gap.
   useEffect(() => {
-    if (phase.status === "done") previewRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    const body = bodyRef.current;
+    const preview = previewRef.current;
+    if (phase.status !== "done" || !body || !preview) return;
+    const top = preview.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 16;
+    body.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }, [phase.status]);
 
   const budget = budgetText ? Math.min(MAX_BUDGET, Number(budgetText)) : null;
@@ -248,7 +255,7 @@ export function OptimizerDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
+        <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-3xs font-bold uppercase tracking-widest text-ink-muted">Optimise for</legend>
             <div role="radiogroup" aria-label="Optimise for" className="grid grid-cols-3 border border-line-2">
@@ -263,11 +270,11 @@ export function OptimizerDialog({
                     onClick={() => change(setGoal)(option.key)}
                     className={cn(
                       "flex min-h-14 flex-col items-center justify-center gap-0.5 border-l border-line-2 px-2 py-2 first:border-l-0 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title",
-                      active ? "bg-accent text-base" : "text-ink-soft hover:bg-raised hover:text-ink-title"
+                      active ? "bg-accent text-on-accent" : "text-ink-soft hover:bg-raised hover:text-ink-title"
                     )}
                   >
                     <span className="text-2xs font-black uppercase tracking-widest">{option.label}</span>
-                    <span className={cn("text-3xs leading-tight", active ? "text-base/80" : "text-ink-dim")}>{option.hint}</span>
+                    <span className={cn("text-3xs leading-tight", active ? "text-on-accent/80" : "text-ink-dim")}>{option.hint}</span>
                   </button>
                 );
               })}

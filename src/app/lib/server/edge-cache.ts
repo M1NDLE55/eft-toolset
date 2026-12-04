@@ -17,6 +17,8 @@ export const EDGE_TTL = {
    * search engines, so the HTML's own prices only matter until the page is up.
    */
   items: 86_400,
+  /** An item's market history (/api/prices/history): it gains a recording at most hourly. */
+  marketHistory: 900,
   /** Best and Gunsmith builds: picked by price, so a build can change when prices do. */
   builds: 21_600,
   /** Quests, the keys hub, raid-planner maps, the sitemap. */

@@ -862,7 +862,7 @@ the number of distinct items asked for doesn't change the upstream cost.
 
 `DataRefreshDO` (`src/app/lib/durable/data-refresh-do.ts`, binding `DATA_REFRESH`), one per game mode
 (named `regular` and `pve`), is the only caller of tarkov.dev for prices and the shared datasets.
-Instances reach it over RPC (`prices`, `dataset`); it serves one request at a time between awaits, so
+Instances reach it over RPC (`prices`, `dataset`, `marketHistory`); it serves one request at a time between awaits, so
 every caller that finds a check due joins the one check in flight: one upstream request per due
 window per mode, however many isolates ask. It keeps a few small records in SQLite (the schedule, the
 current versions and validators) and the feed in memory, reloading it from KV after eviction.
@@ -896,18 +896,21 @@ KV under its version (`tarkov:1:<mode>/<dataset>:body:<version>`); a 304 writes 
 that finds a body missing (expired after a week unchanged) asks it to write it again (at most every 5
 minutes).
 
-**Zero traffic means zero requests.** Nothing runs on a timer. The only alarm is for live pages: while
+**Little traffic means few requests.** Nothing runs on a timer but two alarms. The daily one: a day
+after the last confirmed price check, with nobody asking in between, the refresher checks prices
+anyway, so the [market history](#market-history) gains at least one recording a day (a failed check
+is retried after the usual backoff). The other is for live pages: while
 a price socket is live, the alarm wakes the refresher at the predicted change so open pages get it
 without anyone making a request. A socket is live for 30 minutes from when it opened (see
 [Live prices](#live-prices)); the refresher keeps that time itself, in the socket's attachment, and
 closes it when it runs out, so a forgotten tab, or a page that ignores its own timer, stops counting
 as demand. An expired socket gets no pushes and keeps no alarm. With no live sockets the refresher
-sets no alarm: it checks only when a request finds prices due. A hidden tab closes its socket after a
+keeps only the daily alarm: otherwise it checks only when a request finds prices due. A hidden tab closes its socket after a
 minute.
 
 Each check logs one JSON line (`{"event":"refresher_check"}`): mode, dataset, outcome (`changed`,
 `unchanged`, `older`, `failed`), whether it wrote KV, the requests it served since the last check, the
-open sockets, and for prices the next check, learned period, retries and how long after publication
+open sockets, and for prices whether it added a market history recording, the next check, learned period, retries and how long after publication
 the new file was seen. `node scripts/refresh-sim.mjs` (after a build) runs the refresher under
 `wrangler dev` against a stand-in tarkov.dev with a schedule it controls, its clocks sped up with
 `REFRESH_TIME_SCALE` (honoured only with `TARKOV_UPSTREAM_URL`, so never in production), and reports
@@ -951,6 +954,30 @@ than 600 ms (so a quick 304 never flickers). If the socket can't open (an old br
 connection, the limit reached) or drops, the page keeps the prices it has and reconnects with a
 backoff; nothing else changes. MCP tools don't use the push: they serve the current copy and trigger
 the refresh like any read.
+
+### Market history
+
+Every item's prices over the last 30 days, the same for everyone (`src/app/lib/prices/market-history.ts`).
+It is recorded by the [refresher](#refresher) from the price checks visitors' requests already cause,
+so it costs no extra requests to tarkov.dev except the daily check on a quiet day.
+
+- **What is recorded.** The first new items file published in each hour (by its `Last-Modified`):
+  one row per item with any price, holding the lowest flea listing, the 24-hour average, the number
+  of listings and the best trader sell price, in the refresher's SQLite (`market_history`, keyed by
+  item and hour). Later files in the same hour aren't recorded, so a busy mode gets one recording an
+  hour and a quiet one at least one a day.
+- **How long.** Recordings older than 30 days are deleted, at most once a day, when a recording is
+  added.
+- **Reading it.** `GET /api/prices/history?mode=<mode>&item=<id>` asks the mode's refresher
+  (`marketHistory` over RPC) and answers the item's recordings, oldest first. It is kept at the edge
+  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss.
+- **On the item page.** The "Price history" card draws the lowest flea listing (the best trader sell
+  for items never listed) over the last day, week or month, ending at the page's live price. The
+  per-device history (`src/app/lib/price-history.ts`, IndexedDB) still records what this browser saw,
+  for the "since your last visit" badges on the home page and item groups.
+
+PVP and PVE are recorded separately, each by its own refresher. tarkov.dev also publishes a per-item
+history (`/{mode}/prices/{id}`), which this doesn't use.
 
 ### Data paths by tool
 
@@ -1038,8 +1065,8 @@ Node's SQLite; the tests also run the real object classes against an in-memory s
   compare-and-set, the route uses fractional order keys, and every cap is checked atomically.
 - **LinkDO** (per link code): the immutable route from a code to the object that owns the link.
 - **ModerationDO** (one, `moderation`): reports and the review queue.
-- **DataRefreshDO** (one per game mode, `data-refresh-do.ts`): the tarkov.dev refresher and the live
-  price sockets; see [Refresher](#refresher).
+- **DataRefreshDO** (one per game mode, `data-refresh-do.ts`): the tarkov.dev refresher, the live
+  price sockets and the market history; see [Refresher](#refresher) and [Market history](#market-history).
 
 There are no transactions across objects: a plan is created by reserving a slot in the user's
 index, initialising the plan, then confirming (or releasing); PlanDO is the authority on

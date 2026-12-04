@@ -12,7 +12,7 @@ export const ITEM_CARDS = {
   "change-48h": { title: "48h change", group: "Prices", width: 1, description: "How the flea average moved." },
   "sell-to": { title: "Sell to", group: "Prices", width: 1, description: "Every trader and the flea market." },
   "buy-from": { title: "Buy from", group: "Prices", width: 1, description: "Traders and the flea market, cheapest first." },
-  "price-history": { title: "Your price history", group: "Prices", width: 2, description: "Best sell as you've seen it." },
+  "price-history": { title: "Price history", group: "Prices", width: 2, description: "The flea price over the last 30 days." },
   "flea-market": { title: "Flea market", group: "Prices", width: 1, description: "24h low, high, listings and base price." },
   needs: { title: "Keep or sell", group: "Uses", width: 2, description: "How many tasks and the hideout need." },
   about: { title: "About", group: "Item", width: 2, description: "Description, weight, size and category." },

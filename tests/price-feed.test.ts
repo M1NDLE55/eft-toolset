@@ -133,6 +133,9 @@ function fakeRefresher() {
       dataset: async () => {
         throw new Error("not used");
       },
+      marketHistory: async () => {
+        throw new Error("not used");
+      },
     } satisfies DataRefresher,
   };
   return fake;
