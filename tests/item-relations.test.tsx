@@ -82,7 +82,7 @@ describe("item page relations", () => {
   });
 
   it("gives weapons no per-slot value and shows their default build size", () => {
-    const context = { item: rifle, wiki: null, needs: null, history: [], livePrice: null, now: 0 };
+    const context = { item: rifle, wiki: null, needs: null, market: { points: null, loading: false, failed: false }, live: null, now: 0 };
     act(() =>
       root.render(
         <>

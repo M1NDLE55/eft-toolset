@@ -4,21 +4,22 @@ import { Rubles } from "@/app/lib/currency";
 import type { CachedVendorPrice, ComposedItem } from "@/app/lib/cache/types";
 import { FLEA_MARKET, bestBuy, bestSell, fleaBuyBasis, sellSourceLabel } from "@/app/lib/item-price";
 import type { ItemNeeds } from "@/app/lib/item-needs";
-import type { PricePoint } from "@/app/lib/price-history";
+import type { MarketHistoryState } from "@/app/lib/prices/use-market-history";
 import type { ItemWiki } from "@/app/lib/wiki/item-wiki";
 import { WikiCredit, WikiSections } from "@/app/components/wiki/wiki-text";
 import type { ItemCardId } from "@/app/lib/item-views/views";
 import { cn } from "@/lib/utils";
 import { BartersUsing, CraftsUsing, HideoutUses, UsedInTasks, WaysToGet } from "./item-relations";
-import { PriceTrend, trendSeries } from "./price-trend";
+import { MarketHistoryChart, type LiveMarketPrice } from "./price-trend";
+import { marketSeries } from "@/app/lib/prices/market-history";
 
 export interface CardContext {
   item: ComposedItem;
   wiki: ItemWiki | null;
   needs: ItemNeeds | null;
-  /** Prices recorded on this device, and the live price to end the line at; empty until hydrated. */
-  history: readonly PricePoint[];
-  livePrice: number | null;
+  /** The item's market history (the same for everyone), and the page's live prices to end the line at. */
+  market: MarketHistoryState;
+  live: LiveMarketPrice | null;
   now: number;
 }
 
@@ -218,10 +219,15 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
     },
   },
   "price-history": {
-    emptyText: "Appears once you've seen this item's price on two visits.",
-    empty: ({ history, livePrice, now }) => livePrice === null || trendSeries(history, livePrice, now).length < 2,
-    render: ({ history, livePrice, now }) =>
-      livePrice !== null ? <PriceTrend points={history} price={livePrice} now={now} /> : null,
+    emptyText: "Appears once this item's prices have been recorded for a few hours.",
+    // Shown from the second recording on: the first alone is only today's price.
+    empty: ({ market }) => !market.loading && (market.points === null || marketSeries(market.points).points.length < 2),
+    render: ({ market, live, now }) =>
+      market.points ? (
+        <MarketHistoryChart points={market.points} live={live} now={now} />
+      ) : (
+        <div className="h-24 animate-pulse bg-raised" aria-label="Loading price history" />
+      ),
   },
   "flea-market": {
     empty: ({ item }) => !item.info && item.fleaMarketFee === null && !item.fleaBanned,

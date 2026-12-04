@@ -15,6 +15,7 @@ import {
 } from "@/app/lib/api/tarkov-server";
 import { PRICE_SOCKET_EXPIRED, type PriceUpdate } from "@/app/lib/prices/live-protocol";
 import { PRICE_SOCKET_TTL_MS } from "@/app/lib/durable/data-refresh-do";
+import { MARKET_HISTORY_FLOOR_MS, MARKET_HISTORY_WINDOW_MS } from "@/app/lib/prices/market-history";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
 import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
@@ -343,7 +344,7 @@ describe("the live price push", () => {
     expect(itemsChecks()).toHaveLength(2);
   });
 
-  it("keeps an alarm for the next change only while pages are open", async () => {
+  it("keeps an alarm for the next change only while pages are open, and otherwise only the daily one", async () => {
     const first = await service().prices("regular", null);
     const socket = await openSocket();
     const state = durable.DATA_REFRESH.state("regular")!;
@@ -355,12 +356,12 @@ describe("the live price push", () => {
     expect(itemsChecks()).toHaveLength(2);
     expect(socket.last<PriceUpdate>()!.version).toBeGreaterThan(first.version!);
 
-    // The page goes: the next alarm finds nobody and checks nothing, and sets no other.
+    // The page goes: the next alarm finds nobody and checks nothing, and sets only the daily check's.
     socket.close();
     vi.setSystemTime(state.alarm!);
     await durable.runAlarms(state.alarm!);
     expect(itemsChecks()).toHaveLength(2);
-    expect(state.alarm).toBeNull();
+    expect(state.alarm).toBe(first.nextCheckAt + MARKET_HISTORY_FLOOR_MS);
   });
 });
 
@@ -373,7 +374,7 @@ describe("live price sockets expire", () => {
 
     // A client that ignores its own timer: the alarms keep checking for it only until its time is up.
     let now = first.nextCheckAt;
-    while (state.alarm !== null && now < Date.now() + 3 * HOUR) {
+    while (state.alarm !== null && state.alarm - Date.now() < 3 * HOUR) {
       now = state.alarm;
       vi.setSystemTime(now);
       publishItems();
@@ -381,7 +382,8 @@ describe("live price sockets expire", () => {
     }
     const opened = Date.UTC(2026, 10, 26, 8, 0, 30);
     expect(socket.closed).toEqual({ code: PRICE_SOCKET_EXPIRED, reason: expect.stringContaining("idle") });
-    expect(state.alarm).toBeNull();
+    // Only the daily check's alarm is left: a day after the last check.
+    expect(state.alarm! - Date.now()).toBeGreaterThan(MARKET_HISTORY_FLOOR_MS - PRICE_SOCKET_TTL_MS - MINUTE);
     // Every check the alarm made fell within the socket's 30 minutes; then none.
     const checksAfter = upstream.filter((request) => request.path === "/regular/items").length;
     vi.setSystemTime(Date.now() + 3 * HOUR);
@@ -391,7 +393,7 @@ describe("live price sockets expire", () => {
     expect(now - opened).toBeLessThanOrEqual(PRICE_SOCKET_TTL_MS + 1_000);
   });
 
-  it("don't count once expired, even before the alarm closes them: no pushes, no alarm", async () => {
+  it("don't count once expired, even before the alarm closes them: no pushes, no alarm but the daily one", async () => {
     const first = await service().prices("regular", null);
     const socket = await openSocket();
     vi.setSystemTime(Date.now() + PRICE_SOCKET_TTL_MS + 1);
@@ -401,7 +403,7 @@ describe("live price sockets expire", () => {
     await service().prices("regular", first.version);
     expect(socket.sent).toHaveLength(sent);
     expect(socket.closed?.code).toBe(PRICE_SOCKET_EXPIRED);
-    expect(durable.DATA_REFRESH.state("regular")!.alarm).toBeNull();
+    expect(durable.DATA_REFRESH.state("regular")!.alarm).toBe(Date.now() + MARKET_HISTORY_FLOOR_MS);
   });
 
   it("start a new 30 minutes when the page opens another socket", async () => {
@@ -413,7 +415,90 @@ describe("live price sockets expire", () => {
     await durable.runAlarms();
     expect(first.closed?.code).toBe(PRICE_SOCKET_EXPIRED);
     expect(second.closed).toBeNull();
-    expect(durable.DATA_REFRESH.state("regular")!.alarm).not.toBeNull();
+    expect(durable.DATA_REFRESH.state("regular")!.alarm).toBeLessThan(Date.now() + HOUR);
+  });
+});
+
+describe("the market history", () => {
+  /** An item the fixtures give a flea price. */
+  const pricedItem = () => Object.entries<any>(fixtures.items.data.items).find(([, item]) => typeof item.lastLowPrice === "number")!;
+  const history = (gameMode = "regular") => service(gameMode).marketHistory(gameMode as "regular", pricedItem()[0]);
+  /** tarkov.dev publishes new prices at `at`, and a visitor's request then checks them. */
+  async function publishAndAsk(at: number) {
+    vi.setSystemTime(at);
+    publishItems();
+    return service().prices("regular", null);
+  }
+
+  it("records the first new prices in each hour, from the checks visitors' requests cause", async () => {
+    const first = await service().prices("regular", null);
+    const [, item] = pricedItem();
+    let points = await history();
+    expect(points).toEqual([{ t: Date.UTC(2026, 10, 26, 8), low: item.lastLowPrice, avg24h: item.avg24hPrice, offers: item.lastOfferCount ?? null, trader: expect.any(Number) }]);
+
+    // New prices later in the same hour change nothing recorded.
+    await publishAndAsk(first.nextCheckAt);
+    expect(itemsChecks()).toHaveLength(2);
+    expect(await history()).toEqual(points);
+
+    // The next hour's first new prices are a second recording.
+    await publishAndAsk(Date.UTC(2026, 10, 26, 9, 1, 30));
+    points = await history();
+    expect(points.map((point) => point.t)).toEqual([Date.UTC(2026, 10, 26, 8), Date.UTC(2026, 10, 26, 9)]);
+    expect(points[1].low).toBe(item.lastLowPrice);
+    expect(points[1].low).toBeGreaterThan(points[0].low!);
+  });
+
+  it("is kept for 30 days", async () => {
+    await service().prices("regular", null);
+    await publishAndAsk(Date.UTC(2026, 10, 27, 8, 1, 30));
+    expect(await history()).toHaveLength(2);
+
+    await publishAndAsk(Date.UTC(2026, 10, 26, 9) + MARKET_HISTORY_WINDOW_MS + 30 * MINUTE);
+    const points = await history();
+    expect(points.map((point) => new Date(point.t).toISOString())).toEqual(["2026-11-27T08:00:00.000Z", "2026-12-26T09:00:00.000Z"]);
+    // Deleted, not only left out of reads.
+    const rows = durable.DATA_REFRESH.state("regular")!.db.sql.exec<{ n: number }>("SELECT COUNT(DISTINCT bucket) AS n FROM market_history").one();
+    expect(rows.n).toBe(2);
+  });
+
+  it("gains a recording every day with nobody asking: the alarm checks a day after the last check", async () => {
+    await service().prices("regular", null);
+    const state = durable.DATA_REFRESH.state("regular")!;
+    const floor = Date.now() + MARKET_HISTORY_FLOOR_MS;
+    expect(state.alarm).toBe(floor);
+
+    // Quiet for a day: tarkov.dev keeps publishing, nobody asks.
+    vi.setSystemTime(floor);
+    publishItems();
+    await durable.runAlarms(floor);
+    expect(itemsChecks()).toHaveLength(2);
+    expect((await history()).map((point) => point.t)).toEqual([Date.UTC(2026, 10, 26, 8), Date.UTC(2026, 10, 27, 8)]);
+    expect(state.alarm).toBe(floor + MARKET_HISTORY_FLOOR_MS);
+  });
+
+  it("retries the daily check after the usual backoff when tarkov.dev is down", async () => {
+    await service().prices("regular", null);
+    const state = durable.DATA_REFRESH.state("regular")!;
+    const floor = state.alarm!;
+    upstreamDown = true;
+    vi.setSystemTime(floor);
+    await durable.runAlarms(floor);
+    expect(itemsChecks().at(-1)!.status).toBe(502);
+    expect(state.alarm).toBeGreaterThan(floor);
+    expect(state.alarm).toBeLessThanOrEqual(floor + 10 * MINUTE);
+
+    upstreamDown = false;
+    publishItems();
+    vi.setSystemTime(state.alarm!);
+    await durable.runAlarms(state.alarm!);
+    expect(await history()).toHaveLength(2);
+  });
+
+  it("is kept per game mode", async () => {
+    await service().prices("regular", null);
+    expect(await history()).toHaveLength(1);
+    expect(await history("pve")).toEqual([]);
   });
 });
 

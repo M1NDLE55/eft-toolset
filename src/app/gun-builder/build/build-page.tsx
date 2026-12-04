@@ -414,70 +414,78 @@ function BuildEditor({ build }: { build: GunBuild }) {
         </div>
       )}
 
-      <StatsPanel
-        stats={stats}
-        loading={loading}
-        priceSources={priceSources}
-        onPriceSourcesChange={(sources) => run(() => setPriceSources(sources))}
-        onFillSlot={openMissing}
-        onFillCheapest={(missing) => void fillCheapest(missing)}
-        filling={filling}
-      />
+      {/* Below lg the stats come first, above the parts; from lg they sit in a sidebar on the right, so the canvas starts at the top. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(28)] lg:items-start xl:grid-cols-[minmax(0,1fr)_--spacing(30)]">
+        <aside aria-label="Build summary" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:gap-2">
+          <AmmoPanel
+            ammo={ammoData}
+            ammoId={build.ammoId ?? null}
+            options={ammoChoice}
+            loading={ammoLoading}
+            priceSources={priceSources}
+            onOpen={() => setAmmoOpen(true)}
+            onClear={() => run(() => setBuildAmmo(build.id, null))}
+          />
+          <StatsPanel
+            stats={stats}
+            loading={loading}
+            priceSources={priceSources}
+            onPriceSourcesChange={(sources) => run(() => setPriceSources(sources))}
+            onFillSlot={openMissing}
+            onFillCheapest={(missing) => void fillCheapest(missing)}
+            filling={filling}
+          />
 
-      <AmmoPanel
-        ammo={ammoData}
-        ammoId={build.ammoId ?? null}
-        options={ammoChoice}
-        loading={ammoLoading}
-        priceSources={priceSources}
-        onOpen={() => setAmmoOpen(true)}
-        onClear={() => run(() => setBuildAmmo(build.id, null))}
-      />
-      <AmmoPicker
-        open={ammoOpen}
-        options={ammoChoice}
-        selectedId={build.ammoId ?? null}
-        priceSources={priceSources}
-        onClose={() => setAmmoOpen(false)}
-        onSelect={(ammoId) => {
-          setAmmoOpen(false);
-          run(() => setBuildAmmo(build.id, ammoId));
-        }}
-      />
+          <AmmoPicker
+            open={ammoOpen}
+            options={ammoChoice}
+            selectedId={build.ammoId ?? null}
+            priceSources={priceSources}
+            onClose={() => setAmmoOpen(false)}
+            onSelect={(ammoId) => {
+              setAmmoOpen(false);
+              run(() => setBuildAmmo(build.id, ammoId));
+            }}
+          />
+        </aside>
 
-      <div className="-mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-bold uppercase tracking-widest text-ink-muted">Parts</h2>
-        <button
-          type="button"
-          aria-pressed={hideEmpty}
-          onClick={() => run(() => setHideEmptySlots(!hideEmpty))}
-          className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <span
-            aria-hidden
-            className={cn(
-              "flex h-4 w-7 items-center border p-0.5 transition-colors",
-              hideEmpty ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
-            )}
-          >
-            <span className={cn("h-2.5 w-2.5", hideEmpty ? "bg-ink-title" : "bg-ink-faint")} />
-          </span>
-          Hide optional empty slots
-        </button>
+        <div className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
+          <BuildCanvas
+            header={
+              <>
+                <h2 className="text-2xs font-bold uppercase tracking-widest text-ink-muted">Parts</h2>
+                <button
+                  type="button"
+                  aria-pressed={hideEmpty}
+                  onClick={() => run(() => setHideEmptySlots(!hideEmpty))}
+                  className="flex h-8 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex h-4 w-7 items-center border p-0.5 transition-colors",
+                      hideEmpty ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
+                    )}
+                  >
+                    <span className={cn("h-2.5 w-2.5", hideEmpty ? "bg-ink-title" : "bg-ink-faint")} />
+                  </span>
+                  Hide optional empty slots
+                </button>
+              </>
+            }
+            flow={flow}
+            items={items}
+            loading={loading}
+            unavailable={unavailable}
+            weaponFallback={gun}
+            onOpen={openNode}
+            onRemove={(node) =>
+              removeAt(node.path, `Removed ${(node.itemId && items.get(node.itemId)?.shortName) || "part"}`)
+            }
+            onIntent={prefetchNode}
+          />
+        </div>
       </div>
-
-      <BuildCanvas
-        flow={flow}
-        items={items}
-        loading={loading}
-        unavailable={unavailable}
-        weaponFallback={gun}
-        onOpen={openNode}
-        onRemove={(node) =>
-          removeAt(node.path, `Removed ${(node.itemId && items.get(node.itemId)?.shortName) || "part"}`)
-        }
-        onIntent={prefetchNode}
-      />
 
       <SlotPicker
         target={target}

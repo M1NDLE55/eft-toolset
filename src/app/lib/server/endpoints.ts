@@ -8,6 +8,8 @@ import { postUsage } from "@/app/lib/usage/endpoint";
 import { getAdminStats, getDailyStats } from "@/app/lib/usage/admin";
 import { EDGE_TTL, EDGE_TTL_HEADER } from "./edge-cache";
 import { sharingEndpoint } from "@/app/lib/sharing/server/router";
+import { GET as marketHistoryGet } from "@/app/lib/prices/history-route";
+import { MARKET_HISTORY_PATH } from "@/app/lib/prices/market-history";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -16,6 +18,7 @@ const CRAWLER_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while
 
 const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "/api/tarkov": { GET: tarkovGet, POST: tarkovPost },
+  [MARKET_HISTORY_PATH]: { GET: marketHistoryGet },
   "/api/account": { GET: getAccount, DELETE: deleteAccount },
   "/api/account/sign-out": { POST: signOut },
   "/auth/sign-in": { GET: signIn, POST: signInWithIntent },

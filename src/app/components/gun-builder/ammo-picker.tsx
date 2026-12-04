@@ -85,24 +85,31 @@ export function AmmoPanel({
   const shown = ammo ? shownPrice(ammo, priceSources) : null;
   const price = shown?.price ?? null;
   return (
-    <section aria-label="Ammo" className="flex items-stretch border border-line bg-panel">
+    <section aria-label="Ammo" className="relative flex items-stretch border border-line bg-panel">
       <button
         type="button"
         onClick={onOpen}
         disabled={options.ids.length === 0}
-        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title disabled:cursor-default"
+        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors lg:flex-wrap lg:gap-x-2 lg:gap-y-1.5 lg:py-2 hover:bg-panel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title disabled:cursor-default"
         aria-label={ammo ? `Ammo: ${ammo.name}. Change ammo` : "Choose ammo"}
+        title={ammoId ? "Change ammo" : undefined}
       >
-        <span className="hidden w-14 shrink-0 text-3xs font-bold uppercase tracking-widest text-ink-muted sm:block">Ammo</span>
+        {/* In the sidebar (lg): "Ammo" and the action on top, the round below; with a round, clearing takes the corner. */}
+        <span className="hidden w-14 shrink-0 text-3xs font-bold uppercase tracking-widest text-ink-muted sm:block lg:order-1 lg:w-auto lg:flex-1">
+          Ammo
+        </span>
         {ammoId ? (
-          <>
-            {ammo ? <AmmoThumb ammo={ammo} /> : <span className="h-10 w-10 shrink-0 animate-shimmer" />}
+          <span className="flex min-w-0 flex-1 items-center gap-3 lg:order-3 lg:basis-full">
+            {/* No room for the picture in the sidebar. */}
+            <span className="contents lg:hidden">
+              {ammo ? <AmmoThumb ammo={ammo} /> : <span className="h-10 w-10 shrink-0 animate-shimmer" />}
+            </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-ink-strong">
+              <span className="block truncate text-sm font-bold text-ink-strong lg:text-xs">
                 {ammo?.name ?? (loading ? "Loading ammo…" : "Unavailable ammo")}
               </span>
               {ammo && (
-                <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-ink-muted">
+                <span className="flex flex-wrap gap-x-3 text-2xs tabular-nums text-ink-muted *:whitespace-nowrap lg:gap-x-2">
                   <span>
                     Pen <b className={cn("font-bold", penetrationTone(ammo.penetrationPower))}>{ammo.penetrationPower}</b>
                   </span>
@@ -121,15 +128,20 @@ export function AmmoPanel({
                 </span>
               )}
             </span>
-          </>
+          </span>
         ) : (
-          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-muted">
-            <Crosshair className="h-4 w-4 shrink-0 text-accent" />
-            Choose ammo
-            <span className="truncate text-xs text-ink-dim">· {options.ids.length} compatible</span>
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-muted lg:order-3 lg:basis-full lg:text-xs">
+            <Crosshair className="h-4 w-4 shrink-0 text-accent lg:hidden" />
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className="whitespace-nowrap">Choose ammo</span>
+              <span className="truncate text-xs text-ink-dim">
+                <span className="lg:hidden">· </span>
+                {options.ids.length} compatible
+              </span>
+            </span>
           </span>
         )}
-        <span className="shrink-0 text-3xs font-bold uppercase tracking-widest text-accent">
+        <span className={cn("shrink-0 text-3xs font-bold uppercase tracking-widest text-accent lg:order-2", ammoId && "lg:hidden")}>
           {ammoId ? "Change" : "Select"}
         </span>
       </button>
@@ -139,7 +151,7 @@ export function AmmoPanel({
           onClick={onClear}
           aria-label="Clear ammo"
           title="Clear ammo"
-          className="flex w-10 shrink-0 items-center justify-center border-l border-line text-ink-dim transition-colors hover:bg-red-950/40 hover:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
+          className="flex w-10 shrink-0 items-center justify-center border-l border-line text-ink-dim transition-colors lg:absolute lg:right-0 lg:top-0 lg:h-7 lg:w-6 lg:border-l-0 hover:bg-red-950/40 hover:text-red-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-300"
         >
           <X className="h-4 w-4" />
         </button>

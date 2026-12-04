@@ -1,5 +1,6 @@
 import type { GameMode } from "@/components/game-mode/mode";
 import { platform } from "@/app/lib/server/platform";
+import type { MarketPoint } from "@/app/lib/prices/market-history";
 
 // What instances ask the refresher (DataRefreshDO, one per game mode) and what it answers. The
 // refresher is the only caller of tarkov.dev for prices and the shared datasets: it checks only when
@@ -39,6 +40,8 @@ export interface DataRefresher {
    * the caller found no body for the version it was given, so the refresher writes it again.
    */
   dataset(gameMode: GameMode, resource: string, have: string | null, missing?: boolean): Promise<DatasetAnswer>;
+  /** An item's recorded prices over the last 30 days, oldest first (see market-history.ts). */
+  marketHistory(gameMode: GameMode, itemId: string): Promise<MarketPoint[]>;
 }
 
 /** The refresher for a game mode, in the Worker; null elsewhere (tests, scripts), where instances ask tarkov.dev themselves. */
