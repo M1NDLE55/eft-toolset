@@ -5,7 +5,7 @@ import { readStore, writeStores, type StoreDefinition } from "@/app/lib/storage/
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { BUILD_STORE } from "@/app/lib/builds/store";
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import { chunkForImport, jsonBytes, migrationCandidates, preselect, selectionKey, type MigrationCandidate, type MigrationType } from "@/app/lib/account-sync/migration";
 import type { LibrarySnapshot, SettingRecord } from "@/app/lib/sharing/types";

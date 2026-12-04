@@ -164,24 +164,22 @@ function Mark({ active }: { active: boolean }) {
   );
 }
 
-function Option({ active, onChoose, preview, name, isDefault, description, disabled }: {
+function Option({ active, onChoose, preview, name, isDefault, description }: {
   active: boolean;
   onChoose: () => void;
   preview: ReactNode;
   name: string;
   isDefault: boolean;
   description: string;
-  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
-      disabled={disabled}
       onClick={onChoose}
       className={cn(
-        "flex flex-col gap-3 border bg-panel p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50",
+        "flex flex-col gap-3 border bg-panel p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
         active ? "border-accent" : "border-line enabled:hover:border-line-3"
       )}
     >
@@ -294,7 +292,6 @@ export function AppearanceSetting() {
   const comfort = useChoice(useComfort(), setComfort, applyComfort);
   const background = useChoice(useBackground(), setBackground, applyBackground);
   const width = useChoice(useWidth(), setWidth, applyWidth);
-  const hasGradient = Boolean(paletteGradient(palette.selected));
 
   return (
     <div className="flex flex-col gap-6">
@@ -315,7 +312,7 @@ export function AppearanceSetting() {
       <Group
         id="appearance-colours"
         title="Colours"
-        description="The palette every page uses, with either style. Rustic and Steel are solid; the rest come from textured gradients and can show theirs behind the page (Background, below)."
+        description="The palette every page uses, with either style. Each has a gradient and texture it can show behind the page (Background, below)."
         columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
         error={palette.error}
       >
@@ -328,7 +325,7 @@ export function AppearanceSetting() {
             isDefault={option.id === PALETTE.defaultValue}
             description={option.description}
             swatch={option.swatch}
-            gradient={"gradient" in option}
+            gradient={option.generated}
           />
         ))}
       </Group>
@@ -336,20 +333,15 @@ export function AppearanceSetting() {
       <Group
         id="appearance-background"
         title="Background"
-        description={
-          hasGradient || !hydrated
-            ? "What sits behind the page: the palette's own dark colour, or its bright gradient and texture."
-            : "What sits behind the page. Rustic and Steel are solid; pick one of the gradient palettes above for a textured background."
-        }
+        description="What sits behind the page: the palette's own dark colour, or its bright gradient and texture."
         columns="sm:grid-cols-2"
         error={background.error}
       >
         {BACKGROUNDS.map((option) => (
           <Option
             key={option.id}
-            active={hydrated && (option.id === "solid" ? background.selected === "solid" || !hasGradient : background.selected === option.id && hasGradient)}
+            active={hydrated && background.selected === option.id}
             onChoose={() => background.choose(option.id)}
-            disabled={option.id !== "solid" && hydrated && !hasGradient}
             preview={<BackgroundPreview background={option.id} palette={palette.selected} />}
             name={option.name}
             isDefault={option.id === BACKGROUND.defaultValue}

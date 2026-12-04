@@ -250,6 +250,7 @@ describe("a quest's detail", () => {
       questItem: null,
       requiredKeys: [],
       conditions: [],
+      locations: [],
     });
     expect(detail.objectives[4].optional).toBe(true);
     expect(detail.objectives[5]).toMatchObject({

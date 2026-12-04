@@ -705,3 +705,15 @@
   --backdrop: linear-gradient(to bottom, #0b0b0b 0%, #7a2721 25%, #d6575e 50%, #eeb0bd 75%, #c2c7cd 100%);
   --glass-through: 0.176;
 }
+
+/* Rustic: its own tokens, this backdrop only */
+:root {
+  --backdrop: linear-gradient(to bottom, #0e0e0e 0%, #2b2822 25%, #5f5541 50%, #9a8866 75%, #e6d9b8 100%);
+  --glass-through: 0.143;
+}
+
+/* Steel: its own tokens, this backdrop only */
+:root[data-palette="steel"] {
+  --backdrop: linear-gradient(to bottom, #14181b 0%, #2b343c 25%, #5c6872 50%, #8a949e 75%, #b8ab7d 100%);
+  --glass-through: 0.245;
+}

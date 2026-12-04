@@ -1,5 +1,6 @@
 "use client";
 
+import { documentKind, documentPath } from "@/app/lib/maps/plan-kind";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { AlertTriangle, Download, LoaderCircle, LogIn } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
@@ -12,7 +13,7 @@ import { useAccountMode } from "@/app/lib/account-sync/account-session";
 import type { BuildValue, GroupValue } from "@/app/lib/sharing/types";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import type { SharePreview } from "./share.server";
-import { importPlan } from "@/app/lib/raid-planner/store";
+import { importPlan } from "@/app/lib/maps/store";
 import { SharedPlanView } from "./shared-plan-view";
 import { ReportButton } from "./report-button";
 
@@ -174,7 +175,7 @@ export function ShareActions({ code, share }: { code: string; share: Extract<Sha
       } else {
         const plan = share.snapshot as PlanContent;
         const created = importPlan({ name: plan.name, mapKey: plan.mapKey, enabledLayers: plan.enabledLayers, route: plan.route, drawings: plan.drawings, notes: plan.notes });
-        router.push(`/raid-planner/${created.id}`);
+        router.push(documentPath(documentKind(created), created.id, false));
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "It couldn't be saved to this browser.");

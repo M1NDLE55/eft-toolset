@@ -63,21 +63,3 @@ export function imageCreditParts(image: Pick<QuestWikiImage, "file" | "uploader"
     { text: WIKI_LICENCE.name, href: WIKI_LICENCE.url, license: true },
   ];
 }
-
-/**
- * One credit line for a group of images: "Images: <file> by <uploader>; <file> by <uploader>, Escape from Tarkov
- * Wiki, CC BY-NC-SA", each file name linking its file page and the licence its terms.
- */
-export function imagesCreditParts(images: readonly Pick<QuestWikiImage, "file" | "uploader" | "filePage">[]): CreditPart[] {
-  if (images.length === 1) return imageCreditParts(images[0]);
-  return [
-    { text: "Images: " },
-    ...images.flatMap((image, index): CreditPart[] => [
-      ...(index > 0 ? [{ text: "; " }] : []),
-      { text: image.file.replace(/_/g, " "), href: image.filePage },
-      { text: ` by ${image.uploader ?? UNKNOWN_UPLOADER}` },
-    ]),
-    { text: `, ${WIKI_NAME}, ` },
-    { text: WIKI_LICENCE.name, href: WIKI_LICENCE.url, license: true },
-  ];
-}

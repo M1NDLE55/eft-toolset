@@ -1,4 +1,4 @@
-import type { GamePoint, RaidPlan } from "@/app/lib/raid-planner/types";
+import { noteStyle, type GamePoint, type NoteStyle, type RaidPlan } from "@/app/lib/maps/types";
 import { PLAN_LIMITS } from "@/app/lib/durable/limits";
 import { compareOrder, isOrderKey, keyBetween, spreadKeys } from "./order-key";
 import { roundCoordinate } from "./content-hash";
@@ -41,6 +41,7 @@ export interface NoteRow {
   bodyRev: number;
   rev: number;
   by: string | null;
+  style?: NoteStyle;
 }
 
 export interface PlanDoc {
@@ -59,7 +60,7 @@ export type PlanOp =
   | { t: "wp.del"; id: string }
   | { t: "draw.add"; id: string; kind: "pen" | "arrow"; color: string; points: GamePoint[] }
   | { t: "draw.del"; id: string }
-  | { t: "note.add"; id: string; at: GamePoint; title: string; body: string; color: string }
+  | { t: "note.add"; id: string; at: GamePoint; title: string; body: string; color: string; style?: NoteStyle }
   | { t: "note.move"; id: string; at: GamePoint }
   | { t: "note.color"; id: string; color: string }
   | { t: "note.text"; id: string; field: "title" | "body"; value: string; base: number }
@@ -141,6 +142,7 @@ export function normalizeOp(op: unknown): PlanOp {
         title: text(value.title, PLAN_LIMITS.maxNoteTitleLength, "Note titles"),
         body: text(value.body ?? "", PLAN_LIMITS.maxNoteBodyLength, "Notes"),
         color: color(value.color),
+        ...noteStyle(value.style),
       };
     case "note.move":
       return { t: "note.move", id: id(value.id), at: point(value.at) };
@@ -181,7 +183,7 @@ export function contentOf(doc: PlanDoc): PlanContent {
       .map((drawing) => ({ id: drawing.id, kind: drawing.kind, color: drawing.color, points: drawing.points })),
     notes: Object.values(doc.notes)
       .sort((a, b) => a.rev - b.rev || (a.id < b.id ? -1 : 1))
-      .map((note) => ({ id: note.id, position: positionOf(note), title: note.title, body: note.body, color: note.color })),
+      .map((note) => ({ id: note.id, position: positionOf(note), title: note.title, body: note.body, color: note.color, ...noteStyle(note.style) })),
   };
 }
 
@@ -212,7 +214,7 @@ export function docFromContent(content: PlanContent, by: string | null, rev = 0)
     ...route.map((waypoint, index): PlanOp => ({ t: "wp.add", id: waypoint.id, at: waypoint.position, ord: keys[index] })),
     ...(Array.isArray(content.drawings) ? content.drawings : []).map((drawing): PlanOp => ({ t: "draw.add", id: drawing.id, kind: drawing.kind, color: drawing.color, points: drawing.points })),
     ...(Array.isArray(content.notes) ? content.notes : []).map(
-      (note): PlanOp => ({ t: "note.add", id: note.id, at: note.position, title: note.title, body: note.body ?? "", color: note.color })
+      (note): PlanOp => ({ t: "note.add", id: note.id, at: note.position, title: note.title, body: note.body ?? "", color: note.color, ...noteStyle(note.style) })
     ),
   ];
   return applyOps(doc, ops, { rev, by, maxOps: Number.POSITIVE_INFINITY }).doc;
@@ -294,7 +296,7 @@ export function applyOps(source: PlanDoc, rawOps: readonly unknown[], context: {
       case "note.add": {
         if (doc.notes[op.id]) break;
         if (Object.keys(doc.notes).length >= PLAN_LIMITS.maxNotes) throw capError("notes", PLAN_LIMITS.maxNotes);
-        doc.notes[op.id] = { id: op.id, ...op.at, title: op.title, body: op.body, color: op.color, titleRev: rev, bodyRev: rev, rev, by };
+        doc.notes[op.id] = { id: op.id, ...op.at, title: op.title, body: op.body, color: op.color, titleRev: rev, bodyRev: rev, rev, by, ...noteStyle(op.style) };
         changed.add(`note:${op.id}`);
         break;
       }
@@ -424,7 +426,7 @@ export function diffPlan(doc: PlanDoc, next: RaidPlan, newId: () => string = () 
   for (const note of next.notes) {
     const current = doc.notes[note.id];
     if (!current) {
-      ops.push({ t: "note.add", id: note.id, at: note.position, title: note.title, body: note.body, color: note.color });
+      ops.push({ t: "note.add", id: note.id, at: note.position, title: note.title, body: note.body, color: note.color, ...noteStyle(note.style) });
       continue;
     }
     if (!samePoint(current, note.position)) ops.push({ t: "note.move", id: note.id, at: note.position });
@@ -510,7 +512,7 @@ export function inverseOps(before: PlanDoc, ops: readonly PlanOp[], newId: () =>
       }
       case "note.del": {
         const row = before.notes[op.id];
-        if (row) inverse.push({ t: "note.add", id: newId(), at: positionOf(row), title: row.title, body: row.body, color: row.color });
+        if (row) inverse.push({ t: "note.add", id: newId(), at: positionOf(row), title: row.title, body: row.body, color: row.color, ...noteStyle(row.style) });
         break;
       }
       case "layer.on":

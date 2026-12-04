@@ -6,8 +6,8 @@ import {
   getMapCRS,
   getScaledBounds,
   latLngToGame,
-} from "@/app/lib/raid-planner/coords";
-import type { MapConfig } from "@/app/lib/raid-planner/types";
+} from "@/app/lib/maps/coords";
+import type { MapConfig } from "@/app/lib/maps/types";
 
 describe("raid planner coordinates", () => {
   it("round-trips game points and rotated CRS projections", () => {

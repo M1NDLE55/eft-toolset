@@ -54,17 +54,15 @@ describe("appearance settings", () => {
     for (const sheet of ["stash", "steel", "comfort", "width", "gradients", "texture"]) expect(globals).toContain(`@import "./appearance/${sheet}.css"`);
   });
 
-  it("give every gradient palette a backdrop and a glass strength, and Rustic and Steel none", () => {
+  it("give every palette, Rustic and Steel too, a gradient, a backdrop and a glass strength", () => {
     const gradients = css("src/app/appearance/gradients.css");
     for (const palette of PALETTES) {
-      const gradient = paletteGradient(palette.id);
-      if (palette.id === "rustic" || palette.id === "steel") expect(gradient).toBeUndefined();
-      else {
-        expect(gradient?.stops.length).toBeGreaterThan(1);
-        const rule = gradients.match(new RegExp(`:root\\[data-palette="${palette.id}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-        expect(rule).toMatch(/--backdrop: linear-gradient\(to bottom,/);
-        expect(Number(rule.match(/--glass-through: ([\d.]+);/)?.[1])).toBeGreaterThan(0);
-      }
+      expect(paletteGradient(palette.id).stops.length).toBeGreaterThan(1);
+      // Rustic is the default, with no attribute on <html>: its backdrop sits on :root itself.
+      const selector = palette.id === PALETTE.defaultValue ? ":root" : `:root\\[data-palette="${palette.id}"\\]`;
+      const rules = Array.from(gradients.matchAll(new RegExp(`(?:^|\\n)${selector}\\s*\\{([^}]*)\\}`, "g")), (match) => match[1]).join("");
+      expect(rules).toMatch(/--backdrop: linear-gradient\(to bottom,/);
+      expect(Number(rules.match(/--glass-through: ([\d.]+);/)?.[1])).toBeGreaterThan(0);
     }
   });
 
@@ -230,11 +228,12 @@ describe("appearance after load", () => {
     act(() => option("colours", "Steel").click());
     act(() => option("comfort", "High").click());
     expect(attributes()).toEqual(["classic", "steel", "high", null, null]);
-    // Steel has no gradient, so Smoked glass isn't open to it.
-    expect(option("background", "Smoked glass").disabled).toBe(true);
     expect(option("background", "Solid").getAttribute("aria-checked")).toBe("true");
-    act(() => option("colours", "Yuzu grove").click());
+    // Steel has its own gradient, so Smoked glass works with it as with the gradient palettes.
     act(() => option("background", "Smoked glass").click());
+    expect(attributes()).toEqual(["classic", "steel", "high", "glass", null]);
+    expect(option("background", "Smoked glass").getAttribute("aria-checked")).toBe("true");
+    act(() => option("colours", "Yuzu grove").click());
     expect(attributes()).toEqual(["classic", "yuzu-grove", "high", "glass", null]);
     expect(readStore(BACKGROUND.store)).toBe("glass");
     act(() => option("background", "Solid").click());

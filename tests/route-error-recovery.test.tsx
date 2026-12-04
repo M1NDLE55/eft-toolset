@@ -35,7 +35,7 @@ vi.mock("@/app/lib/navigation/link", () => ({
 }));
 
 const { RouteErrorPage, resetReportedPageErrors } = await import("@/app/components/global/route-status");
-const { browserOnly } = await import("@/app/components/raid-planner/lazy-canvas");
+const { browserOnly } = await import("@/app/components/maps/lazy-canvas");
 const { handOverChunkErrors, resetStaleBuildReloads } = await import("@/app/lib/stale-build");
 const { Route: ItemRoute } = await import("@/routes/item/$itemName");
 const { GameModeProvider } = await import("@/components/game-mode/context");

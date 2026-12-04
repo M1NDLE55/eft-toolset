@@ -532,8 +532,8 @@ describe("the admin dashboard gate", () => {
       const sealed = cookieOf(started, STATE_COOKIE);
       return authCallback(new Request(`${ORIGIN}/auth/callback?code=code_01&state=${state}`, { headers: { cookie: `${STATE_COOKIE}=${encodeURIComponent(sealed)}` } }));
     };
-    const placed = await finish("placement=plans-list&return=%2Fraid-planner");
-    expect(placed.headers.get("location")).toBe(`${ORIGIN}/raid-planner?account=signed-in`);
+    const placed = await finish("placement=plans-list&return=%2Fbriefing");
+    expect(placed.headers.get("location")).toBe(`${ORIGIN}/briefing?account=signed-in`);
     // An existing query is kept; an unknown placement is dropped, not refused.
     const unknown = await finish("placement=surprise&return=%2Fgun-builder%3Fsort%3Dname");
     expect(unknown.headers.get("location")).toBe(`${ORIGIN}/gun-builder?sort=name&account=signed-in`);
@@ -672,9 +672,9 @@ describe("the catalogue", () => {
     });
     const error = usageDataPoint({ name: "page.error", route: "/item/$itemName", errorKind: "unavailable" });
     expect(error.blobs[Number(USAGE_COLUMNS.errorKind.slice(4)) - 1]).toBe("unavailable");
-    const nudge = usageDataPoint({ name: "nudge.click", route: "/raid-planner", placement: "plans-list" });
+    const nudge = usageDataPoint({ name: "nudge.click", route: "/maps", placement: "plans-list" });
     expect(nudge.blobs.slice(0, 3)).toEqual(["nudge.click", "web", "account"]);
     expect(nudge.blobs[Number(USAGE_COLUMNS.placement.slice(4)) - 1]).toBe("plans-list");
-    expect(nudge.blobs[Number(USAGE_COLUMNS.route.slice(4)) - 1]).toBe("/raid-planner");
+    expect(nudge.blobs[Number(USAGE_COLUMNS.route.slice(4)) - 1]).toBe("/maps");
   });
 });

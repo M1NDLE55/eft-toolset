@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import ReconnectingWebSocket from "partysocket/ws";
 import { Eye } from "lucide-react";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { applyOps, docFromContent, toRaidPlan, type PlanDoc } from "@/app/lib/sharing/plan-doc";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import type { ServerMessage } from "@/app/lib/durable/live-protocol";
-import { PlanEditor } from "@/app/components/raid-planner/plan-editor";
-import { overlayPanel } from "@/app/components/raid-planner/ui";
+import { PlanEditor } from "@/app/components/maps/plan-editor";
+import { overlayPanel } from "@/app/components/maps/ui";
 import { cn } from "@/lib/utils";
 import type { SharePreview } from "./share.server";
 

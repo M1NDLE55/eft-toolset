@@ -37,10 +37,10 @@ describe("Cloudflare Web Analytics beacon", () => {
   it("leaves the beacon off pages whose paths carry link codes", () => {
     vi.stubEnv("CLOUDFLARE_WEB_ANALYTICS_TOKEN", "0123456789abcdef0123");
     try {
-      for (const pathname of ["/s/1abcdefghijklmnopqrst", "/join", "/raid-planner/p/abc"]) {
+      for (const pathname of ["/s/1abcdefghijklmnopqrst", "/join", "/briefing/p/abc"]) {
         expect(renderToStaticMarkup(createElement(CloudflareAnalytics, { pathname }))).toBe("");
       }
-      expect(renderToStaticMarkup(createElement(CloudflareAnalytics, { pathname: "/raid-planner/abc" }))).toContain("beacon.min.js");
+      expect(renderToStaticMarkup(createElement(CloudflareAnalytics, { pathname: "/briefing/abc" }))).toContain("beacon.min.js");
     } finally {
       vi.unstubAllEnvs();
     }

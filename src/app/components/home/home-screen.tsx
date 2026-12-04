@@ -106,7 +106,7 @@ function MapsFirst() {
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-2xl font-black uppercase tracking-widest text-ink-title">Where are you dropping?</p>
-          <p className="mt-1 text-sm text-ink-muted">Open a map, or plan a route and share it with your squad.</p>
+          <p className="mt-1 text-sm text-ink-muted">Open a map and draw on it, or brief a raid with your quests.</p>
         </div>
         <div className="w-full md:max-w-sm">
           <HomeSearch placeholder="Search items" />

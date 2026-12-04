@@ -1,6 +1,6 @@
 import type { GunBuild } from "@/app/lib/types/gunBuilder";
 import type { Group } from "@/app/lib/item-groups/validation";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import type { RaidPlan } from "@/app/lib/maps/types";
 import { buildHash, groupHash, planHash } from "@/app/lib/sharing/content-hash";
 import { PLAN_LIMITS } from "@/app/lib/durable/limits";
 

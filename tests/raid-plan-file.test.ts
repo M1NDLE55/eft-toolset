@@ -6,11 +6,11 @@ import {
   planFileName,
   PLAN_FILE_FORMAT,
   readPlanFile,
-} from "@/app/lib/raid-planner/plan-file";
-import { importPlans, PLAN_STORE } from "@/app/lib/raid-planner/store";
+} from "@/app/lib/maps/plan-file";
+import { importPlans, PLAN_STORE } from "@/app/lib/maps/store";
 import { readStore } from "@/app/lib/storage/versioned-store";
-import { MAX_PLANS, MAX_TOTAL_DRAWING_POINTS } from "@/app/lib/raid-planner/limits";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import { MAX_PLANS, MAX_TOTAL_DRAWING_POINTS } from "@/app/lib/maps/limits";
+import type { RaidPlan } from "@/app/lib/maps/types";
 
 function plan(overrides: Partial<RaidPlan> = {}): RaidPlan {
   return {
@@ -110,7 +110,7 @@ describe("raid plan files", () => {
     expect(stored).toHaveLength(2);
     expect(first.id).not.toBe("plan-1");
     expect(first.id).not.toBe(second.id);
-    expect(second.name).toBe("Imported plan");
+    expect(second.name).toBe("Imported sketch");
     expect(first.route[0].id).not.toBe("w1");
     expect(first.createdAt).toBe(1_700_000_000_000);
   });

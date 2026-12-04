@@ -45,6 +45,7 @@ const objective = (id: string, optional = false, requiredKeys: string[][] = []) 
   questItem: null,
   requiredKeys,
   conditions: [],
+  locations: [],
 });
 
 const item = (name: string, image: string | null = null) => ({ name, shortName: null, slug: null, image, buy: null, sell: null });

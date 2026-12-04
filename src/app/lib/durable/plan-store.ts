@@ -1,6 +1,7 @@
 import { applyOps, contentOf, docFromContent, OpError, type PlanDoc, type PlanOp } from "@/app/lib/sharing/plan-doc";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import type { Role } from "@/app/lib/sharing/types";
+import { noteStyle } from "@/app/lib/maps/types";
 import { PLAN_LIMITS, RETENTION_MS } from "./limits";
 import { DomainError, forbidden, invalid, limitError, migrate, notFound, type Migration, type Sql } from "./sql";
 import { sha256Hex } from "@/app/lib/sharing/sha256";
@@ -84,6 +85,11 @@ export const PLAN_MIGRATIONS: readonly Migration[] = [
       )`,
       `CREATE TABLE outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, method TEXT NOT NULL, args TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL)`,
     ],
+  },
+  {
+    // A note can be text written on the map (style 'text'); null is a note pin.
+    version: 3,
+    statements: ["ALTER TABLE notes ADD COLUMN style TEXT"],
   },
 ];
 
@@ -260,7 +266,20 @@ export class PlanStore {
       doc.drawings[row.id] = { id: row.id, kind: row.kind, color: row.color, points: JSON.parse(row.points) as PlanDoc["drawings"][string]["points"], rev: row.rev, by: row.by };
     }
     for (const row of this.sql
-      .exec<{ id: string; x: number; z: number; y: number | null; title: string; body: string; color: string; title_rev: number; body_rev: number; rev: number; by: string | null }>(
+      .exec<{
+        id: string;
+        x: number;
+        z: number;
+        y: number | null;
+        title: string;
+        body: string;
+        color: string;
+        title_rev: number;
+        body_rev: number;
+        rev: number;
+        by: string | null;
+        style: string | null;
+      }>(
         "SELECT * FROM notes"
       )
       .toArray()) {
@@ -276,6 +295,7 @@ export class PlanStore {
         bodyRev: row.body_rev,
         rev: row.rev,
         by: row.by,
+        ...noteStyle(row.style),
       };
     }
     this.cached = { rev: plan.rev, doc };
@@ -329,9 +349,9 @@ export class PlanStore {
         if (!row) this.sql.exec("DELETE FROM notes WHERE id = ?", id);
         else {
           this.sql.exec(
-            `INSERT INTO notes (id, x, z, y, title, body, color, title_rev, body_rev, rev, by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO notes (id, x, z, y, title, body, color, title_rev, body_rev, rev, by, style) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(id) DO UPDATE SET x = excluded.x, z = excluded.z, y = excluded.y, title = excluded.title, body = excluded.body, color = excluded.color,
-               title_rev = excluded.title_rev, body_rev = excluded.body_rev, rev = excluded.rev, by = excluded.by`,
+               title_rev = excluded.title_rev, body_rev = excluded.body_rev, rev = excluded.rev, by = excluded.by, style = excluded.style`,
             row.id,
             row.x,
             row.z,
@@ -342,7 +362,8 @@ export class PlanStore {
             row.titleRev,
             row.bodyRev,
             row.rev,
-            row.by
+            row.by,
+            row.style ?? null
           );
         }
       }

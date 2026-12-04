@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createMapTileLayer, isTileInGrid } from "@/app/lib/raid-planner/tiles";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { createMapTileLayer, isTileInGrid } from "@/app/lib/maps/tiles";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 
 describe("raid planner tile grid", () => {
   const grid = { "2": [4, 4] as [number, number], "3": [8, 6] as [number, number] };

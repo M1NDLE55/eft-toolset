@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { encodeSharePayload } from "@/app/lib/share-codec";
 import { createShareRecipe, decodeBuildSharePayload } from "@/app/lib/builds/share";
-import { createPlanShareRecipe, decodePlanSharePayload } from "@/app/lib/raid-planner/share";
+import { createPlanShareRecipe, decodePlanSharePayload } from "@/app/lib/maps/share";
 
 describe("shared recipe validation", () => {
   it("rejects a build whose root does not match its weapon", async () => {

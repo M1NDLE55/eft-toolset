@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getDefaultLayers, getLayerGroups } from "@/app/lib/raid-planner/layer-options";
-import { mapConfigs, getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getDefaultLayers, getLayerGroups } from "@/app/lib/maps/layer-options";
+import { mapConfigs, getMapConfig } from "@/app/lib/maps/maps-config";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 
 const at = (x: number, z: number) => ({ x, y: 0, z });

@@ -1,4 +1,4 @@
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getItemPageIndex, getQuestList, itemsPublishedAt } from "@/app/lib/api/tarkov-server";
 import { requireForRender } from "@/app/lib/api/server-render";
 import { SITE_ORIGIN as ORIGIN } from "@/app/lib/site";
@@ -62,11 +62,12 @@ export default async function sitemap(): Promise<SitemapEntry[]> {
     { path: "/keys", priority: 0.7, changeFrequency: "weekly", lastModified: prices },
     { path: "/quests", priority: 0.8, changeFrequency: "weekly", lastModified: latest(quests.map((quest) => quest.lastModified)) },
     { path: "/flea-market/pve", priority: 0.8, changeFrequency: "daily", lastModified: pveItems ?? undefined },
-    { path: "/raid-planner", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/maps", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/briefing", priority: 0.8, changeFrequency: "weekly" },
     { path: "/mcp", priority: 0.5, changeFrequency: "monthly" },
     { path: "/credits", priority: 0.2, changeFrequency: "yearly" },
     { path: "/policies/disclaimer-and-use-policy", priority: 0.2, changeFrequency: "yearly" },
-    ...mapConfigs.map((map): Route => ({ path: `/raid-planner/map/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
+    ...mapConfigs.map((map): Route => ({ path: `/maps/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
     ...caliberSlugs.map((slug): Route => ({ path: `/ammo/${slug}`, changeFrequency: "weekly", priority: 0.7, lastModified: prices })),
     ...keyMaps.map((map): Route => ({ path: `/keys/${map}`, changeFrequency: "weekly", priority: 0.6, lastModified: prices })),
     ...gunsmithSlugs.map((slug): Route => ({ path: `/gun-builder/gunsmith/${slug}`, changeFrequency: "weekly", priority: 0.7, lastModified: prices })),

@@ -3,7 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import Image from "@/app/lib/navigation/image";
 import { useSyncExternalStore } from "react";
-import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Settings, Tag, type LucideIcon } from "lucide-react";
+import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Settings, Tag, type LucideIcon } from "lucide-react";
 import { navLinks } from "@/app/lib/links";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,8 @@ function subscribeStale(listener: () => void) {
 /** Icons for the navigation; the Stash style's left rail shows them (src/app/appearance/stash.css). */
 const NAV_ICONS: Record<string, LucideIcon> = {
   "/item": Tag,
-  "/raid-planner": Map,
+  "/maps": Map,
+  "/briefing": Radar,
   "/quests": ClipboardList,
   "/gun-builder": Crosshair,
   "/item-groups": Layers,

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CC_BY_NC_SA_4, MapAttribution, SVG_MAP_SOURCE } from "@/app/components/raid-planner/map-chrome";
-import { getMapConfig, mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { CC_BY_NC_SA_4, MapAttribution, SVG_MAP_SOURCE } from "@/app/components/maps/map-chrome";
+import { getMapConfig, mapConfigs } from "@/app/lib/maps/maps-config";
 
 function render(element: React.ReactElement) {
   const host = document.createElement("div");

@@ -108,7 +108,6 @@ describe("wiki images", () => {
     expect(host.querySelector("img")).toBeNull();
     const fallback = Array.from(host.querySelectorAll("a")).find((a) => a.textContent?.includes("View on the EFT Wiki"));
     expect(fallback?.getAttribute("href")).toBe(image().filePage);
-    expect(host.textContent).toContain("Image: Delivery from the past Customs.png by Someone");
   });
 
   it("keeps an image that loads on a retry", () => {
@@ -122,24 +121,15 @@ describe("wiki images", () => {
     expect(host.textContent).not.toContain("View on the EFT Wiki");
   });
 
-  it("credits a single image's uploader, or the wiki's contributors, with the licence", () => {
-    mount([image({ uploader: null })]);
-    expect(host.textContent).toContain("Image: Delivery from the past Customs.png by EFT Wiki contributors, Escape from Tarkov Wiki, CC BY-NC-SA");
-    const links = Array.from(host.querySelectorAll("a"), (a) => a.getAttribute("href"));
-    expect(links).toEqual([image().filePage, WIKI_LICENCE.url]);
-    expect(host.querySelector('a[rel~="license"]')?.textContent).toBe(WIKI_LICENCE.name);
-  });
-
-  it("credits a group of images in one line, each file linking its page", () => {
+  it("credits each image where it's seen, opened full size, and not under the thumbnails", () => {
     mount([image(), image({ file: "Other_one.png", uploader: null, filePage: "https://escapefromtarkov.fandom.com/wiki/File:Other_one.png" })]);
-    expect(host.textContent).toContain(
-      "Images: Delivery from the past Customs.png by Someone; Other one.png by EFT Wiki contributors, Escape from Tarkov Wiki, CC BY-NC-SA"
-    );
-    expect(Array.from(host.querySelectorAll("a"), (a) => a.getAttribute("href"))).toEqual([
-      image().filePage,
-      "https://escapefromtarkov.fandom.com/wiki/File:Other_one.png",
-      WIKI_LICENCE.url,
-    ]);
+    expect(host.textContent).not.toContain("CC BY-NC-SA");
+    expect(host.querySelector('a[rel~="license"]')).toBeNull();
+    act(() => trigger().click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain("Image: Delivery from the past Customs.png by Someone, Escape from Tarkov Wiki, CC BY-NC-SA");
+    expect(Array.from(dialog.querySelectorAll("a[href]"), (a) => a.getAttribute("href"))).toEqual(expect.arrayContaining([image().filePage, WIKI_LICENCE.url]));
+    expect(dialog.querySelector('a[rel~="license"]')?.textContent).toBe(WIKI_LICENCE.name);
   });
 
   it("loads the full original only in the enlarged view", () => {
@@ -282,6 +272,7 @@ describe("placing wiki images by the objectives", () => {
     questItem: null,
     requiredKeys: [],
     conditions: [],
+    locations: [],
   });
   const files = (placed: ReturnType<typeof placeWikiImages>) => ({
     objectives: Object.fromEntries(Object.entries(placed.objectives).map(([id, entries]) => [id, entries.map((entry) => entry.file)])),

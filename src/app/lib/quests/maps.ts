@@ -1,4 +1,4 @@
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 
 // Variants of a map that share its layout, and so its raid planner and keys pages.
 const VARIANT_OF: Record<string, string> = {

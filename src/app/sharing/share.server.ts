@@ -1,7 +1,7 @@
 import { countParts } from "@/app/lib/builds/tree";
 import type { BuildValue, GroupValue } from "@/app/lib/sharing/types";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { shareForPage, type SharedSnapshot } from "@/app/lib/sharing/server/link-routes";
 
 export type SharePreview =

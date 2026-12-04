@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSafeSvg } from "@/app/lib/raid-planner/sanitize-svg";
+import { parseSafeSvg } from "@/app/lib/maps/sanitize-svg";
 
 describe("SVG sanitization", () => {
   it("removes executable nodes, handlers, external links, and CSS URLs", () => {

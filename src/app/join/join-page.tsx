@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { AlertTriangle, LoaderCircle, LogIn, Users } from "lucide-react";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import Link from "@/app/lib/navigation/link";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { useAccountMode } from "@/app/lib/account-sync/account-session";
 import { Button } from "@/components/ui/button";
 import { ReportButton } from "@/app/sharing/report-button";
@@ -118,8 +118,8 @@ export function JoinPage() {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {failure}
           </p>
         )}
-        <Link href="/raid-planner" className="text-xs text-ink-muted hover:text-ink">
-          Go to the raid planner
+        <Link href="/briefing" className="text-xs text-ink-muted hover:text-ink">
+          Go to Raid Briefing
         </Link>
       </div>
     </main>

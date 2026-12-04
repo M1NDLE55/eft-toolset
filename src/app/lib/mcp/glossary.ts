@@ -10,7 +10,7 @@ import {
   type GlossaryEntry,
 } from "@/app/lib/glossary/glossary";
 import { itemHref } from "@/app/lib/item-links";
-import { resolveMap } from "@/app/lib/raid-planner/resolve";
+import { resolveMap } from "@/app/lib/maps/resolve";
 import type { ToolContext } from "./context";
 import { toolDefiner } from "./define-tool";
 import { lookupTermOutput } from "./output-schemas";

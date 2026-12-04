@@ -3,7 +3,7 @@
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, ScanSearch } from "lucide-react";
+import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch } from "lucide-react";
 import { appLinks } from "@/app/lib/links";
 import { Rubles } from "@/app/lib/currency";
 import { bestSell } from "@/app/lib/item-price";
@@ -24,11 +24,12 @@ import { ammoFits, ammoOptions } from "@/app/lib/builds/ammo";
 import { useAmmoItems, useGunItems, useGunList, usePurchaseContext } from "@/app/lib/cache/gunBuilderHooks";
 import type { GunBuild } from "@/app/lib/types/gunBuilder";
 import { formatRub } from "@/app/components/gun-builder/format";
-import { usePlans } from "@/app/lib/raid-planner/store";
-import { getMapConfig, mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { planThumbnail } from "@/app/lib/raid-planner/thumbnail";
-import { prefetchMap } from "@/app/lib/raid-planner/prefetch";
-import { getPlanDisplayColor, type RaidPlan } from "@/app/lib/raid-planner/types";
+import { usePlans } from "@/app/lib/maps/store";
+import { documentKind, documentPath } from "@/app/lib/maps/plan-kind";
+import { getMapConfig, mapConfigs } from "@/app/lib/maps/maps-config";
+import { planThumbnail } from "@/app/lib/maps/thumbnail";
+import { prefetchMap } from "@/app/lib/maps/prefetch";
+import { getPlanDisplayColor, type RaidPlan } from "@/app/lib/maps/types";
 import { useGameMode } from "@/components/game-mode/context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,8 @@ const toolIcons = {
   "/item": ScanSearch,
   "/item-groups": Layers,
   "/gun-builder": Crosshair,
-  "/raid-planner": MapIcon,
+  "/maps": MapIcon,
+  "/briefing": Radar,
   "/quests": ListChecks,
 } as const;
 
@@ -373,17 +375,17 @@ export function PlansPanel({ className }: { className?: string }) {
   };
 
   return (
-    <Panel title="Raid planner" href="/raid-planner" hint={latest ? "Continue" : undefined} className={className}>
+    <Panel title="Sketches and briefings" href="/maps" hint={latest ? "Continue" : undefined} className={className}>
       {!hydrated ? (
         <Skeleton className="aspect-video w-full" />
       ) : !latest ? (
-        <Empty href="/raid-planner" action="Plan a raid">
-          Draw routes, arrows and notes on any map, then share the plan with your squad as a link.
+        <Empty href="/maps" action="Open a map">
+          Draw routes, arrows and notes on any map and share them, or brief a raid with your quests.
         </Empty>
       ) : (
         <>
           <Link
-            href={`/raid-planner/${latest.id}`}
+            href={documentPath(documentKind(latest), latest.id, false)}
             onPointerEnter={() => warm(latest)}
             onFocus={() => warm(latest)}
             className={cn("group flex flex-col gap-2", focus)}
@@ -391,7 +393,7 @@ export function PlansPanel({ className }: { className?: string }) {
             <PlanThumbnail plan={latest} className="transition-colors group-hover:border-accent" />
             <span className="flex flex-col gap-0.5">
               <span className="truncate text-sm font-semibold text-ink-strong group-hover:text-ink-title">
-                {latest.name || "Untitled raid"}
+                {latest.name || "Untitled"}
               </span>
               <span className="text-xs text-ink-muted">
                 {getMapConfig(latest.mapKey)?.name ?? "Unknown map"} · edited {ago(latest.updatedAt, now)}
@@ -402,9 +404,9 @@ export function PlansPanel({ className }: { className?: string }) {
             <ul className="flex flex-col border-t border-raised-2 pt-2">
               {others.slice(0, 3).map((plan) => (
                 <li key={plan.id}>
-                  <Link href={`/raid-planner/${plan.id}`} onPointerEnter={() => warm(plan)} onFocus={() => warm(plan)} className={rowClass}>
+                  <Link href={documentPath(documentKind(plan), plan.id, false)} onPointerEnter={() => warm(plan)} onFocus={() => warm(plan)} className={rowClass}>
                     <span className="min-w-0 flex-1 truncate text-sm text-ink-soft group-hover:text-ink-title">
-                      {plan.name || "Untitled raid"}
+                      {plan.name || "Untitled"}
                     </span>
                     <span className="shrink-0 text-xs text-ink-low">{getMapConfig(plan.mapKey)?.name}</span>
                   </Link>
@@ -558,7 +560,7 @@ export function MapsGrid() {
         return (
           <li key={config.key} className="contents">
             <Link
-              href={`/raid-planner/map/${config.key}`}
+              href={`/maps/${config.key}`}
               onPointerEnter={() => prefetchMap(config, gameMode)}
               onFocus={() => prefetchMap(config, gameMode)}
               onTouchStart={() => prefetchMap(config, gameMode)}

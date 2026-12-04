@@ -1,0 +1,17 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AccountSketchPage } from "@/app/maps/plan/account-sketch-page";
+import { MAPS_LAYOUT_METADATA } from "@/app/maps/maps-layout";
+import { MapLoading, PRIVATE_PAGE_METADATA } from "@/app/components/global/page-frames";
+import { pageHead } from "@/app/lib/seo/metadata";
+import { loadWithoutBeacon } from "@/app/components/global/cloudflare-analytics";
+
+export const Route = createFileRoute("/maps/p/$planId")({
+  // Paths with codes or plan ids are never seen by the analytics beacon (§16.4).
+  beforeLoad: ({ location }) => loadWithoutBeacon(location.href),
+  staticData: { pageHead: true },
+  head: () => pageHead({ layouts: [MAPS_LAYOUT_METADATA], own: PRIVATE_PAGE_METADATA }),
+  // A member's plan: the page is the same for everyone and loads the plan in the browser, but it is never indexed.
+  headers: () => ({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }),
+  pendingComponent: MapLoading,
+  component: AccountSketchPage,
+});

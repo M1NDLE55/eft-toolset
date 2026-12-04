@@ -128,6 +128,22 @@ export interface QuestObjective {
   /** Keys it needs: every group, any one key of each group. */
   requiredKeys: string[][];
   conditions: QuestObjectiveCondition[];
+  /** Where on the maps the objective is, in game coordinates; empty when the data doesn't say. */
+  locations: QuestObjectiveLocation[];
+}
+
+/**
+ * A place an objective points at: a zone to visit, mark or plant in (with its outline), or one of the
+ * spots a quest item can be found. `map` is a tarkov.dev map key, like `QuestObjective.maps`.
+ */
+export interface QuestObjectiveLocation {
+  map: string;
+  x: number;
+  z: number;
+  /** Height, for maps with levels. */
+  y: number | null;
+  /** The zone's footprint as [x, z] corners; empty for a single spot. */
+  outline: [number, number][];
 }
 
 export interface QuestRewards {

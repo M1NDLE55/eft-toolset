@@ -74,7 +74,7 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
           <>
             Every key that opens a lock on {config.name}, most expensive first, with what it costs, what it sells for and
             the tasks that need it. See where each lock is on the{" "}
-            <Link href={`/raid-planner/map/${config.key}`} className="text-accent-hi underline underline-offset-2">
+            <Link href={`/maps/${config.key}`} className="text-accent-hi underline underline-offset-2">
               interactive {config.name} map
             </Link>
             . <ServerModeNote rendered={loaded.gameMode} />

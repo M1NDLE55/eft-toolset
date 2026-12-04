@@ -302,3 +302,37 @@ export const GRADIENT_PALETTES = [
     "base": "#131313"
   }
 ] as const;
+
+/** Rustic's and Steel's gradients: their tokens are their own, these only paint the Smoked glass background. */
+export const BUILT_IN_GRADIENTS = {
+  "rustic": {
+    "id": "rustic",
+    "name": "Rustic",
+    "effect": "film-grain",
+    "size": 5,
+    "unit": "% lightness",
+    "stops": [
+      "#0e0e0e",
+      "#2b2822",
+      "#5f5541",
+      "#9a8866",
+      "#e6d9b8"
+    ],
+    "base": "#0e0e0e"
+  },
+  "steel": {
+    "id": "steel",
+    "name": "Steel",
+    "effect": "engraving",
+    "size": 9,
+    "unit": "px",
+    "stops": [
+      "#14181b",
+      "#2b343c",
+      "#5c6872",
+      "#8a949e",
+      "#b8ab7d"
+    ],
+    "base": "#14181b"
+  }
+} as const;

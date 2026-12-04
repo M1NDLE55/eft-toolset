@@ -20,8 +20,11 @@ Assemble weapons part by part with compatible slots, factory presets, and live e
 
 Best-build pages at `/gun-builder/best` show the lowest recoil and max ergonomics build for every weapon, next to its factory preset, with every part and live prices. Gunsmith pages at `/gun-builder/gunsmith` give a ready build for every Gunsmith task, checked against its requirements.
 
-### Raid Planner
-Plan raids on interactive maps, including Icebreaker and its decks. Draw routes, arrows, waypoints, and notes on each level, measure distances, and toggle extracts, transits, spawns, locks, hazards, and loot layers. Plans support undo and redo, show their total route distance, and can be shared by link or exported to a file.
+### Maps
+Interactive maps at `/maps`, including Icebreaker and its decks. Open a map and draw on it straight away: routes, arrows, waypoints, and notes on each level, plus distance measuring, with extracts, transits, spawns, locks, hazards, and loot layers to toggle. Unsaved drawing stays in the browser. Save it as a sketch to keep it, share it by link, or export it to a file.
+
+### Raid Briefing
+At `/briefing`, pick the map you're heading to and the quests you'll do there to get one page for the raid: the map with each quest's objective zones marked and drawing tools, a tab for each quest with its objectives, keys, items, and completion, and an Items tab listing the keys and hand-over items for the raid with prices. On wide screens the map stays beside the open tab. A briefing can start from a saved sketch, and you can use it and discard it, save it, or share it live so your squad sees changes as they happen (live sharing needs an account).
 
 ### AI assistants (MCP)
 Every tool is also available to Claude and other AI assistants through a public [Model Context Protocol](https://modelcontextprotocol.io) server at `https://www.eft-toolset.com/api/mcp`. Assistants get the same live data and calculations as the app: item lookups and loot pricing, weapon builds that they can modify part by part, optimise, and compare, and raid plans drawn from named extracts and spawns. `lookup_term` explains player jargon (callouts like Big Red, nicknames like LEDX or M995, slang like FIR) and links it to the real items and map positions, and `get_wiki_page` reads a snapshot of the community [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki) for what tarkov.dev doesn't cover, such as boss behaviour, extract conditions, and quest guides. Builds and plans come back as share links that open in the app, and `create_import_link` bundles item groups, builds, and plans into one import link that opens `/data` ready to merge. Connection steps for each client are on the [`/mcp`](https://www.eft-toolset.com/mcp) page; for Claude Code:
@@ -42,7 +45,7 @@ claude mcp add --transport http eft-toolset https://www.eft-toolset.com/api/mcp
 
 The app uses tarkov.dev's JSON API through a server-side adapter that accepts only a fixed set of operations, caches the large upstream datasets with background revalidation, and returns just the data each screen needs. Public reads are cacheable at the edge, and the browser keeps results in IndexedDB for instant repeat visits. See [`DATA_ARCHITECTURE.md`](DATA_ARCHITECTURE.md) for the data flow, operations, caching, and rate limiting.
 
-The MCP endpoint reuses the same adapter and the app's own gun-builder and raid-planner logic, so assistants and the app always agree.
+The MCP endpoint reuses the same adapter and the app's own gun-builder and map logic, so assistants and the app always agree.
 
 Built with [TanStack Start](https://tanstack.com/start) on [Cloudflare Workers](https://developers.cloudflare.com/workers/), React 19 with the React Compiler, Tailwind CSS 4, Leaflet, Cloudflare's Agents SDK and the MCP TypeScript SDK, and Vitest. Pages are cached at the edge, per-user state lives in Durable Objects, and a Durable Object refreshes the shared tarkov.dev data on demand and pushes new prices to open pages. [`DEPLOYMENT.md`](DEPLOYMENT.md) covers the Cloudflare setup.
 
@@ -68,7 +71,7 @@ npm run dev
 | `npm test` | Run the Vitest suite |
 | `node scripts/parity.mjs --baseline <origin> --candidate <origin> --token <token>` | Compare two deployments' pages and MCP tools (see the script's header) |
 | `node scripts/mcp-client-check.mjs --url <mcp url> --token <token>` | Connect real MCP clients (SDK v1 and v2), list tools and call them |
-| `node scripts/generate-maps-config.mjs` | Regenerate the raid planner's map configuration from tarkov.dev after a game update |
+| `node scripts/generate-maps-config.mjs` | Regenerate the map configuration from tarkov.dev after a game update |
 | `node scripts/build-glossary.mjs` | Resolve the glossary's landmark positions and item ids against live data after editing `src/app/lib/glossary/terms.json` |
 | `node scripts/build-wiki-snapshot.mjs` | Rebuild `data/wiki` from the wiki's published XML dump (`--check` only reports whether a newer dump is out; `--file` uses a downloaded one) |
 
@@ -89,8 +92,8 @@ All are optional locally. Put them in `.dev.vars` (see [`.dev.vars.example`](.de
 
 EFT Toolset is built on other people's work. The site's [`/credits`](https://www.eft-toolset.com/credits) page lists the same sources and how we use them.
 
-- **[tarkov.dev](https://tarkov.dev)** by [The Hideout](https://github.com/the-hideout): item, price, trader, quest, and map data from the free [tarkov.dev API](https://tarkov.dev/api/), and the raid planner's map setup from tarkov.dev's [`maps.json`](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json). Item images, map tiles, and map SVGs load from `assets.tarkov.dev`. The server caches every dataset and the API is rate-limited (see [`DATA_ARCHITECTURE.md`](DATA_ARCHITECTURE.md)).
-- **SVG maps by Shebuka**: the raid planner's Streets of Tarkov, Interchange, Lighthouse, Shoreline, and Terminal maps come from [tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They're shown unmodified apart from floor visibility, and the planner credits them on the map.
+- **[tarkov.dev](https://tarkov.dev)** by [The Hideout](https://github.com/the-hideout): item, price, trader, quest, and map data from the free [tarkov.dev API](https://tarkov.dev/api/), and the map setup from tarkov.dev's [`maps.json`](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json). Item images, map tiles, and map SVGs load from `assets.tarkov.dev`. The server caches every dataset and the API is rate-limited (see [`DATA_ARCHITECTURE.md`](DATA_ARCHITECTURE.md)).
+- **SVG maps by Shebuka**: the Streets of Tarkov, Interchange, Lighthouse, Shoreline, and Terminal maps come from [tarkov-dev-svg-maps](https://github.com/the-hideout/tarkov-dev-svg-maps), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They're shown unmodified apart from floor visibility, and are credited on the map.
 - **Map tiles** from `assets.tarkov.dev`, credited on each map as tarkov.dev lists them: Shebuka (Ground Zero, Customs, Factory, Reserve, Woods), [TarkovBOT.eu](https://tarkovbot.eu/) (Icebreaker), and tarkov.dev (The Lab, The Labyrinth).
 - **[Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki)** on Fandom, written by its contributors and licensed [CC BY-NC-SA](https://www.fandom.com/licensing). `get_wiki_page` adapts pages to plain text and the glossary's meanings are mostly written from wiki pages; every wiki result carries a credit line to keep with the text, and every glossary entry links its source. The tool reads a snapshot built from the wiki's published XML dump (the dump's date and checksum are in [`data/wiki/manifest.json`](data/wiki/manifest.json); currently 2026-11-12) and makes no requests to the wiki. Quest pages show the wiki's map and location pictures, loaded by the visitor's browser from the wiki's image host, each credited with its uploader (from the wiki's API, recorded in [`data/wiki/image-credits.json`](data/wiki/image-credits.json)), the wiki, and the licence.
 - **Other glossary sources**: a few entries cite [Tarkov Forge](https://tarkovforge.com/), Reddit threads, or [Game Rant](https://gamerant.com/).

@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { USER_LIMITS, PLAN_LIMITS } from "@/app/lib/durable/limits";
 import { MAX_BUILDS, MAX_STORED_BUILDS } from "@/app/lib/builds/limits";
 import { MAX_GROUPS, MAX_STORED_GROUPS } from "@/app/lib/item-groups/limits";
-import { MAX_PLANS, MAX_STORED_PLANS, PLAN_EDIT_LIMITS } from "@/app/lib/raid-planner/limits";
+import { MAX_PLANS, MAX_STORED_PLANS, PLAN_EDIT_LIMITS } from "@/app/lib/maps/limits";
 import { BUILD_STORE, createBuild, useBuilds } from "@/app/lib/builds/store";
 import { GROUP_STORE, createGroup } from "@/app/lib/item-groups/store";
-import { PLAN_STORE, createPlan, importPlans } from "@/app/lib/raid-planner/store";
+import { PLAN_STORE, createPlan, importPlans } from "@/app/lib/maps/store";
 import { readStore } from "@/app/lib/storage/versioned-store";
 import { capMessage } from "@/app/lib/storage/caps";
 import { planCapProblem } from "@/app/lib/account-sync/migration";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import type { RaidPlan } from "@/app/lib/maps/types";
 import { renderHook } from "./render-hook";
 
 const WEAPON = "5447a9cd4bdc2dbd208b4567";

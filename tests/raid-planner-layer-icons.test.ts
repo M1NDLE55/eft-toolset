@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BADGE_PATHS, ICON_ART, ICON_IDS, type IconId } from "@/app/lib/raid-planner/layer-icon-art";
+import { BADGE_PATHS, ICON_ART, ICON_IDS, type IconId } from "@/app/lib/maps/layer-icon-art";
 import {
   ensureLayerIconSprite,
   glyphColor,
@@ -8,11 +8,11 @@ import {
   iconSymbolId,
   layerIconId,
   layerIconSprite,
-} from "@/app/lib/raid-planner/layer-icons";
-import { getLayerGroups } from "@/app/lib/raid-planner/layer-options";
-import { buildLayer } from "@/app/lib/raid-planner/layers";
-import { getMapCRS } from "@/app/lib/raid-planner/coords";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+} from "@/app/lib/maps/layer-icons";
+import { getLayerGroups } from "@/app/lib/maps/layer-options";
+import { buildLayer } from "@/app/lib/maps/layers";
+import { getMapCRS } from "@/app/lib/maps/coords";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 
 const at = (x: number, z: number) => ({ x, y: 0, z });

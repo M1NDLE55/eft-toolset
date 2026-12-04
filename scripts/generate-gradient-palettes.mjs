@@ -12,9 +12,13 @@
  *   ink-title           the lightest stop
  *   accent family       the most colourful stop, moved into a readable lightness band
  *
+ * Rustic and Steel keep their own hand-made tokens (globals.css, appearance/steel.css) but get a
+ * gradient and texture too (BUILT_IN below), in the same colours, for the Smoked glass background.
+ *
  * Writes:
  *   src/app/lib/settings/gradient-palettes.ts  the gradients and their tokens, for the app
- *   src/app/appearance/gradients.css           html[data-palette="<id>"] token blocks
+ *   src/app/appearance/gradients.css           html[data-palette="<id>"] token blocks, and the
+ *                                              built-in palettes' backdrops
  *
  * Usage: node scripts/generate-gradient-palettes.mjs
  */
@@ -42,6 +46,15 @@ const GRADIENTS = [
   ["plum-ember", "Plum ember", "pixel-dither", 10, ["#290e15", "#8f302a", "#bc866c", "#8cbbc3", "#d9d3dd"]],
   ["shrine-gate", "Shrine gate", "crt-scanlines", 18, ["#10121e", "#2d1827", "#7c2d32", "#c57b72", "#e2d3ce"]],
   ["red-horizon", "Red horizon", "halftone", 14, ["#0b0b0b", "#7a2721", "#d6575e", "#eeb0bd", "#c2c7cd"]],
+];
+
+/**
+ * Rustic and Steel: [id, name, the rule their tokens sit under, texture, size, stops, base colour].
+ * Their stops run from the palette's base up through its accent to its title ink.
+ */
+const BUILT_IN = [
+  ["rustic", "Rustic", ":root", "film-grain", 5, ["#0e0e0e", "#2b2822", "#5f5541", "#9a8866", "#e6d9b8"], "#0e0e0e"],
+  ["steel", "Steel", ':root[data-palette="steel"]', "engraving", 9, ["#14181b", "#2b343c", "#5c6872", "#8a949e", "#b8ab7d"], "#14181b"],
 ];
 
 const toLin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -127,6 +140,7 @@ const glassThrough = (stops) => Math.min(Math.max(0.1 / Math.max(...stops.map(lu
 
 
 const UNITS = { "film-grain": "% lightness", "contour-bands": "% lightness" };
+const builtIn = BUILT_IN.map(([id, name, selector, effect, size, stops, base]) => ({ id, name, selector, effect, size, unit: UNITS[effect] ?? "px", stops, base }));
 const palettes = GRADIENTS.map(([id, name, effect, size, stops]) => ({ id, name, effect, size, unit: UNITS[effect] ?? "px", stops, tokens: tokens(stops) }));
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -136,6 +150,10 @@ writeFileSync(
   `${root}src/app/lib/settings/gradient-palettes.ts`,
   `// ${banner}\n\nexport const GRADIENT_PALETTES = ${JSON.stringify(
     palettes.map(({ id, name, effect, size, unit, stops, tokens: t }) => ({ id, name, effect, size, unit, stops, base: t.base })),
+    null,
+    2
+  )} as const;\n\n/** Rustic's and Steel's gradients: their tokens are their own, these only paint the Smoked glass background. */\nexport const BUILT_IN_GRADIENTS = ${JSON.stringify(
+    Object.fromEntries(builtIn.map(({ id, name, effect, size, unit, stops, base }) => [id, { id, name, effect, size, unit, stops, base }])),
     null,
     2
   )} as const;\n`
@@ -151,6 +169,14 @@ writeFileSync(
           Object.entries(p.tokens)
             .map(([k, v]) => `  --color-${k}: ${v};\n`)
             .join("") +
+          `  --backdrop: linear-gradient(to bottom, ${p.stops.map((s, i) => `${s} ${i * 25}%`).join(", ")});\n` +
+          `  --glass-through: ${glassThrough(p.stops)};\n}\n`
+      )
+      .join("") +
+    builtIn
+      .map(
+        (p) =>
+          `\n/* ${p.name}: its own tokens, this backdrop only */\n${p.selector} {\n` +
           `  --backdrop: linear-gradient(to bottom, ${p.stops.map((s, i) => `${s} ${i * 25}%`).join(", ")});\n` +
           `  --glass-through: ${glassThrough(p.stops)};\n}\n`
       )
