@@ -5,7 +5,6 @@ export const SETTINGS_SECTIONS = [
   { id: "account", title: "Account" },
   { id: "appearance", title: "Appearance" },
   { id: "home-screen", title: "Home screen" },
-  { id: "ai-assistants", title: "AI assistants" },
   { id: "data", title: "Your data" },
 ] as const;
 

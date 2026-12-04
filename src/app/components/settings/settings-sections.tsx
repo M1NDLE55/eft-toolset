@@ -2,9 +2,8 @@
 
 import Link from "@/app/lib/navigation/link";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Bot, Check, DatabaseBackup, House, Palette, UserRound, type LucideIcon } from "lucide-react";
+import { Check, DatabaseBackup, House, Palette, UserRound, type LucideIcon } from "lucide-react";
 import { LayoutPreview } from "@/app/components/home/layout-previews";
-import { CopySnippet } from "@/app/components/mcp/copy-snippet";
 import { AccountSection } from "@/app/components/settings/account-section";
 import { AppearanceSetting } from "@/app/components/settings/appearance-setting";
 import { useHydrated } from "@/app/lib/storage/use-store";
@@ -16,7 +15,6 @@ const ICONS: Record<SettingsSectionId, LucideIcon> = {
   account: UserRound,
   appearance: Palette,
   "home-screen": House,
-  "ai-assistants": Bot,
   data: DatabaseBackup,
 };
 
@@ -25,7 +23,6 @@ const DESCRIPTIONS: Record<SettingsSectionId, string> = {
     "Optional. Everything on this website works without an account. With one, your library is on every device you sign in on, and AI assistants can use EFT Toolset.",
   appearance: "How the whole site looks. Mix any style with any colours and comfort level; your content stays the same.",
   "home-screen": "Pick what the home page shows. Each one keeps the item search and links to every tool.",
-  "ai-assistants": "Connect Claude, ChatGPT, Cursor and other assistants to every tool. They sign in with your EFT Toolset account.",
   data: "Back up your groups, builds, plans and these settings to a file, or restore them. Signed in, groups, builds and plans are in your account, and quest progress and most preferences sync with it too.",
 };
 
@@ -105,15 +102,6 @@ function SectionControls({ id }: { id: SettingsSectionId }): ReactNode {
       return <AppearanceSetting />;
     case "home-screen":
       return <HomeScreenSetting />;
-    case "ai-assistants":
-      return (
-        <>
-          <CopySnippet template="{endpoint}" label="server URL" />
-          <Link href="/mcp" className={cn(linkClass, "inline-flex items-center gap-1.5 self-start")}>
-            Setup for each assistant <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
-        </>
-      );
     case "data":
       return (
         <Link href="/data" className={cn(linkClass, "self-start")}>
