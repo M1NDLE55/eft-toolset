@@ -25,7 +25,17 @@ export type TextureEffect =
   | "bayer-dither"
   | "pixel-dither"
   | "crt-scanlines"
-  | "halftone";
+  | "halftone"
+  | "snowfall"
+  | "snowflakes"
+  | "tartan"
+  | "candy-stripes"
+  | "baubles"
+  | "knit"
+  | "icing"
+  | "fairy-lights"
+  | "holly"
+  | "stars";
 
 export interface TextureSpec {
   effect: TextureEffect;
@@ -77,6 +87,74 @@ export function gradientRamp(stops: readonly string[]): Ramp {
 /** Dot-style textures: the mark at the centre of each cell, sized from the gradient there. */
 function cellCentre(x: number, y: number, p: number): [number, number] {
   return [Math.floor(x / p) * p + p / 2, Math.floor(y / p) * p + p / 2];
+}
+
+/** Distance from (px, py) to the segment a–b. */
+function segment(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const h = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy));
+  return Math.hypot(px - ax - dx * h, py - ay - dy * h);
+}
+
+/**
+ * Scattered motifs: at most one per p-sized cell, placed at random inside it but never across its
+ * edge, so a pixel only looks at its own cell. Returns undefined for an empty cell (chance is the
+ * share of cells with one), else the motif's centre and a random 0–1 for its size and turn.
+ */
+function scatter(x: number, y: number, p: number, room: number, chance: number, seed = 0) {
+  const gx = Math.floor(x / p);
+  const gy = Math.floor(y / p);
+  if (hash(gx + seed * 7919, gy - seed * 104729) >= chance) return undefined;
+  const spread = Math.max(p / 2 - room, 0) * 2;
+  return {
+    cx: gx * p + p / 2 + (hash(gx * 3 + 1, gy + seed) - 0.5) * spread,
+    cy: gy * p + p / 2 + (hash(gx + seed, gy * 3 + 2) - 0.5) * spread,
+    r: hash(gx * 5 + seed, gy * 7 + 3),
+  };
+}
+
+const vivids = new WeakMap<Ramp, RGB>();
+/** The gradient's most colourful tone (holly berries are red wherever they sit), worked out once per gradient. */
+function vivid(ramp: Ramp) {
+  let best = vivids.get(ramp);
+  if (best) return best;
+  let score = -1;
+  for (let i = 0; i <= 16; i++) {
+    const c = ramp(i / 16);
+    const chroma = Math.max(...c) - Math.min(...c);
+    if (chroma > score) [score, best] = [chroma, c];
+  }
+  vivids.set(ramp, best!);
+  return best!;
+}
+
+const lightEnds = new WeakMap<Ramp, RGB>();
+/** The lighter end of the gradient, worked out once per gradient. */
+function lightEnd(ramp: Ramp) {
+  let end = lightEnds.get(ramp);
+  if (!end) lightEnds.set(ramp, (end = lum(ramp(0)) > lum(ramp(1)) ? ramp(0) : ramp(1)));
+  return end;
+}
+
+/** Signed distance to a five-pointed star of outer radius r, point up (y down, as on screen). */
+function star5(px: number, py: number, r: number, inner: number) {
+  const k1x = 0.809016994375;
+  const k1y = -0.587785252292;
+  let x = Math.abs(px);
+  let y = -py;
+  let d = Math.max(k1x * x + k1y * y, 0) * 2;
+  x -= d * k1x;
+  y -= d * k1y;
+  d = Math.max(-k1x * x + k1y * y, 0) * 2;
+  x += d * k1x;
+  y -= d * k1y;
+  x = Math.abs(x);
+  y -= r;
+  const bax = inner * -k1y;
+  const bay = inner * k1x - 1;
+  const h = clamp((x * bax + y * bay) / (bax * bax + bay * bay), 0, r);
+  return Math.hypot(x - bax * h, y - bay * h) * Math.sign(y * bax - x * bay);
 }
 
 const PIXEL: Partial<Record<TextureEffect, Pixel>> = {
@@ -202,6 +280,191 @@ const PIXEL: Partial<Record<TextureEffect, Pixel>> = {
     const cc = ramp(((cu + cv) * s) / H);
     const R = (p / 2) * Math.sqrt(0.08 + 0.62 * lum(cc));
     return mix(c, mark(cc, 0.22), smooth(R + 0.6, R - 0.6, Math.hypot(u - cu, v - cv)));
+  },
+
+  // ---------- Christmas ----------
+
+  /** Soft flakes in two sizes: many small ones and a few large, nearer ones. */
+  snowfall(x, y, _t, c) {
+    let a = 0;
+    for (const [p, small, large, chance, seed] of [
+      [17, 0.7, 1.5, 0.75, 1],
+      [46, 1.8, 3.3, 0.6, 2],
+    ]) {
+      const flake = scatter(x, y, p, large + 1.5, chance, seed);
+      if (!flake) continue;
+      const R = small + (large - small) * flake.r;
+      a = Math.max(a, smooth(R + 1.1, R - 0.7, Math.hypot(x - flake.cx, y - flake.cy)) * (0.55 + 0.45 * flake.r));
+    }
+    return mix(c, mark(c, 0.4), a);
+  },
+  /** Six-armed flakes, each with a pair of side branches, at random sizes and turns. */
+  snowflakes(x, y, _t, c, ramp, H) {
+    const flake = scatter(x, y, 34, 10, 0.5);
+    if (!flake) return c;
+    const R = 5 + 4.5 * flake.r;
+    const dx = x - flake.cx;
+    const dy = y - flake.cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > R + 1.5) return c;
+    // Fold into one 60° sector around an arm lying along the x axis.
+    const angle = wrap(Math.atan2(dy, dx) + flake.r * Math.PI, Math.PI / 3) - Math.PI / 6;
+    const u = dist * Math.cos(angle);
+    const v = Math.abs(dist * Math.sin(angle));
+    const d = Math.min(segment(u, v, 0, 0, R, 0), segment(u, v, R * 0.5, 0, R * 0.75, R * 0.22));
+    return mix(c, mark(ramp(flake.cy / H), 0.36), smooth(1.15, 0.35, d));
+  },
+  /** A woven sett: dark and light bands both ways, with a 2/2 twill where they cross. */
+  tartan(x, y, _t, c) {
+    const band = (u: number) => {
+      const v = wrap(u, 48);
+      return v < 14 ? -0.34 : v >= 22 && v < 24 ? 0.55 : v >= 32 && v < 38 ? -0.16 : v >= 43 && v < 44 ? 0.35 : 0;
+    };
+    const across = band(y);
+    const down = band(x + 7);
+    const twill = wrap(Math.floor(x) + Math.floor(y), 4) < 2 ? across : down;
+    const k = (across + down) * 0.5 + twill * 0.25;
+    return k >= 0 ? mix(c, mark(c, 0.34), clamp(k)) : mix(c, BLACK, -k);
+  },
+  /** Broad diagonal stripes with a thin one between, like the twist of a candy cane. */
+  "candy-stripes"(x, y, _t, c) {
+    const v = wrap((x - y) * Math.SQRT1_2, 28);
+    const broad = smooth(-0.6, 0.6, v) * smooth(12.6, 11.4, v);
+    const thin = smooth(1.4, 0.5, Math.abs(v - 19));
+    return mix(c, mark(c, 0.26), Math.max(broad, thin * 0.8));
+  },
+  /** Hanging ornaments: a thread, a cap and a shaded ball with a glint. */
+  baubles(x, y, _t, c, ramp, H) {
+    const p = 44;
+    const row = Math.floor(y / p);
+    const off = row % 2 ? p / 2 : 0;
+    const gx = Math.floor((x - off) / p);
+    if (hash(gx, row) > 0.62) return c;
+    const R = 6.5 + 4 * hash(gx + 11, row * 5);
+    const cx = gx * p + off + p / 2;
+    const cy = row * p + p - R - 3 - (p - 2 * R - 12) * hash(gx * 2, row + 9);
+    const cc = ramp(cy / H);
+    const dx = x - cx;
+    const dy = y - cy;
+    const ball = smooth(R + 0.6, R - 0.6, Math.hypot(dx, dy));
+    const cap = Math.abs(dx) < R * 0.28 && dy > -R - 2.6 && dy < -R + 1 ? 1 : 0;
+    const thread = smooth(0.9, 0.2, Math.abs(dx)) * (y > row * p && dy < -R - 2.6 ? 1 : 0);
+    if (!ball && !cap && !thread) return c;
+    const lit = mix(mark(cc, 0.3), BLACK, clamp((dx * 0.55 + dy * 0.65) / R) * 0.28);
+    const glint = smooth(R * 0.26, R * 0.1, Math.hypot(dx + R * 0.38, dy + R * 0.38));
+    const body = mix(lit, mark(cc, 0.55), glint);
+    return mix(mix(c, mark(cc, 0.42), Math.max(cap, thread * 0.6)), body, ball);
+  },
+  /** Knitted stitches: columns of Vs, each leg a slanted, rounded loop. */
+  knit(x, y, _t, c) {
+    const w = 10;
+    const h = 9;
+    const u = wrap(x, w);
+    const v = wrap(y, h);
+    const lu = u < w / 2 ? u : w - u;
+    // The leg's own axes, leaning in towards the V's point at the bottom.
+    const px = lu - w * 0.27;
+    const py = v - h * 0.5;
+    const s = Math.sin(0.5);
+    const k = Math.cos(0.5);
+    const along = px * s + py * k;
+    const across = px * k - py * s;
+    const e = Math.hypot(along / (h * 0.62), across / (w * 0.23));
+    const loop = smooth(1.08, 0.86, e);
+    const puff = 1 - clamp(e);
+    return mix(mix(c, BLACK, 0.3), mix(c, mark(c, 0.26), 0.35 + 0.65 * puff), loop);
+  },
+  /** Piped icing: rows of scallops with a dot where each pair meets. */
+  icing(x, y, _t, c) {
+    const p = 18;
+    const gap = 26;
+    const row = Math.floor(y / gap);
+    const y0 = row * gap + 6;
+    const off = row % 2 ? p / 2 : 0;
+    const lx = wrap(x - off, p);
+    const dy = y - y0;
+    const arc = dy >= 0 ? Math.abs(Math.hypot(lx - p / 2, dy) - p / 2) : Math.hypot(Math.min(lx, p - lx), dy);
+    const dot = Math.hypot(Math.min(lx, p - lx), dy) - 1.9;
+    const a = Math.max(smooth(1.5, 0.6, arc), smooth(0.6, -0.6, dot));
+    return mix(c, mark(c, 0.34), a);
+  },
+  /** Strings of lights swagged across the page, each bulb glowing. */
+  "fairy-lights"(x, y, _t, c, ramp) {
+    const gap = 60;
+    const span = 140;
+    const sag = 16;
+    const row = Math.floor((y + 16) / gap);
+    const shift = row * 47;
+    const u = wrap(x + shift, span) / span;
+    const wireY = row * gap + sag * (1 - (2 * u - 1) ** 2);
+    const wire = smooth(0.9, 0.2, Math.abs(y - wireY));
+    // Bulbs every 20px along the string, hanging just below it.
+    const step = 20;
+    const bx = Math.round((x + shift) / step) * step - shift;
+    const bu = wrap(bx + shift, span) / span;
+    const by = row * gap + sag * (1 - (2 * bu - 1) ** 2) + 3;
+    const d = Math.hypot(x - bx, y - by);
+    const power = 0.55 + 0.45 * hash(Math.round((x + shift) / step), row);
+    const glowColour = lightEnd(ramp);
+    const core = smooth(2.6, 1.6, d);
+    const glow = Math.exp(-(d * d) / 42) * 0.55 * power;
+    const out = mix(c, mark(c, 0.3), wire * 0.8);
+    return mix(mix(out, mix(glowColour, WHITE, 0.15), glow), mix(glowColour, WHITE, 0.55), core * power);
+  },
+  /** Sprigs of holly: two scalloped leaves with a vein, and three berries. */
+  holly(x, y, _t, c, ramp, H) {
+    const sprig = scatter(x, y, 40, 17, 0.55, 3);
+    if (!sprig) return c;
+    const cc = ramp(sprig.cy / H);
+    const dx = x - sprig.cx;
+    const dy = y - sprig.cy;
+    if (dx * dx + dy * dy > 18 * 18) return c;
+    const turn = (sprig.r - 0.5) * 1.4;
+    let leaf = 0;
+    let vein = 0;
+    for (const side of [-1, 1]) {
+      const a = turn + side * 0.75 - Math.PI / 2;
+      const ax = Math.cos(a);
+      const ay = Math.sin(a);
+      const along = dx * ax + dy * ay - 7.5;
+      const across = -dx * ay + dy * ax;
+      const s = clamp(Math.abs(along) / 7.5);
+      const width = 4.4 * Math.sqrt(1 - s * s) * (0.72 + 0.36 * Math.abs(Math.cos(along * 0.85)));
+      leaf = Math.max(leaf, smooth(0.6, -0.6, Math.abs(across) - width) * smooth(8.2, 7.4, Math.abs(along)));
+      vein = Math.max(vein, smooth(0.7, 0.2, Math.abs(across)) * smooth(7, 5.5, Math.abs(along)));
+    }
+    // Berries in the gradient's brightest colour, ringed in shadow so they hold on any tone.
+    let berry = 0;
+    let rim = 0;
+    let shine = 0;
+    for (const [bx, by] of [
+      [-2.2, 1.6],
+      [2.2, 1.6],
+      [0, -1.1],
+    ]) {
+      const d = Math.hypot(dx - bx, dy - by);
+      berry = Math.max(berry, smooth(2.9, 2.1, d));
+      rim = Math.max(rim, smooth(3.6, 2.9, d) * smooth(1.9, 2.6, d));
+      shine = Math.max(shine, smooth(1, 0.4, Math.hypot(dx - bx + 0.8, dy - by + 0.8)));
+    }
+    const leafColour = mix(mark(cc, 0.24), mix(c, BLACK, 0.25), vein * 0.8);
+    const red = vivid(ramp);
+    const out = mix(mix(c, leafColour, leaf), mix(c, BLACK, 0.4), rim);
+    return mix(out, mix(mix(red, WHITE, 0.12), WHITE, shine * 0.6), berry);
+  },
+  /** Five-pointed stars of every size, with pinprick stars between. */
+  stars(x, y, _t, c, ramp, H) {
+    const big = scatter(x, y, 38, 9, 0.5, 4);
+    let a = 0;
+    let cc = c;
+    if (big) {
+      const R = 3.5 + 4.5 * big.r;
+      a = smooth(0.6, -0.6, star5(x - big.cx, y - big.cy, R, 0.42));
+      cc = ramp(big.cy / H);
+    }
+    const tiny = scatter(x, y, 13, 2, 0.28, 5);
+    if (tiny) a = Math.max(a, smooth(1.3, 0.3, Math.hypot(x - tiny.cx, y - tiny.cy)) * (0.4 + 0.6 * tiny.r));
+    return mix(c, mark(cc, 0.42), a);
   },
 };
 

@@ -5,7 +5,8 @@ import { GRADIENT_PALETTES } from "./gradient-palettes";
  * How the site looks, as five independent settings:
  * - Style: layout, type and navigation (Classic: top bar; Stash: left icon rail, title-bar panels).
  * - Colours: the palette every component draws from (globals.css tokens). Rustic and Steel, plus
- *   gradient palettes generated from textured gradients (scripts/generate-gradient-palettes.mjs).
+ *   gradient palettes generated from textured gradients (scripts/generate-gradient-palettes.mjs),
+ *   among them a Christmas set with festive textures.
  * - Background: Solid, or Smoked glass: the palette's gradient and texture behind every page, the
  *   page on a sheet of smoked glass. For the gradient palettes only: Rustic and Steel have no
  *   gradient, so they stay solid.
@@ -46,6 +47,16 @@ const TEXTURE_NAMES: Record<(typeof GRADIENT_PALETTES)[number]["effect"], string
   "pixel-dither": "Pixel dither",
   "crt-scanlines": "CRT scanlines",
   halftone: "Halftone",
+  snowfall: "Snowfall",
+  snowflakes: "Snowflakes",
+  tartan: "Tartan",
+  "candy-stripes": "Candy stripe",
+  baubles: "Bauble",
+  knit: "Knitted",
+  icing: "Piped icing",
+  "fairy-lights": "Fairy light",
+  holly: "Holly",
+  stars: "Starry",
 };
 
 type PaletteOption = Option & { themeColor: string; swatch: readonly string[]; gradient?: (typeof GRADIENT_PALETTES)[number] };

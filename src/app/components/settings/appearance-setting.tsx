@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import {
   applyBackground,
@@ -315,22 +315,33 @@ export function AppearanceSetting() {
       <Group
         id="appearance-colours"
         title="Colours"
-        description="The palette every page uses, with either style. Rustic and Steel are solid; the rest come from textured gradients and can show theirs behind the page (Background, below)."
+        description="The palette every page uses, with either style. Rustic and Steel are solid; the rest, the Christmas set among them, come from textured gradients and can show theirs behind the page (Background, below)."
         columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
         error={palette.error}
       >
-        {PALETTES.map((option) => (
-          <PaletteTile
-            key={option.id}
-            active={hydrated && palette.selected === option.id}
-            onChoose={() => palette.choose(option.id)}
-            name={option.name}
-            isDefault={option.id === PALETTE.defaultValue}
-            description={option.description}
-            swatch={option.swatch}
-            gradient={"gradient" in option}
-          />
-        ))}
+        {PALETTES.map((option, index) => {
+          const christmas = "gradient" in option && option.gradient.collection === "christmas";
+          const previous = PALETTES[index - 1];
+          const firstChristmas = christmas && !(previous && "gradient" in previous && previous.gradient.collection === "christmas");
+          return (
+            <Fragment key={option.id}>
+              {firstChristmas && (
+                <p aria-hidden className="col-span-full mt-2 text-3xs font-bold uppercase tracking-widest text-ink-low">
+                  Christmas
+                </p>
+              )}
+              <PaletteTile
+                active={hydrated && palette.selected === option.id}
+                onChoose={() => palette.choose(option.id)}
+                name={option.name}
+                isDefault={option.id === PALETTE.defaultValue}
+                description={option.description}
+                swatch={option.swatch}
+                gradient={"gradient" in option}
+              />
+            </Fragment>
+          );
+        })}
       </Group>
 
       <Group

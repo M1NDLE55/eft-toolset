@@ -14,6 +14,7 @@ export const GRADIENT_PALETTES = [
       "#dca29e",
       "#f4c99e"
     ],
+    "collection": "textured",
     "base": "#0f1120"
   },
   {
@@ -29,6 +30,7 @@ export const GRADIENT_PALETTES = [
       "#a09486",
       "#cec6b9"
     ],
+    "collection": "textured",
     "base": "#151210"
   },
   {
@@ -44,6 +46,7 @@ export const GRADIENT_PALETTES = [
       "#747883",
       "#222836"
     ],
+    "collection": "textured",
     "base": "#0f131b"
   },
   {
@@ -59,6 +62,7 @@ export const GRADIENT_PALETTES = [
       "#ebae7f",
       "#e76c28"
     ],
+    "collection": "textured",
     "base": "#0c1220"
   },
   {
@@ -74,6 +78,7 @@ export const GRADIENT_PALETTES = [
       "#b18886",
       "#d9ab9e"
     ],
+    "collection": "textured",
     "base": "#0c1220"
   },
   {
@@ -89,6 +94,7 @@ export const GRADIENT_PALETTES = [
       "#223225",
       "#080d09"
     ],
+    "collection": "textured",
     "base": "#101411"
   },
   {
@@ -104,6 +110,7 @@ export const GRADIENT_PALETTES = [
       "#99a455",
       "#5c6e3c"
     ],
+    "collection": "textured",
     "base": "#101506"
   },
   {
@@ -119,6 +126,7 @@ export const GRADIENT_PALETTES = [
       "#0f271a",
       "#060807"
     ],
+    "collection": "textured",
     "base": "#111312"
   },
   {
@@ -134,6 +142,7 @@ export const GRADIENT_PALETTES = [
       "#9dbb87",
       "#6f9558"
     ],
+    "collection": "textured",
     "base": "#0c1320"
   },
   {
@@ -149,6 +158,7 @@ export const GRADIENT_PALETTES = [
       "#a5a46e",
       "#e3d7a3"
     ],
+    "collection": "textured",
     "base": "#0d1512"
   },
   {
@@ -164,6 +174,7 @@ export const GRADIENT_PALETTES = [
       "#173d4a",
       "#091a24"
     ],
+    "collection": "textured",
     "base": "#09141b"
   },
   {
@@ -179,6 +190,7 @@ export const GRADIENT_PALETTES = [
       "#7a89a8",
       "#3e4f7a"
     ],
+    "collection": "textured",
     "base": "#0d1220"
   },
   {
@@ -194,6 +206,7 @@ export const GRADIENT_PALETTES = [
       "#595f6b",
       "#252932"
     ],
+    "collection": "textured",
     "base": "#101318"
   },
   {
@@ -209,6 +222,7 @@ export const GRADIENT_PALETTES = [
       "#bea6a4",
       "#8f939e"
     ],
+    "collection": "textured",
     "base": "#0d1220"
   },
   {
@@ -224,6 +238,7 @@ export const GRADIENT_PALETTES = [
       "#cda371",
       "#a8733f"
     ],
+    "collection": "textured",
     "base": "#0b1320"
   },
   {
@@ -239,6 +254,7 @@ export const GRADIENT_PALETTES = [
       "#d38d5c",
       "#eac18d"
     ],
+    "collection": "textured",
     "base": "#1a100b"
   },
   {
@@ -254,6 +270,7 @@ export const GRADIENT_PALETTES = [
       "#e28157",
       "#d55530"
     ],
+    "collection": "textured",
     "base": "#1e0e09"
   },
   {
@@ -269,6 +286,7 @@ export const GRADIENT_PALETTES = [
       "#8cbbc3",
       "#d9d3dd"
     ],
+    "collection": "textured",
     "base": "#1e0d11"
   },
   {
@@ -284,6 +302,7 @@ export const GRADIENT_PALETTES = [
       "#c57b72",
       "#e2d3ce"
     ],
+    "collection": "textured",
     "base": "#11121a"
   },
   {
@@ -299,6 +318,167 @@ export const GRADIENT_PALETTES = [
       "#eeb0bd",
       "#c2c7cd"
     ],
+    "collection": "textured",
     "base": "#131313"
+  },
+  {
+    "id": "silent-night",
+    "name": "Silent night",
+    "effect": "snowfall",
+    "size": 17,
+    "unit": "px",
+    "stops": [
+      "#0a1024",
+      "#16234a",
+      "#2e4677",
+      "#7f9cc4",
+      "#dfe8f4"
+    ],
+    "collection": "christmas",
+    "base": "#0d1220"
+  },
+  {
+    "id": "frosted-pine",
+    "name": "Frosted pine",
+    "effect": "snowflakes",
+    "size": 34,
+    "unit": "px",
+    "stops": [
+      "#0b1a14",
+      "#173a2b",
+      "#2f5e45",
+      "#8fb5a2",
+      "#e8f2ee"
+    ],
+    "collection": "christmas",
+    "base": "#0b1511"
+  },
+  {
+    "id": "highland-tartan",
+    "name": "Highland tartan",
+    "effect": "tartan",
+    "size": 48,
+    "unit": "px",
+    "stops": [
+      "#1a0b0e",
+      "#5c1420",
+      "#9b2335",
+      "#1f4a37",
+      "#0e2420"
+    ],
+    "collection": "christmas",
+    "base": "#1a0f11"
+  },
+  {
+    "id": "candy-cane",
+    "name": "Candy cane",
+    "effect": "candy-stripes",
+    "size": 28,
+    "unit": "px",
+    "stops": [
+      "#f6eeea",
+      "#f0c6c4",
+      "#d9545c",
+      "#a3172a",
+      "#4a0b14"
+    ],
+    "collection": "christmas",
+    "base": "#1e0d0d"
+  },
+  {
+    "id": "mulled-wine",
+    "name": "Mulled wine",
+    "effect": "baubles",
+    "size": 44,
+    "unit": "px",
+    "stops": [
+      "#1b0710",
+      "#4a1024",
+      "#7d1f35",
+      "#c0603e",
+      "#e9a35a"
+    ],
+    "collection": "christmas",
+    "base": "#1c0e14"
+  },
+  {
+    "id": "woolly-jumper",
+    "name": "Woolly jumper",
+    "effect": "knit",
+    "size": 10,
+    "unit": "px",
+    "stops": [
+      "#2a0b10",
+      "#8b1e2b",
+      "#e8dcc8",
+      "#2e5a3c",
+      "#12291b"
+    ],
+    "collection": "christmas",
+    "base": "#1e0d0f"
+  },
+  {
+    "id": "gingerbread",
+    "name": "Gingerbread",
+    "effect": "icing",
+    "size": 18,
+    "unit": "px",
+    "stops": [
+      "#2b170c",
+      "#5e3519",
+      "#9a5f2f",
+      "#c98e55",
+      "#f1e2cc"
+    ],
+    "collection": "christmas",
+    "base": "#1c0f08"
+  },
+  {
+    "id": "fairy-lights",
+    "name": "Fairy lights",
+    "effect": "fairy-lights",
+    "size": 20,
+    "unit": "px",
+    "stops": [
+      "#07090f",
+      "#14182a",
+      "#3a2c3a",
+      "#b07a3a",
+      "#f5d28a"
+    ],
+    "collection": "christmas",
+    "base": "#111317"
+  },
+  {
+    "id": "holly-berry",
+    "name": "Holly berry",
+    "effect": "holly",
+    "size": 40,
+    "unit": "px",
+    "stops": [
+      "#0c1a12",
+      "#1d3b26",
+      "#3e6b44",
+      "#a8222f",
+      "#e7c4b0"
+    ],
+    "collection": "christmas",
+    "base": "#0c1510"
+  },
+  {
+    "id": "star-of-wonder",
+    "name": "Star of wonder",
+    "effect": "stars",
+    "size": 38,
+    "unit": "px",
+    "stops": [
+      "#0a0a1f",
+      "#1b1840",
+      "#3d2e6b",
+      "#b58a3c",
+      "#f3dc9a"
+    ],
+    "collection": "christmas",
+    "base": "#101120"
   }
 ] as const;

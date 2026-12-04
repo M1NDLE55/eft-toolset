@@ -12,6 +12,8 @@ import { isSettingKey, SYNCED_PREFERENCES } from "@/app/lib/sharing/settings-key
 import { PREFERENCE_STORES } from "@/app/lib/account-sync/settings-sync";
 import { BACKUP_STORES, createBackup, parseBackup, applyRestore } from "@/app/lib/storage/backup";
 import { readStore } from "@/app/lib/storage/versioned-store";
+import { GRADIENT_PALETTES } from "@/app/lib/settings/gradient-palettes";
+import { paintTexture } from "@/app/lib/appearance/texture";
 
 const root = document.documentElement;
 const SETTINGS = [STYLE, PALETTE, COMFORT, BACKGROUND, WIDTH];
@@ -65,6 +67,25 @@ describe("appearance settings", () => {
         expect(rule).toMatch(/--backdrop: linear-gradient\(to bottom,/);
         expect(Number(rule.match(/--glass-through: ([\d.]+);/)?.[1])).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("include a set of ten Christmas palettes, each with its own texture drawn over the gradient", () => {
+    const christmas = GRADIENT_PALETTES.filter((gradient) => gradient.collection === "christmas");
+    expect(christmas).toHaveLength(10);
+    expect(new Set(christmas.map((gradient) => gradient.effect)).size).toBe(10);
+    const size = 120;
+    for (const spec of christmas) {
+      let painted: Uint8ClampedArray | undefined;
+      const ctx = {
+        createImageData: (width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4), width, height }),
+        putImageData: (image: ImageData) => (painted = image.data),
+        fillText: () => {},
+      } as unknown as Parameters<typeof paintTexture>[0];
+      paintTexture(ctx, spec, size, size);
+      // The gradient alone is flat along each row, so a row with more than one colour is texture.
+      const textured = Array.from({ length: size }, (_, y) => new Set(Array.from({ length: size }, (_, x) => painted!.slice((y * size + x) * 4, (y * size + x) * 4 + 3).join())).size > 1);
+      expect(textured.filter(Boolean).length, spec.id).toBeGreaterThan(size / 4);
     }
   });
 
