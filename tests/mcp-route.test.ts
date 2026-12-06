@@ -204,6 +204,34 @@ describe("MCP endpoint", () => {
     expect(ammoTool.description).toMatch(/flea at the 24-hour average/);
   });
 
+  it("takes a weapon's short name for the weapon when only its parts share it, and returns candidates otherwise", async () => {
+    // The game gives parts their weapon's short name ("AK-74" is the rifle and its muzzle brake).
+    const items = (fixtures.items as { data: { items: Record<string, Record<string, unknown>> } }).data.items;
+    Object.assign(items.mod, { shortName: "weapon-short", types: ["mods"] });
+
+    const weapon = await call("get_item", { item: "Rifle" });
+    expect(weapon.result.isError).toBeFalsy();
+    expect(weapon.data).toMatchObject({
+      name: "Test Rifle",
+      matchedBy: "shortName",
+      note: '"Rifle" is also the short name of Test Mod; chose the weapon, Test Rifle.',
+      otherMatches: ["Test Mod"],
+    });
+    const prices = await call("get_item_prices", { items: ["Rifle"] });
+    expect(prices.data.rows).toEqual([expect.objectContaining({ name: "Test Rifle" })]);
+    expect(prices.data.unresolved).toBeUndefined();
+
+    // Something other than a part shares it too: the caller picks, from candidates in the message and the error JSON.
+    Object.assign(items.key, { shortName: "weapon-short", types: ["keys"] });
+    clearTarkovResourceCache();
+    const ambiguous = await call("get_item", { item: "Rifle" });
+    expect(ambiguous.result.isError).toBe(true);
+    expect(ambiguous.text).toContain('"Rifle" could be any of: ');
+    expect(JSON.parse(ambiguous.result.content[1].text!)).toEqual({
+      error: { code: "invalid_input", retryable: false, details: { candidates: expect.arrayContaining(["Test Rifle", "Test Key", "Test Mod"]) } },
+    });
+  });
+
   it("prices item lists with counts, totals, and the Discord text the item groups page copies", async () => {
     const { data } = await call("get_item_prices", {
       items: [{ item: "Test Rifle", count: 2 }, "Test Mod", "zzzz qqqq"],
