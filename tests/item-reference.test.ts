@@ -101,6 +101,56 @@ describe("item reference matching", () => {
     expect(resolveItemReference(index, "red")).toMatchObject({ matchedBy: "search", item: { name: "TerraGroup Labs keycard (Red)" } });
   });
 
+  it("resolves a short name a weapon shares only with its own parts to the weapon, given item types", () => {
+    // As in tarkov.dev: the game gives many parts their weapon's short name.
+    const types: Record<string, string[]> = {
+      "Kalashnikov AK-74 5.45x39 assault rifle": ["gun", "wearable"],
+      "AK-74 5.45x39 muzzle brake": ["mods"],
+      "Colt M4A1 5.56x45 assault rifle": ["gun", "wearable"],
+      "M4A1 5.56x45 upper receiver": ["mods"],
+      "M4A1 front sight with gas block": ["mods"],
+      "Desert Tech MDR 5.56x45 assault rifle": ["gun"],
+      "Desert Tech MDR 7.62x51 assault rifle": ["gun"],
+      "MDR handguard (FDE)": ["mods"],
+      // Signal cartridges are typed as guns too.
+      "TerraGroup Labs keycard (Red)": ["keys"],
+      "RSP-30 reactive signal cartridge (Red)": ["gun", "specialSlot"],
+      "26x75mm flare cartridge (Red)": ["ammo"],
+    };
+    const weapons = indexCatalog([
+      entry("AK-74 5.45x39 muzzle brake", "AK-74"),
+      entry("Kalashnikov AK-74 5.45x39 assault rifle", "AK-74"),
+      entry("Colt M4A1 5.56x45 assault rifle", "M4A1"),
+      entry("M4A1 5.56x45 upper receiver", "M4A1"),
+      entry("M4A1 front sight with gas block", "M4A1"),
+      entry("Desert Tech MDR 5.56x45 assault rifle", "MDR"),
+      entry("Desert Tech MDR 7.62x51 assault rifle", "MDR"),
+      entry("MDR handguard (FDE)", "MDR"),
+      entry("TerraGroup Labs keycard (Red)", "Red"),
+      entry("RSP-30 reactive signal cartridge (Red)", "Red"),
+      entry("26x75mm flare cartridge (Red)", "Red"),
+    ]);
+    const typesOf = (item: { name: string }) => types[item.name];
+    // Without types, as before: the rifle and its muzzle brake are both candidates.
+    expect(matchItemReference(weapons, "AK-74")).toMatchObject({ status: "ambiguous" });
+    expect(matchItemReference(weapons, "AK-74", { typesOf })).toEqual({
+      status: "found",
+      item: expect.objectContaining({ name: "Kalashnikov AK-74 5.45x39 assault rifle" }),
+      matchedBy: "shortName",
+      alternatives: ["AK-74 5.45x39 muzzle brake"],
+      assumed: '"AK-74" is also the short name of AK-74 5.45x39 muzzle brake; chose the weapon, Kalashnikov AK-74 5.45x39 assault rifle.',
+    });
+    expect(matchItemReference(weapons, "m4a1", { typesOf })).toMatchObject({
+      status: "found",
+      item: { name: "Colt M4A1 5.56x45 assault rifle" },
+      assumed: expect.stringContaining("M4A1 5.56x45 upper receiver, M4A1 front sight with gas block; chose the weapon"),
+    });
+    // Two weapons share it: still the caller's choice.
+    expect(matchItemReference(weapons, "MDR", { typesOf })).toMatchObject({ status: "ambiguous" });
+    // Something other than a part shares it: a keycard and a flare aren't parts of the signal cartridge.
+    expect(matchItemReference(weapons, "red", { typesOf })).toMatchObject({ status: "ambiguous" });
+  });
+
   it("lists the weapons a shared short name most plausibly means, not only the parts that carry it", () => {
     const guns = indexCatalog([
       entry("Mosin Rifle 7.62x54R 5-round magazine", "Mosin"),
