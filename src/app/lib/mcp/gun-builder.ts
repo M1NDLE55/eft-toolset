@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
+import { MODE_LABEL } from "@/components/game-mode/mode";
 import { getPreset } from "@/app/lib/api/tarkov-server";
 import type { BuildNode } from "@/app/lib/types/gunBuilder";
 import { filterCatalog } from "@/app/lib/search/filter-catalog";
@@ -461,7 +462,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
               discordText: formatShoppingList(list, {
                 buildName: build.name,
                 weaponName: itemName(data.lookup, build.weaponId),
-                modeLabel: gameMode === "pve" ? "PVE" : "PVP",
+                modeLabel: MODE_LABEL[gameMode],
               }),
             }
           : {}),

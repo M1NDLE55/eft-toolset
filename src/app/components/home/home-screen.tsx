@@ -78,7 +78,7 @@ function SearchFirst() {
     <div className="flex w-full max-w-3xl flex-col items-center gap-5 pt-8 sm:pt-12">
       <Image src="/black-logo.svg" alt="" height={110} width={300} priority className="h-auto w-full max-w-75 invert" />
       <p className="max-w-xl text-center text-sm text-ink-mid">
-        Fast, free tools for Escape from Tarkov. Live tarkov.dev data for PVP and PVE, saved locally, shareable by link.
+        Fast, free tools for Escape from Tarkov. Live tarkov.dev data for PVP, PVE and seasonal PVP, saved locally, shareable by link.
       </p>
       <div className="w-full max-w-2xl">
         <HomeSearch autoFocus />
@@ -103,18 +103,21 @@ function MarketBoard() {
 function MapsFirst() {
   return (
     <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
+      {/* The search sits beside the title while both fit on one line, and below it otherwise. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-[2_1_22rem]">
           <p className="text-2xl font-black uppercase tracking-widest text-ink-title">Where are you dropping?</p>
           <p className="mt-1 text-sm text-ink-muted">Open a map and draw on it, or brief a raid with your quests.</p>
         </div>
-        <div className="w-full md:max-w-sm">
+        <div className="max-w-sm min-w-0 flex-[1_1_20rem]">
           <HomeSearch placeholder="Search items" />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <MapsGrid />
-        <PlansPanel />
+      {/* Maps and sketches side by side while the maps get three columns and the panel its title
+          (em of the text-xs labels, so this follows Comfort's text size); otherwise stacked. */}
+      <div className="flex flex-wrap items-stretch gap-3 text-xs">
+        <MapsGrid className="min-w-0 flex-[2_1_35em]" />
+        <PlansPanel className="flex-[1_1_18em]" />
       </div>
       <ToolLinks compact />
     </div>

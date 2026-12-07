@@ -1,6 +1,7 @@
 import type { GameMode } from "@/components/game-mode/mode";
 
-const OTHER_MODE: Record<GameMode, GameMode> = { regular: "pve", pve: "regular" };
+// Where to look for a quest this mode doesn't have: seasonal PVP's quests are PVP's.
+const OTHER_MODE: Record<GameMode, GameMode> = { regular: "pve", pve: "regular", "pvp-season": "regular" };
 
 // Zone quests have a copy in each mode, told apart only by this suffix.
 const ZONE_SUFFIX = /-(pvp|pve)-zone$/;

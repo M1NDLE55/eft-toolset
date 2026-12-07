@@ -111,7 +111,8 @@ export function Panel({
   const id = `home-${href.slice(1)}`;
   return (
     <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-3 border border-line bg-panel p-4", className)}>
-      <div className="flex items-center justify-between gap-3">
+      {/* The hint drops below the title rather than cut it short. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id={id} className="min-w-0">
           <Link
             href={href}
@@ -388,10 +389,11 @@ export function PlansPanel({ className }: { className?: string }) {
             href={documentPath(documentKind(latest), latest.id, false)}
             onPointerEnter={() => warm(latest)}
             onFocus={() => warm(latest)}
-            className={cn("group flex flex-col gap-2", focus)}
+            // Side by side when the panel is wide (below the maps), stacked when it's a column.
+            className={cn("group flex flex-wrap items-start gap-x-4 gap-y-2 text-xs", focus)}
           >
-            <PlanThumbnail plan={latest} className="transition-colors group-hover:border-accent" />
-            <span className="flex flex-col gap-0.5">
+            <PlanThumbnail plan={latest} className="max-w-[28em] flex-[1_1_18em] transition-colors group-hover:border-accent" />
+            <span className="flex min-w-0 flex-[1_1_12em] flex-col gap-0.5">
               <span className="truncate text-sm font-semibold text-ink-strong group-hover:text-ink-title">
                 {latest.name || "Untitled"}
               </span>
@@ -545,7 +547,7 @@ export function MarketBoardPanels() {
   );
 }
 
-export function MapsGrid() {
+export function MapsGrid({ className }: { className?: string }) {
   const hydrated = useHydrated();
   const plans = usePlans();
   const { gameMode } = useGameMode();
@@ -553,7 +555,9 @@ export function MapsGrid() {
   for (const plan of plans) counts.set(plan.mapKey, (counts.get(plan.mapKey) ?? 0) + 1);
 
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+    // As many columns as fit the longest single-word name (Interchange), in em of the names' own size,
+    // so the grid follows Comfort's text size rather than the window.
+    <ul className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(100%,11em),1fr))] content-start gap-2 text-xs", className)}>
       {mapConfigs.map((config) => {
         const count = hydrated ? (counts.get(config.key) ?? 0) : 0;
         const levels = config.floors.length + 1;
@@ -571,7 +575,7 @@ export function MapsGrid() {
               )}
             >
               <span className="flex items-start justify-between gap-2">
-                <span className="line-clamp-2 text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">
+                <span className="line-clamp-2 min-w-0 break-words text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">
                   {config.name}
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
@@ -589,7 +593,16 @@ export function MapsGrid() {
 
 export function ToolLinks({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
-    <nav aria-label="Tools" className={cn("grid w-full grid-cols-1 gap-3", compact ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2", className)}>
+    // Compact cards take as many columns as fit their longest word (Interactive) beside the icon and
+    // arrow, sized in em of the titles so Comfort's text size can't squeeze them.
+    <nav
+      aria-label="Tools"
+      className={cn(
+        "grid w-full gap-3 text-xs",
+        compact ? "grid-cols-[repeat(auto-fill,minmax(min(100%,14.5em),1fr))]" : "grid-cols-1 sm:grid-cols-2",
+        className
+      )}
+    >
       {appLinks.map((link) => {
         const Icon = toolIcons[link.href as keyof typeof toolIcons];
         return (
@@ -597,7 +610,7 @@ export function ToolLinks({ compact = false, className }: { compact?: boolean; c
             key={link.href}
             href={link.href}
             className={cn(
-              "group flex items-start gap-4 border border-line bg-panel p-4 transition-colors hover:border-accent hover:bg-accent-deep",
+              "group flex min-w-0 items-start gap-4 border border-line bg-panel p-4 transition-colors hover:border-accent hover:bg-accent-deep",
               compact && "items-center gap-3 p-3",
               focus
             )}
@@ -611,7 +624,7 @@ export function ToolLinks({ compact = false, className }: { compact?: boolean; c
               <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">{link.title}</span>
+              <span className="break-words text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">{link.title}</span>
               {!compact && <span className="text-sm text-ink-muted">{link.description}</span>}
             </span>
             <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />

@@ -99,9 +99,20 @@ describe("quest progress", () => {
     expect(progress()).toEqual({
       regular: { completed: ["a"], objectives: [], level: null, faction: null },
       pve: { completed: ["b"], objectives: ["o"], level: 12, faction: "USEC" },
+      "pvp-season": { completed: [], objectives: [], level: null, faction: null },
     });
     localStorage.setItem(QUEST_PROGRESS_STORE.key, JSON.stringify({ version: 1, data: "broken" }));
     expect(progress()).toEqual(QUEST_PROGRESS_STORE.defaultValue());
+  });
+
+  it("gives progress saved before seasonal PVP an empty season", () => {
+    const pve = { completed: ["b"], objectives: ["o"], level: 12, faction: "USEC" };
+    const empty = { completed: [], objectives: [], level: null, faction: null };
+    localStorage.setItem(QUEST_PROGRESS_STORE.key, JSON.stringify({ version: 1, data: { regular: { ...empty, completed: ["a"] }, pve } }));
+    expect(progress()).toEqual({ regular: { ...empty, completed: ["a"] }, pve, "pvp-season": empty });
+    setPlayerLevel("pvp-season", 7);
+    expect(progress()["pvp-season"].level).toBe(7);
+    expect(progress().pve).toEqual(pve);
   });
 
   it("is backed up and restored, replacing rather than merging", () => {

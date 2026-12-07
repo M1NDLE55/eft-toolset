@@ -7,7 +7,7 @@ import { formatRoubles, plural } from "./format";
 export const QUEST_HUB_NAME = "Quests";
 export const QUEST_HUB_TITLE = "Tarkov Quest Tracker: Every Quest, Items Needed & Chains";
 export const QUEST_HUB_DESCRIPTION =
-  "Every Escape from Tarkov quest by trader, map and level, with what's available to you now, every item to keep (found in raid marked), each trader's quest chain, and progress saved in your browser for PVP and PVE.";
+  "Every Escape from Tarkov quest by trader, map and level, with what's available to you now, every item to keep (found in raid marked), each trader's quest chain, and progress saved in your browser for PVP, PVE and seasonal PVP.";
 
 const MAX_DESCRIPTION = 160;
 const MAX_LISTED = 4;
@@ -497,7 +497,7 @@ export function questHubFaq(list: QuestList | null): FaqEntry[] {
     {
       question: "How does the quest tracker work?",
       answer:
-        "Mark quests complete and the tracker works out what's available to you now from each quest's prerequisites, your level and your faction. Completing a quest also marks the quests it needed first. Progress is saved in this browser, separately for PVP and PVE.",
+        "Mark quests complete and the tracker works out what's available to you now from each quest's prerequisites, your level and your faction. Completing a quest also marks the quests it needed first. Progress is saved in this browser, separately for PVP, PVE and seasonal PVP.",
     },
     {
       question: "Which items should I keep for quests?",
@@ -515,9 +515,9 @@ export function questHubFaq(list: QuestList | null): FaqEntry[] {
     });
   }
   entries.push({
-    question: "Are PVP and PVE quests the same?",
+    question: "Are PVP, PVE and seasonal quests the same?",
     answer:
-      "Mostly. Each mode has a few quests of its own, such as the PVP and PVE zone quests, and some objectives and rewards differ. Use the PVP / PVE switch in the header: the list, your progress and the items needed all follow it.",
+      "Mostly. Each mode has a few quests of its own, such as the PVP and PVE zone quests, and some objectives and rewards differ. A season's character starts its quests from zero. Use the game mode switch in the header: the list, your progress and the items needed all follow it.",
   });
   return entries;
 }

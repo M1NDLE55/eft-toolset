@@ -42,7 +42,7 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
     {
       question: "Are the ammo prices live?",
       answer:
-        "Yes. Each round shows the cheapest current price from a trader or the flea market, for PVP or PVE depending on the switch in the header. Rounds no one sells are marked loot only.",
+        "Yes. Each round shows the cheapest current price from a trader or the flea market, for PVP, PVE or seasonal PVP depending on the switch in the header. Rounds no one sells are marked loot only.",
     },
   ];
   return (

@@ -1,3 +1,4 @@
+import { briefingStartPath, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import Link from "@/app/lib/navigation/link";
 import { ChevronDown } from "lucide-react";
 import type { MapConfig } from "@/app/lib/maps/types";
@@ -52,7 +53,7 @@ export function MapGuideStrip({ config }: { config: MapConfig }) {
       href={`#${MAP_GUIDE_ID}`}
       className={`${MAP_GUIDE_STRIP_CLASS} flex items-center justify-center gap-2 border-t border-line bg-base text-3xs font-bold uppercase tracking-widest text-accent hover:text-accent-hi focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent`}
     >
-      {config.name} extracts, bosses and keys
+      {config.name} extracts, bosses, keys and quests
       <ChevronDown className="h-4 w-4" aria-hidden />
     </a>
   );
@@ -170,6 +171,22 @@ export function MapGuide({
             </ul>
           </section>
         )}
+
+        <section aria-labelledby="map-quests" className="flex flex-col gap-2">
+          <h2 id="map-quests" className={heading}>
+            {name} quests
+          </h2>
+          <p className="text-sm text-ink-mid">
+            <Link href={mapQuestsPath(config.key)} className="text-accent-hi underline underline-offset-2">
+              See every quest on {name}
+            </Link>{" "}
+            with the keys it needs, or{" "}
+            <Link href={briefingStartPath(config.key)} className="text-accent-hi underline underline-offset-2">
+              plan a {name} raid around your quests
+            </Link>
+            : the map with their objectives marked, each quest&apos;s steps, and the keys and items to bring.
+          </p>
+        </section>
 
         {faq.length > 0 && (
           <FaqSection id="map-faq" title={`${name} questions`} entries={faq} />

@@ -4,7 +4,7 @@ import { platform } from "@/app/lib/server/platform";
 import { PRICE_SOCKET_PATH } from "./live-protocol";
 
 /**
- * GET /api/prices/live?mode=<regular|pve>: a page's live price socket, held by the mode's refresher
+ * GET /api/prices/live?mode=<regular|pve|pvp-season>: a page's live price socket, held by the mode's refresher
  * (data-refresh-do.ts). Anonymous: it carries only the public price version. The Origin must be this
  * site, and connects count against the per-IP socket limit like the plan sockets.
  */

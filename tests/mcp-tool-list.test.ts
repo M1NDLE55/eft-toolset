@@ -7,10 +7,11 @@ import { mcpPost as POST } from "./mcp-post";
 // can't do without, and look for something to trim first.
 // 43 KB with get_data_status (under 1 KB); the shared dataAsOf and dataNotice fields are left out of each tool.
 // 58 KB with the thirteen account tools (library, links, live plans, reports; about 15 KB together).
+// Seasonal PVP adds "pvp-season" to every tool's gameMode, in and out.
 // The budget is for a signed-in caller, who gets the full list; a signed-out caller (only where
 // MCP sign-in is off) gets it without the tools and fields that need an account.
-const TOOL_LIST_BUDGET_BYTES = 58_500;
-const SIGNED_OUT_BUDGET_BYTES = 44_500;
+const TOOL_LIST_BUDGET_BYTES = 59_000;
+const SIGNED_OUT_BUDGET_BYTES = 45_000;
 const TOOL_BUDGET_BYTES = 4_500;
 
 afterEach(() => {

@@ -30,6 +30,7 @@ import { Route as BriefingIndexRouteImport } from './routes/briefing/index'
 import { Route as BriefingPlanRouteImport } from './routes/briefing/$plan'
 import { Route as BriefingGoRouteImport } from './routes/briefing/go'
 import { Route as FleaMarketPveRouteImport } from './routes/flea-market/pve'
+import { Route as FleaMarketSeasonalRouteImport } from './routes/flea-market/seasonal'
 import { Route as GunBuilderIndexRouteImport } from './routes/gun-builder/index'
 import { Route as GunBuilderCompareRouteImport } from './routes/gun-builder/compare'
 import { Route as ItemGroupsIndexRouteImport } from './routes/item-groups/index'
@@ -44,6 +45,7 @@ import { Route as PoliciesDisclaimerAndUsePolicyRouteImport } from './routes/pol
 import { Route as QuestsIndexRouteImport } from './routes/quests/index'
 import { Route as QuestsSlugRouteImport } from './routes/quests/$slug'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as BriefingMapMapRouteImport } from './routes/briefing/map/$map'
 import { Route as BriefingPPlanIdRouteImport } from './routes/briefing/p/$planId'
 import { Route as GunBuilderBuildIndexRouteImport } from './routes/gun-builder/$build/index'
 import { Route as GunBuilderBuildListRouteImport } from './routes/gun-builder/$build/list'
@@ -161,6 +163,11 @@ const FleaMarketPveRoute = FleaMarketPveRouteImport.update({
   path: '/flea-market/pve',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FleaMarketSeasonalRoute = FleaMarketSeasonalRouteImport.update({
+  id: '/flea-market/seasonal',
+  path: '/flea-market/seasonal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GunBuilderIndexRoute = GunBuilderIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -231,6 +238,11 @@ const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BriefingMapMapRoute = BriefingMapMapRouteImport.update({
+  id: '/map/$map',
+  path: '/map/$map',
+  getParentRoute: () => BriefingRouteRoute,
 } as any)
 const BriefingPPlanIdRoute = BriefingPPlanIdRouteImport.update({
   id: '/p/$planId',
@@ -308,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/briefing/$plan': typeof BriefingPlanRoute
   '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
+  '/flea-market/seasonal': typeof FleaMarketSeasonalRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
@@ -324,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/keys/': typeof KeysIndexRoute
   '/maps/': typeof MapsIndexRoute
   '/quests/': typeof QuestsIndexRoute
+  '/briefing/map/$map': typeof BriefingMapMapRoute
   '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
@@ -348,6 +362,7 @@ export interface FileRoutesByTo {
   '/briefing/$plan': typeof BriefingPlanRoute
   '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
+  '/flea-market/seasonal': typeof FleaMarketSeasonalRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
@@ -364,6 +379,7 @@ export interface FileRoutesByTo {
   '/keys': typeof KeysIndexRoute
   '/maps': typeof MapsIndexRoute
   '/quests': typeof QuestsIndexRoute
+  '/briefing/map/$map': typeof BriefingMapMapRoute
   '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
@@ -397,6 +413,7 @@ export interface FileRoutesById {
   '/briefing/$plan': typeof BriefingPlanRoute
   '/briefing/go': typeof BriefingGoRoute
   '/flea-market/pve': typeof FleaMarketPveRoute
+  '/flea-market/seasonal': typeof FleaMarketSeasonalRoute
   '/gun-builder/compare': typeof GunBuilderCompareRoute
   '/item-groups/$group': typeof ItemGroupsGroupRoute
   '/item/$itemName': typeof ItemItemNameRoute
@@ -413,6 +430,7 @@ export interface FileRoutesById {
   '/keys/': typeof KeysIndexRoute
   '/maps/': typeof MapsIndexRoute
   '/quests/': typeof QuestsIndexRoute
+  '/briefing/map/$map': typeof BriefingMapMapRoute
   '/briefing/p/$planId': typeof BriefingPPlanIdRoute
   '/gun-builder/$build/list': typeof GunBuilderBuildListRoute
   '/gun-builder/best/$weapon': typeof GunBuilderBestWeaponRoute
@@ -447,6 +465,7 @@ export interface FileRouteTypes {
     | '/briefing/$plan'
     | '/briefing/go'
     | '/flea-market/pve'
+    | '/flea-market/seasonal'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
@@ -463,6 +482,7 @@ export interface FileRouteTypes {
     | '/keys/'
     | '/maps/'
     | '/quests/'
+    | '/briefing/map/$map'
     | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
@@ -487,6 +507,7 @@ export interface FileRouteTypes {
     | '/briefing/$plan'
     | '/briefing/go'
     | '/flea-market/pve'
+    | '/flea-market/seasonal'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
@@ -503,6 +524,7 @@ export interface FileRouteTypes {
     | '/keys'
     | '/maps'
     | '/quests'
+    | '/briefing/map/$map'
     | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
@@ -535,6 +557,7 @@ export interface FileRouteTypes {
     | '/briefing/$plan'
     | '/briefing/go'
     | '/flea-market/pve'
+    | '/flea-market/seasonal'
     | '/gun-builder/compare'
     | '/item-groups/$group'
     | '/item/$itemName'
@@ -551,6 +574,7 @@ export interface FileRouteTypes {
     | '/keys/'
     | '/maps/'
     | '/quests/'
+    | '/briefing/map/$map'
     | '/briefing/p/$planId'
     | '/gun-builder/$build/list'
     | '/gun-builder/best/$weapon'
@@ -581,6 +605,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   AdminStatsRoute: typeof AdminStatsRoute
   FleaMarketPveRoute: typeof FleaMarketPveRoute
+  FleaMarketSeasonalRoute: typeof FleaMarketSeasonalRoute
   PoliciesDisclaimerAndUsePolicyRoute: typeof PoliciesDisclaimerAndUsePolicyRoute
   SCodeRoute: typeof SCodeRoute
 }
@@ -734,6 +759,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FleaMarketPveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flea-market/seasonal': {
+      id: '/flea-market/seasonal'
+      path: '/flea-market/seasonal'
+      fullPath: '/flea-market/seasonal'
+      preLoaderRoute: typeof FleaMarketSeasonalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gun-builder/': {
       id: '/gun-builder/'
       path: '/'
@@ -831,6 +863,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/briefing/map/$map': {
+      id: '/briefing/map/$map'
+      path: '/map/$map'
+      fullPath: '/briefing/map/$map'
+      preLoaderRoute: typeof BriefingMapMapRouteImport
+      parentRoute: typeof BriefingRouteRoute
     }
     '/briefing/p/$planId': {
       id: '/briefing/p/$planId'
@@ -930,6 +969,7 @@ interface BriefingRouteRouteChildren {
   BriefingPlanRoute: typeof BriefingPlanRoute
   BriefingGoRoute: typeof BriefingGoRoute
   BriefingIndexRoute: typeof BriefingIndexRoute
+  BriefingMapMapRoute: typeof BriefingMapMapRoute
   BriefingPPlanIdRoute: typeof BriefingPPlanIdRoute
 }
 
@@ -937,6 +977,7 @@ const BriefingRouteRouteChildren: BriefingRouteRouteChildren = {
   BriefingPlanRoute: BriefingPlanRoute,
   BriefingGoRoute: BriefingGoRoute,
   BriefingIndexRoute: BriefingIndexRoute,
+  BriefingMapMapRoute: BriefingMapMapRoute,
   BriefingPPlanIdRoute: BriefingPPlanIdRoute,
 }
 
@@ -1065,6 +1106,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   AdminStatsRoute: AdminStatsRoute,
   FleaMarketPveRoute: FleaMarketPveRoute,
+  FleaMarketSeasonalRoute: FleaMarketSeasonalRoute,
   PoliciesDisclaimerAndUsePolicyRoute: PoliciesDisclaimerAndUsePolicyRoute,
   SCodeRoute: SCodeRoute,
 }

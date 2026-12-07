@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { FLEA_STATUS, PRICE_BASIS } from "./item-projection";
 
 // Output schemas name the fields clients can rely on. Objects stay open so later additions
@@ -13,7 +14,7 @@ const num = z.number();
 const maybeNum = z.number().nullable();
 const bool = z.boolean();
 const list = <T extends z.ZodType>(entry: T) => z.array(entry);
-const gameMode = z.enum(["regular", "pve"]);
+const gameMode = z.enum(GAME_MODES);
 const warnings = list(text).optional();
 
 /**

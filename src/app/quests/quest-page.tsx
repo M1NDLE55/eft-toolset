@@ -1,7 +1,9 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, Radar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { briefingStartPath, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { chip, heading, QuestBadges } from "@/app/components/quests/quest-bits";
 import { isAnyMapQuest, QuestBody, questMetaParts } from "@/app/components/quests/quest-body";
 import { FaqSection } from "@/app/components/seo/faq-section";
@@ -97,6 +99,20 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           </nav>
         }
         title={name}
+        actions={
+          // Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other
+          // mode has: this mode's briefing doesn't have it.
+          pages.length > 0 &&
+          !otherMode && (
+            <Button asChild>
+              <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
+                <Radar aria-hidden />
+                Plan a raid with this quest
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          )
+        }
         media={
           quest.image && (
             <PageMedia className="hidden sm:flex">
@@ -139,6 +155,9 @@ export function QuestPage({ data }: { data: QuestPageData }) {
               <span key={page} className="contents">
                 <Link href={`/maps/${page}`} className={chip}>
                   {mapName} map
+                </Link>
+                <Link href={mapQuestsPath(page)} className={chip}>
+                  {mapName} quests
                 </Link>
                 {withKeys.has(page) && (
                   <Link href={`/keys/${page}`} className={chip}>

@@ -3,10 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { questSitemapEntries } from "@/app/lib/seo/sitemap-quests";
 import { wikiLastEdited, wikiSnapshotDate } from "@/app/lib/wiki/snapshot";
 
-const quest = (name: string, slug: string | null) => ({ name, slug });
+const quest = (name: string, slug: string | null, maps: string[] = []) => ({ name, slug, maps });
 
 const LISTS = {
-  regular: [quest("Debut", "debut"), quest("Delivery From the Past", "delivery-from-the-past"), quest("Shooter Born in Heaven", null), quest("Zone", "zone-pvp-zone")],
+  regular: [
+    quest("Debut", "debut", ["customs"]),
+    quest("Delivery From the Past", "delivery-from-the-past", ["customs", "factory"]),
+    quest("Shooter Born in Heaven", null, ["night-factory"]),
+    quest("Zone", "zone-pvp-zone"),
+  ],
   pve: [quest("Debut", "debut"), quest("Zone", "zone-pve-zone"), quest("Only In PVE", "only-in-pve"), quest("Shortage", "shortage")],
 };
 
@@ -25,7 +30,10 @@ vi.mock("@/app/lib/api/tarkov-server", () => ({
     ]),
   }),
   getAllAmmo: async () => [],
-  getQuestList: async (gameMode: "regular" | "pve") => ({ quests: LISTS[gameMode] }),
+  getQuestList: async (gameMode: "regular" | "pve") => ({
+    quests: LISTS[gameMode],
+    maps: { "night-factory": { key: "night-factory", name: "Night Factory", page: "factory" } },
+  }),
 }));
 vi.mock("@/app/lib/builds/best-builds", () => ({ listBestBuildWeapons: async () => [{ slug: "m4a1" }] }));
 vi.mock("@/app/lib/builds/gunsmith-pages", () => ({ listGunsmithTasks: async () => [{ slug: "gunsmith-part-1" }] }));
@@ -78,6 +86,9 @@ describe("sitemap", () => {
       "/credits",
       "/maps",
       "/maps/customs",
+      "/briefing",
+      "/briefing/map/customs",
+      "/briefing/map/factory",
       "/item/graphics-card",
       "/item/factory-emergency-exit-key",
       "/quests/debut",
@@ -89,6 +100,8 @@ describe("sitemap", () => {
       expect(urls).toContain(path);
     }
     expect(urls).not.toContain("/quests/zone-pve-zone");
+    // A map without quests has no quest page listed.
+    expect(urls).not.toContain("/briefing/map/woods");
     // Near-duplicates and pages kept out of search aren't listed.
     expect(urls).not.toContain("/item/colt-m4a1-556x45-assault-rifle-default");
     expect(urls).not.toContain("/item/9x18mm-pm-ppe-gzh-ammo-pack-50-pcs");

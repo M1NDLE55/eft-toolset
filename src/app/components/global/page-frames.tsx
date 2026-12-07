@@ -9,7 +9,7 @@ export function ReferenceFrame({ children }: { children: ReactNode }) {
   return <main className={PAGE_MAIN}>{children}</main>;
 }
 
-/** The frame of the PVE flea market page. */
+/** The frame of the PVE and seasonal flea market pages. */
 export function FleaMarketFrame({ children }: { children: ReactNode }) {
   return (
     <main className={PAGE_MAIN}>

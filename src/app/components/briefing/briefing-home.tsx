@@ -11,6 +11,7 @@ import { clearDraft, hasMarks, RAID_DRAFT_SLOT, useDraft, writeDraft } from "@/a
 import type { MapConfig, RaidPlan } from "@/app/lib/maps/types";
 import { activeLibrary } from "@/app/lib/account-sync/account-session";
 import { mapPageKey } from "@/app/lib/quests/maps";
+import { questMatches } from "@/app/lib/quests/filters";
 import { raidLayers, raidQuestIds } from "@/app/lib/maps/plan-kind";
 import { readSketchMarks, withSketchMarks, type SketchMarks } from "@/app/lib/briefing/sketch-source";
 import { useGameMode } from "@/components/game-mode/context";
@@ -38,11 +39,14 @@ function StepHeading({ number, children, id }: { number: number; children: React
   );
 }
 
-/** How many quests on each map are available to the player now, by map page key. */
+/**
+ * How many quests on each map are available to the player now, by map page key; null until the
+ * quests and the player's progress are in (and on the server, which has neither).
+ */
 function useAvailableByMap() {
   const { list, statuses } = useMapQuests(null);
+  if (!list || !statuses) return null;
   const counts = new Map<string, number>();
-  if (!list || !statuses) return counts;
   for (const quest of list.quests) {
     if (statuses.get(quest.id)?.state !== "available" || statuses.get(quest.id)?.otherFaction) continue;
     const pages = new Set(quest.maps.map((key) => list.maps[key]?.page ?? mapPageKey(key)).filter(Boolean));
@@ -59,12 +63,19 @@ function useAvailableByMap() {
 export function BriefingHome({ children }: { children?: ReactNode }) {
   const router = useRouter();
   const { gameMode } = useGameMode();
-  const asked = useSearchParams().get("map");
+  const search = useSearchParams();
+  const asked = search.get("map");
+  const askedQuest = search.get("quest");
   const hydrated = useHydrated();
   const [picked, setMapKey] = useState<string | null>(null);
   // From a map page's "Plan a raid": that map, picked. Read after hydration, as the page is prerendered.
   const mapKey = picked ?? (hydrated && asked && getMapConfig(asked) ? asked : null);
-  const [quests, setQuests] = useState<string[]>([]);
+  const { list: questList } = useMapQuests(null);
+  const [chosenQuests, setQuests] = useState<string[] | null>(null);
+  // From a quest's "Plan a raid with it": that quest, picked, if it has an objective on the map.
+  const askedOnMap =
+    mapKey && askedQuest && questList?.quests.some((quest) => quest.id === askedQuest && questMatches(quest, { map: mapKey }, questList));
+  const quests = chosenQuests ?? (askedOnMap ? [askedQuest] : []);
   const [sketch, setSketch] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
@@ -132,7 +143,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
               Raid Briefing<span className="sr-only"> for Escape from Tarkov</span>
             </>
           }
-          intro="Pick the map you're heading to and the quests you'll do there. You get one page with the map (objectives marked, draw on it), a tab per quest, and the keys and items to bring with prices. Use it and throw it away, save it, or share it live with your squad."
+          intro="Plan a raid around your quests. Pick the map you're heading to and the quests you'll do there. You get one page with the map (objectives marked, draw on it), a tab per quest, and the keys and items to bring with prices. Use it and throw it away, save it, or share it live with your squad."
         />
 
         {inProgress && draft && draftConfig && (
@@ -172,7 +183,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
           <div role="group" aria-label="Choose a map" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {mapConfigs.map((entry) => {
               const on = entry.key === mapKey;
-              const count = available.get(entry.key) ?? 0;
+              const count = available?.get(entry.key) ?? 0;
               return (
                 <button
                   key={entry.key}
@@ -191,8 +202,9 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
                     <span className={cn("line-clamp-2 text-xs font-bold uppercase tracking-widest", on ? "text-ink-title" : "text-ink group-hover:text-accent-hi")}>
                       {entry.name}
                     </span>
-                    <span className="text-3xs uppercase tracking-widest text-ink-low">
-                      {count > 0 ? `${count} quest${count === 1 ? "" : "s"} available` : "No quests available"}
+                    {/* Blank until the player's quests are in, rather than "No quests" on the server's copy. */}
+                    <span className="min-h-[1lh] text-3xs uppercase tracking-widest text-ink-low">
+                      {available && (count > 0 ? `${count} quest${count === 1 ? "" : "s"} available` : "No quests available")}
                     </span>
                   </span>
                   {on ? <Check className="h-4 w-4 shrink-0 text-accent" aria-hidden /> : <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-accent" aria-hidden />}
@@ -211,7 +223,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
             <QuestPicker
               mapKey={config.key}
               selected={quests}
-              onToggle={(quest) => setQuests((current) => (current.includes(quest.id) ? current.filter((id) => id !== quest.id) : [...current, quest.id]))}
+              onToggle={(quest) => setQuests(quests.includes(quest.id) ? quests.filter((id) => id !== quest.id) : [...quests, quest.id])}
             />
 
             {sketchChoices.length > 0 && (

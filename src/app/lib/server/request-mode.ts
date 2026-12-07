@@ -1,5 +1,5 @@
 import { getCookie } from "@tanstack/react-start/server";
-import { GAME_MODE_COOKIE, type GameMode } from "@/components/game-mode/mode";
+import { GAME_MODE_COOKIE, isGameMode, type GameMode } from "@/components/game-mode/mode";
 
 /**
  * The game mode a server render or server-function read is for: the visitor's `eft-game-mode`
@@ -7,5 +7,6 @@ import { GAME_MODE_COOKIE, type GameMode } from "@/components/game-mode/mode";
  * cache keys on the same cookie (src/app/lib/server/page-cache.ts), so each mode is cached apart.
  */
 export function requestGameMode(): GameMode {
-  return getCookie(GAME_MODE_COOKIE) === "pve" ? "pve" : "regular";
+  const cookie = getCookie(GAME_MODE_COOKIE);
+  return isGameMode(cookie) ? cookie : "regular";
 }

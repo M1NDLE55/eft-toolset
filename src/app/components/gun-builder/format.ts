@@ -1,3 +1,4 @@
+import { isGameMode, MODE_LABEL } from "@/components/game-mode/mode";
 import { Rubles } from "@/app/lib/currency";
 import { priceChoice, sourceLabel, traderLabel, traderQuote, type SourceLabel } from "@/app/lib/builds/price";
 import type { PriceSources, TraderOffer } from "@/app/lib/types/gunBuilder";
@@ -25,7 +26,7 @@ export function formatDate(value: number) {
 }
 
 export function modeLabel(gameMode: string) {
-  return gameMode === "pve" ? "PVE" : "PVP";
+  return isGameMode(gameMode) ? MODE_LABEL[gameMode] : MODE_LABEL.regular;
 }
 
 export function formatWeight(value: number) {

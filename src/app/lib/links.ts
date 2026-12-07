@@ -52,6 +52,7 @@ export const navLinks: { text: string; href: string }[] = [...appLinks, { text: 
 /** Reference pages listed in the site footer next to the main tools. */
 export const guideLinks: { text: string; href: string }[] = [
   { text: "PVE flea prices", href: "/flea-market/pve" },
+  { text: "Seasonal flea prices", href: "/flea-market/seasonal" },
   { text: "Best weapon builds", href: "/gun-builder/best" },
   { text: "Gunsmith builds", href: "/gun-builder/gunsmith" },
   { text: "Ammo chart", href: "/ammo" },

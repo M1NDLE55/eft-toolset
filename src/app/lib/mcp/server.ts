@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { McpServer } from "@modelcontextprotocol/server";
 import { MCP_TOOL_GROUPS, SIGN_IN_TOOL_NAMES } from "./catalog";
 import type { ToolContext } from "./context";
@@ -29,7 +30,7 @@ const instructions = (signedIn: boolean) => `EFT Toolset: Escape from Tarkov too
 
 ${toolList(signedIn)}
 
-- Every data tool takes gameMode: "regular" (PVP, the default) or "pve". Prices and availability differ, so ask or use the mode the user plays.
+- Every data tool takes gameMode: "regular" (permanent PVP, the default), "pve", or "pvp-season" (seasonal PVP: a separate character that starts over each season, with its own flea market and quest progress). Prices and availability differ, so ask or use the mode the user plays.
 - Names of items, weapons, parts, and ammo can be ids, exact names, short names, or search text, and typos and extra words are tolerated. A name several unrelated items share (such as "red") is not guessed: the tool returns the candidates, so call again with the full name. Inexact matches are reported (matchedBy, note, fuzzyMatches, warnings); tell the user what was assumed.
 - Prices are in roubles. In get_item and get_item_prices, flea buy and sell prices are the lowest current listing (it can sell out quickly) and each offer's basis says what its price is; the flea buy offer also carries avg24hRUB, the 24-hour average. The best sell price subtracts the flea listing fee. flea.status says whether the item is listed, has no listings, or is banned; noBuyReason and noSellReason explain a missing price. Gun-builder flea prices (fleaPriceRUB, and the costs and shopping lists built from them) are the 24-hour average, so current listings can be cheaper; priceNote explains a missing one.
 - Keep or sell: needed counts what all tasks and hideout upgrades take, with how many must be found in raid. It ignores the player's progress, so ask what they have done before saying an item is still needed.
@@ -80,7 +81,7 @@ export function createEftMcpServer(context: ToolContext, options: McpServerOptio
   return server;
 }
 
-const gameModeArg = z.enum(["regular", "pve"]).optional().describe("regular (PVP) or pve.");
+const gameModeArg = z.enum(GAME_MODES).optional().describe("regular (PVP), pve, or pvp-season (seasonal PVP).");
 
 function registerPrompts(server: McpServer) {
   server.registerPrompt(

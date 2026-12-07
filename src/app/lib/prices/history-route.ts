@@ -9,7 +9,7 @@ function errorResponse(message: string, code: string, status: number, extra: Rec
 }
 
 /**
- * GET /api/prices/history?mode=<regular|pve>&item=<id>: an item's market history over the last 30
+ * GET /api/prices/history?mode=<regular|pve|pvp-season>&item=<id>: an item's market history over the last 30
  * days, from the mode's refresher (market-history.ts). The same for everyone, so it is kept at the
  * edge; a recording is added at most hourly.
  */

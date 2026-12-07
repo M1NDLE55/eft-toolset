@@ -102,7 +102,7 @@ export function parseBackup(text: string): RestorePlan {
   const rejected: string[] = [];
   for (const { label, definition, identity } of BACKUP_STORES) {
     if (!Object.hasOwn(stores, definition.key)) continue;
-    const incoming = (stores as Record<string, unknown>)[definition.key];
+    const incoming = upgrade(definition, (stores as Record<string, unknown>)[definition.key]);
     if (!definition.validate(incoming)) {
       rejected.push(label);
       continue;
@@ -112,6 +112,16 @@ export function parseBackup(text: string): RestorePlan {
   if (entries.length === 0) throw new Error(rejected.length ? "None of the data in this backup is valid." : "This backup contains no data.");
   const exportedAt = typeof file.exportedAt === "string" && !Number.isNaN(Date.parse(file.exportedAt)) ? file.exportedAt : null;
   return { exportedAt, entries, rejected };
+}
+
+/**
+ * A backup's value as this version keeps it: one from before the store's last change (such as
+ * quest progress from before seasonal PVP) is brought up to date the way saved data is.
+ */
+function upgrade(definition: StoreDefinition<unknown>, value: unknown): unknown {
+  if (definition.validate(value) || definition.version < 2) return value;
+  const migrated = definition.migrate?.(value, definition.version - 1);
+  return migrated !== undefined && definition.validate(migrated) ? migrated : value;
 }
 
 export function mergeValues(existing: unknown, incoming: unknown, identity: (entry: unknown) => string) {

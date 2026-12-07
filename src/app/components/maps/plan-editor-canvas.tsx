@@ -45,6 +45,7 @@ interface PlanEditorCanvasProps extends PlanOverlayProps {
   enabledLayers: string[];
   /** More to draw under the plan, such as a briefing's quest objectives. */
   overlay?: (map: L.Map) => ReactNode;
+  zoomPosition?: L.ControlPosition;
 }
 
 interface Measurement {
@@ -59,10 +60,11 @@ export function PlanEditorCanvas({
   details,
   enabledLayers,
   overlay: extra,
+  zoomPosition,
   ...overlay
 }: PlanEditorCanvasProps) {
   return (
-    <MapCanvas config={config} activeFloor={activeFloor} details={details} enabledLayers={enabledLayers}>
+    <MapCanvas config={config} activeFloor={activeFloor} details={details} enabledLayers={enabledLayers} zoomPosition={zoomPosition}>
       {(map) => (
         <>
           {extra?.(map)}

@@ -21,3 +21,23 @@ export function useRaidLayout(): RaidLayout {
 export function writeRaidLayout(layout: RaidLayout) {
   if (readStore(RAID_LAYOUT_STORE) !== layout) writeStore(RAID_LAYOUT_STORE, layout);
 }
+
+/**
+ * The quest panel's width in split view, in CSS pixels, as the viewer last dragged it; null for
+ * the default. The page keeps the map at least a usable width whatever is stored here.
+ */
+export const RAID_PANEL_WIDTH_STORE: StoreDefinition<number | null> = {
+  key: "eft-toolset:raid-panel-width",
+  version: 1,
+  defaultValue: () => null,
+  validate: (value): value is number | null => value === null || (typeof value === "number" && Number.isFinite(value) && value > 0 && value < 10000),
+};
+
+export function useRaidPanelWidth(): number | null {
+  return useStore(RAID_PANEL_WIDTH_STORE);
+}
+
+export function writeRaidPanelWidth(width: number | null) {
+  const next = width === null ? null : Math.round(width);
+  if (readStore(RAID_PANEL_WIDTH_STORE) !== next) writeStore(RAID_PANEL_WIDTH_STORE, next);
+}

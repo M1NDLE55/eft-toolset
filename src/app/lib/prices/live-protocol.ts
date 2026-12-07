@@ -1,5 +1,5 @@
 // The live price socket's protocol: JSON text frames from the refresher (data-refresh-do.ts) on
-// /api/prices/live?mode=<regular|pve>, one kind of message. Pages send only the text "ping", which
+// /api/prices/live?mode=<regular|pve|pvp-season>, one kind of message. Pages send only the text "ping", which
 // the runtime answers "pong" without waking the refresher.
 
 export const PRICE_SOCKET_PATH = "/api/prices/live";

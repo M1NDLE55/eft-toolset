@@ -26,6 +26,7 @@ import { MAP_STAGE_CLASS, MapAttribution } from "./map-chrome";
 import { NoteEditor } from "./note-editor";
 import { SharePlan } from "./share-plan";
 import { TOOLS, Toolbar } from "./toolbar";
+import { useToolbarRow } from "./toolbar-fit";
 import { iconButton, overlayPanel } from "./ui";
 
 type PlanUpdater = (plan: RaidPlan) => RaidPlan;
@@ -106,9 +107,14 @@ export function PlanEditor({
   const { details, loading, error: detailsError, retry } = useMapDetails(config.key);
   const toolbarPrefs = useToolbarPrefs();
   const stage = useRef<HTMLDivElement>(null);
+  const titleBox = useRef<HTMLDivElement>(null);
+  const layersBox = useRef<HTMLDivElement>(null);
+  const toolbarBox = useRef<HTMLDivElement>(null);
 
   const plan = session?.plan ?? draft ?? storedPlan;
   const readOnly = session?.readOnly ?? false;
+  // The tools go across the top centre when they fit there, or down the left side.
+  const toolsRow = useToolbarRow({ stage, toolbar: toolbarBox, left: titleBox, right: layersBox, enabled: !readOnly });
 
   useEffect(() => {
     if (trackOpen) trackUsage("plan.open", { subject: config.key });
@@ -245,12 +251,14 @@ export function PlanEditor({
   const status = saveError || notice;
 
   return (
-    <div ref={stage} className={cn(MAP_STAGE_CLASS, className)}>
+    // The zoom buttons are in the top left: below the title box when there is one (rp-zoom-low).
+    <div ref={stage} className={cn(MAP_STAGE_CLASS, !embedded && "rp-zoom-low", className)}>
       <LazyPlanEditorCanvas
         config={config}
         activeFloor={activeFloor}
         details={details}
         enabledLayers={plan.enabledLayers}
+        zoomPosition="topleft"
         plan={plan}
         tool={readOnly ? "select" : tool}
         color={color}
@@ -268,7 +276,7 @@ export function PlanEditor({
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-1001 flex items-start gap-2 p-2 sm:p-3">
         {!embedded && (
-        <div className={cn(overlayPanel, "pointer-events-auto flex min-w-0 items-center max-sm:flex-1")}>
+        <div ref={titleBox} className={cn(overlayPanel, "pointer-events-auto flex min-w-0 items-center max-sm:flex-1")}>
           <Link href={home.href} className={iconButton} title={home.label}>
             <ArrowLeft className="h-4 w-4" aria-hidden />
             <span className="sr-only">{home.label}</span>
@@ -303,7 +311,7 @@ export function PlanEditor({
         </div>
         )}
 
-        <div className="pointer-events-auto ml-auto">
+        <div ref={layersBox} className="pointer-events-auto ml-auto">
           <LayerPanel
             groups={layerGroups}
             enabled={enabledSet}
@@ -316,7 +324,7 @@ export function PlanEditor({
       </div>
 
       {session?.banner && (
-        <div className="pointer-events-none absolute inset-x-0 top-16 z-1001 flex justify-center px-2">
+        <div className={cn("pointer-events-none absolute inset-x-0 top-16 z-1001 flex justify-center px-2", toolsRow && "sm:top-40")}>
           <div className="pointer-events-auto flex max-w-lg flex-col items-center">{session.banner}</div>
         </div>
       )}
@@ -327,6 +335,8 @@ export function PlanEditor({
           className={cn(
             overlayPanel,
             "absolute left-1/2 z-1001 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-3 py-1 pl-3 pr-1 text-xs max-sm:top-15 sm:top-3",
+            // Below the tools (and their colours) when they're across the top.
+            toolsRow && "sm:top-28",
             saveError ? "border-red-900/60 text-red-200" : "text-ink-strong"
           )}
         >
@@ -345,11 +355,13 @@ export function PlanEditor({
 
       <div
         className={cn(
-          "pointer-events-none absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:left-3 sm:top-16",
+          "pointer-events-none absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))]",
+          // Across the top centre, or down the left below the zoom buttons (and the title box, if any).
+          toolsRow ? "sm:left-1/2 sm:top-3 sm:w-max sm:-translate-x-1/2" : cn("sm:left-3", embedded ? "sm:top-24" : "sm:top-36"),
           toolbarPrefs.side === "right" ? "max-sm:right-2" : "max-sm:left-2"
         )}
       >
-        <div className={cn("pointer-events-auto", readOnly && "hidden")}>
+        <div ref={toolbarBox} data-row={toolsRow} className={cn("pointer-events-auto", readOnly && "hidden")}>
           <Toolbar
             tool={tool}
             onToolChange={setTool}
@@ -361,6 +373,7 @@ export function PlanEditor({
             onRedo={redo}
             prefs={toolbarPrefs}
             onPrefsChange={changeToolbarPrefs}
+            row={toolsRow}
           />
         </div>
       </div>
@@ -409,11 +422,11 @@ export function PlanEditor({
 
       <div
         className={cn(
-          "pointer-events-auto absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-24 sm:right-3",
+          "pointer-events-auto absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:right-3 sm:bottom-3",
           toolbarPrefs.side === "right" ? "max-sm:left-2" : "max-sm:right-2"
         )}
       >
-        <FloorSwitcher config={config} activeFloor={activeFloor} onChange={setActiveFloor} />
+        <FloorSwitcher config={config} activeFloor={activeFloor} onChange={setActiveFloor} collapsed />
       </div>
 
       <MapAttribution config={config} className="left-2 top-15 sm:bottom-3 sm:left-3 sm:top-auto" />

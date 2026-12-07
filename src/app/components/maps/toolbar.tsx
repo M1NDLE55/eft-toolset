@@ -72,7 +72,20 @@ interface ToolbarProps {
   onRedo: () => void;
   prefs: ToolbarPrefs;
   onPrefsChange: (changes: Partial<ToolbarPrefs>) => void;
+  /**
+   * A row (for across the top of the map, the colours below it) instead of a column down its side.
+   * Phones keep their layout along the bottom either way.
+   */
+  row?: boolean;
 }
+
+// The row, from phone width up.
+const ROW = {
+  outer: "sm:items-center",
+  tools: "sm:flex-row",
+  divider: "sm:mx-0 sm:my-2 sm:h-auto sm:w-px",
+  colors: "sm:grid-cols-6",
+};
 
 export function Toolbar({
   tool,
@@ -85,6 +98,7 @@ export function Toolbar({
   onRedo,
   prefs,
   onPrefsChange,
+  row = false,
 }: ToolbarProps) {
   const active = TOOLS.find((entry) => entry.tool === tool) ?? TOOLS[0];
   const ActiveIcon = active.icon;
@@ -95,14 +109,15 @@ export function Toolbar({
     <div
       className={cn(
         "flex items-end gap-2 sm:flex-col sm:items-start",
-        prefs.side === "right" ? "max-sm:flex-row-reverse" : "max-sm:flex-row"
+        prefs.side === "right" ? "max-sm:flex-row-reverse" : "max-sm:flex-row",
+        row && ROW.outer
       )}
     >
       <div
         role="toolbar"
         aria-label="Plan tools"
         aria-orientation="vertical"
-        className={cn(overlayPanel, "relative z-10 flex flex-col")}
+        className={cn(overlayPanel, "relative z-10 flex flex-col", row && ROW.tools)}
       >
         {collapsed && (
           <button
@@ -131,7 +146,7 @@ export function Toolbar({
             <span className="sr-only">{label}</span>
           </button>
         ))}
-        <span aria-hidden className="mx-2 my-0.5 h-px bg-line-2" />
+        <span aria-hidden className={cn("mx-2 my-0.5 h-px bg-line-2", row && ROW.divider)} />
         <button
           type="button"
           title="Undo (Ctrl+Z)"
@@ -162,7 +177,7 @@ export function Toolbar({
         <div
           role="group"
           aria-label="Drawing color"
-          className={cn(overlayPanel, "flex flex-col sm:grid sm:grid-cols-2", hiddenWhenCollapsed)}
+          className={cn(overlayPanel, "flex flex-col sm:grid sm:grid-cols-2", row && ROW.colors, hiddenWhenCollapsed)}
         >
           {PLAN_COLORS.map((swatch) => (
             <button

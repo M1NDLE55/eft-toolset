@@ -44,11 +44,17 @@ export function QuestPicker({
   selected,
   onToggle,
   className,
+  scroll = false,
 }: {
   mapKey: string;
   selected: readonly string[];
   onToggle: (quest: QuestSummary) => void;
   className?: string;
+  /**
+   * For a dialog: the search stays put and only the list scrolls, so the list's scrollbar starts
+   * below the search and the search's focus ring isn't clipped. Needs a height-limited flex parent.
+   */
+  scroll?: boolean;
 }) {
   const { query, statuses, quests, progress } = useMapQuests(mapKey);
   const [text, setText] = useState("");
@@ -82,8 +88,8 @@ export function QuestPicker({
   })).filter((group) => group.quests.length > 0);
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <div className="relative">
+    <div className={cn("flex flex-col gap-3", scroll && "min-h-0", className)}>
+      <div className="relative shrink-0">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-low" aria-hidden />
         <Input
           value={text}
@@ -94,7 +100,7 @@ export function QuestPicker({
         />
       </div>
       {statuses && quests.length > 0 && progress.completed.length === 0 && (
-        <p className="text-xs text-ink-muted">
+        <p className="shrink-0 text-xs text-ink-muted">
           Tip: mark the quests you&apos;ve done on the{" "}
           <Link href="/quests" className="text-accent-hi underline underline-offset-2">
             Quests page
@@ -102,55 +108,57 @@ export function QuestPicker({
           and only the ones you can take show as available.
         </p>
       )}
-      {grouped.length === 0 && <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">No quests match.</p>}
-      {grouped.map((group) => (
-        <details key={group.state} open={group.open || Boolean(text.trim()) || group.quests.some((quest) => chosen.has(quest.id))} className="group/section flex flex-col gap-2">
-          <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-3xs font-bold uppercase tracking-widest text-accent-hi">
-            {group.title} · {group.quests.length}
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1.5">
-            {group.quests.map((quest) => {
-              const on = chosen.has(quest.id);
-              const status = statuses?.get(quest.id);
-              return (
-                <li key={quest.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    disabled={!on && full}
-                    onClick={() => onToggle(quest)}
-                    className={cn(
-                      "flex w-full items-center gap-3 border px-3 py-2.5 text-left transition-colors disabled:opacity-50",
-                      on ? "border-accent bg-accent-deep" : "border-line-2 bg-base hover:border-line-3",
-                      focusRing
-                    )}
-                  >
-                    <span
+      <div className={cn("flex flex-col gap-3", scroll && "-mx-1 -mb-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1")}>
+        {grouped.length === 0 && <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">No quests match.</p>}
+        {grouped.map((group) => (
+          <details key={group.state} open={group.open || Boolean(text.trim()) || group.quests.some((quest) => chosen.has(quest.id))} className="group/section flex flex-col gap-2">
+            <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-3xs font-bold uppercase tracking-widest text-accent-hi">
+              {group.title} · {group.quests.length}
+            </summary>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {group.quests.map((quest) => {
+                const on = chosen.has(quest.id);
+                const status = statuses?.get(quest.id);
+                return (
+                  <li key={quest.id}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      disabled={!on && full}
+                      onClick={() => onToggle(quest)}
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center border",
-                        on ? "border-accent bg-accent text-base" : "border-line-3"
+                        "flex w-full items-center gap-3 border px-3 py-2.5 text-left transition-colors disabled:opacity-50",
+                        on ? "border-accent bg-accent-deep" : "border-line-2 bg-base hover:border-line-3",
+                        focusRing
                       )}
-                      aria-hidden
                     >
-                      {on && <Check className="h-3.5 w-3.5" />}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-sm font-semibold text-ink-strong">{quest.name}</span>
-                      <span className="flex flex-wrap items-center gap-1.5 text-3xs uppercase tracking-widest text-ink-muted">
-                        {quest.trader && <span>{quest.trader}</span>}
-                        {quest.minPlayerLevel > 1 && <span>Level {quest.minPlayerLevel}</span>}
-                        <QuestBadges quest={quest} />
+                      <span
+                        className={cn(
+                          "flex size-5 shrink-0 items-center justify-center border",
+                          on ? "border-accent bg-accent text-base" : "border-line-3"
+                        )}
+                        aria-hidden
+                      >
+                        {on && <Check className="h-3.5 w-3.5" />}
                       </span>
-                    </span>
-                    {status && status.state !== "available" && <StatePill state={status.state} />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      ))}
-      {full && <p className="text-xs text-ink-muted">A briefing holds up to {MAX_RAID_QUESTS} quests.</p>}
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate text-sm font-semibold text-ink-strong">{quest.name}</span>
+                        <span className="flex flex-wrap items-center gap-1.5 text-3xs uppercase tracking-widest text-ink-muted">
+                          {quest.trader && <span>{quest.trader}</span>}
+                          {quest.minPlayerLevel > 1 && <span>Level {quest.minPlayerLevel}</span>}
+                          <QuestBadges quest={quest} />
+                        </span>
+                      </span>
+                      {status && status.state !== "available" && <StatePill state={status.state} />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </div>
+      {full && <p className="shrink-0 text-xs text-ink-muted">A briefing holds up to {MAX_RAID_QUESTS} quests.</p>}
     </div>
   );
 }

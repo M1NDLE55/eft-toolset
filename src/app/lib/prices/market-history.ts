@@ -7,7 +7,7 @@ import type { PriceFeedRows } from "@/app/lib/api/price-feed";
 
 const HOUR_MS = 60 * 60_000;
 
-/** GET ?mode=<regular|pve>&item=<id>: one item's market history (history-route.ts). */
+/** GET ?mode=<regular|pve|pvp-season>&item=<id>: one item's market history (history-route.ts). */
 export const MARKET_HISTORY_PATH = "/api/prices/history";
 
 /** How long recorded prices are kept, and how far back a read goes. */

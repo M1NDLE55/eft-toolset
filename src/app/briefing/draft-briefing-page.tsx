@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Trash2 } from "lucide-react";
+import { Save } from "lucide-react";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { RAID_DRAFT_SLOT, useDraft } from "@/app/lib/maps/draft-store";
@@ -9,7 +9,6 @@ import { saveDocument } from "@/app/lib/maps/store";
 import type { MapConfig, RaidPlan } from "@/app/lib/maps/types";
 import { useLibraryHydrated } from "@/app/lib/account-sync/account-session";
 import { trackUsage } from "@/app/lib/usage/track";
-import { ConfirmDialog } from "@/components/confirm-dialog";
 import { MapStageSkeleton } from "@/app/components/maps/map-chrome";
 import { useDraftSession } from "@/app/components/maps/draft-session";
 import { BriefingWorkspace } from "@/app/components/briefing/briefing-workspace";
@@ -17,15 +16,15 @@ import { headerAction, ShareLiveButton } from "@/app/components/briefing/share-l
 
 /**
  * /briefing/go: the raid in progress. It lives in this browser only (so a reload keeps it) until
- * it's saved, shared live (which saves it to the account) or discarded. With none in progress, back
- * to the start.
+ * it's saved, shared live (which saves it to the account) or ended ("End raid" clears it). With
+ * none in progress, back to the start.
  */
 export function DraftBriefingPage() {
   const router = useRouter();
   const hydrated = useLibraryHydrated();
   const draft = useDraft(RAID_DRAFT_SLOT);
   const config = draft ? getMapConfig(draft.mapKey) : undefined;
-  // Saving or discarding clears the draft on the way to another page: not a reason to go back to the start.
+  // Saving or ending the raid clears the draft on the way to another page: not a reason to go back to the start.
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -69,45 +68,34 @@ function DraftBriefing({ initial, config, onLeave }: { initial: RaidPlan; config
             </p>
           ) : undefined,
       }}
-      status={<span className="text-accent-gold">Not saved</span>}
-      actions={
-        <>
-          <ShareLiveButton plan={draft.plan} onGoLive={() => save("?invite=1")} />
-          <button
-            type="button"
-            className={headerAction}
-            disabled={saving}
-            title="Keep this briefing to come back to"
-            onClick={() => {
-              setSaving(true);
-              setError("");
-              save().catch((reason: unknown) => {
-                setError(reason instanceof Error ? reason.message : "Couldn't save it.");
-                setSaving(false);
-              });
-            }}
-          >
-            <Save className="h-4 w-4" aria-hidden />
-            <span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span>
-          </button>
-          <ConfirmDialog
-            trigger={
-              <button type="button" className={headerAction} title="Discard this briefing">
-                <Trash2 className="h-4 w-4" aria-hidden />
-                <span className="sr-only">Discard</span>
-              </button>
-            }
-            title="Discard this raid?"
-            description="The quests you picked and what you drew are removed. Your quest progress is kept."
-            confirmLabel="Discard"
-            onConfirm={() => {
-              onLeave();
-              draft.clear();
-              router.push("/briefing");
-            }}
-          />
-        </>
+      endRaid={{
+        note: "Closing clears this unsaved raid's map and quest list; your quest progress is kept.",
+        onClose: () => {
+          onLeave();
+          draft.clear();
+          router.push("/briefing");
+        },
+      }}
+      titleActions={
+        <button
+          type="button"
+          className={headerAction}
+          disabled={saving}
+          title="Keep this briefing to come back to"
+          onClick={() => {
+            setSaving(true);
+            setError("");
+            save().catch((reason: unknown) => {
+              setError(reason instanceof Error ? reason.message : "Couldn't save it.");
+              setSaving(false);
+            });
+          }}
+        >
+          <Save className="h-4 w-4" aria-hidden />
+          <span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span>
+        </button>
       }
+      actions={<ShareLiveButton plan={draft.plan} onGoLive={() => save("?invite=1")} />}
     />
   );
 }

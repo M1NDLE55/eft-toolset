@@ -15,6 +15,7 @@ import { useGameMode, type GameMode } from "./context";
 const MODES: { value: GameMode; label: string; title: string }[] = [
   { value: "regular", label: "PVP", title: "Regular (PVP) prices and data" },
   { value: "pve", label: "PVE", title: "PVE prices and data" },
+  { value: "pvp-season", label: "Season", title: "Seasonal PVP prices and data" },
 ];
 
 export function GameModeToggle() {
@@ -59,11 +60,12 @@ export function GameModeToggle() {
 const MODE_DETAILS: Record<GameMode, string> = {
   regular: "Regular raids: flea prices, traders and quests",
   pve: "Co-op and offline raids, with their own economy",
+  "pvp-season": "Seasonal PVP: a fresh character each season, with its own flea market and quests",
 };
 
 /**
  * The game mode as one button showing the mode in use, which opens a menu to change it. Stash's
- * left rail shows this in place of the two-way switch (src/app/appearance/stash.css).
+ * left rail shows this in place of the switch (src/app/appearance/stash.css).
  */
 export function GameModeMenu({ className }: { className?: string }) {
   const { gameMode, hydrated, setGameMode, storageError } = useGameMode();
@@ -81,7 +83,14 @@ export function GameModeMenu({ className }: { className?: string }) {
             className
           )}
         >
-          <span className={cn("flex items-center gap-0.5 text-lg leading-none font-black uppercase tracking-wider text-accent-hi", !hydrated && "invisible")}>
+          <span
+            className={cn(
+              "flex items-center gap-0.5 leading-none font-black uppercase tracking-wider text-accent-hi",
+              // The rail is narrow: a longer label in smaller type.
+              current.label.length > 3 ? "text-sm" : "text-lg",
+              !hydrated && "invisible"
+            )}
+          >
             {current.label}
             <ChevronsUpDown className="h-3.5 w-3.5 text-accent" aria-hidden />
           </span>

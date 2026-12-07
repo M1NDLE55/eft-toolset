@@ -1,5 +1,6 @@
 import { itemIndexing, type IndexableItem, type ItemIndexing } from "@/app/lib/seo/item-index";
 import type { GameMode } from "@/components/game-mode/context";
+import { GAME_MODES, isGameMode } from "@/components/game-mode/mode";
 import type {
   CachedBarter,
   CachedContainedItem,
@@ -2639,7 +2640,7 @@ export interface DatasetStatus {
 }
 
 /** What this instance holds of each dataset. Reads no data and makes no requests. */
-export function tarkovDataStatus(gameModes: readonly GameMode[] = ["regular", "pve"]): DatasetStatus[] {
+export function tarkovDataStatus(gameModes: readonly GameMode[] = GAME_MODES): DatasetStatus[] {
   const now = Date.now();
   return gameModes.flatMap((gameMode) =>
     (Object.keys(RESOURCE_POLICIES) as Resource[]).map((dataset): DatasetStatus => {
@@ -3735,8 +3736,8 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 function readGameMode(input: Record<string, unknown>): GameMode {
-  if (input.gameMode === "regular" || input.gameMode === "pve") return input.gameMode;
-  throw new TarkovRequestError("gameMode must be regular or pve.");
+  if (isGameMode(input.gameMode)) return input.gameMode;
+  throw new TarkovRequestError(`gameMode must be ${GAME_MODES.join(", ")}.`);
 }
 
 function readString(value: unknown, name: string, maxLength: number) {

@@ -132,6 +132,14 @@
   --text-comfort: 1;
 }
 
+/* Still scrolls (wheel, touch, keyboard), with no bar: for a strip of tabs that rarely overflows. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility animate-shimmer {
   animation: shimmer 1.5s infinite linear;
   background: linear-gradient(90deg, var(--color-raised) 0%, var(--color-line) 50%, var(--color-raised) 100%);
@@ -154,6 +162,12 @@
 @layer base {
   * {
     @apply border-border;
+    /* Scrollbars in the theme's colours, not the browser's light-grey ones with arrows. */
+    scrollbar-color: var(--color-line-3) transparent;
+  }
+  /* Panels and lists that scroll inside a page get a thin bar; the page keeps the full one. */
+  body * {
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground overflow-x-hidden;
@@ -293,6 +307,11 @@
   border: 1px solid var(--color-line-2);
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Top-left zoom buttons, below a map page's title box (src/app/components/maps/plan-editor.tsx). */
+.rp-zoom-low .rp-map .leaflet-top.leaflet-left {
+  top: calc(var(--spacing) * 16);
 }
 
 .rp-map .leaflet-control-zoom a {

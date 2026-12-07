@@ -26,6 +26,8 @@ interface MapCanvasProps {
   details: MapDetails | null;
   enabledLayers: string[];
   className?: string;
+  /** Where the zoom buttons go: the bottom right unless the page has other things there. */
+  zoomPosition?: L.ControlPosition;
   children?: (map: L.Map) => ReactNode;
 }
 
@@ -47,6 +49,7 @@ export function MapCanvas({
   details,
   enabledLayers,
   className,
+  zoomPosition = "bottomright",
   children,
 }: MapCanvasProps) {
   const [base, setBase] = useState<BaseMap | null>(null);
@@ -71,7 +74,7 @@ export function MapCanvas({
         maxBounds: getScaledBounds(config.bounds, 1.5),
         maxBoundsViscosity: 0.8,
       });
-      L.control.zoom({ position: "bottomright" }).addTo(map);
+      L.control.zoom({ position: zoomPosition }).addTo(map);
       map.fitBounds(bounds, { paddingTopLeft: [16, 56], paddingBottomRight: [16, 16] });
 
       let cancelled = false;
@@ -111,7 +114,7 @@ export function MapCanvas({
         setBaseError("");
       };
     },
-    [config]
+    [config, zoomPosition]
   );
 
   useEffect(() => {

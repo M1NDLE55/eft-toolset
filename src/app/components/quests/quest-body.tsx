@@ -25,7 +25,24 @@ const Heading = ({ level, ...props }: { level: Level; id?: string; className?: s
 const SubHeading = ({ level, ...props }: { level: Level; className?: string; children: ReactNode }) =>
   level === 2 ? <h3 {...props} /> : <h4 {...props} />;
 
-function Section({ id, title, level, children, aside }: { id: string; title: string; level: Level; children: ReactNode; aside?: ReactNode }) {
+interface SectionProps {
+  id: string;
+  title: string;
+  level: Level;
+  children: ReactNode;
+  aside?: ReactNode;
+  /** Fold it away under its heading, starting open or closed (a Disclosure). */
+  fold?: "open" | "closed";
+}
+
+function Section({ id, title, level, children, aside, fold }: SectionProps) {
+  if (fold) {
+    return (
+      <Disclosure id={id} title={title} level={level} aside={aside} open={fold === "open"}>
+        {children}
+      </Disclosure>
+    );
+  }
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -40,14 +57,15 @@ function Section({ id, title, level, children, aside }: { id: string; title: str
 }
 
 /** A section that folds away under its heading; its content stays in the page while closed. */
-function Disclosure({ id, title, level, open, children }: { id: string; title: string; level: Level; open?: boolean; children: ReactNode }) {
+function Disclosure({ id, title, level, open, aside, children }: Omit<SectionProps, "fold"> & { open?: boolean }) {
   return (
     <details open={open} className="group flex flex-col">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
         <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         <Heading level={level} id={id} className={heading}>
           {title}
         </Heading>
+        {aside && <span className="ml-auto">{aside}</span>}
       </summary>
       <div className="mt-2 flex flex-col gap-2">{children}</div>
     </details>
@@ -135,6 +153,21 @@ export function questMetaParts(detail: QuestDetail, { experience = true }: { exp
   ].filter((part): part is string => Boolean(part));
 }
 
+/**
+ * The rewards most players look at, short enough to sit beside the trader's name: XP, money and
+ * standing ("+0.25 rep" for the quest's own trader, the trader named for any other).
+ */
+export function basicRewards(detail: QuestDetail): string[] {
+  const { quest, rewards } = detail;
+  return [
+    quest.experience > 0 ? `${quest.experience.toLocaleString("en-US")} XP` : null,
+    ...rewards.items.map((entry) => moneyLabel(entry.id, entry.count)),
+    ...rewards.traderStanding.map(
+      (entry) => `${entry.standing > 0 ? "+" : ""}${entry.standing.toFixed(2)}${entry.trader === quest.trader ? "" : ` ${entry.trader}`} rep`
+    ),
+  ].filter((part): part is string => Boolean(part));
+}
+
 export interface QuestBodyProps {
   detail: QuestDetail;
   wiki: QuestWiki | null;
@@ -145,9 +178,9 @@ export interface QuestBodyProps {
   /** Put before section ids, so several quests can be on one page. */
   idPrefix?: string;
   /**
-   * "page" for the quest page. "briefing" for a raid briefing's narrower panel: no written summary,
-   * the rewards folded away (their XP in the heading) just after completion, and what comes before
-   * and after the quest at the end.
+   * "page" for the quest page. "briefing" for a raid briefing's narrower panel: no written summary
+   * or completion box, every section folding away (rewards and what comes before and after start
+   * closed), and those two at the end.
    */
   layout?: "page" | "briefing";
 }
@@ -168,6 +201,8 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
   const images = wiki ? placeWikiImages(wiki.images, objectives, detail.maps) : null;
   const id = (name: string) => `${idPrefix}${name}`;
   const sub = "text-3xs font-bold uppercase tracking-widest";
+  // In a briefing every section folds away; they start open but for what comes before and after.
+  const fold = briefing ? "open" : undefined;
 
   const rewardsContent = (
     <>
@@ -187,7 +222,7 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
     </>
   );
   const rewardsSection = briefing ? (
-    <Disclosure id={id("rewards")} title={quest.experience > 0 ? `Rewards (${quest.experience.toLocaleString("en-US")} XP)` : "Rewards"} level={level}>
+    <Disclosure id={id("rewards")} title="Rewards" level={level}>
       {rewardsContent}
     </Disclosure>
   ) : (
@@ -197,7 +232,7 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
   );
 
   const beforeAndAfter = (
-    <Section id={id("requirements")} title="Before and after" level={level}>
+    <Section id={id("requirements")} title="Before and after" level={level} fold={briefing ? "closed" : undefined}>
       <div className={`${panel} grid grid-cols-1 gap-4 p-3 sm:grid-cols-2`}>
         <div className="flex flex-col gap-1.5">
           <SubHeading level={level} className={`${sub} text-ink-low`}>
@@ -284,13 +319,13 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
 
       <ItemRundownQuest quest={{ name: quest.name, trader: quest.trader, faction: quest.faction }}>
         <QuestTrackingProvider gameMode={detail.gameMode}>
-          <QuestCompletePanel quest={self} names={detail.quests} />
-          {briefing && rewardsSection}
-
+          {/* A raid briefing marks its quests complete when the raid ends (src/app/components/briefing/end-raid.tsx). */}
+          {!briefing && <QuestCompletePanel quest={self} names={detail.quests} />}
           <Section
             id={id("objectives")}
             title="Objectives"
             level={level}
+            fold={fold}
             aside={
               buildPage && (
                 <Link href={buildPage} className="text-2xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline">
@@ -308,13 +343,13 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
           </Section>
 
           {quest.needs.length > 0 && (
-            <Section id={id("items")} title="Items to hand over" level={level} aside={<span className="text-3xs uppercase tracking-widest text-ink-dim">Buy price</span>}>
+            <Section id={id("items")} title="Items to hand over" level={level} fold={fold} aside={<span className="text-3xs uppercase tracking-widest text-ink-dim">Buy price</span>}>
               <ItemsNeeded detail={detail} />
             </Section>
           )}
 
           {keys.length > 0 && (
-            <Section id={id("keys")} title="Keys" level={level}>
+            <Section id={id("keys")} title="Keys" level={level} fold={fold}>
               <div className="flex flex-col gap-2">
                 {keys.map((group) => (
                   <div key={group.map ?? "any"} className="flex flex-col gap-1">
@@ -335,14 +370,14 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
           {!briefing && beforeAndAfter}
 
           {wiki && wiki.guide.length > 0 ? (
-            <Section id={id("guide")} title="Wiki guide" level={level}>
+            <Section id={id("guide")} title="Wiki guide" level={level} fold={fold}>
               <div className={`${panel} p-4`}>
                 <WikiSections sections={wiki.guide} />
                 <WikiCredit wiki={wiki} />
               </div>
             </Section>
           ) : (
-            <Section id={id("guide")} title="Wiki guide" level={level}>
+            <Section id={id("guide")} title="Wiki guide" level={level} fold={fold}>
               <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">
                 {wiki ? "The wiki has no guide for this quest yet." : "The wiki has no page for this quest; it may have been removed from the game."}
                 {detail.wikiLink && (
@@ -358,15 +393,15 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
             </Section>
           )}
           {wiki && wiki.dialogue.length > 0 && (
-            <details className={`${panel} p-4`}>
-              <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-accent">Dialogue</summary>
-              <div className="mt-3">
+            <Disclosure id={id("dialogue")} title="Dialogue" level={level}>
+              <div className={`${panel} p-4`}>
                 <WikiSections sections={wiki.dialogue} />
                 <WikiCredit wiki={wiki} />
               </div>
-            </details>
+            </Disclosure>
           )}
 
+          {briefing && rewardsSection}
           {briefing && beforeAndAfter}
         </QuestTrackingProvider>
       </ItemRundownQuest>

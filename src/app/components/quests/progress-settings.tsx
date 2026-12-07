@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import type { GameMode } from "@/components/game-mode/mode";
-import { MODE_LABEL } from "@/components/game-mode/mode";
+import { GAME_MODES, MODE_LABEL } from "@/components/game-mode/mode";
 import { MAX_PLAYER_LEVEL, resetQuestProgress, setFaction, setPlayerLevel } from "@/app/lib/quests/progress-store";
 import { FACTIONS, type Faction, type QuestProgress } from "@/app/lib/quests/types";
 import { plural } from "@/app/lib/seo/format";
@@ -140,10 +140,10 @@ export function ProgressSettings({
       <section className={`${panel} flex flex-col gap-3 p-4`}>
         <h3 className={heading}>{synced ? "Saved to your account" : "Saved in this browser"}</h3>
         {synced ? (
-          <p className="text-sm text-ink-mid">Progress is kept for PVP and PVE separately, on every device you sign in on.</p>
+          <p className="text-sm text-ink-mid">Progress is kept for PVP, PVE and seasonal PVP separately, on every device you sign in on.</p>
         ) : (
           <p className="text-sm text-ink-mid">
-            Progress is kept for PVP and PVE separately, in this browser. To move it to another browser, use{" "}
+            Progress is kept for PVP, PVE and seasonal PVP separately, in this browser. To move it to another browser, use{" "}
             <Link href="/data" className="text-accent-hi underline underline-offset-2">
               backup and restore
             </Link>
@@ -157,7 +157,7 @@ export function ProgressSettings({
             </Button>
           }
           title={`Reset ${mode} quest progress?`}
-          description={`This clears ${plural(progress.completed.length, "completed quest")}, ${plural(progress.objectives.length, "done objective")}, your level and your faction for ${mode}. ${gameMode === "regular" ? "PVE" : "PVP"} progress is kept.${synced ? " It's cleared on every device you sign in on." : ""} It can't be undone unless you have a backup.`}
+          description={`This clears ${plural(progress.completed.length, "completed quest")}, ${plural(progress.objectives.length, "done objective")}, your level and your faction for ${mode}. ${GAME_MODES.filter((other) => other !== gameMode).map((other) => MODE_LABEL[other]).join(" and ")} progress is kept.${synced ? " It's cleared on every device you sign in on." : ""} It can't be undone unless you have a backup.`}
           confirmLabel="Reset progress"
           onConfirm={() => {
             try {

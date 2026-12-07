@@ -20,7 +20,7 @@ const FAQ = [
   {
     question: "Are the gun builder prices live?",
     answer:
-      "Yes. Part prices come from live tarkov.dev flea market and trader data, for PVP or PVE depending on the switch in the header.",
+      "Yes. Part prices come from live tarkov.dev flea market and trader data, for PVP, PVE or seasonal PVP depending on the switch in the header.",
   },
   {
     question: "Can I share a Tarkov weapon build?",

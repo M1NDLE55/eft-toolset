@@ -64,14 +64,18 @@ export function ItemHub({ data: { gameMode, highlights } }: { data: ItemHubData 
           title="Tarkov flea market prices"
           intro={
             <>
-              Live flea market and trader prices for every Escape from Tarkov item, in PVP and PVE. Search any item to see
+              Live flea market and trader prices for every Escape from Tarkov item, in PVP, PVE and seasonal PVP. Search any item to see
               what it sells for, the best place to sell it after the flea fee, its value per slot, and every task, hideout
               upgrade, barter and craft that needs it. Press <kbd className="border border-line-2 px-1 text-2xs">/</kbd>{" "}
-              anywhere to search. Playing PVE? See the{" "}
+              anywhere to search. Playing PVE or the season? See the{" "}
               <Link href="/flea-market/pve" className="text-accent-hi underline underline-offset-2">
-                PVE flea market prices
-              </Link>
-              .
+                PVE
+              </Link>{" "}
+              and{" "}
+              <Link href="/flea-market/seasonal" className="text-accent-hi underline underline-offset-2">
+                seasonal
+              </Link>{" "}
+              flea market prices.
             </>
           }
         />

@@ -79,7 +79,7 @@ export function McpPage() {
               >
                 Model Context Protocol
               </a>
-              . Assistants get the same live tarkov.dev data, prices, and calculations as the app, for PVP and PVE. It is
+              . Assistants get the same live tarkov.dev data, prices, and calculations as the app, for PVP, PVE and seasonal PVP. It is
               free and read-only.{signIn && " Assistants connect with a free EFT Toolset account; the website itself needs none."}
             </>
           }

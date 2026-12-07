@@ -39,7 +39,7 @@ export function SharedPreview({ config, plan }: { config: MapConfig; plan: RaidP
           plan={plan}
         />
         <div className="pointer-events-auto absolute bottom-2 left-2 z-1000 sm:bottom-3 sm:left-3">
-          <FloorSwitcher config={config} activeFloor={activeFloor} onChange={setActiveFloor} />
+          <FloorSwitcher config={config} activeFloor={activeFloor} onChange={setActiveFloor} collapsed />
         </div>
       </div>
       <MapAttribution config={config} placement="inline" className="-mt-1" />

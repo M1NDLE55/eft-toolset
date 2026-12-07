@@ -138,7 +138,8 @@ const sections: { heading: string; content: ReactNode }[] = [
         <External href="https://react.dev/">React</External> (MIT), <External href="https://leafletjs.com/">Leaflet</External>{" "}
         (BSD-2-Clause), <External href="https://www.radix-ui.com/">Radix UI</External> (MIT), and{" "}
         <External href="https://lucide.dev/">Lucide</External> icons (ISC), set in{" "}
-        <External href="https://rsms.me/inter/">Inter</External> (SIL Open Font License). Our own code is{" "}
+        <External href="https://rsms.me/inter/">Inter</External>, <External href="https://github.com/IBM/plex">IBM Plex Sans</External>{" "}
+        and <External href="https://fonts.google.com/specimen/Rajdhani">Rajdhani</External> (SIL Open Font License). Our own code is{" "}
         <External href="https://github.com/M1NDLE55/eft-toolset">open source</External> under the GPL-3.0.
       </p>
     ),

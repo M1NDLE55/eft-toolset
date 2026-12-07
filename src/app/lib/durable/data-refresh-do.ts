@@ -47,7 +47,7 @@ const FLOOR_MS = MARKET_HISTORY_FLOOR_MS / SCALE;
 const PRUNE_INTERVAL_MS = (24 * 60 * 60_000) / SCALE;
 
 /**
- * Parsing the items file takes a large share of an isolate's memory, and both modes' refreshers may
+ * Parsing the items file takes a large share of an isolate's memory, and the modes' refreshers may
  * share an isolate, so their price checks take turns: one items file in memory at a time.
  */
 let itemsTurn: Promise<unknown> = Promise.resolve();
@@ -98,8 +98,8 @@ const EMPTY_DATASET: DatasetRecord = {
 };
 
 /**
- * The refresher, one per game mode (named "regular" or "pve"): the only caller of tarkov.dev for
- * prices and the shared datasets, and the live price push.
+ * The refresher, one per game mode (named "regular", "pve" or "pvp-season"): the only caller of
+ * tarkov.dev for prices and the shared datasets, and the live price push.
  *
  * - Prices: tarkov.dev rebuilds its items file about every 10 minutes. The refresher learns when
  *   (refresh-schedule.ts) and checks only once a change is due, and only when asked: by an instance

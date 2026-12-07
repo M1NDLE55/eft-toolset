@@ -100,6 +100,34 @@ export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: R
   );
 }
 
+/**
+ * A row per quest to mark complete or not, with where each stands for the player: the end of a
+ * raid in a raid briefing.
+ */
+export function QuestCompleteList({ quests }: { quests: { id: string; name: string; color?: string }[] }) {
+  const { gameMode, hydrated, progress, statuses, actions } = useTracking();
+  return (
+    <div className="flex flex-col gap-2">
+      <ul className={cn(panel, "divide-y divide-raised-2")}>
+        {quests.map((quest) => {
+          const completed = progress.completed.includes(quest.id);
+          const status = statuses?.get(quest.id);
+          return (
+            <li key={quest.id} className="flex items-center gap-3 p-2.5">
+              <CompleteToggle name={quest.name} completed={completed} disabled={!hydrated} onToggle={() => actions.toggle(quest.id, quest.name)} />
+              {quest.color && <span className="size-2.5 shrink-0 rounded-full" style={{ background: quest.color }} aria-hidden />}
+              <span className={cn("min-w-0 flex-1 text-sm font-semibold", completed ? "text-ink-low line-through" : "text-ink-strong")}>{quest.name}</span>
+              {status && <StatePill state={status.state} />}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-xs text-ink-dim">{hydrated ? `Saved to your ${MODE_LABEL[gameMode]} progress.` : "Loading your progress…"}</p>
+      <Notice notice={actions.notice} onDismiss={actions.dismiss} />
+    </div>
+  );
+}
+
 const CONDITION_LABEL: Record<QuestObjectiveCondition["kind"], string> = {
   usingWeapon: "With any of",
   usingWeaponMods: "With mods",

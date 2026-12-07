@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { ArrowLeft, Columns2, Layers, LoaderCircle, Map as MapIcon, Package, Pencil, Plus, Rows2 } from "lucide-react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Columns2, LoaderCircle, Map as MapIcon, Package, Pencil, PencilRuler, Plus, Rows2 } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
+import { useRouter } from "@/app/lib/navigation/hooks";
+import { questName } from "@/app/lib/quests/display";
 import type { MapConfig, RaidPlan } from "@/app/lib/maps/types";
 import { MAX_PLAN_NAME_LENGTH } from "@/app/lib/maps/limits";
 import { raidQuestIds, withRaidQuests } from "@/app/lib/maps/plan-kind";
 import { withSketchMarks } from "@/app/lib/briefing/sketch-source";
 import { useBriefingQuests } from "@/app/lib/briefing/use-briefing-quests";
-import { useRaidLayout, writeRaidLayout } from "@/app/lib/briefing/layout-store";
+import { useRaidLayout, useRaidPanelWidth, writeRaidLayout } from "@/app/lib/briefing/layout-store";
 import { useGameMode } from "@/components/game-mode/context";
+import { MODE_LABEL } from "@/components/game-mode/mode";
 import { QuestTrackingProvider } from "@/app/components/quests/quest-tracker";
 import { PlanEditor, type EditorSession } from "@/app/components/maps/plan-editor";
 import { focusRing, iconButton } from "@/app/components/maps/ui";
@@ -17,10 +20,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { EndRaidButton, type EndRaid } from "./end-raid";
 import { ItemsPanel } from "./items-panel";
+import { PANEL_WIDTH_VAR, PanelResizer } from "./panel-resizer";
 import { QuestMarkers, questColor } from "./quest-markers";
 import { QuestPanel } from "./quest-panel";
 import { QuestPicker } from "./quest-picker";
+import { QuestTabs } from "./quest-tabs";
 import { SketchPicker } from "./sketch-picker";
 
 type Tab = "map" | "items" | `quest:${string}`;
@@ -29,11 +35,15 @@ export interface BriefingWorkspaceProps {
   plan: RaidPlan;
   config: MapConfig;
   editor: EditorSession;
-  /** Shown beside the name: whether it's saved, and where. */
-  status: ReactNode;
+  /** Shown after the name: whether a live briefing is connected. */
+  status?: ReactNode;
+  /** Buttons beside the name, such as saving. */
+  titleActions?: ReactNode;
   /** The header's buttons: save, share live, discard and the like. */
   actions: ReactNode;
   home?: { href: string; label: string };
+  /** What "End raid" does once the quests are marked; by default it keeps the briefing and goes home. */
+  endRaid?: EndRaid;
 }
 
 /**
@@ -42,9 +52,22 @@ export interface BriefingWorkspaceProps {
  * open tab; otherwise one tab shows at a time. Which tab is open is each viewer's own; the quests
  * and the drawings are the plan's, so a live plan shares them.
  */
-export function BriefingWorkspace({ plan, config, editor, status, actions, home = { href: "/briefing", label: "Raid Briefing" } }: BriefingWorkspaceProps) {
+export function BriefingWorkspace({
+  plan,
+  config,
+  editor,
+  status,
+  titleActions,
+  actions,
+  home = { href: "/briefing", label: "Raid Briefing" },
+  endRaid,
+}: BriefingWorkspaceProps) {
+  const router = useRouter();
   const { gameMode } = useGameMode();
   const layout = useRaidLayout();
+  const panelWidth = useRaidPanelWidth();
+  const row = useRef<HTMLDivElement>(null);
+  const aside = useRef<HTMLElement>(null);
   const questIds = raidQuestIds(plan);
   const { quests, details, loading, error, retry } = useBriefingQuests(questIds);
   const [active, setActive] = useState<Tab>("map");
@@ -97,6 +120,10 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
   }
 
   const detailFor = (id: string) => details.find((detail) => detail.quest.id === id);
+  const endQuests = questIds.flatMap((id, index) => {
+    const detail = detailFor(id);
+    return detail ? [{ id, name: questName(detail.quest), color: questColor(index) }] : [];
+  });
   const tabClass = (selected: boolean) =>
     cn(
       "flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition-colors",
@@ -128,7 +155,7 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
             </p>
           ) : (
             <>
-              <p>This quest isn&apos;t in the {gameMode === "pve" ? "PVE" : "PVP"} quest list.</p>
+              <p>This quest isn&apos;t in the {MODE_LABEL[gameMode]} quest list.</p>
               {!readOnly && (
                 <Button size="sm" variant="outline" onClick={() => removeQuest(id)}>
                   Remove it
@@ -142,47 +169,55 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
     return <QuestPanel quest={entry} index={index} mapKey={config.key} onShowOnMap={() => showOnMap(id)} onRemove={readOnly ? undefined : () => removeQuest(id)} />;
   })();
 
+  const tabQuests = questIds.map((id, index) => ({ id, name: detailFor(id)?.quest.name ?? "Loading…", color: questColor(index) }));
   // The tabs for the panel: in split view on a wide screen they sit on top of the panel they switch.
+  // As many quests as fit get a tab, the rest a menu; Items and adding a quest stay in view.
   const panelTabs = (isSelected: (tab: Tab) => boolean) => (
-    <>
-      {questIds.map((id, index) => {
-        const detail = detailFor(id);
-        const tab: Tab = `quest:${id}`;
-        return (
-          <button key={id} type="button" role="tab" aria-selected={isSelected(tab)} onClick={() => open(tab)} className={tabClass(isSelected(tab))}>
-            <span className="size-2.5 shrink-0 rounded-full" style={{ background: questColor(index) }} aria-hidden />
-            <span className="max-w-40 truncate">{detail?.quest.name ?? "Loading…"}</span>
+    <QuestTabs
+      quests={tabQuests}
+      selected={questIds.find((id) => isSelected(`quest:${id}`)) ?? null}
+      onSelect={(id) => open(`quest:${id}`)}
+      tabClass={tabClass}
+      trailing={
+        <>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isSelected("items")}
+            onClick={() => open("items")}
+            title="Keys and items to bring"
+            className={tabClass(isSelected("items"))}
+          >
+            <Package className="h-4 w-4" aria-hidden />
+            <span className="sr-only">Items</span>
           </button>
-        );
-      })}
-      <button type="button" role="tab" aria-selected={isSelected("items")} onClick={() => open("items")} className={tabClass(isSelected("items"))}>
-        <Package className="h-4 w-4" aria-hidden /> Items
-      </button>
-      {!readOnly && (
-        <button type="button" onClick={() => setAdding(true)} className={cn(tabClass(false), "text-accent")}>
-          <Plus className="h-4 w-4" aria-hidden /> Quest
-        </button>
-      )}
-    </>
+          {!readOnly && (
+            <button type="button" onClick={() => setAdding(true)} title="Add a quest" className={cn(tabClass(false), "text-accent")}>
+              <Plus className="h-4 w-4" aria-hidden />
+              <span className="sr-only">Add a quest</span>
+            </button>
+          )}
+        </>
+      }
+    />
   );
-  const viewButtons = (
-    <>
-      {!readOnly && (
-        <button type="button" onClick={() => setSketching(true)} className={cn(iconButton, "size-8 sm:size-8")} title="Add a sketch to the map">
-          <Layers className="h-4 w-4" aria-hidden />
-          <span className="sr-only">Add a sketch to the map</span>
-        </button>
-      )}
-      <button
-        type="button"
-        onClick={() => writeRaidLayout(split ? "tabs" : "split")}
-        className={cn(iconButton, "size-8 sm:size-8")}
-        title={split ? "Show one tab at a time" : "Keep the map beside the tabs"}
-      >
-        {split ? <Rows2 className="h-4 w-4" aria-hidden /> : <Columns2 className="h-4 w-4" aria-hidden />}
-        <span className="sr-only">{split ? "Show one tab at a time" : "Keep the map beside the tabs"}</span>
-      </button>
-    </>
+  const sketchButton = !readOnly && (
+    <button type="button" onClick={() => setSketching(true)} className={cn(iconButton, "size-8 sm:size-8")} title="Add a sketch to the map">
+      <PencilRuler className="h-4 w-4" aria-hidden />
+      <span className="sr-only">Add a sketch to the map</span>
+    </button>
+  );
+  // Wide screens only (narrow ones always show one tab at a time); it sits before the tabs it rearranges.
+  const layoutToggle = (
+    <button
+      type="button"
+      onClick={() => writeRaidLayout(split ? "tabs" : "split")}
+      className={cn(iconButton, "mb-1 hidden size-8 shrink-0 self-end sm:size-8 lg:flex")}
+      title={split ? "Show one tab at a time" : "Keep the map beside the tabs"}
+    >
+      {split ? <Rows2 className="h-4 w-4" aria-hidden /> : <Columns2 className="h-4 w-4" aria-hidden />}
+      <span className="sr-only">{split ? "Show one tab at a time" : "Keep the map beside the tabs"}</span>
+    </button>
   );
 
   return (
@@ -194,7 +229,8 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
               <ArrowLeft className="h-4 w-4" aria-hidden />
               <span className="sr-only">{home.label}</span>
             </Link>
-            <div className="min-w-0 flex-1">
+            {/* One line: the name (it shortens first), renaming, then saving and any status. */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <h1 className="flex min-w-0 items-center gap-1 text-xs font-bold uppercase tracking-widest text-accent-hi sm:text-sm">
                 <span className="truncate">{plan.name || `${config.name} raid`}</span>
                 {!readOnly && (
@@ -204,27 +240,25 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
                   </button>
                 )}
               </h1>
-              <p className="flex min-w-0 items-center gap-2 truncate text-3xs uppercase tracking-widest text-ink-muted">
-                <span className="max-sm:hidden">{config.name}</span>
-                <span aria-hidden className="max-sm:hidden">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">
-                  {questIds.length} quest{questIds.length === 1 ? "" : "s"}
-                </span>
-                <span aria-hidden>·</span>
-                {status}
-              </p>
+              {titleActions && <div className="flex shrink-0 items-center gap-1">{titleActions}</div>}
+              {status && <p className="shrink-0 whitespace-nowrap text-3xs uppercase tracking-widest text-ink-muted">{status}</p>}
             </div>
-            {split && <div className="hidden shrink-0 items-center gap-1 lg:flex">{viewButtons}</div>}
-            <div className="flex shrink-0 items-center gap-1">{actions}</div>
+            {split && sketchButton && <div className="hidden shrink-0 items-center lg:flex">{sketchButton}</div>}
+            <div className="flex shrink-0 items-center gap-1">
+              {actions}
+              <EndRaidButton
+                quests={endQuests}
+                endRaid={endRaid ?? { note: "The briefing stays saved to come back to.", onClose: () => router.push(home.href) }}
+              />
+            </div>
           </div>
-          <div className={cn("flex items-end gap-1 overflow-x-auto px-1 sm:px-2", split && "lg:hidden")} role="tablist" aria-label="Briefing">
+          <div className={cn("flex items-end gap-1 px-1 sm:px-2", split && "lg:hidden")} role="tablist" aria-label="Briefing">
+            {!split && layoutToggle}
             <button type="button" role="tab" aria-selected={active === "map"} onClick={() => open("map")} className={cn(tabClass(active === "map"), split && "lg:hidden")}>
               <MapIcon className="h-4 w-4" aria-hidden /> Map
             </button>
             {panelTabs(onTop)}
-            <div className="ml-auto hidden shrink-0 items-center gap-1 pb-1 lg:flex">{viewButtons}</div>
+            {sketchButton && <div className="hidden shrink-0 items-center pb-1 lg:flex">{sketchButton}</div>}
           </div>
         </header>
 
@@ -235,8 +269,9 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
         )}
 
         {/* Its own stacking context, so the map and this panel stay under dialogs and menus. */}
-        <div className="relative isolate flex min-h-0 flex-1">
-          <div className="relative min-w-0 flex-1">
+        <div ref={row} className="relative isolate flex min-h-0 flex-1">
+          {/* Its own stacking context too, so the map's panes stay under the resize handle. */}
+          <div className="relative isolate min-w-0 flex-1">
             <PlanEditor
               storedPlan={plan}
               config={config}
@@ -247,17 +282,25 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
               overlay={(map) => <QuestMarkers map={map} details={details} mapKey={config.key} focus={focus} focusKey={focusKey} />}
             />
           </div>
+          {split && <PanelResizer panel={aside} row={row} />}
           <aside
+            ref={aside}
             aria-label="Quest details"
+            // The width the viewer dragged it to, if any; the map always keeps at least 20rem.
+            style={panelWidth === null ? undefined : ({ [PANEL_WIDTH_VAR]: `${panelWidth}px` } as CSSProperties)}
             className={cn(
               "z-10 overflow-y-auto bg-base",
               split
-                ? cn("max-lg:absolute max-lg:inset-0 lg:w-[27rem] lg:shrink-0 lg:border-l lg:border-line xl:w-[30rem]", active === "map" && "max-lg:hidden")
+                ? cn(
+                    "max-lg:absolute max-lg:inset-0 lg:w-[var(--panel-w,27rem)] lg:max-w-[calc(100%-20rem)] lg:min-w-[18rem] lg:shrink-0 lg:border-l lg:border-line xl:w-[var(--panel-w,30rem)]",
+                    active === "map" && "max-lg:hidden"
+                  )
                 : cn("absolute inset-0", active === "map" && "hidden")
             )}
           >
             {split && (
-              <div role="tablist" aria-label="Briefing" className="sticky top-0 z-10 hidden items-end gap-1 overflow-x-auto border-b border-line bg-base px-2 lg:flex">
+              <div role="tablist" aria-label="Briefing" className="sticky top-0 z-10 hidden items-end gap-1 border-b border-line bg-base px-2 lg:flex">
+                {layoutToggle}
                 {panelTabs(onPanel)}
               </div>
             )}
@@ -272,9 +315,7 @@ export function BriefingWorkspace({ plan, config, editor, status, actions, home 
             <DialogTitle>Quests on {config.name}</DialogTitle>
             <DialogDescription>Pick what you&apos;re doing this raid. Each one gets a tab, and its objectives show on the map.</DialogDescription>
           </DialogHeader>
-          <div className="-mx-1 min-h-0 overflow-y-auto px-1 pb-1">
-            <QuestPicker mapKey={config.key} selected={questIds} onToggle={(quest) => toggleQuest(quest.id)} />
-          </div>
+          <QuestPicker mapKey={config.key} selected={questIds} onToggle={(quest) => toggleQuest(quest.id)} scroll className="flex-1" />
           <DialogFooter>
             <Button onClick={() => setAdding(false)}>Done</Button>
           </DialogFooter>

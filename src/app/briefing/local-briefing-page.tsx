@@ -61,35 +61,34 @@ function LocalBriefing({ plan: stored, config }: { plan: RaidPlan; config: MapCo
           </p>
         ) : undefined,
       }}
-      status={<span>Saved in this browser</span>}
+      titleActions={
+        <ConfirmDialog
+          trigger={
+            <button type="button" className={headerAction} title="Delete this briefing">
+              <Trash2 className="h-4 w-4" aria-hidden />
+              <span className="sr-only">Delete</span>
+            </button>
+          }
+          title="Delete this briefing?"
+          description="It's removed from this browser. Your quest progress is kept."
+          confirmLabel="Delete"
+          onConfirm={() => {
+            deletePlan(stored.id);
+            router.push(HOME.href);
+          }}
+        />
+      }
       actions={
-        <>
-          <ShareLiveButton
-            plan={session.plan}
-            onGoLive={async () => {
-              // Signed in now: the account gets a copy, which is the one shared from here on.
-              const { id: _id, createdAt: _created, updatedAt: _updated, ...content } = session.plan;
-              void [_id, _created, _updated];
-              const url = await saveDocument(content, `${config.name} raid`);
-              router.push(`${url}?invite=1`);
-            }}
-          />
-          <ConfirmDialog
-            trigger={
-              <button type="button" className={headerAction} title="Delete this briefing">
-                <Trash2 className="h-4 w-4" aria-hidden />
-                <span className="sr-only">Delete</span>
-              </button>
-            }
-            title="Delete this briefing?"
-            description="It's removed from this browser. Your quest progress is kept."
-            confirmLabel="Delete"
-            onConfirm={() => {
-              deletePlan(stored.id);
-              router.push(HOME.href);
-            }}
-          />
-        </>
+        <ShareLiveButton
+          plan={session.plan}
+          onGoLive={async () => {
+            // Signed in now: the account gets a copy, which is the one shared from here on.
+            const { id: _id, createdAt: _created, updatedAt: _updated, ...content } = session.plan;
+            void [_id, _created, _updated];
+            const url = await saveDocument(content, `${config.name} raid`);
+            router.push(`${url}?invite=1`);
+          }}
+        />
       }
     />
   );

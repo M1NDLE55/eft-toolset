@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Layers } from "lucide-react";
+import { PencilRuler } from "lucide-react";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import { hasMarks, mapDraftSlot, useDraft } from "@/app/lib/maps/draft-store";
 import { readSketchMarks, type SketchMarks, type SketchSource } from "@/app/lib/briefing/sketch-source";
@@ -71,7 +71,7 @@ export function SketchPicker({ mapKey, onPick }: { mapKey: string; onPick: (mark
                   .finally(() => setBusy(null));
               }}
             >
-              <Layers className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+              <PencilRuler className="h-4 w-4 shrink-0 text-accent" aria-hidden />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold text-ink-strong">{choice.name}</span>
                 <span className="text-3xs uppercase tracking-widest text-ink-muted">{busy === choice.key ? "Loading…" : choice.detail}</span>

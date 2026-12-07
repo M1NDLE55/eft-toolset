@@ -13,6 +13,7 @@ import {
   sameProgress,
 } from "@/app/lib/account-sync/settings-merge";
 import { QUEST_PROGRESS_STORE, type QuestProgressSettings } from "@/app/lib/quests/progress-store";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
 import { readStore, writeStore } from "@/app/lib/storage/versioned-store";
 import { isSettingKey } from "@/app/lib/sharing/settings-keys";
@@ -64,7 +65,7 @@ const O1 = "5967530a86f77462ba22226b";
 
 function progress(regular: Partial<QuestProgressSettings["regular"]> = {}, pve: Partial<QuestProgressSettings["pve"]> = {}): QuestProgressSettings {
   const empty = { completed: [], objectives: [], level: null, faction: null };
-  return { regular: { ...empty, ...regular }, pve: { ...empty, ...pve } };
+  return { regular: { ...empty, ...regular }, pve: { ...empty, ...pve }, "pvp-season": { ...empty } };
 }
 
 function records(values: Map<string, unknown>, changedAt = 1): SettingRecord[] {
@@ -74,7 +75,7 @@ function records(values: Map<string, unknown>, changedAt = 1): SettingRecord[] {
 describe("quest progress as account settings", () => {
   it("spreads ticks over buckets the server accepts, each small enough to sync", () => {
     const settings = questSettings(progress({ completed: [Q1, Q2], objectives: [O1], level: 30, faction: "USEC" }));
-    expect(settings.size).toBe(2 * (QUEST_BUCKETS + 1));
+    expect(settings.size).toBe(GAME_MODES.length * (QUEST_BUCKETS + 1));
     for (const [key, value] of settings) {
       expect(isSettingKey(key)).toBe(true);
       expect(fitsInSetting(value)).toBe(true);

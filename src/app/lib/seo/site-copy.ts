@@ -4,12 +4,12 @@ export const SITE_NAME = "EFT Toolset";
 
 export const HOME_TITLE = "EFT Toolset: Tarkov Flea Market Prices, Interactive Maps & Gun Builder";
 export const HOME_DESCRIPTION =
-  "Free Escape from Tarkov tools: live flea market and trader prices for every item, interactive maps with extracts, spawns and keys, a gun builder with a recoil optimiser, and raid briefings for your quests. PVP and PVE.";
+  "Free Escape from Tarkov tools: live flea market and trader prices for every item, interactive maps with extracts, spawns and keys, a gun builder with a recoil optimiser, and raid briefings for your quests. PVP, PVE and seasonal PVP.";
 
 export const ITEM_HUB_NAME = "Tarkov item prices";
 export const ITEM_HUB_TITLE = "Tarkov Flea Market Prices: Live Item Price Checker (PVP & PVE)";
 export const ITEM_HUB_DESCRIPTION =
-  "Check live Escape from Tarkov flea market and trader prices for any item, the best place to sell it, price per slot, and every task, hideout upgrade, barter and craft that needs it. PVP and PVE.";
+  "Check live Escape from Tarkov flea market and trader prices for any item, the best place to sell it, price per slot, and every task, hideout upgrade, barter and craft that needs it. PVP, PVE and seasonal PVP.";
 
 export const GUN_BUILDER_TITLE = "Tarkov Gun Builder: Weapon Mod Builder & Recoil Optimizer";
 export const GUN_BUILDER_DESCRIPTION =
@@ -19,9 +19,10 @@ export const MAPS_TITLE = "Tarkov Interactive Maps: Extracts, Spawns, Keys & Loo
 export const MAPS_DESCRIPTION =
   "Interactive maps of every Escape from Tarkov location with extracts, transits, spawns, bosses, keys and loot. Draw routes, arrows and notes right on the map, save them as sketches and share them with a link.";
 
-export const BRIEFING_TITLE = "Tarkov Raid Briefing: Your Map, Quests and Items in One Place";
+// "Raid planner" and "quest planner" are what people search for; Raid Briefing is the tool's name on the page.
+export const BRIEFING_TITLE = "Tarkov Raid Planner: Your Quests by Map, Keys & Items";
 export const BRIEFING_DESCRIPTION =
-  "Pick the Escape from Tarkov map you're heading to and the quests you want to do there. Get the map with quest objectives marked, each quest's steps, and the items and keys you need with prices, in one place. Share it live with your squad.";
+  "Plan an Escape from Tarkov raid around your quests. Pick the map and the quests you're doing there: get their objectives marked on the map, each quest's steps, and the keys and items to bring with prices. Share it live with your squad.";
 
 export function mapPageTitle(mapName: string) {
   return `Tarkov ${mapName} Map: Extracts, Spawns & Keys`;

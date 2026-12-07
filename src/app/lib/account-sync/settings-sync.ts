@@ -10,6 +10,7 @@ import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
 import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
 import { ITEM_VIEWS_STORE } from "@/app/lib/item-views/store";
 import { QUEST_PROGRESS_STORE, type QuestProgressSettings } from "@/app/lib/quests/progress-store";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { SYNCED_PREFERENCES } from "@/app/lib/sharing/settings-keys";
 import type { SettingRecord } from "@/app/lib/sharing/types";
 import type { AccountLibrary } from "./account-library";
@@ -154,7 +155,7 @@ function isPreferenceDefault(definition: StoreDefinition<unknown>) {
 export interface SettingsToMove {
   /** Whether this browser's quest progress has anything the account's lacks. */
   quests: boolean;
-  /** Quests ticked in this browser, PVP and PVE together. */
+  /** Quests ticked in this browser, every game mode together. */
   questsTicked: number;
   /** Preferences changed here more recently than the account's. */
   preferences: number;
@@ -267,10 +268,12 @@ function keepOrder(local: QuestProgressSettings, next: QuestProgressSettings): Q
     const seen = new Set(kept);
     return [...kept, ...after.filter((id) => !seen.has(id))];
   };
-  return {
-    regular: { ...next.regular, completed: order(local.regular.completed, next.regular.completed), objectives: order(local.regular.objectives, next.regular.objectives) },
-    pve: { ...next.pve, completed: order(local.pve.completed, next.pve.completed), objectives: order(local.pve.objectives, next.pve.objectives) },
-  };
+  return Object.fromEntries(
+    GAME_MODES.map((mode) => [
+      mode,
+      { ...next[mode], completed: order(local[mode].completed, next[mode].completed), objectives: order(local[mode].objectives, next[mode].objectives) },
+    ])
+  ) as QuestProgressSettings;
 }
 
 const resolving = new Set<string>();

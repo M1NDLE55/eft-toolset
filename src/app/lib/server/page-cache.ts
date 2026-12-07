@@ -1,4 +1,4 @@
-import { GAME_MODE_COOKIE, type GameMode } from "@/components/game-mode/mode";
+import { GAME_MODE_COOKIE, isGameMode, type GameMode } from "@/components/game-mode/mode";
 import { EDGE_TTL, EDGE_TTL_HEADER } from "./edge-cache";
 import { normalisePageUrl } from "./page-query";
 
@@ -60,7 +60,7 @@ export const SHARED_CACHE_CONTROL_HEADER = "Cloudflare-CDN-Cache-Control";
 export function gameModeOf(request: Request): GameMode {
   const cookies = request.headers.get("cookie") ?? "";
   const match = new RegExp(`(?:^|;\\s*)${GAME_MODE_COOKIE}=([^;]*)`).exec(cookies);
-  return match?.[1] === "pve" ? "pve" : "regular";
+  return isGameMode(match?.[1]) ? match[1] : "regular";
 }
 
 function cacheKey(request: Request) {

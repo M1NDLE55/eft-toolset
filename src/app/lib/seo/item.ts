@@ -96,7 +96,7 @@ export function itemPageDescription(item: ComposedItem, quests: ItemQuestUses | 
   if (seller) sentences.push([`${seller.vendor.name} sells it${seller.minTraderLevel ? ` at LL${seller.minTraderLevel}` : ""}.`]);
   else if (!onFlea) sentences.push([item.fleaBanned ? "No trader sells it and it can't be traded on the flea market." : "No trader sells it."]);
   if (!best) sentences.push([`Takes ${pricedSize(item).width}×${pricedSize(item).height} slots.`]);
-  if (best || onFlea) sentences.push(["Live PVP and PVE prices."]);
+  if (best || onFlea) sentences.push(["Live PVP, PVE and seasonal prices."]);
   let description = "";
   for (const variants of sentences) {
     const sentence = variants.find((variant): variant is string => variant !== null && (!description || description.length + 1 + variant.length <= MAX_DESCRIPTION));

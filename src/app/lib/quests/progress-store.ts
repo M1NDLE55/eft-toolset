@@ -1,6 +1,6 @@
 import { readStore, writeStore, type StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { useStore } from "@/app/lib/storage/use-store";
-import type { GameMode } from "@/components/game-mode/mode";
+import { GAME_MODES, type GameMode } from "@/components/game-mode/mode";
 import { withPrerequisites } from "./availability";
 import type { QuestGraph } from "./graph";
 import { isFaction, type Faction, type QuestProgress } from "./types";
@@ -10,7 +10,7 @@ export const MAX_DONE_OBJECTIVES = 10_000;
 export const MAX_PLAYER_LEVEL = 100;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-/** PVP and PVE are separate accounts, so each keeps its own progress. */
+/** PVP, PVE and seasonal PVP are separate characters, so each keeps its own progress. */
 export type QuestProgressSettings = Record<GameMode, QuestProgress>;
 
 const emptyProgress = (): QuestProgress => ({ completed: [], objectives: [], level: null, faction: null });
@@ -38,7 +38,12 @@ function isProgress(value: unknown): value is QuestProgress {
 function isSettings(value: unknown): value is QuestProgressSettings {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const settings = value as Record<string, unknown>;
-  return Object.keys(settings).length === 2 && isProgress(settings.regular) && isProgress(settings.pve);
+  return Object.keys(settings).length === GAME_MODES.length && GAME_MODES.every((mode) => isProgress(settings[mode]));
+}
+
+/** Every mode's progress from what's given for each, empty for a mode without any. */
+function eachMode(progress: (mode: GameMode) => QuestProgress): QuestProgressSettings {
+  return Object.fromEntries(GAME_MODES.map((mode) => [mode, progress(mode)])) as QuestProgressSettings;
 }
 
 function recoverIds(value: unknown, max: number) {
@@ -59,13 +64,20 @@ function recoverProgress(value: unknown): QuestProgress {
 
 export const QUEST_PROGRESS_STORE: StoreDefinition<QuestProgressSettings> = {
   key: "eft-toolset:quest-progress",
-  version: 1,
-  defaultValue: () => ({ regular: emptyProgress(), pve: emptyProgress() }),
+  // 2: seasonal PVP's progress joined PVP's and PVE's.
+  version: 2,
+  defaultValue: () => eachMode(emptyProgress),
   validate: isSettings,
+  migrate: (value, version) => {
+    if (version !== 1 || !value || typeof value !== "object" || Array.isArray(value)) return undefined;
+    const { regular, pve } = value as Record<string, unknown>;
+    if (!isProgress(regular) || !isProgress(pve)) return undefined;
+    return { ...eachMode(emptyProgress), regular, pve };
+  },
   recover: (value) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-    const { regular, pve } = value as Partial<Record<GameMode, unknown>>;
-    return { regular: recoverProgress(regular), pve: recoverProgress(pve) };
+    const settings = value as Partial<Record<GameMode, unknown>>;
+    return eachMode((mode) => recoverProgress(settings[mode]));
   },
 };
 
