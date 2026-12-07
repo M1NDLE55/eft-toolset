@@ -1,8 +1,8 @@
 {
   "title": "7.62x39mm PS gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x39mm_PS_gzh",
-  "revisionId": 349895,
-  "lastEdited": "2026-08-04T22:45:04Z",
+  "revisionId": 368995,
+  "lastEdited": "2026-11-28T21:59:33Z",
   "kind": "ammo",
   "categories": [
     "7.62x39mm ammunition",
@@ -26,11 +26,5 @@
     "node": "5656d7c34bdc2d9d198b4587",
     "id": "patron_762x39_PS"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

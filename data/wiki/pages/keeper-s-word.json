@@ -1,18 +1,17 @@
 {
   "title": "Keeper's Word",
   "url": "https://escapefromtarkov.fandom.com/wiki/Keeper's_Word",
-  "revisionId": 365573,
-  "lastEdited": "2026-10-27T23:52:59Z",
+  "revisionId": 369355,
+  "lastEdited": "2026-12-01T10:49:02Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "The Labyrinth",
     "given by": "Lightkeeper",
-    "previous": "Sensory Analysis - Part 2, Hypotheses Testing, Vacate the Premises, Confidential Info, Indisputable Authority, This Tape Sucks",
-    "reqkappa": "No"
+    "location": "The Labyrinth",
+    "previous": "Sensory Analysis - Part 2, Hypotheses Testing, Vacate the Premises, Confidential Info, Indisputable Authority, This Tape Sucks"
   },
   "sections": [
     {

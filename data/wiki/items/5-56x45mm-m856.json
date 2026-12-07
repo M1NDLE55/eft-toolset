@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm M856",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_M856",
-  "revisionId": 362735,
-  "lastEdited": "2026-10-01T05:23:27Z",
+  "revisionId": 368975,
+  "lastEdited": "2026-11-28T21:58:23Z",
   "kind": "ammo",
   "categories": [
     "5.56x45mm NATO ammunition",
@@ -29,11 +29,5 @@
     "node": "59e68f6f86f7746c9f75e846",
     "ID": "patron_556x45_M856"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

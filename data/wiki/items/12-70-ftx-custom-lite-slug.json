@@ -1,8 +1,8 @@
 {
   "title": "12/70 FTX Custom Lite slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_FTX_Custom_Lite_slug",
-  "revisionId": 322841,
-  "lastEdited": "2025-11-18T21:27:33Z",
+  "revisionId": 368950,
+  "lastEdited": "2026-11-28T21:57:04Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -29,11 +29,5 @@
     "node": "5d6e68e6a4b9361c140bcfe0",
     "id": "patron_12x70_slug_ftx_custom_lite"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

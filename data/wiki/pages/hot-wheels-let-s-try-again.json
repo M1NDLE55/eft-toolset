@@ -1,19 +1,18 @@
 {
   "title": "Hot Wheels - Let's Try Again",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hot_Wheels_-_Let's_Try_Again",
-  "revisionId": 365529,
-  "lastEdited": "2026-10-27T23:52:14Z",
+  "revisionId": 369359,
+  "lastEdited": "2026-12-01T10:51:42Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Reserve",
     "given by": "BTR Driver",
+    "location": "Reserve",
     "previous": "Fail Hot Wheels (+24hr)",
-    "leads to": "Inevitable Response",
-    "reqkappa": "No"
+    "leads to": "Inevitable Response"
   },
   "sections": [
     {

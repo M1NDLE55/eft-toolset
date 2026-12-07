@@ -1,8 +1,8 @@
 {
   "title": "23x75mm Zvezda flashbang round",
   "url": "https://escapefromtarkov.fandom.com/wiki/23x75mm_Zvezda_flashbang_round",
-  "revisionId": 363184,
-  "lastEdited": "2026-10-04T23:58:03Z",
+  "revisionId": 368928,
+  "lastEdited": "2026-11-28T21:51:45Z",
   "kind": "ammo",
   "categories": [
     "23x75mmR ammunition",
@@ -32,7 +32,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Cannot be listed for sale on the flea market.\n- When fired, is added to the shooter for 7 seconds, causing tinnitus and muffled audio\n- When fired, shooter-facing entities in a 160° cone in front of the barrel receive for 20 seconds, causing a blinding effect that starts to fade out after 10 seconds, as well as a visual impairment which lasts 90 seconds\n- Within a 10m radius around the shooter, is added to entities for 15 seconds, causing tinnitus and muffled audio"
+      "text": "- When fired, is added to the shooter for 7 seconds, causing tinnitus and muffled audio\n- When fired, shooter-facing entities in a 160° cone in front of the barrel receive for 20 seconds, causing a blinding effect that starts to fade out after 10 seconds, as well as a visual impairment which lasts 90 seconds\n- Within a 10m radius around the shooter, is added to entities for 15 seconds, causing tinnitus and muffled audio"
     }
   ]
 }

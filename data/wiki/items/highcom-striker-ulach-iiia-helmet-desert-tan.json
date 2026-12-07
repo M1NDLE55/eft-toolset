@@ -1,8 +1,8 @@
 {
   "title": "HighCom Striker ULACH IIIA helmet (Desert Tan)",
   "url": "https://escapefromtarkov.fandom.com/wiki/HighCom_Striker_ULACH_IIIA_helmet_(Desert_Tan)",
-  "revisionId": 367814,
-  "lastEdited": "2026-11-10T13:19:57Z",
+  "revisionId": 368782,
+  "lastEdited": "2026-11-25T19:06:09Z",
   "kind": "item",
   "categories": [
     "Headwear"
@@ -13,6 +13,7 @@
     "slot": "Headwear",
     "weight": "1.9 kg",
     "grid": "2x2",
+    "trader": "Ragman LL4",
     "material": "Ultra high molecular weight polyethylene",
     "armor": "4",
     "armor coverage": "Head top, Nape, Ears",

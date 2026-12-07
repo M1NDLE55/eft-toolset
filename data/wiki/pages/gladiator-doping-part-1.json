@@ -1,19 +1,18 @@
 {
   "title": "Gladiator Doping - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gladiator_Doping_-_Part_1",
-  "revisionId": 365472,
-  "lastEdited": "2026-10-27T23:51:17Z",
+  "revisionId": 369308,
+  "lastEdited": "2026-12-01T10:23:59Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Gladiator Life - Final Exam",
-    "leads to": "Gladiator Doping - Part 2",
-    "reqkappa": "No"
+    "leads to": "Gladiator Doping - Part 2"
   },
   "sections": [
     {

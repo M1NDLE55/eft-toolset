@@ -1,8 +1,8 @@
 {
   "title": "7.62x54mm R LPS gzh ammo pack (20 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x54mm_R_LPS_gzh_ammo_pack_(20_pcs)",
-  "revisionId": 367240,
-  "lastEdited": "2026-11-02T23:14:23Z",
+  "revisionId": 368918,
+  "lastEdited": "2026-11-28T19:22:44Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "65702577cfc010a0f5006a2c",
     "ID": "item_ammo_box_762x54r_20_lps"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "Balancing - Part 2",
   "url": "https://escapefromtarkov.fandom.com/wiki/Balancing_-_Part_2",
-  "revisionId": 365233,
-  "lastEdited": "2026-10-27T23:47:13Z",
+  "revisionId": 368574,
+  "lastEdited": "2026-11-24T10:59:18Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Ref",
     "previous": "Balancing - Part 1",
-    "leads to": "Surprise",
-    "reqkappa": "No"
+    "leads to": "Surprise"
   },
   "sections": [
     {

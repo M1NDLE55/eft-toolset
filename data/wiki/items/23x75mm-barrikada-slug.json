@@ -1,8 +1,8 @@
 {
   "title": "23x75mm Barrikada slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/23x75mm_Barrikada_slug",
-  "revisionId": 353117,
-  "lastEdited": "2026-08-10T17:15:15Z",
+  "revisionId": 368929,
+  "lastEdited": "2026-11-28T21:51:50Z",
   "kind": "ammo",
   "categories": [
     "23x75mmR ammunition",
@@ -28,11 +28,5 @@
     "node": "5e85aa1a988a8701445df1f5",
     "id": "patron_23x75_barricade"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

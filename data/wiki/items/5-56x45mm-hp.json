@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm HP",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_HP",
-  "revisionId": 322866,
-  "lastEdited": "2025-11-18T21:30:01Z",
+  "revisionId": 368977,
+  "lastEdited": "2026-11-28T21:58:32Z",
   "kind": "ammo",
   "categories": [
     "5.56x45mm NATO ammunition",
@@ -28,11 +28,5 @@
     "node": "59e6927d86f77411da468256",
     "id": "patron_556x45_55_HP"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

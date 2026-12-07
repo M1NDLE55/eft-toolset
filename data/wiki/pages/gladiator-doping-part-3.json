@@ -1,19 +1,18 @@
 {
   "title": "Gladiator Doping - Part 3",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gladiator_Doping_-_Part_3",
-  "revisionId": 365474,
-  "lastEdited": "2026-10-27T23:51:19Z",
+  "revisionId": 369310,
+  "lastEdited": "2026-12-01T10:24:42Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Gladiator Doping - Part 2",
-    "leads to": "Gladiator Doping - Part 4",
-    "reqkappa": "No"
+    "leads to": "Gladiator Doping - Part 4"
   },
   "sections": [
     {

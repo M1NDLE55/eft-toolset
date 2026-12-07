@@ -1,8 +1,8 @@
 {
   "title": ".357 Magnum HP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.357_Magnum_HP",
-  "revisionId": 322742,
-  "lastEdited": "2025-11-18T21:13:26Z",
+  "revisionId": 369028,
+  "lastEdited": "2026-11-28T22:01:27Z",
   "kind": "ammo",
   "categories": [
     ".357 Magnum ammunition",
@@ -31,11 +31,5 @@
     "node": "62330bfadc5883093563729b",
     "id": "patron_9x33r_hp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

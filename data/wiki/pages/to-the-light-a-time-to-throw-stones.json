@@ -1,19 +1,18 @@
 {
   "title": "To the Light - A Time to Throw Stones",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_A_Time_to_Throw_Stones",
-  "revisionId": 365985,
-  "lastEdited": "2026-10-28T00:00:14Z",
+  "revisionId": 368566,
+  "lastEdited": "2026-11-24T10:45:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "The Lab",
     "given by": "Mechanic",
+    "location": "The Lab",
     "previous": "To the Light - Bite the Dust",
-    "leads to": "To the Light - A Time to Gather Stones",
-    "reqkappa": "No"
+    "leads to": "To the Light - A Time to Gather Stones"
   },
   "sections": [
     {

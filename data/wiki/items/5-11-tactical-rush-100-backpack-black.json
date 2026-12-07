@@ -1,8 +1,8 @@
 {
   "title": "5.11 Tactical RUSH 100 backpack (Black)",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.11_Tactical_RUSH_100_backpack_(Black)",
-  "revisionId": 368238,
-  "lastEdited": "2026-11-19T22:11:45Z",
+  "revisionId": 368882,
+  "lastEdited": "2026-11-27T17:42:28Z",
   "kind": "item",
   "categories": [
     "Backpacks"
@@ -22,7 +22,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Cannot be listed for sale on the flea market.\n- Cannot pick up Magazine Case with this backpack equipped."
+      "text": "- Cannot be listed for sale on the flea market.\n- Bug: Cannot hold Magazine cases."
     }
   ]
 }

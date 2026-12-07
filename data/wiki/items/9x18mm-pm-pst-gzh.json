@@ -1,8 +1,8 @@
 {
   "title": "9x18mm PM Pst gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x18mm_PM_Pst_gzh",
-  "revisionId": 322772,
-  "lastEdited": "2025-11-18T21:16:13Z",
+  "revisionId": 369060,
+  "lastEdited": "2026-11-28T22:04:33Z",
   "kind": "ammo",
   "categories": [
     "9x18mm Makarov ammunition",
@@ -29,11 +29,5 @@
     "node": "5737201124597760fc4431f1",
     "id": "patron_9x18pm_PST_gzh"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

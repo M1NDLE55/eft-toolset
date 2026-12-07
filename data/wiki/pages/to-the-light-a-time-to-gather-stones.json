@@ -1,8 +1,8 @@
 {
   "title": "To the Light - A Time to Gather Stones",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_A_Time_to_Gather_Stones",
-  "revisionId": 365984,
-  "lastEdited": "2026-10-28T00:00:13Z",
+  "revisionId": 368567,
+  "lastEdited": "2026-11-24T10:45:39Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Mechanic",
     "previous": "To the Light - A Time to Throw Stones",
-    "leads to": "To the Light - The Other Side",
-    "reqkappa": "No"
+    "leads to": "To the Light - The Other Side"
   },
   "sections": [
     {

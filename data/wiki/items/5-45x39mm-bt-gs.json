@@ -1,8 +1,8 @@
 {
   "title": "5.45x39mm BT gs",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.45x39mm_BT_gs",
-  "revisionId": 322813,
-  "lastEdited": "2025-11-18T21:23:13Z",
+  "revisionId": 369006,
+  "lastEdited": "2026-11-28T22:00:17Z",
   "kind": "ammo",
   "categories": [
     "5.45x39mm ammunition",
@@ -29,11 +29,5 @@
     "node": "56dff061d2720bb5668b4567",
     "id": "patron_545x39_BT"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "20/70 TSS Armor Piercing Slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/20/70_TSS_Armor_Piercing_Slug",
-  "revisionId": 322823,
-  "lastEdited": "2025-11-18T21:26:11Z",
+  "revisionId": 368930,
+  "lastEdited": "2026-11-28T21:51:52Z",
   "kind": "ammo",
   "categories": [
     "20/70 ammunition",
@@ -29,11 +29,5 @@
     "node": "660137d8481cc6907a0c5cda",
     "id": "patron_20x70_slug_ap"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

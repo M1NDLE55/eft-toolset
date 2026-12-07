@@ -1,8 +1,8 @@
 {
   "title": "7.62x25mm TT FMJ43",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x25mm_TT_FMJ43",
-  "revisionId": 322761,
-  "lastEdited": "2025-11-18T21:15:42Z",
+  "revisionId": 369031,
+  "lastEdited": "2026-11-28T22:02:56Z",
   "kind": "ammo",
   "categories": [
     "7.62x25mm Tokarev ammunition",
@@ -26,11 +26,5 @@
     "node": "5735ff5c245977640e39ba7e",
     "id": "patron_762x25tt_FMJ43"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "12/70 Grizzly 40 slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_Grizzly_40_slug",
-  "revisionId": 322842,
-  "lastEdited": "2025-11-18T21:27:35Z",
+  "revisionId": 368951,
+  "lastEdited": "2026-11-28T21:57:07Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -31,11 +31,5 @@
     "node": "5d6e6869a4b9361c140bcfde",
     "id": "patron_12x70_slug_grizzly_40"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

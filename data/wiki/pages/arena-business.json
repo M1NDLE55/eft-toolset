@@ -1,18 +1,17 @@
 {
   "title": "Arena Business",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Business",
-  "revisionId": 365214,
-  "lastEdited": "2026-10-27T23:46:54Z",
+  "revisionId": 368578,
+  "lastEdited": "2026-11-24T11:01:42Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
-    "previous": "Balancing - Part 1",
-    "reqkappa": "No"
+    "location": "Arena",
+    "previous": "Balancing - Part 1"
   },
   "sections": [
     {

@@ -1,8 +1,8 @@
 {
   "title": "4.6x30mm Action SX",
   "url": "https://escapefromtarkov.fandom.com/wiki/4.6x30mm_Action_SX",
-  "revisionId": 322815,
-  "lastEdited": "2025-11-18T21:23:18Z",
+  "revisionId": 369016,
+  "lastEdited": "2026-11-28T22:00:54Z",
   "kind": "ammo",
   "categories": [
     "4.6x30mm HK ammunition",
@@ -25,11 +25,5 @@
     "node": "5ba26812d4351e003201fef1",
     "id": "patron_46x30_action_sx"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

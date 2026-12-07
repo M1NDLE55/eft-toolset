@@ -1,19 +1,18 @@
 {
   "title": "Professional - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Professional_-_Part_1",
-  "revisionId": 365718,
-  "lastEdited": "2026-10-27T23:55:28Z",
+  "revisionId": 369312,
+  "lastEdited": "2026-12-01T10:25:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Gladiator Doping - Part 4",
-    "leads to": "Professional - Part 2",
-    "reqkappa": "No"
+    "leads to": "Professional - Part 2"
   },
   "sections": [
     {

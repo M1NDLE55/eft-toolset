@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Woods Keeper",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Woods_Keeper",
-  "revisionId": 368285,
-  "lastEdited": "2026-11-20T19:46:31Z",
+  "revisionId": 369182,
+  "lastEdited": "2026-11-30T03:15:02Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Locate and neutralize Shturman\n- Search Shturman for his stash key\n- Hand over 1 Shturman's stash key to Jaeger"
+      "text": "- Locate and neutralize Shturman\n- Search Shturman for his stash key\n- Hand over Shturman's stash key"
     },
     {
       "heading": "Rewards",

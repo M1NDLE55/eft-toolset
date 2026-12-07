@@ -1,8 +1,8 @@
 {
   "title": ".338 Lapua Magnum TAC-X",
   "url": "https://escapefromtarkov.fandom.com/wiki/.338_Lapua_Magnum_TAC-X",
-  "revisionId": 322851,
-  "lastEdited": "2025-11-18T21:29:13Z",
+  "revisionId": 368962,
+  "lastEdited": "2026-11-28T21:57:40Z",
   "kind": "ammo",
   "categories": [
     ".338 Lapua Magnum ammunition",
@@ -30,11 +30,5 @@
     "node": "5fc382b6d6fa9c00c571bbc3",
     "id": "patron_86x70_lapua_tac_x"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

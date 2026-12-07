@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm M855",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_M855",
-  "revisionId": 361380,
-  "lastEdited": "2026-09-22T23:32:53Z",
+  "revisionId": 368976,
+  "lastEdited": "2026-11-28T21:58:26Z",
   "kind": "ammo",
   "categories": [
     "5.56x45mm NATO ammunition",
@@ -26,11 +26,5 @@
     "node": "54527a984bdc2d4e668b4567",
     "id": "patron_556x45_M855"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

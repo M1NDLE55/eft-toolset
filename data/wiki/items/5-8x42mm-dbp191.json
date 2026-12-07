@@ -1,8 +1,8 @@
 {
   "title": "5.8x42mm DBP191",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.8x42mm_DBP191",
-  "revisionId": 356196,
-  "lastEdited": "2026-08-25T19:24:44Z",
+  "revisionId": 368959,
+  "lastEdited": "2026-11-28T21:57:30Z",
   "kind": "ammo",
   "categories": [
     "Rounds"
@@ -26,11 +26,5 @@
     "node": "6a07208057b2695f9d001e63",
     "ID": "patron_58x42_dbp191"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

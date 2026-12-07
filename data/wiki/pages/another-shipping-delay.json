@@ -1,19 +1,18 @@
 {
   "title": "Another Shipping Delay",
   "url": "https://escapefromtarkov.fandom.com/wiki/Another_Shipping_Delay",
-  "revisionId": 365212,
-  "lastEdited": "2026-10-27T23:46:52Z",
+  "revisionId": 368554,
+  "lastEdited": "2026-11-24T10:37:44Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods",
     "given by": "Ragman",
+    "location": "Woods",
     "previous": "Fail Hot Wheels, Natural Exchange",
-    "leads to": "Ask for Directions",
-    "reqkappa": "No"
+    "leads to": "Ask for Directions"
   },
   "sections": [
     {

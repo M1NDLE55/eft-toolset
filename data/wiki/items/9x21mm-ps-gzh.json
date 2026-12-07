@@ -1,8 +1,8 @@
 {
   "title": "9x21mm PS gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x21mm_PS_gzh",
-  "revisionId": 362908,
-  "lastEdited": "2026-10-03T10:53:42Z",
+  "revisionId": 369044,
+  "lastEdited": "2026-11-28T22:03:46Z",
   "kind": "ammo",
   "categories": [
     "9x21mm Gyurza ammunition",
@@ -28,11 +28,5 @@
     "node": "5a269f97c4a282000b151807",
     "id": "patron_9x21_sp10"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

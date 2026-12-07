@@ -1,8 +1,8 @@
 {
   "title": "5.7x28mm SB193",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_SB193",
-  "revisionId": 356475,
-  "lastEdited": "2026-08-26T02:04:39Z",
+  "revisionId": 369010,
+  "lastEdited": "2026-11-28T22:00:27Z",
   "kind": "ammo",
   "categories": [
     "5.7x28mm FN Ammuntion",
@@ -32,11 +32,5 @@
     "node": "5cc80f67e4a949035e43bbba",
     "id": "patron_57x28_sb193"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

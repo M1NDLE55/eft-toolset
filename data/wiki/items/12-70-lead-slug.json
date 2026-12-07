@@ -1,8 +1,8 @@
 {
   "title": "12/70 lead slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_lead_slug",
-  "revisionId": 322847,
-  "lastEdited": "2025-11-18T21:29:02Z",
+  "revisionId": 368955,
+  "lastEdited": "2026-11-28T21:57:19Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -30,11 +30,5 @@
     "node": "58820d1224597753c90aeb13",
     "id": "patron_12x70_slug"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

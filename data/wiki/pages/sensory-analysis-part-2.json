@@ -1,19 +1,18 @@
 {
   "title": "Sensory Analysis - Part 2",
   "url": "https://escapefromtarkov.fandom.com/wiki/Sensory_Analysis_-_Part_2",
-  "revisionId": 366638,
-  "lastEdited": "2026-10-31T10:18:18Z",
+  "revisionId": 369370,
+  "lastEdited": "2026-12-01T10:56:28Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods, Streets of Tarkov",
     "given by": "BTR Driver",
+    "location": "Streets of Tarkov, Woods",
     "previous": "Accept Sensory Analysis - Part 1",
-    "leads to": "Keeper's Word",
-    "reqkappa": "No"
+    "leads to": "Keeper's Word"
   },
   "sections": [
     {

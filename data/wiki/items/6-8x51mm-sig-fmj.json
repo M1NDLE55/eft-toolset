@@ -1,8 +1,8 @@
 {
   "title": "6.8x51mm SIG FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/6.8x51mm_SIG_FMJ",
-  "revisionId": 322859,
-  "lastEdited": "2025-11-18T21:29:39Z",
+  "revisionId": 368970,
+  "lastEdited": "2026-11-28T21:58:11Z",
   "kind": "ammo",
   "categories": [
     "6.8x51mm ammunition",
@@ -26,11 +26,6 @@
     "id": "patron_68x51_fmj"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "Quest Rewards",
       "level": 2,

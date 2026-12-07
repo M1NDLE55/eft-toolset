@@ -1,18 +1,17 @@
 {
   "title": "To the Light - Someone Called?",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Someone_Called%3F",
-  "revisionId": 365992,
-  "lastEdited": "2026-10-28T00:00:21Z",
+  "revisionId": 368562,
+  "lastEdited": "2026-11-24T10:44:33Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Customs",
     "given by": "Mechanic",
-    "previous": "To the Light - False Call",
-    "reqkappa": "No"
+    "location": "Customs",
+    "previous": "To the Light - False Call"
   },
   "sections": [
     {

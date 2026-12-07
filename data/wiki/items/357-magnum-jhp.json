@@ -1,8 +1,8 @@
 {
   "title": ".357 Magnum JHP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.357_Magnum_JHP",
-  "revisionId": 322741,
-  "lastEdited": "2025-11-18T21:13:21Z",
+  "revisionId": 369027,
+  "lastEdited": "2026-11-28T22:01:24Z",
   "kind": "ammo",
   "categories": [
     ".357 Magnum ammunition",
@@ -30,11 +30,5 @@
     "node": "62330c18744e5e31df12f516",
     "id": "patron_9x33r_jhp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

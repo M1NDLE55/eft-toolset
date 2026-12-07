@@ -1,8 +1,8 @@
 {
   "title": ".300 Blackout M62 Tracer",
   "url": "https://escapefromtarkov.fandom.com/wiki/.300_Blackout_M62_Tracer",
-  "revisionId": 362733,
-  "lastEdited": "2026-10-01T05:23:00Z",
+  "revisionId": 368968,
+  "lastEdited": "2026-11-28T21:57:57Z",
   "kind": "ammo",
   "categories": [
     ".300 Blackout ammunition",
@@ -27,11 +27,5 @@
     "node": "619636be6db0f2477964e710",
     "id": "patron_762x35_m62"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

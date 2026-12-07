@@ -1,19 +1,18 @@
 {
   "title": "Decisions, Decisions",
   "url": "https://escapefromtarkov.fandom.com/wiki/Decisions%2C_Decisions",
-  "revisionId": 368367,
-  "lastEdited": "2026-11-20T21:23:53Z",
+  "revisionId": 368595,
+  "lastEdited": "2026-11-24T11:09:06Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Customs",
     "given by": "Ref",
+    "location": "Customs",
     "previous": "Accept Between Two Fires",
-    "related": "Between Two Fires, Surprise Gift",
-    "reqkappa": "No"
+    "related": "Between Two Fires, Surprise Gift"
   },
   "sections": [
     {

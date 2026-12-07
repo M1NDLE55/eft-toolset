@@ -1,8 +1,8 @@
 {
   "title": ".366 TKM AP-M",
   "url": "https://escapefromtarkov.fandom.com/wiki/.366_TKM_AP-M",
-  "revisionId": 324484,
-  "lastEdited": "2025-11-22T18:31:19Z",
+  "revisionId": 368984,
+  "lastEdited": "2026-11-28T21:58:52Z",
   "kind": "ammo",
   "categories": [
     ".366 TKM ammunition",
@@ -28,11 +28,5 @@
     "node": "5f0596629e22f464da6bbdd9",
     "id": "patron_366_custom_ap"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

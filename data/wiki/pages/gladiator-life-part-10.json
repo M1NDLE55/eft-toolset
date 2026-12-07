@@ -1,19 +1,18 @@
 {
   "title": "Gladiator Life - Part 10",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gladiator_Life_-_Part_10",
-  "revisionId": 365478,
-  "lastEdited": "2026-10-27T23:51:23Z",
+  "revisionId": 369306,
+  "lastEdited": "2026-12-01T10:22:58Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Gladiator Life - Part 9",
-    "leads to": "Gladiator Life - Final Exam",
-    "reqkappa": "No"
+    "leads to": "Gladiator Life - Final Exam"
   },
   "sections": [
     {

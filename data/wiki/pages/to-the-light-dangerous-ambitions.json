@@ -1,8 +1,8 @@
 {
   "title": "To the Light - Dangerous Ambitions",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Dangerous_Ambitions",
-  "revisionId": 365988,
-  "lastEdited": "2026-10-28T00:00:17Z",
+  "revisionId": 368565,
+  "lastEdited": "2026-11-24T10:45:18Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,8 +10,7 @@
   "redirects": [],
   "infobox": {
     "given by": "Mechanic",
-    "previous": "To the Light - Fallen Bird",
-    "reqkappa": "No"
+    "previous": "To the Light - Fallen Bird"
   },
   "sections": [
     {

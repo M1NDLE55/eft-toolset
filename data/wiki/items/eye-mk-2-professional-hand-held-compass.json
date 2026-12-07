@@ -1,8 +1,8 @@
 {
   "title": "EYE MK.2 professional hand-held compass",
   "url": "https://escapefromtarkov.fandom.com/wiki/EYE_MK.2_professional_hand-held_compass",
-  "revisionId": 330617,
-  "lastEdited": "2026-01-02T00:02:15Z",
+  "revisionId": 368487,
+  "lastEdited": "2026-11-22T21:57:38Z",
   "kind": "item",
   "categories": [
     "Special equipment"
@@ -30,7 +30,7 @@
     {
       "heading": "Quest rewards",
       "level": 2,
-      "text": "- 1 can be obtained as a quest reward from Search Mission"
+      "text": "- 1 can be obtained as initial equipment from Search Mission"
     }
   ]
 }

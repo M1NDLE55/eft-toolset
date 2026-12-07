@@ -1,8 +1,8 @@
 {
   "title": "Key Partner",
   "url": "https://escapefromtarkov.fandom.com/wiki/Key_Partner",
-  "revisionId": 368380,
-  "lastEdited": "2026-11-20T21:40:16Z",
+  "revisionId": 368557,
+  "lastEdited": "2026-11-24T10:39:59Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Skier",
     "previous": "Hindsight 20/20 (+6hr)",
-    "leads to": "Killer Argument (+6hr)",
-    "reqkappa": "No"
+    "leads to": "Killer Argument (+6hr)"
   },
   "sections": [
     {

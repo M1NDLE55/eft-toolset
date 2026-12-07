@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm M855A1 ammo pack (100 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_M855A1_ammo_pack_(100_pcs)",
-  "revisionId": 367181,
-  "lastEdited": "2026-11-02T23:11:19Z",
+  "revisionId": 368911,
+  "lastEdited": "2026-11-28T19:22:13Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "65702652cfc010a0f5006a53",
     "ID": "item_ammo_box_556x45_100_855a1"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

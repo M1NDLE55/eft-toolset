@@ -1,19 +1,18 @@
 {
   "title": "Missing Informant",
   "url": "https://escapefromtarkov.fandom.com/wiki/Missing_Informant",
-  "revisionId": 368364,
-  "lastEdited": "2026-11-20T21:13:07Z",
+  "revisionId": 369344,
+  "lastEdited": "2026-12-01T10:40:08Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Streets of Tarkov",
     "given by": "Lightkeeper",
+    "location": "Streets of Tarkov",
     "previous": "Information Source (+10hr)",
-    "leads to": "Snatch (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Snatch (+10hr)"
   },
   "sections": [
     {

@@ -1,8 +1,8 @@
 {
   "title": "20/70 Dangerous Game Slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/20/70_Dangerous_Game_Slug",
-  "revisionId": 322824,
-  "lastEdited": "2025-11-18T21:26:14Z",
+  "revisionId": 368931,
+  "lastEdited": "2026-11-28T21:51:55Z",
   "kind": "ammo",
   "categories": [
     "20/70 ammunition",
@@ -29,11 +29,5 @@
     "node": "660137ef76c1b56143052be8",
     "id": "patron_20x70_slug_dg"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

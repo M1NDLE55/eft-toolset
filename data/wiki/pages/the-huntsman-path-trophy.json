@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Trophy",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Trophy",
-  "revisionId": 368281,
-  "lastEdited": "2026-11-20T19:34:01Z",
+  "revisionId": 369212,
+  "lastEdited": "2026-11-30T14:27:34Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -12,7 +12,8 @@
     "given by": "Jaeger",
     "location": "Customs",
     "LL requirement": "1",
-    "LL quests": "3"
+    "LL quests": "3",
+    "leads to": "The Huntsman Path - Big Game, The Huntsman Path - Crooked Cop"
   },
   "sections": [
     {
@@ -24,6 +25,11 @@
       "heading": "Dialogue",
       "level": 2,
       "text": "\"I've got a hunting job for you, kid... There's this cockroach around here they call Reshala. I'm sure you've heard of him already, haven't you? Walks around with a golden pistol, showing it off like some kind of king. He's been interfering with me and my work for a long time, dragging his gang along with him. A lot of good people have ended up dead because of him. As for him, he's nothing but a coward, always hiding behind his guards. Help me get rid of him, and Tarkov will breathe a little easier. While you're at it, bring me his pistol. It'll make a fine gift for the Mechanic. Just be extremely careful. Good hunting, warrior.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- This quest is only obtainable by USEC PMCs."
     },
     {
       "heading": "Objectives",
@@ -39,6 +45,11 @@
       "heading": "Guide",
       "level": 2,
       "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Tokarev TT-33 7.62x25 TT pistol (Golden) | 1 | Handover item | Yes | Can be found on Reshala. |\nIn this quest you have to kill Reshala and find his golden TT pistol in raid."
+    },
+    {
+      "heading": "See also",
+      "level": 2,
+      "text": "- The Huntsman Path - Justice - The BEAR counterpart quest"
     }
   ]
 }

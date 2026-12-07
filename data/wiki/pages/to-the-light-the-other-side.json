@@ -1,19 +1,18 @@
 {
   "title": "To the Light - The Other Side",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_The_Other_Side",
-  "revisionId": 365993,
-  "lastEdited": "2026-10-28T00:00:22Z",
+  "revisionId": 369167,
+  "lastEdited": "2026-11-30T00:08:12Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Reserve, Streets of Tarkov, Customs",
     "given by": "Mechanic",
+    "location": "Customs, Reserve, Streets of Tarkov",
     "previous": "To the Light - A Time to Gather Stones",
-    "leads to": "To the Light - Getting Acquainted",
-    "reqkappa": "No"
+    "leads to": "To the Light - Getting Acquainted"
   },
   "sections": [
     {
@@ -35,6 +34,11 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +65,000 EXP\n- Lightkeeper Rep +0.01\n- 300,000 Roubles\n  - 315,000 Roubles with Intelligence Center Level 1\n  - 345,000 Roubles with Intelligence Center Level 2\n- 1× SWORD International Mk-18 .338 LM marksman rifle\n- 3× Mk-18 .338 LM 10-round magazine\n- 2× .338 Lapua Magnum FMJ ammo pack (20 pcs)\n\"You actually pulled it off? I wonder what kind of business Lightkeeper has with those \"witnesses\"... Though it's probably safer not to know. On one hand, you just handed important information to the cultists and strengthened their position. On the other, you've earned the right to meet one of the most influential people in Tarkov. Time will tell if it was worth it.\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "Unlocks craft for TerraGroup \"Blue Folders\" materials at Intelligence Center level 2."
     },
     {
       "heading": "Guide",

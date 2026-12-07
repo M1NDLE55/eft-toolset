@@ -1,8 +1,8 @@
 {
   "title": "9x39mm FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x39mm_FMJ",
-  "revisionId": 322790,
-  "lastEdited": "2025-11-18T21:20:50Z",
+  "revisionId": 368988,
+  "lastEdited": "2026-11-28T21:59:08Z",
   "kind": "ammo",
   "categories": [
     "9x39mm ammunition",
@@ -28,11 +28,5 @@
     "node": "6576f96220d53a5b8f3e395e",
     "id": "patron_9x39_fmj"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

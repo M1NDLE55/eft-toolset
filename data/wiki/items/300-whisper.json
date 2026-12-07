@@ -1,8 +1,8 @@
 {
   "title": ".300 Whisper",
   "url": "https://escapefromtarkov.fandom.com/wiki/.300_Whisper",
-  "revisionId": 322855,
-  "lastEdited": "2025-11-18T21:29:26Z",
+  "revisionId": 368897,
+  "lastEdited": "2026-11-28T19:12:30Z",
   "kind": "ammo",
   "categories": [
     ".300 Blackout ammunition",
@@ -30,11 +30,6 @@
     "id": "patron_762x35_whisper"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "Trivia",
       "level": 2,

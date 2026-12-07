@@ -1,8 +1,8 @@
 {
   "title": "5.8x42mm DBX95",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.8x42mm_DBX95",
-  "revisionId": 356546,
-  "lastEdited": "2026-08-26T02:50:11Z",
+  "revisionId": 368958,
+  "lastEdited": "2026-11-28T21:57:27Z",
   "kind": "ammo",
   "categories": [
     "Rounds"
@@ -28,11 +28,5 @@
     "node": "6a42661705016139300b2085",
     "ID": "patron_58x42_dbx95"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

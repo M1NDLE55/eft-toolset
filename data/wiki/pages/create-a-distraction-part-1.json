@@ -1,19 +1,18 @@
 {
   "title": "Create a Distraction - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Create_a_Distraction_-_Part_1",
-  "revisionId": 365338,
-  "lastEdited": "2026-10-27T23:49:01Z",
+  "revisionId": 368576,
+  "lastEdited": "2026-11-24T11:00:02Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Ground Zero",
     "given by": "Ref",
+    "location": "Ground Zero",
     "previous": "Surprise",
-    "leads to": "Create a Distraction - Part 2, Against the Conscience - Part 1",
-    "reqkappa": "No"
+    "leads to": "Create a Distraction - Part 2, Against the Conscience - Part 1"
   },
   "sections": [
     {

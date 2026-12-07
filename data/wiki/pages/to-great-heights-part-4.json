@@ -1,19 +1,18 @@
 {
   "title": "To Great Heights! - Part 4",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_Great_Heights!_-_Part_4",
-  "revisionId": 365981,
-  "lastEdited": "2026-10-28T00:00:10Z",
+  "revisionId": 368584,
+  "lastEdited": "2026-11-24T11:03:21Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "To Great Heights! - Part 3",
-    "leads to": "To Great Heights! - Part 5",
-    "reqkappa": "No"
+    "leads to": "To Great Heights! - Part 5"
   },
   "sections": [
     {

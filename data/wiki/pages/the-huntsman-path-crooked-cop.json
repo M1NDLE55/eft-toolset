@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Crooked Cop",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Crooked_Cop",
-  "revisionId": 368284,
-  "lastEdited": "2026-11-20T19:46:01Z",
+  "revisionId": 369292,
+  "lastEdited": "2026-12-01T00:18:06Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,7 +11,9 @@
   "infobox": {
     "given by": "Jaeger",
     "location": "Streets of Tarkov",
-    "LL requirement": "2"
+    "LL requirement": "2",
+    "LL quests": "BEAR: 5, USEC: 2",
+    "previous": "BEAR: Accept The Huntsman Path - Justice, USEC: Accept The Huntsman Path - Trophy"
   },
   "sections": [
     {

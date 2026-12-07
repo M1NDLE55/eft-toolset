@@ -1,8 +1,8 @@
 {
   "title": "5.45x39mm HP",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.45x39mm_HP",
-  "revisionId": 324805,
-  "lastEdited": "2025-11-23T16:50:01Z",
+  "revisionId": 369004,
+  "lastEdited": "2026-11-28T22:00:11Z",
   "kind": "ammo",
   "categories": [
     "5.45x39mm ammunition",
@@ -30,11 +30,5 @@
     "node": "56dff216d2720bbd668b4568",
     "id": "patron_545x39_HP"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

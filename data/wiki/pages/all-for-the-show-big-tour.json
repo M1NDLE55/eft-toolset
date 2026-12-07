@@ -1,19 +1,18 @@
 {
   "title": "All for the Show - Big Tour",
   "url": "https://escapefromtarkov.fandom.com/wiki/All_for_the_Show_-_Big_Tour",
-  "revisionId": 365199,
-  "lastEdited": "2026-10-27T23:46:38Z",
+  "revisionId": 369328,
+  "lastEdited": "2026-12-01T10:30:08Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Advertising Business - Part 1",
-    "leads to": "Advertising Business - Part 2",
-    "reqkappa": "No"
+    "leads to": "Advertising Business - Part 2"
   },
   "sections": [
     {

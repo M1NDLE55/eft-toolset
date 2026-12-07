@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm Warmageddon",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_Warmageddon",
-  "revisionId": 322860,
-  "lastEdited": "2025-11-18T21:29:42Z",
+  "revisionId": 368971,
+  "lastEdited": "2026-11-28T21:58:13Z",
   "kind": "ammo",
   "categories": [
     "5.56x45mm NATO ammunition",
@@ -31,11 +31,6 @@
     "id": "patron_556x45_varmageddon"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "Trivia",
       "level": 2,

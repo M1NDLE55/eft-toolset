@@ -1,8 +1,8 @@
 {
   "title": ".357 Magnum SP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.357_Magnum_SP",
-  "revisionId": 322740,
-  "lastEdited": "2025-11-18T21:13:19Z",
+  "revisionId": 369026,
+  "lastEdited": "2026-11-28T22:01:21Z",
   "kind": "ammo",
   "categories": [
     ".357 Magnum ammunition",
@@ -30,11 +30,5 @@
     "node": "62330c40bdd19b369e1e53d1",
     "id": "patron_9x33r_sp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

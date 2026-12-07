@@ -1,8 +1,8 @@
 {
   "title": "Trading",
   "url": "https://escapefromtarkov.fandom.com/wiki/Trading",
-  "revisionId": 366055,
-  "lastEdited": "2026-10-28T00:17:49Z",
+  "revisionId": 368924,
+  "lastEdited": "2026-11-28T21:01:43Z",
   "kind": "trader",
   "categories": [
     "Characters",
@@ -48,7 +48,7 @@
     {
       "heading": "Offers",
       "level": 3,
-      "text": "Offers are exchange deals established by players or NPC merchants. These have one player switch items with another (or an NPC trader). The system doesn't limit the players much, few guidelines being set, thus:\n- All items can be offered, with the exception of secure containers; bitcoins; currency; loose ammunition; and some weapons, loot, armor, vests, backpacks, and helmets.\n  - Items will not lose the found found in raid status if they are put up for sale on the flea market and expire or are removed.\n- Usually unstackable items will stack within a single trade offer.\n\nAfter achieving PMC level 15, the player can start adding their own offers on the market, offering any non-restricted item they own in their stash, in exchange for an amount of currency (excluding GP coin). Before creating an offer, a player must consider the following:\n- Upon offer creation, a calculated tax in Roubles (see formula below) is deducted from the players' balance.\n- The \"Require for all items in offer\" checkbox can be checked to apply a total price for all stacked items instead of a per-item price.\n- The player can only create a limited amount of offers, affected by their merchant reputation.\n- If an item does not sell, the player's reputation is decreased.\n- The remaining time for an offer to be sold can be extended by clicking on the small up arrow next to the time remaining on the offer.\n\nAfter an offer has been fulfilled, all proceeds will be mailed to the player via the in-game merchant \"Ragman\". These proceeds will be available to be picked up for 7 days, after which they will expire and become unobtainable. (The Unheard Edition extends the expiration timer up to 14 days.)"
+      "text": "Offers are exchange deals established by players or NPC merchants. These have one player switch items with another (or an NPC trader). The system doesn't limit the players much, few guidelines being set, thus:\n- All items can be offered except currency, physical Bitcoins and secure containers, as well as some loot, weapons, loose ammunition, armor vests, armored chest rigs, helmets and backpacks.\n  - Items will not lose the found found in raid status if they are put up for sale on the flea market and expire or are removed.\n- Usually unstackable items will stack within a single trade offer.\n\nAfter achieving PMC level 15, the player can start adding their own offers on the market, offering any non-restricted item they own in their stash, in exchange for an amount of currency (excluding GP coin). Before creating an offer, a player must consider the following:\n- Upon offer creation, a calculated tax in Roubles (see formula below) is deducted from the players' balance.\n- The \"Require for all items in offer\" checkbox can be checked to apply a total price for all stacked items instead of a per-item price.\n- The player can only create a limited amount of offers, affected by their merchant reputation.\n- If an item does not sell, the player's reputation is decreased.\n- The remaining time for an offer to be sold can be extended by clicking on the small up arrow next to the time remaining on the offer.\n\nAfter an offer has been fulfilled, all proceeds will be mailed to the player via the in-game merchant \"Ragman\". These proceeds will be available to be picked up for 7 days, after which they will expire and become unobtainable. (The Unheard Edition extends the expiration timer up to 14 days.)"
     },
     {
       "heading": "Tax",

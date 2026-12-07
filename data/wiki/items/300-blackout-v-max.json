@@ -1,8 +1,8 @@
 {
   "title": ".300 Blackout V-Max",
   "url": "https://escapefromtarkov.fandom.com/wiki/.300_Blackout_V-Max",
-  "revisionId": 322856,
-  "lastEdited": "2025-11-18T21:29:27Z",
+  "revisionId": 368967,
+  "lastEdited": "2026-11-28T21:57:55Z",
   "kind": "ammo",
   "categories": [
     ".300 Blackout ammunition",
@@ -29,11 +29,5 @@
     "node": "6196364158ef8c428c287d9f",
     "id": "patron_762x35_vmax"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

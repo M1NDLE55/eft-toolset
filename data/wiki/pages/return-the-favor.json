@@ -1,19 +1,18 @@
 {
   "title": "Return the Favor",
   "url": "https://escapefromtarkov.fandom.com/wiki/Return_the_Favor",
-  "revisionId": 368362,
-  "lastEdited": "2026-11-20T21:12:57Z",
+  "revisionId": 369346,
+  "lastEdited": "2026-12-01T10:41:02Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods",
     "given by": "Lightkeeper",
+    "location": "Woods",
     "previous": "Snatch (+10hr)",
-    "leads to": "Payback (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Payback (+10hr)"
   },
   "sections": [
     {

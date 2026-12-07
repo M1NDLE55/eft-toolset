@@ -1,8 +1,8 @@
 {
   "title": "Black Division gear crate",
   "url": "https://escapefromtarkov.fandom.com/wiki/Black_Division_gear_crate",
-  "revisionId": 357739,
-  "lastEdited": "2026-09-06T22:25:18Z",
+  "revisionId": 369130,
+  "lastEdited": "2026-11-28T23:27:59Z",
   "kind": "container",
   "categories": [
     "Loot Containers"
@@ -34,7 +34,7 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- BattlePass Season 1\n- Can be exchanged for 10 aside from Classified documents"
+      "text": "- BattlePass Season 1\n- Can be exchanged for 10"
     },
     {
       "heading": "Loot Table",

@@ -1,0 +1,31 @@
+{
+  "title": "Missam forklift key",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Missam_forklift_key",
+  "revisionId": 368725,
+  "lastEdited": "2026-11-24T15:02:27Z",
+  "kind": "item",
+  "categories": [
+    "Valuables"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Valuables",
+    "weight": "0.12 kg",
+    "grid": "1x1",
+    "effect": "Generic loot item",
+    "node": "62a09ec84f842e1bd12da3f2",
+    "ID": "item_key_danexert"
+  },
+  "sections": [
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- Safe\n- Sport bag\n- Dead Scav\n- Plastic suitcase\n- Ground cache\n- Buried barrel cache"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "- Easter eggs and References:\n  - \"Missam\" is a parody of Nissan.\n  - The item is a reference to the content creator DanExert."
+    }
+  ]
+}

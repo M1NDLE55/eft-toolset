@@ -1,8 +1,8 @@
 {
   "title": "The Tarkov Shooter - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Tarkov_Shooter_-_Part_1",
-  "revisionId": 368298,
-  "lastEdited": "2026-11-20T20:03:40Z",
+  "revisionId": 369185,
+  "lastEdited": "2026-11-30T03:29:14Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -36,6 +36,11 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +3,000 EXP\n- 80,000 Roubles\n  - 84,000 Roubles with Intelligence Center Level 1\n  - 92,000 Roubles with Intelligence Center Level 2\n- 2× Mosin Rifle AIM Sports MNG rail mount\n- 2× Mosin Rifle AIM Sports Recoil Pad\n- Unlocks purchase of Mosin Rifle AIM Sports MNG rail mount at Jaeger LL1\n- Unlocks purchase of Mosin Rifle AIM Sports Recoil Pad at Jaeger LL1\n\"So, do you feel like Zaitsev yet? Sniper is satisfied with the first test results and has already prepared the next task.\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "| Item name | Amount |\n| Mosin 7.62x54R bolt-action rifle (Sniper) | 2 |\n| MP-18 7.62x54R single-shot rifle | 2 |"
     },
     {
       "heading": "Guide",
