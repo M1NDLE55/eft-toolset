@@ -1,8 +1,8 @@
 {
   "title": "7.62x51mm M80 ammo pack (20 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x51mm_M80_ammo_pack_(20_pcs)",
-  "revisionId": 367231,
-  "lastEdited": "2026-11-02T23:13:54Z",
+  "revisionId": 368908,
+  "lastEdited": "2026-11-28T19:22:00Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -16,6 +16,11 @@
     "ID": "item_ammo_box_762x51_20_m80"
   },
   "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
     {
       "heading": "Quest rewards",
       "level": 2,

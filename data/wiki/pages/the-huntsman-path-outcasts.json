@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Outcasts",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Outcasts",
-  "revisionId": 368311,
-  "lastEdited": "2026-11-20T20:15:29Z",
+  "revisionId": 368482,
+  "lastEdited": "2026-11-22T19:41:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,6 @@
   "redirects": [],
   "infobox": {
     "given by": "Jaeger",
-    "location": "Lighthouse, Icebreaker",
     "LL requirement": "3",
     "LL quests": "4"
   },
@@ -34,11 +33,6 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +28,000 EXP\n- Jaeger Rep +0.75\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 2× Shustrilo sealing foam\n\"Finally, you're back! I've started to worry. Come, let me at least get you something to eat.\""
-    },
-    {
-      "heading": "Guide",
-      "level": 2,
-      "text": "In this quest you have to kill 10 Rogues on any location."
     }
   ]
 }

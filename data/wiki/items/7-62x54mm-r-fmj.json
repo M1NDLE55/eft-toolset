@@ -1,8 +1,8 @@
 {
   "title": "7.62x54mm R FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x54mm_R_FMJ",
-  "revisionId": 324995,
-  "lastEdited": "2025-11-23T18:40:53Z",
+  "revisionId": 368991,
+  "lastEdited": "2026-11-28T21:59:18Z",
   "kind": "ammo",
   "categories": [
     "7.62x54mmR ammunition",
@@ -25,11 +25,5 @@
     "node": "64b8f7968532cf95ee0a0dbf",
     "id": "patron_762x54r_fmj"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

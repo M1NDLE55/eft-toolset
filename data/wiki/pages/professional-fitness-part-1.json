@@ -1,19 +1,18 @@
 {
   "title": "Professional Fitness - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Professional_Fitness_-_Part_1",
-  "revisionId": 365721,
-  "lastEdited": "2026-10-27T23:55:31Z",
+  "revisionId": 368579,
+  "lastEdited": "2026-11-24T11:01:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Balancing - Part 1",
-    "leads to": "Professional Fitness - Part 2",
-    "reqkappa": "No"
+    "leads to": "Professional Fitness - Part 2"
   },
   "sections": [
     {

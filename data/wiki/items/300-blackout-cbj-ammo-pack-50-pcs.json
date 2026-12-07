@@ -1,8 +1,8 @@
 {
   "title": ".300 Blackout CBJ ammo pack (50 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/.300_Blackout_CBJ_ammo_pack_(50_pcs)",
-  "revisionId": 367081,
-  "lastEdited": "2026-11-02T23:06:14Z",
+  "revisionId": 368917,
+  "lastEdited": "2026-11-28T19:22:39Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -16,6 +16,11 @@
     "ID": "item_ammo_box_blackout_50_cbj"
   },
   "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
     {
       "heading": "Quest Rewards",
       "level": 2,

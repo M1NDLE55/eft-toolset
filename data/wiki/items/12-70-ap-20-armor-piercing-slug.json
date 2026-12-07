@@ -1,8 +1,8 @@
 {
   "title": "12/70 AP-20 armor-piercing slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_AP-20_armor-piercing_slug",
-  "revisionId": 366591,
-  "lastEdited": "2026-10-31T04:53:10Z",
+  "revisionId": 368949,
+  "lastEdited": "2026-11-28T21:57:01Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -29,11 +29,5 @@
     "node": "5d6e68a8a4b9360b6c0d54e2",
     "id": "patron_12x70_slug_ap_20"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

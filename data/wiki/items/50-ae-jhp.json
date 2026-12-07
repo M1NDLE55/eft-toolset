@@ -1,8 +1,8 @@
 {
   "title": ".50 AE JHP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.50_AE_JHP",
-  "revisionId": 322729,
-  "lastEdited": "2025-11-18T21:10:48Z",
+  "revisionId": 369018,
+  "lastEdited": "2026-11-28T22:01:00Z",
   "kind": "ammo",
   "categories": [
     ".50 Action Express ammunition",
@@ -30,11 +30,5 @@
     "node": "66a0d1c87d0d369e270bb9de",
     "id": "patron_127x33_jhp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

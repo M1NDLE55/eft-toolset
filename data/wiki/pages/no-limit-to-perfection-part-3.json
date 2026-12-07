@@ -1,19 +1,18 @@
 {
   "title": "No Limit to Perfection - Part 3",
   "url": "https://escapefromtarkov.fandom.com/wiki/No_Limit_to_Perfection_-_Part_3",
-  "revisionId": 365649,
-  "lastEdited": "2026-10-27T23:54:16Z",
+  "revisionId": 369317,
+  "lastEdited": "2026-12-01T10:27:09Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "No Limit to Perfection - Part 2",
-    "leads to": "No Limit to Perfection - Part 4",
-    "reqkappa": "No"
+    "leads to": "No Limit to Perfection - Part 4"
   },
   "sections": [
     {

@@ -1,8 +1,8 @@
 {
   "title": "Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Changelog",
-  "revisionId": 367956,
-  "lastEdited": "2026-11-13T19:33:42Z",
+  "revisionId": 368881,
+  "lastEdited": "2026-11-27T15:00:33Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -21,6 +21,86 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the Arena, see Arena Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov. It's not complete, and it has to be noted that the developer Battlestate Games intentionally doesn't announce every change to keep surprises for the players.\n\nThe game released on November 15, 2025 and the current game version is ."
+    },
+    {
+      "heading": "1.3.5.1.48982 (27 November 2026)",
+      "level": 2,
+      "text": "- Fixed a number of issues that caused the game client to crash;\n- Fixed an issue preventing blank RFID cards from being listed on the Flea Market;\n- Fixed an issue where using Kruglov's keycard on the Terminal intercom would not progress the story task;\n- Reverted color saturation across all locations to pre-patch 1.3.5.0 values;\n- Fixed Flea Market captcha functioning incorrectly in certain cases;\n- Fixed the cause of Error 1514 when bartering using a Black Division dogtag;\n- Fixed the cause of Error 228 when attempting to start a second craft with the Elite level of Crafting skill;\n- Fixed display of the PU 3.5x scope reticle;\n- Fixed incorrect display of reflex sight reticles when using NVGs;\n- Added additional Handbook categories for ammo and helmet components;\n- Fixed missing visor effect when wearing gas masks;\n- Fixed visual artifacts on face shields on the pre-raid Ready screen;\n- Fixed an issue that caused a softlock after applying painkillers to a specific body part;\n- Fixed an issue that caused built-in armor elements to be displayed on the Flea Market."
+    },
+    {
+      "heading": "1.3.5.0.48914 (24 November 2026)",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Changes",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "In-game Halloween event",
+      "level": 4,
+      "text": "The in-game Halloween event has ended. Please note that Scav behavior toward Player Scavs and the penalty for killing them have been reverted to their standard settings."
+    },
+    {
+      "heading": "Performance and optimization",
+      "level": 4,
+      "text": ""
+    },
+    {
+      "heading": "Loading into and out of raids",
+      "level": 5,
+      "text": "We've made changes to every stage of connecting to a raid: the resource loading architecture has been completely reworked. Connecting to the server now takes place in parallel with loading the location, while unloading resources after a raid now frees up RAM more efficiently."
+    },
+    {
+      "heading": "Game server optimization",
+      "level": 5,
+      "text": "Optimized server resource consumption, significantly improving hit registration accuracy and reducing packet loss."
+    },
+    {
+      "heading": "Performance improvements",
+      "level": 5,
+      "text": "Implemented a number of optimizations to improve frame rate smoothness both during raids and when interacting with the Hideout."
+    },
+    {
+      "heading": "Door synchronization",
+      "level": 5,
+      "text": "Reworked the network logic for interacting with doors, significantly reducing cases where their states become desynchronized between the client and server."
+    },
+    {
+      "heading": "Memory leaks",
+      "level": 5,
+      "text": "Fixed issues that caused uncontrolled RAM usage growth and performance drops during extended gaming sessions."
+    },
+    {
+      "heading": "RenderStack graphics engine",
+      "level": 4,
+      "text": "As part of Patch 1.3.5.0, graphics systems and visual effects have been brought together into a unified technology platform called RenderStack. This lays the groundwork for quickly integrating new technologies in the future while already delivering performance improvements:\n\n- Vegetation and long-distance rendering: Reworked grass rendering and the distant projection system for trees and bushes;\n- Lighting and shadows: Updated the distant and interior shadow systems, making transitions smoother. Volumetric lighting now puts significantly less load on the CPU and GPU;\n- Environmental decals: Optimized decal rendering speed while minimizing system load;\n- Optics: Improved image quality and detail in optics while reducing FPS drops when aiming down sights;\n- Upscaling technologies: Improved the stability and image quality of NVIDIA DLSS, as well as the performance of AMD FSR 2 and FSR 3;\n- Fullscreen effects: Optimized the processing of injury, desaturation, and sharpening effects;\n- Seasonal materials: Optimized seasonal transitions by preloading landscape materials, reducing RAM usage."
+    },
+    {
+      "heading": "Raid reconnect rework",
+      "level": 4,
+      "text": "Reworked the raid reconnection system for cases involving network issues or lost connections to the server. With the new implementation, the game won't need to reload resources or the world state, allowing players to reconnect to a raid faster once their connection is restored.\n\nPlease note that these changes don't apply when the game client closes unexpectedly (crash, OS failure, PC restart, etc.). In these cases, reconnecting will take longer than it would for connection issues.\n\nWe've also improved interaction with the game backend, allowing players to reconnect to game servers if their connection is lost out of raid."
+    },
+    {
+      "heading": "Unity 6",
+      "level": 4,
+      "text": "The technical improvements listed above are the result of months of manual work by our engineers on the game's code. The team conducted in-depth profiling and reworked key internal systems, resulting in improved game performance that many players will notice. This work was not directly dependent on the engine version upgrade, but the transition will also make further improvements possible.\n\nWe've upgraded the project to the latest version of Unity 6, giving us access to modern development tools that we'll need to implement new technologies such as DirectX 12, FSR 4.0, DLSS Frame Generation, and others in upcoming updates."
+    },
+    {
+      "heading": "Changes to the in-game item handbook",
+      "level": 4,
+      "text": "- Added separate location categories for keys and keycards;\n- Split headwear into two categories: headwear and helmets;\n- Moved helmet components to a separate category;\n- Split chest rigs into two categories: armored rigs and chest rigs;\n- Moved Tarko figurines to a separate category;\n- Moved dogtags to a separate category;\n- Moved armor plates to a separate category;\n- Moved loot containers to a separate category;\n- Fixed the categories of certain items."
+    },
+    {
+      "heading": "Expansion Hub",
+      "level": 4,
+      "text": "Updated the system of personalized discounts on packs in the Expansion Hub.\n\nImproved price calculations to account for items players have already purchased. Also expanded the list of packs eligible for discounts when players already own some of their contents:\n- USEC Veteran Pack;\n- BEAR Veteran Pack;\n- PMC Veteran Pack;\n- Executive PMC Pack."
+    },
+    {
+      "heading": "Fixes",
+      "level": 3,
+      "text": "- Fixed an issue that caused the selected character movement speed to reset after packet loss or network delays;\n- Fixed an issue that could cause bots to stop shooting for no apparent reason;\n- Fixed the PMC bot gear having a Found in Raid mark in PvE Zone;\n- Fixed an issue that caused task rewards to be granted multiple times if a player lost connection while playing a local raid in PvE Zone;\n- Fixed an issue that could cause the armored case to disappear after completing The Ticket story chapter task;\n- Fixed an issue that could softlock further exchanges of Battle Pass documents if a player attempted to exchange a document locked in their stash;\n- Fixed the fuel consumption display in the Hideout when the Solar Power zone is built and the Hideout Management skill is leveled up;\n- Fixed the incorrect name of the item selection window for the Hall of Fame zone in the Hideout;\n- Fixed an issue that caused the killer's nickname to be displayed incorrectly after death on Terminal if the player had taken damage from another player on Shoreline;\n- Fixed the skill display on the Skills screen after changing the display mode;\n- Improved the UX of Hideout crafting;\n- Fixed the display of hidden extracts for players in a group when one of the players picked up a secret exit note;\n- Numerous minor UI fixes."
     },
     {
       "heading": "1.3.0.2.48779 (13 November 2026)",
@@ -373,7 +453,7 @@
       "text": "- Apply only to Seasonal Characters;\n- Are enabled for all players participating in the season;\n- Cannot be changed, disabled, or selected individually.\n\nEach new season will feature a different set of Global modifiers, creating a fresh gameplay experience and new progression challenges.\n\nIn the future, we are also considering community voting that would allow players to influence the selection of Global modifiers for upcoming seasons.\n\nA complete list of active Global modifiers is displayed during Seasonal Character creation."
     },
     {
-      "heading": "Personal season modifiers",
+      "heading": "Personal season modifiers]]",
       "level": 5,
       "text": "Personal modifiers allow players to customize their progression by increasing the overall difficulty or making certain gameplay elements easier.\n\nWhen creating a Seasonal Character, players can choose from both positive and negative Personal modifiers.\n\nEach modifier has a point value:\n- Negative modifiers grant points;\n- Positive modifiers consume points.\n\nThe final point balance must be zero or higher in order to create a Seasonal Character.\n\nSelecting Personal modifiers is entirely optional. Characters can also be created without any Personal modifiers.\n\nOnce the character has been created, selected modifiers can be viewed on the Character screen, under the Skills tab."
     },
@@ -458,7 +538,7 @@
       "text": "- Significantly reduced the accuracy penalty for revolvers and revolver shotguns when firing in Double Action mode."
     },
     {
-      "heading": "Tactical Clothing",
+      "heading": "Tactical clothing",
       "level": 4,
       "text": "- Tactical clothing purchased from Ragman is now permanently unlocked on your account. You no longer need to repurchase it after resetting your profile, reaching Prestige, or creating a Seasonal character;\n- Increased the price of Ragman's basic Tactical Clothing;\n- The Predator Upper and Adik Tracksuit, unlocked through achievements, no longer require purchase and are permanently unlocked on your account immediately."
     },
@@ -510,7 +590,7 @@
     {
       "heading": "Content",
       "level": 4,
-      "text": "- Norinco QBZ-191 5.8x42 assault rifle;\n- Howa Type 20 5.56x45 assault rifle;\n- HK 416A5 5.56x45 assault rifle in RAL 8000 color;\n- New attachments for PKM/PKP, AKS074U, FN SCAR, AR-15, and more;\n- New 5.8x42mm caliber:\n  - DBP191 general-purpose cartridge;\n  - DBX95 tracer cartridge;\n  - DVC12 armor-piercing cartridge;\n  - DBX12 armor-piercing tracer cartridge.\n- 4 new streamer items;\n- 2 new Tactical Clothing sets:\n  - USEC Corsair;\n  - BEAR Airborne Infantry."
+      "text": "- Norinco QBZ-191 5.8x42 assault rifle;\n- Howa Type 20 5.56x45 assault rifle;\n- HK 416A5 5.56x45 assault rifle in RAL 8000 color;\n- New attachments for PKM/PKP, AKS074U, FN SCAR, AR-15, and more;\n- New 5.8x42mm caliber:\n  - DBP191 general-purpose cartridge;\n  - DBX95 tracer cartridge;\n  - DVC12 armor-piercing cartridge;\n  - DBX12 armor-piercing tracer cartridge.\n- 4 new streamer items;\n- 2 new Tactical clothing sets:\n  - USEC Corsair;\n  - BEAR Airborne Infantry."
     },
     {
       "heading": "Fixes",

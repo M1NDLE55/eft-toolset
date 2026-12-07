@@ -1,19 +1,18 @@
 {
   "title": "All for the Show - Death from Above",
   "url": "https://escapefromtarkov.fandom.com/wiki/All_for_the_Show_-_Death_from_Above",
-  "revisionId": 365200,
-  "lastEdited": "2026-10-27T23:46:39Z",
+  "revisionId": 369326,
+  "lastEdited": "2026-12-01T10:30:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "All for the Show - Heroism",
-    "leads to": "Advertising Business - Part 1",
-    "reqkappa": "No"
+    "leads to": "Advertising Business - Part 1"
   },
   "sections": [
     {

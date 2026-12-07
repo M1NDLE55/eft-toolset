@@ -1,8 +1,8 @@
 {
   "title": "5.56x45mm FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.56x45mm_FMJ",
-  "revisionId": 362900,
-  "lastEdited": "2026-10-03T10:48:48Z",
+  "revisionId": 368978,
+  "lastEdited": "2026-11-28T21:58:35Z",
   "kind": "ammo",
   "categories": [
     "5.56x45mm NATO ammunition",
@@ -25,11 +25,5 @@
     "node": "59e6920f86f77411d82aa167",
     "id": "patron_556x45_55_FMJ"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

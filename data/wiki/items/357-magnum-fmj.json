@@ -1,8 +1,8 @@
 {
   "title": ".357 Magnum FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/.357_Magnum_FMJ",
-  "revisionId": 322743,
-  "lastEdited": "2025-11-18T21:13:29Z",
+  "revisionId": 369029,
+  "lastEdited": "2026-11-28T22:01:30Z",
   "kind": "ammo",
   "categories": [
     ".357 Magnum ammunition",
@@ -29,11 +29,5 @@
     "node": "62330b3ed4dc74626d570b95",
     "id": "patron_9x33r_fmj"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

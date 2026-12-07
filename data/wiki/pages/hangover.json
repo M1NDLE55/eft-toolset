@@ -1,18 +1,17 @@
 {
   "title": "Hangover",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hangover",
-  "revisionId": 365501,
-  "lastEdited": "2026-10-27T23:51:46Z",
+  "revisionId": 369375,
+  "lastEdited": "2026-12-01T10:59:34Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods, Streets of Tarkov",
     "given by": "BTR Driver",
-    "previous": "A Bitter Victory",
-    "reqkappa": "No"
+    "location": "Streets of Tarkov, Woods",
+    "previous": "A Bitter Victory"
   },
   "sections": [
     {

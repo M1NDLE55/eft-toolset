@@ -1,8 +1,8 @@
 {
   "title": "Make an Impression",
   "url": "https://escapefromtarkov.fandom.com/wiki/Make_an_Impression",
-  "revisionId": 368358,
-  "lastEdited": "2026-11-20T21:12:38Z",
+  "revisionId": 369351,
+  "lastEdited": "2026-12-01T10:47:45Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Lightkeeper",
     "previous": "Spotter (+10hr)",
-    "leads to": "Trouble in the Big City (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Trouble in the Big City (+10hr)"
   },
   "sections": [
     {

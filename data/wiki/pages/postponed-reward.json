@@ -1,8 +1,8 @@
 {
   "title": "Postponed Reward",
   "url": "https://escapefromtarkov.fandom.com/wiki/Postponed_Reward",
-  "revisionId": 366968,
-  "lastEdited": "2026-11-01T20:53:37Z",
+  "revisionId": 368591,
+  "lastEdited": "2026-11-24T11:06:00Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,8 +10,7 @@
   "redirects": [],
   "infobox": {
     "given by": "Ref",
-    "previous": "Surprise Gift",
-    "reqkappa": "No"
+    "previous": "Surprise Gift"
   },
   "sections": [
     {

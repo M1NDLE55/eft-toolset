@@ -1,8 +1,8 @@
 {
   "title": ".366 TKM EKO",
   "url": "https://escapefromtarkov.fandom.com/wiki/.366_TKM_EKO",
-  "revisionId": 356410,
-  "lastEdited": "2026-08-26T01:00:42Z",
+  "revisionId": 368983,
+  "lastEdited": "2026-11-28T21:58:50Z",
   "kind": "ammo",
   "categories": [
     ".366 TKM ammunition",
@@ -28,11 +28,5 @@
     "node": "59e655cb86f77411dc52a77b",
     "id": "patron_366_TKM_EKO"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

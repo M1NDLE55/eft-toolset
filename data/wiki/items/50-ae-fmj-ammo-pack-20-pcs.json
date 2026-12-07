@@ -1,8 +1,8 @@
 {
   "title": ".50 AE FMJ ammo pack (20 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/.50_AE_FMJ_ammo_pack_(20_pcs)",
-  "revisionId": 367105,
-  "lastEdited": "2026-11-02T23:07:13Z",
+  "revisionId": 368913,
+  "lastEdited": "2026-11-28T19:22:23Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "676009ed8f1fee08740f9479",
     "ID": "item_ammo_box_127x33_20_fmj"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

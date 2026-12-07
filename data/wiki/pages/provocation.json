@@ -1,19 +1,18 @@
 {
   "title": "Provocation",
   "url": "https://escapefromtarkov.fandom.com/wiki/Provocation",
-  "revisionId": 368360,
-  "lastEdited": "2026-11-20T21:12:47Z",
+  "revisionId": 369348,
+  "lastEdited": "2026-12-01T10:45:47Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Interchange",
     "given by": "Lightkeeper",
+    "location": "Interchange",
     "previous": "Payback (+10hr)",
-    "leads to": "Following the Bread Crumbs (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Following the Bread Crumbs (+10hr)"
   },
   "sections": [
     {

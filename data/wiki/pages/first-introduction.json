@@ -1,18 +1,17 @@
 {
   "title": "First Introduction",
   "url": "https://escapefromtarkov.fandom.com/wiki/First_Introduction",
-  "revisionId": 365429,
-  "lastEdited": "2026-10-27T23:50:33Z",
+  "revisionId": 368592,
+  "lastEdited": "2026-11-24T11:07:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
-    "leads to": "Gladiator Life - Part 1",
-    "reqkappa": "No"
+    "location": "Arena",
+    "leads to": "Gladiator Life - Part 1"
   },
   "sections": [
     {

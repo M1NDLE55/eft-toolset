@@ -1,8 +1,8 @@
 {
   "title": "12/70 makeshift .50 BMG slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_makeshift_.50_BMG_slug",
-  "revisionId": 322834,
-  "lastEdited": "2025-11-18T21:26:42Z",
+  "revisionId": 368942,
+  "lastEdited": "2026-11-28T21:52:28Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -33,11 +33,5 @@
     "node": "5d6e68c4a4b9361b93413f79",
     "id": "patron_12x70_slug_50_bmg_m17_traccer"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

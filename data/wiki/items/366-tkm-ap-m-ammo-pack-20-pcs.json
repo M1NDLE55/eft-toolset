@@ -1,8 +1,8 @@
 {
   "title": ".366 TKM AP-M ammo pack (20 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/.366_TKM_AP-M_ammo_pack_(20_pcs)",
-  "revisionId": 367095,
-  "lastEdited": "2026-11-02T23:06:43Z",
+  "revisionId": 368905,
+  "lastEdited": "2026-11-28T19:21:28Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "657023f81419851aef03e6f1",
     "ID": "item_ammo_box_366_20_custom_ap"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

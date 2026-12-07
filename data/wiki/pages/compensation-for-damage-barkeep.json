@@ -1,8 +1,8 @@
 {
   "title": "Compensation for Damage - Barkeep",
   "url": "https://escapefromtarkov.fandom.com/wiki/Compensation_for_Damage_-_Barkeep",
-  "revisionId": 368407,
-  "lastEdited": "2026-11-20T23:04:15Z",
+  "revisionId": 368550,
+  "lastEdited": "2026-11-24T10:12:36Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,8 +10,8 @@
   "redirects": [],
   "infobox": {
     "given by": "Fence",
-    "previous": "See requirements",
-    "reqkappa": "No"
+    "LL requirement": "1",
+    "previous": "See requirements"
   },
   "sections": [
     {

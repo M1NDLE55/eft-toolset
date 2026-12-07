@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Justice",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Justice",
-  "revisionId": 368286,
-  "lastEdited": "2026-11-20T19:48:51Z",
+  "revisionId": 369211,
+  "lastEdited": "2026-11-30T14:27:23Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -12,7 +12,8 @@
     "given by": "Jaeger",
     "location": "Customs",
     "LL requirement": "1",
-    "LL quests": "3"
+    "LL quests": "3",
+    "leads to": "The Huntsman Path - Big Game, The Huntsman Path - Crooked Cop"
   },
   "sections": [
     {
@@ -24,6 +25,11 @@
       "heading": "Dialogue",
       "level": 2,
       "text": "\"Good to see you, kid. Have you ever tracked prey during a hunt? When all this chaos started in Tarkov, I've seen all kinds of things. Those who were supposed to uphold the law became even worse than the criminals they were meant to stop. Some of them didn't even bother changing out of their uniforms, can you believe that? I have my own reasons for wanting them gone. Deal with the remaining members of Reshala's crew. They'll be wearing police uniforms, so you won't have any trouble recognizing them. And bring me one of their armor vests as a trophy.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- This quest is only obtainable by BEAR PMCs."
     },
     {
       "heading": "Objectives",
@@ -38,7 +44,12 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest you have to kill 3 of Reshala's followers and hand over 1 of their found in raid armors. You can hand over any of the following:\n- 6B43 Zabralo-Sh body armor (EMR)\n- BNTI Gzhel-K body armor\n- BNTI Zhuk body armor (EMR)\n- BNTI Zhuk body armor (EMR)\n- FORT Defender-2 body armor\n- FORT Redut-M body armor\n- NPP KlASS Korund-VM body armor (Black)"
+      "text": "In this quest you have to kill 3 of Reshala's followers and hand over 1 of their found in raid armors. You can hand over any of the following:\n- 6B43 Zabralo-Sh body armor (EMR)\n- BNTI Gzhel-K body armor\n- BNTI Kirasa-N body armor\n- BNTI Zhuk body armor (EMR)\n- FORT Defender-2 body armor\n- FORT Redut-M body armor\n- NPP KlASS Korund-VM body armor (Black)"
+    },
+    {
+      "heading": "See also",
+      "level": 2,
+      "text": "- The Huntsman Path - Trophy - The USEC counterpart quest"
     }
   ]
 }

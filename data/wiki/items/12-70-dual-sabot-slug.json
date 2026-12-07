@@ -1,8 +1,8 @@
 {
   "title": "12/70 Dual Sabot slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_Dual_Sabot_slug",
-  "revisionId": 322839,
-  "lastEdited": "2025-11-18T21:27:28Z",
+  "revisionId": 368947,
+  "lastEdited": "2026-11-28T21:52:52Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -31,11 +31,5 @@
     "node": "5d6e68dea4b9361bcc29e659",
     "id": "patron_12x70_dual_sabot_slug"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "7.62x39mm T-45M1 gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x39mm_T-45M1_gzh",
-  "revisionId": 356456,
-  "lastEdited": "2026-08-26T01:29:45Z",
+  "revisionId": 368993,
+  "lastEdited": "2026-11-28T21:59:27Z",
   "kind": "ammo",
   "categories": [
     "7.62x39mm ammunition",
@@ -29,11 +29,5 @@
     "node": "59e4cf5286f7741778269d8a",
     "id": "patron_762x39_T45M"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

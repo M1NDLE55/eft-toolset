@@ -1,19 +1,18 @@
 {
   "title": "Advertising Business - Part 3",
   "url": "https://escapefromtarkov.fandom.com/wiki/Advertising_Business_-_Part_3",
-  "revisionId": 365189,
-  "lastEdited": "2026-10-27T23:46:28Z",
+  "revisionId": 369332,
+  "lastEdited": "2026-12-01T10:30:22Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "All for the Show - Soldier",
-    "leads to": "Advertising Business - Part 4",
-    "reqkappa": "No"
+    "leads to": "Advertising Business - Part 4"
   },
   "sections": [
     {

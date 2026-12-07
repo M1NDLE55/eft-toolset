@@ -1,19 +1,18 @@
 {
   "title": "Hold the Lead",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hold_the_Lead",
-  "revisionId": 365523,
-  "lastEdited": "2026-10-27T23:52:08Z",
+  "revisionId": 368587,
+  "lastEdited": "2026-11-24T11:04:36Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "To Great Heights! - Part 6",
-    "leads to": "Against the Conscience - Part 1",
-    "reqkappa": "No"
+    "leads to": "Against the Conscience - Part 1"
   },
   "sections": [
     {

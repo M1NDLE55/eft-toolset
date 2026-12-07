@@ -1,8 +1,8 @@
 {
   "title": ".45 ACP Hydra-Shok",
   "url": "https://escapefromtarkov.fandom.com/wiki/.45_ACP_Hydra-Shok",
-  "revisionId": 356473,
-  "lastEdited": "2026-08-26T02:04:17Z",
+  "revisionId": 369023,
+  "lastEdited": "2026-11-28T22:01:13Z",
   "kind": "ammo",
   "categories": [
     ".45 ACP ammunition",
@@ -28,11 +28,5 @@
     "node": "5efb0fc6aeb21837e749c801",
     "id": "patron_1143x23_acp_hydra_shok"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

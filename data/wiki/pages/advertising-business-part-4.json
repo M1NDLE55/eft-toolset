@@ -1,19 +1,18 @@
 {
   "title": "Advertising Business - Part 4",
   "url": "https://escapefromtarkov.fandom.com/wiki/Advertising_Business_-_Part_4",
-  "revisionId": 365190,
-  "lastEdited": "2026-10-27T23:46:29Z",
+  "revisionId": 369333,
+  "lastEdited": "2026-12-01T10:30:29Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Advertising Business - Part 3",
-    "leads to": "Advertising Business - Part 5",
-    "reqkappa": "No"
+    "leads to": "Advertising Business - Part 5"
   },
   "sections": [
     {

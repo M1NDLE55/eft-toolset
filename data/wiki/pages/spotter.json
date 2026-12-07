@@ -1,19 +1,18 @@
 {
   "title": "Spotter",
   "url": "https://escapefromtarkov.fandom.com/wiki/Spotter",
-  "revisionId": 368359,
-  "lastEdited": "2026-11-20T21:12:42Z",
+  "revisionId": 369350,
+  "lastEdited": "2026-12-01T10:47:15Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Streets of Tarkov",
     "given by": "Lightkeeper",
+    "location": "Streets of Tarkov",
     "previous": "Following the Bread Crumbs (+10hr)",
-    "leads to": "Make an Impression (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Make an Impression (+10hr)"
   },
   "sections": [
     {

@@ -1,18 +1,17 @@
 {
   "title": "Simple Side Job",
   "url": "https://escapefromtarkov.fandom.com/wiki/Simple_Side_Job",
-  "revisionId": 365819,
-  "lastEdited": "2026-10-27T23:57:12Z",
+  "revisionId": 369353,
+  "lastEdited": "2026-12-01T10:48:22Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Reserve, Woods",
     "given by": "Lightkeeper",
-    "previous": "Accept Swift Retribution",
-    "reqkappa": "No"
+    "location": "Reserve, Woods",
+    "previous": "Accept Swift Retribution"
   },
   "sections": [
     {

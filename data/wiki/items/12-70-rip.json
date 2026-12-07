@@ -1,8 +1,8 @@
 {
   "title": "12/70 RIP",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_RIP",
-  "revisionId": 362807,
-  "lastEdited": "2026-10-01T21:47:56Z",
+  "revisionId": 368956,
+  "lastEdited": "2026-11-28T21:57:21Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -31,11 +31,5 @@
     "node": "5c0d591486f7744c505b416f",
     "id": "patron_12x70_rip"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "9x21mm 7N42 Zubilo",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x21mm_7N42_Zubilo",
-  "revisionId": 343610,
-  "lastEdited": "2026-05-08T18:18:50Z",
+  "revisionId": 369046,
+  "lastEdited": "2026-11-28T22:03:52Z",
   "kind": "ammo",
   "categories": [
     "9x21mm Gyurza ammunition",
@@ -28,11 +28,5 @@
     "node": "6576f4708ca9c4381d16cd9d",
     "id": "patron_9x21_7n42"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

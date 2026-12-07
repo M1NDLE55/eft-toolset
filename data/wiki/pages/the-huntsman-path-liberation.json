@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Liberation",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Liberation",
-  "revisionId": 368289,
-  "lastEdited": "2026-11-20T19:51:41Z",
+  "revisionId": 368481,
+  "lastEdited": "2026-11-22T19:38:44Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,6 @@
   "redirects": [],
   "infobox": {
     "given by": "Jaeger",
-    "location": "The Lab, Reserve",
     "LL requirement": "3",
     "LL quests": "4"
   },
@@ -34,11 +33,6 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +28,000 EXP\n- Jaeger Rep +0.75\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 2× Shustrilo sealing foam\n\"So they're operating near laboratories and military facilities... Oh, I hope it won't start another war, on top of the one already going on. Well, kid, it's not for us to resolve this, at least for now.\""
-    },
-    {
-      "heading": "Guide",
-      "level": 2,
-      "text": "Find and kill 6 Scav Raiders in The Lab or on Reserve."
     }
   ]
 }

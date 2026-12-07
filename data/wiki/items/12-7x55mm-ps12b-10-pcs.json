@@ -1,8 +1,8 @@
 {
   "title": "12.7x55mm PS12B (10 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/12.7x55mm_PS12B_(10_pcs)",
-  "revisionId": 367114,
-  "lastEdited": "2026-11-02T23:07:39Z",
+  "revisionId": 368906,
+  "lastEdited": "2026-11-28T19:21:48Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -15,5 +15,11 @@
     "node": "648983d6b5a2df1c815a04ec",
     "ID": "item_ammo_box_127x55_10_ps12b"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

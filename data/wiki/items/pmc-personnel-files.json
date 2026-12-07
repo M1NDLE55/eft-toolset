@@ -1,11 +1,11 @@
 {
   "title": "PMC personnel files",
   "url": "https://escapefromtarkov.fandom.com/wiki/PMC_personnel_files",
-  "revisionId": 368137,
-  "lastEdited": "2026-11-17T11:27:11Z",
+  "revisionId": 369124,
+  "lastEdited": "2026-11-28T23:25:25Z",
   "kind": "item",
   "categories": [
-    "BattlePass documents"
+    "Season 1 BattlePass documents"
   ],
   "redirects": [],
   "infobox": {
@@ -24,7 +24,7 @@
     {
       "heading": "Usage",
       "level": 2,
-      "text": "- Used to unlock rewards from the Season 1: KORD BREACH BattlePass."
+      "text": "- Used to unlock rewards from BattlePass Season 1."
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "7.62x25mm TT Pst gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x25mm_TT_Pst_gzh",
-  "revisionId": 322766,
-  "lastEdited": "2025-11-18T21:15:54Z",
+  "revisionId": 369038,
+  "lastEdited": "2026-11-28T22:03:18Z",
   "kind": "ammo",
   "categories": [
     "7.62x25mm Tokarev ammunition",
@@ -28,11 +28,5 @@
     "node": "573603562459776430731618",
     "id": "patron_762x25tt_Pst_gzh"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

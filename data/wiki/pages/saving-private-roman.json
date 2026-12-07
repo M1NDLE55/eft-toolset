@@ -1,19 +1,18 @@
 {
   "title": "Saving Private Roman",
   "url": "https://escapefromtarkov.fandom.com/wiki/Saving_Private_Roman",
-  "revisionId": 365774,
-  "lastEdited": "2026-10-27T23:56:25Z",
+  "revisionId": 369373,
+  "lastEdited": "2026-12-01T10:58:49Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods, Lighthouse",
     "given by": "BTR Driver",
+    "location": "Lighthouse, Woods",
     "previous": "Stick to It",
-    "leads to": "A Bitter Victory",
-    "reqkappa": "No"
+    "leads to": "A Bitter Victory"
   },
   "sections": [
     {

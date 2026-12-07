@@ -1,19 +1,18 @@
 {
   "title": "Following the Bread Crumbs",
   "url": "https://escapefromtarkov.fandom.com/wiki/Following_the_Bread_Crumbs",
-  "revisionId": 368388,
-  "lastEdited": "2026-11-20T22:08:07Z",
+  "revisionId": 369349,
+  "lastEdited": "2026-12-01T10:46:05Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "The Lab",
     "given by": "Lightkeeper",
+    "location": "The Lab",
     "previous": "Provocation (+10hr)",
-    "leads to": "Spotter (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Spotter (+10hr)"
   },
   "sections": [
     {

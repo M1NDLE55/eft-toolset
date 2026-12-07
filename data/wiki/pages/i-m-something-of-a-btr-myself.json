@@ -1,18 +1,17 @@
 {
   "title": "I'm Something of a BTR Myself",
   "url": "https://escapefromtarkov.fandom.com/wiki/I'm_Something_of_a_BTR_Myself",
-  "revisionId": 365542,
-  "lastEdited": "2026-10-27T23:52:28Z",
+  "revisionId": 369377,
+  "lastEdited": "2026-12-01T11:01:40Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Lighthouse",
     "given by": "BTR Driver",
-    "previous": "Honest Review",
-    "reqkappa": "No"
+    "location": "Lighthouse",
+    "previous": "Honest Review"
   },
   "sections": [
     {

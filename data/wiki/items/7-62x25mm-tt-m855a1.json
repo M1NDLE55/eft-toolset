@@ -1,8 +1,8 @@
 {
   "title": "7.62x25mm TT M855A1",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x25mm_TT_M855A1",
-  "revisionId": 356351,
-  "lastEdited": "2026-08-26T00:21:34Z",
+  "revisionId": 369034,
+  "lastEdited": "2026-11-28T22:03:05Z",
   "kind": "ammo",
   "categories": [
     "7.62x25mm Tokarev ammunition",
@@ -25,11 +25,5 @@
     "node": "68c15a033173b556890b5959",
     "id": "patron_762x25tt_timbs_855a1"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

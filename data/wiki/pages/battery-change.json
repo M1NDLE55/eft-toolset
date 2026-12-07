@@ -1,19 +1,18 @@
 {
   "title": "Battery Change",
   "url": "https://escapefromtarkov.fandom.com/wiki/Battery_Change",
-  "revisionId": 365236,
-  "lastEdited": "2026-10-27T23:47:16Z",
+  "revisionId": 369366,
+  "lastEdited": "2026-12-01T10:54:07Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Streets of Tarkov, Woods",
     "given by": "BTR Driver",
+    "location": "Streets of Tarkov, Woods",
     "previous": "Stick in the Wheel, or, Stabilize Business",
-    "leads to": "Protect the Sky",
-    "reqkappa": "No"
+    "leads to": "Protect the Sky"
   },
   "sections": [
     {
@@ -39,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "The quest Order From Outside from Lightkeeper will automatically fail if this quest is completed first.\n| Item name | Amount | Requirement | Find in Raid | Notes |\n| 6-STEN-140-M military battery | 1 | Required | No | Needs to be carried and handed over to the BTR Driver. |\n\nIf you want to hand over a 6-STEN-140-M military battery which was obtained before accepting the quest, you have to move it to a different inventory slot for the \"Find\" objective to trigger.\n\nBug: Accepting the quest and handing over a battery in the same raid does currently not work in local PvE game mode raids."
+      "text": "The quest Order From Outside from Lightkeeper will automatically fail if this quest is completed first.\n| Item name | Amount | Requirement | Find in Raid | Notes |\n| 6-STEN-140-M military battery | 1 | Required | No | Needs to be carried and handed over to the BTR Driver. |\n\nIf you want to hand over a 6-STEN-140-M military battery which was obtained before accepting the quest, you have to move it to a different inventory slot for the \"Find\" objective to trigger."
     }
   ]
 }

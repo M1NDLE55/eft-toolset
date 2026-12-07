@@ -1,19 +1,18 @@
 {
   "title": "A Bitter Victory",
   "url": "https://escapefromtarkov.fandom.com/wiki/A_Bitter_Victory",
-  "revisionId": 365168,
-  "lastEdited": "2026-10-27T23:46:06Z",
+  "revisionId": 369374,
+  "lastEdited": "2026-12-01T10:59:14Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Woods, Streets of Tarkov",
     "given by": "BTR Driver",
+    "location": "Streets of Tarkov, Woods",
     "previous": "Saving Private Roman",
-    "leads to": "Hangover",
-    "reqkappa": "No"
+    "leads to": "Hangover"
   },
   "sections": [
     {

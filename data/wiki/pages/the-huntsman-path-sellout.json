@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Sellout",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Sellout",
-  "revisionId": 368283,
-  "lastEdited": "2026-11-20T19:45:29Z",
+  "revisionId": 369291,
+  "lastEdited": "2026-12-01T00:16:49Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,7 +11,8 @@
   "infobox": {
     "given by": "Jaeger",
     "location": "Interchange",
-    "LL requirement": "2"
+    "LL requirement": "2",
+    "LL quests": "BEAR: 4, USEC: 5"
   },
   "sections": [
     {

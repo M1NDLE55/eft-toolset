@@ -1,8 +1,8 @@
 {
   "title": "23x75mm Shrapnel-10 buckshot",
   "url": "https://escapefromtarkov.fandom.com/wiki/23x75mm_Shrapnel-10_buckshot",
-  "revisionId": 322725,
-  "lastEdited": "2025-11-18T21:09:00Z",
+  "revisionId": 368901,
+  "lastEdited": "2026-11-28T19:14:54Z",
   "kind": "ammo",
   "categories": [
     "23x75mmR ammunition",
@@ -26,11 +26,5 @@
     "node": "5e85a9a6eacf8c039e4e2ac1",
     "id": "patron_23x75_shrapnel_10"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

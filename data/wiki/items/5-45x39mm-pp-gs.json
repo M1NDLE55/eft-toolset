@@ -1,8 +1,8 @@
 {
   "title": "5.45x39mm PP gs",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.45x39mm_PP_gs",
-  "revisionId": 349892,
-  "lastEdited": "2026-08-04T22:44:16Z",
+  "revisionId": 369003,
+  "lastEdited": "2026-11-28T22:00:09Z",
   "kind": "ammo",
   "categories": [
     "5.45x39mm ammunition",
@@ -28,11 +28,5 @@
     "node": "56dff2ced2720bb4668b4567",
     "id": "patron_545x39_PP"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

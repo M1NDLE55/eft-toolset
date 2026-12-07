@@ -1,8 +1,8 @@
 {
   "title": "12.7x55mm PS12A",
   "url": "https://escapefromtarkov.fandom.com/wiki/12.7x55mm_PS12A",
-  "revisionId": 322783,
-  "lastEdited": "2025-11-18T21:19:48Z",
+  "revisionId": 368979,
+  "lastEdited": "2026-11-28T21:58:38Z",
   "kind": "ammo",
   "categories": [
     "12.7x55mm ammunition",
@@ -31,11 +31,5 @@
     "node": "5cadf6e5ae921500113bb973",
     "id": "patron_127x55_ps12a"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

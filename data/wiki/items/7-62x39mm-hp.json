@@ -1,8 +1,8 @@
 {
   "title": "7.62x39mm HP",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x39mm_HP",
-  "revisionId": 322801,
-  "lastEdited": "2025-11-18T21:21:22Z",
+  "revisionId": 368996,
+  "lastEdited": "2026-11-28T21:59:50Z",
   "kind": "ammo",
   "categories": [
     "7.62x39mm ammunition",
@@ -29,11 +29,5 @@
     "node": "59e4d3d286f774176a36250a",
     "id": "patron_762x39_HP"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "5.45x39mm 7N40 ammo pack (120 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.45x39mm_7N40_ammo_pack_(120_pcs)",
-  "revisionId": 367152,
-  "lastEdited": "2026-11-02T23:09:44Z",
+  "revisionId": 368910,
+  "lastEdited": "2026-11-28T19:22:09Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "6570900858b315e8b70a8a98",
     "ID": "item_ammo_box_545x39_120_7n40"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

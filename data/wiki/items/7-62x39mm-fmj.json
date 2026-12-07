@@ -1,8 +1,8 @@
 {
   "title": "7.62x39mm FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x39mm_FMJ",
-  "revisionId": 356454,
-  "lastEdited": "2026-08-26T01:29:39Z",
+  "revisionId": 368997,
+  "lastEdited": "2026-11-28T21:59:52Z",
   "kind": "ammo",
   "categories": [
     "7.62x39mm ammunition",
@@ -26,11 +26,5 @@
     "node": "64b7af5a8532cf95ee0a0dbd",
     "id": "patron_762x39_fmj"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

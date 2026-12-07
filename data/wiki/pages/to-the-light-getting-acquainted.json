@@ -1,8 +1,8 @@
 {
   "title": "To the Light - Getting Acquainted",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Getting_Acquainted",
-  "revisionId": 365991,
-  "lastEdited": "2026-10-28T00:00:20Z",
+  "revisionId": 368569,
+  "lastEdited": "2026-11-24T10:46:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,11 +11,10 @@
     "Getting Acquainted"
   ],
   "infobox": {
-    "location": "Lighthouse",
     "given by": "Mechanic",
+    "location": "Lighthouse",
     "previous": "To the Light - The Other Side",
-    "leads to": "Information Source",
-    "reqkappa": "No"
+    "leads to": "Information Source"
   },
   "sections": [
     {

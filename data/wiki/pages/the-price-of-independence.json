@@ -1,19 +1,18 @@
 {
   "title": "The Price of Independence",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Price_of_Independence",
-  "revisionId": 363769,
-  "lastEdited": "2026-10-08T23:07:55Z",
+  "revisionId": 369369,
+  "lastEdited": "2026-12-01T10:55:58Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Customs, Reserve, Woods, Lighthouse",
     "given by": "BTR Driver",
+    "location": "Customs, Lighthouse, Reserve, Woods",
     "previous": "Discombobulate",
-    "related": "Choose Your Friends Wisely",
-    "reqkappa": "No"
+    "related": "Choose Your Friends Wisely"
   },
   "sections": [
     {

@@ -1,8 +1,8 @@
 {
   "title": "9x19mm Pst gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x19mm_Pst_gzh",
-  "revisionId": 356447,
-  "lastEdited": "2026-08-26T01:26:50Z",
+  "revisionId": 369049,
+  "lastEdited": "2026-11-28T22:04:01Z",
   "kind": "ammo",
   "categories": [
     "9x19mm Parabellum ammunition",
@@ -27,11 +27,5 @@
     "node": "56d59d3ad2720bdb418b4577",
     "id": "patron_9x19_PST_gzh"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

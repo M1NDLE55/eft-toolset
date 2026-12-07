@@ -1,8 +1,8 @@
 {
   "title": "5.7x28mm SS190",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_SS190",
-  "revisionId": 343613,
-  "lastEdited": "2026-05-08T18:19:13Z",
+  "revisionId": 369009,
+  "lastEdited": "2026-11-28T22:00:24Z",
   "kind": "ammo",
   "categories": [
     "5.7x28mm FN Ammuntion",
@@ -28,11 +28,5 @@
     "node": "5cc80f38e4a949001152b560",
     "id": "patron_57x28_ss190"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

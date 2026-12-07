@@ -1,8 +1,8 @@
 {
   "title": "Weapons Circulation",
   "url": "https://escapefromtarkov.fandom.com/wiki/Weapons_Circulation",
-  "revisionId": 367742,
-  "lastEdited": "2026-11-09T00:39:51Z",
+  "revisionId": 368883,
+  "lastEdited": "2026-11-27T18:30:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n- 2× Military flash drive\n- Unlocks purchase of HK 416A5 5.56x45 assault rifle at Peacekeeper LL3\n\"Great. Now we know more and will be able to better monitor the flow of weapons.\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n- 2× Military flash drive\n- Unlocks purchase of HK 416A5 5.56x45 assault rifle (Black) at Peacekeeper LL3\n\"Great. Now we know more and will be able to better monitor the flow of weapons.\""
     },
     {
       "heading": "Guide",

@@ -1,19 +1,17 @@
 {
   "title": "Stick to It",
   "url": "https://escapefromtarkov.fandom.com/wiki/Stick_to_It",
-  "revisionId": 368356,
-  "lastEdited": "2026-11-20T21:10:39Z",
+  "revisionId": 369372,
+  "lastEdited": "2026-12-01T10:57:39Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Lighthouse, Icebreaker",
     "given by": "BTR Driver",
     "previous": "See requirements",
-    "leads to": "Saving Private Roman",
-    "reqkappa": "No"
+    "leads to": "Saving Private Roman"
   },
   "sections": [
     {
@@ -40,11 +38,6 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +25,000 EXP\n- 100,000 Roubles\n- 3× Water filter\n\"Didn't think you'd do it this well. Good work, man.\""
-    },
-    {
-      "heading": "Guide",
-      "level": 2,
-      "text": "In this quest you have to kill 30 Rogues on any location."
     }
   ],
   "images": [

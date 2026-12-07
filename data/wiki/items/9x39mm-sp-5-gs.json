@@ -1,8 +1,8 @@
 {
   "title": "9x39mm SP-5 gs",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x39mm_SP-5_gs",
-  "revisionId": 322789,
-  "lastEdited": "2025-11-18T21:20:06Z",
+  "revisionId": 368987,
+  "lastEdited": "2026-11-28T21:59:05Z",
   "kind": "ammo",
   "categories": [
     "9x39mm ammunition",
@@ -29,11 +29,5 @@
     "node": "57a0dfb82459774d3078b56c",
     "id": "patron_9x39_sp5"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

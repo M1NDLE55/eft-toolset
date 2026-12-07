@@ -1,8 +1,8 @@
 {
   "title": ".45 ACP Match FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/.45_ACP_Match_FMJ",
-  "revisionId": 356463,
-  "lastEdited": "2026-08-26T02:01:36Z",
+  "revisionId": 369024,
+  "lastEdited": "2026-11-28T22:01:16Z",
   "kind": "ammo",
   "categories": [
     ".45 ACP ammunition",
@@ -26,11 +26,5 @@
     "node": "5e81f423763d9f754677bf2e",
     "id": "patron_1143x23_acp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

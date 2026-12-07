@@ -1,11 +1,11 @@
 {
   "title": "Blueprints and technical documentation",
   "url": "https://escapefromtarkov.fandom.com/wiki/Blueprints_and_technical_documentation",
-  "revisionId": 359035,
-  "lastEdited": "2026-09-13T20:07:53Z",
+  "revisionId": 369119,
+  "lastEdited": "2026-11-28T23:24:51Z",
   "kind": "item",
   "categories": [
-    "BattlePass documents"
+    "Season 1 BattlePass documents"
   ],
   "redirects": [],
   "infobox": {
@@ -24,7 +24,7 @@
     {
       "heading": "Usage",
       "level": 2,
-      "text": "- Used to unlock rewards from the Season 1: KORD BREACH BattlePass."
+      "text": "- Used to unlock rewards from BattlePass Season 1."
     }
   ]
 }
