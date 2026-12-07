@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { OPEN_SETTINGS_PARAM } from "@/app/lib/settings/settings-path";
 
-/** The sections of Settings, in the order its navigation lists them. Each id is also its /settings#id address. */
+export { OPEN_SETTINGS_PARAM };
+
+/** The sections of Settings, in the order its navigation lists them. Each id is also its ?settings=id address. */
 export const SETTINGS_SECTIONS = [
   { id: "account", title: "Account" },
   { id: "appearance", title: "Appearance" },
@@ -30,6 +33,23 @@ function set(next: DialogState) {
 /** Opens the Settings window over the page, at a section (or where it was last left). */
 export function openSettings(section?: SettingsSectionId) {
   set({ open: true, section: section ?? state.section });
+}
+
+/** Whether the Settings window is open now, for code outside React. */
+export function settingsOpen() {
+  return state.open;
+}
+
+/**
+ * The current page with the Settings window to open at `section`, as a sign-in return path, so a
+ * sign-in started from the window comes back to it.
+ */
+export function pageWithSettings(section: SettingsSectionId): string {
+  if (typeof window === "undefined") return `/?${OPEN_SETTINGS_PARAM}=${section}`;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("account");
+  url.searchParams.set(OPEN_SETTINGS_PARAM, section);
+  return `${url.pathname}${url.search}`;
 }
 
 export function closeSettings() {

@@ -41,8 +41,8 @@ claude mcp add --transport http eft-toolset https://www.eft-toolset.com/api/mcp
 ## Also included
 
 - **PVP, PVE and seasonal PVP:** one switch in the header changes every price, data set and quest progress.
-- **Accounts (optional):** sign in from `/settings` to sync your builds, item groups, sketches and briefings, quest progress, and settings across devices, to share briefings live, and to manage the account your AI assistants use. Everything works without one.
-- **Settings:** choose the home screen you want at `/settings`: a dashboard of your own items, builds, plans and watchlists (the default), a search-first page, a flea market board, or a maps-first page. Appearance settings change the style (Stash, with a left icon rail, or Classic, with a top bar), the colour palette (including a Christmas set), a solid or smoked-glass background, Comfort (spacing and text size), and how wide pages run.
+- **Accounts (optional):** sign in from Settings (the gear in the header) to sync your builds, item groups, sketches and briefings, quest progress, and settings across devices, to share briefings live, and to manage the account your AI assistants use. Everything works without one.
+- **Settings:** Settings opens as a window over the page you are on. Choose the home screen you want: a dashboard of your own items, builds, plans and watchlists (the default), a search-first page, a flea market board, or a maps-first page. Appearance settings change the style (Stash, with a left icon rail, or Classic, with a top bar), the colour palette (including a Christmas set), a solid or smoked-glass background, Comfort (spacing and text size), and how wide pages run.
 - **Backup and restore:** export all your groups, builds, plans, and settings to one file from `/data`, then restore them by merging or replacing.
 - **Offline use:** pages and data you have visited keep working without a connection.
 - **Phone friendly:** every tool is designed for both desktop and mobile.
@@ -89,7 +89,7 @@ All are optional locally. Put them in `.dev.vars` (see [`.dev.vars.example`](.de
 | --- | --- |
 | `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | Enables Cloudflare Web Analytics |
 | `MCP_AUTHKIT_DOMAIN` | The WorkOS AuthKit domain that MCP users sign in with. Required in production: without it the MCP endpoint stays closed there. In development, leaving it empty serves the endpoint without sign-in. See [MCP sign-in](DATA_ARCHITECTURE.md#mcp-sign-in). |
-| `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` | Website sign-in: syncing builds, groups, plans, quest progress, and settings across devices, sharing briefings live, and managing or deleting the account their AI assistants use. Use the same WorkOS environment as `MCP_AUTHKIT_DOMAIN`. The cookie password encrypts the session cookie and must be at least 32 characters. Without all three, the Settings page says accounts aren't set up. See [Website accounts](DATA_ARCHITECTURE.md#website-accounts). |
+| `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` | Website sign-in: syncing builds, groups, plans, quest progress, and settings across devices, sharing briefings live, and managing or deleting the account their AI assistants use. Use the same WorkOS environment as `MCP_AUTHKIT_DOMAIN`. The cookie password encrypts the session cookie and must be at least 32 characters. Without all three, Settings says accounts aren't set up. See [Website accounts](DATA_ARCHITECTURE.md#website-accounts). |
 | `APP_ORIGIN` | Where sign-in returns to on a deployment that isn't www.eft-toolset.com (a `workers.dev` test deploy, say) |
 | `MCP_RESOURCE_URL` | The MCP endpoint's public URL that access tokens must be issued for. Defaults to `https://www.eft-toolset.com/api/mcp`. |
 | `MCP_USER_RATE_BURST`, `MCP_USER_RATE_PER_SECOND` | Each user's MCP budget (default 160 tokens, refilling 3 per second), kept in their Durable Object |

@@ -1,12 +1,16 @@
 import Link from "@/app/lib/navigation/link";
 import { appLinks, guideLinks } from "@/app/lib/links";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { SettingsLink } from "@/app/components/settings/settings-dialog";
+import { settingsPath } from "@/app/lib/settings/settings-path";
+import type { SettingsSectionId } from "@/app/lib/settings/settings-dialog";
 
-type FooterLink = { text: string; href: string };
+/** A page, or (with `settings`) a section of the Settings window. */
+type FooterLink = { text: string; href: string; settings?: SettingsSectionId };
 
 const SITE_LINKS: FooterLink[] = [
-  { text: "Settings", href: "/settings" },
-  { text: "Account", href: "/settings#account" },
+  { text: "Settings", href: settingsPath("appearance"), settings: "appearance" },
+  { text: "Account", href: settingsPath("account"), settings: "account" },
   { text: "Backup & restore", href: "/data" },
   { text: "AI assistants", href: "/mcp" },
   { text: "Credits", href: "/credits" },
@@ -41,9 +45,15 @@ export function SiteFooter() {
               <ul className={section.listClassName ?? LIST}>
                 {section.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className={linkClass}>
-                      {link.text}
-                    </Link>
+                    {link.settings ? (
+                      <SettingsLink section={link.settings} className={linkClass}>
+                        {link.text}
+                      </SettingsLink>
+                    ) : (
+                      <Link href={link.href} className={linkClass}>
+                        {link.text}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

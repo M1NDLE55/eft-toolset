@@ -16,8 +16,11 @@ const PAGE_QUERY: readonly (readonly [path: RegExp, keys: readonly string[]])[] 
   [/^\/(?:join|s\/[^/]+)\/?$/, ["error"]],
 ];
 
-/** Read on every page: the notice after signing in (src/app/components/account/signed-in-notice.tsx). */
-const EVERY_PAGE: readonly string[] = ["account"];
+/**
+ * Read on every page: the notice after signing in (src/app/components/account/signed-in-notice.tsx)
+ * and the Settings window to open (src/app/components/settings/settings-dialog.tsx).
+ */
+const EVERY_PAGE: readonly string[] = ["account", "settings"];
 
 /**
  * The page URL with only the query parameters the page reads, sorted by name (repeats keep their

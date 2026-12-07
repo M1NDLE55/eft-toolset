@@ -158,7 +158,7 @@ describe("nudge sign-in links", () => {
       expect(params.get("return")).toBe("/briefing/abc?x=1");
       expect(safeReturnPath(params.get("return"))).toBe("/briefing/abc?x=1");
     }
-    for (const page of ["/gun-builder", "/item-groups", "/quests", "/data", "/settings"]) {
+    for (const page of ["/gun-builder", "/item-groups", "/quests", "/data", "/?settings=account"]) {
       expect(safeReturnPath(new URL(signInHref("builds-list", page), "https://example.test").searchParams.get("return"))).toBe(page);
     }
   });

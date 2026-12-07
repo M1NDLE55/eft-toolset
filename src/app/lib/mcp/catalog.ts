@@ -173,7 +173,7 @@ export const MCP_TOOL_GROUPS = [
   },
   {
     tool: "Your library and shared plans",
-    href: "/settings",
+    href: "/?settings=account",
     tools: [
       {
         name: "list_library",

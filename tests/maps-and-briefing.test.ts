@@ -107,8 +107,14 @@ describe("moved pages", () => {
     expect(moved("/raid-planner/abc")).toBe("https://example.com/maps/sketch/abc");
   });
 
+  it("opens the Settings window over the home page for the old /settings page, keeping the query", () => {
+    expect(moved("/settings")).toBe("https://example.com/?settings=account");
+    expect(moved("/settings/")).toBe("https://example.com/?settings=account");
+    expect(moved("/settings?account=signed-in")).toBe("https://example.com/?account=signed-in&settings=account");
+  });
+
   it("leaves the current pages alone", () => {
-    for (const path of ["/maps", "/maps/customs", "/briefing", "/briefing/abc", "/briefing/p/abc", "/briefing/go", "/raid-planner/a/b"]) {
+    for (const path of ["/", "/settings/account", "/maps", "/maps/customs", "/briefing", "/briefing/abc", "/briefing/p/abc", "/briefing/go", "/raid-planner/a/b"]) {
       expect(legacyRedirect(new URL(`https://example.com${path}`))).toBeNull();
     }
   });

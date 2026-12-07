@@ -57,6 +57,10 @@ describe("sign-in return paths", () => {
     expect(safeReturnPath("/gun-builder/abc?x=1#frag")).toBe("/gun-builder/abc?x=1");
     expect(safeReturnPath("/s/1abcdefghijklmnopqrst")).toBe("/s/1abcdefghijklmnopqrst");
     expect(safeReturnPath("/settings")).toBe("/settings");
+    // Every public page, for a sign-in from the Settings window; the home page exactly.
+    expect(safeReturnPath("/?settings=account")).toBe("/?settings=account");
+    expect(safeReturnPath("/keys/customs")).toBe("/keys/customs");
+    expect(safeReturnPath("/flea-market/seasonal")).toBe("/flea-market/seasonal");
     for (const bad of [
       "",
       "gun-builder",
@@ -67,12 +71,14 @@ describe("sign-in return paths", () => {
       "/gun-builder\n/x",
       "/gun-builderish",
       "/admin",
+      "/admin/stats",
+      "/auth/callback",
       "/api/library",
       "/%2F%2Fevil.example",
       "/" + "a".repeat(600),
       "/s",
     ]) {
-      expect(safeReturnPath(bad), bad).toBe("/settings#account");
+      expect(safeReturnPath(bad), bad).toBe("/?settings=account");
     }
   });
 });

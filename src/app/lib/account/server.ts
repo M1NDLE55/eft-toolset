@@ -57,7 +57,7 @@ export function callbackUrl(request: Request) {
   return `${appOrigin(request)}/auth/callback`;
 }
 
-/** The account details the settings page shows. The WorkOS user id stays on the server. */
+/** The account details Settings shows. The WorkOS user id stays on the server. */
 export interface AccountUser {
   email: string;
   name: string | null;
