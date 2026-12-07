@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, Columns2, LoaderCircle, Map as MapIcon, Package, Pencil, PencilRuler, Plus, Rows2 } from "lucide-react";
+import { ArrowLeft, Columns2, LoaderCircle, Map as MapIcon, Package, Pencil, PencilRuler, Plus, Rows2, Trash2 } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { questName } from "@/app/lib/quests/display";
@@ -19,6 +19,7 @@ import { focusRing, iconButton } from "@/app/components/maps/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { EndRaidButton, type EndRaid } from "./end-raid";
 import { ItemsPanel } from "./items-panel";
@@ -44,6 +45,8 @@ export interface BriefingWorkspaceProps {
   home?: { href: string; label: string };
   /** What "End raid" does once the quests are marked; by default it keeps the briefing and goes home. */
   endRaid?: EndRaid;
+  /** Deleting the briefing, offered in its Edit dialog: what happens, and doing it (it may throw). */
+  onDelete?: { description: string; run: () => Promise<void> | void };
 }
 
 /**
@@ -61,6 +64,7 @@ export function BriefingWorkspace({
   actions,
   home = { href: "/briefing", label: "Raid Briefing" },
   endRaid,
+  onDelete,
 }: BriefingWorkspaceProps) {
   const router = useRouter();
   const { gameMode } = useGameMode();
@@ -77,6 +81,7 @@ export function BriefingWorkspace({
   const [adding, setAdding] = useState(false);
   const [sketching, setSketching] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [notice, setNotice] = useState("");
   const readOnly = editor.readOnly;
   const split = layout === "split";
@@ -234,14 +239,22 @@ export function BriefingWorkspace({
               <h1 className="flex min-w-0 items-center gap-1 text-xs font-bold uppercase tracking-widest text-accent-hi sm:text-sm">
                 <span className="truncate">{plan.name || `${config.name} raid`}</span>
                 {!readOnly && (
-                  <button type="button" onClick={() => setRenaming(plan.name)} className={cn(iconButton, "size-7 sm:size-7")} title="Rename">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError("");
+                      setRenaming(plan.name);
+                    }}
+                    className={cn(iconButton, "size-7 sm:size-7")}
+                    title="Edit briefing"
+                  >
                     <Pencil className="h-3.5 w-3.5" aria-hidden />
-                    <span className="sr-only">Rename this briefing</span>
+                    <span className="sr-only">Edit this briefing</span>
                   </button>
                 )}
               </h1>
               {titleActions && <div className="flex shrink-0 items-center gap-1">{titleActions}</div>}
-              {status && <p className="shrink-0 whitespace-nowrap text-3xs uppercase tracking-widest text-ink-muted">{status}</p>}
+              {status && <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-3xs uppercase tracking-widest text-ink-muted">{status}</div>}
             </div>
             {split && sketchButton && <div className="hidden shrink-0 items-center lg:flex">{sketchButton}</div>}
             <div className="flex shrink-0 items-center gap-1">
@@ -354,15 +367,41 @@ export function BriefingWorkspace({
             }}
           >
             <DialogHeader>
-              <DialogTitle>Rename briefing</DialogTitle>
+              <DialogTitle>Edit briefing</DialogTitle>
             </DialogHeader>
-            <Input value={renaming ?? ""} maxLength={MAX_PLAN_NAME_LENGTH} aria-label="Briefing name" onChange={(event) => setRenaming(event.target.value)} className="max-sm:text-base" />
+            <label className="grid gap-1.5">
+              <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Name</span>
+              <Input value={renaming ?? ""} maxLength={MAX_PLAN_NAME_LENGTH} onChange={(event) => setRenaming(event.target.value)} className="max-sm:text-base" />
+            </label>
+            {deleteError && (
+              <p role="alert" className="text-sm text-red-300">
+                {deleteError}
+              </p>
+            )}
             <DialogFooter className="gap-2">
+              {onDelete && (
+                <ConfirmDialog
+                  trigger={
+                    <Button type="button" variant="ghost" className="text-red-300 hover:text-red-200 sm:mr-auto">
+                      <Trash2 /> Delete
+                    </Button>
+                  }
+                  title={`Delete ${plan.name || "this briefing"}?`}
+                  description={onDelete.description}
+                  confirmLabel="Delete"
+                  onConfirm={() => {
+                    setDeleteError("");
+                    Promise.resolve()
+                      .then(onDelete.run)
+                      .catch((reason: unknown) => setDeleteError(reason instanceof Error ? reason.message : "Couldn't delete it."));
+                  }}
+                />
+              )}
               <Button type="button" variant="outline" onClick={() => setRenaming(null)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={!renaming?.trim()}>
-                Rename
+                Save
               </Button>
             </DialogFooter>
           </form>

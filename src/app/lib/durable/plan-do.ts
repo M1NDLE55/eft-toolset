@@ -361,7 +361,12 @@ export class PlanDO extends DurableObject<Env> {
     const since = Number(new URL(request.url).searchParams.get("since") ?? "-1");
     let info: SocketInfo;
     const now = Date.now();
-    const buckets = { batches: { tokens: PLAN_SOCKET_RATES.batches.burst, at: now }, previews: { tokens: PLAN_SOCKET_RATES.previews.burst, at: now }, strikes: 0 };
+    const buckets = {
+      batches: { tokens: PLAN_SOCKET_RATES.batches.burst, at: now },
+      previews: { tokens: PLAN_SOCKET_RATES.previews.burst, at: now },
+      cursors: { tokens: PLAN_SOCKET_RATES.cursors.burst, at: now },
+      strikes: 0,
+    };
     if (actorId) {
       const role = this.store.role(actorId);
       if (!role) return new Response("Not found", { status: 404 });
@@ -471,10 +476,10 @@ export class PlanDO extends DurableObject<Env> {
   }
 
   /** Token bucket per socket, kept in its attachment so it survives hibernation. */
-  private take(info: SocketInfo, bucket: "batches" | "previews"): boolean {
+  private take(info: SocketInfo, bucket: "batches" | "previews" | "cursors"): boolean {
     const limit = PLAN_SOCKET_RATES[bucket];
     const now = Date.now();
-    const state = info[bucket];
+    const state = (info[bucket] ??= { tokens: limit.burst, at: now });
     state.tokens = Math.min(limit.burst, state.tokens + ((now - state.at) / 1000) * limit.refillPerSecond);
     state.at = now;
     if (state.tokens < 1) return false;
@@ -500,6 +505,17 @@ export class PlanDO extends DurableObject<Env> {
       info.floor = typeof parsed.floor === "string" ? parsed.floor.slice(0, 80) : null;
       socket.serializeAttachment(info);
       this.broadcastPresence();
+      return;
+    }
+    if (parsed.type === "cursor") {
+      // Members only, either way: anonymous viewers neither send nor see pointers. Over the rate
+      // they're dropped without a strike (a pointer is only ever the latest position).
+      if (!info.userId || !info.key || !this.take(info, "cursors")) return;
+      socket.serializeAttachment(info);
+      const at = parsed.at;
+      const valid = at && typeof at === "object" && Number.isFinite(at.x) && Number.isFinite(at.z) && Math.abs(at.x) < 1e5 && Math.abs(at.z) < 1e5;
+      const text = JSON.stringify({ type: "cursor", key: info.key, at: valid ? { x: at.x, z: at.z } : null });
+      for (const other of this.ctx.getWebSockets()) if (other !== socket && this.info(other)?.userId) this.sendRaw(other, text);
       return;
     }
     if (parsed.type !== "ops" && parsed.type !== "preview") return;

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, Link2, LoaderCircle, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Link2, Link2Off, LoaderCircle } from "lucide-react";
 import { copyText } from "@/app/lib/browser/clipboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Segmented, Stepper, Toggle } from "./link-controls";
 
 /**
  * The links to one account item (§7): create view and copy links (and, for plans, invites), see
  * their status, opens and uses, copy and revoke them. Owners see all of a plan's links; editors see
- * and make only their own viewer invites. Builds and groups have only view and copy links.
+ * and make only their own viewer invites. Builds and groups have only view and copy links, and
+ * copy links are offered only while "Allow copies" is on (otherwise they'd act as view links).
  */
 export type LinkTarget = { type: "build" | "item_group" | "plan"; id: string };
 
@@ -28,19 +29,21 @@ export interface LinkInfo {
   maxUses?: number | null;
 }
 
-const VIEW_EXPIRY = [
-  { label: "Never expires", value: null },
-  { label: "1 day", value: 1 },
-  { label: "7 days", value: 7 },
-  { label: "30 days", value: 30 },
-] as const;
+type Expiry = number | null;
 
-const INVITE_EXPIRY = [
-  { label: "1 hour", value: 1 / 24 },
-  { label: "1 day", value: 1 },
-  { label: "7 days", value: 7 },
-  { label: "30 days", value: 30 },
-] as const;
+const VIEW_EXPIRY: { label: string; title: string; value: Expiry }[] = [
+  { label: "1d", title: "1 day", value: 1 },
+  { label: "7d", title: "7 days", value: 7 },
+  { label: "30d", title: "30 days", value: 30 },
+  { label: "Never", title: "Never expires", value: null },
+];
+
+const INVITE_EXPIRY: { label: string; title: string; value: Expiry }[] = [
+  { label: "1h", title: "1 hour", value: 1 / 24 },
+  { label: "1d", title: "1 day", value: 1 },
+  { label: "7d", title: "7 days", value: 7 },
+  { label: "30d", title: "30 days", value: 30 },
+];
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(path, {
@@ -53,32 +56,55 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body;
 }
 
+/** What the "Create link" button makes. Invites carry the role they grant. */
+type LinkKind = "invite-viewer" | "invite-editor" | "view" | "copy";
+
+const KIND_LABEL: Record<LinkKind, string> = {
+  "invite-viewer": "Viewer",
+  "invite-editor": "Editor",
+  view: "View only",
+  copy: "Copy",
+};
+
+const KIND_HINT: Record<LinkKind, string> = {
+  "invite-viewer": "Joins them as a viewer. They need an account.",
+  "invite-editor": "Joins them as an editor. They need an account.",
+  view: "Anyone with the link can look. No account needed.",
+  copy: "Anyone with the link can look and save their own copy.",
+};
+
 export function LinksPanel({
   target,
   role = "owner",
   allowCopy,
   onAllowCopyChange,
   online = true,
+  onLinks,
 }: {
   target: LinkTarget;
   role?: "owner" | "editor" | "viewer";
   allowCopy: boolean;
   onAllowCopyChange?: (allow: boolean) => Promise<void> | void;
   online?: boolean;
+  /** Each time the links load, as after one is made or revoked. */
+  onLinks?: (links: LinkInfo[]) => void;
 }) {
   const [links, setLinks] = useState<LinkInfo[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [access, setAccess] = useState<"view" | "copy" | "invite">(role === "owner" ? (target.type === "plan" ? "invite" : "copy") : "invite");
-  const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("viewer");
-  const [expiry, setExpiry] = useState<number | null>(null);
+  const [picked, setPicked] = useState<LinkKind | null>(null);
+  const [expiry, setExpiry] = useState<number | null | undefined>(undefined);
   const [maxUses, setMaxUses] = useState(1);
   const [copied, setCopied] = useState<string | null>(null);
   const owner = role === "owner";
-  const canCreate = owner || (role === "editor" && target.type === "plan");
+  const plan = target.type === "plan";
 
   const [reloads, setReloads] = useState(0);
   const load = () => setReloads((count) => count + 1);
+  const onLinksRef = useRef(onLinks);
+  useEffect(() => {
+    onLinksRef.current = onLinks;
+  });
 
   useEffect(() => {
     if (!online) return;
@@ -88,6 +114,7 @@ export function LinksPanel({
         if (!active) return;
         setLinks(body.links);
         setError("");
+        onLinksRef.current?.(body.links);
       })
       .catch((reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason.message : "Links couldn't be loaded.");
@@ -97,17 +124,32 @@ export function LinksPanel({
     };
   }, [target.type, target.id, online, reloads]);
 
+  // Copy links only do anything with copies allowed, so they're offered only then.
+  const kinds: LinkKind[] = plan
+    ? owner
+      ? ["invite-viewer", "invite-editor", "view", ...(allowCopy ? (["copy"] as const) : [])]
+      : role === "editor"
+        ? ["invite-viewer"]
+        : []
+    : owner
+      ? [...(allowCopy ? (["copy"] as const) : []), "view"]
+      : [];
+  const kind = picked && kinds.includes(picked) ? picked : kinds[0];
+  const invite = kind === "invite-viewer" || kind === "invite-editor";
+  const expiries = invite ? INVITE_EXPIRY : VIEW_EXPIRY;
+  const expiresIn = expiry === undefined || !expiries.some((option) => option.value === expiry) ? (invite ? 7 : null) : expiry;
+
   async function create() {
+    if (!kind) return;
     setBusy(true);
     setError("");
     try {
-      const invite = access === "invite";
       await api("/api/links", {
         method: "POST",
         body: JSON.stringify({
           target,
-          access,
-          ...(invite ? { role: owner ? inviteRole : "viewer", maxUses, expiresIn: expiry ?? 7 } : { expiresIn: expiry }),
+          access: invite ? "invite" : kind,
+          ...(invite ? { role: kind === "invite-editor" ? "editor" : "viewer", maxUses, expiresIn } : { expiresIn }),
         }),
       });
       load();
@@ -141,81 +183,31 @@ export function LinksPanel({
   }
 
   if (!online) return <p className="text-xs text-ink-muted">Links need a connection.</p>;
-  const choices = target.type === "plan" ? (owner ? (["invite", "view", "copy"] as const) : (["invite"] as const)) : (["copy", "view"] as const);
-  const expiries = access === "invite" ? INVITE_EXPIRY : VIEW_EXPIRY;
   const active = (links ?? []).filter((link) => link.status === "active" || link.status === "paused");
   const inactive = (links ?? []).filter((link) => !active.includes(link));
+  const fieldLabel = "text-3xs font-bold uppercase tracking-widest text-ink-muted";
 
   return (
     <div className="flex flex-col gap-3">
-      {owner && onAllowCopyChange && (
-        <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" className="mt-1" checked={allowCopy} onChange={(event) => void onAllowCopyChange(event.target.checked)} />
-          <span>
-            Allow copies
-            <span className="block text-xs text-ink-muted">
-              Anyone who can see it could still recreate it by hand; this states your wishes and the site respects them.
-            </span>
-          </span>
-        </label>
-      )}
-
-      {canCreate && (
-        <div className="flex flex-col gap-2 border border-line bg-base p-3">
-          <div className="flex flex-wrap gap-2">
-            {choices.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                onClick={() => {
-                  setAccess(choice);
-                  setExpiry(choice === "invite" ? 7 : null);
-                }}
-                className={cn(
-                  "border px-2 py-1 text-3xs font-bold uppercase tracking-widest",
-                  access === choice ? "border-accent text-ink-title" : "border-line-2 text-ink-muted hover:text-ink"
-                )}
-              >
-                {choice === "invite" ? "Invite" : choice === "copy" ? "Copy link" : "View link"}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-ink-muted">
-            {access === "invite"
-              ? "Makes whoever opens it a member. They need an account."
-              : access === "copy"
-                ? allowCopy
-                  ? "Anyone with the link can see it and save their own copy. No account needed to look."
-                  : "Copies are off, so this works as a view link until you allow copies."
-                : "Anyone with the link can see it. No account needed."}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {access === "invite" && owner && (
-              <select aria-label="Role" value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "editor" | "viewer")} className="h-9 border border-line-2 bg-panel px-2 text-xs text-ink-strong">
-                <option value="viewer">Viewer</option>
-                <option value="editor">Editor</option>
-              </select>
+      {kind && (
+        <div className="flex flex-col gap-3">
+          {kinds.length > 1 && (
+            <Segmented fill label="Link type" value={kind} onChange={setPicked} options={kinds.map((choice) => ({ value: choice, label: KIND_LABEL[choice] }))} />
+          )}
+          <p className="-mt-1 text-xs text-ink-muted">{KIND_HINT[kind]}</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <span className={fieldLabel}>Expires</span>
+              <Segmented label="Expires" value={expiresIn} onChange={setExpiry} options={expiries} />
+            </div>
+            {invite && (
+              <div className="flex flex-col gap-1">
+                <span className={fieldLabel}>Uses</span>
+                <Stepper label="Uses" value={maxUses} min={1} max={50} onChange={setMaxUses} />
+              </div>
             )}
-            <select
-              aria-label="Expires"
-              value={String(expiry)}
-              onChange={(event) => setExpiry(event.target.value === "null" ? null : Number(event.target.value))}
-              className="h-9 border border-line-2 bg-panel px-2 text-xs text-ink-strong"
-            >
-              {expiries.map((option) => (
-                <option key={option.label} value={String(option.value)}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            {access === "invite" && (
-              <label className="flex items-center gap-1 text-xs text-ink-mid">
-                Uses
-                <Input type="number" min={1} max={50} value={maxUses} onChange={(event) => setMaxUses(Math.max(1, Math.min(50, Number(event.target.value) || 1)))} className="h-9 w-16" />
-              </label>
-            )}
-            <Button size="sm" onClick={() => void create()} disabled={busy}>
-              {busy ? <LoaderCircle className="animate-spin" /> : <Link2 />} Create
+            <Button size="sm" className="ml-auto" onClick={() => void create()} disabled={busy}>
+              {busy ? <LoaderCircle className="animate-spin" /> : <Link2 />} Create link
             </Button>
           </div>
         </div>
@@ -230,14 +222,14 @@ export function LinksPanel({
       {active.length > 0 && (
         <ul className="flex flex-col gap-2">
           {active.map((link) => (
-            <li key={link.code} className="flex flex-col gap-1 border border-line p-2">
+            <li key={link.code} className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span className="text-3xs font-bold uppercase tracking-widest text-accent-hi">
-                  {link.access === "invite" ? `Invite · ${link.role}` : link.access === "copy" ? "Copy link" : "View link"}
+                <span className="text-3xs font-bold uppercase tracking-widest text-ink-mid">
+                  {link.access === "invite" ? `Invite · ${link.role}` : link.access === "copy" ? "Copy link" : "View-only link"}
                 </span>
                 {link.status === "paused" && <span className="text-3xs uppercase tracking-widest text-amber-300">Under review</span>}
                 <span className="ml-auto text-3xs text-ink-low">
-                  {link.access === "invite" ? `${link.uses ?? 0}/${link.maxUses ?? "∞"} used` : `${link.opens ?? 0} opens · ${link.copies ?? 0} copies`}
+                  {link.access === "invite" ? `${link.uses ?? 0}/${link.maxUses ?? "∞"} used` : `${link.opens ?? 0} opens${link.access === "copy" ? ` · ${link.copies ?? 0} copies` : ""}`}
                   {link.expiresAt ? ` · until ${new Date(link.expiresAt).toLocaleDateString()}` : ""}
                 </span>
               </div>
@@ -246,8 +238,8 @@ export function LinksPanel({
                 <Button size="sm" variant="outline" onClick={() => void copy(link.url)} aria-label="Copy link">
                   {copied === link.url ? <Check /> : <Copy />}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => void revoke(link.code)} disabled={busy} aria-label="Revoke link" title="Revoke">
-                  <Trash2 />
+                <Button size="sm" variant="outline" onClick={() => void revoke(link.code)} disabled={busy} aria-label="Revoke link" title="Revoke this link (the briefing itself stays)">
+                  <Link2Off />
                 </Button>
               </div>
             </li>
@@ -265,6 +257,12 @@ export function LinksPanel({
             ))}
           </ul>
         </details>
+      )}
+
+      {owner && onAllowCopyChange && (
+        <Toggle checked={allowCopy} onChange={(allow) => void onAllowCopyChange(allow)}>
+          Others can save a copy
+        </Toggle>
       )}
     </div>
   );

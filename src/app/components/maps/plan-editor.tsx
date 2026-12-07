@@ -27,6 +27,7 @@ import { NoteEditor } from "./note-editor";
 import { SharePlan } from "./share-plan";
 import { TOOLS, Toolbar } from "./toolbar";
 import { useToolbarRow } from "./toolbar-fit";
+import { CursorLayer, type LiveCursors } from "./cursor-layer";
 import { iconButton, overlayPanel } from "./ui";
 
 type PlanUpdater = (plan: RaidPlan) => RaidPlan;
@@ -54,6 +55,8 @@ export interface EditorSession {
   onSelect?: (target: string | null) => void;
   /** A drag in progress, previewed to others. */
   onDrag?: (target: string, position: GamePoint) => void;
+  /** A live plan's pointers: the others' drawn on the map, this user's sent to them. */
+  cursors?: LiveCursors;
 }
 
 interface PlanEditorProps {
@@ -271,7 +274,16 @@ export function PlanEditor({
         onDrag={session?.onDrag}
         highlights={session?.highlights}
         onLimitError={setNotice}
-        overlay={overlay}
+        overlay={
+          session?.cursors
+            ? (map) => (
+                <>
+                  {overlay?.(map)}
+                  <CursorLayer map={map} cursors={session.cursors!} />
+                </>
+              )
+            : overlay
+        }
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-1001 flex items-start gap-2 p-2 sm:p-3">

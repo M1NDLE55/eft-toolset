@@ -348,6 +348,35 @@
   border: none;
 }
 
+/* Another member's pointer on a live plan: an arrow in their colour with their name. The short
+   transition smooths the steps between updates; none while Leaflet animates a zoom. */
+.rp-cursor {
+  background: none;
+  border: none;
+  pointer-events: none;
+  transition: transform 90ms linear;
+}
+.leaflet-zoom-anim .rp-cursor {
+  transition: none;
+}
+.rp-cursor-arrow {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6));
+}
+.rp-cursor-name {
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  color: #0b0b0b;
+}
+
 /* Sized by --rp-icon-size, which the map sets for its zoom. */
 .rp-icon {
   position: absolute;
