@@ -20,7 +20,8 @@ import { documentKind, documentPath, type DocumentKind } from "@/app/lib/maps/pl
 import { overlayPanel } from "@/app/components/maps/ui";
 import { cn } from "@/lib/utils";
 import { createLiveSession } from "./live-session";
-import { highlightsOf, PresenceBar } from "./presence";
+import { highlightsOf, presenceColor } from "./presence";
+import type { LiveCursors } from "@/app/components/maps/cursor-layer";
 
 /** What an account document's page draws once it has loaded: the session, its view, and the editor wiring. */
 export interface AccountPlanContext {
@@ -96,6 +97,30 @@ function PlanSessionView({ library, planId, kind, live, home, children }: Accoun
   const router = useRouter();
   const { session, view } = useSession(library, planId, live);
   const highlights = useMemo(() => highlightsOf(view.presence, view.myKey), [view.presence, view.myKey]);
+  const cursors = useMemo<LiveCursors>(
+    () => ({
+      // Names come from presence, so a presence change redraws them too.
+      subscribe: (listener) => {
+        const stopCursors = session.subscribeCursors(listener);
+        const stopView = session.subscribe(listener);
+        return () => {
+          stopCursors();
+          stopView();
+        };
+      },
+      list: () => {
+        const presence = session.view().presence;
+        return [...session.cursorPositions()].map(([key, at]) => ({
+          key,
+          at,
+          name: presence.find((entry) => entry.key === key && entry.via === "web")?.name ?? "Someone",
+          color: presenceColor(key),
+        }));
+      },
+      move: (at) => session.moveCursor(at),
+    }),
+    [session]
+  );
   const actualKind = view.plan ? documentKind(view.plan) : null;
 
   useEffect(() => {
@@ -125,6 +150,7 @@ function PlanSessionView({ library, planId, kind, live, home, children }: Accoun
       session.preview([target.startsWith("wp:") ? { t: "wp.move", id, at: position } : { t: "note.move", id, at: position }]);
     },
     highlights,
+    cursors: live ? cursors : undefined,
   };
   return (
     <>
@@ -162,14 +188,9 @@ function PlanBanner({ session, view }: { session: PlanSession; view: SessionView
       </p>
     );
   }
-  const presence = <PresenceBar session={session} view={view} />;
-  if (items.length === 0) return presence;
-  return (
-    <div className="flex flex-col gap-2">
-      {presence}
-      {items}
-    </div>
-  );
+  // Who's here is in the page's header (PresenceStack), not over the map.
+  if (items.length === 0) return null;
+  return <div className="flex flex-col gap-2">{items}</div>;
 }
 
 /** "Couldn't apply" (§12.8): offline changes the plan refused, kept until the user chooses. */

@@ -160,6 +160,29 @@ describe("editing live", () => {
     expect(summary.ok && summary.value.rev).toBe(0);
   });
 
+  it("relays pointers between members only, never stored, dropping the excess quietly", async () => {
+    const planId = await plan();
+    const viewer = (await connect(planId, { actor: "user_viewer" })).socket!;
+    const owner = (await connect(planId, { actor: "user_owner" })).socket!;
+    const link = await createLink(durable.env, "user_owner", { target: { type: "plan", id: planId }, access: "view" }, new Request(ORIGIN));
+    const anon = (await connect(planId, { link: link.code })).socket!;
+    // Viewers point too: a pointer changes nothing.
+    await send(planId, viewer, { type: "cursor", at: { x: 12.5, z: -4 } });
+    const key = owner.last<{ key: string }>("cursor")!.key;
+    expect(owner.last("cursor")).toEqual({ type: "cursor", key, at: { x: 12.5, z: -4 } });
+    expect(viewer.last("cursor")).toBeUndefined();
+    expect(anon.last("cursor")).toBeUndefined();
+    await send(planId, anon, { type: "cursor", at: { x: 1, z: 1 } });
+    expect(owner.messages<{ type: string }>().filter((message) => message.type === "cursor")).toHaveLength(1);
+    await send(planId, viewer, { type: "cursor", at: { x: Number.NaN, z: 1 } });
+    expect(owner.last("cursor")).toEqual({ type: "cursor", key, at: null });
+    for (let index = 0; index < 60; index += 1) await send(planId, viewer, { type: "cursor", at: { x: index, z: 0 } });
+    expect(owner.messages<{ type: string }>().filter((message) => message.type === "cursor").length).toBeLessThan(40);
+    expect(viewer.closed).toBeFalsy();
+    const summary = await durable.PLAN.getByName(planId).summary();
+    expect(summary.ok && summary.value.rev).toBe(0);
+  });
+
   it("shows an agent's edit to everyone, attributed and present as \"via AI\" for a minute", async () => {
     const planId = await plan();
     const owner = (await connect(planId, { actor: "user_owner" })).socket!;

@@ -62,6 +62,8 @@ function RecentChips() {
 function Dashboard() {
   return (
     <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
+      {/* Shown only where the header has no logo (the Stash style's rail, src/app/appearance/stash.css). */}
+      <Image src="/black-logo.svg" alt="EFT Toolset" height={73} width={200} priority className="home-logo mx-auto mb-3 hidden h-auto w-full max-w-50 invert" />
       <HomeSearch />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <RecentItemsPanel limit={5} />

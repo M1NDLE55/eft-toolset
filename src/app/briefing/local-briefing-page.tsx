@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { Trash2 } from "lucide-react";
 import { useParams, useRouter } from "@/app/lib/navigation/hooks";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { deletePlan, getPlan, savePlan, saveDocument, usePlans } from "@/app/lib/maps/store";
@@ -9,12 +8,11 @@ import type { MapConfig, RaidPlan } from "@/app/lib/maps/types";
 import { documentPath, isRaidPlan } from "@/app/lib/maps/plan-kind";
 import { useLibraryHydrated } from "@/app/lib/account-sync/account-session";
 import { LocalMissing } from "@/components/local-missing";
-import { ConfirmDialog } from "@/components/confirm-dialog";
 import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { MapStageSkeleton } from "@/app/components/maps/map-chrome";
 import { useStoredSession } from "@/app/components/maps/draft-session";
 import { BriefingWorkspace } from "@/app/components/briefing/briefing-workspace";
-import { headerAction, ShareLiveButton } from "@/app/components/briefing/share-live";
+import { ShareLiveButton } from "@/app/components/briefing/share-live";
 
 const HOME = { href: "/briefing", label: "Raid Briefing" };
 
@@ -61,23 +59,13 @@ function LocalBriefing({ plan: stored, config }: { plan: RaidPlan; config: MapCo
           </p>
         ) : undefined,
       }}
-      titleActions={
-        <ConfirmDialog
-          trigger={
-            <button type="button" className={headerAction} title="Delete this briefing">
-              <Trash2 className="h-4 w-4" aria-hidden />
-              <span className="sr-only">Delete</span>
-            </button>
-          }
-          title="Delete this briefing?"
-          description="It's removed from this browser. Your quest progress is kept."
-          confirmLabel="Delete"
-          onConfirm={() => {
-            deletePlan(stored.id);
-            router.push(HOME.href);
-          }}
-        />
-      }
+      onDelete={{
+        description: "It's removed from this browser. Your quest progress is kept.",
+        run: () => {
+          deletePlan(stored.id);
+          router.push(HOME.href);
+        },
+      }}
       actions={
         <ShareLiveButton
           plan={session.plan}

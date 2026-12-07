@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { Radio, WifiOff } from "lucide-react";
 import { useRouter, useSearchParams } from "@/app/lib/navigation/hooks";
 import { AccountPlan } from "@/app/maps/plan/account-plan";
-import { PlanMembersButton } from "@/app/maps/plan/plan-members";
+import { deleteAccountPlan, PlanMembersButton } from "@/app/maps/plan/plan-members";
+import { PresenceStack } from "@/app/maps/plan/presence";
 import { BriefingWorkspace } from "@/app/components/briefing/briefing-workspace";
 
 const HOME = { href: "/briefing", label: "Raid Briefing" };
@@ -32,16 +33,31 @@ export function AccountBriefingPage() {
           config={config}
           home={HOME}
           editor={{ ...editor, share: null }}
+          onDelete={
+            view.role === "owner"
+              ? {
+                  description: "It's deleted for everyone, and its links stop working. This can't be undone. To keep it and just stop sharing, use Stop sharing instead.",
+                  run: async () => {
+                    if (!view.online) throw new Error("Deleting needs a connection.");
+                    await deleteAccountPlan(session.planId);
+                    router.push(HOME.href);
+                  },
+                }
+              : undefined
+          }
           status={
-            view.live ? (
-              <span className="flex items-center gap-1 text-[#9bc878]">
-                <Radio className="h-3 w-3" aria-hidden /> Live
-              </span>
-            ) : (
-              <span className="flex items-center gap-1">
-                <WifiOff className="h-3 w-3" aria-hidden /> {view.online ? "Connecting" : "Offline"}
-              </span>
-            )
+            <>
+              {view.live ? (
+                <span className="flex items-center gap-1 text-[#9bc878]">
+                  <Radio className="h-3 w-3" aria-hidden /> Live
+                </span>
+              ) : (
+                <span className="flex items-center gap-1">
+                  <WifiOff className="h-3 w-3" aria-hidden /> {view.online ? "Connecting" : "Offline"}
+                </span>
+              )}
+              <PresenceStack view={view} />
+            </>
           }
           actions={
             <PlanMembersButton

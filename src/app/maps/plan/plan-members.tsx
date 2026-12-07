@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Crown, Download, EllipsisVertical, LogOut, Trash2, Users } from "lucide-react";
+import { Copy, Crown, Download, EllipsisVertical, Link2Off, LogOut, Trash2, Users } from "lucide-react";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { downloadPlanFile } from "@/app/lib/maps/plan-file";
 import type { PlanSession, SessionView } from "@/app/lib/account-sync/plan-session";
@@ -9,7 +9,8 @@ import type { PublicMember } from "@/app/lib/durable/plan-store";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { LinksPanel } from "@/app/components/sharing/links-panel";
+import { LinksPanel, type LinkInfo } from "@/app/components/sharing/links-panel";
+import { Toggle } from "@/app/components/sharing/link-controls";
 import { iconButton } from "@/app/components/maps/ui";
 import { ReportButton } from "@/app/sharing/report-button";
 
@@ -51,6 +52,9 @@ export function PlanMembersButton({
   const [members, setMembers] = useState<PublicMember[]>(view.members);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [openLinks, setOpenLinks] = useState(0);
+  // Remounts the links panel so it shows the links after "Stop sharing" revoked them.
+  const [linksKey, setLinksKey] = useState(0);
   const owner = view.role === "owner";
   const planId = session.planId;
   const plan = view.plan!;
@@ -82,6 +86,23 @@ export function PlanMembersButton({
     }
   }
 
+  const others = members.filter((member) => !member.you && member.role !== "owner");
+  const shared = others.length > 0 || openLinks > 0;
+
+  /** Revokes every link and removes everyone else. The plan itself stays, with only its owner. */
+  function stopSharing() {
+    return act(async () => {
+      const { links } = await call<{ links: LinkInfo[] }>(`/api/links?type=plan&id=${encodeURIComponent(planId)}`);
+      const live = links.filter((link) => link.status === "active" || link.status === "paused");
+      const results = await Promise.allSettled([
+        ...live.map((link) => call(`/api/links/${link.code}`, { method: "DELETE" })),
+        ...others.map((member) => call(`/api/plans/${planId}/members/${member.key}`, { method: "DELETE" })),
+      ]);
+      setLinksKey((key) => key + 1);
+      if (results.some((result) => result.status === "rejected")) throw new Error("Some links or members couldn't be removed. Try again.");
+    });
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -94,14 +115,14 @@ export function PlanMembersButton({
         <DialogHeader>
           <DialogTitle>{plan.name}</DialogTitle>
           <DialogDescription>
-            You&apos;re {view.role === "owner" ? "the owner" : `${view.role === "editor" ? "an editor" : "a viewer"}`}.{" "}
-            {view.online ? "" : "Sharing and members need a connection."}
+            {owner ? `You own this ${noun}.` : `You're ${view.role === "editor" ? "an editor" : "a viewer"}.`}
+            {view.online ? "" : " Sharing and members need a connection."}
           </DialogDescription>
         </DialogHeader>
 
         {(collaborative || members.length > 1) && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">Members · {members.length}</h3>
+          <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">People · {members.length}</h3>
           <ul className="flex flex-col gap-1">
             {members.map((member) => (
               <li key={member.key} className="flex flex-wrap items-center gap-2 border border-line px-2 py-1.5 text-sm">
@@ -153,23 +174,49 @@ export function PlanMembersButton({
 
         {collaborative && (owner || view.role === "editor") && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">{owner ? "Invites and links" : "Invite viewers"}</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-3xs font-bold uppercase tracking-widest text-accent-hi">{owner ? "Invite and share" : "Invite viewers"}</h3>
+              {owner && shared && (
+                <ConfirmDialog
+                  trigger={
+                    <Button size="sm" variant="ghost" className="h-7 px-2" disabled={busy || !view.online}>
+                      <Link2Off /> Stop sharing
+                    </Button>
+                  }
+                  title={`Stop sharing ${plan.name}?`}
+                  description={`Every link stops working and everyone else is removed. The ${noun} stays in your account with everything on it, and you can share it again any time.`}
+                  confirmLabel="Stop sharing"
+                  onConfirm={() => void stopSharing()}
+                />
+              )}
+            </div>
             <LinksPanel
+              key={linksKey}
+              onLinks={(links) => setOpenLinks(links.filter((link) => link.status === "active" || link.status === "paused").length)}
               target={{ type: "plan", id: planId }}
               role={owner ? "owner" : "editor"}
               allowCopy={view.allowCopy}
               online={view.online}
-              onAllowCopyChange={owner ? (allow) => act(() => call(`/api/plans/${planId}/settings`, { method: "PATCH", body: JSON.stringify({ allowCopy: allow }) })) : undefined}
             />
           </section>
         )}
 
-        <section className="flex flex-wrap gap-2 border-t border-line pt-3">
-          {canCopy && (
+        <section className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
+          {/* A briefing's copying is only "Allow copies"; a sketch's menu is also where it's copied and downloaded. */}
+          {collaborative && owner && (
+            <Toggle
+              checked={view.allowCopy}
+              disabled={busy || !view.online}
+              onChange={(allow) => void act(() => call(`/api/plans/${planId}/settings`, { method: "PATCH", body: JSON.stringify({ allowCopy: allow }) }))}
+            >
+              Others can save a copy
+            </Toggle>
+          )}
+          {!collaborative && canCopy && (
             <>
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 disabled={busy || !view.online}
                 onClick={() =>
                   void act(async () => {
@@ -181,32 +228,37 @@ export function PlanMembersButton({
               >
                 <Copy /> Save a copy
               </Button>
-              <Button size="sm" variant="outline" onClick={() => downloadPlanFile([plan])}>
+              <Button size="sm" variant="ghost" onClick={() => downloadPlanFile([plan])}>
                 <Download /> Download
               </Button>
             </>
           )}
-          <ConfirmDialog
-            trigger={
-              <Button size="sm" variant="outline" disabled={busy || !view.online}>
-                <LogOut /> Leave
-              </Button>
-            }
-            title={`Leave ${plan.name}?`}
-            description={owner ? `The ${noun} passes to the next member (editors first). If no one else is in it, it is deleted.` : "You can join again only with a new invite."}
-            confirmLabel="Leave"
-            onConfirm={() =>
-              void act(async () => {
-                await call(`/api/plans/${planId}/leave`, { method: "POST", body: "{}" });
-                onLeft();
-              })
-            }
-          />
+          <span className="ml-auto" />
           {!owner && <ReportButton subject={{ plan: planId }} compact={false} />}
-          {owner && (
+          {/* An owner on their own would only delete it by leaving, so they get Delete alone. */}
+          {(!owner || members.length > 1) && (
             <ConfirmDialog
               trigger={
-                <Button size="sm" variant="outline" className="text-red-300" disabled={busy || !view.online}>
+                <Button size="sm" variant="ghost" disabled={busy || !view.online}>
+                  <LogOut /> Leave
+                </Button>
+              }
+              title={`Leave ${plan.name}?`}
+              description={owner ? `The ${noun} passes to the next member (editors first).` : "You can join again only with a new invite."}
+              confirmLabel="Leave"
+              onConfirm={() =>
+                void act(async () => {
+                  await call(`/api/plans/${planId}/leave`, { method: "POST", body: "{}" });
+                  onLeft();
+                })
+              }
+            />
+          )}
+          {/* A briefing's Delete is in its Edit dialog, so this window is only about sharing. */}
+          {owner && !collaborative && (
+            <ConfirmDialog
+              trigger={
+                <Button size="sm" variant="ghost" className="text-red-300 hover:text-red-200" disabled={busy || !view.online}>
                   <Trash2 /> Delete {noun}
                 </Button>
               }
@@ -230,4 +282,9 @@ export function PlanMembersButton({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Deletes an account plan for everyone (owner only). */
+export async function deleteAccountPlan(planId: string) {
+  await call(`/api/plans/${encodeURIComponent(planId)}`, { method: "DELETE" });
 }

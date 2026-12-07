@@ -1,10 +1,8 @@
 "use client";
 
-import { Bot, Eye, Wifi, WifiOff } from "lucide-react";
-import type { PlanSession, SessionView } from "@/app/lib/account-sync/plan-session";
+import { Bot, Eye } from "lucide-react";
+import type { SessionView } from "@/app/lib/account-sync/plan-session";
 import type { Presence } from "@/app/lib/durable/live-protocol";
-import { overlayPanel } from "@/app/components/maps/ui";
-import { cn } from "@/lib/utils";
 
 const PRESENCE_COLORS = ["#78b6d2", "#e2a852", "#9bc878", "#d46b6b", "#c58ad6", "#f0f0f0"];
 
@@ -22,38 +20,47 @@ export function highlightsOf(presence: Presence[], myKey: string | null): Map<st
   return highlights;
 }
 
+function initials(name: string) {
+  const parts = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? "?").slice(0, 2)).toUpperCase();
+}
+
+const SHOWN = 4;
+
 /**
- * Who is here (§11.6): members with their role, "via AI" for agents, and a count of anonymous
- * viewers. Changes only on connect, disconnect and selection, so idle sockets stay quiet.
+ * Who else is here (§11.6), for the header beside "Live": a badge per other member (their
+ * initials on their colour, the colour of their pointer on the map; a bot for an AI agent) and a count of anonymous viewers. You aren't
+ * shown, so on your own there's nothing. Changes only on connect, disconnect and selection.
  */
-export function PresenceBar({ view }: { session: PlanSession; view: SessionView }) {
-  if (!view.live && view.presence.length === 0) {
-    if (view.online) return null;
-    return (
-      <div className={cn(overlayPanel, "flex items-center gap-2 px-3 py-1.5 text-xs text-ink-mid")}>
-        <WifiOff className="h-3.5 w-3.5" aria-hidden /> Not live
-      </div>
-    );
-  }
+export function PresenceStack({ view }: { view: SessionView }) {
+  const others = view.presence.filter((entry) => !(entry.key === view.myKey && entry.via === "web"));
+  if (others.length === 0 && view.anonymous === 0) return null;
+  const label = (entry: Presence) =>
+    `${entry.name} · ${entry.role}${entry.via === "mcp" ? ` · via AI${entry.client ? ` (${entry.client})` : ""}` : ""}${entry.editing ? " · editing" : ""}`;
+  const hidden = others.slice(SHOWN);
   return (
-    <div className={cn(overlayPanel, "flex flex-wrap items-center gap-1.5 px-2 py-1.5 text-xs")} aria-label="Who is here">
-      <Wifi className="h-3.5 w-3.5 text-[#9bc878]" aria-hidden />
-      {view.presence.map((entry) => (
-        <span
-          key={`${entry.key}:${entry.via}`}
-          className="flex items-center gap-1 border px-1.5 py-0.5 text-ink-strong"
-          style={{ borderColor: presenceColor(entry.key) }}
-          title={`${entry.name} · ${entry.role}${entry.via === "mcp" ? ` · via AI${entry.client ? ` (${entry.client})` : ""}` : ""}${entry.editing ? " · editing" : ""}`}
-        >
-          {entry.via === "mcp" && <Bot className="h-3 w-3" aria-hidden />}
-          {entry.name}
-          {entry.key === view.myKey && entry.via === "web" ? " (you)" : ""}
-          {entry.via === "mcp" && <span className="text-3xs uppercase tracking-widest text-ink-muted">via AI</span>}
-        </span>
-      ))}
+    <div className="flex items-center gap-1.5 normal-case tracking-normal" aria-label="Also here">
+      <ul className="flex items-center -space-x-0.5">
+        {others.slice(0, SHOWN).map((entry) => (
+          <li
+            key={`${entry.key}:${entry.via}`}
+            title={label(entry)}
+            className="flex size-6 items-center justify-center text-[10px] font-bold text-[#0b0b0b] ring-2 ring-base"
+            style={{ backgroundColor: presenceColor(entry.key) }}
+          >
+            {entry.via === "mcp" ? <Bot className="h-3.5 w-3.5" aria-hidden /> : initials(entry.name)}
+            <span className="sr-only">{label(entry)}</span>
+          </li>
+        ))}
+        {hidden.length > 0 && (
+          <li title={hidden.map(label).join("\n")} className="flex h-6 items-center bg-raised-2 px-1.5 text-[10px] font-bold text-ink-mid ring-2 ring-base">
+            +{hidden.length}
+          </li>
+        )}
+      </ul>
       {view.anonymous > 0 && (
-        <span className="flex items-center gap-1 text-ink-mid" title="People watching through a view link">
-          <Eye className="h-3 w-3" aria-hidden /> {view.anonymous}
+        <span className="flex items-center gap-1 text-xs text-ink-mid" title="People watching through a view link">
+          <Eye className="h-3.5 w-3.5" aria-hidden /> {view.anonymous}
         </span>
       )}
     </div>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CloudOff, Map as MapIcon, Users } from "lucide-react";
+import { CloudOff, LoaderCircle, Map as MapIcon, Trash2, Users } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
 import type { LibraryView } from "@/app/lib/account-sync/account-library";
+import { activeLibrary } from "@/app/lib/account-sync/account-session";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useGameMode } from "@/components/game-mode/context";
 import { documentPath, type DocumentKind } from "@/app/lib/maps/plan-kind";
 import { eyebrow, focusRing } from "./ui";
@@ -16,7 +18,8 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "nu
 /**
  * The account's sketches or briefings (§4): the ones the user owns and the ones shared with them, as cached in this
  * browser (so the list works offline), plans made offline that haven't saved yet, and offline copies.
- * Each opens at its kind's account page; members, links, copying and deleting are in its menu.
+ * Each opens at its kind's account page; members, links and copying are in its menu. The owner can
+ * also delete one from here.
  */
 export function AccountPlanRows({ view, kind = "sketch" }: { view: LibraryView; kind?: DocumentKind }) {
   const [filter, setFilter] = useState<"all" | "owned" | "shared">("all");
@@ -86,6 +89,29 @@ export function AccountPlanRows({ view, kind = "sketch" }: { view: LibraryView; 
 function AccountPlanRow({ plan, kind }: { plan: LibraryView["cachedPlans"][number]; kind: DocumentKind }) {
   const { gameMode } = useGameMode();
   const config = getMapConfig(plan.mapKey);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const noun = kind === "raid" ? "briefing" : "sketch";
+  const name = plan.name || (kind === "raid" ? "Untitled raid" : "Untitled sketch");
+  // Only a plan that's on the server, and the owner's: others leave from its menu instead.
+  const deletable = plan.relation === "owned" && plan.kind === "synced";
+
+  async function remove() {
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/plans/${encodeURIComponent(plan.planId)}`, { method: "DELETE", cache: "no-store" });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
+        throw new Error(body.error?.message ?? "Couldn't delete it.");
+      }
+      await activeLibrary()?.catchUp();
+    } catch (reason) {
+      setError(reason instanceof Error && reason.message !== "Failed to fetch" ? reason.message : "Couldn't delete it. Deleting needs a connection.");
+      setDeleting(false);
+    }
+  }
+
   const badge =
     plan.kind === "offline-copy" ? "Offline copy" : plan.kind === "pending-create" ? "Not saved yet" : plan.relation === "shared" ? (plan.role === "editor" ? "Editor" : "Viewer") : null;
   return (
@@ -123,7 +149,36 @@ function AccountPlanRow({ plan, kind }: { plan: LibraryView["cachedPlans"][numbe
           )}
           {plan.updatedAt > 0 && <span>{dateFormat.format(plan.updatedAt)}</span>}
         </span>
+        {error && (
+          <span role="alert" className="text-xs text-red-300">
+            {error}
+          </span>
+        )}
       </Link>
+      {deletable && (
+        <div className="flex shrink-0 items-center border-l border-line">
+          <ConfirmDialog
+            trigger={
+              <button
+                type="button"
+                title={`Delete ${noun}`}
+                disabled={deleting}
+                className={cn(
+                  "flex h-full min-h-12 w-12 items-center justify-center text-ink-muted transition-colors hover:bg-[#1a0e0e] hover:text-red-300 disabled:opacity-50",
+                  focusRing
+                )}
+              >
+                {deleting ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <Trash2 className="h-4 w-4" aria-hidden />}
+                <span className="sr-only">Delete {name}</span>
+              </button>
+            }
+            title={`Delete ${name}?`}
+            description={`The ${noun} is deleted for everyone in it, and its links stop working. This can't be undone.`}
+            confirmLabel="Delete"
+            onConfirm={() => void remove()}
+          />
+        </div>
+      )}
     </li>
   );
 }

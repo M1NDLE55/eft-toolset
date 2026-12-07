@@ -130,6 +130,10 @@
   :root:not([data-style="classic"]) .site-brand-logo {
     display: none;
   }
+  /* The rail has no logo, so the dashboard home shows it instead. */
+  :root:not([data-style="classic"]) .home-logo {
+    display: block;
+  }
   :root:not([data-style="classic"]) .site-brand-label {
     display: block;
   }

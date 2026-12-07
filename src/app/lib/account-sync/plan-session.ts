@@ -1,4 +1,4 @@
-import { noteStyle, type RaidPlan } from "@/app/lib/maps/types";
+import { noteStyle, type GamePoint, type RaidPlan } from "@/app/lib/maps/types";
 import { newOperationId, newRecordId } from "@/app/lib/sharing/ids";
 import { keyBetween, compareOrder } from "@/app/lib/sharing/order-key";
 import {
@@ -118,6 +118,8 @@ export interface SessionView {
 
 const POLL_MS = 10_000;
 const PREVIEW_TTL_MS = 2_000;
+/** The shortest gap between two pointer positions sent to the others (about 12 a second). */
+const CURSOR_MS = 80;
 const ACK_TIMEOUT_MS = 15_000;
 /** Close codes after which reconnecting can't help (§11.3). */
 const FINAL_CLOSE_CODES = new Set([4001, 4003, 4004, 4010]);
@@ -148,6 +150,14 @@ export class PlanSession {
   private presence: Presence[] = [];
   private anonymous = 0;
   private previews = new Map<string, { ops: PlanOp[]; at: number }>();
+  // Others' pointers on the map, by member key. Kept apart from the view (and its listeners) so a
+  // moving pointer redraws only the cursor layer, not the whole page.
+  private cursors = new Map<string, GamePoint>();
+  private cursorListeners = new Set<() => void>();
+  private cursorSent = 0;
+  private cursorPending: GamePoint | null | undefined = undefined;
+  private cursorTimer: ReturnType<typeof setTimeout> | null = null;
+  private cursorShown = false;
   private socket: ReconnectingWebSocket | null = null;
   private pendingAcks = new Map<string, (result: SendResult) => void>();
   private freshSnapshot = false;
@@ -209,6 +219,48 @@ export class PlanSession {
     this.sendLive({ type: "preview", ops });
   }
 
+  /**
+   * Where this user's pointer is on the map (null: it left the map), for the others in the plan.
+   * At most every CURSOR_MS, the last position always sent, and only while another member is here.
+   */
+  moveCursor(at: GamePoint | null) {
+    const me = this.myKey();
+    const company = this.presence.some((entry) => entry.via === "web" && entry.key !== me);
+    if (!company) {
+      this.cursorPending = undefined;
+      return;
+    }
+    if (at === null && !this.cursorShown) return;
+    this.cursorPending = at;
+    if (this.cursorTimer) return;
+    const wait = Math.max(0, this.cursorSent + CURSOR_MS - Date.now());
+    this.cursorTimer = setTimeout(() => {
+      this.cursorTimer = null;
+      if (this.cursorPending === undefined) return;
+      const next = this.cursorPending;
+      this.cursorPending = undefined;
+      this.cursorSent = Date.now();
+      this.cursorShown = next !== null;
+      this.sendLive({ type: "cursor", at: next && { x: Math.round(next.x * 10) / 10, z: Math.round(next.z * 10) / 10 } });
+    }, wait);
+  }
+
+  /** Others' pointers, by member key. */
+  cursorPositions(): ReadonlyMap<string, GamePoint> {
+    return this.cursors;
+  }
+
+  subscribeCursors(listener: () => void) {
+    this.cursorListeners.add(listener);
+    return () => {
+      this.cursorListeners.delete(listener);
+    };
+  }
+
+  private emitCursors() {
+    for (const listener of this.cursorListeners) listener();
+  }
+
   private sendLive(message: unknown) {
     if (this.socket?.readyState === 1) this.socket.send(JSON.stringify(message));
   }
@@ -256,6 +308,9 @@ export class PlanSession {
       for (const resolve of this.pendingAcks.values()) resolve({ kind: "offline" });
       this.pendingAcks.clear();
       this.presence = [];
+      this.cursors.clear();
+      this.cursorShown = false;
+      this.emitCursors();
       this.notify();
       if (event.code === 4009) this.freshSnapshot = true;
       if (event.code === 4003 || event.code === 4004 || event.code === 4001) {
@@ -307,10 +362,22 @@ export class PlanSession {
         if (message.actor.id) this.previews.set(message.actor.id, { ops: message.ops, at: Date.now() });
         this.notify();
         return;
-      case "presence":
+      case "presence": {
         this.presence = message.presence;
         this.anonymous = message.anonymous;
+        // Whoever left takes their pointer with them.
+        const here = new Set(message.presence.map((entry) => entry.key));
+        let dropped = false;
+        for (const key of this.cursors.keys()) if (!here.has(key)) dropped = this.cursors.delete(key) || dropped;
+        if (dropped) this.emitCursors();
         this.notify();
+        return;
+      }
+      case "cursor":
+        if (message.key === this.myKey()) return;
+        if (message.at) this.cursors.set(message.key, message.at);
+        else this.cursors.delete(message.key);
+        this.emitCursors();
         return;
       case "members":
         if (this.confirmed) {
@@ -371,6 +438,8 @@ export class PlanSession {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.pingTimer = null;
+    if (this.cursorTimer) clearTimeout(this.cursorTimer);
+    this.cursorTimer = null;
     this.socket?.close(1000);
     this.socket = null;
     this.transport.close();

@@ -60,6 +60,7 @@ export const PLAN_LIMITS = {
 export const PLAN_SOCKET_RATES = {
   batches: { burst: 60, refillPerSecond: 20 },
   previews: { burst: 10, refillPerSecond: 10 },
+  cursors: { burst: 20, refillPerSecond: 15 },
 } as const satisfies Record<string, BucketLimit>;
 
 /** How long tombstones, idempotency records and dead links are kept. */
