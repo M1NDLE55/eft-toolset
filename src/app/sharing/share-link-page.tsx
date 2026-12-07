@@ -1,5 +1,6 @@
 "use client";
 
+import { documentKind, documentPath } from "@/app/lib/maps/plan-kind";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { AlertTriangle, Download, LoaderCircle, LogIn } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
@@ -12,7 +13,7 @@ import { useAccountMode } from "@/app/lib/account-sync/account-session";
 import type { BuildValue, GroupValue } from "@/app/lib/sharing/types";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import type { SharePreview } from "./share.server";
-import { importPlan } from "@/app/lib/raid-planner/store";
+import { importPlan } from "@/app/lib/maps/store";
 import { SharedPlanView } from "./shared-plan-view";
 import { ReportButton } from "./report-button";
 
@@ -46,9 +47,9 @@ export function ShareLinkPage({ preview, code }: { preview: SharePreview; code: 
     return (
       <main className="flex flex-1 justify-center p-4">
         <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
-          <AlertTriangle className="h-6 w-6 text-[#c8b384]" />
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{paused ? "Under review" : "Can't open link"}</h1>
-          <p className="text-sm text-[#888]">{paused ? "This link is under review." : preview.message || ERROR_MESSAGES[preview.code]}</p>
+          <AlertTriangle className="h-6 w-6 text-accent-hi" />
+          <h1 className="text-2xl font-black uppercase tracking-widest text-ink-title">{paused ? "Under review" : "Can't open link"}</h1>
+          <p className="text-sm text-ink-muted">{paused ? "This link is under review." : preview.message || ERROR_MESSAGES[preview.code]}</p>
           <Button asChild variant="outline">
             <Link href="/">Go to EFT Toolset</Link>
           </Button>
@@ -64,7 +65,7 @@ export function ShareLinkPage({ preview, code }: { preview: SharePreview; code: 
     </p>
   ) : null;
   const footer = (
-    <div className="flex items-center justify-between gap-2 text-xs text-[#777]">
+    <div className="flex items-center justify-between gap-2 text-xs text-ink-low">
       <span>Shared by {share.ownerDisplayName}</span>
       <ReportButton subject={{ link: code }} />
     </div>
@@ -91,18 +92,18 @@ export function ShareLinkPage({ preview, code }: { preview: SharePreview; code: 
 function SharedGroup({ group, actions }: { group: GroupValue; actions: ReactNode }) {
   return (
     <>
-      <p className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">Shared item group</p>
-      <div className="border border-[#1a1a1a] bg-[#0c0c0c] p-3">
-        <h1 className="truncate text-xl font-black uppercase tracking-widest text-[#e6d9b8]">{group.name}</h1>
-        <p className="text-sm text-[#888]">
+      <p className="text-2xs font-bold uppercase tracking-widest text-accent">Shared item group</p>
+      <div className="border border-line bg-panel p-3">
+        <h1 className="truncate text-xl font-black uppercase tracking-widest text-ink-title">{group.name}</h1>
+        <p className="text-sm text-ink-muted">
           {group.items.length} item{group.items.length === 1 ? "" : "s"}
         </p>
       </div>
       {actions}
-      <ul className="border border-[#1a1a1a] bg-[#0c0c0c]">
+      <ul className="border border-line bg-panel">
         {group.items.map((item) => (
-          <li key={item} className="border-t border-[#141414] px-3 py-1.5 text-sm text-[#ddd] first:border-t-0">
-            <Link href={`/item/${encodeURIComponent(item)}`} className="hover:text-[#e6d9b8] hover:underline">
+          <li key={item} className="border-t border-raised-2 px-3 py-1.5 text-sm text-ink-strong first:border-t-0">
+            <Link href={`/item/${encodeURIComponent(item)}`} className="hover:text-ink-title hover:underline">
               {item}
             </Link>
           </li>
@@ -118,7 +119,7 @@ export function ShareActions({ code, share }: { code: string; share: Extract<Sha
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (share.access !== "copy") {
-    return <p className="text-xs text-[#888]">{share.allowCopy ? "This is a view link." : "The owner doesn't allow copies of this."}</p>;
+    return <p className="text-xs text-ink-muted">{share.allowCopy ? "This is a view link." : "The owner doesn't allow copies of this."}</p>;
   }
 
   async function saveToAccount() {
@@ -174,7 +175,7 @@ export function ShareActions({ code, share }: { code: string; share: Extract<Sha
       } else {
         const plan = share.snapshot as PlanContent;
         const created = importPlan({ name: plan.name, mapKey: plan.mapKey, enabledLayers: plan.enabledLayers, route: plan.route, drawings: plan.drawings, notes: plan.notes });
-        router.push(`/raid-planner/${created.id}`);
+        router.push(documentPath(documentKind(created), created.id, false));
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "It couldn't be saved to this browser.");

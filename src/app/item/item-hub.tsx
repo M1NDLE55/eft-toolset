@@ -7,6 +7,7 @@ import type { PriceHighlights } from "@/app/lib/api/tarkov-server";
 import type { GameMode } from "@/components/game-mode/mode";
 import { ITEM_HUB_DESCRIPTION, ITEM_HUB_NAME, ITEM_HUB_TITLE } from "@/app/lib/seo/site-copy";
 import { FaqSection } from "@/app/components/seo/faq-section";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export const itemHubMetadata: Metadata = {
   title: ITEM_HUB_TITLE,
@@ -58,20 +59,26 @@ export function ItemHub({ data: { gameMode, highlights } }: { data: ItemHubData 
         ])}
       />
       <JsonLd data={faqPage(FAQ)} />
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-        <div className="flex flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
-          <h1 className="text-sm font-bold uppercase tracking-widest text-[#c8b384]">Tarkov flea market prices</h1>
-          <p className="text-sm text-[#999]">
-            Live flea market and trader prices for every Escape from Tarkov item, in PVP and PVE. Search any item to see
-            what it sells for, the best place to sell it after the flea fee, its value per slot, and every task, hideout
-            upgrade, barter and craft that needs it. Press <kbd className="border border-[#2a2a2a] px-1 text-2xs">/</kbd>{" "}
-            anywhere to search. Playing PVE? See the{" "}
-            <Link href="/flea-market/pve" className="text-[#c8b384] underline underline-offset-2">
-              PVE flea market prices
-            </Link>
-            .
-          </p>
-        </div>
+      <div data-item-hub className={PAGE_COLUMN}>
+        <PageHeader
+          title="Tarkov flea market prices"
+          intro={
+            <>
+              Live flea market and trader prices for every Escape from Tarkov item, in PVP, PVE and seasonal PVP. Search any item to see
+              what it sells for, the best place to sell it after the flea fee, its value per slot, and every task, hideout
+              upgrade, barter and craft that needs it. Press <kbd className="border border-line-2 px-1 text-2xs">/</kbd>{" "}
+              anywhere to search. Playing PVE or the season? See the{" "}
+              <Link href="/flea-market/pve" className="text-accent-hi underline underline-offset-2">
+                PVE
+              </Link>{" "}
+              and{" "}
+              <Link href="/flea-market/seasonal" className="text-accent-hi underline underline-offset-2">
+                seasonal
+              </Link>{" "}
+              flea market prices.
+            </>
+          }
+        />
         <RecentItems />
         <PriceHighlightTables gameMode={gameMode} highlights={highlights} />
         <FaqSection id="price-faq" title="Flea market price questions" entries={FAQ} />

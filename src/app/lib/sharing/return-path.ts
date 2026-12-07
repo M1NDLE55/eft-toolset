@@ -3,7 +3,7 @@
  * only a path on this site, under an allowlisted prefix. Anything else falls back to the account
  * section of Settings. Only the path and query are kept; the fragment is dropped.
  */
-export const RETURN_PATH_PREFIXES = ["/settings", "/data", "/gun-builder", "/item-groups", "/raid-planner", "/s/", "/quests", "/item"] as const;
+export const RETURN_PATH_PREFIXES = ["/settings", "/data", "/gun-builder", "/item-groups", "/maps", "/briefing", "/raid-planner", "/s/", "/quests", "/item"] as const;
 export const DEFAULT_RETURN_PATH = "/settings#account";
 const MAX_RETURN_PATH_LENGTH = 512;
 const PLACEHOLDER_ORIGIN = "https://return-path.invalid";

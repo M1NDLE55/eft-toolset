@@ -3,7 +3,7 @@
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, ScanSearch } from "lucide-react";
+import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch } from "lucide-react";
 import { appLinks } from "@/app/lib/links";
 import { Rubles } from "@/app/lib/currency";
 import { bestSell } from "@/app/lib/item-price";
@@ -24,16 +24,17 @@ import { ammoFits, ammoOptions } from "@/app/lib/builds/ammo";
 import { useAmmoItems, useGunItems, useGunList, usePurchaseContext } from "@/app/lib/cache/gunBuilderHooks";
 import type { GunBuild } from "@/app/lib/types/gunBuilder";
 import { formatRub } from "@/app/components/gun-builder/format";
-import { usePlans } from "@/app/lib/raid-planner/store";
-import { getMapConfig, mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { planThumbnail } from "@/app/lib/raid-planner/thumbnail";
-import { prefetchMap } from "@/app/lib/raid-planner/prefetch";
-import { getPlanDisplayColor, type RaidPlan } from "@/app/lib/raid-planner/types";
+import { usePlans } from "@/app/lib/maps/store";
+import { documentKind, documentPath } from "@/app/lib/maps/plan-kind";
+import { getMapConfig, mapConfigs } from "@/app/lib/maps/maps-config";
+import { planThumbnail } from "@/app/lib/maps/thumbnail";
+import { prefetchMap } from "@/app/lib/maps/prefetch";
+import { getPlanDisplayColor, type RaidPlan } from "@/app/lib/maps/types";
 import { useGameMode } from "@/components/game-mode/context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-const focus = "focus-visible:outline-2 focus-visible:outline-[#9a8866]";
+const focus = "focus-visible:outline-2 focus-visible:outline-accent";
 const eyebrow = "text-3xs font-bold uppercase tracking-widest";
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -41,7 +42,8 @@ const toolIcons = {
   "/item": ScanSearch,
   "/item-groups": Layers,
   "/gun-builder": Crosshair,
-  "/raid-planner": MapIcon,
+  "/maps": MapIcon,
+  "/briefing": Radar,
   "/quests": ListChecks,
 } as const;
 
@@ -60,9 +62,9 @@ function plural(count: number, word: string) {
 function ItemIcon({ src, size = 28 }: { src: string | null | undefined; size?: number }) {
   const style = { width: size, height: size };
   return src ? (
-    <Image src={src} alt="" width={size} height={size} style={style} className="shrink-0 bg-[#111] object-contain" />
+    <Image src={src} alt="" width={size} height={size} style={style} className="shrink-0 bg-raised object-contain" />
   ) : (
-    <span style={style} className="shrink-0 bg-[#151515]" />
+    <span style={style} className="shrink-0 bg-raised-2" />
   );
 }
 
@@ -108,18 +110,19 @@ export function Panel({
 }) {
   const id = `home-${href.slice(1)}`;
   return (
-    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-3 border border-[#1a1a1a] bg-[#0c0c0c] p-4", className)}>
-      <div className="flex items-center justify-between gap-3">
+    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-3 border border-line bg-panel p-4", className)}>
+      {/* The hint drops below the title rather than cut it short. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 id={id} className="min-w-0">
           <Link
             href={href}
-            className={cn("group flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[#ddd] hover:text-[#e6d9b8]", focus)}
+            className={cn("group flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-ink-strong hover:text-ink-title", focus)}
           >
             <span className="truncate">{title}</span>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#9a8866] transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </h2>
-        {hint && <span className={cn(eyebrow, "shrink-0 text-[#9a8866]")}>{hint}</span>}
+        {hint && <span className={cn(eyebrow, "shrink-0 text-accent")}>{hint}</span>}
       </div>
       {children}
     </section>
@@ -128,9 +131,9 @@ export function Panel({
 
 function Empty({ children, href, action }: { children: ReactNode; href: string; action: string }) {
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-2 border border-dashed border-[#222] p-4">
-      <p className="text-sm text-[#888]">{children}</p>
-      <Link href={href} className={cn(eyebrow, "text-[#c8b384] underline-offset-4 hover:underline", focus)}>
+    <div className="flex flex-1 flex-col items-start justify-center gap-2 border border-dashed border-line-2 p-4">
+      <p className="text-sm text-ink-muted">{children}</p>
+      <Link href={href} className={cn(eyebrow, "text-accent-hi underline-offset-4 hover:underline", focus)}>
         {action}
       </Link>
     </div>
@@ -148,7 +151,7 @@ function Rows({ count }: { count: number }) {
 }
 
 const rowClass = cn(
-  "group -mx-2 flex min-w-0 items-center gap-2.5 px-2 py-1.5 transition-colors hover:bg-[#121212]",
+  "group -mx-2 flex min-w-0 items-center gap-2.5 px-2 py-1.5 transition-colors hover:bg-raised",
   focus
 );
 
@@ -181,14 +184,14 @@ export function RecentItemsPanel({ limit = 5, className }: { limit?: number; cla
               <li key={item.name}>
                 <Link href={itemHref(item)} className={rowClass}>
                   <ItemIcon src={item.gridImageLink} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-[#bbb] group-hover:text-[#e6d9b8]">{item.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-ink-body group-hover:text-ink-title">{item.name}</span>
                   <PriceChange
                     points={history(item.name)}
                     price={best?.price ?? null}
                     percent48h={data?.changeLast48hPercent}
                     now={now}
                   />
-                  <span className="shrink-0 text-sm tabular-nums text-[#ddd]">{best ? Rubles.format(best.price) : "—"}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-ink-strong">{best ? Rubles.format(best.price) : "—"}</span>
                 </Link>
               </li>
             );
@@ -201,12 +204,12 @@ export function RecentItemsPanel({ limit = 5, className }: { limit?: number; cla
 
 function StatBar({ label, value, share }: { label: string; value: string; share: number }) {
   return (
-    <div className="flex items-center gap-2 text-2xs text-[#888]">
+    <div className="flex items-center gap-2 text-2xs text-ink-muted">
       <span className="w-10 shrink-0">{label}</span>
-      <span className="h-[3px] flex-1 bg-[#1a1a1a]" aria-hidden>
-        <span className="block h-full bg-[#9a8866]" style={{ width: `${Math.max(0, Math.min(1, share)) * 100}%` }} />
+      <span className="h-[3px] flex-1 bg-line" aria-hidden>
+        <span className="block h-full bg-accent" style={{ width: `${Math.max(0, Math.min(1, share)) * 100}%` }} />
       </span>
-      <span className="w-8 shrink-0 text-right tabular-nums text-[#ccc]">{value}</span>
+      <span className="w-8 shrink-0 text-right tabular-nums text-ink">{value}</span>
     </div>
   );
 }
@@ -231,18 +234,18 @@ function LatestBuild({ build }: { build: GunBuild }) {
 
   return (
     <Link href={`/gun-builder/${build.id}`} className={cn("group flex min-w-0 items-center gap-4", focus)}>
-      <span className="flex h-14 w-24 shrink-0 items-center justify-center bg-[#080808]">
+      <span className="flex h-14 w-24 shrink-0 items-center justify-center bg-base">
         {image && <Image src={image} alt="" width={96} height={56} className="h-full w-full object-contain p-1" />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-sm font-semibold text-[#ddd] group-hover:text-[#e6d9b8]">
+        <span className="truncate text-sm font-semibold text-ink-strong group-hover:text-ink-title">
           {build.name || "Untitled build"}
         </span>
         {ready ? (
           <>
-            <span className="text-sm tabular-nums text-[#ccc]">
+            <span className="text-sm tabular-nums text-ink">
               {formatRub(stats.costRUB)}
-              {stats.costMissingCount > 0 && <span className="text-[#888]"> + {plural(stats.costMissingCount, "unpriced part")}</span>}
+              {stats.costMissingCount > 0 && <span className="text-ink-muted"> + {plural(stats.costMissingCount, "unpriced part")}</span>}
             </span>
             {stats.ergonomics !== null && (
               <StatBar label="Ergo" value={String(Math.round(stats.ergonomics))} share={stats.ergonomics / 100} />
@@ -252,7 +255,7 @@ function LatestBuild({ build }: { build: GunBuild }) {
             )}
           </>
         ) : (
-          <span className="text-xs text-[#888]">
+          <span className="text-xs text-ink-muted">
             {gun?.shortName ?? "Weapon"} · {plural(countParts(build.root), "part")}
           </span>
         )}
@@ -279,14 +282,14 @@ export function BuildsPanel({ className }: { className?: string }) {
         <>
           <LatestBuild key={latest.id} build={latest} />
           {others.length > 0 && (
-            <ul className="flex flex-col border-t border-[#161616] pt-2">
+            <ul className="flex flex-col border-t border-raised-2 pt-2">
               {others.slice(0, 2).map((build) => (
                 <li key={build.id}>
                   <Link href={`/gun-builder/${build.id}`} className={rowClass}>
-                    <span className="min-w-0 flex-1 truncate text-sm text-[#aaa] group-hover:text-[#e6d9b8]">
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink-soft group-hover:text-ink-title">
                       {build.name || "Untitled build"}
                     </span>
-                    <span className="shrink-0 text-xs text-[#777]">{byId.get(build.weaponId)?.shortName}</span>
+                    <span className="shrink-0 text-xs text-ink-low">{byId.get(build.weaponId)?.shortName}</span>
                   </Link>
                 </li>
               ))}
@@ -304,10 +307,10 @@ export function PlanThumbnail({ plan, className }: { plan: RaidPlan; className?:
   const patternId = `grid-${plan.id}`;
   const last = thumbnail?.waypoints.at(-1);
   return (
-    <svg viewBox="0 0 320 180" className={cn("block w-full border border-[#1a1a1a] bg-[#090a09]", className)} aria-hidden>
+    <svg viewBox="0 0 320 180" className={cn("block w-full border border-line bg-base", className)} aria-hidden>
       <defs>
         <pattern id={patternId} width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M20 0H0V20" fill="none" stroke="#141614" strokeWidth="1" />
+          <path d="M20 0H0V20" fill="none" stroke="var(--color-raised-2)" strokeWidth="1" />
         </pattern>
       </defs>
       <rect width="320" height="180" fill={`url(#${patternId})`} />
@@ -329,14 +332,14 @@ export function PlanThumbnail({ plan, className }: { plan: RaidPlan; className?:
             <polyline
               points={thumbnail.route}
               fill="none"
-              stroke="#c8b384"
+              stroke="var(--color-accent-hi)"
               strokeWidth="2.5"
               strokeDasharray="7 4"
               strokeLinejoin="round"
             />
           )}
           {thumbnail.waypoints.slice(1, -1).map((point, index) => (
-            <circle key={index} cx={point.x} cy={point.y} r="3" fill="#090a09" stroke="#c8b384" strokeWidth="1.5" />
+            <circle key={index} cx={point.x} cy={point.y} r="3" fill="var(--color-base)" stroke="var(--color-accent-hi)" strokeWidth="1.5" />
           ))}
           {thumbnail.notes.map((note, index) => (
             <rect
@@ -349,11 +352,11 @@ export function PlanThumbnail({ plan, className }: { plan: RaidPlan; className?:
               transform={`rotate(45 ${note.x} ${note.y})`}
             />
           ))}
-          {thumbnail.waypoints[0] && <circle cx={thumbnail.waypoints[0].x} cy={thumbnail.waypoints[0].y} r="5" fill="#c8b384" />}
+          {thumbnail.waypoints[0] && <circle cx={thumbnail.waypoints[0].x} cy={thumbnail.waypoints[0].y} r="5" fill="var(--color-accent-hi)" />}
           {last && thumbnail.waypoints.length > 1 && <rect x={last.x - 5} y={last.y - 5} width="10" height="10" fill="#34d399" />}
         </>
       ) : (
-        <text x="160" y="94" textAnchor="middle" fill="#555" fontSize="11" letterSpacing="2">
+        <text x="160" y="94" textAnchor="middle" fill="var(--color-ink-faint)" fontSize="11" letterSpacing="2">
           NOTHING DRAWN YET
         </text>
       )}
@@ -373,40 +376,41 @@ export function PlansPanel({ className }: { className?: string }) {
   };
 
   return (
-    <Panel title="Raid planner" href="/raid-planner" hint={latest ? "Continue" : undefined} className={className}>
+    <Panel title="Sketches and briefings" href="/maps" hint={latest ? "Continue" : undefined} className={className}>
       {!hydrated ? (
         <Skeleton className="aspect-video w-full" />
       ) : !latest ? (
-        <Empty href="/raid-planner" action="Plan a raid">
-          Draw routes, arrows and notes on any map, then share the plan with your squad as a link.
+        <Empty href="/maps" action="Open a map">
+          Draw routes, arrows and notes on any map and share them, or brief a raid with your quests.
         </Empty>
       ) : (
         <>
           <Link
-            href={`/raid-planner/${latest.id}`}
+            href={documentPath(documentKind(latest), latest.id, false)}
             onPointerEnter={() => warm(latest)}
             onFocus={() => warm(latest)}
-            className={cn("group flex flex-col gap-2", focus)}
+            // Side by side when the panel is wide (below the maps), stacked when it's a column.
+            className={cn("group flex flex-wrap items-start gap-x-4 gap-y-2 text-xs", focus)}
           >
-            <PlanThumbnail plan={latest} className="transition-colors group-hover:border-[#9a8866]" />
-            <span className="flex flex-col gap-0.5">
-              <span className="truncate text-sm font-semibold text-[#ddd] group-hover:text-[#e6d9b8]">
-                {latest.name || "Untitled raid"}
+            <PlanThumbnail plan={latest} className="max-w-[28em] flex-[1_1_18em] transition-colors group-hover:border-accent" />
+            <span className="flex min-w-0 flex-[1_1_12em] flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold text-ink-strong group-hover:text-ink-title">
+                {latest.name || "Untitled"}
               </span>
-              <span className="text-xs text-[#888]">
+              <span className="text-xs text-ink-muted">
                 {getMapConfig(latest.mapKey)?.name ?? "Unknown map"} · edited {ago(latest.updatedAt, now)}
               </span>
             </span>
           </Link>
           {others.length > 0 && (
-            <ul className="flex flex-col border-t border-[#161616] pt-2">
+            <ul className="flex flex-col border-t border-raised-2 pt-2">
               {others.slice(0, 3).map((plan) => (
                 <li key={plan.id}>
-                  <Link href={`/raid-planner/${plan.id}`} onPointerEnter={() => warm(plan)} onFocus={() => warm(plan)} className={rowClass}>
-                    <span className="min-w-0 flex-1 truncate text-sm text-[#aaa] group-hover:text-[#e6d9b8]">
-                      {plan.name || "Untitled raid"}
+                  <Link href={documentPath(documentKind(plan), plan.id, false)} onPointerEnter={() => warm(plan)} onFocus={() => warm(plan)} className={rowClass}>
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink-soft group-hover:text-ink-title">
+                      {plan.name || "Untitled"}
                     </span>
-                    <span className="shrink-0 text-xs text-[#777]">{getMapConfig(plan.mapKey)?.name}</span>
+                    <span className="shrink-0 text-xs text-ink-low">{getMapConfig(plan.mapKey)?.name}</span>
                   </Link>
                 </li>
               ))}
@@ -441,22 +445,22 @@ function GroupTile({ group, now }: { group: Group; now: number }) {
     <Link
       href={`/item-groups/${customEncodeURI(group.name)}`}
       className={cn(
-        "group flex min-w-0 flex-col gap-1 border border-[#1a1a1a] bg-[#0a0a0a] p-3 transition-colors hover:border-[#9a8866]",
+        "group flex min-w-0 flex-col gap-1 border border-line bg-base p-3 transition-colors hover:border-accent",
         focus
       )}
     >
-      <span className="truncate text-xs text-[#999] group-hover:text-[#e6d9b8]">{group.name}</span>
+      <span className="truncate text-xs text-ink-mid group-hover:text-ink-title">{group.name}</span>
       <span className="flex items-baseline gap-2">
         {group.items.length === 0 ? (
-          <span className="text-sm text-[#777]">Empty</span>
+          <span className="text-sm text-ink-low">Empty</span>
         ) : loading ? (
           <Skeleton className="h-6 w-28" />
         ) : (
-          <span className="text-lg font-semibold tabular-nums text-[#ddd]">{Rubles.format(total)}</span>
+          <span className="text-lg font-semibold tabular-nums text-ink-strong">{Rubles.format(total)}</span>
         )}
         {Math.abs(change) >= 0.5 && <Percent value={change} title="Since your last visit" />}
       </span>
-      <span className="text-2xs text-[#777]">{plural(group.items.length, "item")}</span>
+      <span className="text-2xs text-ink-low">{plural(group.items.length, "item")}</span>
     </Link>
   );
 }
@@ -487,15 +491,15 @@ export function GroupsPanel({ limit = 3, className }: { limit?: number; classNam
 
 function MoverList({ title, hint, rows, mode }: { title: string; hint: string; rows: MarketRow[] | null; mode: "change" | "slot" }) {
   return (
-    <section className="flex min-w-0 flex-col gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-4">
+    <section className="flex min-w-0 flex-col gap-2 border border-line bg-panel p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-[#ddd]">{title}</h2>
-        <span className={cn(eyebrow, "text-[#9a8866]")}>{hint}</span>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-ink-strong">{title}</h2>
+        <span className={cn(eyebrow, "text-accent")}>{hint}</span>
       </div>
       {!rows ? (
         <Rows count={6} />
       ) : rows.length === 0 ? (
-        <p className="py-4 text-sm text-[#777]">Nothing to show right now.</p>
+        <p className="py-4 text-sm text-ink-low">Nothing to show right now.</p>
       ) : (
         <ul className="flex flex-col">
           {rows.map((row) => (
@@ -503,13 +507,13 @@ function MoverList({ title, hint, rows, mode }: { title: string; hint: string; r
               <Link href={itemHref(row)} title={row.name} className={rowClass}>
                 <ItemIcon src={row.gridImageLink} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm text-[#bbb] group-hover:text-[#e6d9b8]">{row.shortName || row.name}</span>
-                  <span className="truncate text-2xs tabular-nums text-[#777]">
+                  <span className="truncate text-sm text-ink-body group-hover:text-ink-title">{row.shortName || row.name}</span>
+                  <span className="truncate text-2xs tabular-nums text-ink-low">
                     {mode === "slot" ? `${Rubles.format(row.price)} · ${row.vendor}` : Rubles.format(row.price)}
                   </span>
                 </span>
                 {mode === "slot" ? (
-                  <span className="shrink-0 text-sm tabular-nums text-[#ddd]">{Rubles.format(row.perSlot)}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-ink-strong">{Rubles.format(row.perSlot)}</span>
                 ) : (
                   row.changeLast48hPercent !== null && <Percent value={row.changeLast48hPercent} />
                 )}
@@ -526,9 +530,9 @@ export function MarketBoardPanels() {
   const { board, error, retry } = useMarketBoard();
   if (error) {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-3 border border-red-900/60 bg-[#0c0c0c] p-4 text-sm text-red-200">
+      <div role="alert" className="flex flex-wrap items-center gap-3 border border-red-900/60 bg-panel p-4 text-sm text-red-200">
         The market board could not be loaded.
-        <button type="button" onClick={retry} className={cn("underline underline-offset-2 hover:text-[#e6d9b8]", focus)}>
+        <button type="button" onClick={retry} className={cn("underline underline-offset-2 hover:text-ink-title", focus)}>
           Retry
         </button>
       </div>
@@ -543,7 +547,7 @@ export function MarketBoardPanels() {
   );
 }
 
-export function MapsGrid() {
+export function MapsGrid({ className }: { className?: string }) {
   const hydrated = useHydrated();
   const plans = usePlans();
   const { gameMode } = useGameMode();
@@ -551,30 +555,32 @@ export function MapsGrid() {
   for (const plan of plans) counts.set(plan.mapKey, (counts.get(plan.mapKey) ?? 0) + 1);
 
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+    // As many columns as fit the longest single-word name (Interchange), in em of the names' own size,
+    // so the grid follows Comfort's text size rather than the window.
+    <ul className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(100%,11em),1fr))] content-start gap-2 text-xs", className)}>
       {mapConfigs.map((config) => {
         const count = hydrated ? (counts.get(config.key) ?? 0) : 0;
         const levels = config.floors.length + 1;
         return (
           <li key={config.key} className="contents">
             <Link
-              href={`/raid-planner/map/${config.key}`}
+              href={`/maps/${config.key}`}
               onPointerEnter={() => prefetchMap(config, gameMode)}
               onFocus={() => prefetchMap(config, gameMode)}
               onTouchStart={() => prefetchMap(config, gameMode)}
               className={cn(
-                "group flex min-h-20 flex-col justify-between gap-2 border bg-[#0c0c0c] p-3 transition-colors hover:border-[#9a8866] hover:bg-[#100f0c]",
-                count > 0 ? "border-[#4a4232]" : "border-[#1a1a1a]",
+                "group flex min-h-20 flex-col justify-between gap-2 border bg-panel p-3 transition-colors hover:border-accent hover:bg-accent-deep",
+                count > 0 ? "border-accent-line-2" : "border-line",
                 focus
               )}
             >
               <span className="flex items-start justify-between gap-2">
-                <span className="line-clamp-2 text-xs font-bold uppercase tracking-widest text-[#ddd] group-hover:text-[#e6d9b8]">
+                <span className="line-clamp-2 min-w-0 break-words text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">
                   {config.name}
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#555] transition-colors group-hover:text-[#9a8866]" aria-hidden />
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
               </span>
-              <span className={cn(eyebrow, count > 0 ? "text-[#c8b384]" : "text-[#777]")}>
+              <span className={cn(eyebrow, count > 0 ? "text-accent-hi" : "text-ink-low")}>
                 {count > 0 ? plural(count, "saved plan") : plural(levels, "level")}
               </span>
             </Link>
@@ -587,7 +593,16 @@ export function MapsGrid() {
 
 export function ToolLinks({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
-    <nav aria-label="Tools" className={cn("grid w-full grid-cols-1 gap-3", compact ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2", className)}>
+    // Compact cards take as many columns as fit their longest word (Interactive) beside the icon and
+    // arrow, sized in em of the titles so Comfort's text size can't squeeze them.
+    <nav
+      aria-label="Tools"
+      className={cn(
+        "grid w-full gap-3 text-xs",
+        compact ? "grid-cols-[repeat(auto-fill,minmax(min(100%,14.5em),1fr))]" : "grid-cols-1 sm:grid-cols-2",
+        className
+      )}
+    >
       {appLinks.map((link) => {
         const Icon = toolIcons[link.href as keyof typeof toolIcons];
         return (
@@ -595,24 +610,24 @@ export function ToolLinks({ compact = false, className }: { compact?: boolean; c
             key={link.href}
             href={link.href}
             className={cn(
-              "group flex items-start gap-4 border border-[#1a1a1a] bg-[#0c0c0c] p-4 transition-colors hover:border-[#9a8866] hover:bg-[#100f0c]",
+              "group flex min-w-0 items-start gap-4 border border-line bg-panel p-4 transition-colors hover:border-accent hover:bg-accent-deep",
               compact && "items-center gap-3 p-3",
               focus
             )}
           >
             <span
               className={cn(
-                "flex shrink-0 items-center justify-center border border-[#2a2a2a] text-[#9a8866] transition-colors group-hover:border-[#9a8866]",
+                "flex shrink-0 items-center justify-center border border-line-2 text-accent transition-colors group-hover:border-accent",
                 compact ? "h-8 w-8" : "h-10 w-10"
               )}
             >
               <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#ddd] group-hover:text-[#e6d9b8]">{link.title}</span>
-              {!compact && <span className="text-sm text-[#888]">{link.description}</span>}
+              <span className="break-words text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">{link.title}</span>
+              {!compact && <span className="text-sm text-ink-muted">{link.description}</span>}
             </span>
-            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[#9a8866] transition-transform group-hover:translate-x-0.5" />
+            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
           </Link>
         );
       })}

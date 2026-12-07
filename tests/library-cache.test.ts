@@ -11,7 +11,7 @@ import {
 import { chunkForImport, migrationCandidates, preselect } from "@/app/lib/account-sync/migration";
 import { buildHash } from "@/app/lib/sharing/content-hash";
 import type { BuildRecord, GroupRecord, Mutation } from "@/app/lib/sharing/types";
-import type { RaidPlan } from "@/app/lib/raid-planner/types";
+import type { RaidPlan } from "@/app/lib/maps/types";
 
 const now = 1_800_000_000_000;
 

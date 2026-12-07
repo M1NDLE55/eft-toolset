@@ -1,0 +1,142 @@
+/*
+ * Background: Smoked glass, for every palette (gradients.css has each one's --backdrop). The
+ * gradient sits behind every page, with its texture drawn on a canvas by <TextureBackground />,
+ * and each page's column is a sheet of smoked glass, so its text and controls sit on a dark
+ * surface while the texture glows around it.
+ *
+ * Scoped to html[data-background] (Settings → Appearance, src/app/lib/settings/appearance.ts).
+ */
+
+:root[data-background="glass"] body {
+  background: var(--backdrop, var(--color-base)) fixed;
+}
+
+.texture-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:root[data-background="glass"] {
+  /* The palette's inks, kept so the glass can lift them (a token can't mix its own value). */
+  --glass-ink-faint: var(--color-ink-faint);
+  --glass-ink-dim: var(--color-ink-dim);
+  --glass-ink-low: var(--color-ink-low);
+  --glass-ink-muted: var(--color-ink-muted);
+  --glass-ink-mid: var(--color-ink-mid);
+  --glass-ink-soft: var(--color-ink-soft);
+  --glass-ink-body: var(--color-ink-body);
+}
+
+/*
+ * The sheet: each page's column, the full-width, width-capped block straight inside <main> (or
+ * inside a centring wrapper there, as on the raid planner). A full-bleed map is neither.
+ */
+:root[data-background="glass"]
+  #content
+  :is(main > [class~="w-full"][class*="max-w-"], main > [class~="justify-center"] > [class~="w-full"][class*="max-w-"]) {
+  /* As tall as its content, not stretched to the bottom of a short page. */
+  height: fit-content;
+  --sheet-pad: clamp(1rem, 2.5vw, 2rem);
+  padding: var(--sheet-pad);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 40px 120px -30px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+  backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+
+  /* Grey text straight on the glass is lifted towards white: the texture behind it is never as
+     flat as a panel. Panels inside keep the palette's own greys. */
+  --color-ink-faint: color-mix(in oklab, var(--glass-ink-faint) 55%, var(--color-ink-strong));
+  --color-ink-dim: color-mix(in oklab, var(--glass-ink-dim) 55%, var(--color-ink-strong));
+  --color-ink-low: color-mix(in oklab, var(--glass-ink-low) 55%, var(--color-ink-strong));
+  --color-ink-muted: color-mix(in oklab, var(--glass-ink-muted) 55%, var(--color-ink-strong));
+  --color-ink-mid: color-mix(in oklab, var(--glass-ink-mid) 60%, var(--color-ink-strong));
+  --color-ink-soft: color-mix(in oklab, var(--glass-ink-soft) 65%, var(--color-ink-strong));
+  --color-ink-body: color-mix(in oklab, var(--glass-ink-body) 70%, var(--color-ink-strong));
+
+  & :is([class~="bg-well"], [class~="bg-base"], [class~="bg-panel"], [class~="bg-raised"], [class~="bg-raised-2"]) {
+    --color-ink-faint: var(--glass-ink-faint);
+    --color-ink-dim: var(--glass-ink-dim);
+    --color-ink-low: var(--glass-ink-low);
+    --color-ink-muted: var(--glass-ink-muted);
+    --color-ink-mid: var(--glass-ink-mid);
+    --color-ink-soft: var(--glass-ink-soft);
+    --color-ink-body: var(--glass-ink-body);
+  }
+}
+
+/*
+ * The same gap above, below and between sheets on every page, whatever padding the page gives its
+ * column. A page that is a map keeps its own spacing, so the map isn't pushed down.
+ */
+:root[data-background="glass"] #content main:not(:has(.leaflet-container)):has(
+    > [class~="w-full"][class*="max-w-"],
+    > [class~="justify-center"] > [class~="w-full"][class*="max-w-"]
+  ) {
+  padding-block: clamp(1rem, 3vw, 2.5rem);
+
+  & > [class~="justify-center"]:has(> [class~="w-full"][class*="max-w-"]) {
+    padding-block: 0;
+  }
+
+  & > [class~="justify-center"] + [class~="justify-center"] {
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+  }
+}
+
+/*
+ * The item pages' sticky search bar spans the top of the sheet and is clear at the top of the page,
+ * so it doesn't sit on the glass as a grey box. Its own background fades in as the page scrolls
+ * under it (where the browser can tie an animation to scrolling; elsewhere it keeps it throughout).
+ */
+:root[data-background="glass"] .item-search-bar {
+  margin-inline: calc(-1 * var(--sheet-pad));
+  margin-top: calc(-1 * var(--sheet-pad));
+  padding-inline: var(--sheet-pad);
+  padding-top: var(--sheet-pad);
+}
+
+@supports (animation-timeline: scroll()) {
+  :root[data-background="glass"] .item-search-bar {
+    animation: glass-bar-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 4rem;
+  }
+}
+
+@keyframes glass-bar-fill {
+  from {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- The texture fades in once drawn ---------- */
+.texture-canvas {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.texture-canvas[data-painted] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .texture-canvas {
+    transition: none;
+  }
+}
+
+/* The settings preview of Smoked glass. */
+.texture-glass-sample {
+  background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
+  -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+  backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+}

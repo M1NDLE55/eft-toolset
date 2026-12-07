@@ -4,12 +4,13 @@ import { useSyncExternalStore } from "react";
 import { readStore, writeStore, type StoreDefinition } from "@/app/lib/storage/versioned-store";
 import { SCOUTED_STORE } from "@/app/lib/scouted-items/store";
 import { PRICE_SOURCE_STORE, VIEW_STORE } from "@/app/lib/builds/store";
-import { LAYER_STORE } from "@/app/lib/raid-planner/layer-store";
-import { TOOLBAR_STORE } from "@/app/lib/raid-planner/toolbar-store";
+import { LAYER_STORE } from "@/app/lib/maps/layer-store";
+import { TOOLBAR_STORE } from "@/app/lib/maps/toolbar-store";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
-import { CONTENT_SCALE_STORE } from "@/app/lib/settings/content-scale";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
 import { ITEM_VIEWS_STORE } from "@/app/lib/item-views/store";
 import { QUEST_PROGRESS_STORE, type QuestProgressSettings } from "@/app/lib/quests/progress-store";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { SYNCED_PREFERENCES } from "@/app/lib/sharing/settings-keys";
 import type { SettingRecord } from "@/app/lib/sharing/types";
 import type { AccountLibrary } from "./account-library";
@@ -45,7 +46,11 @@ type SyncedPreference = (typeof SYNCED_PREFERENCES)[number];
 export const PREFERENCE_STORES: Record<SyncedPreference, StoreDefinition<unknown>> = {
   "settings:home-layout": HOME_LAYOUT_STORE as StoreDefinition<unknown>,
   "settings:item-views": ITEM_VIEWS_STORE as StoreDefinition<unknown>,
-  "settings:content-scale": CONTENT_SCALE_STORE as StoreDefinition<unknown>,
+  "settings:style": STYLE.store as StoreDefinition<unknown>,
+  "settings:palette": PALETTE.store as StoreDefinition<unknown>,
+  "settings:comfort": COMFORT.store as StoreDefinition<unknown>,
+  "settings:background": BACKGROUND.store as StoreDefinition<unknown>,
+  "settings:width": WIDTH.store as StoreDefinition<unknown>,
   "gun-builder:price-sources": PRICE_SOURCE_STORE as StoreDefinition<unknown>,
   "gun-builder:view": VIEW_STORE as StoreDefinition<unknown>,
   "raid-planner:toolbar": TOOLBAR_STORE as StoreDefinition<unknown>,
@@ -150,7 +155,7 @@ function isPreferenceDefault(definition: StoreDefinition<unknown>) {
 export interface SettingsToMove {
   /** Whether this browser's quest progress has anything the account's lacks. */
   quests: boolean;
-  /** Quests ticked in this browser, PVP and PVE together. */
+  /** Quests ticked in this browser, every game mode together. */
   questsTicked: number;
   /** Preferences changed here more recently than the account's. */
   preferences: number;
@@ -263,10 +268,12 @@ function keepOrder(local: QuestProgressSettings, next: QuestProgressSettings): Q
     const seen = new Set(kept);
     return [...kept, ...after.filter((id) => !seen.has(id))];
   };
-  return {
-    regular: { ...next.regular, completed: order(local.regular.completed, next.regular.completed), objectives: order(local.regular.objectives, next.regular.objectives) },
-    pve: { ...next.pve, completed: order(local.pve.completed, next.pve.completed), objectives: order(local.pve.objectives, next.pve.objectives) },
-  };
+  return Object.fromEntries(
+    GAME_MODES.map((mode) => [
+      mode,
+      { ...next[mode], completed: order(local[mode].completed, next[mode].completed), objectives: order(local[mode].objectives, next[mode].objectives) },
+    ])
+  ) as QuestProgressSettings;
 }
 
 const resolving = new Set<string>();

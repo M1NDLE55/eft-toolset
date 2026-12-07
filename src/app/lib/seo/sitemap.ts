@@ -1,4 +1,4 @@
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getItemPageIndex, getQuestList, itemsPublishedAt } from "@/app/lib/api/tarkov-server";
 import { requireForRender } from "@/app/lib/api/server-render";
 import { SITE_ORIGIN as ORIGIN } from "@/app/lib/site";
@@ -9,6 +9,7 @@ import { groupAmmo } from "@/app/lib/seo/ammo";
 import { getKeyCounts } from "@/app/lib/reference/keys";
 import { questSitemapEntries, type SitemapQuest } from "@/app/lib/seo/sitemap-quests";
 import { itemSitemapEntries } from "@/app/lib/seo/item-index";
+import { mapQuestCounts, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { wikiLastEdited, wikiSnapshotDate } from "@/app/lib/wiki/snapshot";
 
 /** One URL in the sitemap. */
@@ -38,17 +39,20 @@ const latest = (dates: (string | null | undefined)[]) => dates.reduce<string | u
  * Pages whose content only changes with the site's code (the home page, tools, policies) have none.
  */
 export default async function sitemap(): Promise<SitemapEntry[]> {
-  const [items, pveItems, weaponSlugs, gunsmithSlugs, caliberSlugs, keyMaps, pvpQuests, pveQuests] = await Promise.all([
+  const [items, pveItems, seasonalItems, weaponSlugs, gunsmithSlugs, caliberSlugs, keyMaps, pvpQuests, pveQuests] = await Promise.all([
     requireForRender("Sitemap items", () => getItemPageIndex("regular")),
     requireForRender("Sitemap PVE prices", () => itemsPublishedAt("pve")),
+    requireForRender("Sitemap seasonal prices", () => itemsPublishedAt("pvp-season")),
     requireForRender("Sitemap builds", async () => (await listBestBuildWeapons("regular")).map((weapon) => weapon.slug)),
     requireForRender("Sitemap Gunsmith", async () => (await listGunsmithTasks("regular")).map((task) => task.slug)),
     requireForRender("Sitemap ammo", async () => groupAmmo(await getAllAmmo("regular")).map((caliber) => caliber.slug)),
     requireForRender("Sitemap keys", async () => (await getKeyCounts("regular")).map((map) => map.key)),
-    requireForRender("Sitemap quests", async () => (await getQuestList("regular")).quests),
+    requireForRender("Sitemap quests", () => getQuestList("regular")),
     requireForRender("Sitemap PVE quests", async () => (await getQuestList("pve")).quests),
   ]);
-  const quests = await questEntries(pvpQuests, pveQuests);
+  const quests = await questEntries(pvpQuests.quests, pveQuests);
+  const questMaps = mapQuestCounts(pvpQuests).map((map) => map.key);
+  const questsUpdated = latest(quests.map((quest) => quest.lastModified));
   const prices = items.publishedAt ?? undefined;
   type Route = { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly"; lastModified?: string };
   const routes: Route[] = [
@@ -60,13 +64,16 @@ export default async function sitemap(): Promise<SitemapEntry[]> {
     { path: "/gun-builder/gunsmith", priority: 0.8, changeFrequency: "weekly", lastModified: prices },
     { path: "/ammo", priority: 0.8, changeFrequency: "weekly", lastModified: prices },
     { path: "/keys", priority: 0.7, changeFrequency: "weekly", lastModified: prices },
-    { path: "/quests", priority: 0.8, changeFrequency: "weekly", lastModified: latest(quests.map((quest) => quest.lastModified)) },
+    { path: "/quests", priority: 0.8, changeFrequency: "weekly", lastModified: questsUpdated },
     { path: "/flea-market/pve", priority: 0.8, changeFrequency: "daily", lastModified: pveItems ?? undefined },
-    { path: "/raid-planner", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/flea-market/seasonal", priority: 0.7, changeFrequency: "daily", lastModified: seasonalItems ?? undefined },
+    { path: "/maps", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/briefing", priority: 0.8, changeFrequency: "weekly" },
     { path: "/mcp", priority: 0.5, changeFrequency: "monthly" },
     { path: "/credits", priority: 0.2, changeFrequency: "yearly" },
     { path: "/policies/disclaimer-and-use-policy", priority: 0.2, changeFrequency: "yearly" },
-    ...mapConfigs.map((map): Route => ({ path: `/raid-planner/map/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
+    ...mapConfigs.map((map): Route => ({ path: `/maps/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
+    ...questMaps.map((map): Route => ({ path: mapQuestsPath(map), priority: 0.7, changeFrequency: "weekly", lastModified: questsUpdated })),
     ...caliberSlugs.map((slug): Route => ({ path: `/ammo/${slug}`, changeFrequency: "weekly", priority: 0.7, lastModified: prices })),
     ...keyMaps.map((map): Route => ({ path: `/keys/${map}`, changeFrequency: "weekly", priority: 0.6, lastModified: prices })),
     ...gunsmithSlugs.map((slug): Route => ({ path: `/gun-builder/gunsmith/${slug}`, changeFrequency: "weekly", priority: 0.7, lastModified: prices })),

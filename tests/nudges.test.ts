@@ -152,11 +152,11 @@ describe("nudge rules", () => {
 describe("nudge sign-in links", () => {
   it("return to the same page, with the placement, and pass the server's return check", () => {
     for (const placement of NUDGE_PLACEMENTS) {
-      const href = signInHref(placement, "/raid-planner/abc?x=1&account=signed-in");
+      const href = signInHref(placement, "/briefing/abc?x=1&account=signed-in");
       const params = new URL(href, "https://example.test").searchParams;
       expect(params.get("placement")).toBe(placement);
-      expect(params.get("return")).toBe("/raid-planner/abc?x=1");
-      expect(safeReturnPath(params.get("return"))).toBe("/raid-planner/abc?x=1");
+      expect(params.get("return")).toBe("/briefing/abc?x=1");
+      expect(safeReturnPath(params.get("return"))).toBe("/briefing/abc?x=1");
     }
     for (const page of ["/gun-builder", "/item-groups", "/quests", "/data", "/settings"]) {
       expect(safeReturnPath(new URL(signInHref("builds-list", page), "https://example.test").searchParams.get("return"))).toBe(page);

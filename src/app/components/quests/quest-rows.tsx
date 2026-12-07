@@ -39,16 +39,16 @@ function QuestRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {quest.slug ? (
-            <Link href={`/quests/${quest.slug}`} className="min-w-0 text-sm font-semibold text-[#ddd] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+            <Link href={`/quests/${quest.slug}`} className="min-w-0 text-sm font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline">
               {name}
             </Link>
           ) : (
-            <span className="min-w-0 text-sm font-semibold text-[#ddd]">{name}</span>
+            <span className="min-w-0 text-sm font-semibold text-ink-strong">{name}</span>
           )}
           <QuestBadges quest={quest} />
         </div>
-        {meta.length > 0 && <p className="mt-0.5 text-xs text-[#777]">{meta.join(" · ")}</p>}
-        {reason && <p className="mt-0.5 line-clamp-2 text-2xs text-[#666]">Needs: {reason}</p>}
+        {meta.length > 0 && <p className="mt-0.5 text-xs text-ink-low">{meta.join(" · ")}</p>}
+        {reason && <p className="mt-0.5 line-clamp-2 text-2xs text-ink-dim">Needs: {reason}</p>}
       </div>
       {status && <StatePill state={status.state} />}
     </li>
@@ -84,9 +84,9 @@ export function QuestRows({
       {Array.from(groups, ([trader, entries]) => (
         <section key={trader} aria-label={`${trader} quests`} className="flex flex-col gap-2">
           <h3 className={heading}>
-            {trader} <span className="text-[#666]">· {entries.length}</span>
+            {trader} <span className="text-ink-dim">· {entries.length}</span>
           </h3>
-          <ul className={`${panel} divide-y divide-[#151515]`}>
+          <ul className={`${panel} divide-y divide-raised-2`}>
             {entries.map((quest) => (
               <QuestRow key={quest.id} quest={quest} list={list} status={statuses?.get(quest.id)} onToggle={onToggle} disabled={disabled} nameOf={nameOf} hint={hints.get(quest.id)} />
             ))}

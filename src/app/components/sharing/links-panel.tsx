@@ -140,7 +140,7 @@ export function LinksPanel({
     }
   }
 
-  if (!online) return <p className="text-xs text-[#888]">Links need a connection.</p>;
+  if (!online) return <p className="text-xs text-ink-muted">Links need a connection.</p>;
   const choices = target.type === "plan" ? (owner ? (["invite", "view", "copy"] as const) : (["invite"] as const)) : (["copy", "view"] as const);
   const expiries = access === "invite" ? INVITE_EXPIRY : VIEW_EXPIRY;
   const active = (links ?? []).filter((link) => link.status === "active" || link.status === "paused");
@@ -149,11 +149,11 @@ export function LinksPanel({
   return (
     <div className="flex flex-col gap-3">
       {owner && onAllowCopyChange && (
-        <label className="flex items-start gap-2 text-sm text-[#ccc]">
+        <label className="flex items-start gap-2 text-sm text-ink">
           <input type="checkbox" className="mt-1" checked={allowCopy} onChange={(event) => void onAllowCopyChange(event.target.checked)} />
           <span>
             Allow copies
-            <span className="block text-xs text-[#888]">
+            <span className="block text-xs text-ink-muted">
               Anyone who can see it could still recreate it by hand; this states your wishes and the site respects them.
             </span>
           </span>
@@ -161,7 +161,7 @@ export function LinksPanel({
       )}
 
       {canCreate && (
-        <div className="flex flex-col gap-2 border border-[#1a1a1a] bg-[#080808] p-3">
+        <div className="flex flex-col gap-2 border border-line bg-base p-3">
           <div className="flex flex-wrap gap-2">
             {choices.map((choice) => (
               <button
@@ -173,14 +173,14 @@ export function LinksPanel({
                 }}
                 className={cn(
                   "border px-2 py-1 text-3xs font-bold uppercase tracking-widest",
-                  access === choice ? "border-[#9a8866] text-[#e6d9b8]" : "border-[#2a2a2a] text-[#888] hover:text-[#ccc]"
+                  access === choice ? "border-accent text-ink-title" : "border-line-2 text-ink-muted hover:text-ink"
                 )}
               >
                 {choice === "invite" ? "Invite" : choice === "copy" ? "Copy link" : "View link"}
               </button>
             ))}
           </div>
-          <p className="text-xs text-[#888]">
+          <p className="text-xs text-ink-muted">
             {access === "invite"
               ? "Makes whoever opens it a member. They need an account."
               : access === "copy"
@@ -191,7 +191,7 @@ export function LinksPanel({
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {access === "invite" && owner && (
-              <select aria-label="Role" value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "editor" | "viewer")} className="h-9 border border-[#2a2a2a] bg-[#0c0c0c] px-2 text-xs text-[#ddd]">
+              <select aria-label="Role" value={inviteRole} onChange={(event) => setInviteRole(event.target.value as "editor" | "viewer")} className="h-9 border border-line-2 bg-panel px-2 text-xs text-ink-strong">
                 <option value="viewer">Viewer</option>
                 <option value="editor">Editor</option>
               </select>
@@ -200,7 +200,7 @@ export function LinksPanel({
               aria-label="Expires"
               value={String(expiry)}
               onChange={(event) => setExpiry(event.target.value === "null" ? null : Number(event.target.value))}
-              className="h-9 border border-[#2a2a2a] bg-[#0c0c0c] px-2 text-xs text-[#ddd]"
+              className="h-9 border border-line-2 bg-panel px-2 text-xs text-ink-strong"
             >
               {expiries.map((option) => (
                 <option key={option.label} value={String(option.value)}>
@@ -209,7 +209,7 @@ export function LinksPanel({
               ))}
             </select>
             {access === "invite" && (
-              <label className="flex items-center gap-1 text-xs text-[#999]">
+              <label className="flex items-center gap-1 text-xs text-ink-mid">
                 Uses
                 <Input type="number" min={1} max={50} value={maxUses} onChange={(event) => setMaxUses(Math.max(1, Math.min(50, Number(event.target.value) || 1)))} className="h-9 w-16" />
               </label>
@@ -226,17 +226,17 @@ export function LinksPanel({
           {error}
         </p>
       )}
-      {links === null && !error && <p className="text-xs text-[#888]">Loading links…</p>}
+      {links === null && !error && <p className="text-xs text-ink-muted">Loading links…</p>}
       {active.length > 0 && (
         <ul className="flex flex-col gap-2">
           {active.map((link) => (
-            <li key={link.code} className="flex flex-col gap-1 border border-[#1a1a1a] p-2">
+            <li key={link.code} className="flex flex-col gap-1 border border-line p-2">
               <div className="flex items-center gap-2">
-                <span className="text-3xs font-bold uppercase tracking-widest text-[#c8b384]">
+                <span className="text-3xs font-bold uppercase tracking-widest text-accent-hi">
                   {link.access === "invite" ? `Invite · ${link.role}` : link.access === "copy" ? "Copy link" : "View link"}
                 </span>
                 {link.status === "paused" && <span className="text-3xs uppercase tracking-widest text-amber-300">Under review</span>}
-                <span className="ml-auto text-3xs text-[#777]">
+                <span className="ml-auto text-3xs text-ink-low">
                   {link.access === "invite" ? `${link.uses ?? 0}/${link.maxUses ?? "∞"} used` : `${link.opens ?? 0} opens · ${link.copies ?? 0} copies`}
                   {link.expiresAt ? ` · until ${new Date(link.expiresAt).toLocaleDateString()}` : ""}
                 </span>
@@ -255,7 +255,7 @@ export function LinksPanel({
         </ul>
       )}
       {inactive.length > 0 && (
-        <details className="text-xs text-[#888]">
+        <details className="text-xs text-ink-muted">
           <summary className="cursor-pointer">{inactive.length} expired or revoked</summary>
           <ul className="mt-1 flex flex-col gap-1">
             {inactive.map((link) => (

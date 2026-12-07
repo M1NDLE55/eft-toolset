@@ -6,14 +6,14 @@ import { useAccountMode } from "@/app/lib/account-sync/account-session";
 import { useMovedPath, type MovedKind } from "@/app/lib/account-sync/moved-ids";
 import { useStore } from "@/app/lib/storage/use-store";
 import { BUILD_STORE } from "@/app/lib/builds/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
 import { LocalMissing } from "@/components/local-missing";
 import { Button } from "@/components/ui/button";
 import { openLibraryMigration, useLibraryMigrationShowing } from "./library-migration";
 
 const LABELS: Record<MovedKind, { title: string; backHref: string; backLabel: string; noun: string }> = {
   build: { title: "Build not found", backHref: "/gun-builder", backLabel: "Back to builds", noun: "build" },
-  plan: { title: "Plan not found", backHref: "/raid-planner", backLabel: "Back to plans", noun: "plan" },
+  plan: { title: "Sketch not found", backHref: "/maps", backLabel: "Back to maps", noun: "sketch" },
 };
 
 /**
@@ -38,7 +38,7 @@ export function MovedOrMissing({ kind, id, suffix = "" }: { kind: MovedKind; id:
   const labels = LABELS[kind];
   if (target) {
     return (
-      <p role="status" className="py-16 text-center text-sm text-[#888]">
+      <p role="status" className="py-16 text-center text-sm text-ink-muted">
         Opening it from your account…
       </p>
     );

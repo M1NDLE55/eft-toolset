@@ -82,7 +82,7 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 The sharing events count website requests only; the same actions over MCP (`share_link`,
 `copy_from_link`, `join_raid_plan`, `report_content`) are counted once, as `mcp.tool_call`.
 
-Field values: game mode `regular` or `pve`; outcome `ok`, `error`, `cancelled`, `input_error`,
+Field values: game mode `regular`, `pve` or `pvp-season`; outcome `ok`, `error`, `cancelled`, `input_error`,
 `upstream_error`, `timeout`, `crash` or `refused` (an MCP call the account's library or plan turned
 down: not allowed, over a limit, or an edit conflict); duration `<100ms`, `100ms-1s`, `1-5s`, `5-20s` or `20s+`;
 error kind `unavailable` (the server couldn't load or work out the page's data in time), `chunk_load`

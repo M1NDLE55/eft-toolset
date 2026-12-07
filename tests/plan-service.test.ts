@@ -64,6 +64,18 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("text on the map", () => {
+  it("stores a note's text style and reads it back after the plan wakes again", async () => {
+    const planId = await plan();
+    await op([{ t: "note.add", id: "t1", at: { x: 5, z: 5 }, title: "Rush here", body: "", color: "#d46b6b", style: "text" }])(planId);
+    durable.PLAN.restart(planId);
+    const snapshot = await planObject(env(), planId).snapshot("user_owner");
+    const notes = snapshot.ok ? snapshot.value.doc.notes : {};
+    expect(notes.t1).toMatchObject({ title: "Rush here", style: "text" });
+    expect(notes.n1).not.toHaveProperty("style");
+  });
+});
+
 describe("creating plans", () => {
   it("stores the plan, lists it in the owner's index, and starts with copies off", async () => {
     const planId = await plan();

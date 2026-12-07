@@ -12,9 +12,9 @@ import { compareOrder, keyBetween } from "@/app/lib/sharing/order-key";
 import { contentOf, type PlanDoc, type PlanOp } from "@/app/lib/sharing/plan-doc";
 import type { BuildRecord, BuildValue, GroupRecord } from "@/app/lib/sharing/types";
 import { matchItemReference } from "@/app/lib/search/item-reference";
-import { getMapConfig, mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { decodePlanLink, nearestPlace } from "@/app/lib/raid-planner/resolve";
-import { PLAN_COLORS, type GamePoint } from "@/app/lib/raid-planner/types";
+import { getMapConfig, mapConfigs } from "@/app/lib/maps/maps-config";
+import { decodePlanLink, nearestPlace } from "@/app/lib/maps/resolve";
+import { PLAN_COLORS, type GamePoint } from "@/app/lib/maps/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
 import {
@@ -55,6 +55,7 @@ import {
   openLinkOutput,
   saveToLibraryOutput,
 } from "./account-schemas";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 /**
  * The account tools (§13): an agent signed in as a user does everything that user can on the site,
@@ -174,6 +175,7 @@ const agentOpSchema = z
     color: z.string().max(20).optional(),
     title: z.string().max(120).optional(),
     body: z.string().max(1000).optional(),
+    mapText: z.boolean().optional(),
     expectRev: z.number().int().min(0).optional().describe("set_note_text: the note's textRev; omitted, last writer wins."),
     layer: z.string().max(120).optional(),
     name: z.string().min(1).max(120).optional(),
@@ -264,10 +266,11 @@ function toPlanOps(doc: PlanDoc, ops: AgentOp[], resolver: ReturnType<typeof cre
       case "add_note": {
         const id = newRecordId();
         const at = resolver.toPoint(op.at! as PointInput, `${where}.at`);
-        const body = op.body ?? "";
-        working.notes[id] = { id, ...at, title: op.title!, body, color: "", titleRev: 0, bodyRev: 0, rev: 0, by: null };
+        const body = op.mapText ? "" : (op.body ?? "");
+        const style = op.mapText ? ({ style: "text" } as const) : {};
+        working.notes[id] = { id, ...at, title: op.title!, body, color: "", titleRev: 0, bodyRev: 0, rev: 0, by: null, ...style };
         created.push({ op: index, id });
-        out.push({ t: "note.add", id, at, title: op.title!, body, color: resolver.colorOf(op.color, PLAN_COLORS[0]) });
+        out.push({ t: "note.add", id, at, title: op.title!, body, color: resolver.colorOf(op.color, PLAN_COLORS[0]), ...style });
         return;
       }
       case "move_note":
@@ -315,7 +318,7 @@ export async function describeAccountPlan(context: ToolContext, read: Read, game
   const content = contentOf(snapshot.doc);
   return {
     planId,
-    url: `${context.origin}/raid-planner/p/${planId}`,
+    url: `${context.origin}${accountPlanPath(planId, content)}`,
     rev: snapshot.rev,
     role: snapshot.role,
     allowCopy: snapshot.allowCopy,
@@ -361,7 +364,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
           ? {
               raidPlans: pick(plans).map((plan) =>
                 plan.kind === "plan"
-                  ? { id: plan.id, name: plan.name ?? "", map: plan.mapKey ?? "", role: plan.role, relation: plan.relation, rev: plan.rev ?? 0, url: `${context.origin}/raid-planner/p/${plan.id}` }
+                  ? { id: plan.id, name: plan.name ?? "", map: plan.mapKey ?? "", role: plan.role, relation: plan.relation, rev: plan.rev ?? 0, url: `${context.origin}${accountPlanPath(plan.id, null)}` }
                   : null
               ),
             }
@@ -604,7 +607,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       if (parsed.kind === "legacy-plan") {
         const plan = await decodePlanLink(parsed.link);
         const created = await createAccountPlan(env(), userId, { ...plan, name: name ?? plan.name }, { kind: "copy" });
-        return { done: true, id: created.planId, url: `${context.origin}/raid-planner/p/${created.planId}` };
+        return { done: true, id: created.planId, url: `${context.origin}${accountPlanPath(created.planId, plan)}` };
       }
       throw new InputError("Copy needs an /s/ copy link or a share link; to join a plan, use join_raid_plan.");
     }
@@ -621,7 +624,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       const parsed = parseLink(invite);
       if (parsed.kind !== "invite" && parsed.kind !== "code") throw new InputError("Give the invite link (/join#…).");
       const joined = await acceptInvite(env(), userOf(context), parsed.code);
-      return { done: true, id: joined.planId, role: joined.role, url: `${context.origin}/raid-planner/p/${joined.planId}` };
+      return { done: true, id: joined.planId, role: joined.role, url: `${context.origin}${accountPlanPath(joined.planId, null, "raid")}` };
     }
   );
 
@@ -631,7 +634,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       outputSchema: editRaidPlanOutput,
       annotations: write,
       inputSchema: {
-        plan: z.string().min(1).max(300).describe("Plan id or /raid-planner/p/ URL."),
+        plan: z.string().min(1).max(300).describe("Plan id or URL."),
         ops: z.array(agentOpSchema).min(1).max(50),
         gameMode: gameModeSchema,
       },
@@ -651,7 +654,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       const result = await applyPlanOps(env(), { id: userId, name: "", via: "mcp", ...(context.client ? { client: context.client } : {}) }, planId, newOperationId(), planOps);
       return {
         rev: result.rev,
-        url: `${context.origin}/raid-planner/p/${planId}`,
+        url: `${context.origin}${accountPlanPath(planId, { enabledLayers: snapshot.doc.layers })}`,
         created,
         ...(resolver.resolvedPlaces.length ? { resolvedPlaces: resolver.resolvedPlaces } : {}),
         ...(warnings.length ? { warnings: [...new Set(warnings)] } : {}),

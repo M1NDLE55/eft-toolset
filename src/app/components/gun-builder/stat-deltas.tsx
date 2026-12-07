@@ -39,9 +39,9 @@ export function StatDeltaTable({
   loading?: boolean;
 }) {
   return (
-    <table className="w-full table-fixed border-collapse border border-[#1a1a1a] bg-[#0c0c0c] text-sm">
+    <table className="w-full table-fixed border-collapse border border-line bg-panel text-sm">
       <thead>
-        <tr className="text-3xs font-bold uppercase tracking-widest text-[#888]">
+        <tr className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
           <th scope="col" className="w-[25%] px-2 py-2 text-left font-bold sm:w-[28%] sm:px-3">Stat</th>
           <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={leftLabel}>{leftLabel}</th>
           <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={rightLabel}>{rightLabel}</th>
@@ -50,20 +50,20 @@ export function StatDeltaTable({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.key} className="border-t border-[#161616]">
-            <th scope="row" className="truncate px-2 py-2 text-left text-2xs font-bold uppercase tracking-wide text-[#aaa] sm:px-3 sm:tracking-widest">
+          <tr key={row.key} className="border-t border-raised-2">
+            <th scope="row" className="truncate px-2 py-2 text-left text-2xs font-bold uppercase tracking-wide text-ink-soft sm:px-3 sm:tracking-widest">
               <span className="sm:hidden">{SHORT_LABELS[row.key]}</span>
               <span className="max-sm:hidden">{row.label}</span>
             </th>
             {[row.left, row.right].map((value, index) => (
-              <td key={index} className="truncate px-2 py-2 text-right text-xs font-black tabular-nums text-[#e6d9b8] sm:text-sm">
+              <td key={index} className="truncate px-2 py-2 text-right text-xs font-black tabular-nums text-ink-title sm:text-sm">
                 {loading ? <span className="ml-auto block h-4 w-12 animate-shimmer" /> : formatValue(row.key, value)}
               </td>
             ))}
             <td
               className={cn(
                 "whitespace-nowrap px-2 py-2 text-right text-xs font-bold tabular-nums sm:px-3",
-                row.verdict === "better" ? "text-emerald-300" : row.verdict === "worse" ? "text-red-300" : "text-[#777]"
+                row.verdict === "better" ? "text-emerald-300" : row.verdict === "worse" ? "text-red-300" : "text-ink-low"
               )}
             >
               {loading ? null : formatDelta(row.key, row.delta)}

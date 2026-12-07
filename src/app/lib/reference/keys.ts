@@ -1,6 +1,6 @@
 import { getGroupItems, getMapDetails } from "@/app/lib/api/tarkov-server";
 import type { GameMode } from "@/components/game-mode/mode";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { bestBuy, bestSell } from "@/app/lib/item-price";
 import { isItemSlug } from "@/app/lib/item-links";
 import { buildMapGuide } from "@/app/lib/seo/map";

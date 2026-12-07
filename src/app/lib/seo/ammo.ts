@@ -6,7 +6,7 @@ import { formatRoubles } from "./format";
 
 export const AMMO_HUB_TITLE = "Tarkov Ammo Chart: Penetration, Damage & Prices for Every Round";
 export const AMMO_HUB_DESCRIPTION =
-  "Every Escape from Tarkov round by calibre: penetration, damage, armor damage, fragmentation, speed and recoil, with live prices and where to buy. PVP and PVE.";
+  "Every Escape from Tarkov round by calibre: penetration, damage, armor damage, fragmentation, speed and recoil, with live prices and where to buy. PVP, PVE and seasonal PVP.";
 
 export interface AmmoRound {
   name: string;

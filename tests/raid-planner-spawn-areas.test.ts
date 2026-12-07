@@ -3,7 +3,7 @@ import {
   SPAWN_AREA_PADDING_METERS,
   spawnAreas,
   spawnZoneName,
-} from "@/app/lib/raid-planner/spawn-areas";
+} from "@/app/lib/maps/spawn-areas";
 
 const spawn = (x: number, z: number, y = 0, zoneName: string | null = null) => ({
   position: { x, y, z },

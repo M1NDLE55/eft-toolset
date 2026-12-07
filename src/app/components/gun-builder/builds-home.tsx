@@ -22,6 +22,7 @@ import { useGunList } from "@/app/lib/cache/gunBuilderHooks";
 import { NewBuildDialog } from "@/app/components/gun-builder/weapon-picker";
 import { ImportBuildDialog } from "@/app/components/gun-builder/import-build-dialog";
 import { formatDate } from "@/app/components/gun-builder/format";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 const FILTER_THRESHOLD = 6;
 
@@ -64,35 +65,32 @@ export function BuildsHome() {
   }
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov gun builder</h1>
-          <p className="mt-1 text-sm text-[#888]">Mod any weapon part by part, compare ergonomics, recoil and cost, and share builds.</p>
-          {hydrated && (
-            <div className="mt-1">
-              <LibraryPlaceLine placement="builds-list" count={builds.length} />
-            </div>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
-          {hydrated && builds.length >= 2 && (
-            <Button asChild variant="outline">
-              <Link href="/gun-builder/compare">
-                <GitCompareArrows /> Compare
-              </Link>
-            </Button>
-          )}
-          <ImportBuildDialog />
-          <NewBuildDialog
-            trigger={
-              <Button>
-                <Plus /> New build
+    <div className={PAGE_COLUMN}>
+      <PageHeader
+        title="Tarkov gun builder"
+        intro="Mod any weapon part by part, compare ergonomics, recoil and cost, and share builds."
+        actions={
+          <>
+            {hydrated && builds.length >= 2 && (
+              <Button asChild variant="outline">
+                <Link href="/gun-builder/compare">
+                  <GitCompareArrows /> Compare
+                </Link>
               </Button>
-            }
-          />
-        </div>
-      </div>
+            )}
+            <ImportBuildDialog />
+            <NewBuildDialog
+              trigger={
+                <Button>
+                  <Plus /> New build
+                </Button>
+              }
+            />
+          </>
+        }
+      >
+        {hydrated && <LibraryPlaceLine placement="builds-list" count={builds.length} />}
+      </PageHeader>
 
       {actionError && (
         <p role="alert" className="border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-200">
@@ -100,7 +98,7 @@ export function BuildsHome() {
         </p>
       )}
       {atCap && !actionError && (
-        <p role="status" className="border border-[#3a3326] bg-[#0e0d0b] px-3 py-2 text-sm text-[#ccc]">
+        <p role="status" className="border border-accent-line bg-accent-deep px-3 py-2 text-sm text-ink">
           {atCap}
         </p>
       )}
@@ -112,9 +110,9 @@ export function BuildsHome() {
           ))}
         </div>
       ) : builds.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 border border-dashed border-[#2a2a2a] px-6 py-12 text-center">
-          <p className="font-semibold text-[#ccc]">No builds yet</p>
-          <p className="max-w-sm text-sm text-[#888]">
+        <div className="flex flex-col items-center gap-3 border border-dashed border-line-2 px-6 py-12 text-center">
+          <p className="font-semibold text-ink">No builds yet</p>
+          <p className="max-w-sm text-sm text-ink-muted">
             Start from a weapon&apos;s factory preset or a bare receiver, then swap parts to see ergonomics, recoil and cost update live.
           </p>
           <NewBuildDialog
@@ -129,7 +127,7 @@ export function BuildsHome() {
         <>
           {builds.length >= FILTER_THRESHOLD && (
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
               <Input
                 className="pl-9"
                 value={filter}
@@ -144,16 +142,16 @@ export function BuildsHome() {
               const gun = byId.get(build.weaponId);
               const parts = countParts(build.root);
               return (
-                <li key={build.id} className="group flex items-stretch border border-[#1a1a1a] bg-[#0c0c0c] transition-colors hover:border-[#9a8866] focus-within:border-[#9a8866]">
+                <li key={build.id} className="group flex items-stretch border border-line bg-panel transition-colors hover:border-accent focus-within:border-accent">
                   <Link
                     href={`/gun-builder/${build.id}`}
                     onPointerEnter={() => prefetch(build, 80)}
                     onPointerLeave={() => window.clearTimeout(intent.current)}
                     onPointerDown={() => prefetch(build, 0)}
                     onFocus={() => prefetch(build, 0)}
-                    className="flex min-w-0 flex-1 items-center gap-3 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#e6d9b8]"
+                    className="flex min-w-0 flex-1 items-center gap-3 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
                   >
-                    <span className="flex h-10 w-14 shrink-0 items-center justify-center bg-[#080808] sm:h-12 sm:w-20">
+                    <span className="flex h-10 w-14 shrink-0 items-center justify-center bg-base sm:h-12 sm:w-20">
                       {gun?.gridImageLink ? (
                         <Image src={gun.gridImageLink} alt="" width={80} height={48} className="h-full w-full object-contain p-0.5" />
                       ) : gunsLoading ? (
@@ -161,16 +159,16 @@ export function BuildsHome() {
                       ) : null}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="line-clamp-2 font-semibold leading-snug break-words text-[#ddd] group-hover:text-[#e6d9b8] sm:truncate">
+                      <span className="line-clamp-2 font-semibold leading-snug break-words text-ink-strong group-hover:text-ink-title sm:truncate">
                         {build.name || "Untitled build"}
                       </span>
-                      <span className="truncate text-xs text-[#888]">
+                      <span className="truncate text-xs text-ink-muted">
                         {gun?.shortName ?? "Weapon"} · {parts} part{parts === 1 ? "" : "s"} · {formatDate(build.updatedAt)}
                       </span>
                     </span>
-                    <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#9a8866] sm:block" />
+                    <ChevronRight className="hidden h-4 w-4 shrink-0 text-accent sm:block" />
                   </Link>
-                  <div className="flex shrink-0 items-center border-l border-[#1a1a1a]">
+                  <div className="flex shrink-0 items-center border-l border-line">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -210,7 +208,7 @@ export function BuildsHome() {
               );
             })}
             {visible.length === 0 && (
-              <li className="border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]">
+              <li className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
                 No builds match “{filter.trim()}”.
               </li>
             )}

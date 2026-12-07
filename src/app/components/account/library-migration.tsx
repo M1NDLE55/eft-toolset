@@ -5,7 +5,7 @@ import { readStore, writeStores, type StoreDefinition } from "@/app/lib/storage/
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { BUILD_STORE } from "@/app/lib/builds/store";
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
 import { chunkForImport, jsonBytes, migrationCandidates, preselect, selectionKey, type MigrationCandidate, type MigrationType } from "@/app/lib/account-sync/migration";
 import type { LibrarySnapshot, SettingRecord } from "@/app/lib/sharing/types";
@@ -243,7 +243,7 @@ export function LibraryMigration() {
           </DialogDescription>
         </DialogHeader>
         {report ? (
-          <p role="status" className="text-sm text-[#ccc]">
+          <p role="status" className="text-sm text-ink">
             {report}
           </p>
         ) : (
@@ -253,9 +253,9 @@ export function LibraryMigration() {
               if (items.length === 0) return null;
               const chosen = items.filter((candidate) => selected.has(selectionKey(candidate))).length;
               return (
-                <fieldset key={type} className="flex flex-col gap-2 border border-[#1a1a1a] p-3">
-                  <legend className="px-1 text-3xs font-bold uppercase tracking-widest text-[#c8b384]">{TYPE_LABEL[type]}</legend>
-                  <p className="text-xs text-[#999]">
+                <fieldset key={type} className="flex flex-col gap-2 border border-line p-3">
+                  <legend className="px-1 text-3xs font-bold uppercase tracking-widest text-accent-hi">{TYPE_LABEL[type]}</legend>
+                  <p className="text-xs text-ink-mid">
                     {chosen} of {items.length} selected · room for {Math.max(0, room[type])} more in your account
                     {items.length > Math.max(0, room[type]) && ". The rest stay in this browser."}
                   </p>
@@ -265,7 +265,7 @@ export function LibraryMigration() {
                       const checked = selected.has(key);
                       const full = !checked && chosen >= room[type];
                       return (
-                        <label key={key} className="flex items-center gap-2 text-sm text-[#ccc]">
+                        <label key={key} className="flex items-center gap-2 text-sm text-ink">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -288,26 +288,26 @@ export function LibraryMigration() {
               );
             })}
             {blocked.length > 0 && (
-              <p className="text-xs text-[#999]">
+              <p className="text-xs text-ink-mid">
                 {blocked.length} plan{blocked.length === 1 ? " is" : "s are"} bigger than an account plan can hold and will stay in this browser:{" "}
                 {blocked.map((candidate) => candidate.name).join(", ")}.
               </p>
             )}
             {settings && (
-              <fieldset className="flex flex-col gap-2 border border-[#1a1a1a] p-3">
-                <legend className="px-1 text-3xs font-bold uppercase tracking-widest text-[#c8b384]">Quest progress and preferences</legend>
-                <label className="flex items-start gap-2 text-sm text-[#ccc]">
+              <fieldset className="flex flex-col gap-2 border border-line p-3">
+                <legend className="px-1 text-3xs font-bold uppercase tracking-widest text-accent-hi">Quest progress and preferences</legend>
+                <label className="flex items-start gap-2 text-sm text-ink">
                   <input type="checkbox" className="mt-1" checked={moveSettings} disabled={busy} onChange={() => setMoveSettings((current) => !current)} />
                   <span>
                     {settingsSummary(settings)}
-                    <span className="block text-xs text-[#999]">
+                    <span className="block text-xs text-ink-mid">
                       Merged with your account&apos;s: every quest ticked in either is kept, and the newest change to each preference wins. Then they sync.
                     </span>
                   </span>
                 </label>
               </fieldset>
             )}
-            {candidates.length === 0 && !settings && <p className="text-sm text-[#888]">Everything in this browser is already in your account.</p>}
+            {candidates.length === 0 && !settings && <p className="text-sm text-ink-muted">Everything in this browser is already in your account.</p>}
           </div>
         )}
         {error && (

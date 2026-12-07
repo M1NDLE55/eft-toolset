@@ -21,7 +21,7 @@ export function ShareGroup({ name }: { name: string }) {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-left">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">Share group</DialogTitle>
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">Share group</DialogTitle>
           <DialogDescription>
             {record
               ? "A link always shows the group as it is now. Revoke it any time."

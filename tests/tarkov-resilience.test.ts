@@ -21,6 +21,7 @@ import { ITEM_RENDER_STALE_WAIT_MS } from "@/app/item/detail/item-route";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { SNAPSHOT_RESOURCES, writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
 import { validationStamp } from "../scripts/validation-stamp.mjs";
+import { GAME_MODES } from "@/components/game-mode/mode";
 
 // How the adapter behaves when tarkov.dev is down, slow, or flaky: it serves the newest copy it has
 // (from memory or the deployment's snapshot) and says so, and only fails when it has no copy at all.
@@ -285,7 +286,7 @@ describe("refreshes", () => {
 
   it("report every dataset's state without loading anything", () => {
     const statuses = tarkovDataStatus();
-    expect(statuses).toHaveLength(2 * RESOURCES.length);
+    expect(statuses).toHaveLength(GAME_MODES.length * RESOURCES.length);
     expect(statuses.every((status) => status.state === "not loaded")).toBe(true);
     expect(requests()).toHaveLength(0);
   });
@@ -325,14 +326,14 @@ describe("the snapshot build script", () => {
     const quiet = { info: () => undefined, warn: () => undefined };
     const manifest = await buildSnapshot(out, quiet);
     // Every dataset but the failed and the misshapen one, an item index per mode, and a map lookup
-    // for the mode with maps.
-    expect(Object.keys(manifest.resources)).toHaveLength(2 * RESOURCES.length - 2 + 2 + 1);
+    // for each mode with maps.
+    expect(Object.keys(manifest.resources)).toHaveLength(GAME_MODES.length * RESOURCES.length - 2 + GAME_MODES.length + GAME_MODES.length - 1);
     expect(manifest.resources["pve/maps"]).toBeUndefined();
     expect(manifest.resources["pve/traders"]).toBeUndefined();
     expect(manifest.resources["pve/map-lookup"]).toBeUndefined();
     // Each dataset carries the stamp of the checks it passed, which the Worker is built with.
     const stamp = await validationStamp();
-    for (const mode of ["regular", "pve"]) {
+    for (const mode of GAME_MODES) {
       for (const resource of RESOURCES) {
         if (manifest.resources[`${mode}/${resource}`]) expect(manifest.resources[`${mode}/${resource}`].validated).toBe(stamp);
       }
@@ -367,8 +368,8 @@ describe("the real snapshot, when a build has written one", async () => {
       resources: Record<string, { compressedBytes: number }>;
     };
     const sizes = Object.values(manifest.resources).map((entry) => entry.compressedBytes);
-    // Today about 4 MB in all and under 1 MB for the largest (items); twice that means something changed.
-    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(8 * 1024 * 1024);
+    // About twice what each mode and the largest dataset (items) take today; more means something changed.
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(GAME_MODES.length * 4 * 1024 * 1024);
     expect(Math.max(...sizes)).toBeLessThan(2 * 1024 * 1024);
   });
 });

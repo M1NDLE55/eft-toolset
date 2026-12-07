@@ -2,12 +2,12 @@ import { readStore, writeStores, type StoreDefinition } from "./versioned-store"
 import { GROUP_STORE } from "@/app/lib/item-groups/store";
 import { COLLAPSED_STORE, SCOUTED_STORE } from "@/app/lib/scouted-items/store";
 import { BUILD_STORE, PRICE_SOURCE_STORE, VIEW_STORE } from "@/app/lib/builds/store";
-import { PLAN_STORE } from "@/app/lib/raid-planner/store";
-import { LAYER_STORE } from "@/app/lib/raid-planner/layer-store";
-import { TOOLBAR_STORE } from "@/app/lib/raid-planner/toolbar-store";
+import { PLAN_STORE } from "@/app/lib/maps/store";
+import { LAYER_STORE } from "@/app/lib/maps/layer-store";
+import { TOOLBAR_STORE } from "@/app/lib/maps/toolbar-store";
 import { GAME_MODE_STORE } from "@/components/game-mode/mode";
 import { HOME_LAYOUT_STORE } from "@/app/lib/settings/store";
-import { CONTENT_SCALE_STORE } from "@/app/lib/settings/content-scale";
+import { BACKGROUND, COMFORT, PALETTE, STYLE, WIDTH } from "@/app/lib/settings/appearance";
 import { ITEM_VIEWS_STORE } from "@/app/lib/item-views/store";
 import { QUEST_PROGRESS_STORE } from "@/app/lib/quests/progress-store";
 import { BACKUP_FORMAT, BACKUP_VERSION, STORE_KEYS } from "./store-keys";
@@ -36,12 +36,16 @@ export const BACKUP_STORES: readonly BackupEntry[] = [
   { label: "Recently viewed items", definition: SCOUTED_STORE as StoreDefinition<unknown>, identity: field("name") },
   { label: "Game mode", definition: GAME_MODE_STORE as StoreDefinition<unknown> },
   { label: "Home screen", definition: HOME_LAYOUT_STORE as StoreDefinition<unknown> },
-  { label: "Content size", definition: CONTENT_SCALE_STORE as StoreDefinition<unknown> },
+  { label: "Style", definition: STYLE.store as StoreDefinition<unknown> },
+  { label: "Colours", definition: PALETTE.store as StoreDefinition<unknown> },
+  { label: "Comfort", definition: COMFORT.store as StoreDefinition<unknown> },
+  { label: "Background", definition: BACKGROUND.store as StoreDefinition<unknown> },
+  { label: "Content width", definition: WIDTH.store as StoreDefinition<unknown> },
   { label: "Item page views", definition: ITEM_VIEWS_STORE as StoreDefinition<unknown> },
   { label: "Gun builder price sources", definition: PRICE_SOURCE_STORE as StoreDefinition<unknown> },
   { label: "Gun builder view", definition: VIEW_STORE as StoreDefinition<unknown> },
-  { label: "Raid planner layers", definition: LAYER_STORE as StoreDefinition<unknown> },
-  { label: "Raid planner toolbar", definition: TOOLBAR_STORE as StoreDefinition<unknown> },
+  { label: "Map layers", definition: LAYER_STORE as StoreDefinition<unknown> },
+  { label: "Map drawing toolbar", definition: TOOLBAR_STORE as StoreDefinition<unknown> },
   { label: "Sidebar", definition: COLLAPSED_STORE as StoreDefinition<unknown> },
 ];
 
@@ -98,7 +102,7 @@ export function parseBackup(text: string): RestorePlan {
   const rejected: string[] = [];
   for (const { label, definition, identity } of BACKUP_STORES) {
     if (!Object.hasOwn(stores, definition.key)) continue;
-    const incoming = (stores as Record<string, unknown>)[definition.key];
+    const incoming = upgrade(definition, (stores as Record<string, unknown>)[definition.key]);
     if (!definition.validate(incoming)) {
       rejected.push(label);
       continue;
@@ -108,6 +112,16 @@ export function parseBackup(text: string): RestorePlan {
   if (entries.length === 0) throw new Error(rejected.length ? "None of the data in this backup is valid." : "This backup contains no data.");
   const exportedAt = typeof file.exportedAt === "string" && !Number.isNaN(Date.parse(file.exportedAt)) ? file.exportedAt : null;
   return { exportedAt, entries, rejected };
+}
+
+/**
+ * A backup's value as this version keeps it: one from before the store's last change (such as
+ * quest progress from before seasonal PVP) is brought up to date the way saved data is.
+ */
+function upgrade(definition: StoreDefinition<unknown>, value: unknown): unknown {
+  if (definition.validate(value) || definition.version < 2) return value;
+  const migrated = definition.migrate?.(value, definition.version - 1);
+  return migrated !== undefined && definition.validate(migrated) ? migrated : value;
 }
 
 export function mergeValues(existing: unknown, incoming: unknown, identity: (entry: unknown) => string) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the tarkov.dev snapshot bundled with each deployment: every dataset the adapter reads,
-// for both game modes, as brotli-compressed JSON in data/tarkov, with a manifest of when each was
+// for every game mode (PVP, PVE and seasonal PVP), as brotli-compressed JSON in data/tarkov, with a manifest of when each was
 // fetched and its validators. A fresh instance starts from these copies instead of waiting on
 // tarkov.dev, falls back to them when tarkov.dev can't be reached, and revalidates them with
 // If-None-Match, so datasets that haven't changed since the build cost a 304. See
@@ -32,7 +32,8 @@ import { buildItemIndex } from "./item-index.mjs";
 import { buildMapLookup, MAP_LOOKUP } from "./map-lookup.mjs";
 import { validationStamp } from "./validation-stamp.mjs";
 
-export const MODES = ["regular", "pve"];
+// The game modes, as src/components/game-mode/mode.ts lists them.
+export const MODES = ["regular", "pve", "pvp-season"];
 export const RESOURCES = [
   "items",
   "items_en",

@@ -10,6 +10,7 @@ import { bindings, errorResponse, fail, json, limitIp, NOINDEX, readJson, requir
 import { linkKeys, sharingConfigured } from "./secrets";
 import { callerSession, requireUser, withSession } from "./session";
 import { recordRequestUsage } from "@/app/lib/usage/record";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 /**
  * Links (§7, §10.3). View and copy links are /s/<code>; invites are /join#<code> (plans only).
@@ -210,7 +211,7 @@ export async function copyFromLink(env: DurableBindings, userId: string, code: s
 export function libraryUrl(item: { type: TargetType; id: string; name: string }) {
   if (item.type === "build") return `/gun-builder/${item.id}`;
   if (item.type === "item_group") return `/item-groups/${encodeURIComponent(item.name)}`;
-  return `/raid-planner/p/${item.id}`;
+  return accountPlanPath(item.id, null);
 }
 
 /** POST /api/s/:code/copy */

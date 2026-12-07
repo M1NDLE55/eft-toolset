@@ -1,0 +1,38 @@
+/*
+ * Steel colours: cool desaturated steel instead of black, with a pale military tan accent. Redefines
+ * the colour tokens in globals.css under html[data-palette="steel"] (Settings → Appearance,
+ * src/app/lib/settings/appearance.ts). Works with any style.
+ */
+:root[data-palette="steel"] {
+  --color-well: #0c0f11;
+  --color-base: #14181b;
+  --color-panel: #1b2025;
+  --color-raised: #22292f;
+  --color-raised-2: #29313a;
+  --color-line: #2a3239;
+  --color-line-2: #343e48;
+  --color-line-3: #46525d;
+
+  --color-ink-faint: #56606a;
+  --color-ink-dim: #636d77;
+  --color-ink-low: #76808a;
+  --color-ink-muted: #8a949e;
+  --color-ink-mid: #99a3ac;
+  --color-ink-soft: #a8b1b9;
+  --color-ink-body: #b3bcc3;
+  --color-ink: #cdd3d8;
+  --color-ink-strong: #e1e5e8;
+  --color-ink-bright: #f0f2f4;
+  --color-ink-title: #e9ecee;
+
+  --color-accent: #b8ab7d;
+  --color-accent-hi: #cfc08f;
+  --color-accent-gold: #ddce9b;
+  --color-accent-dim: #8e845f;
+  --color-accent-muted: #5f5940;
+  --color-accent-line: #3e3c31;
+  --color-accent-line-2: #4c493a;
+  --color-accent-wash: #24251f;
+  --color-accent-deep: #1b1e1c;
+  --color-on-accent: #15171a;
+}

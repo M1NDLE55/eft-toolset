@@ -1,4 +1,4 @@
-import type { GameMode } from "@/components/game-mode/mode";
+import { GAME_MODES, type GameMode } from "@/components/game-mode/mode";
 import type { QuestProgress } from "@/app/lib/quests/types";
 import { isFaction } from "@/app/lib/quests/types";
 import type { QuestProgressSettings } from "@/app/lib/quests/progress-store";
@@ -16,7 +16,7 @@ import { USER_LIMITS } from "@/app/lib/durable/limits";
  * the browser settles that by keeping every tick from both (settings-sync.ts).
  */
 export const QUEST_BUCKETS = 16;
-const MODES: readonly GameMode[] = ["regular", "pve"];
+const MODES: readonly GameMode[] = GAME_MODES;
 
 export interface QuestBucket {
   c: string[];
@@ -26,6 +26,10 @@ export interface QuestBucket {
 export interface QuestMeta {
   level: number | null;
   faction: QuestProgress["faction"];
+}
+
+function eachMode(progress: (mode: GameMode) => QuestProgress): QuestProgressSettings {
+  return Object.fromEntries(MODES.map((mode) => [mode, progress(mode)])) as QuestProgressSettings;
 }
 
 export function questBucketOf(id: string): number {
@@ -96,7 +100,7 @@ export function progressFromSettings(values: ReadonlyMap<string, unknown>): Ques
 /** Progress with each list in one order, so two copies compare equal when they hold the same ticks. */
 export function normalizeProgress(progress: QuestProgressSettings): QuestProgressSettings {
   const one = (entry: QuestProgress): QuestProgress => ({ ...entry, completed: [...entry.completed].sort(), objectives: [...entry.objectives].sort() });
-  return { regular: one(progress.regular), pve: one(progress.pve) };
+  return eachMode((mode) => one(progress[mode]));
 }
 
 export function sameProgress(a: QuestProgressSettings, b: QuestProgressSettings) {
@@ -114,7 +118,7 @@ export function mergeQuestProgress(a: QuestProgressSettings, b: QuestProgressSet
     level: left.level === null ? right.level : right.level === null ? left.level : Math.max(left.level, right.level),
     faction: left.faction ?? right.faction,
   });
-  return { regular: one(a.regular, b.regular), pve: one(a.pve, b.pve) };
+  return eachMode((mode) => one(a[mode], b[mode]));
 }
 
 export function mergeQuestBuckets(a: QuestBucket, b: QuestBucket): QuestBucket {

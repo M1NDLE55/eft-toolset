@@ -16,3 +16,13 @@ export function ServerModeNote({ rendered, prices = rendered }: { rendered: Game
     </span>
   );
 }
+
+/** ServerModeNote for a page of quests rather than prices. */
+export function ServerQuestModeNote({ rendered }: { rendered: GameMode }) {
+  const { switching, current } = useServerModeSync(rendered);
+  return (
+    <span role="status" aria-live="polite">
+      {switching ? `Loading ${MODE_LABEL[current]} quests…` : `These are the ${MODE_LABEL[rendered]} quests.`}
+    </span>
+  );
+}

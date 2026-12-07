@@ -7,7 +7,11 @@
 export const SYNCED_PREFERENCES = [
   "settings:home-layout",
   "settings:item-views",
-  "settings:content-scale",
+  "settings:style",
+  "settings:palette",
+  "settings:comfort",
+  "settings:background",
+  "settings:width",
   "gun-builder:price-sources",
   "gun-builder:view",
   "raid-planner:toolbar",
@@ -15,10 +19,16 @@ export const SYNCED_PREFERENCES = [
   "scouted-items",
 ] as const;
 
+/**
+ * Keys that used to sync and no longer do. The server still accepts them so a tab still running an
+ * older version doesn't fail, but nothing reads them. Content size became Comfort (settings:comfort).
+ */
+const RETIRED_PREFERENCES = ["settings:content-scale"];
+
 const QUEST_PROGRESS = /^quest-progress:[A-Za-z0-9_-]{1,64}$/;
 
 export function isSettingKey(key: unknown): key is string {
-  return typeof key === "string" && ((SYNCED_PREFERENCES as readonly string[]).includes(key) || QUEST_PROGRESS.test(key));
+  return typeof key === "string" && ((SYNCED_PREFERENCES as readonly string[]).includes(key) || RETIRED_PREFERENCES.includes(key) || QUEST_PROGRESS.test(key));
 }
 
 /** Keys where a clash is reported rather than settled by the newest change. */

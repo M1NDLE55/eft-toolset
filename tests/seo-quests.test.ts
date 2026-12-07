@@ -43,6 +43,7 @@ const objective = (id: string) => ({
   questItem: null,
   requiredKeys: [],
   conditions: [],
+  locations: [],
 });
 
 const ref = (id: string, name: string) => ({ id, name, slug: id, trader: "Therapist", minPlayerLevel: 1, faction: null });

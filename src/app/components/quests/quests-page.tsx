@@ -44,7 +44,7 @@ const VIEWS: { id: QuestView; label: string }[] = [
 function ViewTabs({ active, onSelect }: { active: QuestView; onSelect: (view: QuestView) => void }) {
   return (
     // Wraps rather than scrolls, so every view shows on a phone.
-    <div role="group" aria-label="Quest view" className="flex max-w-full flex-wrap border border-[#1a1a1a]">
+    <div role="group" aria-label="Quest view" className="flex max-w-full flex-wrap border border-line">
       {VIEWS.map((view) => (
         <button
           key={view.id}
@@ -53,7 +53,7 @@ function ViewTabs({ active, onSelect }: { active: QuestView; onSelect: (view: Qu
           onClick={() => onSelect(view.id)}
           className={cn(
             "h-8 grow whitespace-nowrap px-3 text-2xs font-bold uppercase tracking-widest transition-colors sm:grow-0",
-            view.id === active ? "bg-[#c8b384] text-black" : "text-[#888] hover:bg-[#111] hover:text-[#ccc]"
+            view.id === active ? "bg-accent-hi text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
           )}
         >
           {view.label}
@@ -177,7 +177,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
         </div>
         {hydrated && shopping.factionVersions && (
           <section className={`${panel} flex flex-wrap items-center justify-between gap-3 p-3`}>
-            <p className="text-xs text-[#bbb]">
+            <p className="text-xs text-ink-body">
               Your faction isn&apos;t set, so quests with a USEC and a BEAR version count once, at the larger need. Set it to count only yours.
             </p>
             <FactionToggles gameMode={gameMode} progress={progress} disabled={!hydrated} onError={reportError} />
@@ -200,7 +200,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
       <div className="flex flex-col gap-4">
         {available && hydrated && unset && (
           <section className={`${panel} flex flex-col gap-3 p-4`}>
-            <p className="text-sm text-[#bbb]">
+            <p className="text-sm text-ink-body">
               Set your level and faction so this only shows quests you can take. Mark the quests you&apos;ve done in the list or the
               chains: completing one marks the quests before it too.
             </p>
@@ -224,7 +224,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
           </p>
         ) : (
           <>
-            <p className="text-xs text-[#888]">
+            <p className="text-xs text-ink-muted">
               {plural(quests.length, "quest")}
               {available && " you can take now. Trader loyalty levels and talking to traders aren't tracked: check those in game."}
             </p>
@@ -246,7 +246,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ViewTabs active={state.view} onSelect={(view) => change({ view })} />
-        <span className="text-3xs font-bold uppercase tracking-widest text-[#777]">
+        <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">
           {hydrated ? `${MODE_LABEL[gameMode]} progress` : " "}
           {hydrated && list && ` · ${progress.completed.length} done`}
         </span>

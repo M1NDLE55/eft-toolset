@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { MAX_BUILD_NAME_LENGTH, MAX_BUILD_TREE_DEPTH, MAX_BUILD_TREE_NODES } from "@/app/lib/builds/limits";
 import { MAX_SHARE_LINK_LENGTH } from "@/app/lib/share-codec";
 
@@ -6,7 +7,7 @@ import { MAX_SHARE_LINK_LENGTH } from "@/app/lib/share-codec";
 // only what a caller needs to get a call right; the server instructions explain the rest, and
 // validation errors explain limits.
 
-export const gameModeSchema = z.enum(["regular", "pve"]).default("regular");
+export const gameModeSchema = z.enum(GAME_MODES).default("regular");
 
 export const priceSourcesSchema = z
   .object({

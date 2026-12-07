@@ -8,7 +8,7 @@ import {
 } from "@/app/lib/api/tarkov-server";
 import type { BuildSource } from "@/app/lib/builds/resolve";
 import { itemHref } from "@/app/lib/item-links";
-import type { MapConfig } from "@/app/lib/raid-planner/types";
+import type { MapConfig } from "@/app/lib/maps/types";
 import { indexCatalog, type CatalogIndex } from "@/app/lib/search/item-reference";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";

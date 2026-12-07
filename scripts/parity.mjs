@@ -355,7 +355,7 @@ function visibleText(html) {
 async function page(side, path, gameMode) {
   const response = await fetch(`${SIDES[side].origin}${path}`, {
     redirect: "manual",
-    headers: gameMode === "pve" ? { cookie: "eft-game-mode=pve" } : {},
+    headers: gameMode && gameMode !== "regular" ? { cookie: `eft-game-mode=${gameMode}` } : {},
   });
   const html = await response.text();
   const location = response.headers.get("location");

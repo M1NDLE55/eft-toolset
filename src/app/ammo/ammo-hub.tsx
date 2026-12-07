@@ -6,6 +6,7 @@ import { ServerModeNote } from "@/components/game-mode/server-mode-note";
 import type { GameMode } from "@/components/game-mode/mode";
 import { AMMO_HUB_DESCRIPTION, AMMO_HUB_TITLE, bestByCaliber, type Caliber } from "@/app/lib/seo/ammo";
 import { FaqSection } from "@/app/components/seo/faq-section";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export const ammoHubMetadata: Metadata = {
   title: AMMO_HUB_TITLE,
@@ -41,23 +42,25 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
     {
       question: "Are the ammo prices live?",
       answer:
-        "Yes. Each round shows the cheapest current price from a trader or the flea market, for PVP or PVE depending on the switch in the header. Rounds no one sells are marked loot only.",
+        "Yes. Each round shows the cheapest current price from a trader or the flea market, for PVP, PVE or seasonal PVP depending on the switch in the header. Rounds no one sells are marked loot only.",
     },
   ];
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd data={breadcrumbList([{ name: "EFT Toolset", path: "/" }, { name: "Ammo chart", path: "/ammo" }])} />
       <JsonLd data={faqPage(faq)} />
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov ammo chart</h1>
-        <p className="max-w-3xl text-sm text-[#999]">
-          Every Escape from Tarkov round by calibre, highest penetration first, with damage, armor damage,
-          fragmentation chance, speed, recoil and the cheapest place to buy it.{" "}
-          <ServerModeNote rendered={gameMode} />
-        </p>
-      </header>
+      <PageHeader
+        title="Tarkov ammo chart"
+        intro={
+          <>
+            Every Escape from Tarkov round by calibre, highest penetration first, with damage, armor damage,
+            fragmentation chance, speed, recoil and the cheapest place to buy it.{" "}
+            <ServerModeNote rendered={gameMode} />
+          </>
+        }
+      />
       {calibers.length === 0 ? (
-        <p className="border border-dashed border-[#2a2a2a] p-6 text-center text-sm text-[#888]">
+        <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
           Ammo data is temporarily unavailable. Try again in a moment.
         </p>
       ) : (
@@ -67,7 +70,7 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
               <Link
                 key={caliber.id}
                 href={`/ammo/${caliber.slug}`}
-                className="border border-[#2a2a2a] px-2.5 py-1.5 text-xs text-[#aaa] hover:border-[#9a8866] hover:text-[#e6d9b8]"
+                className="border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
               >
                 {caliber.name}
               </Link>

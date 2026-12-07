@@ -281,13 +281,13 @@ function BuildEditor({ build }: { build: GunBuild }) {
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/gun-builder"
-          className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc]"
+          className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All builds
         </Link>
         <Link
           href={`/gun-builder/compare?a=${encodeURIComponent(build.id)}`}
-          className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc]"
+          className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
         >
           <GitCompareArrows className="h-3.5 w-3.5" /> Compare
         </Link>
@@ -295,7 +295,7 @@ function BuildEditor({ build }: { build: GunBuild }) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:min-w-60">
-          <span className="hidden h-14 w-24 shrink-0 items-center justify-center border border-[#1a1a1a] bg-[#0c0c0c] sm:flex">
+          <span className="hidden h-14 w-24 shrink-0 items-center justify-center border border-line bg-panel sm:flex">
             {image ? (
               <Image src={image} alt="" width={96} height={56} className="h-full w-full object-contain p-0.5" priority />
             ) : (
@@ -304,7 +304,7 @@ function BuildEditor({ build }: { build: GunBuild }) {
           </span>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1">
-              <h1 className="truncate text-xl font-black uppercase tracking-widest text-[#e6d9b8] sm:text-2xl">
+              <h1 className="truncate text-xl font-black uppercase tracking-widest text-ink-title sm:text-2xl">
                 {build.name || "Untitled build"}
               </h1>
               <NameDialog
@@ -321,7 +321,7 @@ function BuildEditor({ build }: { build: GunBuild }) {
                 onSubmit={(name) => renameBuild(build.id, name)}
               />
             </div>
-            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#888]">
+            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
               <span className="min-w-0 truncate">{weaponName ?? "Loading weapon…"}</span>
               <span aria-hidden>·</span>
               <span className="shrink-0">
@@ -331,7 +331,7 @@ function BuildEditor({ build }: { build: GunBuild }) {
               <span className="flex shrink-0 items-center gap-1 uppercase tracking-widest">
                 {modeLabel(gameMode)} prices
                 {refreshing && !loading && (
-                  <LoaderCircle className="h-3 w-3 animate-spin text-[#9a8866]" aria-label="Updating prices" />
+                  <LoaderCircle className="h-3 w-3 animate-spin text-accent" aria-label="Updating prices" />
                 )}
               </span>
             </p>
@@ -414,70 +414,78 @@ function BuildEditor({ build }: { build: GunBuild }) {
         </div>
       )}
 
-      <StatsPanel
-        stats={stats}
-        loading={loading}
-        priceSources={priceSources}
-        onPriceSourcesChange={(sources) => run(() => setPriceSources(sources))}
-        onFillSlot={openMissing}
-        onFillCheapest={(missing) => void fillCheapest(missing)}
-        filling={filling}
-      />
+      {/* Below lg the stats come first, above the parts; from lg they sit in a sidebar on the right, so the canvas starts at the top. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(28)] lg:items-start xl:grid-cols-[minmax(0,1fr)_--spacing(30)]">
+        <aside aria-label="Build summary" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:gap-2">
+          <AmmoPanel
+            ammo={ammoData}
+            ammoId={build.ammoId ?? null}
+            options={ammoChoice}
+            loading={ammoLoading}
+            priceSources={priceSources}
+            onOpen={() => setAmmoOpen(true)}
+            onClear={() => run(() => setBuildAmmo(build.id, null))}
+          />
+          <StatsPanel
+            stats={stats}
+            loading={loading}
+            priceSources={priceSources}
+            onPriceSourcesChange={(sources) => run(() => setPriceSources(sources))}
+            onFillSlot={openMissing}
+            onFillCheapest={(missing) => void fillCheapest(missing)}
+            filling={filling}
+          />
 
-      <AmmoPanel
-        ammo={ammoData}
-        ammoId={build.ammoId ?? null}
-        options={ammoChoice}
-        loading={ammoLoading}
-        priceSources={priceSources}
-        onOpen={() => setAmmoOpen(true)}
-        onClear={() => run(() => setBuildAmmo(build.id, null))}
-      />
-      <AmmoPicker
-        open={ammoOpen}
-        options={ammoChoice}
-        selectedId={build.ammoId ?? null}
-        priceSources={priceSources}
-        onClose={() => setAmmoOpen(false)}
-        onSelect={(ammoId) => {
-          setAmmoOpen(false);
-          run(() => setBuildAmmo(build.id, ammoId));
-        }}
-      />
+          <AmmoPicker
+            open={ammoOpen}
+            options={ammoChoice}
+            selectedId={build.ammoId ?? null}
+            priceSources={priceSources}
+            onClose={() => setAmmoOpen(false)}
+            onSelect={(ammoId) => {
+              setAmmoOpen(false);
+              run(() => setBuildAmmo(build.id, ammoId));
+            }}
+          />
+        </aside>
 
-      <div className="-mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-2xs font-bold uppercase tracking-widest text-[#888]">Parts</h2>
-        <button
-          type="button"
-          aria-pressed={hideEmpty}
-          onClick={() => run(() => setHideEmptySlots(!hideEmpty))}
-          className="flex h-9 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
-        >
-          <span
-            aria-hidden
-            className={cn(
-              "flex h-4 w-7 items-center border p-0.5 transition-colors",
-              hideEmpty ? "justify-end border-[#9a8866] bg-[#9a8866]/20" : "justify-start border-[#3a3a3a]"
-            )}
-          >
-            <span className={cn("h-2.5 w-2.5", hideEmpty ? "bg-[#e6d9b8]" : "bg-[#555]")} />
-          </span>
-          Hide optional empty slots
-        </button>
+        <div className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
+          <BuildCanvas
+            header={
+              <>
+                <h2 className="text-2xs font-bold uppercase tracking-widest text-ink-muted">Parts</h2>
+                <button
+                  type="button"
+                  aria-pressed={hideEmpty}
+                  onClick={() => run(() => setHideEmptySlots(!hideEmpty))}
+                  className="flex h-8 items-center gap-2 px-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex h-4 w-7 items-center border p-0.5 transition-colors",
+                      hideEmpty ? "justify-end border-accent bg-accent/20" : "justify-start border-line-3"
+                    )}
+                  >
+                    <span className={cn("h-2.5 w-2.5", hideEmpty ? "bg-ink-title" : "bg-ink-faint")} />
+                  </span>
+                  Hide optional empty slots
+                </button>
+              </>
+            }
+            flow={flow}
+            items={items}
+            loading={loading}
+            unavailable={unavailable}
+            weaponFallback={gun}
+            onOpen={openNode}
+            onRemove={(node) =>
+              removeAt(node.path, `Removed ${(node.itemId && items.get(node.itemId)?.shortName) || "part"}`)
+            }
+            onIntent={prefetchNode}
+          />
+        </div>
       </div>
-
-      <BuildCanvas
-        flow={flow}
-        items={items}
-        loading={loading}
-        unavailable={unavailable}
-        weaponFallback={gun}
-        onOpen={openNode}
-        onRemove={(node) =>
-          removeAt(node.path, `Removed ${(node.itemId && items.get(node.itemId)?.shortName) || "part"}`)
-        }
-        onIntent={prefetchNode}
-      />
 
       <SlotPicker
         target={target}

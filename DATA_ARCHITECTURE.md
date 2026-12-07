@@ -80,7 +80,7 @@ share one copy and no visitor's tracking id is cached into a page. A page that s
 parameter must list it there. Server functions and API endpoints keep their whole query.
 
 Each GET through the cache logs one line for Workers Observability:
-`{"event":"page_cache","cache":"HIT|STALE|MISS|BYPASS","status":200,"kind":"page|server-fn|api|other","route":"/item/*","mode":"regular|pve"}`.
+`{"event":"page_cache","cache":"HIT|STALE|MISS|BYPASS","status":200,"kind":"page|server-fn|api|other","route":"/item/*","mode":"regular|pve|pvp-season"}`.
 `route` is the first path segment with any further segments as `*`; nothing identifies the visitor.
 
 ### Shared cache (Workers Caching)
@@ -90,7 +90,7 @@ across data centres where the Cache API above is one data centre's (`src/app/lib
 The Worker's own handler stays uncached and calls a second entrypoint, `CachedPages` in
 `src/server.ts`, through `ctx.exports` with a cache key of the game mode, the path and the query
 page-query.ts keeps (`/pve/item/<slug>`). Workers Caching keys on that alone, never on cookies, so
-PVP and PVE never share an entry, and a visitor without the cookie (a crawler) gets PVP. The
+PVP, PVE and seasonal PVP never share an entry, and a visitor without the cookie (a crawler) gets PVP. The
 entrypoint gets no cookie but the game mode and no `Authorization` header, so nothing signed-in is
 ever rendered into a shared copy, and it renders through the page cache as before.
 
@@ -117,7 +117,7 @@ request apart from the game mode cookie, so there is no per-request CSP nonce.
 
 | Pages | Edge TTL |
 | --- | --- |
-| `/item`, `/flea-market/pve`, `/ammo`, `/ammo/<calibre>`, `/keys/<map>` (prices are the content; open pages get new prices pushed, see [Live prices](#live-prices)) | 5 minutes |
+| `/item`, `/flea-market/pve`, `/flea-market/seasonal`, `/ammo`, `/ammo/<calibre>`, `/keys/<map>` (prices are the content; open pages get new prices pushed, see [Live prices](#live-prices)) | 5 minutes |
 | `/item/<slug>` (prices are pushed to the open page, and aren't marked up for search engines) | 24 hours |
 | A priced page or API read for a price version it couldn't get yet (see [Live prices](#live-prices)) | 15 seconds |
 | `/gun-builder/best`, `/gun-builder/best/<weapon>`, `/gun-builder/gunsmith`, `/gun-builder/gunsmith/<task>` | 6 hours |
@@ -134,7 +134,7 @@ never marked `noindex` for a temporary failure.
 Pages whose data depends on the game mode read it from the `eft-game-mode` cookie, which the client
 keeps in step with its stored setting (`src/app/lib/server/request-mode.ts`). Each route's server
 function loads the page's data for that mode, on the server for the first render and through a
-server-function request on a client navigation, so both modes are cached apart and crawlers, which
+server-function request on a client navigation, so each mode is cached apart and crawlers, which
 have no cookie, get PVP. When a visitor switches mode, `useServerModeSync` reloads the route's data
 (`router.invalidate()`), which the server reads for the new cookie. The old `/pve/...` URLs, which
 were internal copies of these pages, redirect to the page (308).
@@ -317,10 +317,15 @@ serves the images, and the page's HTML doesn't contain their URLs.
 - **`/keys` and `/keys/<map>`** list the keys that open locks on each map, from the map
   details. Each key has its group-item prices and the tasks that use it. Maps without keys
   return 404.
-- **`/flea-market/pve`** always shows the PVE price tables, with a button that switches the
-  site to PVE.
+- **`/briefing/map/<map>`** lists the quests with an objective on each map for the visitor's
+  game mode, by trader, with the keys they need and links into Raid Briefing with a quest picked
+  (`/briefing?map=<map>&quest=<id>`). A map with no quests still answers (the prerendered
+  `/briefing` links every map) but isn't indexed or listed in the sitemap.
+- **`/flea-market/pve`** and **`/flea-market/seasonal`** always show the PVE or seasonal PVP
+  price tables, with a button that switches the site to that mode
+  (`src/app/flea-market/mode-flea-market-page.tsx`).
 
-All three render for their game mode (PVE for the PVE page) and fail like the other pages
+All of them render for their game mode (the flea market pages for their own) and fail like the other pages
 when their data can't be read (see Page caching).
 
 ## MCP endpoint
@@ -736,7 +741,7 @@ A game patch costs one items download per isolate that needs the static data. Wh
 can't be reached, instances ask tarkov.dev themselves, as below.
 
 Without the refresher (outside the Worker, or while it can't be reached), the worst case for one
-isolate, with every dataset in use in both game modes: items 24, the other datasets 22 requests an
+isolate, with every dataset in use in all three game modes: items 24, the other datasets 22 requests an
 hour, mostly 304s. A new instance revalidates the deployment snapshot instead of downloading it:
 datasets unchanged since the build cost a 304, and only the ones that changed (in practice `items`,
 and `maps` or `tasks` on some days) are downloaded, in the background when the caller already has
@@ -745,10 +750,10 @@ the snapshot's copy. While tarkov.dev is down, at most 3 requests per dataset pe
 ### Deployment snapshot
 
 `npm run build` runs `scripts/build-tarkov-snapshot.mjs` before `vite build`. It fetches every
-dataset in both game modes (four at a time, each tried up to 3 times, all within two minutes)
+dataset in every game mode (PVP, PVE and seasonal PVP; four at a time, each tried up to 3 times, all within two minutes)
 and writes each as brotli-compressed JSON to `data/tarkov/<mode>/`,
 with `data/tarkov/manifest.json` recording when each was fetched and its `ETag` and
-`Last-Modified` (about 4 MB in all; `data/tarkov` isn't committed). It then writes each mode's
+`Last-Modified` (`data/tarkov` isn't committed). It then writes each mode's
 [item index](#item-index) and [map lookup](#map-lookup) from those copies. The build copies the snapshot into the static assets
 under `/_data/tarkov`, which the Worker reads through its `ASSETS` binding. A failure never fails the build: a dataset that can't be fetched keeps the
 copy already on disk, if any, or is left out, and the app waits for tarkov.dev for it as before.
@@ -862,7 +867,7 @@ the number of distinct items asked for doesn't change the upstream cost.
 
 `DataRefreshDO` (`src/app/lib/durable/data-refresh-do.ts`, binding `DATA_REFRESH`), one per game mode
 (named `regular` and `pve`), is the only caller of tarkov.dev for prices and the shared datasets.
-Instances reach it over RPC (`prices`, `dataset`); it serves one request at a time between awaits, so
+Instances reach it over RPC (`prices`, `dataset`, `marketHistory`); it serves one request at a time between awaits, so
 every caller that finds a check due joins the one check in flight: one upstream request per due
 window per mode, however many isolates ask. It keeps a few small records in SQLite (the schedule, the
 current versions and validators) and the feed in memory, reloading it from KV after eviction.
@@ -888,7 +893,7 @@ next change a period after the last one on the schedule's phase. Before that tim
 - A file older than the one held (a lagging cache upstream) is ignored.
 - A failed check keeps the old prices, marked stale, and backs off the same way.
 
-PVP and PVE are separate objects with separate schedules.
+PVP, PVE and seasonal PVP are separate objects with separate schedules.
 
 **When it checks other datasets.** At most hourly per dataset, when an instance asks for one whose
 copy is over an hour old, with the shared copy's validators. A new copy is validated and written to
@@ -896,18 +901,21 @@ KV under its version (`tarkov:1:<mode>/<dataset>:body:<version>`); a 304 writes 
 that finds a body missing (expired after a week unchanged) asks it to write it again (at most every 5
 minutes).
 
-**Zero traffic means zero requests.** Nothing runs on a timer. The only alarm is for live pages: while
+**Little traffic means few requests.** Nothing runs on a timer but two alarms. The daily one: a day
+after the last confirmed price check, with nobody asking in between, the refresher checks prices
+anyway, so the [market history](#market-history) gains at least one recording a day (a failed check
+is retried after the usual backoff). The other is for live pages: while
 a price socket is live, the alarm wakes the refresher at the predicted change so open pages get it
 without anyone making a request. A socket is live for 30 minutes from when it opened (see
 [Live prices](#live-prices)); the refresher keeps that time itself, in the socket's attachment, and
 closes it when it runs out, so a forgotten tab, or a page that ignores its own timer, stops counting
 as demand. An expired socket gets no pushes and keeps no alarm. With no live sockets the refresher
-sets no alarm: it checks only when a request finds prices due. A hidden tab closes its socket after a
+keeps only the daily alarm: otherwise it checks only when a request finds prices due. A hidden tab closes its socket after a
 minute.
 
 Each check logs one JSON line (`{"event":"refresher_check"}`): mode, dataset, outcome (`changed`,
 `unchanged`, `older`, `failed`), whether it wrote KV, the requests it served since the last check, the
-open sockets, and for prices the next check, learned period, retries and how long after publication
+open sockets, and for prices whether it added a market history recording, the next check, learned period, retries and how long after publication
 the new file was seen. `node scripts/refresh-sim.mjs` (after a build) runs the refresher under
 `wrangler dev` against a stand-in tarkov.dev with a schedule it controls, its clocks sped up with
 `REFRESH_TIME_SCALE` (honoured only with `TARKOV_UPSTREAM_URL`, so never in production), and reports
@@ -952,6 +960,30 @@ connection, the limit reached) or drops, the page keeps the prices it has and re
 backoff; nothing else changes. MCP tools don't use the push: they serve the current copy and trigger
 the refresh like any read.
 
+### Market history
+
+Every item's prices over the last 30 days, the same for everyone (`src/app/lib/prices/market-history.ts`).
+It is recorded by the [refresher](#refresher) from the price checks visitors' requests already cause,
+so it costs no extra requests to tarkov.dev except the daily check on a quiet day.
+
+- **What is recorded.** The first new items file published in each hour (by its `Last-Modified`):
+  one row per item with any price, holding the lowest flea listing, the 24-hour average, the number
+  of listings and the best trader sell price, in the refresher's SQLite (`market_history`, keyed by
+  item and hour). Later files in the same hour aren't recorded, so a busy mode gets one recording an
+  hour and a quiet one at least one a day.
+- **How long.** Recordings older than 30 days are deleted, at most once a day, when a recording is
+  added.
+- **Reading it.** `GET /api/prices/history?mode=<mode>&item=<id>` asks the mode's refresher
+  (`marketHistory` over RPC) and answers the item's recordings, oldest first. It is kept at the edge
+  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss.
+- **On the item page.** The "Price history" card draws the lowest flea listing (the best trader sell
+  for items never listed) over the last day, week or month, ending at the page's live price. The
+  per-device history (`src/app/lib/price-history.ts`, IndexedDB) still records what this browser saw,
+  for the "since your last visit" badges on the home page and item groups.
+
+Each game mode is recorded separately, by its own refresher. tarkov.dev also publishes a per-item
+history (`/{mode}/prices/{id}`), which this doesn't use.
+
 ### Data paths by tool
 
 | Tool or page | Item index | Price feed | Static items copy | Bulk datasets |
@@ -984,9 +1016,9 @@ static data. "Bulk datasets" are the other tarkov.dev files, checked by the refr
   are best effort: failures and slow reads read as misses, and the instance then asks tarkov.dev
   itself. It is off outside the Worker.
 - **Memory guard.** A Worker isolate has 128 MB. One game mode's large datasets (items, maps, tasks,
-  item names) parse to about 65 MB, so an isolate can't hold both modes'. Before a large dataset is
+  item names) parse to about 65 MB, so an isolate can't hold two modes'. Before a large dataset is
   loaded, if what's resident plus it would pass the budget (32 million characters of JSON), the other
-  mode's copies and everything derived from them are dropped (`makeRoomFor` in `tarkov-server.ts`)
+  modes' copies and everything derived from them are dropped (`makeRoomFor` in `tarkov-server.ts`)
   and read again (from KV or the snapshot) when next asked for. Each eviction logs
   `{"event":"tarkov_data_evicted"}`.
 - Projections and indexes are memoized on the identity of their source resources, so they
@@ -1038,8 +1070,8 @@ Node's SQLite; the tests also run the real object classes against an in-memory s
   compare-and-set, the route uses fractional order keys, and every cap is checked atomically.
 - **LinkDO** (per link code): the immutable route from a code to the object that owns the link.
 - **ModerationDO** (one, `moderation`): reports and the review queue.
-- **DataRefreshDO** (one per game mode, `data-refresh-do.ts`): the tarkov.dev refresher and the live
-  price sockets; see [Refresher](#refresher).
+- **DataRefreshDO** (one per game mode, `data-refresh-do.ts`): the tarkov.dev refresher, the live
+  price sockets and the market history; see [Refresher](#refresher) and [Market history](#market-history).
 
 There are no transactions across objects: a plan is created by reserving a slot in the user's
 index, initialising the plan, then confirming (or releasing); PlanDO is the authority on
@@ -1138,7 +1170,7 @@ production build. See DEPLOYMENT.md for what the Cloudflare account needs.
 
 Add a constant to the operation allowlist, declare its variables in
 `OPERATION_VARIABLES` and validate them in the server dispatcher, build a narrow response projector, and call it through `apiFetch`. Add fixture
-coverage for joins/localization and a live smoke check against both game modes when the
+coverage for joins/localization and a live smoke check against every game mode when the
 upstream shape changes. Do not expose generic resource paths or restore arbitrary query
 text to the browser.
 

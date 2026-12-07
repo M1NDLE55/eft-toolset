@@ -114,7 +114,7 @@ describe("live raid plan tools", () => {
   it("saves a plan, reads it with ids, edits it live with place names, and enforces roles", async () => {
     const knight = await agent("knight");
     const created = await knight.call<{ planId: string; planUrl: string; shareLink: string }>("create_raid_plan", { map: "factory", name: "Factory run", route: [{ place: "Gate" }], save: true });
-    expect(created.planUrl).toContain(`/raid-planner/p/${created.planId}`);
+    expect(created.planUrl).toContain(`/maps/p/${created.planId}`);
 
     const read = await knight.call<{ rev: number; role: string; route: { id: string }[] }>("read_raid_plan", { link: created.planUrl });
     expect(read).toMatchObject({ rev: 0, role: "owner" });

@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { getFloorStack } from "@/app/lib/raid-planner/floors";
-import { getLayerGroups } from "@/app/lib/raid-planner/layer-options";
-import { describePlanProblem } from "@/app/lib/raid-planner/plan-validation";
-import { formatDistance, routeLength } from "@/app/lib/raid-planner/route-distance";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { getFloorStack } from "@/app/lib/maps/floors";
+import { getLayerGroups } from "@/app/lib/maps/layer-options";
+import { describePlanProblem } from "@/app/lib/maps/plan-validation";
+import { formatDistance, routeLength } from "@/app/lib/maps/route-distance";
 import {
   colorName,
   COLOR_NAMES,
@@ -20,21 +20,21 @@ import {
   planArea,
   resolveMap,
   type Place,
-} from "@/app/lib/raid-planner/resolve";
-import { floorAt } from "@/app/lib/raid-planner/floors";
-import { encodePlanSharePayload, slugifyPlanName } from "@/app/lib/raid-planner/share";
+} from "@/app/lib/maps/resolve";
+import { floorAt } from "@/app/lib/maps/floors";
+import { encodePlanSharePayload, slugifyPlanName } from "@/app/lib/maps/share";
 import { MAX_SHARE_LINK_LENGTH } from "@/app/lib/share-codec";
 import {
   MAX_LAYERS,
   MAX_NOTE_TITLE_LENGTH,
   MAX_PLAN_NAME_LENGTH,
   PLAN_EDIT_LIMITS,
-} from "@/app/lib/raid-planner/limits";
-import { PLAN_COLORS, type GamePoint, type RaidPlan } from "@/app/lib/raid-planner/types";
+} from "@/app/lib/maps/limits";
+import { PLAN_COLORS, type GamePoint, type RaidPlan } from "@/app/lib/maps/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { createId } from "@/app/lib/id";
 import { findLandmark, landmarkNames, landmarkPlaces } from "@/app/lib/glossary/glossary";
-import type { MapConfig } from "@/app/lib/raid-planner/types";
+import type { MapConfig } from "@/app/lib/maps/types";
 import { betweenItems, InputError, round, type ToolContext } from "./context";
 import { env as accountEnv, parseLink, userOf } from "./account-access";
 import { planObject } from "@/app/lib/durable/access";
@@ -48,6 +48,7 @@ import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
 import { loadMapDetails } from "./sources";
 import { describeMap, SECTIONS, DEFAULT_SECTIONS, MAX_LISTED_ROWS, SPAWN_KINDS } from "./map-projection";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 // One object with optional fields, rather than a union, publishes the point once per use. It
 // accepts what the union {x, z} | {place} did: coordinates win when both are given, and a
@@ -186,7 +187,7 @@ export { pointSchema, type PointInput, type ResolvedPlace };
  */
 async function readablePlan(context: ToolContext, link: string) {
   const trimmed = link.trim();
-  const accountLink = /\/s\/[1-9A-Za-z][A-Za-z0-9_-]{20}|\/raid-planner\/p\/|^[A-Za-z0-9_-]{22}$/.test(trimmed);
+  const accountLink = /\/s\/[1-9A-Za-z][A-Za-z0-9_-]{20}|\/(?:raid-planner|maps|briefing)\/p\/|^[A-Za-z0-9_-]{22}$/.test(trimmed);
   if (!accountLink) return { plan: await decodePlanLink(link), account: null };
   const parsed = parseLink(trimmed);
   if (parsed.kind === "share") {
@@ -222,7 +223,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         key: config.key,
         name: config.name,
         levels: getFloorStack(config).map((floor) => floor.name),
-        url: `${context.origin}/raid-planner/map/${config.key}`,
+        url: `${context.origin}/maps/${config.key}`,
       })),
     })
   );
@@ -289,6 +290,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
               title: z.string().max(MAX_NOTE_TITLE_LENGTH),
               body: z.string().max(PLAN_EDIT_LIMITS.noteBodyLength).default(""),
               color: z.string().max(20).optional().describe("Default tan."),
+              mapText: z.boolean().optional(),
             })
           )
           .max(PLAN_EDIT_LIMITS.notes)
@@ -354,8 +356,9 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           id: createId(),
           position: await resolvePoint(note.at, `notes[${index}].at`),
           title: note.title,
-          body: note.body,
+          body: note.mapText ? "" : note.body,
           color: colorOf(note.color, PLAN_COLORS[0]),
+          ...(note.mapText ? { style: "text" as const } : {}),
         });
       }
       if (problems.length > 0) {
@@ -398,11 +401,11 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       if (save) {
         // The account's caps are tighter than a share link's (§9.3); its limits and hourly rate apply.
         const created = await createAccountPlan(accountEnv(), userOf(context), plan, { kind: "create" });
-        saved = { planId: created.planId, planUrl: `${context.origin}/raid-planner/p/${created.planId}` };
+        saved = { planId: created.planId, planUrl: `${context.origin}/maps/p/${created.planId}` };
       }
       return {
         ...(saved ?? {}),
-        shareLink: `${context.origin}/raid-planner/share/${slugifyPlanName(plan.name)}#p=${payload}`,
+        shareLink: `${context.origin}/maps/share/${slugifyPlanName(plan.name)}#p=${payload}`,
         map: config.name,
         name: plan.name,
         waypoints: plan.route.length,
@@ -461,7 +464,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         routeDistanceMeters: Math.round(distance),
         routeDistance: formatDistance(distance),
         ...(account
-          ? { planId: account.planId, url: `${context.origin}/raid-planner/p/${account.planId}`, rev: account.rev, role: account.role, allowCopy: account.allowCopy, members: account.members }
+          ? { planId: account.planId, url: `${context.origin}${accountPlanPath(account.planId, plan)}`, rev: account.rev, role: account.role, allowCopy: account.allowCopy, members: account.members }
           : {}),
         route: plan.route.map((waypoint, index) => ({
           ...(account ? { id: waypoint.id } : {}),

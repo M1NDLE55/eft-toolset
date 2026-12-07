@@ -6,6 +6,7 @@ import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import type { GameMode } from "@/components/game-mode/mode";
 import { QUEST_HUB_DESCRIPTION, QUEST_HUB_NAME, QUEST_HUB_TITLE, questHubFaq } from "@/app/lib/seo/quests";
 import type { QuestList } from "@/app/lib/quests/types";
+import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
 
 export const questsHubMetadata: Metadata = {
   title: QUEST_HUB_TITLE,
@@ -24,7 +25,7 @@ export const questsHubMetadata: Metadata = {
 export function QuestsHub({ loaded }: { loaded: { gameMode: GameMode; list: QuestList; renderedAt: number } }) {
   const faq = questHubFaq(loaded.list);
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-8">
+    <div className={PAGE_COLUMN}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -32,18 +33,20 @@ export function QuestsHub({ loaded }: { loaded: { gameMode: GameMode; list: Ques
         ])}
       />
       <JsonLd data={faqPage(faq)} />
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Tarkov quests</h1>
-        <p className="max-w-3xl text-sm text-[#999]">
-          Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
-          remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP and PVE;
-          switch modes in the header. Keys for each map are on{" "}
-          <Link href="/keys" className="text-[#c8b384] underline underline-offset-2">
-            keys by map
-          </Link>
-          .
-        </p>
-      </header>
+      <PageHeader
+        title="Tarkov quests"
+        intro={
+          <>
+            Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
+            remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP, PVE and seasonal PVP;
+            switch modes in the header. Keys for each map are on{" "}
+            <Link href="/keys" className="text-accent-hi underline underline-offset-2">
+              keys by map
+            </Link>
+            .
+          </>
+        }
+      />
       <QuestsPageFromUrl initial={loaded} />
       <FaqSection id="quests-faq" title="Quest tracker questions" entries={faq} />
     </div>

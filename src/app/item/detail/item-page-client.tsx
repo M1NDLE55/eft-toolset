@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { trackUsage } from "@/app/lib/usage/track";
 import LoadingSkeleton from "@/app/components/item/loading-skeleton";
 import SimpleError from "@/app/components/global/error/simple-error";
@@ -10,9 +10,10 @@ import type { ComposedItem } from "@/app/lib/cache/types";
 import type { GameMode } from "@/components/game-mode/mode";
 import { addScoutedItem } from "@/app/lib/scouted-items/store";
 import { Button } from "@/components/ui/button";
-import { bestSell } from "@/app/lib/item-price";
+import { bestSell, FLEA_MARKET, fleaPrices } from "@/app/lib/item-price";
 import { summarizeNeeds } from "@/app/lib/item-needs";
-import { recordPrices, usePriceHistories } from "@/app/lib/price-history";
+import { recordPrices } from "@/app/lib/price-history";
+import { useMarketHistory } from "@/app/lib/prices/use-market-history";
 import { useGameMode } from "@/components/game-mode/context";
 import type { ItemWiki } from "@/app/lib/wiki/item-wiki";
 import { ItemPageView } from "@/app/components/item/item-view";
@@ -41,9 +42,14 @@ export function ItemPageClient({
   const loading = query.loading && !item;
   const itemName = reference.name ?? reference.slug;
   const [now] = useState(() => Date.now());
-  const history = usePriceHistories(gameMode, item ? [item.name] : [], hydrated);
   const liveItem = query.item;
   const livePrice = liveItem ? (bestSell(liveItem)?.price ?? null) : null;
+  const market = useMarketHistory(gameMode, item?.id, hydrated);
+  const live = useMemo(() => {
+    if (!liveItem) return null;
+    const traders = liveItem.sellFor.filter((offer) => offer.vendor.name !== FLEA_MARKET && offer.priceRUB > 0).map((offer) => offer.priceRUB);
+    return { flea: fleaPrices(liveItem)?.lowestListing ?? null, trader: traders.length > 0 ? Math.max(...traders) : null };
+  }, [liveItem]);
 
   useEffect(() => {
     if (liveItem && livePrice !== null) void recordPrices(gameMode, [{ name: liveItem.name, price: livePrice }]);
@@ -91,8 +97,8 @@ export function ItemPageClient({
           // A wiki page belongs to one item; ignore it if the page now shows another.
           wiki: wiki && initial?.item.id === item.id ? wiki : null,
           needs: summarizeNeeds(item),
-          history: liveItem ? history(liveItem.name) : [],
-          livePrice,
+          market,
+          live,
           now,
         }}
       />

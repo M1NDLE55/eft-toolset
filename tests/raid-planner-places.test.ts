@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import {
   findPlace,
   isInArea,
@@ -11,7 +11,7 @@ import {
   planArea,
   spawnZoneName,
   spawnZones,
-} from "@/app/lib/raid-planner/resolve";
+} from "@/app/lib/maps/resolve";
 import type { MapDetails, MapLock } from "@/app/lib/types/raidPlanner";
 
 const customs = mapConfigs.find((config) => config.key === "customs")!;

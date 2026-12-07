@@ -26,8 +26,8 @@ export function SyncStatus() {
     <>
       <div className="pointer-events-none fixed bottom-3 right-3 z-1100 flex flex-col items-end gap-2" aria-live="polite">
         {(offline || status.queued > 0) && (
-          <div className="pointer-events-auto flex items-center gap-2 border border-[#2a2a2a] bg-[#0c0c0c] px-3 py-2 text-xs text-[#bbb] shadow-lg">
-            {offline ? <CloudOff className="h-3.5 w-3.5 text-[#c8b384]" aria-hidden /> : <RefreshCw className={cn("h-3.5 w-3.5", status.syncing && "animate-spin")} aria-hidden />}
+          <div className="pointer-events-auto flex items-center gap-2 border border-line-2 bg-panel px-3 py-2 text-xs text-ink-body shadow-lg">
+            {offline ? <CloudOff className="h-3.5 w-3.5 text-accent-hi" aria-hidden /> : <RefreshCw className={cn("h-3.5 w-3.5", status.syncing && "animate-spin")} aria-hidden />}
             <span>
               {offline ? "Offline: changes will sync" : "Syncing"}
               {status.queued > 0 ? ` (${status.queued} queued)` : ""}
@@ -38,7 +38,7 @@ export function SyncStatus() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="pointer-events-auto flex items-center gap-2 border border-[#5a4a26] bg-[#16130b] px-3 py-2 text-xs font-bold text-[#e2c98a] shadow-lg hover:bg-[#1f1a0f] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+            className="pointer-events-auto flex items-center gap-2 border border-accent-muted bg-accent-wash px-3 py-2 text-xs font-bold text-accent-gold shadow-lg hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
           >
             <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
             {attention > 0 ? `${attention} change${attention === 1 ? "" : "s"} need${attention === 1 ? "s" : ""} attention` : `${notices.length} notice${notices.length === 1 ? "" : "s"}`}
@@ -56,15 +56,15 @@ export function SyncStatus() {
               <IssueRow key={record.key} record={record} />
             ))}
             {notices.map((notice) => (
-              <div key={notice.id} className="flex items-start gap-2 border border-[#1a1a1a] bg-[#0c0c0c] p-3 text-sm text-[#ccc]">
+              <div key={notice.id} className="flex items-start gap-2 border border-line bg-panel p-3 text-sm text-ink">
                 <span className="flex-1">{notice.body}</span>
-                <button type="button" title="Dismiss" className="text-[#888] hover:text-[#ddd]" onClick={() => void activeLibrary()?.dismissNotices([notice.id])}>
+                <button type="button" title="Dismiss" className="text-ink-muted hover:text-ink-strong" onClick={() => void activeLibrary()?.dismissNotices([notice.id])}>
                   <X className="h-4 w-4" aria-hidden />
                   <span className="sr-only">Dismiss</span>
                 </button>
               </div>
             ))}
-            {issues.length === 0 && notices.length === 0 && <p className="text-sm text-[#888]">Nothing needs your attention.</p>}
+            {issues.length === 0 && notices.length === 0 && <p className="text-sm text-ink-muted">Nothing needs your attention.</p>}
           </div>
         </DialogContent>
       </Dialog>
@@ -89,14 +89,14 @@ function IssueRow({ record }: { record: CachedRecord }) {
   const full = atBuildLimit || atGroupLimit;
   const quest = record.kind === "setting";
   return (
-    <div className="flex flex-col gap-2 border border-[#3a3326] bg-[#0c0c0c] p-3">
+    <div className="flex flex-col gap-2 border border-accent-line bg-panel p-3">
       <div className="text-sm">
-        <span className="text-3xs uppercase tracking-widest text-[#888]">{KIND_LABEL[record.kind]}</span>
-        <div className="font-bold text-[#ddd]">{name}</div>
+        <span className="text-3xs uppercase tracking-widest text-ink-muted">{KIND_LABEL[record.kind]}</span>
+        <div className="font-bold text-ink-strong">{name}</div>
       </div>
       {conflict?.type === "fields" && (
         <>
-          <p className="text-sm text-[#bbb]">
+          <p className="text-sm text-ink-body">
             Changed on another device. {describeFields(conflict.fields)}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -112,12 +112,12 @@ function IssueRow({ record }: { record: CachedRecord }) {
               </Button>
             )}
           </div>
-          {full && !quest && <p className="text-xs text-[#888]">Keep both needs room in your library: it saves your version as a copy.</p>}
+          {full && !quest && <p className="text-xs text-ink-muted">Keep both needs room in your library: it saves your version as a copy.</p>}
         </>
       )}
       {conflict?.type === "delete" && (
         <>
-          <p className="text-sm text-[#bbb]">This changed on another device. Delete anyway?</p>
+          <p className="text-sm text-ink-body">This changed on another device. Delete anyway?</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="destructive" onClick={() => library.keepMine(record.key)}>
               Delete anyway
@@ -130,7 +130,7 @@ function IssueRow({ record }: { record: CachedRecord }) {
       )}
       {problem && (
         <>
-          <p className="text-sm text-[#bbb]">Couldn&apos;t sync: {problem.message}</p>
+          <p className="text-sm text-ink-body">Couldn&apos;t sync: {problem.message}</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => library.retryProblem(record.key)}>
               Try again

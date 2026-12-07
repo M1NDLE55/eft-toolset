@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applySvgFloor, findFloorContainer } from "@/app/lib/raid-planner/map-svg";
+import { applySvgFloor, findFloorContainer } from "@/app/lib/maps/map-svg";
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg">
   <style>.land { fill: green }</style>

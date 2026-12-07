@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "@/app/lib/navigation/link";
-import { Badge, heading } from "@/app/components/quests/quest-bits";
+import { heading } from "@/app/components/quests/quest-bits";
 import { levelLabel } from "@/app/lib/quests/display";
-import type { ItemQuestAnyOf, ItemQuestKey, ItemQuestNeed, ItemQuests } from "@/app/lib/quests/item-quests";
+import type { ItemQuestKey, ItemQuests } from "@/app/lib/quests/item-quests";
 import type { QuestSummary } from "@/app/lib/quests/types";
 
 /** Rows shown before the rest fold into "Show more"; the folded ones stay in the page. */
 const SHOWN = 12;
-
-const count = (value: number) => value.toLocaleString("en-US");
 
 function QuestSection({ id, title, total, children }: { id: string; title: string; total: number; children: ReactNode }) {
   return (
@@ -17,7 +15,7 @@ function QuestSection({ id, title, total, children }: { id: string; title: strin
         <h2 id={id} className={heading}>
           {title}
         </h2>
-        <span className="text-3xs uppercase tracking-widest text-[#666]">
+        <span className="text-3xs uppercase tracking-widest text-ink-dim">
           {total} {total === 1 ? "quest" : "quests"}
         </span>
       </div>
@@ -34,7 +32,7 @@ function Rows<T>({ rows, render }: { rows: T[]; render: (row: T) => ReactNode })
       <ul className={list}>{rows.slice(0, SHOWN).map(render)}</ul>
       {rest.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-[#c8b384]">
+          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi">
             Show {rest.length} more
           </summary>
           <ul className={`${list} mt-2`}>{rest.map(render)}</ul>
@@ -48,84 +46,37 @@ function QuestTitle({ quest, name, hint }: { quest: QuestSummary; name: string; 
   const level = levelLabel(quest.minPlayerLevel);
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <Link href={`/quests/${quest.slug}`} className="text-sm text-[#ccc] underline-offset-2 hover:text-[#e6d9b8] hover:underline">
+      <Link href={`/quests/${quest.slug}`} className="text-sm text-ink underline-offset-2 hover:text-ink-title hover:underline">
         {name}
       </Link>
-      <span className="text-2xs text-[#777]">
+      <span className="text-2xs text-ink-low">
         {[quest.trader, level ?? "Any level", hint].filter(Boolean).join(" · ")}
       </span>
     </span>
   );
 }
 
-function FirBadge({ foundInRaid, total }: { foundInRaid: number; total: number }) {
-  if (foundInRaid === 0) return null;
-  const all = foundInRaid === total;
-  return (
-    <Badge title={all ? "Must be found in raid" : `${count(foundInRaid)} of them must be found in raid`}>
-      {all ? "FIR" : `${count(foundInRaid)} FIR`}
-    </Badge>
-  );
-}
-
-function AnyOfLine({ need }: { need: ItemQuestAnyOf }) {
-  return (
-    <span className="flex flex-wrap items-center gap-1.5 text-2xs text-[#888]">
-      <span className="font-semibold tabular-nums text-[#c8b384]">×{count(need.count)}</span>
-      {need.foundInRaid && <Badge title="Must be found in raid">FIR</Badge>}
-      <span>
-        any of {count(need.accepted)} accepted items{need.label ? `: ${need.label}` : ""}
-      </span>
-    </span>
-  );
-}
-
-function NeedRow(row: ItemQuestNeed) {
-  return (
-    <li key={row.quest.id} className="flex flex-col gap-1.5 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2">
-      <span className="flex items-start justify-between gap-3">
-        <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
-        {row.count > 0 && (
-          <span className="flex shrink-0 items-center gap-1.5">
-            <FirBadge foundInRaid={row.foundInRaid} total={row.count} />
-            <span className="font-semibold tabular-nums text-[#e6d9b8]">×{count(row.count)}</span>
-          </span>
-        )}
-      </span>
-      {row.anyOf.map((need, index) => (
-        <AnyOfLine key={index} need={need} />
-      ))}
-    </li>
-  );
-}
-
 function KeyRow(row: ItemQuestKey) {
   return (
-    <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2">
+    <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-line bg-panel px-3 py-2">
       <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
-      {row.maps.length > 0 && <span className="shrink-0 text-right text-2xs text-[#888]">{row.maps.join(", ")}</span>}
+      {row.maps.length > 0 && <span className="shrink-0 text-right text-2xs text-ink-muted">{row.maps.join(", ")}</span>}
     </li>
   );
 }
 
 /**
- * The quests that need an item and the quests that use it as a key, with links to their pages. The server page
- * renders it, so it's in the page whatever cards the visitor's layout shows.
+ * The quests that use an item as a key, with links to their pages. The server page renders it, so it's in
+ * the page whatever cards the visitor's layout shows. Quests that need the item handed over are the
+ * "Used in tasks" card's.
  */
 export function ItemQuestLinks({ quests }: { quests: ItemQuests }) {
-  if (quests.needed.length === 0 && quests.keys.length === 0) return null;
+  if (quests.keys.length === 0) return null;
   return (
     <div className="flex flex-col gap-6 pt-2">
-      {quests.needed.length > 0 && (
-        <QuestSection id="item-needed-for-quests" title="Needed for quests" total={quests.needed.length}>
-          <Rows rows={quests.needed} render={NeedRow} />
-        </QuestSection>
-      )}
-      {quests.keys.length > 0 && (
-        <QuestSection id="item-used-in-quests" title="Used in quests" total={quests.keys.length}>
-          <Rows rows={quests.keys} render={KeyRow} />
-        </QuestSection>
-      )}
+      <QuestSection id="item-used-in-quests" title="Used in quests" total={quests.keys.length}>
+        <Rows rows={quests.keys} render={KeyRow} />
+      </QuestSection>
     </div>
   );
 }

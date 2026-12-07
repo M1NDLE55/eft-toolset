@@ -16,10 +16,10 @@ export default function Accordion({
   const contentId = useId();
 
   return (
-    <div className="border-t border-[#1a1a1a] first:border-t-0">
+    <div className="border-t border-line first:border-t-0">
       <button
         type="button"
-        className="flex min-h-11 w-full items-center gap-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9a8866]"
+        className="flex min-h-11 w-full items-center gap-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={contentId}
@@ -27,7 +27,7 @@ export default function Accordion({
         <span className="flex min-w-0 flex-1 items-center gap-2">{title}</span>
         <ChevronDown
           aria-hidden
-          className={cn("h-4 w-4 shrink-0 text-[#888] transition-transform duration-200", isOpen && "rotate-180")}
+          className={cn("h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200", isOpen && "rotate-180")}
         />
       </button>
       <div

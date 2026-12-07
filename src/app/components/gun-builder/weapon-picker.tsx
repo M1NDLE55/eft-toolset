@@ -32,7 +32,7 @@ export function NewBuildDialog({ trigger }: { trigger: ReactNode }) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="flex h-[min(88dvh,780px)] max-w-2xl flex-col gap-3 p-4 sm:p-5">
         <DialogHeader className="pr-8 text-left">
-          <DialogTitle className="text-base font-black uppercase tracking-widest text-[#e6d9b8]">
+          <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             New build
           </DialogTitle>
           <DialogDescription>
@@ -91,7 +91,7 @@ function WeaponPicker() {
     <>
       <div className="grid gap-2 sm:grid-cols-[1fr_--spacing(56)]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
           <Input
             className="pl-9"
             value={search}
@@ -130,14 +130,14 @@ function WeaponPicker() {
         </div>
       )}
 
-      <p aria-live="polite" className="text-3xs font-bold uppercase tracking-widest text-[#666]">
+      <p aria-live="polite" className="text-3xs font-bold uppercase tracking-widest text-ink-dim">
         {loading ? "Loading weapons" : `${filtered.length} weapon${filtered.length === 1 ? "" : "s"}`}
       </p>
 
-      <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain border border-[#1a1a1a] bg-[#080808]">
+      <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain border border-line bg-base">
         {loading &&
           Array.from({ length: 7 }, (_, index) => (
-            <li key={index} className="flex items-center gap-3 border-t border-[#141414] p-3 first:border-t-0">
+            <li key={index} className="flex items-center gap-3 border-t border-raised-2 p-3 first:border-t-0">
               <span className="h-12 w-20 shrink-0 animate-shimmer" />
               <span className="h-4 flex-1 animate-shimmer" />
             </li>
@@ -147,18 +147,18 @@ function WeaponPicker() {
           return (
             <li
               key={gun.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#141414] px-3 py-2.5 first:border-t-0 sm:flex-nowrap sm:py-2"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-raised-2 px-3 py-2.5 first:border-t-0 sm:flex-nowrap sm:py-2"
               onPointerEnter={() => prefetch(gun, INTENT_DELAY_MS)}
               onPointerLeave={() => window.clearTimeout(intent.current)}
             >
-              <span className="flex h-10 w-16 shrink-0 items-center justify-center bg-[#050505] sm:h-12 sm:w-20">
+              <span className="flex h-10 w-16 shrink-0 items-center justify-center bg-well sm:h-12 sm:w-20">
                 {gun.gridImageLink && (
                   <Image src={gun.gridImageLink} alt="" width={80} height={48} className="h-full w-full object-contain p-0.5" />
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-sm font-semibold leading-snug text-[#ddd] sm:truncate">{gun.name}</span>
-                <span className="block truncate text-xs text-[#888]">{gun.shortName}</span>
+                <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink-strong sm:truncate">{gun.name}</span>
+                <span className="block truncate text-xs text-ink-muted">{gun.shortName}</span>
               </span>
               <span className="grid basis-full grid-cols-2 gap-2 sm:flex sm:basis-auto sm:gap-1.5">
                 {gun.defaultPresetId && (
@@ -190,7 +190,7 @@ function WeaponPicker() {
           );
         })}
         {!loading && !error && filtered.length === 0 && (
-          <li className="p-6 text-center text-sm text-[#888]">No weapons match “{search.trim()}”.</li>
+          <li className="p-6 text-center text-sm text-ink-muted">No weapons match “{search.trim()}”.</li>
         )}
       </ul>
     </>

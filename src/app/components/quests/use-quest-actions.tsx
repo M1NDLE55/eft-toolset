@@ -135,11 +135,11 @@ function NoticeBody({ notice, onDismiss }: { notice: QuestNotice; onDismiss: () 
     <p
       className={cn(
         "flex items-start justify-between gap-3 border px-3 py-2 text-sm",
-        notice.tone === "error" ? "border-red-900/60 bg-red-950/30 text-red-200" : "border-[#3a3326] bg-[#1a1610] text-[#d8c9a3]"
+        notice.tone === "error" ? "border-red-900/60 bg-red-950/30 text-red-200" : "border-accent-line bg-accent-wash text-ink-title"
       )}
     >
       <span>{notice.text}</span>
-      <button type="button" onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-[#888] hover:text-[#ccc]">
+      <button type="button" onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-ink-muted hover:text-ink">
         <X className="h-4 w-4" aria-hidden />
       </button>
     </p>

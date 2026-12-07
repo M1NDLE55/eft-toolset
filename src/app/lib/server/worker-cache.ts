@@ -7,7 +7,7 @@ import { normalisePageUrl } from "./page-query";
  * (src/server.ts), tiered across data centres, where the page cache (page-cache.ts) is one data
  * centre's. The Worker's own handler stays uncached and calls the entrypoint for the routes below,
  * with the cache key it builds here. Workers Caching keys on the path and query only, never on
- * cookies, so the key names the game mode itself: PVP and PVE never share an entry.
+ * cookies, so the key names the game mode itself: no two modes share an entry.
  *
  * The entrypoint renders through the page cache as before, so a miss here can still be a hit there,
  * and says how long this cache may keep each response in Cloudflare-CDN-Cache-Control (page-cache.ts):

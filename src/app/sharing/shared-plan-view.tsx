@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import ReconnectingWebSocket from "partysocket/ws";
 import { Eye } from "lucide-react";
-import { getMapConfig } from "@/app/lib/raid-planner/maps-config";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { applyOps, docFromContent, toRaidPlan, type PlanDoc } from "@/app/lib/sharing/plan-doc";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
 import type { ServerMessage } from "@/app/lib/durable/live-protocol";
-import { PlanEditor } from "@/app/components/raid-planner/plan-editor";
-import { overlayPanel } from "@/app/components/raid-planner/ui";
+import { PlanEditor } from "@/app/components/maps/plan-editor";
+import { overlayPanel } from "@/app/components/maps/ui";
 import { cn } from "@/lib/utils";
 import type { SharePreview } from "./share.server";
 
@@ -159,7 +159,7 @@ export function SharedPlanView({
   const [panelOpen, setPanelOpen] = useState(true);
   const raidPlan = toRaidPlan(viewer.doc, `shared-${code}`, { createdAt: 0, updatedAt: 0 });
   const config = getMapConfig(raidPlan.mapKey);
-  if (!config) return <p className="p-6 text-sm text-[#888]">This plan&apos;s map is no longer available.</p>;
+  if (!config) return <p className="p-6 text-sm text-ink-muted">This plan&apos;s map is no longer available.</p>;
   return (
     <div className="relative">
       <PlanEditor
@@ -170,8 +170,8 @@ export function SharedPlanView({
       <div className="pointer-events-none absolute bottom-3 left-1/2 z-1001 w-[min(28rem,calc(100%-1rem))] -translate-x-1/2">
         <div className={cn(overlayPanel, "pointer-events-auto flex flex-col gap-2 p-3")}>
           <button type="button" onClick={() => setPanelOpen((open) => !open)} className="flex items-center justify-between gap-2 text-left">
-            <span className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">Shared raid plan</span>
-            <span className="flex items-center gap-1 text-3xs uppercase tracking-widest text-[#888]">
+            <span className="text-2xs font-bold uppercase tracking-widest text-accent">Shared raid plan</span>
+            <span className="flex items-center gap-1 text-3xs uppercase tracking-widest text-ink-muted">
               <Eye className="h-3 w-3" aria-hidden />
               {viewer.ended ? "Ended" : viewer.live ? `Live · ${viewer.watching} watching` : "Updates every 15 s"}
             </span>

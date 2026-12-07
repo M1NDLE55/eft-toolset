@@ -7,7 +7,7 @@ import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { DEFAULT_MCP_LIMITS } from "@/app/lib/mcp/http";
 import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { parseSharedBuildInput } from "@/app/lib/builds/share-import";
-import { decodePlanSharePayload } from "@/app/lib/raid-planner/share";
+import { decodePlanSharePayload } from "@/app/lib/maps/share";
 import { encodeBuildSharePayload } from "@/app/lib/builds/share";
 import { decodeSharePayload } from "@/app/lib/share-codec";
 import { parseBackup } from "@/app/lib/storage/backup";
@@ -1276,7 +1276,7 @@ describe("MCP endpoint", () => {
   });
 
   it("warns when a plan link has points outside the map", async () => {
-    const { encodePlanSharePayload } = await import("@/app/lib/raid-planner/share");
+    const { encodePlanSharePayload } = await import("@/app/lib/maps/share");
     const payload = await encodePlanSharePayload({
       id: "plan",
       name: "Far away",

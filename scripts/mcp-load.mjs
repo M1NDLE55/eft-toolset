@@ -90,7 +90,7 @@ import { promisify } from "node:util";
 import { brotliCompress, constants as zlibConstants, gzipSync } from "node:zlib";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
-const MODES = ["regular", "pve"];
+const MODES = ["regular", "pve", "pvp-season"];
 const RESOURCES = [
   "items", "items_en", "tasks", "tasks_en", "traders", "traders_en",
   "barters", "crafts", "hideout", "hideout_en", "maps", "maps_en",
@@ -271,7 +271,10 @@ function pickN(list, min, max) {
   const n = min + Math.floor(Math.random() * (max - min + 1));
   return [...list].sort(() => Math.random() - 0.5).slice(0, Math.min(n, list.length));
 }
-const gameMode = () => (Math.random() < 0.7 ? "regular" : "pve");
+const gameMode = () => {
+  const roll = Math.random();
+  return roll < 0.6 ? "regular" : roll < 0.85 ? "pve" : "pvp-season";
+};
 
 const WORKLOADS = {
   search_items: () => ({ query: pick(SEARCH_QUERIES), gameMode: gameMode() }),

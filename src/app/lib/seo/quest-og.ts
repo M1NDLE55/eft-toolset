@@ -2,6 +2,7 @@ import { mapLabels, questName } from "@/app/lib/quests/display";
 import { platform } from "@/app/lib/server/platform";
 import { moneyLabel } from "@/app/lib/quests/shopping-list";
 import type { QuestDetail, QuestItemNeed } from "@/app/lib/quests/types";
+import { MODE_LABEL } from "@/components/game-mode/mode";
 import { plural } from "./format";
 import { rewardPhrases } from "./quests";
 
@@ -117,8 +118,8 @@ export function questOgContent(detail: QuestDetail): QuestOgContent {
     quest.kappaRequired ? "Kappa" : null,
     quest.lightkeeperRequired ? "Lightkeeper" : null,
     quest.faction ? `${quest.faction} only` : null,
-    // A quest only PVE has: the image would otherwise read as a PVP one.
-    detail.gameMode === "pve" ? "PVE" : null,
+    // A quest only PVE or seasonal PVP has: the image would otherwise read as a PVP one.
+    detail.gameMode === "regular" ? null : MODE_LABEL[detail.gameMode],
   ].filter((badge) => badge !== null);
   const objectives = detail.objectives.filter((objective) => !objective.optional).length;
   const items = itemsSection(detail);

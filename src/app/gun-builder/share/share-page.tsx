@@ -82,9 +82,9 @@ function ShareSkeleton() {
 function ShareError({ message }: { message: string }) {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
-      <AlertTriangle className="h-6 w-6 text-[#c8b384]" />
-      <h1 className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Can&apos;t open build</h1>
-      <p className="text-sm text-[#888]">{message}</p>
+      <AlertTriangle className="h-6 w-6 text-accent-hi" />
+      <h1 className="text-2xl font-black uppercase tracking-widest text-ink-title">Can&apos;t open build</h1>
+      <p className="text-sm text-ink-muted">{message}</p>
       <Button asChild variant="outline">
         <Link href="/gun-builder">Go to your builds</Link>
       </Button>
@@ -140,10 +140,10 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-4">
-      <p className="text-2xs font-bold uppercase tracking-widest text-[#9a8866]">{label}</p>
+      <p className="text-2xs font-bold uppercase tracking-widest text-accent">{label}</p>
 
-      <div className="flex items-center gap-4 border border-[#1a1a1a] bg-[#0c0c0c] p-3">
-        <span className="flex h-16 w-24 shrink-0 items-center justify-center bg-[#080808]">
+      <div className="flex items-center gap-4 border border-line bg-panel p-3">
+        <span className="flex h-16 w-24 shrink-0 items-center justify-center bg-base">
           {weapon?.gridImageLink ? (
             <Image src={weapon.gridImageLink} alt="" width={96} height={64} className="h-full w-full object-contain p-0.5" />
           ) : loading ? (
@@ -151,18 +151,18 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
           ) : null}
         </span>
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-black uppercase tracking-widest text-[#e6d9b8]">{name}</h1>
-          <p className="truncate text-sm text-[#888]">
+          <h1 className="truncate text-xl font-black uppercase tracking-widest text-ink-title">{name}</h1>
+          <p className="truncate text-sm text-ink-muted">
             {weapon?.name ?? (loading ? "Loading weapon…" : "Unknown weapon")} · {parts} part{parts === 1 ? "" : "s"}
           </p>
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-px border border-[#1a1a1a] bg-[#1a1a1a] sm:grid-cols-5">
+      <dl className="grid grid-cols-3 gap-px border border-line bg-line sm:grid-cols-5">
         {summary.map((entry) => (
-          <div key={entry.label} className="bg-[#0c0c0c] px-3 py-2">
-            <dt className="text-3xs font-bold uppercase tracking-widest text-[#888]">{entry.label}</dt>
-            <dd className="truncate text-sm font-black tabular-nums text-[#e6d9b8]">
+          <div key={entry.label} className="bg-panel px-3 py-2">
+            <dt className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{entry.label}</dt>
+            <dd className="truncate text-sm font-black tabular-nums text-ink-title">
               {loading ? <span className="mt-1 block h-4 w-12 animate-shimmer" /> : entry.value}
             </dd>
           </div>
@@ -170,17 +170,17 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
       </dl>
 
       {build.ammoId && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-[#1a1a1a] bg-[#0c0c0c] px-3 py-2 text-sm">
-          <span className="text-3xs font-bold uppercase tracking-widest text-[#888]">Ammo</span>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-panel px-3 py-2 text-sm">
+          <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Ammo</span>
           {ammo ? (
-            <ItemRundownLink item={ammo} prefetch={false} className="min-w-0 truncate text-[#ddd] hover:text-[#e6d9b8] hover:underline">
+            <ItemRundownLink item={ammo} prefetch={false} className="min-w-0 truncate text-ink-strong hover:text-ink-title hover:underline">
               {ammo.name}
             </ItemRundownLink>
           ) : (
-            <span className="text-[#888]">Loading…</span>
+            <span className="text-ink-muted">Loading…</span>
           )}
           {ammo && (
-            <span className="text-xs tabular-nums text-[#888]">
+            <span className="text-xs tabular-nums text-ink-muted">
               Pen {ammo.penetrationPower} · Dmg {formatDamage(ammo)}
             </span>
           )}
@@ -210,8 +210,8 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
       )}
 
       {parts > 0 && (
-        <section aria-label="Parts" className="border border-[#1a1a1a] bg-[#0c0c0c]">
-          <h2 className="border-b border-[#1a1a1a] px-3 py-2 text-3xs font-bold uppercase tracking-widest text-[#888]">
+        <section aria-label="Parts" className="border border-line bg-panel">
+          <h2 className="border-b border-line px-3 py-2 text-3xs font-bold uppercase tracking-widest text-ink-muted">
             Parts
           </h2>
           <ul>
@@ -220,10 +220,10 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
               return (
                 <li
                   key={node.id}
-                  className="flex items-center gap-3 border-t border-[#141414] px-3 py-1.5 first:border-t-0"
+                  className="flex items-center gap-3 border-t border-raised-2 px-3 py-1.5 first:border-t-0"
                   style={{ paddingLeft: 12 + Math.min(node.path.length - 1, 6) * 12 }}
                 >
-                  <span className="flex h-8 w-10 shrink-0 items-center justify-center bg-[#080808]">
+                  <span className="flex h-8 w-10 shrink-0 items-center justify-center bg-base">
                     {item?.gridImageLink && (
                       <Image src={item.gridImageLink} alt="" width={40} height={32} className="h-full w-full object-contain p-0.5" />
                     )}
@@ -233,14 +233,14 @@ export function SharedBuildPreview({ build, actions, label = "Shared build" }: {
                       <ItemRundownLink
                         item={item}
                         prefetch={false}
-                        className="block truncate text-sm text-[#ddd] hover:text-[#e6d9b8] hover:underline"
+                        className="block truncate text-sm text-ink-strong hover:text-ink-title hover:underline"
                       >
                         {item.name}
                       </ItemRundownLink>
                     ) : (
-                      <span className="block truncate text-sm text-[#ddd]">{loading ? "Loading…" : "Unavailable item"}</span>
+                      <span className="block truncate text-sm text-ink-strong">{loading ? "Loading…" : "Unavailable item"}</span>
                     )}
-                    {node.slot && <span className="block truncate text-3xs uppercase tracking-widest text-[#666]">{node.slot.name}</span>}
+                    {node.slot && <span className="block truncate text-3xs uppercase tracking-widest text-ink-dim">{node.slot.name}</span>}
                   </span>
                 </li>
               );

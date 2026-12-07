@@ -5,6 +5,7 @@ import { RouteError } from "./http";
 import { copyFromLink, libraryUrl } from "./link-routes";
 import { acceptInvite } from "./plan-service";
 import { recordRequestUsage } from "@/app/lib/usage/record";
+import { accountPlanPath } from "@/app/lib/maps/plan-kind";
 
 /**
  * Completes what a visitor started before signing in (§14.1, §14.2): the server derives where to go
@@ -26,7 +27,7 @@ export async function finishIntent(request: Request, userId: string, intent: Sig
     }
     const joined = await acceptInvite(env, userId, intent.code);
     if (joined.joined) recordRequestUsage(request, { name: "link.join" }, userId);
-    return `/raid-planner/p/${joined.planId}`;
+    return accountPlanPath(joined.planId, null, "raid");
   } catch (error) {
     return failure(error);
   }

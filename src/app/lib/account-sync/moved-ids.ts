@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 /**
  * Where builds and plans moved to: the "Move to your account" step gives each one a new id in the
  * account and removes the browser's copy, so an old page (`/gun-builder/<old id>`,
- * `/raid-planner/<old id>`) would find nothing. The step records old → new ids here, and those
+ * `/maps/sketch/<old id>`) would find nothing. The step records old → new ids here, and those
  * pages send the visitor on to the account's copy while signed in.
  */
 export const MOVED_IDS_KEY = "eft-toolset:moved-ids";
@@ -72,7 +72,7 @@ export function recordMoves(moves: readonly { kind: MovedKind; from: string; to:
 export function movedPath(ids: MovedIds, kind: MovedKind, id: string): string | null {
   const to = Object.hasOwn(ids[kind], id) ? ids[kind][id] : undefined;
   if (!to) return null;
-  return kind === "build" ? `/gun-builder/${encodeURIComponent(to)}` : `/raid-planner/p/${encodeURIComponent(to)}`;
+  return kind === "build" ? `/gun-builder/${encodeURIComponent(to)}` : `/maps/p/${encodeURIComponent(to)}`;
 }
 
 let snapshot: { raw: string | null; ids: MovedIds } | null = null;

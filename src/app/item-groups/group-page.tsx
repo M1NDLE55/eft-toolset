@@ -36,6 +36,8 @@ import { cn } from "@/lib/utils";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
 import { ShareGroup } from "@/app/components/sharing/share-group";
 import { useAccountView } from "@/app/lib/account-sync/account-session";
+import { GROUP_PAGE_SIZES, pageWindow, setGroupPageSize, useGroupPageSize, type GroupPageSize } from "@/app/lib/item-groups/page-size";
+import { GroupPagination } from "./group-pagination";
 
 type SortKey = "order" | "name" | "price" | "slot";
 
@@ -100,6 +102,14 @@ export function GroupPage() {
   const { gameMode } = useGameMode();
   const [now] = useState(() => Date.now());
   const history = usePriceHistories(gameMode, names, hydrated);
+  const storedPageSize = useGroupPageSize();
+  // When this browser can't save the page size, it still applies until the page is left.
+  const [unsavedPageSize, setUnsavedPageSize] = useState<GroupPageSize | null>(null);
+  const pageSize = unsavedPageSize ?? storedPageSize;
+  // The page belongs to the group it was chosen on, so opening another group starts at its first page.
+  const [paging, setPaging] = useState({ group: routeName, page: 1 });
+  const requestedPage = paging.group === routeName ? paging.page : 1;
+  const showPage = (page: number) => setPaging({ group: routeName, page });
 
   useEffect(() => {
     if (stale || items.length === 0) return;
@@ -114,7 +124,7 @@ export function GroupPage() {
 
   if (!hydrated) {
     return (
-      <div className="flex w-full max-w-4xl flex-col gap-4">
+      <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-12 w-full" />
         {Array.from({ length: 4 }, (_, index) => (
@@ -144,19 +154,21 @@ export function GroupPage() {
     sort.descending
   );
   const total = rows.reduce((sum, row) => sum + (row.price ?? 0), 0);
+  const view = pageWindow(rows.length, pageSize, requestedPage);
+  const pageRows = rows.slice(view.start, view.end);
 
   return (
-    <div className="flex w-full max-w-4xl min-w-0 flex-col gap-4">
+    <div className="flex w-full max-w-[min(56rem,var(--page-width))] min-w-0 flex-col gap-4">
       <Link
         href="/item-groups"
-        className="inline-flex w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-[#888] hover:text-[#ccc]"
+        className="inline-flex w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> All groups
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1">
-          <h1 className="truncate text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">{group.name}</h1>
+          <h1 className="truncate text-2xl font-black uppercase tracking-widest text-ink-title">{group.name}</h1>
           <NameDialog
             trigger={
               <Button variant="ghost" size="icon" aria-label="Rename group">
@@ -215,19 +227,19 @@ export function GroupPage() {
       )}
 
       {names.length === 0 ? (
-        <div className="flex flex-col items-center gap-1 border border-dashed border-[#2a2a2a] p-8 text-center">
-          <p className="font-semibold text-[#ccc]">This group is empty</p>
-          <p className="text-sm text-[#888]">Search above to add items.</p>
+        <div className="flex flex-col items-center gap-1 border border-dashed border-line-2 p-8 text-center">
+          <p className="font-semibold text-ink">This group is empty</p>
+          <p className="text-sm text-ink-muted">Search above to add items.</p>
         </div>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[#999]">
+            <p className="text-sm text-ink-mid">
               {names.length} item{names.length === 1 ? "" : "s"}
               {total > 0 && (
                 <>
                   {" · "}
-                  <span className="text-[#e6d9b8] tabular-nums">{Rubles.format(total)}</span> best total
+                  <span className="text-ink-title tabular-nums">{Rubles.format(total)}</span> best total
                 </>
               )}
             </p>
@@ -249,7 +261,7 @@ export function GroupPage() {
               {copied ? <Check className="text-emerald-400" /> : <ClipboardList />}
               {copied ? "Copied" : "Copy list"}
             </Button>
-            <div role="group" aria-label="Sort items" className="flex border border-[#2a2a2a]">
+            <div role="group" aria-label="Sort items" className="flex border border-line-2">
               {SORTS.map((option) => {
                 const active = sort.key === option.key;
                 return (
@@ -257,16 +269,17 @@ export function GroupPage() {
                     key={option.key}
                     type="button"
                     aria-pressed={active}
-                    onClick={() =>
+                    onClick={() => {
+                      showPage(1);
                       setSort((current) =>
                         current.key === option.key && option.key !== "order"
                           ? { key: option.key, descending: !current.descending }
                           : { key: option.key, descending: option.key === "price" || option.key === "slot" }
-                      )
-                    }
+                      );
+                    }}
                     className={cn(
                       "flex h-9 items-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors",
-                      active ? "bg-[#1a1712] text-[#e6d9b8]" : "text-[#888] hover:text-[#ccc]"
+                      active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
                     )}
                   >
                     {option.label}
@@ -279,39 +292,39 @@ export function GroupPage() {
             </div>
           </div>
 
-          <ul className="border border-[#1a1a1a] bg-[#0c0c0c]">
-            {rows.map((row) => (
-              <li key={row.name} className="flex items-center gap-3 border-t border-[#1a1a1a] px-3 py-2 first:border-t-0">
+          <ul className="border border-line bg-panel">
+            {pageRows.map((row) => (
+              <li key={row.name} className="flex items-center gap-3 border-t border-line px-3 py-2 first:border-t-0">
                 {row.image ? (
-                  <Image src={row.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 bg-[#111] object-contain" />
+                  <Image src={row.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 bg-raised object-contain" />
                 ) : (
-                  <span className="h-10 w-10 shrink-0 bg-[#111]" />
+                  <span className="h-10 w-10 shrink-0 bg-raised" />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                   <ItemRundownLink
                     item={{ name: row.name, normalizedName: row.slug }}
-                    className="min-w-0 flex-1 truncate text-sm text-[#ddd] hover:text-[#e6d9b8] hover:underline"
+                    className="min-w-0 flex-1 truncate text-sm text-ink-strong hover:text-ink-title hover:underline"
                   >
                     {row.name}
                   </ItemRundownLink>
                   <div className="flex items-center gap-3 text-xs tabular-nums sm:text-sm">
                     {row.data ? (
                       <>
-                        <span className="text-[#e6d9b8] sm:w-28 sm:text-right" title={row.vendor ?? undefined}>
+                        <span className="text-ink-title sm:w-28 sm:text-right" title={row.vendor ?? undefined}>
                           {row.price !== null ? Rubles.format(row.price) : "No buyer"}
-                          {row.vendor && <span className="ml-1 text-3xs uppercase text-[#777]">{row.vendor}</span>}
+                          {row.vendor && <span className="ml-1 text-3xs uppercase text-ink-low">{row.vendor}</span>}
                           <span className="ml-1.5">
                             <ChangeBadge points={history(row.name)} price={row.price} now={now} />
                           </span>
                         </span>
-                        <span className="text-[#888] sm:w-24 sm:text-right">
+                        <span className="text-ink-muted sm:w-24 sm:text-right">
                           {row.perSlot !== null && row.multiSlot ? `${Rubles.format(row.perSlot)}/slot` : ""}
                         </span>
                       </>
                     ) : loading || !error ? (
                       <Skeleton className="h-4 w-32" />
                     ) : (
-                      <span className="text-[#777]">Unavailable</span>
+                      <span className="text-ink-low">Unavailable</span>
                     )}
                   </div>
                 </div>
@@ -321,7 +334,7 @@ export function GroupPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open the wiki for ${row.name}`}
-                    className="hidden h-9 w-9 shrink-0 items-center justify-center text-[#888] hover:text-[#d4b86a] sm:flex"
+                    className="hidden h-9 w-9 shrink-0 items-center justify-center text-ink-muted hover:text-accent-gold sm:flex"
                   >
                     <ExternalLink className="h-4 w-4" />
                   </a>
@@ -330,13 +343,34 @@ export function GroupPage() {
                   type="button"
                   aria-label={`Remove ${row.name}`}
                   onClick={() => run(() => removeGroupItem(group.name, row.name))}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center text-[#777] transition-colors hover:text-red-300"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center text-ink-low transition-colors hover:text-red-300"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </li>
             ))}
           </ul>
+
+          {rows.length > GROUP_PAGE_SIZES[0] && (
+            <GroupPagination
+              count={rows.length}
+              size={pageSize}
+              page={view.current}
+              pages={view.pages}
+              start={view.start}
+              end={view.end}
+              onPage={showPage}
+              onSize={(size) => {
+                try {
+                  setGroupPageSize(size);
+                  setUnsavedPageSize(null);
+                } catch {
+                  setUnsavedPageSize(size);
+                }
+                showPage(1);
+              }}
+            />
+          )}
         </>
       )}
     </div>

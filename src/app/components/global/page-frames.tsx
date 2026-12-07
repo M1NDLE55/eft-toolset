@@ -1,18 +1,19 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapStageSkeleton } from "@/app/components/raid-planner/map-chrome";
+import { MapStageSkeleton } from "@/app/components/maps/map-chrome";
 import type { Metadata } from "@/app/lib/seo/metadata";
+import { PAGE_COLUMN, PAGE_MAIN } from "@/app/components/global/page-header";
 
 /** The frame of the reference pages: ammo, keys and quests. */
 export function ReferenceFrame({ children }: { children: ReactNode }) {
-  return <main className="flex min-w-0 flex-1 justify-center p-4 pb-10">{children}</main>;
+  return <main className={PAGE_MAIN}>{children}</main>;
 }
 
-/** The frame of the PVE flea market page. */
+/** The frame of the PVE and seasonal flea market pages. */
 export function FleaMarketFrame({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-w-0 flex-1 justify-center px-4 pb-10 pt-4">
-      <div className="flex w-full max-w-2xl flex-col gap-5">{children}</div>
+    <main className={PAGE_MAIN}>
+      <div className={PAGE_COLUMN}>{children}</div>
     </main>
   );
 }
@@ -20,7 +21,7 @@ export function FleaMarketFrame({ children }: { children: ReactNode }) {
 /** Shown while an item group opens. */
 export function ItemGroupSkeleton() {
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-4" aria-busy="true">
+    <div className="flex w-full max-w-[min(56rem,var(--page-width))] flex-col gap-4" aria-busy="true">
       <Skeleton className="h-10 w-64" />
       <Skeleton className="h-12 w-full" />
       {Array.from({ length: 4 }, (_, index) => (

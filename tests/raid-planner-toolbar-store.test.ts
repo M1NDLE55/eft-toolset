@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { TOOLBAR_STORE, updateToolbarPrefs } from "@/app/lib/raid-planner/toolbar-store";
+import { TOOLBAR_STORE, updateToolbarPrefs } from "@/app/lib/maps/toolbar-store";
 import { readStore } from "@/app/lib/storage/versioned-store";
 
 describe("raid planner toolbar preferences", () => {

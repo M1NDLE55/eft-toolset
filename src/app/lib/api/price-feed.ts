@@ -1,4 +1,5 @@
 import type { GameMode } from "@/components/game-mode/context";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import { platform, sharedAcrossRequests } from "@/app/lib/server/platform";
 import { canonicalJson, TARKOV_OPERATIONS } from "./operations";
 import { isPriceVersion } from "@/app/lib/prices/live-input";
@@ -559,7 +560,7 @@ export interface PriceFeedStatus {
 }
 
 /** What this instance holds of the feed. Makes no requests. */
-export function priceFeedStatus(gameModes: readonly GameMode[] = ["regular", "pve"]): PriceFeedStatus[] {
+export function priceFeedStatus(gameModes: readonly GameMode[] = GAME_MODES): PriceFeedStatus[] {
   const now = Date.now();
   const enabled = priceFeedOrigin() !== null;
   return gameModes.map((gameMode) => {

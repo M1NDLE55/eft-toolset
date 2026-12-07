@@ -86,7 +86,9 @@ export type WebEventName = {
 export const USAGE_OUTCOMES = ["ok", "error", "cancelled", "input_error", "upstream_error", "timeout", "crash", "refused"] as const;
 export type UsageOutcome = (typeof USAGE_OUTCOMES)[number];
 
-export const GAME_MODES = ["regular", "pve"] as const;
+import { GAME_MODES } from "@/components/game-mode/mode";
+
+export { GAME_MODES };
 
 /**
  * Why a page failed (page-error.ts): its data wasn't ready on the server (a render that ran out of
@@ -138,12 +140,13 @@ export interface UsageSubject {
  * or share link reaches the stats. tests/usage-stats.test.ts checks this against routeTree.gen.ts.
  */
 export const USAGE_ROUTES = [
-  "/", "/admin/stats", "/ammo", "/ammo/$caliber", "/credits", "/data", "/flea-market/pve",
+  "/", "/admin/stats", "/ammo", "/ammo/$caliber", "/credits", "/data", "/flea-market/pve", "/flea-market/seasonal",
   "/gun-builder", "/gun-builder/$build", "/gun-builder/$build/list", "/gun-builder/best",
   "/gun-builder/best/$weapon", "/gun-builder/compare", "/gun-builder/gunsmith", "/gun-builder/gunsmith/$task",
   "/gun-builder/share/$slug", "/item", "/item/$itemName", "/item-groups", "/item-groups/$group", "/join", "/keys",
-  "/keys/$map", "/mcp", "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/raid-planner",
-  "/raid-planner/$plan", "/raid-planner/map/$map", "/raid-planner/p/$planId", "/raid-planner/share/$slug",
+  "/keys/$map", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
+  "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/briefing", "/briefing/$plan", "/briefing/map/$map",
+  "/briefing/go", "/briefing/p/$planId",
   "/s/$code", "/settings",
 ] as const;
 export type UsageRoute = (typeof USAGE_ROUTES)[number] | "other";

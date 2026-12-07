@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planThumbnail } from "@/app/lib/raid-planner/thumbnail";
+import { planThumbnail } from "@/app/lib/maps/thumbnail";
 
 const config = { transform: [1, 0, 1, 0] as [number, number, number, number], coordinateRotation: 0 };
 const waypoint = (x: number, z: number) => ({ id: `${x},${z}`, position: { x, z } });

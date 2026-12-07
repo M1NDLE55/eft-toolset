@@ -18,8 +18,11 @@ import {
 
 const EMPTY_GUNS: GunListItem[] = [];
 
+// The mode whose items stand in while this mode's load: seasonal PVP's are much like PVP's.
+const OTHER_MODE: Record<GameMode, GameMode> = { regular: "pve", pve: "regular", "pvp-season": "regular" };
+
 function otherMode(gameMode: GameMode): GameMode {
-  return gameMode === "pve" ? "regular" : "pve";
+  return OTHER_MODE[gameMode];
 }
 
 export function useGunList() {

@@ -25,7 +25,7 @@ describe("the moved-id map", () => {
     ]);
     const ids = readMovedIds();
     expect(movedPath(ids, "build", "local-build")).toBe("/gun-builder/rec_build");
-    expect(movedPath(ids, "plan", "local-plan")).toBe("/raid-planner/p/plan_123");
+    expect(movedPath(ids, "plan", "local-plan")).toBe("/maps/p/plan_123");
     expect(movedPath(ids, "plan", "local-build")).toBeNull();
     expect(movedPath(ids, "build", "constructor")).toBeNull();
   });
@@ -65,11 +65,11 @@ describe("an old build or plan page", () => {
 
   it("goes on to the account's copy once the move recorded it", () => {
     act(() => root.render(<MovedOrMissing kind="plan" id="local-plan" />));
-    expect(host.textContent).toContain("Plan not found");
+    expect(host.textContent).toContain("Sketch not found");
     expect(replace).not.toHaveBeenCalled();
     // The move finishes while the page is open.
     act(() => recordMoves([{ kind: "plan", from: "local-plan", to: "plan_123" }]));
-    expect(replace).toHaveBeenCalledWith("/raid-planner/p/plan_123");
+    expect(replace).toHaveBeenCalledWith("/maps/p/plan_123");
   });
 
   it("keeps a build's sub-page", () => {

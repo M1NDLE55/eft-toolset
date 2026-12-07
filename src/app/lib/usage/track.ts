@@ -1,4 +1,5 @@
 import type { CrashName, CrashSite } from "./crash-detail";
+import type { GameMode } from "@/components/game-mode/mode";
 import { type DurationBucket, type NudgePlacement, type PageErrorKind, type UsageOutcome, type UsageRoute, type WebEventName } from "./catalog";
 
 /**
@@ -10,7 +11,7 @@ import { type DurationBucket, type NudgePlacement, type PageErrorKind, type Usag
 export interface TrackFields {
   /** The weapon or item's tarkov.dev id, or the map key, for events that name one. */
   subject?: string;
-  gameMode?: "regular" | "pve";
+  gameMode?: GameMode;
   outcome?: UsageOutcome;
   duration?: DurationBucket;
   route?: UsageRoute;

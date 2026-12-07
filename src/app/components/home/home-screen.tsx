@@ -8,6 +8,7 @@ import { ItemSearch } from "@/app/components/global/search/item-search";
 import { itemHref } from "@/app/lib/item-links";
 import { useHydrated } from "@/app/lib/storage/use-store";
 import { useScoutedItems } from "@/app/lib/scouted-items/store";
+import { SettingsLink } from "@/app/components/settings/settings-dialog";
 import { DEFAULT_HOME_LAYOUT, useHomeLayout, type HomeLayout } from "@/app/lib/settings/store";
 import {
   BuildsPanel,
@@ -38,17 +39,17 @@ function RecentChips() {
   if (!hydrated || items.length === 0) return null;
   return (
     <ul aria-label="Recently viewed items" className="flex flex-wrap items-center justify-center gap-2">
-      <li className="text-3xs font-bold uppercase tracking-widest text-[#9a8866]">Recent</li>
+      <li className="text-3xs font-bold uppercase tracking-widest text-accent">Recent</li>
       {items.slice(0, 6).map((item) => (
         <li key={item.name}>
           <Link
             href={itemHref(item)}
-            className="flex max-w-48 items-center gap-2 border border-[#1f1f1f] bg-[#0c0c0c] py-1 pl-1 pr-2.5 text-xs text-[#aaa] transition-colors hover:border-[#9a8866] hover:text-[#e6d9b8] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
+            className="flex max-w-48 items-center gap-2 border border-line bg-panel py-1 pl-1 pr-2.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
           >
             {item.gridImageLink ? (
               <Image src={item.gridImageLink} alt="" width={22} height={22} className="size-5.5 shrink-0 object-contain" />
             ) : (
-              <span className="size-5.5 shrink-0 bg-[#151515]" />
+              <span className="size-5.5 shrink-0 bg-raised-2" />
             )}
             <span className="truncate">{item.name}</span>
           </Link>
@@ -60,7 +61,7 @@ function RecentChips() {
 
 function Dashboard() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <HomeSearch />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <RecentItemsPanel limit={5} />
@@ -76,8 +77,8 @@ function SearchFirst() {
   return (
     <div className="flex w-full max-w-3xl flex-col items-center gap-5 pt-8 sm:pt-12">
       <Image src="/black-logo.svg" alt="" height={110} width={300} priority className="h-auto w-full max-w-75 invert" />
-      <p className="max-w-xl text-center text-sm text-[#999]">
-        Fast, free tools for Escape from Tarkov. Live tarkov.dev data for PVP and PVE, saved locally, shareable by link.
+      <p className="max-w-xl text-center text-sm text-ink-mid">
+        Fast, free tools for Escape from Tarkov. Live tarkov.dev data for PVP, PVE and seasonal PVP, saved locally, shareable by link.
       </p>
       <div className="w-full max-w-2xl">
         <HomeSearch autoFocus />
@@ -90,7 +91,7 @@ function SearchFirst() {
 
 function MarketBoard() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <HomeSearch />
       <MarketBoardPanels />
       <GroupsPanel />
@@ -101,19 +102,22 @@ function MarketBoard() {
 
 function MapsFirst() {
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-3 pt-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Where are you dropping?</p>
-          <p className="mt-1 text-sm text-[#888]">Open a map, or plan a route and share it with your squad.</p>
+    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
+      {/* The search sits beside the title while both fit on one line, and below it otherwise. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-[2_1_22rem]">
+          <p className="text-2xl font-black uppercase tracking-widest text-ink-title">Where are you dropping?</p>
+          <p className="mt-1 text-sm text-ink-muted">Open a map and draw on it, or brief a raid with your quests.</p>
         </div>
-        <div className="w-full md:max-w-sm">
+        <div className="max-w-sm min-w-0 flex-[1_1_20rem]">
           <HomeSearch placeholder="Search items" />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <MapsGrid />
-        <PlansPanel />
+      {/* Maps and sketches side by side while the maps get three columns and the panel its title
+          (em of the text-xs labels, so this follows Comfort's text size); otherwise stacked. */}
+      <div className="flex flex-wrap items-stretch gap-3 text-xs">
+        <MapsGrid className="min-w-0 flex-[2_1_35em]" />
+        <PlansPanel className="flex-[1_1_18em]" />
       </div>
       <ToolLinks compact />
     </div>
@@ -135,15 +139,17 @@ export function HomeScreen() {
   return (
     <main className="flex flex-1 flex-col items-center px-4 pb-12">
       <h1 className="sr-only">EFT Toolset: Escape from Tarkov flea market prices, interactive maps and gun builder</h1>
-      <Layout />
-      <div className="mt-4 flex w-full max-w-5xl justify-end">
-        <Link
-          href="/settings"
-          className="flex items-center gap-1.5 text-xs text-[#666] transition-colors hover:text-[#c8b384] focus-visible:outline-2 focus-visible:outline-[#9a8866]"
-        >
-          <Settings className="h-3.5 w-3.5" aria-hidden />
-          Customise home
-        </Link>
+      <div className="flex w-full max-w-(--page-width) flex-col items-center">
+        <Layout />
+        <div className="mt-4 flex w-full justify-end">
+          <SettingsLink
+            section="home-screen"
+            className="flex items-center gap-1.5 text-xs text-ink-dim transition-colors hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Settings className="h-3.5 w-3.5" aria-hidden />
+            Customise home
+          </SettingsLink>
+        </div>
       </div>
     </main>
   );

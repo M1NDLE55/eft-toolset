@@ -1,8 +1,10 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import type { ReactNode } from "react";
-import { mapConfigs } from "@/app/lib/raid-planner/maps-config";
-import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/raid-planner/map-chrome";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/maps/map-chrome";
 import wikiSnapshot from "../../../data/wiki/manifest.json";
+import { PAGE_COLUMN, PAGE_MAIN, PAGE_TEXT, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { cn } from "@/lib/utils";
 
 export const CREDITS_METADATA: Metadata = {
   title: "Credits",
@@ -12,7 +14,7 @@ export const CREDITS_METADATA: Metadata = {
 
 function External({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} rel="noopener noreferrer" className="text-[#9a8866] underline underline-offset-2 hover:text-[#e6d9b8]">
+    <a href={href} rel="noopener noreferrer" className="text-accent underline underline-offset-2 hover:text-ink-title">
       {children}
     </a>
   );
@@ -30,7 +32,7 @@ const sections: { heading: string; content: ReactNode }[] = [
         <p>
           Item, price, trader, quest, and map data comes from the free{" "}
           <External href="https://tarkov.dev/api/">tarkov.dev API</External> by{" "}
-          <External href="https://github.com/the-hideout">The Hideout</External>. The raid planner&apos;s map
+          <External href="https://github.com/the-hideout">The Hideout</External>. The interactive maps&apos;
           setup and place names are generated from tarkov.dev&apos;s{" "}
           <External href="https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json">maps.json</External>,
           and item images, map tiles, and map SVGs load from assets.tarkov.dev.
@@ -53,14 +55,14 @@ const sections: { heading: string; content: ReactNode }[] = [
     ),
   },
   {
-    heading: "Raid planner maps",
+    heading: "Interactive maps",
     content: (
       <>
         <p>
           The SVG maps of {mapNames((map) => map.strategy === "svg")} are by Shebuka, from{" "}
           <External href={SVG_MAP_SOURCE}>tarkov-dev-svg-maps</External>, licensed{" "}
           <External href={CC_BY_NC_SA_4}>CC BY-NC-SA 4.0</External>. Each map credits them the same way. We modify
-          them in two ways, noted on each map as &ldquo;Modified: floor visibility, recoloured&rdquo;: the planner
+          them in two ways, noted on each map as &ldquo;Modified: floor visibility, recoloured&rdquo;: the map
           shows only the floor you pick and fades or hides the others, and it draws the artwork in our own colour
           scheme (for example green land, grey rock and outlined buildings). We don&apos;t redraw the shapes, and
           your plan&apos;s markings, place names and map layers are drawn on separate layers on top.
@@ -136,7 +138,8 @@ const sections: { heading: string; content: ReactNode }[] = [
         <External href="https://react.dev/">React</External> (MIT), <External href="https://leafletjs.com/">Leaflet</External>{" "}
         (BSD-2-Clause), <External href="https://www.radix-ui.com/">Radix UI</External> (MIT), and{" "}
         <External href="https://lucide.dev/">Lucide</External> icons (ISC), set in{" "}
-        <External href="https://rsms.me/inter/">Inter</External> (SIL Open Font License). Our own code is{" "}
+        <External href="https://rsms.me/inter/">Inter</External>, <External href="https://github.com/IBM/plex">IBM Plex Sans</External>{" "}
+        and <External href="https://fonts.google.com/specimen/Rajdhani">Rajdhani</External> (SIL Open Font License). Our own code is{" "}
         <External href="https://github.com/M1NDLE55/eft-toolset">open source</External> under the GPL-3.0.
       </p>
     ),
@@ -145,20 +148,19 @@ const sections: { heading: string; content: ReactNode }[] = [
 
 export function CreditsPage() {
   return (
-    <main className="flex flex-1 justify-center p-4 pb-12">
-      <article className="flex w-full max-w-2xl flex-col gap-6">
-        <h1 className="pt-6 text-2xl font-black uppercase tracking-widest text-[#e6d9b8]">Credits</h1>
-        <p className="text-sm leading-relaxed text-[#bbb]">
-          EFT Toolset is built on other people&apos;s work. These are the sources we use, their licences, and how we
-          use them.
-        </p>
+    <main className={PAGE_MAIN}>
+      <article className={PAGE_COLUMN}>
+        <PageHeader
+          title="Credits"
+          intro="EFT Toolset is built on other people's work. These are the sources we use, their licences, and how we use them."
+        />
         <ol className="flex flex-col gap-5">
           {sections.map((section, index) => (
             <li key={section.heading} className="flex flex-col gap-1.5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#9a8866]">
+              <h2 className={SECTION_HEADING}>
                 {index + 1}. {section.heading}
               </h2>
-              <div className="flex flex-col gap-3 text-sm leading-relaxed text-[#bbb]">{section.content}</div>
+              <div className={cn("flex flex-col gap-3", PAGE_TEXT)}>{section.content}</div>
             </li>
           ))}
         </ol>

@@ -2,9 +2,9 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LayerPanel } from "@/app/components/raid-planner/layer-panel";
-import { LayerIcon } from "@/app/components/raid-planner/layer-icon";
-import type { LayerGroupOptions } from "@/app/lib/raid-planner/layer-options";
+import { LayerPanel } from "@/app/components/maps/layer-panel";
+import { LayerIcon } from "@/app/components/maps/layer-icon";
+import type { LayerGroupOptions } from "@/app/lib/maps/layer-options";
 
 const groups: LayerGroupOptions[] = [
   { name: "Points of interest", options: [{ id: "locks", label: "Locks", count: 12 }, { id: "hazards", label: "Hazards", count: 3 }] },

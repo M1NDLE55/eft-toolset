@@ -1,5 +1,9 @@
+"use client";
+
+import { useState, type PointerEvent } from "react";
 import { Rubles } from "@/app/lib/currency";
 import { changeSinceLastVisit, type PricePoint } from "@/app/lib/price-history";
+import { marketSeries, type MarketPoint } from "@/app/lib/prices/market-history";
 import { cn } from "@/lib/utils";
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -26,49 +30,153 @@ export function ChangeBadge({ points, price, now }: { points: readonly PricePoin
   );
 }
 
-/** The recorded points, without any from the last minute, ending at the live price. */
-export function trendSeries(points: readonly PricePoint[], price: number, now: number) {
-  return [...points.filter((point) => now - point.t > 60_000), { t: now, p: price }];
+const DAY_MS = 24 * 60 * 60_000;
+export const CHART_RANGES = [
+  { id: "24h", label: "24h", ms: DAY_MS },
+  { id: "7d", label: "7d", ms: 7 * DAY_MS },
+  { id: "30d", label: "30d", ms: 30 * DAY_MS },
+] as const;
+export type ChartRange = (typeof CHART_RANGES)[number]["id"];
+
+/** The page's current prices, to end the line at. */
+export interface LiveMarketPrice {
+  flea: number | null;
+  trader: number | null;
 }
 
-export function PriceTrend({ points, price, now }: { points: readonly PricePoint[]; price: number; now: number }) {
-  const series = trendSeries(points, price, now);
-  if (series.length < 2) return null;
-  const change = changeSinceLastVisit(points, price, now);
+const pointTime = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const startDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+/**
+ * The line a chart draws for a range: the recorded points within it, ending at the live price when
+ * the page has one newer than the last recording.
+ */
+export function marketChartSeries(points: readonly MarketPoint[], rangeMs: number, now: number, live: LiveMarketPrice | null) {
+  const { basis, points: line } = marketSeries(points);
+  const series = line.filter((point) => now - point.t <= rangeMs);
+  const current = live ? (basis === "flea" ? live.flea : live.trader) : null;
+  if (current !== null && current > 0 && (series.length === 0 || now - series[series.length - 1].t > 5 * 60_000)) series.push({ t: now, p: current });
+  return { basis, series };
+}
+
+/** An item's market history: the lowest flea listing (or best trader sell) over the last day, week or month. */
+export function MarketHistoryChart({ points, live, now }: { points: readonly MarketPoint[]; live: LiveMarketPrice | null; now: number }) {
+  const [range, setRange] = useState<ChartRange>("7d");
+  const [hover, setHover] = useState<number | null>(null);
+  const rangeMs = CHART_RANGES.find((entry) => entry.id === range)!.ms;
+  const { basis, series } = marketChartSeries(points, rangeMs, now, live);
+  const label = basis === "flea" ? "Lowest flea listing" : "Best trader sell";
+
+  const controls = (
+    <div className="flex gap-1" role="group" aria-label="Time range">
+      {CHART_RANGES.map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          aria-pressed={range === entry.id}
+          onClick={() => {
+            setRange(entry.id);
+            setHover(null);
+          }}
+          className={cn(
+            "h-7 border px-2 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+            range === entry.id ? "border-accent bg-accent-wash text-ink-title" : "border-line-2 text-ink-muted hover:text-ink"
+          )}
+        >
+          {entry.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (series.length < 2) {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-ink-muted">{label}</p>
+          {controls}
+        </div>
+        <p className="py-3 text-sm text-ink-muted">Not enough recorded prices in this range yet.</p>
+      </div>
+    );
+  }
+
   const values = series.map((point) => point.p);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const start = series[0].t;
-  const span = Math.max(1, now - start);
-  const range = Math.max(1, max - min);
-  const path = series
-    .map((point, index) => {
-      const x = ((point.t - start) / span) * 100;
-      const y = 28 - ((point.p - min) / range) * 24;
-      return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(" ");
-  const up = change ? change.ratio >= 0 : values.at(-1)! >= values[0];
+  const end = series[series.length - 1].t;
+  const span = Math.max(1, end - start);
+  const spread = max - min;
+  const x = (t: number) => ((t - start) / span) * 100;
+  // A price that never moved is drawn across the middle.
+  const y = (p: number) => (spread > 0 ? 36 - ((p - min) / spread) * 32 : 20);
+  const path = series.map((point, index) => `${index === 0 ? "M" : "L"}${x(point.t).toFixed(2)},${y(point.p).toFixed(2)}`).join(" ");
+  const first = series[0].p;
+  const last = series[series.length - 1].p;
+  const ratio = first > 0 ? (last - first) / first : 0;
+  const hovered = hover !== null ? series[hover] : null;
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const t = start + ((event.clientX - box.left) / Math.max(1, box.width)) * span;
+    let nearest = 0;
+    for (let index = 1; index < series.length; index += 1) {
+      if (Math.abs(series[index].t - t) < Math.abs(series[nearest].t - t)) nearest = index;
+    }
+    setHover(nearest);
+  };
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs text-[#888]">Best sell, as you&apos;ve seen it</p>
-        {change && (
-          <p className="text-xs text-[#999]">
-            <span className={cn("font-semibold tabular-nums", up ? "text-emerald-400" : "text-red-400")}>
-              {change.ratio > 0 ? "+" : ""}
-              {(change.ratio * 100).toFixed(1)}%
-            </span>{" "}
-            since {ago(change.since, now)}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-ink-muted">
+          {label}
+          {Math.abs(ratio) >= 0.0005 && (
+            <>
+              {" "}
+              <span className={cn("font-semibold tabular-nums", ratio > 0 ? "text-emerald-400" : "text-red-400")}>
+                {ratio > 0 ? "▲ +" : "▼ "}
+                {(ratio * 100).toFixed(1)}%
+              </span>
+            </>
+          )}
+        </p>
+        {controls}
+      </div>
+      <div className="relative h-14 w-full touch-none" onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={() => setHover(null)}>
+        <svg
+          viewBox="0 0 100 40"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full overflow-visible"
+          role="img"
+          aria-label={`${label} from ${Rubles.format(first)} to ${Rubles.format(last)} since ${startDate.format(start)}, between ${Rubles.format(min)} and ${Rubles.format(max)}`}
+        >
+          <path d={path} fill="none" stroke="var(--color-accent-hi)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {hovered && (
+          <>
+            <div className="pointer-events-none absolute inset-y-0 w-px bg-line-3" style={{ left: `${x(hovered.t)}%` }} />
+            <div
+              className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-accent-hi"
+              style={{ left: `${x(hovered.t)}%`, top: `${(y(hovered.p) / 40) * 100}%` }}
+            />
+            <div
+              role="status"
+              className={cn(
+                "pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap border border-line-2 bg-raised px-2 py-1 text-3xs shadow-lg",
+                x(hovered.t) > 60 ? "-translate-x-full" : ""
+              )}
+              style={{ left: `${x(hovered.t)}%` }}
+            >
+              <span className="font-semibold tabular-nums text-ink-strong">{Rubles.format(hovered.p)}</span>{" "}
+              <span className="text-ink-muted">{hover === series.length - 1 && hovered.t === now ? "now" : pointTime.format(hovered.t)}</span>
+            </div>
+          </>
         )}
       </div>
-      <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-12 w-full" role="img" aria-label={`Price ranged from ${Rubles.format(min)} to ${Rubles.format(max)}`}>
-        <path d={path} fill="none" stroke={up ? "#34d399" : "#f87171"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="flex justify-between text-3xs tabular-nums text-[#777]">
-        <span>{ago(start, now)}</span>
+      <div className="flex justify-between text-3xs tabular-nums text-ink-low">
+        <span>Since {startDate.format(start)}</span>
         <span>
           {Rubles.format(min)} – {Rubles.format(max)}
         </span>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GAME_MODES } from "@/components/game-mode/mode";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { tarkovDataStatus } from "@/app/lib/api/tarkov-server";
 import { priceFeedStatus } from "@/app/lib/api/price-feed";
@@ -30,7 +31,7 @@ export function registerStatusTools(server: McpServer, context: ToolContext) {
       annotations: { openWorldHint: false },
       outputSchema: getDataStatusOutput,
       inputSchema: {
-        gameMode: z.enum(["regular", "pve"]).optional().describe("Only this game mode; omit for both."),
+        gameMode: z.enum(GAME_MODES).optional().describe("Only this game mode; omit for all."),
       },
     },
     async ({ gameMode }) => {

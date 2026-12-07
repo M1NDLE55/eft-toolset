@@ -15,5 +15,6 @@ export const PRERENDERED_PAGES = [
   "/gun-builder",
   "/gun-builder/compare",
   "/item-groups",
-  "/raid-planner",
+  "/maps",
+  "/briefing",
 ] as const;

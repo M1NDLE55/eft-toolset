@@ -37,7 +37,7 @@ const UPSTREAM_PORT = Number(option("upstream-port", 8791));
 const SERVE_ONLY = args.includes("--serve-only");
 const MINUTE = 60_000 / SCALE;
 const HOUR = 60 * MINUTE;
-const MODES = ["regular", "pve"];
+const MODES = ["regular", "pve", "pvp-season"];
 const WATCHED_ITEM = "57347ca924597744596b4e71"; // Graphics card
 
 // The stand-in tarkov.dev ---------------------------------------------------------------------------
@@ -56,13 +56,14 @@ const basePrice = Object.fromEntries(MODES.map((mode) => [mode, items[mode].data
 
 const started = Date.now();
 // Last-Modified has whole seconds, which sped-up clocks would make a large part of a cycle: the
-// schedule keeps to whole real seconds (a simulated :00:30 for PVP and :01:00 for PVE at 30x).
+// schedule keeps to whole real seconds (a simulated :00:30 for PVP, :01:00 for PVE and :01:30 for seasonal PVP at 30x).
 const second = (ms) => Math.round(ms / 1000) * 1000;
 const base = started - (started % 1000);
 /** Each mode's schedule, in real milliseconds: changes at `phase + k * period`. */
 const schedules = {
   regular: { phase: base + second(30_000 / SCALE), period: second(10 * MINUTE) },
   pve: { phase: base + second(60_000 / SCALE), period: second(10 * MINUTE) },
+  "pvp-season": { phase: base + second(90_000 / SCALE), period: second(10 * MINUTE) },
 };
 const published = Object.fromEntries(MODES.map((mode) => [mode, []]));
 const bodies = new Map();

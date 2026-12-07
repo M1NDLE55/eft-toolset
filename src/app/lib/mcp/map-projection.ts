@@ -1,14 +1,14 @@
-import { floorAt, getFloorStack } from "@/app/lib/raid-planner/floors";
-import { getLayerGroups } from "@/app/lib/raid-planner/layer-options";
+import { floorAt, getFloorStack } from "@/app/lib/maps/floors";
+import { getLayerGroups } from "@/app/lib/maps/layer-options";
 import {
   describePosition,
   lockAreas,
   resolveMap,
   spawnZoneName,
   spawnZones,
-} from "@/app/lib/raid-planner/resolve";
+} from "@/app/lib/maps/resolve";
 import { normalizeText } from "@/app/lib/search/normalize-text";
-import type { GamePoint, MapConfig } from "@/app/lib/raid-planner/types";
+import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
 import type { GameMode, Read, ToolContext } from "./context";
 import { page } from "./schemas";
@@ -164,7 +164,7 @@ export async function describeMap(
     gameMode,
     key: config.key,
     name: config.name,
-    url: `${context.origin}/raid-planner/map/${config.key}`,
+    url: `${context.origin}/maps/${config.key}`,
     players: details.players,
     raidDurationMinutes: details.raidDuration,
     levels: getFloorStack(config).map((floor) => floor.name),

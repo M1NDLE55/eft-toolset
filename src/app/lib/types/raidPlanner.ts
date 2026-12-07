@@ -1,4 +1,4 @@
-import type { GamePoint } from "@/app/lib/raid-planner/types";
+import type { GamePoint } from "@/app/lib/maps/types";
 
 export type ExtractFaction = "pmc" | "scav" | "shared";
 
