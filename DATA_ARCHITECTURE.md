@@ -107,8 +107,8 @@ so each deploy starts empty and needs no purge. The log line for these routes ad
 `pageCache`. Another page joins by adding its route to `SHARED_CACHE_ROUTES`, once its HTML is shown
 to depend only on the game mode and the query parameters it reads.
 
-Pages whose HTML depends only on the code (`/`, `/credits`, the policy, `/mcp`, `/settings`, `/data`,
-`/gun-builder`, `/gun-builder/compare`, `/item-groups`, `/raid-planner`; see
+Pages whose HTML depends only on the code (`/`, `/credits`, the policy, `/mcp`, `/data`,
+`/gun-builder`, `/gun-builder/compare`, `/item-groups`, `/maps`, `/briefing`; see
 `src/app/lib/seo/prerendered-pages.ts`) are prerendered at build time and served as static assets
 without running the Worker. Their security headers, like every static file's, come from the
 `_headers` file the build writes (`src/app/lib/security/static-headers.ts`); the Worker sets the same
@@ -627,7 +627,7 @@ trigger; reads stay capped by size, time, and the MCP pool's concurrency limit.
 ### Website accounts
 
 The website itself needs no account, but people need somewhere to see, sign out of, and
-delete the account their AI assistants sign in with. The Settings page's Account section does
+delete the account their AI assistants sign in with. The Settings window's Account section does
 this with WorkOS's Node SDK (`src/app/lib/account/server.ts`), using the same WorkOS
 environment as the MCP endpoint, so a person has the same user id in both. It's on when
 `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, and `WORKOS_COOKIE_PASSWORD` are set.
@@ -663,8 +663,9 @@ development. A deployment on another hostname (the `workers.dev` URL before cuto
 
 In WorkOS, the environment needs `<site>/auth/callback` as a redirect URI (and
 `http://localhost:3000/auth/callback` for development, plus a wildcard for preview hostnames
-if previews should sign in), `<site>/settings` allowed as a sign-out redirect, and sign-up
-enabled in AuthKit.
+if previews should sign in), `<site>/settings` allowed as a sign-out redirect (Settings is a window now, and `/settings`
+forwards to the home page with it open at the section the fragment names), and sign-up enabled in
+AuthKit.
 
 ## Upstream resources
 

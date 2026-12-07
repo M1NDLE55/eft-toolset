@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { HomeLayout } from "@/app/lib/settings/store";
 import { cn } from "@/lib/utils";
 
-/** Small schematic drawings of each home screen layout, for the settings page. */
+/** Small schematic drawings of each home screen layout, for Settings. */
 
 const tile = "border border-line-2 bg-panel";
 

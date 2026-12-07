@@ -14,5 +14,5 @@ export function signInHref(placement: NudgePlacement, returnPath: string): strin
 
 /** The current page as a return path: path and query, never the fragment. */
 export function currentReturnPath(): string {
-  return typeof window === "undefined" ? "/settings" : `${window.location.pathname}${window.location.search}`;
+  return typeof window === "undefined" ? "/" : `${window.location.pathname}${window.location.search}`;
 }

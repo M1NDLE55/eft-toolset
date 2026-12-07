@@ -1,5 +1,6 @@
 import { SESSION_COOKIE, STATE_COOKIE } from "./cookies";
 import { DEFAULT_RETURN_PATH, safeReturnPath } from "@/app/lib/sharing/return-path";
+import { settingsPath } from "@/app/lib/settings/settings-path";
 import { sealState, unsealState, type SignInIntent, type SignInState } from "./sealed-state";
 import { verifyLinkCode } from "@/app/lib/sharing/link-code";
 import { finishIntent } from "@/app/lib/sharing/server/intents";
@@ -78,9 +79,9 @@ function setStateCookie(headers: Headers, sealed: string) {
  * sealed state so the finished sign-in is counted against it. Any other value is ignored.
  */
 export async function signIn(request: Request) {
-  const settings = new URL("/settings#account", appOrigin(request));
+  const settings = new URL(settingsPath("account"), appOrigin(request));
   if (!accountConfig() && !devAuthEnabled()) return redirect(settings);
-  if ((await accountRateLimited(request)) !== null) return redirect(new URL("/settings?account=busy#account", settings));
+  if ((await accountRateLimited(request)) !== null) return redirect(new URL(settingsPath("account", { account: "busy" }), settings));
   const params = new URL(request.url).searchParams;
   const placement = params.get("placement");
   const started = await startSignIn(request, {
@@ -138,8 +139,7 @@ async function landing(request: Request, userId: string, state: SignInState): Pr
     const destination = await finishIntent(request, userId, state.intent);
     return new URL(destination, origin);
   }
-  if (state.returnPath && state.returnPath !== DEFAULT_RETURN_PATH) return signedInReturn(state.returnPath, origin);
-  return new URL("/settings?account=signed-in#account", origin);
+  return signedInReturn(state.returnPath ?? DEFAULT_RETURN_PATH, origin);
 }
 
 /**
@@ -160,7 +160,7 @@ export async function authCallback(request: Request) {
     recordRequestUsage(request, { name: "account.sign_in", outcome, ...(placement ? { placement } : {}) }, userId);
   const done = (outcome: "error" | "busy") => {
     if (outcome === "error") record("error");
-    return clear(redirect(new URL(`/settings?account=${outcome}#account`, origin)));
+    return clear(redirect(new URL(settingsPath("account", { account: outcome }), origin)));
   };
   const password = statePassword();
   if ((!config && !devAuthEnabled()) || !password) return done("error");
@@ -267,12 +267,13 @@ export async function deleteAccount(request: Request) {
 
 /**
  * POST /api/account/sign-out: clears the session cookies and returns where to go next: AuthKit's
- * logout URL, which ends the WorkOS session too, or the settings page when there is no session.
+ * logout URL, which ends the WorkOS session too, or Settings when there is no session.
  * JSON rather than a redirect, because the site's form-action policy blocks a form that
  * redirects to another origin.
  */
 export async function signOut(request: Request) {
   if (!isSameOriginRequest(request)) return json({ error: "Forbidden." }, 403);
+  // The sign-out redirect registered with WorkOS: /settings forwards to the Settings window.
   const settings = new URL("/settings#account", appOrigin(request)).href;
   const config = accountConfig();
   if (!config) return setSessionCookies(json({ url: settings }), null);
@@ -307,7 +308,7 @@ export async function devSignIn(request: Request) {
   const name = url.searchParams.get("user") ?? "";
   const valid = devUserId(name) !== null;
   const returnPath = safeReturnPath(url.searchParams.get("return"));
-  const response = redirect(valid && returnPath !== DEFAULT_RETURN_PATH ? signedInReturn(returnPath, url.origin) : new URL(returnPath, url.origin));
+  const response = redirect(valid ? signedInReturn(returnPath, url.origin) : new URL(returnPath, url.origin));
   setCookie(response.headers, DEV_USER_COOKIE, valid ? name : "", { path: "/", sameSite: "lax", httpOnly: true, maxAge: valid ? 86_400 : 0 });
   setCookie(response.headers, SIGNED_IN_COOKIE, valid ? "1" : "", { path: "/", sameSite: "lax", maxAge: valid ? 86_400 : 0 });
   return response;

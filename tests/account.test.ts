@@ -140,7 +140,7 @@ describe("accounts off", () => {
     expect(await (await getAccount(request("/api/account"))).json()).toEqual({ configured: false, user: null });
     const response = await signIn(request("/auth/sign-in"));
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("http://localhost:3000/settings#account");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/?settings=account");
   });
 
   it("stays off with a cookie password shorter than 32 characters", async () => {
@@ -190,9 +190,9 @@ describe("accounts on", () => {
     };
     // The page reads account=signed-in to say the visitor is signed in.
     expect(await landing("/gun-builder/abc?tab=parts#frag")).toBe("http://localhost:3000/gun-builder/abc?tab=parts&account=signed-in");
-    expect(await landing("//evil.example/steal")).toBe("http://localhost:3000/settings?account=signed-in#account");
-    expect(await landing("https://evil.example")).toBe("http://localhost:3000/settings?account=signed-in#account");
-    expect(await landing("/admin/reports")).toBe("http://localhost:3000/settings?account=signed-in#account");
+    expect(await landing("//evil.example/steal")).toBe("http://localhost:3000/?settings=account&account=signed-in");
+    expect(await landing("https://evil.example")).toBe("http://localhost:3000/?settings=account&account=signed-in");
+    expect(await landing("/admin/reports")).toBe("http://localhost:3000/?settings=account&account=signed-in");
   });
 
   it("refuses a callback whose state cookie was altered or replayed with another state", async () => {
@@ -200,14 +200,14 @@ describe("accounts on", () => {
     const altered = cookie.slice(0, -2) + (cookie.endsWith("AA") ? "BB" : "AA");
     for (const [param, value] of [[state, altered], ["other", cookie]]) {
       const response = await callback(request(`/auth/callback?code=code_01&state=${param}`, { cookies: { [STATE_COOKIE]: value } }));
-      expect(response.headers.get("location")).toBe("http://localhost:3000/settings?account=error#account");
+      expect(response.headers.get("location")).toBe("http://localhost:3000/?settings=account&account=error");
     }
   });
 
   it("refuses a callback whose state doesn't match the cookie", async () => {
     for (const cookies of [{}, { [STATE_COOKIE]: "other" }] as Record<string, string>[]) {
       const response = await callback(request("/auth/callback?code=code_01&state=mine", { cookies }));
-      expect(response.headers.get("location")).toBe("http://localhost:3000/settings?account=error#account");
+      expect(response.headers.get("location")).toBe("http://localhost:3000/?settings=account&account=error");
       expect(setCookies(response).get(SESSION_COOKIE)).toBeUndefined();
     }
     expect(workosCalls.filter((call) => call.url.endsWith("/authenticate"))).toHaveLength(0);
@@ -216,7 +216,7 @@ describe("accounts on", () => {
   it("signs in: seals the session in an httpOnly cookie, sets the readable hint, and shows the account", async () => {
     const { state, cookie } = started(await signIn(request("/auth/sign-in")));
     const finished = await callback(request(`/auth/callback?code=code_01&state=${state}`, { cookies: { [STATE_COOKIE]: cookie } }));
-    expect(finished.headers.get("location")).toBe("http://localhost:3000/settings?account=signed-in#account");
+    expect(finished.headers.get("location")).toBe("http://localhost:3000/?settings=account&account=signed-in");
     const session = setCookies(finished).get(SESSION_COOKIE)!;
     expect(session).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
     expect(session.value).not.toContain("refresh_01");

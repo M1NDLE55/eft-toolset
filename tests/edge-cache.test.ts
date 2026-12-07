@@ -235,7 +235,7 @@ describe("page query parameters", () => {
     expect(normalised("/gun-builder/compare?b=2&a=1&x=3")).toBe("/gun-builder/compare?a=1&b=2");
     expect(normalised("/join?error=expired&fbclid=1")).toBe("/join?error=expired");
     expect(normalised("/s/AbC123?error=gone")).toBe("/s/AbC123?error=gone");
-    expect(normalised("/settings?account=signed-in&gclid=1")).toBe("/settings?account=signed-in");
+    expect(normalised("/?settings=account&account=signed-in&gclid=1")).toBe("/?account=signed-in&settings=account");
     // Filters belong to the quest list only.
     expect(normalised("/item/salewa?trader=Prapor")).toBe("/item/salewa");
   });

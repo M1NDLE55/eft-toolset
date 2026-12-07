@@ -91,7 +91,8 @@ Add, without removing anything Vercel uses until the cutover is done:
 - For local development with sign-in: `http://localhost:3000/auth/callback` (already there).
 - Sign-out redirect: the app returns to `<origin>/settings#account`, so
   `https://www.eft-toolset.com/settings` (already there), plus the same path on the `workers.dev`
-  origin for the test deploy.
+  origin for the test deploy. There's no Settings page any more: `/settings` forwards to the home
+  page with the Settings window open, so this address keeps working without a change in WorkOS.
 
 MCP sign-in is unchanged: AuthKit stays the authorization server, and tokens must still name
 `https://www.eft-toolset.com/api/mcp` as their audience, so existing connectors (Claude, ChatGPT,
@@ -137,8 +138,8 @@ an SPF TXT record. A Worker custom domain needs the zone on Cloudflare.
 5. For the apex: replace Vercel's `A` record with a proxied `AAAA eft-toolset.com 100::`, and
    add a Single Redirect rule: requests to `eft-toolset.com/*` → `https://www.eft-toolset.com/${1}`,
    308, keeping the query string. (Vercel did the same redirect.)
-6. Check: the home page, an item page, `/api/mcp` with your connector, `/sitemap.xml`, sign-in at
-   `/settings`, and the Worker's logs (`refresher_check` while the site is in use).
+6. Check: the home page, an item page, `/api/mcp` with your connector, `/sitemap.xml`, sign-in from
+   the Settings window, and the Worker's logs (`refresher_check` while the site is in use).
 7. When traffic has moved, remove the Vercel project's domains, then pause or delete the project.
    Remove the Upstash database if nothing else uses it.
 

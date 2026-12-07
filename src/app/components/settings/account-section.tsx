@@ -5,6 +5,7 @@ import { LogIn, LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { announceAccountChange } from "@/app/lib/account/signed-in";
+import { pageWithSettings } from "@/app/lib/settings/settings-dialog";
 import { activeLibrary, signOutOfAccountCache, useAccountView } from "@/app/lib/account-sync/account-session";
 import { openLibraryMigration, readBrowserLibrary } from "@/app/components/account/library-migration";
 import { Input } from "@/components/ui/input";
@@ -39,14 +40,22 @@ const RETURN_NOTICES: Record<string, Notice> = {
   busy: { tone: "error", text: "Too many requests. Wait a moment and try again." },
 };
 
+/**
+ * The notice taken from the address bar and not shown yet. Kept outside the component: the section
+ * can mount more than once while the page settles (the Settings window opening as the page
+ * hydrates), and a mount that goes before it has loaded the account would otherwise lose it.
+ */
+let untold: Notice = null;
+
 /** Reads ?account=… left by the sign-in routes once, then drops it from the address bar. */
 function takeReturnNotice(): Notice {
   const url = new URL(window.location.href);
   const outcome = url.searchParams.get("account");
-  if (!outcome) return null;
+  if (!outcome) return untold;
   url.searchParams.delete("account");
-  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-  return RETURN_NOTICES[outcome] ?? null;
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  untold = RETURN_NOTICES[outcome] ?? null;
+  return untold;
 }
 
 async function loadAccount(): Promise<AccountState> {
@@ -74,7 +83,10 @@ export function AccountSection() {
     void loadAccount().then((next) => {
       if (!active) return;
       setState(next);
-      if (returned) setNotice(returned);
+      if (returned) {
+        setNotice(returned);
+        untold = null;
+      }
     });
     return () => {
       active = false;
@@ -145,7 +157,8 @@ export function AccountSection() {
           </p>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <a href={signInHref("settings", "/settings")}>
+              {/* Back to this page, with the Settings window open again. */}
+              <a href={signInHref("settings", pageWithSettings("account"))}>
                 <LogIn /> Sign in or create account
               </a>
             </Button>

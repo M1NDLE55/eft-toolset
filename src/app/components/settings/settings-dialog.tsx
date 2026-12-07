@@ -9,16 +9,19 @@ import { SettingsNav, SettingsSectionBody, sectionTitle } from "@/app/components
 import {
   closeSettings,
   DEFAULT_SETTINGS_SECTION,
+  OPEN_SETTINGS_PARAM,
   openSettings,
+  settingsSection,
   showSettingsSection,
   useSettingsDialog,
   type SettingsSectionId,
 } from "@/app/lib/settings/settings-dialog";
+import { settingsPath } from "@/app/lib/settings/settings-path";
 
 /**
  * Settings as a window over the page, opened from the header (and anywhere else a SettingsLink is),
- * so changing a setting never leaves the page it's for. /settings is the same sections as a page,
- * for links from outside and the sign-in routes.
+ * so changing a setting never leaves the page it's for. It has no page of its own: a page loaded with
+ * ?settings=<section> opens it there, which is what links from outside and the sign-in routes use.
  */
 export function SettingsDialog() {
   const { open, section } = useSettingsDialog();
@@ -29,6 +32,20 @@ export function SettingsDialog() {
   useEffect(() => {
     if (shownAt.current !== pathname) closeSettings();
     shownAt.current = pathname;
+  }, [pathname]);
+
+  // ?settings=<section> (a settings link, or where a sign-in from the window returns to): open the
+  // window there, once. After this effect, so arriving at a page with it isn't taken for leaving.
+  // An old /settings#<section> address forwards here with its section in the fragment.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.get(OPEN_SETTINGS_PARAM);
+    if (asked === null) return;
+    const fromHash = settingsSection(url.hash.slice(1));
+    url.searchParams.delete(OPEN_SETTINGS_PARAM);
+    if (fromHash) url.hash = "";
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    openSettings(fromHash ?? settingsSection(asked) ?? DEFAULT_SETTINGS_SECTION);
   }, [pathname]);
 
   return (
@@ -80,24 +97,21 @@ const modified = (event: MouseEvent) => event.button !== 0 || event.metaKey || e
 
 /**
  * A link to a section of Settings. A plain click opens the Settings window over the page; opening it
- * in a new tab, or following it without JavaScript, goes to the /settings page. On that page it just
- * switches section.
+ * in a new tab goes to the home page with the window open there.
  */
 export function SettingsLink({
   section = DEFAULT_SETTINGS_SECTION,
   onClick,
   ...props
 }: { section?: SettingsSectionId } & Omit<LinkProps, "href">) {
-  const onPage = usePublicPathname() === "/settings";
   return (
     <Link
       prefetch={false}
-      scroll={!onPage}
       {...props}
-      href={`/settings#${section}`}
+      href={settingsPath(section)}
       onClick={(event) => {
         onClick?.(event);
-        if (event.defaultPrevented || modified(event) || onPage) return;
+        if (event.defaultPrevented || modified(event)) return;
         event.preventDefault();
         openSettings(section);
       }}

@@ -147,7 +147,7 @@ export const USAGE_ROUTES = [
   "/keys/$map", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
   "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/briefing", "/briefing/$plan", "/briefing/map/$map",
   "/briefing/go", "/briefing/p/$planId",
-  "/s/$code", "/settings",
+  "/s/$code",
 ] as const;
 export type UsageRoute = (typeof USAGE_ROUTES)[number] | "other";
 

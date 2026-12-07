@@ -1,3 +1,5 @@
+import { OPEN_SETTINGS_PARAM } from "@/app/lib/settings/settings-path";
+
 /**
  * Before Maps and Raid Briefing, /raid-planner was the interactive maps, so every old /raid-planner
  * URL goes to Maps: map pages, sketch share links, and saved plans (an account plan or one saved in
@@ -12,8 +14,19 @@ const MOVED: [RegExp, string][] = [
   [/^\/raid-planner\/?$/, "/maps"],
 ];
 
-/** The new path of a moved page (query kept; the browser keeps the #p= fragment), or null. */
+/**
+ * The new path of a moved page (query kept; the browser keeps the #p= fragment), or null. /settings
+ * was a page; Settings is now a window, so it opens over the home page at the section the
+ * fragment names (the browser keeps that too). The sign-out redirect registered with WorkOS is
+ * /settings#account, so this address has to keep working.
+ */
 export function legacyRedirect(url: URL): string | null {
+  if (/^\/settings\/?$/.test(url.pathname)) {
+    const next = new URL(url);
+    next.pathname = "/";
+    if (!next.searchParams.has(OPEN_SETTINGS_PARAM)) next.searchParams.set(OPEN_SETTINGS_PARAM, "account");
+    return next.href;
+  }
   for (const [pattern, target] of MOVED) {
     if (pattern.test(url.pathname)) {
       const next = new URL(url);

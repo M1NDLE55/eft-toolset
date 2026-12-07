@@ -22,7 +22,6 @@ import { Route as KeysRouteRouteImport } from './routes/keys/route'
 import { Route as MapsRouteRouteImport } from './routes/maps/route'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as QuestsRouteRouteImport } from './routes/quests/route'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AdminStatsRouteImport } from './routes/admin/stats'
 import { Route as AmmoIndexRouteImport } from './routes/ammo/index'
 import { Route as AmmoCaliberRouteImport } from './routes/ammo/$caliber'
@@ -121,11 +120,6 @@ const McpRoute = McpRouteImport.update({
 const QuestsRouteRoute = QuestsRouteRouteImport.update({
   id: '/quests',
   path: '/quests',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminStatsRoute = AdminStatsRouteImport.update({
@@ -314,7 +308,6 @@ export interface FileRoutesByFullPath {
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
   '/briefing/$plan': typeof BriefingPlanRoute
@@ -356,7 +349,6 @@ export interface FileRoutesByTo {
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
   '/briefing/$plan': typeof BriefingPlanRoute
@@ -407,7 +399,6 @@ export interface FileRoutesById {
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
   '/briefing/$plan': typeof BriefingPlanRoute
@@ -459,7 +450,6 @@ export interface FileRouteTypes {
     | '/data'
     | '/join'
     | '/mcp'
-    | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
     | '/briefing/$plan'
@@ -501,7 +491,6 @@ export interface FileRouteTypes {
     | '/data'
     | '/join'
     | '/mcp'
-    | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
     | '/briefing/$plan'
@@ -551,7 +540,6 @@ export interface FileRouteTypes {
     | '/data'
     | '/join'
     | '/mcp'
-    | '/settings'
     | '/admin/stats'
     | '/ammo/$caliber'
     | '/briefing/$plan'
@@ -602,7 +590,6 @@ export interface RootRouteChildren {
   DataRoute: typeof DataRoute
   JoinRoute: typeof JoinRoute
   McpRoute: typeof McpRoute
-  SettingsRoute: typeof SettingsRoute
   AdminStatsRoute: typeof AdminStatsRoute
   FleaMarketPveRoute: typeof FleaMarketPveRoute
   FleaMarketSeasonalRoute: typeof FleaMarketSeasonalRoute
@@ -701,13 +688,6 @@ declare module '@tanstack/react-router' {
       path: '/quests'
       fullPath: '/quests'
       preLoaderRoute: typeof QuestsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/stats': {
@@ -1103,7 +1083,6 @@ const rootRouteChildren: RootRouteChildren = {
   DataRoute: DataRoute,
   JoinRoute: JoinRoute,
   McpRoute: McpRoute,
-  SettingsRoute: SettingsRoute,
   AdminStatsRoute: AdminStatsRoute,
   FleaMarketPveRoute: FleaMarketPveRoute,
   FleaMarketSeasonalRoute: FleaMarketSeasonalRoute,

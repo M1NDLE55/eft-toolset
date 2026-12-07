@@ -35,13 +35,10 @@ const linkClass =
 export function SettingsNav({
   active,
   onSelect,
-  hrefs = false,
   className,
 }: {
   active: SettingsSectionId;
-  onSelect?: (section: SettingsSectionId) => void;
-  /** Link each section to its /settings#id address (on the page), rather than only switching to it. */
-  hrefs?: boolean;
+  onSelect: (section: SettingsSectionId) => void;
   className?: string;
 }) {
   return (
@@ -62,15 +59,9 @@ export function SettingsNav({
           );
           return (
             <li key={section.id} className="shrink-0">
-              {hrefs ? (
-                <Link href={`/settings#${section.id}`} replace scroll={false} prefetch={false} aria-current={current ? "page" : undefined} className={itemClass}>
-                  {content}
-                </Link>
-              ) : (
-                <button type="button" aria-current={current ? "page" : undefined} onClick={() => onSelect?.(section.id)} className={itemClass}>
-                  {content}
-                </button>
-              )}
+              <button type="button" aria-current={current ? "page" : undefined} onClick={() => onSelect(section.id)} className={itemClass}>
+                {content}
+              </button>
             </li>
           );
         })}

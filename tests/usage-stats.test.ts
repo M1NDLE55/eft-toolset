@@ -538,7 +538,7 @@ describe("the admin dashboard gate", () => {
     const unknown = await finish("placement=surprise&return=%2Fgun-builder%3Fsort%3Dname");
     expect(unknown.headers.get("location")).toBe(`${ORIGIN}/gun-builder?sort=name&account=signed-in`);
     // No return path: Settings, which already says the visitor signed in.
-    expect((await finish("placement=settings")).headers.get("location")).toBe(`${ORIGIN}/settings?account=signed-in#account`);
+    expect((await finish("placement=settings")).headers.get("location")).toBe(`${ORIGIN}/?settings=account&account=signed-in`);
     await flush();
     const placements = written.filter((point) => point.indexes[0] === "account.sign_in").map((point) => point.blobs[Number(USAGE_COLUMNS.placement.slice(4)) - 1]);
     expect(placements).toEqual(["plans-list", "", "settings"]);

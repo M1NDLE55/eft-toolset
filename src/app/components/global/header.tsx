@@ -48,8 +48,7 @@ export function Header() {
   const signedIn = useSignedInHint();
   const accountLabel = signedIn ? "Account" : "Sign in";
   const settings = useSettingsDialog();
-  const settingsShown = isActive(pathname, "/settings") || settings.open;
-
+  
   return (
     // The class names prefixed site- are what the Stash style reshapes into a left icon rail on wide
     // screens (src/app/appearance/stash.css). Classic, and Stash on narrow screens, is this top bar.
@@ -114,11 +113,10 @@ export function Header() {
           <SettingsLink
             aria-label="Settings"
             title="Settings"
-            aria-current={isActive(pathname, "/settings") ? "page" : undefined}
             data-open={settings.open || undefined}
             className={cn(
               "site-icon-link site-settings hidden h-10 w-10 items-center justify-center text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent lg:flex",
-              settingsShown ? "text-accent-hi" : "text-ink-muted hover:text-ink"
+              settings.open ? "text-accent-hi" : "text-ink-muted hover:text-ink"
             )}
           >
             <Settings className="site-settings-icon h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
@@ -150,12 +148,7 @@ export function Header() {
                   <SettingsLink section="account">{accountLabel}</SettingsLink>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="py-3">
-                  <SettingsLink
-                    aria-current={isActive(pathname, "/settings") ? "page" : undefined}
-                    className={cn(isActive(pathname, "/settings") && "text-accent-hi")}
-                  >
-                    Settings
-                  </SettingsLink>
+                  <SettingsLink>Settings</SettingsLink>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
