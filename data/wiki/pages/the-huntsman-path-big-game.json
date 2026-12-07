@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Big Game",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Big_Game",
-  "revisionId": 368315,
-  "lastEdited": "2026-11-20T20:18:47Z",
+  "revisionId": 369290,
+  "lastEdited": "2026-12-01T00:16:13Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,7 +11,9 @@
   "infobox": {
     "given by": "Jaeger",
     "location": "Streets of Tarkov",
-    "LL requirement": "2"
+    "LL requirement": "2",
+    "LL quests": "BEAR: 2, USEC: 0",
+    "previous": "BEAR: Accept The Huntsman Path - Justice, USEC: Accept The Huntsman Path - Trophy"
   },
   "sections": [
     {

@@ -1,8 +1,8 @@
 {
   "title": "12/70 6.5mm Express buckshot",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_6.5mm_Express_buckshot",
-  "revisionId": 322837,
-  "lastEdited": "2025-11-18T21:27:21Z",
+  "revisionId": 368945,
+  "lastEdited": "2026-11-28T21:52:37Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -28,11 +28,5 @@
     "node": "5d6e67fba4b9361bc73bc779",
     "id": "patron_12x70_buckshot_65"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

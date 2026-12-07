@@ -1,8 +1,8 @@
 {
   "title": ".50 AE Hawk JSP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.50_AE_Hawk_JSP",
-  "revisionId": 322731,
-  "lastEdited": "2025-11-18T21:12:44Z",
+  "revisionId": 369019,
+  "lastEdited": "2026-11-28T22:01:03Z",
   "kind": "ammo",
   "categories": [
     ".50 Action Express ammunition",
@@ -30,11 +30,6 @@
     "id": "patron_127x33_jsp"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "Quest rewards",
       "level": 2,

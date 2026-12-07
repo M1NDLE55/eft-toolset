@@ -1,8 +1,8 @@
 {
   "title": "Easy Money - Part 2",
   "url": "https://escapefromtarkov.fandom.com/wiki/Easy_Money_-_Part_2",
-  "revisionId": 365392,
-  "lastEdited": "2026-10-27T23:49:56Z",
+  "revisionId": 368571,
+  "lastEdited": "2026-11-24T10:57:41Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Ref",
     "previous": "Easy Money - Part 1",
-    "leads to": "Balancing - Part 1, Provide Viewership",
-    "reqkappa": "No"
+    "leads to": "Balancing - Part 1, Provide Viewership"
   },
   "sections": [
     {

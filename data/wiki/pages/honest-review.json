@@ -1,18 +1,17 @@
 {
   "title": "Honest Review",
   "url": "https://escapefromtarkov.fandom.com/wiki/Honest_Review",
-  "revisionId": 365526,
-  "lastEdited": "2026-10-27T23:52:11Z",
+  "revisionId": 369376,
+  "lastEdited": "2026-12-01T11:01:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Lighthouse",
     "given by": "BTR Driver",
-    "leads to": "I'm Something of a BTR Myself",
-    "reqkappa": "No"
+    "location": "Lighthouse",
+    "leads to": "I'm Something of a BTR Myself"
   },
   "sections": [
     {

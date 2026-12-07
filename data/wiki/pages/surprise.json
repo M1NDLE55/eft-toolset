@@ -1,8 +1,8 @@
 {
   "title": "Surprise",
   "url": "https://escapefromtarkov.fandom.com/wiki/Surprise",
-  "revisionId": 365862,
-  "lastEdited": "2026-10-27T23:58:00Z",
+  "revisionId": 368575,
+  "lastEdited": "2026-11-24T10:59:43Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,7 @@
   "infobox": {
     "given by": "Ref",
     "previous": "Balancing - Part 2",
-    "leads to": "Create a Distraction - Part 1",
-    "reqkappa": "No"
+    "leads to": "Create a Distraction - Part 1"
   },
   "sections": [
     {

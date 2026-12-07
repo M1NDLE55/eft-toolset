@@ -1,8 +1,8 @@
 {
   "title": ".50 BMG HP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.50_BMG_HP",
-  "revisionId": 331806,
-  "lastEdited": "2026-01-08T18:57:54Z",
+  "revisionId": 368960,
+  "lastEdited": "2026-11-28T21:57:34Z",
   "kind": "ammo",
   "categories": [
     ".50 BMG ammunition",
@@ -27,11 +27,5 @@
     "node": "67d41936f378a36c4706eeb9",
     "id": "patron_127x99_hp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

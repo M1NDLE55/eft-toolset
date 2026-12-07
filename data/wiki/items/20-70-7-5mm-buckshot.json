@@ -1,8 +1,8 @@
 {
   "title": "20/70 7.5mm buckshot",
   "url": "https://escapefromtarkov.fandom.com/wiki/20/70_7.5mm_buckshot",
-  "revisionId": 322829,
-  "lastEdited": "2025-11-18T21:26:27Z",
+  "revisionId": 368936,
+  "lastEdited": "2026-11-28T21:52:10Z",
   "kind": "ammo",
   "categories": [
     "20/70 ammunition",
@@ -27,11 +27,5 @@
     "node": "5a38ebd9c4a282000d722a5b",
     "id": "patron_20x70_buckshot"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

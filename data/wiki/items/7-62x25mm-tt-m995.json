@@ -1,8 +1,8 @@
 {
   "title": "7.62x25mm TT M995",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x25mm_TT_M995",
-  "revisionId": 331688,
-  "lastEdited": "2026-01-07T22:58:52Z",
+  "revisionId": 369036,
+  "lastEdited": "2026-11-28T22:03:12Z",
   "kind": "ammo",
   "categories": [
     "7.62x25mm Tokarev ammunition",
@@ -24,11 +24,5 @@
     "node": "68c15f77ed3d7df9220debd6",
     "id": "patron_762x25tt_timbs_995"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

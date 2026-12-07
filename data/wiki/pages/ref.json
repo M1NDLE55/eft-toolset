@@ -1,8 +1,8 @@
 {
   "title": "Ref",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ref",
-  "revisionId": 366056,
-  "lastEdited": "2026-10-28T00:18:05Z",
+  "revisionId": 369287,
+  "lastEdited": "2026-11-30T23:58:05Z",
   "kind": "trader",
   "categories": [
     "Traders"
@@ -52,7 +52,7 @@
     {
       "heading": "Item transfer service",
       "level": 2,
-      "text": "- After the completion of his quest To Great Heights! - Part 3, Ref offers item and currency transfers between the Arena and the main game for main characters.\n- After the completion of his quest Jack of All Trades, Ref offers item and currency transfers between the Arena and the main game for seasonal characters.\n\nThe following items can be transferred:\n- GP coins\n- Lega Medals\n- Roubles\n- Locked crates"
+      "text": "Ref offers item and currency transfers between the Arena and the main game to permanent characters after the quest To Great Heights! - Part 3 and to seasonal characters after the quest Jack of All Trades.\n\nThe following items can be transferred:\n- GP coins\n- Lega Medals\n- Roubles\n- Locked crates"
     },
     {
       "heading": "Daily transfer limits",
@@ -60,7 +60,7 @@
       "text": ""
     },
     {
-      "heading": "Main character",
+      "heading": "Permanent characters",
       "level": 5,
       "text": "- 350 GP coins\n- 5 Lega Medals\n- Roubles:\n  - ₽1,000,000 for \"Standard\" arena game edition\n  - ₽1,500,000 for \"Ryzhy\" arena game edition"
     },

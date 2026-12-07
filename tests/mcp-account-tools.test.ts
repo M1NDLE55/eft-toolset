@@ -150,6 +150,27 @@ describe("live raid plan tools", () => {
     expect(await rook.call("report_content", { plan: created.planId, reason: "other" }).catch((error: Error) => error.message)).toMatch(/your own plan/);
   });
 
+  it("explains how to edit a plan given its share link, an /s/ link, an invite, or its name, instead of a plan id", async () => {
+    const knight = await agent("knight");
+    // Without save, create_raid_plan returns only a share link: the plan is inside it.
+    const unsaved = await knight.call<{ shareLink: string; planId?: string }>("create_raid_plan", { map: "factory", name: "Factory run", route: [{ place: "Gate" }] });
+    expect(unsaved.planId).toBeUndefined();
+    const ops = [{ op: "add_waypoint", at: { x: 10, z: 10 } }];
+    const fromShareLink = await knight.fail("edit_raid_plan", { plan: unsaved.shareLink, ops });
+    expect(fromShareLink.error).toMatchObject({ code: "invalid_input" });
+    expect(fromShareLink.message).toMatch(/^That is a share link: the plan is stored inside the link.*copy_from_link.*save: true/);
+
+    // What the message says works: copy_from_link saves it, and its id takes the edit.
+    const copied = await knight.call<{ id: string }>("copy_from_link", { link: unsaved.shareLink });
+    expect((await knight.call<{ rev: number }>("edit_raid_plan", { plan: copied.id, ops })).rev).toBe(1);
+
+    const view = await knight.call<{ url: string }>("share_link", { type: "raid_plan", id: copied.id, access: "view" });
+    expect((await knight.fail("edit_raid_plan", { plan: view.url, ops })).message).toMatch(/^That is an \/s\/ link.*list_library/);
+    const invite = await knight.call<{ url: string }>("share_link", { type: "raid_plan", id: copied.id, access: "invite", role: "editor" });
+    expect((await knight.fail("edit_raid_plan", { plan: invite.url, ops })).message).toMatch(/^That is an invite link: accept it with join_raid_plan/);
+    expect((await knight.fail("edit_raid_plan", { plan: "Factory run", ops })).message).toMatch(/^Give an account plan's id.*list_library.*save: true/);
+  });
+
   it("returns limit errors with the limit and usage", async () => {
     const knight = await agent("knight");
     for (let index = 0; index < 20; index += 1) await knight.call("create_raid_plan", { map: "factory", name: `P${index}`, save: true });

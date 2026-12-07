@@ -1,8 +1,8 @@
 {
   "title": "9x18mm PM SP8 gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x18mm_PM_SP8_gzh",
-  "revisionId": 332629,
-  "lastEdited": "2026-01-18T17:46:12Z",
+  "revisionId": 369056,
+  "lastEdited": "2026-11-28T22:04:21Z",
   "kind": "ammo",
   "categories": [
     "9x18mm Makarov ammunition",
@@ -30,11 +30,5 @@
     "node": "5737218f245977612125ba51",
     "id": "patron_9x18pm_SP8_gzh"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

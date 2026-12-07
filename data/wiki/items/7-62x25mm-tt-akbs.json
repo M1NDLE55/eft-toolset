@@ -1,8 +1,8 @@
 {
   "title": "7.62x25mm TT AKBS",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x25mm_TT_AKBS",
-  "revisionId": 330501,
-  "lastEdited": "2025-12-31T18:21:19Z",
+  "revisionId": 369030,
+  "lastEdited": "2026-11-28T22:02:47Z",
   "kind": "ammo",
   "categories": [
     "7.62x25mm Tokarev ammunition",
@@ -30,11 +30,6 @@
     "id": "patron_762x25tt_akbs"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "Trivia",
       "level": 2,

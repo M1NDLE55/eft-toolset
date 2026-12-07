@@ -1,19 +1,18 @@
 {
   "title": "Snatch",
   "url": "https://escapefromtarkov.fandom.com/wiki/Snatch",
-  "revisionId": 368363,
-  "lastEdited": "2026-11-20T21:13:02Z",
+  "revisionId": 369345,
+  "lastEdited": "2026-12-01T10:40:42Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Lighthouse, Reserve",
     "given by": "Lightkeeper",
+    "location": "Lighthouse, Reserve",
     "previous": "Missing Informant (+10hr)",
-    "leads to": "Return the Favor (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Return the Favor (+10hr)"
   },
   "sections": [
     {

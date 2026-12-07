@@ -70,9 +70,29 @@ export function parseLink(input: string): ParsedLink {
   throw new InputError("That isn't a link this site makes: use an /s/ link, an invite (/join#…), a plan URL, or a share link.");
 }
 
+const ACCOUNT_PLAN_HELP =
+  "Give an account plan's id or its page URL (/maps/p/ or /briefing/p/): list_library lists the user's plans, and create_raid_plan with save: true returns a new one's planId.";
+
+/** What to do instead, for each kind of link that isn't an account plan. */
+const NOT_A_PLAN: Record<Exclude<ParsedLink["kind"], "plan">, string> = {
+  // create_raid_plan returns one of these unless save is true, so it is the link most often passed here.
+  "legacy-plan": "That is a share link: the plan is stored inside the link, not in an account, so it can't be changed live. To edit it, save it to the account with copy_from_link and use the id that returns, or call create_raid_plan again with the changes (save: true also makes it a live plan).",
+  share: `That is an /s/ link, which opens a view or copy of a plan, not the plan itself. ${ACCOUNT_PLAN_HELP} To edit someone else's plan, join it with their invite link (join_raid_plan).`,
+  code: `That is a link code, not a plan id. ${ACCOUNT_PLAN_HELP}`,
+  invite: "That is an invite link: accept it with join_raid_plan, then use the plan id it returns.",
+  "legacy-build": "That is a build link, not a raid plan.",
+};
+
 export function planIdOf(input: string) {
-  const parsed = parseLink(input);
-  if (parsed.kind !== "plan") throw new InputError("Give the plan's id or its page URL.");
+  let parsed: ParsedLink;
+  try {
+    parsed = parseLink(input);
+  } catch (error) {
+    // A plan name or other text: say what an account plan reference looks like, not every link this site makes.
+    if (error instanceof InputError) throw new InputError(ACCOUNT_PLAN_HELP);
+    throw error;
+  }
+  if (parsed.kind !== "plan") throw new InputError(NOT_A_PLAN[parsed.kind]);
   return parsed.planId;
 }
 

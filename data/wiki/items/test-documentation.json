@@ -1,11 +1,11 @@
 {
   "title": "Test documentation",
   "url": "https://escapefromtarkov.fandom.com/wiki/Test_documentation",
-  "revisionId": 367632,
-  "lastEdited": "2026-11-08T03:01:28Z",
+  "revisionId": 369122,
+  "lastEdited": "2026-11-28T23:25:18Z",
   "kind": "item",
   "categories": [
-    "BattlePass documents"
+    "Season 1 BattlePass documents"
   ],
   "redirects": [],
   "infobox": {
@@ -24,7 +24,7 @@
     {
       "heading": "Usage",
       "level": 2,
-      "text": "- Used to unlock rewards from the Season 1: KORD BREACH BattlePass."
+      "text": "- Used to unlock rewards from BattlePass Season 1."
     }
   ]
 }

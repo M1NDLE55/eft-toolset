@@ -1,8 +1,8 @@
 {
   "title": "TerraGroup Labs keycard (Green)",
   "url": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_keycard_(Green)",
-  "revisionId": 363823,
-  "lastEdited": "2026-10-09T21:24:48Z",
+  "revisionId": 369240,
+  "lastEdited": "2026-11-30T20:42:15Z",
   "kind": "key",
   "categories": [
     "Keycards"
@@ -15,8 +15,6 @@
     "weight": "0.01 kg",
     "grid": "1x1",
     "usage": "Unlocks the door to the laboratory block (G22) in The Lab.",
-    "loot xp": "60",
-    "exam xp": "10",
     "storage_wallet": "Yes",
     "storage_keytool": "No",
     "storage_doccase": "Yes",
@@ -94,7 +92,7 @@
     {
       "heading": "Behind the Lock",
       "level": 2,
-      "text": "- 3x Medcase\n- Loose Medical supplies on shelves and tables\n- Black keycard spawn location on the table next to the computer\n- Possible LEDX Skin Transilluminator in the metal containers\n- Possible Intelligence folder and TerraGroup \"Blue Folders\" materials spawn near the laptop\n- Possible Intelligence folder and TerraGroup \"Blue Folders\" materials spawn on the shelf next to the door to the side room\n- 2x Weapon box (4x4)\n- Loose Weapon mods and Ammunition on the shelf\n- A possible Weapons spawn on the front desk"
+      "text": "- 3x Medcase\n- 2x Weapon box (4x4)\n- Loose loot (Meds, Medical supplies, Stimulants, Weapon mods, )\n- Black keycard spawn location on the table next to the computer\n- Possible Intelligence folder and TerraGroup \"Blue Folders\" materials spawns near the laptop and on the shelf next the side room door\n- Weapon spawn on the front desk in the side room"
     },
     {
       "heading": "Crafting",

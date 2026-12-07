@@ -1,8 +1,8 @@
 {
   "title": "4.6x30mm FMJ SX ammo pack (40 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/4.6x30mm_FMJ_SX_ammo_pack_(40_pcs)",
-  "revisionId": 367149,
-  "lastEdited": "2026-11-02T23:09:35Z",
+  "revisionId": 368904,
+  "lastEdited": "2026-11-28T19:21:11Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,5 +14,11 @@
     "node": "657024cecfc010a0f5006a0a",
     "ID": "item_ammo_box_46x30_40_fmj_sx"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
 }

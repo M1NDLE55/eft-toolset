@@ -94,6 +94,15 @@ function facetFilter(facets: ItemFacets, category: string | undefined, caliber: 
   };
 }
 
+/** Each item's tarkov.dev types, so a weapon's short name means the weapon rather than its parts. */
+const typesIn = (facets: ItemFacets) => (item: CatalogItem) => facets.byId.get(item.id)?.types;
+
+/** The candidates or close names of an unmatched reference, for a caller that reads the error's JSON. */
+function unmatchedDetails(match: Exclude<ItemMatch, { status: "found" }>) {
+  if (match.status === "ambiguous") return { candidates: match.candidates };
+  return match.suggestions.length ? { didYouMean: match.suggestions } : undefined;
+}
+
 const itemListEntry = z.union([
   z.string().min(1).max(ITEM_REFERENCE_MAX),
   z.object({
@@ -179,9 +188,9 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
       },
     },
     async ({ item, gameMode, include }, { read, noteSubject }) => {
-      const index = await loadCatalogIndex(read, gameMode);
-      const match = matchItemReference(index, item);
-      if (match.status !== "found") throw new InputError(unmatchedMessage(item, match));
+      const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
+      const match = matchItemReference(index, item, { typesOf: typesIn(facets) });
+      if (match.status !== "found") throw new InputError(unmatchedMessage(item, match), unmatchedDetails(match));
       noteSubject({ kind: "item", id: match.item.id });
       const slug = match.item.normalizedName;
       const detail = await read(() =>
@@ -220,7 +229,8 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
       },
     },
     async ({ items, gameMode, sortBy, groupName, includeDiscordText }, { read }) => {
-      const index = await loadCatalogIndex(read, gameMode);
+      const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
+      const typesOf = typesIn(facets);
       const unresolved: string[] = [];
       const unmatched: { input: string; reason: "ambiguous" | "not found"; candidates: string[] }[] = [];
       const fuzzy: { input: string; matched: string; matchedBy: MatchKind; note: string }[] = [];
@@ -233,7 +243,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         const reference = typeof entry === "string" ? entry : entry.item;
         const input = echo(reference);
         const count = typeof entry === "string" ? 1 : entry.count;
-        const match = matches.get(reference) ?? matchItemReference(index, reference, { budget });
+        const match = matches.get(reference) ?? matchItemReference(index, reference, { budget, typesOf });
         matches.set(reference, match);
         if (match.status !== "found") {
           unresolved.push(input);

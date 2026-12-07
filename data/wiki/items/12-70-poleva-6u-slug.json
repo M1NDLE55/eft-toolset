@@ -1,8 +1,8 @@
 {
   "title": "12/70 Poleva-6u slug",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_Poleva-6u_slug",
-  "revisionId": 322844,
-  "lastEdited": "2025-11-18T21:27:41Z",
+  "revisionId": 368953,
+  "lastEdited": "2026-11-28T21:57:13Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -32,11 +32,5 @@
     "node": "5d6e689ca4b9361bc8618956",
     "id": "patron_12x70_slug_poleva_6u"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

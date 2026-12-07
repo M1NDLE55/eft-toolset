@@ -1,8 +1,8 @@
 {
   "title": "Arena BattlePass",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_BattlePass",
-  "revisionId": 367669,
-  "lastEdited": "2026-11-08T13:50:20Z",
+  "revisionId": 369230,
+  "lastEdited": "2026-11-30T18:59:12Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -19,7 +19,7 @@
     {
       "heading": "Introduction",
       "level": 1,
-      "text": "For the main game, see BattlePass.\n\nThe Arena BattlePass is a system in Escape from Tarkov: Arena that allows players to progress through tiers and earn rewards.\n\nAll progress and Battle Points within a season persist throughout game profile resets and Prestige. You can continue the BattlePass, the tactical maps and loot boxes from the same progress point.\n\nUnlocked tactical clothing is also immediately available in the main game, while other rewards, except weapon camouflages, become available for purchase on Ref."
+      "text": "For the main game, see BattlePass.\n\nThe Arena BattlePass is a system in Escape from Tarkov: Arena that allows players to progress through tiers and earn rewards.\n\nAll progress and Battle Points within a season persist through game profile resets and Prestige. You can continue the BattlePass, the tactical maps and the loot boxes from the same progress point.\n\nUnlocked tactical clothing is also immediately available in the main game, while other rewards, except weapon camouflages, become available for purchase on Ref."
     },
     {
       "heading": "Progression",

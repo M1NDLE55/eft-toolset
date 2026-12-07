@@ -1,8 +1,8 @@
 {
   "title": "9x19mm FMJ M882",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x19mm_FMJ_M882",
-  "revisionId": 356467,
-  "lastEdited": "2026-08-26T02:02:25Z",
+  "revisionId": 369054,
+  "lastEdited": "2026-11-28T22:04:15Z",
   "kind": "ammo",
   "categories": [
     "9x19mm Parabellum ammunition",
@@ -26,11 +26,5 @@
     "node": "64b7bbb74b75259c590fa897",
     "id": "patron_9x19_m882"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

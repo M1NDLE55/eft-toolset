@@ -1,18 +1,10 @@
 {
-  "fetchedAt": "2026-11-23T07:04:03.068Z",
+  "fetchedAt": "2026-12-07T07:03:28.692Z",
   "licence": {
     "name": "CC BY-NC-SA",
     "url": "https://www.fandom.com/licensing"
   },
   "images": {
-    "105_Room.png": {
-      "uploader": "Maskaplovitch",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:105_Room.png"
-    },
-    "105_door.png": {
-      "uploader": "Maskaplovitch",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:105_door.png"
-    },
     "14-4_dmg._Spawn.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:14-4_dmg._Spawn.png"
@@ -1149,22 +1141,6 @@
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:CarDealerOfficeInside.png"
     },
-    "Car_keys_spawn_1.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Car_keys_spawn_1.png"
-    },
-    "Car_keys_spawn_2.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Car_keys_spawn_2.png"
-    },
-    "Car_keys_spawn_3.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Car_keys_spawn_3.png"
-    },
-    "Car_keys_spawn_4.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Car_keys_spawn_4.png"
-    },
     "Carbon_Case_Location.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Carbon_Case_Location.png"
@@ -1336,22 +1312,6 @@
     "ClassifiedTechnologiesLocationMap.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:ClassifiedTechnologiesLocationMap.png"
-    },
-    "Collector_map_spawn_1.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Collector_map_spawn_1.png"
-    },
-    "Collector_map_spawn_2.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Collector_map_spawn_2.png"
-    },
-    "Collector_map_spawn_3.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Collector_map_spawn_3.png"
-    },
-    "Collector_map_spawn_4.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Collector_map_spawn_4.png"
     },
     "CommandersOffice.png": {
       "uploader": "Muhawi",
@@ -2149,34 +2109,6 @@
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:FlareSuccessNote.png"
     },
-    "Follow-Up_Examination_Factory_Spawn_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Factory_Spawn_1.png"
-    },
-    "Follow-Up_Examination_Factory_Spawn_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Factory_Spawn_2.png"
-    },
-    "Follow-Up_Examination_Factory_Spawn_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Factory_Spawn_3.png"
-    },
-    "Follow-Up_Examination_Lab_Spawn_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Lab_Spawn_1.png"
-    },
-    "Follow-Up_Examination_Lab_Spawn_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Lab_Spawn_2.png"
-    },
-    "Follow-Up_Examination_Lab_Spawn_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Lab_Spawn_3.png"
-    },
-    "Follow-Up_Examination_Lab_Spawn_4.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Follow-Up_Examination_Lab_Spawn_4.png"
-    },
     "Forge_a_Friendship_Spawn_1.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Forge_a_Friendship_Spawn_1.png"
@@ -2548,98 +2480,6 @@
     "Hall1.png": {
       "uploader": "Chapladeen",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Hall1.png"
-    },
-    "Halloween_Blind_the_Enemy_Customs_Camera_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Customs_Camera_1.png"
-    },
-    "Halloween_Blind_the_Enemy_Customs_Camera_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Customs_Camera_2.png"
-    },
-    "Halloween_Blind_the_Enemy_Customs_Camera_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Customs_Camera_3.png"
-    },
-    "Halloween_Blind_the_Enemy_Customs_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Customs_Map.png"
-    },
-    "Halloween_Blind_the_Enemy_Lighthouse_Camera_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Lighthouse_Camera_1.png"
-    },
-    "Halloween_Blind_the_Enemy_Lighthouse_Camera_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Lighthouse_Camera_2.png"
-    },
-    "Halloween_Blind_the_Enemy_Lighthouse_Camera_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Lighthouse_Camera_3.png"
-    },
-    "Halloween_Blind_the_Enemy_Lighthouse_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Lighthouse_Map.png"
-    },
-    "Halloween_Blind_the_Enemy_Reserve_Camera_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Reserve_Camera_1.png"
-    },
-    "Halloween_Blind_the_Enemy_Reserve_Camera_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Reserve_Camera_2.png"
-    },
-    "Halloween_Blind_the_Enemy_Reserve_Camera_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Reserve_Camera_3.png"
-    },
-    "Halloween_Blind_the_Enemy_Reserve_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Reserve_Map.png"
-    },
-    "Halloween_Blind_the_Enemy_Shoreline_Camera_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Shoreline_Camera_1.png"
-    },
-    "Halloween_Blind_the_Enemy_Shoreline_Camera_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Shoreline_Camera_2.png"
-    },
-    "Halloween_Blind_the_Enemy_Shoreline_Camera_3.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Shoreline_Camera_3.png"
-    },
-    "Halloween_Blind_the_Enemy_Shoreline_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Shoreline_Map.png"
-    },
-    "Halloween_Blind_the_Enemy_Woods_Camera_1.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Woods_Camera_1.png"
-    },
-    "Halloween_Blind_the_Enemy_Woods_Camera_2.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Woods_Camera_2.png"
-    },
-    "Halloween_Blind_the_Enemy_Woods_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Blind_the_Enemy_Woods_Map.png"
-    },
-    "Halloween_Coincidence?_Folder_Spawn.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Coincidence%3F_Folder_Spawn.png"
-    },
-    "Halloween_Coincidence?_Room.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Coincidence%3F_Room.png"
-    },
-    "Halloween_Coincidence?_Room_Map.png": {
-      "uploader": "EreshFR",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Coincidence%3F_Room_Map.png"
-    },
-    "Halloween_Unexpected_Help_Lighthouse_Spawn.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Halloween_Unexpected_Help_Lighthouse_Spawn.png"
     },
     "HealthCarePrivacyPart2Docs.png": {
       "uploader": "Mehabr",
@@ -3097,26 +2937,6 @@
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:In_the_Name_of_Humanity_Stashing_Location_Way_4.png"
     },
-    "InfectedBlackDivision.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:InfectedBlackDivision.png"
-    },
-    "InfectedCivilian.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:InfectedCivilian.png"
-    },
-    "InfectedLabTechnician.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:InfectedLabTechnician.png"
-    },
-    "InfectedPMC.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:InfectedPMC.png"
-    },
-    "InfectedTagilla.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:InfectedTagilla.png"
-    },
     "Informed_means_armed_overlook.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Informed_means_armed_overlook.png"
@@ -3325,14 +3145,6 @@
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Kostin.png"
     },
-    "Kruglov's_office_door.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Kruglov's_office_door.png"
-    },
-    "Kruglov's_office_map.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Kruglov's_office_map.png"
-    },
     "Lab_Key_testing_area_(weap.)_-_Outside.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Lab_Key_testing_area_(weap.)_-_Outside.png"
@@ -3344,10 +3156,6 @@
     "Lab_Managers_Location.png": {
       "uploader": "Sardukk",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Lab_Managers_Location.png"
-    },
-    "Lab_Round_Table_Map.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:Lab_Round_Table_Map.png"
     },
     "Labryrinth_missile_area_map.png": {
       "uploader": "Muhawi",
@@ -4108,10 +3916,6 @@
     "OverpopulationMap.png": {
       "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:OverpopulationMap.png"
-    },
-    "P23_office_map.png": {
-      "uploader": "Muhawi",
-      "filePage": "https://escapefromtarkov.fandom.com/wiki/File:P23_office_map.png"
     },
     "PKPM-Room.png": {
       "uploader": "Muhawi",
@@ -5990,7 +5794,7 @@
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:The_TerraGroup_Trail_-_Part_19_Lighthouse_Map.jpg"
     },
     "The_Ticket_Flowchart_by_Callsign_Smokey.png": {
-      "uploader": "Kay08x",
+      "uploader": "Muhawi",
       "filePage": "https://escapefromtarkov.fandom.com/wiki/File:The_Ticket_Flowchart_by_Callsign_Smokey.png"
     },
     "The_Ticket_Item_1156_Specification_Spawn.png": {

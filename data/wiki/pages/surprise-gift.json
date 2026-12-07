@@ -1,20 +1,19 @@
 {
   "title": "Surprise Gift",
   "url": "https://escapefromtarkov.fandom.com/wiki/Surprise_Gift",
-  "revisionId": 368411,
-  "lastEdited": "2026-11-20T23:13:14Z",
+  "revisionId": 369356,
+  "lastEdited": "2026-12-01T10:49:41Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Customs",
     "given by": "Lightkeeper",
+    "location": "Customs",
     "previous": "Accept Between Two Fires",
     "leads to": "Postponed Reward",
-    "related": "Between Two Fires, Decisions, Decisions",
-    "reqkappa": "No"
+    "related": "Between Two Fires, Decisions, Decisions"
   },
   "sections": [
     {

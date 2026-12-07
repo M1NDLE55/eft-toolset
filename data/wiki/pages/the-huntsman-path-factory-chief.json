@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Factory Chief",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Factory_Chief",
-  "revisionId": 368310,
-  "lastEdited": "2026-11-20T20:12:30Z",
+  "revisionId": 369289,
+  "lastEdited": "2026-12-01T00:14:19Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,7 +11,8 @@
   "infobox": {
     "given by": "Jaeger",
     "location": "Factory, Interchange",
-    "LL requirement": "2"
+    "LL requirement": "2",
+    "LL quests": "BEAR: 0, USEC: 4"
   },
   "sections": [
     {

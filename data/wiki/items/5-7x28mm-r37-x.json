@@ -1,8 +1,8 @@
 {
   "title": "5.7x28mm R37.X",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_R37.X",
-  "revisionId": 322819,
-  "lastEdited": "2025-11-18T21:23:34Z",
+  "revisionId": 369011,
+  "lastEdited": "2026-11-28T22:00:31Z",
   "kind": "ammo",
   "categories": [
     "5.7x28mm FN Ammuntion",
@@ -29,11 +29,5 @@
     "node": "5cc86840d7f00c002412c56c",
     "id": "patron_57x28_r37x"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

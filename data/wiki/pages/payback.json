@@ -1,19 +1,18 @@
 {
   "title": "Payback",
   "url": "https://escapefromtarkov.fandom.com/wiki/Payback",
-  "revisionId": 368361,
-  "lastEdited": "2026-11-20T21:12:52Z",
+  "revisionId": 369347,
+  "lastEdited": "2026-12-01T10:42:13Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Reserve",
     "given by": "Lightkeeper",
+    "location": "Reserve",
     "previous": "Return the Favor (+10hr)",
-    "leads to": "Provocation (+10hr)",
-    "reqkappa": "No"
+    "leads to": "Provocation (+10hr)"
   },
   "sections": [
     {

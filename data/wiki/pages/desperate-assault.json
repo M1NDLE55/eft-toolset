@@ -1,8 +1,8 @@
 {
   "title": "Desperate Assault",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desperate_Assault",
-  "revisionId": 367892,
-  "lastEdited": "2026-11-12T20:34:24Z",
+  "revisionId": 368716,
+  "lastEdited": "2026-11-24T14:03:05Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -12,7 +12,7 @@
     "location": "The Lab",
     "given by": "Mechanic",
     "previous": "Final Stretch, or, Consequences of Our Decisions",
-    "leads to": "Stay Clear of Blast Zone, Break the Chain",
+    "leads to": "Break the Chain, Stay Clear of Blast Zone",
     "reqkappa": "No"
   },
   "sections": [

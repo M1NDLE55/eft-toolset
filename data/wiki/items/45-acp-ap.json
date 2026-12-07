@@ -1,8 +1,8 @@
 {
   "title": ".45 ACP AP",
   "url": "https://escapefromtarkov.fandom.com/wiki/.45_ACP_AP",
-  "revisionId": 343611,
-  "lastEdited": "2026-05-08T18:18:58Z",
+  "revisionId": 369025,
+  "lastEdited": "2026-11-28T22:01:18Z",
   "kind": "ammo",
   "categories": [
     ".45 ACP ammunition",
@@ -30,11 +30,5 @@
     "node": "5efb0cabfb3e451d70735af5",
     "id": "patron_1143x23_acp_ap"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

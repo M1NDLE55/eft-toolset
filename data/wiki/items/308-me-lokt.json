@@ -1,8 +1,8 @@
 {
   "title": ".308 ME LOKT",
   "url": "https://escapefromtarkov.fandom.com/wiki/.308_ME_LOKT",
-  "revisionId": 326758,
-  "lastEdited": "2025-12-05T20:01:24Z",
+  "revisionId": 368963,
+  "lastEdited": "2026-11-28T21:57:43Z",
   "kind": "ammo",
   "categories": [
     ".308 Merlin Express ammunition",
@@ -29,11 +29,5 @@
     "node": "67c540cfb032bbdb530201b8",
     "id": "patron_784x49_lokt"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

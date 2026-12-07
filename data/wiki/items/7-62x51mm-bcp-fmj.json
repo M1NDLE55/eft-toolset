@@ -1,8 +1,8 @@
 {
   "title": "7.62x51mm BCP FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x51mm_BCP_FMJ",
-  "revisionId": 326414,
-  "lastEdited": "2025-12-01T23:05:27Z",
+  "revisionId": 368966,
+  "lastEdited": "2026-11-28T21:57:51Z",
   "kind": "ammo",
   "categories": [
     "7.62x51mm NATO ammunition",
@@ -26,11 +26,5 @@
     "node": "5e023e53d4353e3302577c4c",
     "id": "patron_762x51_bpz_fmj"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "9x19mm Green Tracer",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x19mm_Green_Tracer",
-  "revisionId": 322755,
-  "lastEdited": "2025-11-18T21:14:26Z",
+  "revisionId": 369052,
+  "lastEdited": "2026-11-28T22:04:11Z",
   "kind": "ammo",
   "categories": [
     "9x19mm Parabellum ammunition",
@@ -30,11 +30,5 @@
     "node": "5c3df7d588a4501f290594e5",
     "id": "patron_9x19_GT"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

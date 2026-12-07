@@ -1,8 +1,8 @@
 {
   "title": "20/70 flechette",
   "url": "https://escapefromtarkov.fandom.com/wiki/20/70_flechette",
-  "revisionId": 322825,
-  "lastEdited": "2025-11-18T21:26:17Z",
+  "revisionId": 368932,
+  "lastEdited": "2026-11-28T21:51:57Z",
   "kind": "ammo",
   "categories": [
     "20/70 ammunition",
@@ -27,11 +27,5 @@
     "node": "6601380580e77cfd080e3418",
     "id": "patron_20x70_flechette"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

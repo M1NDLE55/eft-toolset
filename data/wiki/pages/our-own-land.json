@@ -1,8 +1,8 @@
 {
   "title": "Our Own Land",
   "url": "https://escapefromtarkov.fandom.com/wiki/Our_Own_Land",
-  "revisionId": 367044,
-  "lastEdited": "2026-11-02T20:56:34Z",
+  "revisionId": 368480,
+  "lastEdited": "2026-11-22T19:34:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,6 @@
   "redirects": [],
   "infobox": {
     "given by": "Prapor",
-    "location": "Lighthouse",
     "LL requirement": "3",
     "LL quests": "3"
   },

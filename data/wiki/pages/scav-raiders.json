@@ -1,8 +1,8 @@
 {
   "title": "Scav Raiders",
   "url": "https://escapefromtarkov.fandom.com/wiki/Scav_Raiders",
-  "revisionId": 364687,
-  "lastEdited": "2026-10-18T14:34:39Z",
+  "revisionId": 368783,
+  "lastEdited": "2026-11-25T19:33:42Z",
   "kind": "character",
   "categories": [
     "Factions"
@@ -36,7 +36,7 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "Seasonal change: Scav Raiders are substituted by Black Division on The Lab and only spawn on Reserve.\nScav Raiders naturally spawn throughout the Lab location, as well as having a chance to spawn upon activating any of the extraction switches, roaming towards the activation location.\nThey can also be encountered on Reserve, in the command area of the underground tunnel system at the start of a raid, and additional ones may appear after the \"D-2\" extraction power switch has been activated. The arrival of the train may also spawn them at the train yard. Additionally, pulling the \"Bunker hermetic door\" extraction lever may spawn them at the train yard."
+      "text": "Seasonal change: Scav Raiders are substituted by Black Division in The Lab and only spawn on Reserve.\nScav Raiders naturally spawn throughout the Lab location, as well as having a chance to spawn upon activating any of the extraction switches, roaming towards the activation location.\nThey can also be encountered on Reserve, in the command area of the underground tunnel system at the start of a raid, and additional ones may appear after the \"D-2\" extraction power switch has been activated. The arrival of the train may also spawn them at the train yard. Additionally, pulling the \"Bunker hermetic door\" extraction lever may spawn them at the train yard."
     },
     {
       "heading": "Behavior",

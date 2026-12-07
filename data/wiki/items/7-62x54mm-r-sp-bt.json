@@ -1,8 +1,8 @@
 {
   "title": "7.62x54mm R SP BT",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x54mm_R_SP_BT",
-  "revisionId": 362221,
-  "lastEdited": "2026-09-26T14:51:17Z",
+  "revisionId": 368989,
+  "lastEdited": "2026-11-28T21:59:11Z",
   "kind": "ammo",
   "categories": [
     "7.62x54mmR ammunition",
@@ -27,11 +27,5 @@
     "node": "64b8f7b5389d7ffd620ccba2",
     "id": "patron_762x54r_spbt"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,19 +1,18 @@
 {
   "title": "Hot Wheels",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hot_Wheels",
-  "revisionId": 365528,
-  "lastEdited": "2026-10-27T23:52:13Z",
+  "revisionId": 369358,
+  "lastEdited": "2026-12-01T10:51:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Reserve",
     "given by": "BTR Driver",
+    "location": "Reserve",
     "previous": "Shipping Delay - Part 1",
-    "leads to": "Swift Retribution, or, Upon failure:, Hot Wheels - Let's Try Again (+24hr)",
-    "reqkappa": "No"
+    "leads to": "Swift Retribution, or, Upon failure:, Hot Wheels - Let's Try Again (+24hr)"
   },
   "sections": [
     {

@@ -134,8 +134,12 @@ describe("robots.txt", () => {
       // Shared links, invites and members' plans are unlisted (§16.1).
       expect(groupFor(agent)?.disallow, agent).toEqual(["/s/", "/join", "/maps/p/", "/briefing/p/"]);
     }
-    for (const agent of ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot"]) {
+    for (const agent of ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "Baiduspider", "PetalBot"]) {
       expect(groupFor(agent)?.disallow, agent).toBe("/");
+    }
+    // Link previews still work: Meta's fetchers fall through to `*`.
+    for (const agent of ["meta-externalfetcher", "facebookexternalhit"]) {
+      expect(groupFor(agent), agent).toBeUndefined();
     }
     expect(sitemap).toBe("https://www.eft-toolset.com/sitemap.xml");
   });

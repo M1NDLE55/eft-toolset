@@ -1,8 +1,8 @@
 {
   "title": "7.62x54mm R HP BT",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x54mm_R_HP_BT",
-  "revisionId": 322794,
-  "lastEdited": "2025-11-18T21:21:04Z",
+  "revisionId": 368990,
+  "lastEdited": "2026-11-28T21:59:15Z",
   "kind": "ammo",
   "categories": [
     "7.62x54mmR ammunition",
@@ -27,11 +27,5 @@
     "node": "64b8f7c241772715af0f9c3d",
     "id": "patron_762x54r_bthp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

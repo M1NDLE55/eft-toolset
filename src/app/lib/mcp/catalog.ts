@@ -140,7 +140,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Create raid plan",
         summary: "Draw routes, arrows, and notes, using named places, and get a share link.",
         description:
-          "Draws a plan on a map (a route of waypoints, pen and arrow drawings, note pins, and the layers to show) and returns a shareLink that opens it in the app to view, edit, and save. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, stationary weapons, keys (for their locks), or landmarks like Big Red; case, punctuation, and small typos are ignored. resolvedPlaces shows what each name became; when approximate, call the place by its resolved name. Every problem is reported at once; unknown colours and layers only warn.",
+          "Draws a plan on a map (a route of waypoints, pen and arrow drawings, note pins, and the layers to show) and returns a shareLink that opens it in the app to view, edit, and save; save: true also makes a live plan for edit_raid_plan. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, stationary weapons, keys (for their locks), or landmarks like Big Red; case, punctuation, and small typos are ignored. resolvedPlaces shows what each name became; when approximate, call the place by its resolved name. Every problem is reported at once; unknown colours and layers only warn.",
       },
       {
         name: "read_raid_plan",

@@ -1,19 +1,18 @@
 {
   "title": "To the Light - False Call",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_False_Call",
-  "revisionId": 368373,
-  "lastEdited": "2026-11-20T21:35:17Z",
+  "revisionId": 368561,
+  "lastEdited": "2026-11-24T10:44:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Customs",
     "given by": "Mechanic",
+    "location": "Customs",
     "previous": "To the Light - Trust but Verify (+10-30min)",
-    "leads to": "To the Light - Clip Their Wings (+10-15min), To the Light - Someone Called?",
-    "reqkappa": "No"
+    "leads to": "To the Light - Clip Their Wings (+10-15min), To the Light - Someone Called?"
   },
   "sections": [
     {

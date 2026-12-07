@@ -1,8 +1,8 @@
 {
   "title": "20x1mm disk",
   "url": "https://escapefromtarkov.fandom.com/wiki/20x1mm_disk",
-  "revisionId": 353415,
-  "lastEdited": "2026-08-13T00:35:48Z",
+  "revisionId": 369017,
+  "lastEdited": "2026-11-28T22:00:58Z",
   "kind": "ammo",
   "categories": [
     "20x1mm ammunition",
@@ -23,11 +23,5 @@
     "node": "6601546f86889319850bd566",
     "id": "patron_20x1mm"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

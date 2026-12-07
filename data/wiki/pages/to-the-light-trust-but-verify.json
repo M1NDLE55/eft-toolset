@@ -1,19 +1,18 @@
 {
   "title": "To the Light - Trust but Verify",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Trust_but_Verify",
-  "revisionId": 363129,
-  "lastEdited": "2026-10-04T15:37:34Z",
+  "revisionId": 368560,
+  "lastEdited": "2026-11-24T10:42:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "The Lab",
     "given by": "Mechanic",
+    "location": "The Lab",
     "previous": "See requirements",
-    "leads to": "To the Light - False Call (+10-30min)",
-    "reqkappa": "No"
+    "leads to": "To the Light - False Call (+10-30min)"
   },
   "sections": [
     {

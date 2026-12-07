@@ -1,19 +1,18 @@
 {
   "title": "Gladiator Life - Part 4",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gladiator_Life_-_Part_4",
-  "revisionId": 365481,
-  "lastEdited": "2026-10-27T23:51:26Z",
+  "revisionId": 369300,
+  "lastEdited": "2026-12-01T10:21:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Gladiator Life - Part 3",
-    "leads to": "Gladiator Life - Part 5",
-    "reqkappa": "No"
+    "leads to": "Gladiator Life - Part 5"
   },
   "sections": [
     {

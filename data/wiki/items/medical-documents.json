@@ -1,11 +1,11 @@
 {
   "title": "Medical documents",
   "url": "https://escapefromtarkov.fandom.com/wiki/Medical_documents",
-  "revisionId": 367897,
-  "lastEdited": "2026-11-12T20:43:31Z",
+  "revisionId": 369125,
+  "lastEdited": "2026-11-28T23:25:35Z",
   "kind": "item",
   "categories": [
-    "BattlePass documents"
+    "Season 1 BattlePass documents"
   ],
   "redirects": [],
   "infobox": {
@@ -24,7 +24,7 @@
     {
       "heading": "Usage",
       "level": 2,
-      "text": "- Used to unlock rewards from the Season 1: KORD BREACH BattlePass."
+      "text": "- Used to unlock rewards from BattlePass Season 1."
     }
   ]
 }

@@ -1,19 +1,18 @@
 {
   "title": "Professional - Part 3",
   "url": "https://escapefromtarkov.fandom.com/wiki/Professional_-_Part_3",
-  "revisionId": 365720,
-  "lastEdited": "2026-10-27T23:55:30Z",
+  "revisionId": 369314,
+  "lastEdited": "2026-12-01T10:25:23Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Professional - Part 2",
-    "leads to": "No Limit to Perfection - Part 1",
-    "reqkappa": "No"
+    "leads to": "No Limit to Perfection - Part 1"
   },
   "sections": [
     {

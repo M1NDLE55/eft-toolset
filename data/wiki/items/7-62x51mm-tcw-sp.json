@@ -1,8 +1,8 @@
 {
   "title": "7.62x51mm TCW SP",
   "url": "https://escapefromtarkov.fandom.com/wiki/7.62x51mm_TCW_SP",
-  "revisionId": 326420,
-  "lastEdited": "2025-12-01T23:07:50Z",
+  "revisionId": 368965,
+  "lastEdited": "2026-11-28T21:57:49Z",
   "kind": "ammo",
   "categories": [
     "7.62x51mm NATO ammunition",
@@ -30,11 +30,5 @@
     "node": "5e023e6e34d52a55c3304f71",
     "id": "patron_762x51_tpz_sp"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

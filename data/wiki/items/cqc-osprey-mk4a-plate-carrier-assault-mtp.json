@@ -1,8 +1,8 @@
 {
   "title": "CQC Osprey MK4A plate carrier (Assault, MTP)",
   "url": "https://escapefromtarkov.fandom.com/wiki/CQC_Osprey_MK4A_plate_carrier_(Assault%2C_MTP)",
-  "revisionId": 367813,
-  "lastEdited": "2026-11-10T13:19:48Z",
+  "revisionId": 368781,
+  "lastEdited": "2026-11-25T19:05:46Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -13,7 +13,7 @@
     "slot": "Chest rig",
     "weight": "6.4 kg",
     "grid": "4x3",
-    "trader": "Ref LL3",
+    "trader": "Ragman LL3, Ref LL3",
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides, Throat, Back neck, Shoulders",

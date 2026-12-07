@@ -1,8 +1,8 @@
 {
   "title": "Never Too Late To Learn",
   "url": "https://escapefromtarkov.fandom.com/wiki/Never_Too_Late_To_Learn",
-  "revisionId": 367434,
-  "lastEdited": "2026-11-03T14:10:28Z",
+  "revisionId": 368885,
+  "lastEdited": "2026-11-27T18:32:30Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -42,7 +42,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in Raid |\n| HK 416A5 5.56x45 assault rifle | 15 | Handover item | No |\n| 5.56x45mm MK 318 Mod 0 (SOST) | 4,500 | Handover item | No |\n| UVSR Taiga-1 survival machete | 8 | Handover item | No |\nNote: The green brown variant of the HK 416A5 5.56x45 assault rifle can not be used."
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in Raid |\n| HK 416A5 5.56x45 assault rifle | HK 416A5 5.56x45 assault rifle (Black) | 15 | Handover item | No |\n| 5.56x45mm MK 318 Mod 0 (SOST) | 5.56x45mm MK 318 Mod 0 (SOST) | 4,500 | Handover item | No |\n| UVSR Taiga-1 survival machete | UVSR Taiga-1 survival machete | 8 | Handover item | No |\nNote: The green brown variant of the HK 416A5 5.56x45 assault rifle can not be used."
     }
   ]
 }

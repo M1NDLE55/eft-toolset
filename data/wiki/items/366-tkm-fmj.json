@@ -1,8 +1,8 @@
 {
   "title": ".366 TKM FMJ",
   "url": "https://escapefromtarkov.fandom.com/wiki/.366_TKM_FMJ",
-  "revisionId": 322786,
-  "lastEdited": "2025-11-18T21:19:57Z",
+  "revisionId": 368982,
+  "lastEdited": "2026-11-28T21:58:46Z",
   "kind": "ammo",
   "categories": [
     ".366 TKM ammunition",
@@ -29,11 +29,5 @@
     "node": "59e6542b86f77411dc52a77a",
     "id": "patron_366_TKM_FMJ"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

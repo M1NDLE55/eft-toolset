@@ -1,8 +1,8 @@
 {
   "title": "12/70 7mm buckshot",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_7mm_buckshot",
-  "revisionId": 366595,
-  "lastEdited": "2026-10-31T04:54:09Z",
+  "revisionId": 368957,
+  "lastEdited": "2026-11-28T21:57:23Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -27,11 +27,5 @@
     "node": "560d5e524bdc2d25448b4571",
     "id": "patron_12x70_buckshot"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "12/70 flechette",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_flechette",
-  "revisionId": 367794,
-  "lastEdited": "2026-11-10T13:12:03Z",
+  "revisionId": 368948,
+  "lastEdited": "2026-11-28T21:56:58Z",
   "kind": "ammo",
   "categories": [
     "12/70 ammunition",
@@ -34,11 +34,5 @@
     "node": "5d6e6911a4b9361bd5780d52",
     "id": "patron_12x70_flechette"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "The Ticket",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Ticket",
-  "revisionId": 368466,
-  "lastEdited": "2026-11-22T17:06:13Z",
+  "revisionId": 369117,
+  "lastEdited": "2026-11-28T23:09:33Z",
   "kind": "quest",
   "categories": [
     "Story chapters",
@@ -26,7 +26,7 @@
     {
       "heading": "Introduction",
       "level": 1,
-      "text": "The Ticket is a story chapter in Escape from Tarkov."
+      "text": "JUMP TO CHAPTER GUIDE✕\n\nThe Ticket is a story chapter in Escape from Tarkov."
     },
     {
       "heading": "Objectives",
@@ -136,7 +136,7 @@
     {
       "heading": "Locate the exit leading to the pier",
       "level": 4,
-      "text": "| Item name | Amount | Notes |\n| Pier door key | 1 | Required to access the Pier where the Zubr Boat extraction is located. |\n\nYou now need to access the pier to reach the Zubr Boat extraction. You can reach the door to the pier in a few ways:\n- You can go through the container loading bay in the east, this avoids fighting the Scav Boss that can spawn, but requires backtracking, and is a longer path. (Green path)\n- You can go through the container loading bay in the center, but you might have to fight the Scav Boss that can spawn, in addition to the team of Black Division operatives nearby. (Blue path)\n- You can go through the container loading bay in the west, sticking close to the water, this may avoid fighting the Scav Boss that can spawn, but can end up in a long distance battle with a squad of Black Division operatives at the end of the loading bay. (Purple path)\n\nOn all possible paths, you will have to fight squads of Black Division operatives before reaching the pier door."
+      "text": "| Item name | Amount | Notes |\n| Pier door key | 1 | Required to access the Pier where the Zubr Boat extraction is located. |\n\nYou now need to access the pier to reach the Zubr Boat extraction. You can reach the door to the pier in a few ways:\n- Green path: You can go through the container loading bay in the east, this can avoid fighting the Scav Boss, but requires backtracking and takes longer.\n- Blue path: You can go through the container loading bay in the center, fighting the Scav Boss and a squad of Black Division operatives.\n- Purple path: You can go through the container loading bay in the west, sticking close to the water, this can avoid fighting the Scav Boss, but may end up in a long distance battle with a squad of Black Division operatives at the end of the loading bay.\n\nOn all possible paths, you will have to fight squads of Black Division operatives before reaching the pier door."
     },
     {
       "heading": "Escape from Tarkov",

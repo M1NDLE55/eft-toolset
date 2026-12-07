@@ -1,8 +1,8 @@
 {
   "title": "5.45x39mm SP",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.45x39mm_SP",
-  "revisionId": 322807,
-  "lastEdited": "2025-11-18T21:22:57Z",
+  "revisionId": 369000,
+  "lastEdited": "2026-11-28T22:00:01Z",
   "kind": "ammo",
   "categories": [
     "5.45x39mm ammunition",
@@ -29,11 +29,5 @@
     "node": "56dff421d2720b5f5a8b4567",
     "id": "patron_545x39_SP"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

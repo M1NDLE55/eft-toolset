@@ -1,8 +1,8 @@
 {
   "title": "23x75mm Shrapnel-25 buckshot ammo pack (5 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/23x75mm_Shrapnel-25_buckshot_ammo_pack_(5_pcs)",
-  "revisionId": 367145,
-  "lastEdited": "2026-11-02T23:09:22Z",
+  "revisionId": 368900,
+  "lastEdited": "2026-11-28T19:14:48Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -14,11 +14,5 @@
     "node": "657024b31419851aef03e70f",
     "ID": "item_ammo_box_23x75_5_shrapnel_25"
   },
-  "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    }
-  ]
+  "sections": []
 }

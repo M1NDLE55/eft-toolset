@@ -36,6 +36,11 @@ export type ItemMatch =
 export interface MatchOptions {
   /** Shared by the references of one request, to bound typo matching across all of them. */
   budget?: FuzzyBudget;
+  /**
+   * An item's tarkov.dev types ("gun", "mods", ...), when the caller has them. With them, a short
+   * name a weapon shares only with its own parts means the weapon (see weaponByShortName).
+   */
+  typesOf?: (item: CatalogItem) => readonly string[] | undefined;
 }
 
 const MAX_ALTERNATIVES = 5;
@@ -116,7 +121,8 @@ function uniqueByName(items: readonly CatalogItem[]) {
  * Exact ids, slugs, and names win. A short name several items share, or a search whose best
  * matches tie, resolves only when the tied items are variants, packs, presets, or parts of
  * one item that also matches ("btc" names both halves of a Physical Bitcoin, so it means the
- * Physical Bitcoin; "m855" names the round and its ammo packs). Otherwise a one-word or short
+ * Physical Bitcoin; "m855" names the round and its ammo packs), and, given item types, a short
+ * name a weapon shares only with its own parts means the weapon ("AK-74"). Otherwise a one-word or short
  * name reference is ambiguous and returns the candidates instead of guessing ("red" is a
  * keycard and two flares), as is one word found inside more than one distinct item
  * ("injector", "folder"). A multi-word search tie takes the best-ranked match. With no match at all,
@@ -132,6 +138,8 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   const normalized = normalizeText(value).replace(/\s+/g, " ");
   const sharingShortName = uniqueByName(index.byShortName.get(normalized) ?? []);
   if (sharingShortName.length === 1) return { status: "found", item: sharingShortName[0], matchedBy: "shortName" };
+  const weapon = options.typesOf ? weaponByShortName(sharingShortName, options.typesOf, value) : null;
+  if (weapon) return weapon;
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
@@ -194,6 +202,36 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     return { status: "ambiguous", candidates: resolved.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
+}
+
+/** Parts named in a weapon match's note; the rest are counted. */
+const MAX_NAMED_PARTS = 3;
+
+/**
+ * The weapon among items sharing a short name, when the others are all weapon parts. The game
+ * gives many parts their weapon's short name ("AK-74" is the rifle and its muzzle brake, "M4A1" the
+ * rifle, its upper receiver and its front sight), and a caller who names one means the weapon.
+ * Anything else sharing the name (a keycard, a flare, a second weapon) leaves it ambiguous.
+ */
+function weaponByShortName(
+  holders: readonly CatalogItem[],
+  typesOf: NonNullable<MatchOptions["typesOf"]>,
+  value: string
+): ItemMatch | null {
+  const weapons = holders.filter((item) => typesOf(item)?.includes("gun"));
+  if (weapons.length !== 1) return null;
+  const [weapon] = weapons;
+  const parts = holders.filter((item) => item !== weapon);
+  if (!parts.every((item) => typesOf(item)?.includes("mods"))) return null;
+  const named = parts.slice(0, MAX_NAMED_PARTS).map((item) => item.name);
+  const more = parts.length - named.length;
+  return {
+    status: "found",
+    item: weapon,
+    matchedBy: "shortName",
+    alternatives: parts.slice(0, MAX_ALTERNATIVES).map((item) => item.name),
+    assumed: `"${value}" is also the short name of ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
+  };
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);

@@ -1,8 +1,8 @@
 {
   "title": "Sew it Good - Part 4",
   "url": "https://escapefromtarkov.fandom.com/wiki/Sew_it_Good_-_Part_4",
-  "revisionId": 365798,
-  "lastEdited": "2026-10-27T23:56:50Z",
+  "revisionId": 368474,
+  "lastEdited": "2026-11-22T19:22:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Obtain a 6B43 Zabralo-Sh body armor (EMR)\n- Hand over the item\n- Obtain 10 class 5 or 6 ballistic plates\n- Hand over the items"
+      "text": "- Obtain a 6B43 Zabralo-Sh body armor (EMR)\n- Hand over the item\n- Obtain 10 found in raid class 5 or 6 ballistic plates\n- Hand over the items"
     },
     {
       "heading": "Rewards",
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in Raid |\n| 6B43 Zabralo-Sh body armor (EMR) | 1 | Handover item | No |\n| Any class 5 or 6 armor plate | 10 | Required | No |"
+      "text": "| Item name | Amount | Requirement | Find in Raid |\n| 6B43 Zabralo-Sh body armor (EMR) | 1 | Handover item | No |\n| Any class 5 or 6 armor plate | 10 | Handover item | Yes |"
     }
   ]
 }

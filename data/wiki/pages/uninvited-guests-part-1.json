@@ -1,8 +1,8 @@
 {
   "title": "Uninvited Guests - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Uninvited_Guests_-_Part_1",
-  "revisionId": 367887,
-  "lastEdited": "2026-11-12T20:22:07Z",
+  "revisionId": 368703,
+  "lastEdited": "2026-11-24T13:41:38Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,7 +11,6 @@
   "infobox": {
     "location": "Shoreline",
     "given by": "Prapor",
-    "previous": "Tour",
     "leads to": "Uninvited Guests - Part 2, Unanswered Calls",
     "reqkappa": "No"
   },
@@ -29,7 +28,7 @@
     {
       "heading": "Requirements",
       "level": 2,
-      "text": "- Must be playing in the Seasonal mode."
+      "text": "- Must be playing in the Seasonal mode.\n- Reach 0.2 reputation with Prapor."
     },
     {
       "heading": "Objectives",

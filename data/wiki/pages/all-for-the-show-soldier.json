@@ -1,19 +1,18 @@
 {
   "title": "All for the Show - Soldier",
   "url": "https://escapefromtarkov.fandom.com/wiki/All_for_the_Show_-_Soldier",
-  "revisionId": 365203,
-  "lastEdited": "2026-10-27T23:46:42Z",
+  "revisionId": 369331,
+  "lastEdited": "2026-12-01T10:30:18Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "Jack of All Trades - Pro",
-    "leads to": "Advertising Business - Part 3",
-    "reqkappa": "No"
+    "leads to": "Advertising Business - Part 3"
   },
   "sections": [
     {

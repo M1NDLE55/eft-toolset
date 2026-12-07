@@ -1,19 +1,18 @@
 {
   "title": "To Great Heights! - Part 6",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_Great_Heights!_-_Part_6",
-  "revisionId": 365983,
-  "lastEdited": "2026-10-28T00:00:12Z",
+  "revisionId": 368586,
+  "lastEdited": "2026-11-24T11:03:57Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "location": "Arena",
     "given by": "Ref",
+    "location": "Arena",
     "previous": "To Great Heights! - Part 5",
-    "leads to": "Hold the Lead",
-    "reqkappa": "No"
+    "leads to": "Hold the Lead"
   },
   "sections": [
     {

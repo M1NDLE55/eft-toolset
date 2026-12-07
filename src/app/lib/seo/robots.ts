@@ -3,8 +3,12 @@ import { SITE_ORIGIN } from "@/app/lib/site";
 /** Search engines and AI search and answer bots, which send visitors. */
 export const ALLOWED_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot"];
 
-/** AI training crawlers (Google-Extended is a robots.txt token, not a crawler) and SEO tools, which crawl in bulk and send no one. */
-export const BLOCKED_BOTS = ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot"];
+/**
+ * AI training crawlers (Google-Extended is a robots.txt token, not a crawler), SEO tools and search engines with no
+ * audience here (Baiduspider, PetalBot), which crawl in bulk and send no one. meta-externalagent is Meta's training
+ * crawler; its link-preview fetchers (meta-externalfetcher, facebookexternalhit) stay under `*`.
+ */
+export const BLOCKED_BOTS = ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "Baiduspider", "PetalBot"];
 
 export interface RobotsRules {
   rules: { userAgent: string | string[]; allow?: string; disallow?: string | string[] }[];
