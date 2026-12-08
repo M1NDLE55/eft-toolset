@@ -17,7 +17,7 @@ import {
   readTokenGate,
   resetStatsReaders,
 } from "@/app/lib/usage/admin";
-import { NUDGE_PLACEMENTS, USAGE_COLUMNS, USAGE_EVENTS, USAGE_ROUTES, durationBucket, isNudgePlacement, usageRoute } from "@/app/lib/usage/catalog";
+import { DOCUMENT_EVENTS, NUDGE_PLACEMENTS, USAGE_COLUMNS, USAGE_EVENTS, USAGE_ROUTES, durationBucket, isNudgePlacement, usageRoute } from "@/app/lib/usage/catalog";
 import { beaconEvent, postUsage, resetUsageLimits } from "@/app/lib/usage/endpoint";
 import { anonymousIds, resetUsageKeys } from "@/app/lib/usage/identity";
 import { checkedEvent, usageDataPoint, writeUsageEvent, type UsageDataPoint } from "@/app/lib/usage/record";
@@ -630,6 +630,22 @@ describe("the daily summary", () => {
     expect(sqlQueries.find((query) => query.includes("blob15 AS route"))).toContain(seen);
   });
 
+  it("ranks Maps and Raid Briefing apart, and labels the old shared key on past days", async () => {
+    vi.stubEnv("STATS_READ_TOKEN", TOKEN);
+    const date = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+    const row = (event: string, feature: string, n: number) => ({ day: `${date} 00:00:00`, event, source: "web", feature, n: String(n), errors: "0", page_errors: "0" });
+    sqlRows = (query) =>
+      query.includes("AS page_errors")
+        ? [row("map.view", "maps", 6), row("sketch.save", "maps", 1), row("briefing.start", "raid-briefing", 3), row("briefing.save", "raid-briefing", 2), row("plan.create", "raid-planner", 4), row("page.view", "site", 50)]
+        : [];
+    const body = await (await getDailyStats(statsRequest(`/api/admin/stats/daily?date=${date}`, undefined, { Authorization: `Bearer ${TOKEN}` }))).json();
+    expect(body.topFeatures).toEqual([
+      { key: "maps", label: "maps", count: 7 },
+      { key: "raid-briefing", label: "raid-briefing", count: 5 },
+      { key: "raid-planner", label: "maps-and-briefing (legacy)", count: 4 },
+    ]);
+  });
+
   it("rate-limits readers", async () => {
     vi.stubEnv("STATS_READ_TOKEN", TOKEN);
     const statuses: number[] = [];
@@ -660,6 +676,17 @@ describe("the catalogue", () => {
       expect(spec.feature).toMatch(/^[a-z-]+$/);
       expect(["web", "mcp", "server"]).toContain(spec.source);
     }
+  });
+
+  it("counts Maps and Raid Briefing as their own features, with a briefing's start and save apart", () => {
+    const featureOf = (name: keyof typeof USAGE_EVENTS) => USAGE_EVENTS[name].feature;
+    for (const name of ["map.view", "sketch.save", "sketch.copy", "sketch.open", "sketch.share"] as const) expect(featureOf(name)).toBe("maps");
+    for (const name of ["briefing.start", "briefing.save", "briefing.open", "briefing.share"] as const) expect(featureOf(name)).toBe("raid-briefing");
+    expect(Object.values(DOCUMENT_EVENTS.sketch).map(featureOf)).toEqual(["maps", "maps", "sharing"]);
+    expect(Object.values(DOCUMENT_EVENTS.raid).map(featureOf)).toEqual(["raid-briefing", "raid-briefing", "sharing"]);
+    // The old shared key and event names are only in past rows; beacons from old pages are refused.
+    expect(Object.values(USAGE_EVENTS).map((spec) => spec.feature)).not.toContain("raid-planner");
+    expect(beaconEvent({ event: "plan.create", subject: "customs" })).toBeNull();
   });
 
   it("writes rows in column order with nothing beyond the catalogue", () => {

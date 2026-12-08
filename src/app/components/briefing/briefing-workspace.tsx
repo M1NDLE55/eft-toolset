@@ -47,6 +47,8 @@ export interface BriefingWorkspaceProps {
   endRaid?: EndRaid;
   /** Deleting the briefing, offered in its Edit dialog: what happens, and doing it (it may throw). */
   onDelete?: { description: string; run: () => Promise<void> | void };
+  /** Counts the open in usage stats: a saved briefing, not a new one's draft (counted as briefing.start). */
+  trackOpen?: boolean;
 }
 
 /**
@@ -65,6 +67,7 @@ export function BriefingWorkspace({
   home = { href: "/briefing", label: "Raid Briefing" },
   endRaid,
   onDelete,
+  trackOpen = true,
 }: BriefingWorkspaceProps) {
   const router = useRouter();
   const { gameMode } = useGameMode();
@@ -290,6 +293,7 @@ export function BriefingWorkspace({
               config={config}
               session={editor}
               noun="briefing"
+              trackOpen={trackOpen}
               embedded
               className="h-full min-h-0"
               overlay={(map) => <QuestMarkers map={map} details={details} mapKey={config.key} focus={focus} focusKey={focusKey} />}

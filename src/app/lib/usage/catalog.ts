@@ -50,7 +50,10 @@ export const USAGE_EVENTS = {
   "link.create": { feature: "sharing", source: "server" },
   "link.copy": { feature: "sharing", source: "server" },
   "link.join": { feature: "sharing", source: "server" },
-  "plan.host": { feature: "sharing", source: "server", subject: "map" },
+  // A sketch or briefing saved to an account (signed-in saves and copies, going live). Counted here,
+  // not under maps or raid-briefing, since the same save is also counted there from the browser.
+  "sketch.host": { feature: "sharing", source: "server", subject: "map" },
+  "briefing.host": { feature: "sharing", source: "server", subject: "map" },
   "report.file": { feature: "sharing", source: "server" },
 
   // Website actions, sent by the browser as a beacon.
@@ -60,10 +63,18 @@ export const USAGE_EVENTS = {
   "build.optimize": { feature: "gun-builder", source: "web", subject: "weapon", gameMode: true, outcome: true, duration: true },
   "build.share": { feature: "gun-builder", source: "web", subject: "weapon" },
   "build.import": { feature: "gun-builder", source: "web", subject: "weapon" },
-  "plan.create": { feature: "raid-planner", source: "web", subject: "map" },
-  "plan.open": { feature: "raid-planner", source: "web", subject: "map" },
-  "plan.share": { feature: "raid-planner", source: "web", subject: "map" },
-  "map.view": { feature: "raid-planner", source: "web", subject: "map" },
+  // Maps: the interactive maps and the sketches drawn on them.
+  "map.view": { feature: "maps", source: "web", subject: "map" },
+  "sketch.save": { feature: "maps", source: "web", subject: "map" },
+  "sketch.copy": { feature: "maps", source: "web", subject: "map" },
+  "sketch.open": { feature: "maps", source: "web", subject: "map" },
+  "sketch.share": { feature: "maps", source: "web", subject: "map" },
+  // Raid Briefing: start (a map picked, a draft begun) and save (the draft kept) are apart, so one
+  // briefing is one save, not two creates.
+  "briefing.start": { feature: "raid-briefing", source: "web", subject: "map" },
+  "briefing.save": { feature: "raid-briefing", source: "web", subject: "map" },
+  "briefing.open": { feature: "raid-briefing", source: "web", subject: "map" },
+  "briefing.share": { feature: "raid-briefing", source: "web", subject: "map" },
   "group.create": { feature: "item-groups", source: "web" },
   "group.copy_list": { feature: "item-groups", source: "web", gameMode: true },
   "item.view": { feature: "item-scanner", source: "web", subject: "item", gameMode: true },
@@ -79,6 +90,27 @@ export const USAGE_EVENTS = {
 } as const satisfies Record<string, UsageEventSpec>;
 
 export type UsageEventName = keyof typeof USAGE_EVENTS;
+
+/**
+ * The events a sketch and a briefing share, by document kind (src/app/lib/maps/plan-kind.ts), for
+ * the code both use: the editor, the Share dialog and the account save.
+ */
+export const DOCUMENT_EVENTS = {
+  sketch: { open: "sketch.open", share: "sketch.share", host: "sketch.host" },
+  raid: { open: "briefing.open", share: "briefing.share", host: "briefing.host" },
+} as const satisfies Record<DocumentKind, Record<"open" | "share" | "host", UsageEventName>>;
+
+/**
+ * Feature keys no longer recorded, as the stats label them. Rows keep the feature they were written
+ * with: before Maps and Raid Briefing were counted apart, both were "raid-planner".
+ */
+export const LEGACY_FEATURE_LABELS: Record<string, string> = {
+  "raid-planner": "maps-and-briefing (legacy)",
+};
+
+export function featureLabel(feature: string): string {
+  return LEGACY_FEATURE_LABELS[feature] ?? feature;
+}
 export type WebEventName = {
   [Name in UsageEventName]: (typeof USAGE_EVENTS)[Name]["source"] extends "web" ? Name : never;
 }[UsageEventName];
@@ -87,6 +119,7 @@ export const USAGE_OUTCOMES = ["ok", "error", "cancelled", "input_error", "upstr
 export type UsageOutcome = (typeof USAGE_OUTCOMES)[number];
 
 import { GAME_MODES } from "@/components/game-mode/mode";
+import type { DocumentKind } from "@/app/lib/maps/plan-kind";
 
 export { GAME_MODES };
 

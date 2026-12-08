@@ -49,7 +49,7 @@ function DraftBriefing({ initial, config, onLeave }: { initial: RaidPlan; config
 
   async function save(query = "") {
     const url = await saveDocument(content(draft.plan), `${config.name} raid`);
-    trackUsage("plan.create", { subject: config.key });
+    trackUsage("briefing.save", { subject: config.key });
     onLeave();
     draft.clear();
     router.push(`${url}${query}`);
@@ -59,6 +59,7 @@ function DraftBriefing({ initial, config, onLeave }: { initial: RaidPlan; config
     <BriefingWorkspace
       plan={draft.plan}
       config={config}
+      trackOpen={false}
       editor={{
         ...draft.editor,
         banner:

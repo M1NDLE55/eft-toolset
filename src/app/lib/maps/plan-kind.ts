@@ -70,7 +70,12 @@ export function asSketch<T extends HasLayers>(plan: T): T {
  * page for its kind; otherwise `fallback`'s. Each page sends the other kind on in the browser.
  */
 export function accountPlanPath(id: string, plan: HasLayers | null, fallback: DocumentKind = "sketch"): string {
-  return documentPath(plan && Array.isArray(plan.enabledLayers) ? documentKind(plan) : fallback, id, true);
+  return documentPath(sentKind(plan, fallback), id, true);
+}
+
+/** The kind of content sent to the server, which may not be checked yet: `fallback` when it has no layer list. */
+export function sentKind(plan: HasLayers | null, fallback: DocumentKind = "sketch"): DocumentKind {
+  return plan && Array.isArray(plan.enabledLayers) ? documentKind(plan) : fallback;
 }
 
 export function documentPath(kind: DocumentKind, id: string, account: boolean): string {

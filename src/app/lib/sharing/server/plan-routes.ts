@@ -18,7 +18,8 @@ import {
 import { libraryUrl } from "./link-routes";
 import { requireUser, withSession } from "./session";
 import { recordRequestUsage } from "@/app/lib/usage/record";
-import { accountPlanPath } from "@/app/lib/maps/plan-kind";
+import { DOCUMENT_EVENTS } from "@/app/lib/usage/catalog";
+import { accountPlanPath, sentKind } from "@/app/lib/maps/plan-kind";
 
 /** Plan routes (§10.2) and invites (§10.3). Non-members get 404, never 403, so ids reveal nothing. */
 
@@ -32,7 +33,7 @@ export function postPlan(request: Request) {
     const body = await readJson<{ content?: PlanContent; id?: string; offlineCopy?: boolean }>(request, MAX_PLAN_BODY);
     if (!body.content || typeof body.content !== "object") fail("invalid", "Send the plan's content.");
     const created = await createAccountPlan(bindings(), session.userId, body.content, { kind: body.offlineCopy ? "offline-copy" : "create", id: body.id });
-    recordRequestUsage(request, { name: "plan.host", subject: { kind: "map", id: created.summary.mapKey } }, session.userId);
+    recordRequestUsage(request, { name: DOCUMENT_EVENTS[sentKind(body.content)].host, subject: { kind: "map", id: created.summary.mapKey } }, session.userId);
     return withSession(json({ planId: created.planId, summary: created.summary, url: accountPlanPath(created.planId, body.content) }, 201), session);
   });
 }
