@@ -9,6 +9,7 @@ import { USAGE_COLUMNS } from "@/app/lib/usage/catalog";
 import type { UsageDataPoint } from "@/app/lib/usage/record";
 import type { BuildValue } from "@/app/lib/sharing/types";
 import type { PlanContent } from "@/app/lib/sharing/plan-content";
+import { raidLayers } from "@/app/lib/maps/plan-kind";
 import { durableEnv } from "./helpers/durable-env";
 
 // The sharing events in the usage stats: recorded when a website request succeeds, with nothing
@@ -65,7 +66,7 @@ describe("sharing usage events", () => {
     // Accepting twice joins once.
     for (let attempt = 0; attempt < 2; attempt += 1) expect((await call("/api/invites/accept", { method: "POST", user: "member", body: { code: invite.code } })).status).toBe(200);
     expect((await call("/api/reports", { method: "POST", body: { link: link.code, reason: "spam", detail: "free text never stored" } })).status).toBe(200);
-    expect(events()).toEqual(["link.create", "link.copy", "plan.host", "link.create", "link.join", "report.file"]);
+    expect(events()).toEqual(["link.create", "link.copy", "sketch.host", "link.create", "link.join", "report.file"]);
 
     const host = written[2];
     expect([column(host, "subjectKind"), column(host, "subject")]).toEqual(["map", "customs"]);
@@ -74,6 +75,14 @@ describe("sharing usage events", () => {
     for (const secret of ["owner", "visitor", "member", link.code, invite.code, created.planId, mutation.id, build.name, plan.name, "free text"]) {
       expect(stored).not.toContain(secret);
     }
+  });
+
+  it("counts a briefing saved to an account apart from a sketch", async () => {
+    const briefing = { ...plan, enabledLayers: raidLayers([], []) };
+    expect((await call("/api/plans", { method: "POST", user: "owner", body: { content: briefing, id: "RRRRRRRRRRRRRRRRRRRRRR" } })).status).toBe(201);
+    expect((await call("/api/plans", { method: "POST", user: "owner", body: { content: plan, id: "SSSSSSSSSSSSSSSSSSSSSS" } })).status).toBe(201);
+    expect(events()).toEqual(["briefing.host", "sketch.host"]);
+    for (const point of written) expect([column(point, "feature"), column(point, "subject")]).toEqual(["sharing", "customs"]);
   });
 
   it("counts nothing for a refused request", async () => {

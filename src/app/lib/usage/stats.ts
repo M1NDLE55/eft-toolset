@@ -1,6 +1,6 @@
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getItemCatalog } from "@/app/lib/api/tarkov-server";
-import { UNSEEN_PAGE_ERROR_KINDS, USAGE_DATASET } from "./catalog";
+import { featureLabel, UNSEEN_PAGE_ERROR_KINDS, USAGE_DATASET } from "./catalog";
 import { accountTotals } from "./accounts";
 import { num, runSql, type SqlConfig, type SqlRow } from "./sql";
 
@@ -198,7 +198,7 @@ export async function dashboardStats(config: SqlConfig, range: DashboardRange): 
     weeklyActive: activeSeries(uniquesWeek, "week").map(({ period, visitors, accounts }) => ({ week: period, visitors, accounts })),
     actionsPerId: distributions(perId),
     events: events.map((row) => ({ ...ranked([row], "event")[0], feature: String(row.feature) })),
-    features: [...featureTotals].map(([key, count]) => ({ key, label: key, count })).sort((a, b) => b.count - a.count),
+    features: [...featureTotals].map(([key, count]) => ({ key, label: featureLabel(key), count })).sort((a, b) => b.count - a.count),
     tools: ranked(tools, "tool"),
     ...subjects(subjectRows, lookup, 20),
     pages: ranked(pages.filter((row) => row.event === "page.view"), "route"),
@@ -351,7 +351,7 @@ export async function dailySummary(config: SqlConfig, date: string): Promise<Dai
     },
     events: events[7],
     split,
-    topFeatures: [...features].map(([key, count]) => ({ key, label: key, count })).sort((a, b) => b.count - a.count).slice(0, 10),
+    topFeatures: [...features].map(([key, count]) => ({ key, label: featureLabel(key), count })).sort((a, b) => b.count - a.count).slice(0, 10),
     topPages: ranked(pages.filter((row) => row.event === "page.view"), "route").slice(0, 10),
     topTools: toolRows.slice(0, 10),
     topWeapons: top.weapons,

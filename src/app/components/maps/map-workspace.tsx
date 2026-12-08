@@ -62,7 +62,7 @@ export function MapWorkspace({ mapKey, withGuide = false }: { mapKey: string; wi
     void [_id, _created, _updated];
     saveDocument(content, `${config.name} sketch`)
       .then((url) => {
-        trackUsage("plan.create", { subject: config.key });
+        trackUsage("sketch.save", { subject: config.key });
         draft.clear();
         router.push(url);
       })

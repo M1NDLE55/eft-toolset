@@ -3,6 +3,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import { trackUsage } from "@/app/lib/usage/track";
+import { DOCUMENT_EVENTS } from "@/app/lib/usage/catalog";
+import { documentKind } from "@/app/lib/maps/plan-kind";
 import Link from "@/app/lib/navigation/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { GamePoint, MapConfig, PlanTool, RaidPlan } from "@/app/lib/maps/types";
@@ -79,7 +81,7 @@ interface PlanEditorProps {
   embedded?: boolean;
   /** More to draw on the map, such as a briefing's quest objectives. */
   overlay?: (map: LeafletMap) => ReactNode;
-  /** Counts the open in usage stats (a saved sketch or briefing, not a map page's draft). */
+  /** Counts the open in usage stats (a saved sketch or briefing, not a map page's or a new briefing's draft). */
   trackOpen?: boolean;
 }
 
@@ -119,9 +121,11 @@ export function PlanEditor({
   // The tools go across the top centre when they fit there, or down the left side.
   const toolsRow = useToolbarRow({ stage, toolbar: toolbarBox, left: titleBox, right: layersBox, enabled: !readOnly });
 
+  // A briefing's open counts under Raid Briefing, a sketch's under Maps.
+  const openedKind = documentKind(storedPlan);
   useEffect(() => {
-    if (trackOpen) trackUsage("plan.open", { subject: config.key });
-  }, [storedPlan.id, config.key, trackOpen]);
+    if (trackOpen) trackUsage(DOCUMENT_EVENTS[openedKind].open, { subject: config.key });
+  }, [storedPlan.id, config.key, openedKind, trackOpen]);
 
   const layerGroups = useMemo(() => (details ? getLayerGroups(details, config) : null), [details, config]);
   const enabledSet = useMemo(() => new Set(plan.enabledLayers), [plan.enabledLayers]);

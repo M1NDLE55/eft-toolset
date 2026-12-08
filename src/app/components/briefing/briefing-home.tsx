@@ -109,7 +109,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
       notes: [],
     };
     writeDraft(RAID_DRAFT_SLOT, sketchMarks ? withSketchMarks(base, sketchMarks) : base);
-    trackUsage("plan.create", { subject: chosen.key });
+    trackUsage("briefing.start", { subject: chosen.key });
     router.push("/briefing/go");
   }
 

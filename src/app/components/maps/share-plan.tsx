@@ -6,6 +6,8 @@ import type { RaidPlan } from "@/app/lib/maps/types";
 import { encodePlanSharePayload, slugifyPlanName } from "@/app/lib/maps/share";
 import { copyText } from "@/app/lib/browser/clipboard";
 import { trackUsage } from "@/app/lib/usage/track";
+import { DOCUMENT_EVENTS } from "@/app/lib/usage/catalog";
+import { documentKind } from "@/app/lib/maps/plan-kind";
 import { downloadPlanFile } from "@/app/lib/maps/plan-file";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +81,7 @@ export function SharePlan({ plan, noun = "sketch" }: { plan: RaidPlan; noun?: st
     if (!url) return;
     try {
       await copyText(url);
-      trackUsage("plan.share", { subject: plan.mapKey });
+      trackUsage(DOCUMENT_EVENTS[documentKind(plan)].share, { subject: plan.mapKey });
       setCopied(true);
       setActionError("");
     } catch (reason) {
@@ -92,7 +94,7 @@ export function SharePlan({ plan, noun = "sketch" }: { plan: RaidPlan; noun?: st
     setSharing(true);
     try {
       await navigator.share({ title: plan.name, url });
-      trackUsage("plan.share", { subject: plan.mapKey });
+      trackUsage(DOCUMENT_EVENTS[documentKind(plan)].share, { subject: plan.mapKey });
     } catch (reason) {
       if (!(reason instanceof DOMException && reason.name === "AbortError")) {
         setActionError(reason instanceof Error ? reason.message : "Could not share the link.");

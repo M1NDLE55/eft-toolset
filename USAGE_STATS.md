@@ -55,7 +55,8 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `link.create` | server | sharing | | A view, copy or invite link is made on the website |
 | `link.copy` | server | sharing | | Something is copied into an account from a link (also after signing in to copy) |
 | `link.join` | server | sharing | | An invite adds a new member to a raid plan (not a repeat accept) |
-| `plan.host` | server | sharing | map id | A raid plan is created in an account, hosted live |
+| `sketch.host` | server | sharing | map id | A sketch is created in an account (a signed-in save or copy) |
+| `briefing.host` | server | sharing | map id | A briefing is created in an account (a signed-in save, or going live from this browser) |
 | `report.file` | server | sharing | | Shared content is reported (never the reason's text) |
 | `page.view` | web | site | route pattern | Each page navigation |
 | `page.error` | web | site | route pattern, error kind | A page fails: its error screen shows, it first tries once by itself to recover, or a part of it (the map) can't load. Or (kinds `stale_build` and `chunk_reload`) a page reloads by itself: from an earlier deploy onto the current one, or to fetch a code chunk that didn't download. Once per page load per URL and kind |
@@ -63,10 +64,15 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `build.optimize` | web | gun-builder | weapon id, game mode, outcome, duration | The optimiser finishes or fails |
 | `build.share` | web | gun-builder | weapon id | A build's share link is copied or shared |
 | `build.import` | web | gun-builder | weapon id | A shared or imported build is saved |
-| `plan.create` | web | raid-planner | map key | A raid plan is created or a shared one imported |
-| `plan.open` | web | raid-planner | map key | A raid plan is opened in the editor |
-| `plan.share` | web | raid-planner | map key | A plan's share link is copied or shared |
-| `map.view` | web | raid-planner | map key | An interactive map is opened |
+| `map.view` | web | maps | map key | An interactive map is opened on `/maps/$map` |
+| `sketch.save` | web | maps | map key | A map's draft is saved as a sketch |
+| `sketch.copy` | web | maps | map key | A copy of a shared sketch (an old `/maps/share/` link) is saved |
+| `sketch.open` | web | maps | map key | A saved sketch, or a view link to one, is opened in the editor |
+| `sketch.share` | web | maps | map key | A sketch's share link is copied or shared |
+| `briefing.start` | web | raid-briefing | map key | A briefing is started: a map is picked on `/briefing` and its draft opens |
+| `briefing.save` | web | raid-briefing | map key | A draft briefing is saved. One briefing is one start and at most one save |
+| `briefing.open` | web | raid-briefing | map key | A saved briefing, or a view link to one, is opened (not the draft, counted as the start) |
+| `briefing.share` | web | raid-briefing | map key | A briefing's share link is copied or shared |
 | `group.create` | web | item-groups | | An item group is created |
 | `group.copy_list` | web | item-groups | game mode | A group's price list is copied |
 | `item.view` | web | item-scanner | item id, game mode | An item page shows an item |
@@ -78,6 +84,14 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `nudge.shown` | web | account | route pattern, placement | A sign-in nudge is shown to a signed-out visitor. At most once per placement per page view |
 | `nudge.click` | web | account | route pattern, placement | A sign-in nudge's sign-in link or button is clicked |
 | `nudge.dismiss` | web | account | route pattern, placement | A sign-in nudge is dismissed |
+
+Sketches and briefings are one kind of document, so the editor, the Share dialog and the account
+save pick the event from the document's kind (`DOCUMENT_EVENTS` in `catalog.ts`). Before December
+2026 both were one feature, `raid-planner`, with the events `plan.create` (both a briefing's start
+and its save, so one briefing could count twice), `plan.open`, `plan.share` and `plan.host`. Those
+rows keep their names and feature until they age out; the dashboard and the daily summary label the
+feature `maps-and-briefing (legacy)` (`LEGACY_FEATURE_LABELS`), and the endpoint refuses the old
+names from pages still running earlier code.
 
 The sharing events count website requests only; the same actions over MCP (`share_link`,
 `copy_from_link`, `join_raid_plan`, `report_content`) are counted once, as `mcp.tool_call`.

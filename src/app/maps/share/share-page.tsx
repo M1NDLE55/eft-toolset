@@ -82,7 +82,7 @@ export function SharedSketchPage() {
     setImportError("");
     savePlanCopy(shared)
       .then((url) => {
-        trackUsage("plan.create", { subject: shared.mapKey });
+        trackUsage("sketch.copy", { subject: shared.mapKey });
         router.replace(url);
       })
       .catch((reason: unknown) => {
