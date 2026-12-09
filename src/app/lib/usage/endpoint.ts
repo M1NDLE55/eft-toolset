@@ -5,6 +5,7 @@ import { SESSION_COOKIE } from "@/app/lib/account/cookies";
 import { accountConfig, isSameOriginRequest, workosClient } from "@/app/lib/account/server";
 import { readCookie } from "@/app/lib/server/cookies";
 import { USAGE_EVENTS, isUsageEventName, type UsageEvent } from "./catalog";
+import { isBotRequest } from "./bots";
 import { isCrashName, isCrashSite } from "./crash-detail";
 import { checkedEvent, recordUsage, requestCountry, requestIdentity } from "./record";
 
@@ -88,6 +89,8 @@ export async function postUsage(request: Request): Promise<Response> {
   if (!isSameOriginRequest(request)) return reply(403);
   // Opted out: accepted and dropped, so the page sees no difference.
   if (requestOptsOut(request)) return reply(204);
+  // Crawlers that run the page's scripts (meta-webindexer, Googlebot's renderer) are not visitors: dropped the same way.
+  if (isBotRequest(request)) return reply(204);
 
   const ip = clientIp(request);
   const limited = (retryAfterSeconds: number) => reply(429, { "Retry-After": String(retryAfterSeconds) });

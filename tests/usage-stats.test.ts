@@ -223,6 +223,16 @@ describe("beacons", () => {
     expect(written).toHaveLength(0);
   });
 
+  it("drops beacons from bots, by Cloudflare's verified-bot category or the user agent", async () => {
+    const fromCrawler = beacon({ event: "page.view", route: "/" }, { "User-Agent": "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)" });
+    expect((await postUsage(fromCrawler)).status).toBe(204);
+    const verified = beacon({ event: "page.view", route: "/" });
+    Object.defineProperty(verified, "cf", { value: { verifiedBotCategory: "Page Preview" } });
+    expect((await postUsage(verified)).status).toBe(204);
+    await flush();
+    expect(written).toHaveLength(0);
+  });
+
   it("rate-limits each client", async () => {
     const statuses: number[] = [];
     for (let index = 0; index < 70; index += 1) statuses.push((await postUsage(beacon({ event: "group.create" }))).status);
