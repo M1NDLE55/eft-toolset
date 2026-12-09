@@ -1,5 +1,6 @@
 "use client";
 
+import { Wrench } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import type { QuestStatus } from "@/app/lib/quests/availability";
 import { levelLabel, mapLabels, questName, sameNameHints } from "@/app/lib/quests/display";
@@ -15,6 +16,7 @@ function QuestRow({
   disabled,
   nameOf,
   hint,
+  hasGunsmithBuild,
 }: {
   quest: QuestSummary;
   list: QuestList;
@@ -24,6 +26,7 @@ function QuestRow({
   onToggle: (quest: QuestSummary) => void;
   disabled: boolean;
   nameOf: (id: string) => string;
+  hasGunsmithBuild?: boolean;
 }) {
   const name = questName(quest);
   const meta = [
@@ -46,6 +49,16 @@ function QuestRow({
             <span className="min-w-0 text-sm font-semibold text-ink-strong">{name}</span>
           )}
           <QuestBadges quest={quest} />
+          {hasGunsmithBuild && quest.slug && (
+            <Link
+              href={`/gun-builder/gunsmith/${quest.slug}`}
+              className="inline-flex shrink-0 items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-accent hover:text-accent-hi"
+              title={`Open ${name} build in Gun Builder`}
+            >
+              <Wrench className="h-2.5 w-2.5" aria-hidden />
+              Build<span className="sr-only"> for {name}</span>
+            </Link>
+          )}
         </div>
         {meta.length > 0 && <p className="mt-0.5 text-xs text-ink-low">{meta.join(" · ")}</p>}
         {reason && <p className="mt-0.5 line-clamp-2 text-2xs text-ink-dim">Needs: {reason}</p>}
@@ -63,6 +76,7 @@ export function QuestRows({
   onToggle,
   disabled,
   nameOf,
+  gunsmithSlugs,
 }: {
   quests: QuestSummary[];
   list: QuestList;
@@ -70,6 +84,7 @@ export function QuestRows({
   onToggle: (quest: QuestSummary) => void;
   disabled: boolean;
   nameOf: (id: string) => string;
+  gunsmithSlugs?: ReadonlySet<string>;
 }) {
   const hints = sameNameHints(questGraph(list.quests), list.maps);
   const groups = new Map<string, QuestSummary[]>();
@@ -88,7 +103,17 @@ export function QuestRows({
           </h3>
           <ul className={`${panel} divide-y divide-raised-2`}>
             {entries.map((quest) => (
-              <QuestRow key={quest.id} quest={quest} list={list} status={statuses?.get(quest.id)} onToggle={onToggle} disabled={disabled} nameOf={nameOf} hint={hints.get(quest.id)} />
+              <QuestRow
+                key={quest.id}
+                quest={quest}
+                list={list}
+                status={statuses?.get(quest.id)}
+                onToggle={onToggle}
+                disabled={disabled}
+                nameOf={nameOf}
+                hint={hints.get(quest.id)}
+                hasGunsmithBuild={Boolean(quest.slug && gunsmithSlugs?.has(quest.slug))}
+              />
             ))}
           </ul>
         </section>

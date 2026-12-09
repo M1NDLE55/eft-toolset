@@ -417,7 +417,7 @@ export function questSummary(detail: QuestDetail, options: { buildPage?: boolean
   if (detail.objectives.some((objective) => objective.conditions.length > 0)) {
     notes.push("Some objectives only count with particular gear, a weapon, mods or what you wear, so check them before you load out.");
   }
-  if (options.buildPage) notes.push("One objective asks for a weapon built to spec; there's a ready build for it.");
+  if (options.buildPage) notes.push("One objective asks for a weapon built to spec; see the Gunsmith build guide for its requirements and parts.");
   const questItems = Array.from(new Set(detail.objectives.flatMap((objective) => (objective.questItem ? [objective.questItem.name] : []))));
   if (questItems.length > 0) notes.push(`You pick up ${listed(questItems, 2)} in raid and have to extract with ${questItems.length === 1 ? "it" : "them"}.`);
   const failedBy = quest.failedBy.map((entry) => detail.quests[entry.id]?.name).filter((entry): entry is string => Boolean(entry));

@@ -22,7 +22,11 @@ export const questsHubMetadata: Metadata = {
 };
 
 /** The quest hub, rendered with the visitor's game mode's quest list. */
-export function QuestsHub({ loaded }: { loaded: { gameMode: GameMode; list: QuestList; renderedAt: number } }) {
+export function QuestsHub({
+  loaded,
+}: {
+  loaded: { gameMode: GameMode; list: QuestList; renderedAt: number; gunsmithSlugs?: string[] };
+}) {
   const faq = questHubFaq(loaded.list);
   return (
     <div className={PAGE_COLUMN}>
@@ -39,15 +43,19 @@ export function QuestsHub({ loaded }: { loaded: { gameMode: GameMode; list: Ques
           <>
             Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
             remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP, PVE and seasonal PVP;
-            switch modes in the header. Keys for each map are on{" "}
+            switch modes in the header. Also see{" "}
             <Link href="/keys" className="text-accent-hi underline underline-offset-2">
               keys by map
+            </Link>{" "}
+            and ready{" "}
+            <Link href="/gun-builder/gunsmith" className="text-accent-hi underline underline-offset-2">
+              Gunsmith builds
             </Link>
             .
           </>
         }
       />
-      <QuestsPageFromUrl initial={loaded} />
+      <QuestsPageFromUrl initial={loaded} gunsmithSlugs={loaded.gunsmithSlugs} />
       <FaqSection id="quests-faq" title="Quest tracker questions" entries={faq} />
     </div>
   );

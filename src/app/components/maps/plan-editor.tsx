@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import { trackUsage } from "@/app/lib/usage/track";
 import { DOCUMENT_EVENTS } from "@/app/lib/usage/catalog";
@@ -29,8 +29,10 @@ import { NoteEditor } from "./note-editor";
 import { SharePlan } from "./share-plan";
 import { TOOLS, Toolbar } from "./toolbar";
 import { useToolbarRow } from "./toolbar-fit";
-import { CursorLayer, type LiveCursors } from "./cursor-layer";
+import type { LiveCursors } from "./cursor-layer";
 import { iconButton, overlayPanel } from "./ui";
+
+const LazyCursorLayer = lazy(() => import("./cursor-layer").then((module) => ({ default: module.CursorLayer })));
 
 type PlanUpdater = (plan: RaidPlan) => RaidPlan;
 
@@ -283,7 +285,9 @@ export function PlanEditor({
             ? (map) => (
                 <>
                   {overlay?.(map)}
-                  <CursorLayer map={map} cursors={session.cursors!} />
+                <Suspense fallback={null}>
+                  <LazyCursorLayer map={map} cursors={session.cursors!} />
+                </Suspense>
                 </>
               )
             : overlay

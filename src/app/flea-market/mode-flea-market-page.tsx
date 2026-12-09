@@ -1,11 +1,13 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
 import { FixedModePriceTables } from "@/app/components/item/price-highlights";
+import { ModeItemSearch } from "@/app/components/item/mode-item-search";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import type { PriceHighlights } from "@/app/lib/api/tarkov-server";
 import { UseModeButton } from "@/components/game-mode/use-mode-button";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { PageHeader } from "@/app/components/global/page-header";
+import { cn } from "@/lib/utils";
 
 /** The modes with a flea market page of their own; PVP's prices are on /item. */
 export type FleaMarketMode = "pve" | "pvp-season";
@@ -70,9 +72,20 @@ export function fleaMarketMetadata(mode: FleaMarketMode): Metadata {
     title: page.title,
     description: page.description,
     alternates: { canonical: page.path },
-    openGraph: { title: `${page.title} | EFT Toolset`, description: page.description, url: page.path, images: [{ url: "/item-scanner-og.png", width: 1200, height: 630 }] },
+    openGraph: {
+      title: `${page.title} | EFT Toolset`,
+      description: page.description,
+      url: page.path,
+      images: [{ url: "/item-scanner-og.png", width: 1200, height: 630 }],
+    },
   };
 }
+
+const MARKET_MODES: { label: string; href: string; mode: "regular" | FleaMarketMode }[] = [
+  { label: "PVP", href: "/item", mode: "regular" },
+  { label: "PVE", href: "/flea-market/pve", mode: "pve" },
+  { label: "Seasonal", href: "/flea-market/seasonal", mode: "pvp-season" },
+];
 
 /** One mode's flea market prices, whatever the visitor's mode. */
 export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode; highlights: PriceHighlights }) {
@@ -88,23 +101,50 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
       />
       <JsonLd data={faqPage(page.faq)} />
       <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb">
+            <Link href="/item" className="hover:text-accent-hi hover:underline underline-offset-2">
+              Item prices
+            </Link>
+          </nav>
+        }
         title={`Tarkov ${page.name} flea market prices`}
         actions={<UseModeButton mode={mode} />}
         intro={
           <>
-            {page.intro} To check any item, switch the header to {page.name} and{" "}
-            <Link href="/item" className="text-accent-hi underline underline-offset-2">
-              search the item prices
-            </Link>
-            : every item shows its {page.name} flea and trader prices, the best place to sell it, and the tasks and hideout
-            upgrades that need it.
+            {page.intro} Search any item below to check its {page.name} flea and trader prices, best place to sell after
+            fees, and every task, hideout upgrade, barter and craft that needs it.
           </>
         }
-      />
+      >
+        <nav aria-label="Flea market modes" className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+          {MARKET_MODES.map((entry) => {
+            const active = entry.mode === mode;
+            return (
+              <Link
+                key={entry.href}
+                href={entry.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "border px-3 py-1.5 text-center text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                  active
+                    ? "border-accent bg-accent-wash text-ink-title"
+                    : "border-line-2 bg-panel text-ink-soft hover:border-accent hover:text-ink-title"
+                )}
+              >
+                {entry.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </PageHeader>
+      <ModeItemSearch mode={mode} />
       {highlights ? (
         <FixedModePriceTables gameMode={mode} highlights={highlights} />
       ) : (
-        <p className="text-sm text-ink-muted">{page.name} prices are temporarily unavailable. Try again in a moment.</p>
+        <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
+          {page.name} prices are temporarily unavailable. Try again in a moment.
+        </p>
       )}
       <FaqSection id={`${mode}-faq`} title={`${page.name} price questions`} entries={page.faq} />
     </>

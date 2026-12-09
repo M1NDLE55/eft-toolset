@@ -4,7 +4,7 @@ import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "@/app/lib/navigation/hooks";
-import { AlertTriangle, ArrowLeft, Copy, GitCompareArrows, ListChecks, LoaderCircle, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Award, Copy, GitCompareArrows, ListChecks, LoaderCircle, Pencil, Target, Trash2 } from "lucide-react";
 import type { BuildNode, GunBuild } from "@/app/lib/types/gunBuilder";
 import { useAccountMode, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import {
@@ -59,6 +59,9 @@ import { ShareBuild } from "@/app/components/gun-builder/share-build";
 import { PresetDialog } from "@/app/components/gun-builder/preset-dialog";
 import { SlotPicker, type PickerTarget } from "@/app/components/gun-builder/slot-picker";
 import { modeLabel } from "@/app/components/gun-builder/format";
+import { isItemSlug } from "@/app/lib/item-links";
+import { formatCaliber } from "@/app/lib/builds/caliber";
+import { caliberSlug } from "@/app/lib/seo/ammo";
 import { cn } from "@/lib/utils";
 
 const UNDO_MS = 8_000;
@@ -278,19 +281,37 @@ function BuildEditor({ build }: { build: GunBuild }) {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/gun-builder"
           className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All builds
         </Link>
-        <Link
-          href={`/gun-builder/compare?a=${encodeURIComponent(build.id)}`}
-          className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
-        >
-          <GitCompareArrows className="h-3.5 w-3.5" /> Compare
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          {weapon?.normalizedName && isItemSlug(weapon.normalizedName) && (
+            <Link
+              href={`/gun-builder/best/${weapon.normalizedName}`}
+              className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-accent-hi"
+            >
+              <Award className="h-3.5 w-3.5" /> Best {weapon.shortName} builds
+            </Link>
+          )}
+          {weapon?.caliber && formatCaliber(weapon.caliber) && (
+            <Link
+              href={`/ammo/${caliberSlug(formatCaliber(weapon.caliber)!)}`}
+              className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-accent-hi"
+            >
+              <Target className="h-3.5 w-3.5" /> {formatCaliber(weapon.caliber)} ammo
+            </Link>
+          )}
+          <Link
+            href={`/gun-builder/compare?a=${encodeURIComponent(build.id)}`}
+            className="inline-flex h-6 w-fit items-center gap-1.5 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
+          >
+            <GitCompareArrows className="h-3.5 w-3.5" /> Compare
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">

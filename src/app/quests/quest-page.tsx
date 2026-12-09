@@ -1,7 +1,7 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
-import { ArrowRight, ExternalLink, Radar } from "lucide-react";
+import { ArrowRight, ExternalLink, Radar, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { briefingStartPath, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { chip, heading, QuestBadges } from "@/app/components/quests/quest-bits";
@@ -100,17 +100,28 @@ export function QuestPage({ data }: { data: QuestPageData }) {
         }
         title={name}
         actions={
-          // Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other
-          // mode has: this mode's briefing doesn't have it.
-          pages.length > 0 &&
-          !otherMode && (
-            <Button asChild>
-              <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
-                <Radar aria-hidden />
-                Plan a raid with this quest
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+          (buildPage || (pages.length > 0 && !otherMode)) && (
+            <>
+              {buildPage && (
+                <Button asChild>
+                  <Link href={buildPage}>
+                    <Wrench aria-hidden />
+                    Gunsmith build
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              )}
+              {/* Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other mode has. */}
+              {pages.length > 0 && !otherMode && (
+                <Button asChild variant={buildPage ? "outline" : "default"}>
+                  <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
+                    <Radar aria-hidden />
+                    Plan a raid with this quest
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              )}
+            </>
           )
         }
         media={

@@ -45,7 +45,9 @@ export async function loadMapKeysPage(gameMode: GameMode, mapKey: string): Promi
     gameMode,
     config: { key: config.key, name: config.name },
     keys: { gameMode, ...keys },
-    otherMaps: (counts ?? []).filter((map) => map.key !== config.key),
+    otherMaps: (counts ?? [])
+      .filter((map) => map.key !== config.key)
+      .map(({ key, name, keys: count }) => ({ key, name, keys: count })),
     questSlugs,
     metadata: {
       title,

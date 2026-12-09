@@ -35,7 +35,8 @@ const LEFT_OUT = new Set([
 ]);
 const DIALOGUE = /dialogue/i;
 
-async function findQuestPage(wikiLink: string | null, name: string) {
+/** The quest's own wiki page by its tarkov.dev link or name, or null when there is none (or it isn't a quest's). */
+export async function findQuestPage(wikiLink: string | null, name: string) {
   let title = name;
   if (wikiLink) {
     try {
@@ -49,7 +50,8 @@ async function findQuestPage(wikiLink: string | null, name: string) {
   return found && found.page.kind === "quest" ? found.page : null;
 }
 
-async function questImages(page: WikiPageRecord): Promise<QuestWikiPageImage[]> {
+/** A quest page's credited pictures, without files the wiki no longer has. */
+export async function questImages(page: WikiPageRecord): Promise<QuestWikiPageImage[]> {
   if (!page.images?.length) return [];
   const credits = (await readImageCredits()).images;
   // A file the wiki no longer has would only show its fallback link to an empty file page.

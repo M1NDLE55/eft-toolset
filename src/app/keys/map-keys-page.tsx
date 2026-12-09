@@ -1,16 +1,17 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
-import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
+import { ClipboardList, Map as MapIcon } from "lucide-react";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import { ServerModeNote } from "@/components/game-mode/server-mode-note";
 import type { GameMode } from "@/components/game-mode/mode";
 import type { KeyCount, MapKeys } from "@/app/lib/reference/keys";
-import { Rubles } from "@/app/lib/currency";
 import { formatRoubles, plural } from "@/app/lib/seo/format";
 import type { FaqEntry } from "@/app/lib/seo/item";
+import { mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { FaqSection } from "@/app/components/seo/faq-section";
-import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
-import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { PAGE_COLUMN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { Button } from "@/components/ui/button";
+import { MapKeysView } from "@/app/components/reference/map-keys-view";
 
 export function keysFaq(map: MapKeys): FaqEntry[] {
   const entries: FaqEntry[] = [];
@@ -48,8 +49,7 @@ export interface MapKeysPageData {
 }
 
 export function MapKeysPage({ data }: { data: MapKeysPageData }) {
-  const { config, keys: loaded, otherMaps } = data;
-  const questSlugs = new Map(Object.entries(data.questSlugs));
+  const { config, keys: loaded, otherMaps, questSlugs } = data;
   const faq = keysFaq(loaded);
   return (
     <div className={PAGE_COLUMN}>
@@ -70,10 +70,26 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
           </nav>
         }
         title={`${config.name} keys`}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href={mapQuestsPath(config.key)}>
+                <ClipboardList aria-hidden />
+                {config.name} quests
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href={`/maps/${config.key}`}>
+                <MapIcon aria-hidden />
+                Interactive map
+              </Link>
+            </Button>
+          </>
+        }
         intro={
           <>
-            Every key that opens a lock on {config.name}, most expensive first, with what it costs, what it sells for and
-            the tasks that need it. See where each lock is on the{" "}
+            Every key that opens a lock on {config.name}, with live buy and sell prices and the quests that need it. See
+            where each locked door is on the{" "}
             <Link href={`/maps/${config.key}`} className="text-accent-hi underline underline-offset-2">
               interactive {config.name} map
             </Link>
@@ -81,81 +97,22 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
           </>
         }
       />
-      <div className="overflow-x-auto border border-line bg-panel">
-        <table className="w-full min-w-144 text-sm">
-          <thead className="text-3xs uppercase tracking-widest text-ink-dim">
-            <tr>
-              <th scope="col" className="px-3 py-1.5 text-left font-bold">Key</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-bold">Locks</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-bold">Buy</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-bold">Sells for</th>
-              <th scope="col" className="px-3 py-1.5 text-left font-bold">Needed for</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-raised-2">
-            {loaded.keys.map((key) => (
-              <tr key={key.name} className="hover:bg-accent-deep">
-                <th scope="row" className="px-3 py-1.5 text-left font-normal">
-                  <span className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-raised">
-                      {key.gridImageLink && <Image src={key.gridImageLink} alt="" width={32} height={32} className="max-h-8 w-auto" />}
-                    </span>
-                    {key.slug ? (
-                      <ItemRundownLink
-                        item={{ name: key.name, normalizedName: key.slug }}
-                        className="text-ink underline-offset-2 hover:text-ink-title hover:underline"
-                      >
-                        {key.name}
-                      </ItemRundownLink>
-                    ) : (
-                      <span className="text-ink">{key.name}</span>
-                    )}
-                  </span>
-                </th>
-                <td className="px-2 py-1.5 text-right tabular-nums text-ink-soft">{key.locks}</td>
-                <td className="px-2 py-1.5 text-right">
-                  <span className="block tabular-nums text-ink-strong">{key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}</span>
-                  <span className="block text-3xs text-ink-low">{key.buySource === "Flea Market" ? "Flea" : (key.buySource ?? "Loot only")}</span>
-                </td>
-                <td className="px-2 py-1.5 text-right tabular-nums text-ink-soft">{key.sellPrice === null ? "—" : Rubles.format(key.sellPrice)}</td>
-                <td className="px-3 py-1.5 text-xs text-ink-mid">
-                  {key.tasks.length
-                    ? key.tasks.map((task, index) => {
-                        const slug = questSlugs.get(task);
-                        return (
-                          <span key={task}>
-                            {index > 0 && ", "}
-                            {slug ? (
-                              <Link href={`/quests/${slug}`} className="underline-offset-2 hover:text-ink-title hover:underline">
-                                {task}
-                              </Link>
-                            ) : (
-                              task
-                            )}
-                          </span>
-                        );
-                      })
-                    : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <MapKeysView gameMode={loaded.gameMode} map={loaded} questSlugs={questSlugs} />
       <FaqSection id="keys-faq" title={`${config.name} key questions`} entries={faq} />
       <nav aria-label="Keys on other maps" className="flex flex-col gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-accent">Keys on other maps</h2>
-        <ul className="flex flex-wrap gap-2">
+        <h2 className={SECTION_HEADING}>Keys on other maps</h2>
+        <ul className="flex flex-wrap gap-1.5">
           {otherMaps.map((map) => (
-              <li key={map.key}>
-                <Link
-                  href={`/keys/${map.key}`}
-                  className="inline-block border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
-                >
-                  {map.name} keys
-                </Link>
-              </li>
-            ))}
+            <li key={map.key}>
+              <Link
+                href={`/keys/${map.key}`}
+                className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
+              >
+                <span>{map.name} keys</span>
+                <span className="text-3xs tabular-nums text-ink-dim">{map.keys}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>

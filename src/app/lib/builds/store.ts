@@ -4,6 +4,7 @@ import { useStore } from "@/app/lib/storage/use-store";
 import { createId } from "@/app/lib/id";
 import { MAX_BUILD_NAME_LENGTH, MAX_BUILDS, MAX_STORED_BUILDS } from "./limits";
 import { cloneTree, isValidBuildId } from "./tree";
+import { treesEqual } from "./compare";
 import { isBuildList, isGunBuild } from "./validation";
 import { STORE_KEYS } from "@/app/lib/storage/store-keys";
 import { activeLibrary, useAccountView } from "@/app/lib/account-sync/account-session";
@@ -144,6 +145,28 @@ export function createBuild(
     createdAt: timestamp,
     updatedAt: timestamp,
   });
+}
+
+/**
+ * Returns an existing build with the exact same weapon, parts tree and ammo if one is already
+ * saved, otherwise creates a new one. Used by "Open in gun builder" links on guide pages so
+ * clicking through goes straight to the canvas editor without creating duplicates.
+ */
+export function findOrCreateBuild(
+  name: string,
+  weaponId: string,
+  root: BuildNode,
+  ammoId?: string | null
+): { build: GunBuild; created: boolean } {
+  const normalizedAmmo = ammoId && isValidBuildId(ammoId) ? ammoId : undefined;
+  const existing = readBuilds().find(
+    (entry) =>
+      entry.weaponId === weaponId &&
+      entry.ammoId === normalizedAmmo &&
+      treesEqual(entry.root, root)
+  );
+  if (existing) return { build: existing, created: false };
+  return { build: createBuild(name, weaponId, root, normalizedAmmo), created: true };
 }
 
 export function setBuildAmmo(id: string, ammoId: string | null) {

@@ -69,7 +69,16 @@ export interface QuestsInitial {
   renderedAt: number;
 }
 
-export function QuestsPage({ initial, search }: { initial: QuestsInitial | null; search: Record<string, string | string[] | undefined> }) {
+export function QuestsPage({
+  initial,
+  search,
+  gunsmithSlugs,
+}: {
+  initial: QuestsInitial | null;
+  search: Record<string, string | string[] | undefined>;
+  gunsmithSlugs?: readonly string[];
+}) {
+  const gunsmithSet = useMemo(() => (gunsmithSlugs?.length ? new Set(gunsmithSlugs) : undefined), [gunsmithSlugs]);
   useState(() => {
     if (initial && typeof window !== "undefined") primeQuestList(initial.gameMode, initial.list, initial.renderedAt);
     return null;
@@ -235,6 +244,7 @@ export function QuestsPage({ initial, search }: { initial: QuestsInitial | null;
               onToggle={(quest) => actions.toggle(quest.id, questName(quest))}
               disabled={!hydrated}
               nameOf={nameOf}
+              gunsmithSlugs={gunsmithSet}
             />
           </>
         )}

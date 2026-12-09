@@ -1,10 +1,13 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
+import { Award, Crosshair } from "lucide-react";
 import { JsonLd, breadcrumbList } from "@/app/components/seo/json-ld";
 import { GUNSMITH_HUB_DESCRIPTION, GUNSMITH_HUB_NAME, GUNSMITH_HUB_TITLE } from "@/app/lib/seo/gunsmith";
 import { SITE_ORIGIN } from "@/app/lib/site";
 import type { GunsmithTaskSummary } from "@/app/lib/builds/gunsmith-pages";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { Button } from "@/components/ui/button";
+import { GunsmithHubClient } from "@/app/components/gun-builder/gunsmith-hub-client";
 
 export const GUNSMITH_HUB_METADATA: Metadata = {
   title: GUNSMITH_HUB_TITLE,
@@ -17,12 +20,6 @@ export const GUNSMITH_HUB_METADATA: Metadata = {
     images: [{ url: "/home-og-image.png", width: 1200, height: 630 }],
   },
 };
-
-const GROUPS: { key: GunsmithTaskSummary["group"]; title: string }[] = [
-  { key: "master", title: "Gunsmith Master" },
-  { key: "weapon", title: "Gunsmith weapon tasks" },
-  { key: "other", title: "Other weapon build tasks" },
-];
 
 export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
   return (
@@ -50,52 +47,49 @@ export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
         />
       )}
       <PageHeader
+        eyebrow={
+          <nav aria-label="Breadcrumb">
+            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2">
+              Gun builder
+            </Link>
+          </nav>
+        }
         title="Tarkov Gunsmith builds"
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/gun-builder/best">
+                <Award aria-hidden />
+                Best weapon builds
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/gun-builder">
+                <Crosshair aria-hidden />
+                Gun builder
+              </Link>
+            </Button>
+          </>
+        }
         intro={
           <>
-            A ready build for every Gunsmith task, worked out by the{" "}
+            A ready build for every Gunsmith task, following the EFT Wiki&apos;s tested parts lists, with where to buy each
+            part and its live trader or flea price. Where the wiki has no list, or its list no longer passes, the{" "}
             <Link href="/gun-builder" className="text-accent-hi underline underline-offset-2">
               gun builder
             </Link>{" "}
-            and checked against the task&apos;s requirements: ergonomics, recoil, weight, magazine, sighting range and
-            required parts. Each part has a live price, and every build opens in the gun builder.
+            works one out. Every build is checked against the task&apos;s requirements (ergonomics, recoil, weight,
+            magazine, sighting range and required parts) and opens in the gun builder.
           </>
         }
       />
-      {tasks.length === 0 && (
+      {tasks.length === 0 ? (
         <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
           The task list is temporarily unavailable. Try again in a moment.
         </p>
+      ) : (
+        <GunsmithHubClient tasks={tasks} />
       )}
-      {GROUPS.map((group) => {
-        const list = tasks.filter((task) => task.group === group.key);
-        if (list.length === 0) return null;
-        return (
-          <section key={group.key} aria-labelledby={`group-${group.key}`} className="flex flex-col gap-3">
-            <h2 id={`group-${group.key}`} className="text-xs font-bold uppercase tracking-widest text-accent">
-              {group.title}
-            </h2>
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {list.map((task) => (
-                <li key={task.slug}>
-                  <Link
-                    href={`/gun-builder/gunsmith/${task.slug}`}
-                    className="group flex flex-col gap-0.5 border border-line bg-panel p-3 transition-colors hover:border-accent"
-                  >
-                    <span className="text-sm font-semibold text-ink-strong group-hover:text-ink-title">{task.name}</span>
-                    <span className="text-xs text-ink-low">
-                      {task.weapons.join(", ")}
-                      {task.trader && ` · ${task.trader}`}
-                      {task.minPlayerLevel > 0 && ` · level ${task.minPlayerLevel}`}
-                      {task.faction && ` · ${task.faction} only`}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </div>
   );
 }

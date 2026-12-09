@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Crosshair, Save, Trash2 } from "lucide-react";
+import { Crosshair, KeyRound, Save, Trash2 } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
@@ -26,7 +26,7 @@ import { focusRing, iconButton } from "./ui";
  *
  * withGuide leaves room under the map for the strip that links down to the written guide.
  */
-export function MapWorkspace({ mapKey, withGuide = false }: { mapKey: string; withGuide?: boolean }) {
+export function MapWorkspace({ mapKey, withGuide = false, hasKeys = false }: { mapKey: string; withGuide?: boolean; hasKeys?: boolean }) {
   const config = getMapConfig(mapKey)!;
   const router = useRouter();
   const { details } = useMapDetails(config.key);
@@ -98,6 +98,12 @@ export function MapWorkspace({ mapKey, withGuide = false }: { mapKey: string; wi
         }
         actions={
           <>
+            {hasKeys && (
+              <Link href={`/keys/${encodeURIComponent(config.key)}`} className={cn(iconButton, "max-sm:hidden")} title={`${config.name} keys: every key, live price and quest use`}>
+                <KeyRound className="h-4 w-4" aria-hidden />
+                <span className="sr-only">{config.name} keys and prices</span>
+              </Link>
+            )}
             <Link href={`/briefing?map=${encodeURIComponent(config.key)}`} className={cn(iconButton, "max-sm:hidden")} title={`Brief a raid on ${config.name}: your quests, the keys and items to bring`}>
               <Crosshair className="h-4 w-4" aria-hidden />
               <span className="sr-only">Start a raid briefing for {config.name}</span>

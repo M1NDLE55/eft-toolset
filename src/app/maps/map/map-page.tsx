@@ -27,8 +27,8 @@ export function MapPage({ data: { mapKey, facts, guide } }: { data: MapPageData 
           { name: `${config.name} map`, path: `/maps/${config.key}` },
         ])}
       />
-      <MapWorkspace mapKey={config.key} withGuide />
-      <MapGuideStrip config={config} />
+      <MapWorkspace mapKey={config.key} withGuide hasKeys={guide.keys.length > 0} />
+      <MapGuideStrip config={config} hasKeys={guide.keys.length > 0} />
       {faq.length > 0 && <JsonLd data={faqPage(faq)} />}
       <MapGuide config={config} details={facts} guide={guide} faq={faq} />
     </>

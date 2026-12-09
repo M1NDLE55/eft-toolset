@@ -54,18 +54,43 @@ export async function getMapKeys(gameMode: GameMode, mapKey: string): Promise<Ma
   return { key: config.key, name: config.name, keys };
 }
 
+export interface MapKeyIndexEntry {
+  name: string;
+  slug: string | null;
+  locks: number;
+}
+
 export interface KeyCount {
   key: string;
   name: string;
   keys: number;
+  /** Total locks opened by keys on this map, for hub summaries. */
+  locks?: number;
+  /** Locks on this map that also require power. */
+  powerLocks?: number;
+  /** Every key on this map, for cross-map key search on /keys. */
+  keyList?: MapKeyIndexEntry[];
 }
 
-/** How many keys each map has, for the keys hub. */
+/** How many keys each map has, plus each map's key list for search on the keys hub. */
 export async function getKeyCounts(gameMode: GameMode): Promise<KeyCount[]> {
   const counts = await Promise.all(
     mapConfigs.map(async (config) => {
       const details = await getMapDetails(gameMode, config.key);
-      return { key: config.key, name: config.name, keys: details ? buildMapGuide(details).keys.length : 0 };
+      if (!details) return { key: config.key, name: config.name, keys: 0 };
+      const guide = buildMapGuide(details);
+      return {
+        key: config.key,
+        name: config.name,
+        keys: guide.keys.length,
+        locks: guide.keys.reduce((sum, entry) => sum + entry.locks, 0),
+        powerLocks: guide.powerLocks,
+        keyList: guide.keys.map((entry) => ({
+          name: entry.name,
+          slug: entry.normalizedName && isItemSlug(entry.normalizedName) ? entry.normalizedName : null,
+          locks: entry.locks,
+        })),
+      };
     })
   );
   return counts.filter((entry) => entry.keys > 0);

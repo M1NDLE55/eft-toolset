@@ -2,7 +2,7 @@
 
 import Link from "@/app/lib/navigation/link";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Download, FileUp } from "lucide-react";
+import { ChevronRight, Crosshair, Download, FileUp, KeyRound } from "lucide-react";
 import { importPlans, usePlans } from "@/app/lib/maps/store";
 import { activeLibrary, useAccountView, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { downloadPlanFile, readPlanFile } from "@/app/lib/maps/plan-file";
@@ -175,22 +175,40 @@ export function MapsHome({ children }: { children?: ReactNode }) {
           <MapLinks />
         </section>
 
-        <Link
-          href="/briefing"
-          className={cn(
-            "group flex items-center gap-3 border border-accent-line bg-accent-deep px-4 py-3 transition-colors hover:border-accent",
-            focusRing
-          )}
-        >
-          <Crosshair className="h-5 w-5 shrink-0 text-accent-hi" aria-hidden />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-sm font-bold text-ink-title">Heading in with quests?</span>
-            <span className="text-xs text-ink-mid">
-              Raid Briefing puts the map, your quests and the items you need on one page, live for your squad.
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Link
+            href="/briefing"
+            className={cn(
+              "group flex items-center gap-3 border border-accent-line bg-accent-deep px-4 py-3 transition-colors hover:border-accent",
+              focusRing
+            )}
+          >
+            <Crosshair className="h-5 w-5 shrink-0 text-accent-hi" aria-hidden />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-sm font-bold text-ink-title">Heading in with quests?</span>
+              <span className="text-xs text-ink-mid">
+                Raid Briefing puts the map, your quests and the items you need on one page, live for your squad.
+              </span>
             </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
-        </Link>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
+          </Link>
+          <Link
+            href="/keys"
+            className={cn(
+              "group flex items-center gap-3 border border-line bg-panel px-4 py-3 transition-colors hover:border-accent hover:bg-accent-deep",
+              focusRing
+            )}
+          >
+            <KeyRound className="h-5 w-5 shrink-0 text-accent-hi" aria-hidden />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-sm font-bold text-ink-title">Looking for locked doors?</span>
+              <span className="text-xs text-ink-mid">
+                Browse every key and keycard by map, with live flea and trader prices and the quests that need them.
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
+          </Link>
+        </div>
 
         <SavedDocuments
           kind="sketch"

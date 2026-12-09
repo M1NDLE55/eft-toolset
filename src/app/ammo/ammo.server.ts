@@ -37,6 +37,9 @@ export async function loadCaliberPage(gameMode: GameMode, slug: string): Promise
     gameMode,
     caliber,
     weapons,
+    otherCalibers: loaded.calibers
+      .filter((entry) => entry.slug !== caliber.slug)
+      .map((entry) => ({ name: entry.name, slug: entry.slug, count: entry.rounds.length })),
     metadata: {
       title,
       description,

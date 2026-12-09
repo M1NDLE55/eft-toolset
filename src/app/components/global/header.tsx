@@ -3,7 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import Image from "@/app/lib/navigation/image";
 import { useSyncExternalStore } from "react";
-import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Settings, Tag, type LucideIcon } from "lucide-react";
+import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Settings, Tag, Target, type LucideIcon } from "lucide-react";
 import { navLinks } from "@/app/lib/links";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/briefing": Radar,
   "/quests": ClipboardList,
   "/gun-builder": Crosshair,
+  "/ammo": Target,
   "/item-groups": Layers,
   "/mcp": Bot,
 };

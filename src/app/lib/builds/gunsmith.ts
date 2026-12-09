@@ -339,6 +339,19 @@ export interface GunsmithSolution {
   unplaced: string[];
 }
 
+/** Which limits the task sets. */
+export function taskPriorities(objective: WeaponBuildObjective): Priorities {
+  const has = (name: string) => objective.requirements.some((rule) => rule.name === name);
+  return { weight: has("weight"), recoil: has("recoil"), ergonomics: has("ergonomics") };
+}
+
+/** The preset (or bare weapon) with the task's required parts installed. */
+export function gunsmithStart(objective: WeaponBuildObjective, presetRoot: BuildNode | null, context: GunsmithContext) {
+  const locked = new Set<string>([objective.weaponId]);
+  const base = presetRoot ?? { itemId: objective.weaponId, slots: {} };
+  return placeRequiredParts(base, context, objective.containsAll, locked, taskPriorities(objective)).root;
+}
+
 /** Score mixes to try: each goal alone, then mixes for tasks with several limits. */
 const ATTEMPTS: { goal: OptimizeGoal; blend: ScoreBlend | null }[] = [
   { goal: "ergonomics", blend: null },
@@ -357,7 +370,8 @@ function shortfall(check: RequirementCheck) {
   return Math.abs(check.actual - check.value) / Math.max(Math.abs(check.value), 1);
 }
 
-function missScore(check: ReturnType<typeof checkRequirements>) {
+/** How badly a build misses the task: required parts and categories weigh most, then each failed limit. */
+export function missScore(check: ReturnType<typeof checkRequirements>) {
   return (
     check.missingParts.length * 10 +
     check.missingCategories.length * 10 +
@@ -377,8 +391,7 @@ export async function solveGunsmith(
   context: GunsmithContext,
   signal?: AbortSignal
 ): Promise<GunsmithSolution> {
-  const has = (name: string) => objective.requirements.some((rule) => rule.name === name);
-  const priorities: Priorities = { weight: has("weight"), recoil: has("recoil"), ergonomics: has("ergonomics") };
+  const priorities = taskPriorities(objective);
   const locked = new Set<string>([objective.weaponId]);
   const base = presetRoot ?? { itemId: objective.weaponId, slots: {} };
   const placed = placeRequiredParts(base, context, objective.containsAll, locked, priorities);

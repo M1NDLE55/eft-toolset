@@ -16,11 +16,11 @@ class QuestsUnavailableError extends Error {
   }
 }
 
-/** The game mode's quest list. Fails the render rather than cache an empty list. */
+/** The game mode's quest list, plus the slugs of quests that have a Gunsmith build page. */
 export async function loadQuestsHub(gameMode: GameMode) {
-  const loaded = await loadQuestList(gameMode);
+  const [loaded, gunsmith] = await Promise.all([loadQuestList(gameMode), loadGunsmithTasks()]);
   if (!loaded) throw new QuestsUnavailableError();
-  return loaded;
+  return { ...loaded, gunsmithSlugs: (gunsmith ?? []).map((task) => task.slug) };
 }
 
 /**

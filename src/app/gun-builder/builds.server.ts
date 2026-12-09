@@ -70,7 +70,8 @@ export async function loadGunsmithPage(gameMode: GameMode, slug: string): Promis
   if (view === undefined) throw new RenderDataUnavailableError("Gunsmith page");
   const tasks = (await loadGunsmithTasks()) ?? [];
   const index = tasks.findIndex((entry) => entry.slug === slug);
-  const neighbours = [tasks[index - 1], tasks[index + 1]].filter((entry) => entry && index >= 0);
+  const previous = index > 0 ? tasks[index - 1] : null;
+  const next = index >= 0 && index < tasks.length - 1 ? tasks[index + 1] : null;
   const title = gunsmithTitle(view);
   const description = gunsmithDescription(view);
   const url = `/gun-builder/gunsmith/${slug}`;
@@ -78,7 +79,8 @@ export async function loadGunsmithPage(gameMode: GameMode, slug: string): Promis
     gameMode,
     slug,
     view,
-    neighbours,
+    previous,
+    next,
     metadata: {
       title,
       description,
