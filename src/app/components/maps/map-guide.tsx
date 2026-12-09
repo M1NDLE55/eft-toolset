@@ -1,6 +1,6 @@
 import { briefingStartPath, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import Link from "@/app/lib/navigation/link";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, KeyRound } from "lucide-react";
 import type { MapConfig } from "@/app/lib/maps/types";
 import type { MapExtract } from "@/app/lib/types/raidPlanner";
 import { isItemSlug } from "@/app/lib/item-links";
@@ -47,15 +47,26 @@ function ExtractList({ title, extracts }: { title: string; extracts: MapExtract[
   );
 }
 
-export function MapGuideStrip({ config }: { config: MapConfig }) {
+export function MapGuideStrip({ config, hasKeys = false }: { config: MapConfig; hasKeys?: boolean }) {
   return (
-    <a
-      href={`#${MAP_GUIDE_ID}`}
-      className={`${MAP_GUIDE_STRIP_CLASS} flex items-center justify-center gap-2 border-t border-line bg-base text-3xs font-bold uppercase tracking-widest text-accent hover:text-accent-hi focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent`}
-    >
-      {config.name} extracts, bosses, keys and quests
-      <ChevronDown className="h-4 w-4" aria-hidden />
-    </a>
+    <div className={`${MAP_GUIDE_STRIP_CLASS} flex items-stretch border-t border-line bg-base`}>
+      <a
+        href={`#${MAP_GUIDE_ID}`}
+        className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-3 text-3xs font-bold uppercase tracking-widest text-accent hover:text-accent-hi focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      >
+        <span className="truncate">{config.name} extracts, bosses, keys &amp; quests</span>
+        <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
+      </a>
+      {hasKeys && (
+        <Link
+          href={`/keys/${config.key}`}
+          className="flex shrink-0 items-center gap-1.5 border-l border-line px-3 text-3xs font-bold uppercase tracking-widest text-accent-hi transition-colors hover:bg-accent-wash hover:text-ink-title focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        >
+          <KeyRound className="h-3.5 w-3.5" aria-hidden />
+          Keys
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -141,18 +152,24 @@ export function MapGuide({
 
         {guide.keys.length > 0 && (
           <section aria-labelledby="map-keys" className="flex flex-col gap-3">
-            <div>
-              <h2 id="map-keys" className={heading}>
-                {name} keys
-              </h2>
-              <p className="mt-1 text-xs text-ink-muted">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="map-keys" className={heading}>
+                  {name} keys
+                </h2>
+                <Link
+                  href={`/keys/${config.key}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 border border-accent-line bg-accent-wash px-3 py-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi transition-colors hover:border-accent hover:text-ink-title"
+                >
+                  <KeyRound className="h-3.5 w-3.5" aria-hidden />
+                  All {name} keys &amp; prices
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </div>
+              <p className="text-xs text-ink-muted">
                 {plural(guide.keys.length, "key")} open locks on {name}
                 {guide.powerLocks > 0 && `, and ${plural(guide.powerLocks, "lock")} also ${guide.powerLocks === 1 ? "needs" : "need"} power`}
-                . Open a key for its price and the tasks that need it, or{" "}
-                <Link href={`/keys/${config.key}`} className="text-accent-hi underline underline-offset-2">
-                  compare every {name} key&apos;s price
-                </Link>
-                .
+                . Open any key below for its price and the tasks that need it.
               </p>
             </div>
             <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-3">

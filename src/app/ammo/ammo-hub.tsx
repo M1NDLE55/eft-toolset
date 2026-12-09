@@ -1,6 +1,5 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
-import Link from "@/app/lib/navigation/link";
-import { AmmoTable } from "@/app/components/reference/ammo-table";
+import { AmmoChartClient } from "@/app/components/reference/ammo-chart-client";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import { ServerModeNote } from "@/components/game-mode/server-mode-note";
 import type { GameMode } from "@/components/game-mode/mode";
@@ -32,7 +31,12 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
   const best = bestByCaliber(calibers, COMMON);
   const faq = [
     ...(best.length
-      ? [{ question: "What is the best ammo in Tarkov?", answer: `Against armor, the highest-penetration rounds of the common calibres are ${best.join(", ")}. Open a calibre for every round and its price.` }]
+      ? [
+          {
+            question: "What is the best ammo in Tarkov?",
+            answer: `Against armor, the highest-penetration rounds of the common calibres are ${best.join(", ")}. Open a calibre for every round and its price.`,
+          },
+        ]
       : []),
     {
       question: "What do penetration and armor damage mean?",
@@ -53,8 +57,8 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
         title="Tarkov ammo chart"
         intro={
           <>
-            Every Escape from Tarkov round by calibre, highest penetration first, with damage, armor damage,
-            fragmentation chance, speed, recoil and the cheapest place to buy it.{" "}
+            Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
+            damage, velocity, recoil and live trader or flea prices.{" "}
             <ServerModeNote rendered={gameMode} />
           </>
         }
@@ -64,22 +68,7 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
           Ammo data is temporarily unavailable. Try again in a moment.
         </p>
       ) : (
-        <>
-          <nav aria-label="Calibres" className="flex flex-wrap gap-2">
-            {calibers.map((caliber) => (
-              <Link
-                key={caliber.id}
-                href={`/ammo/${caliber.slug}`}
-                className="border border-line-2 px-2.5 py-1.5 text-xs text-ink-soft hover:border-accent hover:text-ink-title"
-              >
-                {caliber.name}
-              </Link>
-            ))}
-          </nav>
-          {calibers.map((caliber) => (
-            <AmmoTable key={caliber.id} caliber={caliber} headingLevel={3} />
-          ))}
-        </>
+        <AmmoChartClient gameMode={gameMode} calibers={calibers} />
       )}
       <FaqSection id="ammo-faq" title="Ammo questions" entries={faq} />
     </div>

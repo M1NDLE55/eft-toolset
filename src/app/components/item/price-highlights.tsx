@@ -1,12 +1,19 @@
 "use client";
 
+import { useDeferredValue, useMemo, useState } from "react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import Image from "@/app/lib/navigation/image";
+import Link from "@/app/lib/navigation/link";
 import type { PriceHighlight, PriceHighlights } from "@/app/lib/api/tarkov-server";
 import type { GameMode } from "@/components/game-mode/mode";
 import { MODE_LABEL, useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
+import { FilterSearchInput, liveModeNote } from "@/app/components/reference/guide-primitives";
 import { Rubles } from "@/app/lib/currency";
 import { cn } from "@/lib/utils";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
+import { SECTION_HEADING } from "@/app/components/global/page-header";
+
+type TableTab = "all" | "perSlot" | "price" | "keys";
 
 function HighlightTable({
   id,
@@ -14,63 +21,110 @@ function HighlightTable({
   description,
   rows,
   primary,
+  aside,
+  hidden = false,
 }: {
   id: string;
   title: string;
   description: string;
   rows: PriceHighlight[];
   primary: "perSlot" | "price";
+  aside?: React.ReactNode;
+  hidden?: boolean;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <div>
-        <h2 id={id} className="text-xs font-bold uppercase tracking-widest text-accent">
-          {title}
-        </h2>
-        <p className="mt-1 text-xs text-ink-muted">{description}</p>
+    <section aria-labelledby={id} className={cn("flex flex-col gap-2.5", hidden && "hidden")}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id={id} className={SECTION_HEADING}>
+            {title}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
+        </div>
+        {aside}
       </div>
-      <table className="w-full table-fixed border border-line bg-panel text-sm">
-        {/* table-fixed takes widths from the first row, which is the visually hidden header. */}
-        <colgroup>
-          <col />
-          <col className="w-28 sm:w-32" />
-          <col className="w-0 sm:w-40" />
-        </colgroup>
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">Item</th>
-            <th scope="col">{primary === "perSlot" ? "Price per slot" : "Best sell price"}</th>
-            <th scope="col">{primary === "perSlot" ? "Best sell price" : "Where to sell"}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-raised-2">
-          {rows.map((row, index) => (
-            <tr key={row.normalizedName} className="hover:bg-accent-deep">
-              <td className="py-1.5 pl-2 pr-1">
-                <ItemRundownLink item={row} className="flex min-w-0 items-center gap-2 text-ink hover:text-ink-title">
-                  <span className="w-5 shrink-0 text-right text-3xs tabular-nums text-ink-faint">{index + 1}</span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-raised">
-                    {row.gridImageLink && (
-                      <Image src={row.gridImageLink} alt="" width={32} height={32} className="max-h-8 w-auto object-contain" />
+      {rows.length === 0 ? (
+        <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
+          No items in this table match your filter.
+        </p>
+      ) : (
+        <div className="overflow-x-auto border border-line bg-panel">
+          <table className="w-full table-fixed text-sm">
+            <colgroup>
+              <col />
+              <col className="w-28 sm:w-36" />
+              <col className="w-0 sm:w-44" />
+            </colgroup>
+            <thead className="border-b border-line bg-raised text-3xs uppercase tracking-widest text-ink-muted">
+              <tr>
+                <th scope="col" className="px-3 py-2 text-left font-bold">
+                  Item
+                </th>
+                <th scope="col" className="px-2 py-2 text-right font-bold">
+                  {primary === "perSlot" ? "Per slot" : "Best sell"}
+                </th>
+                <th scope="col" className="hidden px-3 py-2 text-right font-bold sm:table-cell">
+                  {primary === "perSlot" ? "Total & size" : "Where to sell"}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-raised-2">
+              {rows.map((row, index) => (
+                <tr key={row.normalizedName} className="hover:bg-accent-deep">
+                  <td className="py-2 pl-2.5 pr-1">
+                    <ItemRundownLink item={row} className="group flex min-w-0 items-center gap-2.5 text-ink hover:text-ink-title">
+                      <span
+                        className={cn(
+                          "w-5 shrink-0 text-right text-3xs tabular-nums",
+                          index < 3 ? "font-bold text-accent-hi" : "text-ink-faint"
+                        )}
+                      >
+                        {index + 1}
+                      </span>
+                      <span className="flex size-8 shrink-0 items-center justify-center border border-line bg-well">
+                        {row.gridImageLink && (
+                          <Image src={row.gridImageLink} alt="" width={32} height={32} className="max-h-7.5 w-auto object-contain" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 font-medium leading-snug text-ink-strong group-hover:text-ink-title sm:truncate">{row.name}</span>
+                        <span className="block truncate text-3xs text-ink-muted sm:hidden">
+                          {primary === "perSlot"
+                            ? `${Rubles.format(row.price)} · ${row.slots} slot${row.slots === 1 ? "" : "s"}`
+                            : row.flea
+                              ? "Flea, after fee"
+                              : row.vendor}
+                        </span>
+                      </span>
+                    </ItemRundownLink>
+                  </td>
+                  <td className="px-2 py-2 text-right font-semibold tabular-nums text-ink-title">
+                    {Rubles.format(primary === "perSlot" ? row.perSlot : row.price)}
+                  </td>
+                  <td className="hidden px-3 py-2 text-right text-xs text-ink-muted sm:table-cell">
+                    {primary === "perSlot" ? (
+                      <span className="tabular-nums">
+                        {Rubles.format(row.price)} · {row.slots} slot{row.slots === 1 ? "" : "s"}
+                      </span>
+                    ) : (
+                      <span
+                        className={cn(
+                          "inline-block border px-1.5 py-0.5 text-4xs font-bold uppercase tracking-wider",
+                          row.flea
+                            ? "border-accent-line bg-accent-wash text-accent-hi"
+                            : "border-line-2 bg-base text-ink-soft"
+                        )}
+                      >
+                        {row.flea ? "Flea (net)" : row.vendor}
+                      </span>
                     )}
-                  </span>
-                  <span className="truncate">{row.name}</span>
-                </ItemRundownLink>
-              </td>
-              <td className="py-1.5 pr-2 text-right tabular-nums text-ink-title sm:w-32">
-                {Rubles.format(primary === "perSlot" ? row.perSlot : row.price)}
-              </td>
-              <td className="hidden py-1.5 pr-3 text-right text-xs text-ink-muted sm:table-cell">
-                {primary === "perSlot"
-                  ? `${Rubles.format(row.price)} · ${row.slots} slot${row.slots === 1 ? "" : "s"}`
-                  : row.flea
-                    ? "Flea, after fee"
-                    : row.vendor}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
@@ -82,40 +136,106 @@ export function PriceHighlightTables({ gameMode, highlights }: { gameMode: GameM
     <Tables
       highlights={highlights}
       busy={switching}
-      note={switching ? `Loading ${MODE_LABEL[current]} prices…` : `Showing ${MODE_LABEL[gameMode]} prices. Switch mode in the header.`}
+      note={liveModeNote(switching, current, gameMode)}
     />
   );
 }
 
 /** Price tables for one game mode, whatever mode the visitor has selected. */
 export function FixedModePriceTables({ gameMode, highlights }: { gameMode: GameMode; highlights: PriceHighlights }) {
-  return <Tables highlights={highlights} busy={false} note={`Showing ${MODE_LABEL[gameMode]} prices.`} />;
+  return <Tables highlights={highlights} busy={false} note={`Live ${MODE_LABEL[gameMode]} prices`} />;
 }
 
+const TABS: { id: TableTab; label: string }[] = [
+  { id: "all", label: "All tables" },
+  { id: "perSlot", label: "Best per slot" },
+  { id: "price", label: "Most expensive" },
+  { id: "keys", label: "Valuable keys" },
+];
+
 function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy: boolean; note: string }) {
+  const [tab, setTab] = useState<TableTab>("all");
+  const [filter, setFilter] = useState("");
+  const deferredFilter = useDeferredValue(filter);
+  const phrase = deferredFilter.trim().toLowerCase();
+
+  const matches = useMemo(() => {
+    const pick = (rows: PriceHighlight[]) =>
+      phrase ? rows.filter((row) => row.name.toLowerCase().includes(phrase) || row.vendor.toLowerCase().includes(phrase)) : rows;
+    return {
+      byPerSlot: pick(highlights.byPerSlot),
+      byPrice: pick(highlights.byPrice),
+      keys: pick(highlights.keys),
+    };
+  }, [highlights, phrase]);
+
   return (
     <div className={cn("flex flex-col gap-6 transition-opacity", busy && "opacity-50")} aria-busy={busy}>
-      <p className="text-xs text-ink-muted">{note}</p>
+      <div className="flex flex-col gap-2.5 border border-line bg-panel p-3">
+        <div role="tablist" aria-label="Price highlight tables" className="grid grid-cols-2 border border-line-2 sm:grid-cols-4">
+          {TABS.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === entry.id}
+              onClick={() => setTab(entry.id)}
+              className={cn(
+                "h-8 whitespace-nowrap px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors",
+                tab === entry.id ? "bg-accent-hi text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
+              )}
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <FilterSearchInput
+            value={filter}
+            onChange={setFilter}
+            label="Filter highlighted items"
+            placeholder="Filter tables…"
+            clearLabel="Clear filter"
+            size="sm"
+            className="block min-w-44 flex-1 sm:max-w-xs"
+          />
+          <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{note}</span>
+        </div>
+      </div>
+
       <HighlightTable
         id="best-per-slot"
         title="Most valuable loot per slot"
-        description="What to fill your backpack with: the best sell price divided by the slots the item takes."
-        rows={highlights.byPerSlot}
+        description="What to fill your backpack with: the best sell price divided by the inventory slots the item takes."
+        rows={matches.byPerSlot}
         primary="perSlot"
+        hidden={tab !== "all" && tab !== "perSlot"}
       />
       <HighlightTable
         id="most-expensive"
         title="Most expensive items"
         description="The highest-priced items on the flea market and at traders right now."
-        rows={highlights.byPrice}
+        rows={matches.byPrice}
         primary="price"
+        hidden={tab !== "all" && tab !== "price"}
       />
       <HighlightTable
         id="most-valuable-keys"
         title="Most valuable keys and keycards"
-        description="Keys ranked by what they sell for. Open a key to see the price and what it's needed for."
-        rows={highlights.keys}
+        description="Keys ranked by what they sell for. Open any key to see its price and what quests need it."
+        rows={matches.keys}
         primary="price"
+        hidden={tab !== "all" && tab !== "keys"}
+        aside={
+          <Link
+            href="/keys"
+            className="inline-flex shrink-0 items-center gap-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2"
+          >
+            <KeyRound className="h-3.5 w-3.5" aria-hidden />
+            Browse keys by map
+            <ArrowRight className="h-3 w-3" aria-hidden />
+          </Link>
+        }
       />
     </div>
   );

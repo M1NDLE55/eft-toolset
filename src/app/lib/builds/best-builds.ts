@@ -35,6 +35,8 @@ export interface BestBuildWeapon {
 }
 
 export interface BestBuildPart {
+  /** The part's tarkov.dev item id. */
+  itemId: string;
   slot: string;
   name: string;
   slug: string | null;
@@ -43,6 +45,8 @@ export interface BestBuildPart {
   priceRUB: number | null;
   source: PriceSource | null;
   traderName: string | null;
+  /** The loyalty level the trader offer needs, when known. */
+  traderLevel?: number | null;
 }
 
 export interface BestBuild extends DescribedBuild {
@@ -107,6 +111,7 @@ function partsOf(root: BuildNode, lookup: PartLookup, shopping: ReturnType<typeo
       const row = rows.get(child.itemId);
       const slug = item?.normalizedName && isItemSlug(item.normalizedName) ? item.normalizedName : null;
       parts.push({
+        itemId: child.itemId,
         slot: slotLabel(root, lookup, childPath),
         name: item?.name ?? child.itemId,
         slug,
@@ -114,6 +119,7 @@ function partsOf(root: BuildNode, lookup: PartLookup, shopping: ReturnType<typeo
         priceRUB: row?.unitPriceRUB ?? null,
         source: row?.source ?? null,
         traderName: row?.traderName ?? null,
+        traderLevel: row?.traderLevel ?? null,
       });
       walk(child, childPath);
     }

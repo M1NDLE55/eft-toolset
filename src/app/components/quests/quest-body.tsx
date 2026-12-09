@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Wrench } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import type { ReactNode } from "react";
 import { ItemRow, ItemsNeeded } from "@/app/components/quests/quest-items";
@@ -321,12 +321,32 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
         <QuestTrackingProvider gameMode={detail.gameMode}>
           {/* A raid briefing marks its quests complete when the raid ends (src/app/components/briefing/end-raid.tsx). */}
           {!briefing && <QuestCompletePanel quest={self} names={detail.quests} />}
+          {!briefing && buildPage && (
+            <Link
+              href={buildPage}
+              className="group flex items-center gap-3 border border-accent-line bg-accent-deep px-4 py-3 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
+                <Wrench className="h-4 w-4" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
+                  Gunsmith build &amp; requirements
+                </span>
+                <span className="text-xs text-ink-mid">
+                  See the stat requirements, required parts, live prices and build guide, and open it in the gun builder.
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          )}
           <Section
             id={id("objectives")}
             title="Objectives"
             level={level}
             fold={fold}
             aside={
+              briefing &&
               buildPage && (
                 <Link href={buildPage} className="text-2xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline">
                   Ready build for this quest

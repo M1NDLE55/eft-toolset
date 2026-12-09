@@ -3,7 +3,7 @@
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch } from "lucide-react";
+import { ChevronRight, Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch, Target } from "lucide-react";
 import { appLinks } from "@/app/lib/links";
 import { Rubles } from "@/app/lib/currency";
 import { bestSell } from "@/app/lib/item-price";
@@ -42,6 +42,7 @@ const toolIcons = {
   "/item": ScanSearch,
   "/item-groups": Layers,
   "/gun-builder": Crosshair,
+  "/ammo": Target,
   "/maps": MapIcon,
   "/briefing": Radar,
   "/quests": ListChecks,

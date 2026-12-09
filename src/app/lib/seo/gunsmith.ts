@@ -6,7 +6,7 @@ import { formatRoubles } from "./format";
 export const GUNSMITH_HUB_NAME = "Gunsmith builds";
 export const GUNSMITH_HUB_TITLE = "Tarkov Gunsmith Builds: Ready Builds & Parts Lists for Every Part";
 export const GUNSMITH_HUB_DESCRIPTION =
-  "A ready build for every Gunsmith task in Escape from Tarkov, checked against the task's requirements, with every part and live flea and trader prices. Open any build in the gun builder.";
+  "Wiki-verified builds for every Gunsmith task in Escape from Tarkov: every part, where to buy it, live flea and trader prices, and the requirements checked.";
 
 /** Stats the data can't check, with what to do about them in game. */
 export const UNCHECKED_HINTS: Record<string, string> = {
@@ -49,11 +49,12 @@ export function gunsmithDescription(view: GunsmithTaskView) {
   if (solved.length === view.objectives.length && solved.length > 0) {
     const first = solved[0];
     const cost = solved.reduce((total, objective) => total + (objective.build?.costRUB ?? 0), 0);
+    const verified = solved.every((objective) => objective.buildSource === "wiki") ? "Wiki-verified" : "Ready";
     return (
-      `Ready ${weapons} ${solved.length > 1 ? "builds" : "build"} for ${view.task.name} that meets every requirement we can check` +
+      `${verified} ${weapons} ${solved.length > 1 ? "builds" : "build"} for ${view.task.name} that ${solved.length > 1 ? "meet" : "meets"} every requirement we can check` +
       (solved.length === 1 ? `: ${summary(first)}` : "") +
       (cost > 0 ? `, about ${formatRoubles(cost)}` : "") +
-      ". Every part with live prices."
+      ". Every part with where to buy it and live prices."
     );
   }
   return `${view.task.name} requirements for the ${weapons}: every stat limit and required part, with a starting build to open in the gun builder.`;
@@ -77,7 +78,9 @@ export function gunsmithFaq(view: GunsmithTaskView): FaqEntry[] {
       entries.push({
         question: `What is a good ${objective.weapon.shortName} build for ${task.name}?`,
         answer:
-          `The build on this page meets every requirement we can check (${summary(objective)})` +
+          (objective.buildSource === "wiki"
+            ? `The build on this page follows the Escape from Tarkov Wiki's parts list for ${task.name} and meets every requirement we can check (${summary(objective)})`
+            : `The build on this page meets every requirement we can check (${summary(objective)})`) +
           (objective.build.costRUB !== null ? ` and costs about ${formatRoubles(objective.build.costRUB)} from traders and the flea market` : "") +
           ". Open it in the gun builder to see each part or swap them.",
       });

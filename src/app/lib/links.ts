@@ -39,6 +39,12 @@ export const appLinks: AppLink[] = [
     description: "Mod weapons part by part with live recoil, ergonomics and cost, and find the lowest recoil build.",
   },
   {
+    text: "Ammo",
+    title: "Ammo chart",
+    href: "/ammo",
+    description: "Every round by calibre: penetration, damage, armor damage, recoil and live trader or flea prices.",
+  },
+  {
     text: "Item groups",
     title: "Item groups",
     href: "/item-groups",
@@ -55,6 +61,5 @@ export const guideLinks: { text: string; href: string }[] = [
   { text: "Seasonal flea prices", href: "/flea-market/seasonal" },
   { text: "Best weapon builds", href: "/gun-builder/best" },
   { text: "Gunsmith builds", href: "/gun-builder/gunsmith" },
-  { text: "Ammo chart", href: "/ammo" },
   { text: "Keys by map", href: "/keys" },
 ];

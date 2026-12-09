@@ -8,7 +8,7 @@ import { useRouter } from "@/app/lib/navigation/hooks";
 import { AlertTriangle, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createBuild, usePriceSources } from "@/app/lib/builds/store";
+import { createBuild, findOrCreateBuild, usePriceSources } from "@/app/lib/builds/store";
 import { decodeBuildSharePayload, type DecodedSharedBuild } from "@/app/lib/builds/share";
 import { collectItemIds, countParts } from "@/app/lib/builds/tree";
 import { computeStats, isDetailed } from "@/app/lib/builds/stats";
@@ -35,15 +35,30 @@ function readPayload() {
 }
 
 export function SharedBuildPage() {
+  const router = useRouter();
   const payload = useSyncExternalStore(subscribeHash, readPayload, () => null);
   const [decoded, setDecoded] = useState<Decoded | null>(null);
+  const [autoOpenError, setAutoOpenError] = useState("");
 
   useEffect(() => {
     if (!payload) return;
     let cancelled = false;
+    const autoOpen = new URLSearchParams(window.location.search).get("open") === "1";
     decodeBuildSharePayload(payload)
       .then((build) => {
-        if (!cancelled) setDecoded({ payload, status: "ready", build });
+        if (cancelled) return;
+        if (autoOpen) {
+          try {
+            const name = (build.name || "Imported build").slice(0, MAX_BUILD_NAME_LENGTH);
+            const { build: opened, created } = findOrCreateBuild(name, build.weaponId, build.root, build.ammoId);
+            if (created) trackUsage("build.import", { subject: build.weaponId });
+            router.replace(`/gun-builder/${opened.id}`);
+            return;
+          } catch (reason) {
+            setAutoOpenError(reason instanceof Error ? reason.message : "Could not open this build in the gun builder.");
+          }
+        }
+        setDecoded({ payload, status: "ready", build });
       })
       .catch(() => {
         if (!cancelled) {
@@ -57,7 +72,7 @@ export function SharedBuildPage() {
     return () => {
       cancelled = true;
     };
-  }, [payload]);
+  }, [payload, router]);
 
   if (payload === "") {
     return <ShareError message="This shared build link is missing its build data. Make sure you copied the whole link." />;
@@ -65,7 +80,7 @@ export function SharedBuildPage() {
   const current = decoded?.payload === payload ? decoded : null;
   if (!current) return <ShareSkeleton />;
   if (current.status === "error") return <ShareError message={current.message} />;
-  return <SharedBuildPreview build={current.build} />;
+  return <SharedBuildPreview build={current.build} initialError={autoOpenError} />;
 }
 
 function ShareSkeleton() {
@@ -93,13 +108,23 @@ function ShareError({ message }: { message: string }) {
 }
 
 /** A shared build's summary. `actions` replaces the "Save to my builds" buttons (the /s/ page has its own). */
-export function SharedBuildPreview({ build, actions, label = "Shared build" }: { build: DecodedSharedBuild; actions?: ReactNode; label?: string }) {
+export function SharedBuildPreview({
+  build,
+  actions,
+  label = "Shared build",
+  initialError = "",
+}: {
+  build: DecodedSharedBuild;
+  actions?: ReactNode;
+  label?: string;
+  initialError?: string;
+}) {
   const router = useRouter();
   const ids = useMemo(() => collectItemIds(build.root), [build.root]);
   const { items, loading, error, retry } = useGunItems(ids, "full");
   const priceSources = usePriceSources();
   const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState("");
+  const [importError, setImportError] = useState(initialError);
   const weapon = items.get(build.weaponId);
   const ammoIds = useMemo(() => (build.ammoId ? [build.ammoId] : []), [build.ammoId]);
   const { items: ammoItems } = useAmmoItems(ammoIds);

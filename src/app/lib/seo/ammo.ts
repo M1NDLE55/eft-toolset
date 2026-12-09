@@ -12,6 +12,7 @@ export interface AmmoRound {
   name: string;
   shortName: string;
   slug: string | null;
+  gridImageLink: string | null;
   damage: number;
   /** Pellets per shot: damage is per pellet for shotgun shells. */
   projectiles: number;
@@ -20,9 +21,11 @@ export interface AmmoRound {
   fragmentation: number;
   speed: number | null;
   recoil: number;
+  accuracy: number;
   /** Cheapest way to buy it, or null when it's loot only. */
   price: number | null;
   source: string | null;
+  traderLevel: number | null;
 }
 
 export interface Caliber {
@@ -36,12 +39,14 @@ export function caliberSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function cheapest(ammo: AmmoItemData): { price: number | null; source: string | null } {
+function cheapest(ammo: AmmoItemData): { price: number | null; source: string | null; traderLevel: number | null } {
   const offers = [
-    ammo.traderPriceRUB ? { price: ammo.traderPriceRUB, source: ammo.traderName ?? "Trader" } : null,
-    ammo.fleaPriceRUB && !ammo.fleaBanned ? { price: ammo.fleaPriceRUB, source: "Flea" } : null,
-  ].filter((offer): offer is { price: number; source: string } => offer !== null);
-  if (offers.length === 0) return { price: null, source: null };
+    ammo.traderPriceRUB
+      ? { price: ammo.traderPriceRUB, source: ammo.traderName ?? "Trader", traderLevel: ammo.traderLevel ?? null }
+      : null,
+    ammo.fleaPriceRUB && !ammo.fleaBanned ? { price: ammo.fleaPriceRUB, source: "Flea", traderLevel: null } : null,
+  ].filter((offer): offer is { price: number; source: string; traderLevel: number | null } => offer !== null);
+  if (offers.length === 0) return { price: null, source: null, traderLevel: null };
   return offers.reduce((best, offer) => (offer.price < best.price ? offer : best));
 }
 
@@ -58,6 +63,7 @@ export function groupAmmo(ammo: readonly AmmoItemData[]): Caliber[] {
       name: round.name,
       shortName: round.shortName,
       slug: isItemSlug(round.normalizedName) ? round.normalizedName : null,
+      gridImageLink: round.gridImageLink ?? null,
       damage: round.damage,
       projectiles: round.projectileCount,
       penetration: round.penetrationPower,
@@ -65,6 +71,7 @@ export function groupAmmo(ammo: readonly AmmoItemData[]): Caliber[] {
       fragmentation: Math.round(round.fragmentationChance * 100),
       speed: round.initialSpeed,
       recoil: round.recoilModifier,
+      accuracy: round.accuracyModifier,
       ...cheapest(round),
     });
   }

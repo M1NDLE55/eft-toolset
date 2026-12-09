@@ -1,14 +1,20 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, Target } from "lucide-react";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import type { BestBuild, BestBuildKind, WeaponBestBuilds } from "@/app/lib/builds/best-builds";
-import { MODE_LABEL, useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
+import { recoilReduction } from "@/app/lib/seo/builds";
+import { caliberSlug } from "@/app/lib/seo/ammo";
+import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
 import { Rubles } from "@/app/lib/currency";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BuildPartsSection } from "./build-parts";
+import { OpenInBuilderLink } from "./open-in-builder-link";
 import { PageHeader, PageMedia, SECTION_HEADING } from "@/app/components/global/page-header";
+import { liveModeNote } from "@/app/components/reference/guide-primitives";
 
 const KIND_TITLE: Record<BestBuildKind, string> = {
   preset: "Factory preset",
@@ -16,52 +22,102 @@ const KIND_TITLE: Record<BestBuildKind, string> = {
   ergonomics: "Max ergonomics",
 };
 
-const heading = SECTION_HEADING;
-const panel = "border border-line bg-panel";
+const KIND_ORDER: Record<BestBuildKind, number> = {
+  recoil: 0,
+  ergonomics: 1,
+  preset: 2,
+};
 
-function number(value: number | null, digits = 0) {
+function formatNumber(value: number | null, digits = 0) {
   return value === null ? "—" : value.toFixed(digits).replace(/\.0+$/, "");
 }
 
-const STATS: { label: string; value: (build: BestBuild) => string; best?: "low" | "high"; read: (build: BestBuild) => number | null }[] = [
-  { label: "Vertical recoil", value: (build) => number(build.recoilVertical), read: (build) => build.recoilVertical, best: "low" },
-  { label: "Horizontal recoil", value: (build) => number(build.recoilHorizontal), read: (build) => build.recoilHorizontal, best: "low" },
-  { label: "Ergonomics", value: (build) => number(build.ergonomics, 1), read: (build) => build.ergonomics, best: "high" },
-  { label: "Weight", value: (build) => `${build.weight.toFixed(2)} kg`, read: (build) => build.weight },
-  { label: "Cost", value: (build) => (build.costRUB === null ? "—" : Rubles.format(build.costRUB)), read: (build) => build.costRUB },
-];
-
-function BuildSection({ build, shortName }: { build: BestBuild; shortName: string }) {
-  const id = `${build.kind}-build`;
+function StatBar({
+  label,
+  value,
+  share,
+  highlight = false,
+}: {
+  label: string;
+  value: string;
+  share: number;
+  highlight?: boolean;
+}) {
   return (
-    <BuildPartsSection
-      id={id}
-      title={build.kind === "preset" ? `${shortName} factory preset` : `${KIND_TITLE[build.kind]} ${shortName} build`}
-      build={build}
-    />
+    <div className="flex items-center gap-2 text-xs">
+      <span className="w-20 shrink-0 text-ink-muted">{label}</span>
+      <span className="h-[4px] flex-1 overflow-hidden bg-line" aria-hidden>
+        <span
+          className={cn("block h-full", highlight ? "bg-emerald-400" : "bg-accent")}
+          style={{ width: `${Math.max(0.04, Math.min(1, share)) * 100}%` }}
+        />
+      </span>
+      <span className={cn("w-12 shrink-0 text-right font-semibold tabular-nums", highlight ? "text-emerald-300" : "text-ink-strong")}>
+        {value}
+      </span>
+    </div>
   );
+}
+
+function deltaBadge(build: BestBuild, preset: BestBuild | null) {
+  if (!preset || build.kind === "preset") return null;
+  if (build.kind === "recoil") {
+    const reduction = recoilReduction(build, preset);
+    return reduction ? `−${reduction}% recoil vs preset` : null;
+  }
+  if (build.kind === "ergonomics" && build.ergonomics !== null && preset.ergonomics !== null) {
+    const diff = Math.round(build.ergonomics - preset.ergonomics);
+    return diff > 0 ? `+${diff} ergo vs preset` : null;
+  }
+  return null;
 }
 
 export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; eyebrow?: ReactNode }) {
   const { switching, current } = useServerModeSync(result.gameMode);
-  const { weapon, builds } = result;
-  const extremes = new Map(
-    STATS.filter((stat) => stat.best).map((stat) => {
-      const values = builds.map(stat.read).filter((value): value is number => value !== null);
-      return [stat.label, stat.best === "low" ? Math.min(...values) : Math.max(...values)];
-    })
-  );
+  const { weapon } = result;
+  const orderedBuilds = [...result.builds].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+  const preset = orderedBuilds.find((build) => build.kind === "preset") ?? null;
+  const primaryBuild = orderedBuilds[0] ?? null;
+
+  const [activeTab, setActiveTab] = useState<BestBuildKind | "all">(primaryBuild?.kind ?? "recoil");
+
+  const minVert = Math.min(...orderedBuilds.map((b) => b.recoilVertical ?? Infinity));
+  const minHoriz = Math.min(...orderedBuilds.map((b) => b.recoilHorizontal ?? Infinity));
+  const maxErgo = Math.max(...orderedBuilds.map((b) => b.ergonomics ?? -Infinity));
+  const maxVertScale = Math.max(100, ...orderedBuilds.map((b) => b.recoilVertical ?? 0));
+  const maxHorizScale = Math.max(250, ...orderedBuilds.map((b) => b.recoilHorizontal ?? 0));
+
   return (
-    <div className={cn("flex flex-col gap-8 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
+    <div className={cn("flex flex-col gap-7 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
       <PageHeader
         eyebrow={eyebrow}
         title={`Best ${weapon.shortName} builds`}
         media={
           weapon.gridImageLink && (
-            <PageMedia>
-              <Image src={weapon.gridImageLink} alt="" width={112} height={64} className="max-h-16 w-auto object-contain" />
+            <PageMedia className="border border-line bg-well">
+              <Image src={weapon.gridImageLink} alt="" width={112} height={64} className="max-h-14 w-auto object-contain p-1" />
             </PageMedia>
           )
+        }
+        actions={
+          <>
+            {weapon.caliber && (
+              <Button asChild variant="outline">
+                <Link href={`/ammo/${caliberSlug(weapon.caliber)}`}>
+                  <Target aria-hidden />
+                  {weapon.caliber} ammo
+                </Link>
+              </Button>
+            )}
+            {primaryBuild && (
+              <Button asChild>
+                <OpenInBuilderLink href={primaryBuild.shareHref}>
+                  Open lowest recoil build
+                  <ArrowRight aria-hidden />
+                </OpenInBuilderLink>
+              </Button>
+            )}
+          </>
         }
         meta={
           <p>
@@ -72,64 +128,159 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
         intro={
           <>
             The lowest recoil and highest ergonomics {weapon.shortName} builds the gun builder&apos;s optimiser finds with
-            parts you can buy from traders and the flea market, next to the factory preset.{" "}
-            {switching ? `Loading ${MODE_LABEL[current]} prices…` : `Prices are live ${MODE_LABEL[result.gameMode]} prices.`}
+            parts sold by traders and on the flea market, compared against the factory preset.{" "}
+            {liveModeNote(switching, current, result.gameMode)}
+            {!switching && "."}
           </>
         }
       />
 
-      <section aria-labelledby="compare-builds" className="flex flex-col gap-2">
-        <h2 id="compare-builds" className={heading}>
-          {weapon.shortName} build stats compared
+      {/* Side-by-side build comparison cards */}
+      <section aria-labelledby="compare-builds" className="flex flex-col gap-3">
+        <h2 id="compare-builds" className={SECTION_HEADING}>
+          Compare {weapon.shortName} builds
         </h2>
-        <div className="overflow-x-auto">
-          <table className={cn(panel, "w-full text-xs sm:text-sm")}>
-            <thead>
-              <tr className="text-3xs uppercase tracking-widest text-ink-low">
-                <th scope="col" className="px-2 py-2 text-left font-bold sm:px-3">Stat</th>
-                {builds.map((build) => (
-                  <th key={build.kind} scope="col" className="px-2 py-2 text-right font-bold sm:px-3">
-                    <a href={`#${build.kind}-build`} className="hover:text-accent-hi">
-                      {KIND_TITLE[build.kind]}
-                    </a>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-raised-2">
-              {STATS.map((stat) => (
-                <tr key={stat.label}>
-                  <th scope="row" className="px-2 py-1.5 text-left font-normal text-ink-mid sm:px-3">
-                    {stat.label}
-                  </th>
-                  {builds.map((build) => (
-                    <td
-                      key={build.kind}
-                      className={cn(
-                        "px-2 py-1.5 text-right tabular-nums sm:px-3",
-                        stat.best && stat.read(build) === extremes.get(stat.label) ? "text-emerald-400" : "text-ink-strong"
-                      )}
-                    >
-                      {stat.value(build)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-3",
+            orderedBuilds.length >= 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"
+          )}
+        >
+          {orderedBuilds.map((build) => {
+            const selected = activeTab === build.kind;
+            const badge = deltaBadge(build, preset);
+            return (
+              <div
+                key={build.kind}
+                className={cn(
+                  "flex flex-col justify-between gap-4 border p-4 transition-colors",
+                  selected ? "border-accent bg-accent-deep" : "border-line bg-panel"
+                )}
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-ink-title">
+                        {KIND_TITLE[build.kind]}
+                      </h3>
+                      <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink-bright">
+                        {build.costRUB === null ? "—" : Rubles.format(build.costRUB)}
+                      </p>
+                    </div>
+                    {badge && (
+                      <span className="border border-emerald-900/60 bg-emerald-950/40 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-emerald-300">
+                        {badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2 border-t border-line pt-3">
+                    <StatBar
+                      label="Vert recoil"
+                      value={formatNumber(build.recoilVertical)}
+                      share={(build.recoilVertical ?? 0) / maxVertScale}
+                      highlight={build.recoilVertical !== null && build.recoilVertical === minVert}
+                    />
+                    <StatBar
+                      label="Horiz recoil"
+                      value={formatNumber(build.recoilHorizontal)}
+                      share={(build.recoilHorizontal ?? 0) / maxHorizScale}
+                      highlight={build.recoilHorizontal !== null && build.recoilHorizontal === minHoriz}
+                    />
+                    <StatBar
+                      label="Ergonomics"
+                      value={formatNumber(build.ergonomics, 1)}
+                      share={(build.ergonomics ?? 0) / 100}
+                      highlight={build.ergonomics !== null && build.ergonomics === maxErgo}
+                    />
+                    <div className="mt-1 flex items-center justify-between text-xs text-ink-muted">
+                      <span>Weight <strong className="font-medium tabular-nums text-ink-soft">{build.weight.toFixed(2)} kg</strong></span>
+                      <span className="tabular-nums text-ink-muted">{build.parts.length} parts</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-line pt-3">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveTab(build.kind)}
+                    className={cn(
+                      "h-8 truncate border px-2 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                      selected
+                        ? "border-accent bg-accent-hi text-on-accent"
+                        : "border-line-2 bg-base text-ink-soft hover:border-accent hover:text-ink-title"
+                    )}
+                  >
+                    {selected ? "Viewing" : "Parts"}
+                  </button>
+                  <Button asChild size="sm" variant="outline" className="h-8 px-2.5">
+                    <OpenInBuilderLink href={build.shareHref} title={`Open ${KIND_TITLE[build.kind]} in Gun Builder`}>
+                      Open
+                      <ArrowRight aria-hidden className="h-3 w-3" />
+                    </OpenInBuilderLink>
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {builds
-        .filter((build) => build.kind !== "preset")
-        .map((build) => (
-          <BuildSection key={build.kind} build={build} shortName={weapon.shortName} />
-        ))}
-      {builds
-        .filter((build) => build.kind === "preset")
-        .map((build) => (
-          <BuildSection key={build.kind} build={build} shortName={weapon.shortName} />
-        ))}
+      {/* Parts switcher tabs + SEO-safe sections (all rendered in DOM, inactive hidden unless "All" selected) */}
+      <div className="flex flex-col gap-4">
+        <div role="tablist" aria-label="Build parts lists" className="flex flex-wrap border border-line bg-panel">
+          {orderedBuilds.map((build) => {
+            const active = activeTab === build.kind;
+            return (
+              <button
+                key={build.kind}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(build.kind)}
+                className={cn(
+                  "h-9 grow whitespace-nowrap px-3 text-3xs font-bold uppercase tracking-widest transition-colors sm:grow-0",
+                  active ? "bg-accent-hi text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
+                )}
+              >
+                {KIND_TITLE[build.kind]}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "all"}
+            onClick={() => setActiveTab("all")}
+            className={cn(
+              "h-9 grow whitespace-nowrap px-3 text-3xs font-bold uppercase tracking-widest transition-colors sm:grow-0",
+              activeTab === "all" ? "bg-accent-hi text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
+            )}
+          >
+            All builds
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-8">
+          {orderedBuilds.map((build) => {
+            const visible = activeTab === "all" || activeTab === build.kind;
+            return (
+              <div key={build.kind} className={visible ? undefined : "hidden"}>
+                <BuildPartsSection
+                  id={`${build.kind}-build`}
+                  title={
+                    build.kind === "preset"
+                      ? `${weapon.shortName} factory preset`
+                      : `${KIND_TITLE[build.kind]} ${weapon.shortName} build`
+                  }
+                  build={build}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

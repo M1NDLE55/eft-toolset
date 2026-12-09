@@ -10,7 +10,8 @@ import { CLOUDFLARE_BEACON_HOST, CLOUDFLARE_INSIGHTS_HOST } from "../analytics/c
  * beacon host.
  */
 export function buildContentSecurityPolicy(nodeEnv = process.env.NODE_ENV) {
-  const developmentEval = nodeEnv === "development" ? " 'unsafe-eval'" : "";
+  const isDev = nodeEnv === "development";
+  const developmentEval = isDev ? " 'unsafe-eval'" : "";
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -26,7 +27,7 @@ export function buildContentSecurityPolicy(nodeEnv = process.env.NODE_ENV) {
     "worker-src 'self' blob:",
     "frame-src 'none'",
     "manifest-src 'self'",
-    "upgrade-insecure-requests",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 

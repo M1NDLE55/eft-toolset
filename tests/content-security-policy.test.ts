@@ -28,8 +28,11 @@ describe("content security policy", () => {
     expect(others.some((entry) => entry.includes("wikia"))).toBe(false);
   });
 
-  it("allows the development compiler only outside production", () => {
-    expect(buildContentSecurityPolicy("development")).toContain("'unsafe-eval'");
+  it("allows the development compiler and plain HTTP LAN dev servers only outside production", () => {
+    const dev = buildContentSecurityPolicy("development");
+    expect(dev).toContain("'unsafe-eval'");
+    expect(dev).not.toContain("upgrade-insecure-requests");
+    expect(policy).toContain("upgrade-insecure-requests");
   });
 
   it("sends the policy with the other security headers", () => {

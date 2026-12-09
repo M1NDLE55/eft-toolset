@@ -111,7 +111,7 @@ function EnlargedImage({ image, alt }: { image: QuestWikiImage; alt: string }) {
   );
 }
 
-function WikiFigure({ image }: { image: QuestWikiImage }) {
+function WikiFigure({ image, sizes = THUMB_SIZES }: { image: QuestWikiImage; sizes?: string }) {
   const load = useRetryingLoad();
   const [open, setOpen] = useState(false);
   const title = image.caption ?? fileName(image);
@@ -133,7 +133,7 @@ function WikiFigure({ image }: { image: QuestWikiImage }) {
                 key={load.attempt}
                 src={wikiThumbUrl(image, WIKI_THUMB_WIDTHS[0])}
                 srcSet={wikiThumbSrcSet(image)}
-                sizes={THUMB_SIZES}
+                sizes={sizes}
                 alt={title}
                 loading="lazy"
                 decoding="async"
@@ -179,20 +179,26 @@ export function WikiImages({
   title,
   titleAs: Title = "h3",
   className,
+  gridClassName = "grid-cols-2 sm:grid-cols-3",
+  sizes,
 }: {
   images: QuestWikiImage[];
   title?: string;
   titleAs?: "h3" | "h4";
   className?: string;
+  /** The grid's columns; `sizes` should match them. */
+  gridClassName?: string;
+  /** The thumbnails' `sizes`, for grids with other columns than the default. */
+  sizes?: string;
 }) {
   const hydrated = useHydrated();
   if (!hydrated || images.length === 0) return null;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {title && <Title className="text-3xs font-bold uppercase tracking-widest text-ink-low">{title}</Title>}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className={cn("grid gap-2", gridClassName)}>
         {images.map((image, index) => (
-          <WikiFigure key={`${image.file}-${index}`} image={image} />
+          <WikiFigure key={`${image.file}-${index}`} image={image} sizes={sizes} />
         ))}
       </div>
     </div>
