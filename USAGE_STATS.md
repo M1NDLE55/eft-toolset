@@ -43,6 +43,20 @@ The browser sends nothing when Global Privacy Control (`navigator.globalPrivacyC
 Track is on. The endpoint also drops beacons carrying `Sec-GPC: 1` or `DNT: 1`. Server-side events
 (MCP tool calls, sign-ins) carry no browser signal and are recorded for everyone, anonymously.
 
+## Bots
+
+Some crawlers render pages and run their scripts, so they send beacons like a visitor (Meta's
+meta-webindexer did, in bulk, and inflated the visitor count). `isBotRequest` in
+`src/app/lib/usage/bots.ts` decides, and the beacon endpoint drops a bot's beacon with a 204, as it
+does for an opt-out; server-side website events (`recordRequestUsage`: sign-ins, links, plans,
+reports) skip bots the same way. Nothing is written, so visitors, page views and events in the admin
+stats and the daily report count only people. A request is a bot when Cloudflare sets
+`request.cf.verifiedBotCategory` (for example "Search Engine Crawler" or "Page Preview") or Bot
+Management's `verifiedBot`, or when its user agent carries a crawler token: `bot` as a word, a
+`…bot/` product token or inside `compatible; …`, `crawler`, `spider`, `meta-webindexer`,
+`meta-externalagent`, `meta-externalfetcher`, `facebookexternalhit` or `HeadlessChrome`. A missing
+user agent is not treated as a bot. MCP tool calls are not filtered.
+
 ## Event catalogue
 
 The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.

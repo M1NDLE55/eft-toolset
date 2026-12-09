@@ -1,14 +1,20 @@
 import { SITE_ORIGIN } from "@/app/lib/site";
 
-/** Search engines and AI search and answer bots, which send visitors. */
-export const ALLOWED_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot"];
+/**
+ * Search engines and AI search and answer products, which find, cite and send visitors. Claude-User and
+ * Perplexity-User fetch a page when a person asks; they were already allowed by `*`. Google-Extended is a
+ * robots.txt token, not a crawler: it also controls grounding in Gemini Apps, so blocking it stops Gemini citing
+ * the site.
+ */
+export const ALLOWED_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "Google-Extended"];
 
 /**
- * AI training crawlers (Google-Extended is a robots.txt token, not a crawler), SEO tools and search engines with no
- * audience here (Baiduspider, PetalBot), which crawl in bulk and send no one. meta-externalagent is Meta's training
- * crawler; its link-preview fetchers (meta-externalfetcher, facebookexternalhit) stay under `*`.
+ * AI training crawlers, SEO tools and search engines with no audience here (Baiduspider, PetalBot), which crawl in
+ * bulk and send no one. meta-externalagent is Meta's training crawler and meta-webindexer its indexer, which renders
+ * pages in bulk and sends no visitors; Meta's link-preview fetchers (meta-externalfetcher, facebookexternalhit) stay
+ * under `*`.
  */
-export const BLOCKED_BOTS = ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "Baiduspider", "PetalBot"];
+export const BLOCKED_BOTS = ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "meta-webindexer", "Baiduspider", "PetalBot"];
 
 export interface RobotsRules {
   rules: { userAgent: string | string[]; allow?: string; disallow?: string | string[] }[];

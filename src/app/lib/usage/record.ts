@@ -2,6 +2,7 @@ import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { platform } from "@/app/lib/server/platform";
 import { clientIp } from "@/app/lib/api/rate-limit";
+import { isBotRequest } from "./bots";
 import { anonymousIds, NO_IDS, type AnonymousIds, type UsageIdentity } from "./identity";
 import {
   DURATION_BUCKETS,
@@ -112,8 +113,12 @@ export function requestIdentity(request: Request, ip: string | null, userId?: st
   return { userId, ip, userAgent: request.headers.get("user-agent") };
 }
 
-/** recordUsage for an event a request caused: its country and anonymous ids come from the request. */
+/**
+ * recordUsage for an event a request caused: its country and anonymous ids come from the request.
+ * Requests from bots are not recorded.
+ */
 export function recordRequestUsage(request: Request, event: UsageEvent, userId?: string) {
+  if (isBotRequest(request)) return;
   recordUsage({ ...event, country: requestCountry(request) }, requestIdentity(request, clientIp(request), userId));
 }
 

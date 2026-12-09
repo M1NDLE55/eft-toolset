@@ -129,12 +129,12 @@ describe("robots.txt", () => {
     const { rules, sitemap } = robots();
     const groups = Array.isArray(rules) ? rules : [rules];
     const groupFor = (agent: string) => groups.find((group) => [group.userAgent].flat().includes(agent));
-    for (const agent of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot", "*"]) {
+    for (const agent of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "Google-Extended", "*"]) {
       expect(groupFor(agent)?.allow, agent).toBe("/");
       // Shared links, invites and members' plans are unlisted (§16.1).
       expect(groupFor(agent)?.disallow, agent).toEqual(["/s/", "/join", "/maps/p/", "/briefing/p/"]);
     }
-    for (const agent of ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "Google-Extended", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "Baiduspider", "PetalBot"]) {
+    for (const agent of ["GPTBot", "CCBot", "Bytespider", "ClaudeBot", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "meta-externalagent", "meta-webindexer", "Baiduspider", "PetalBot"]) {
       expect(groupFor(agent)?.disallow, agent).toBe("/");
     }
     // Link previews still work: Meta's fetchers fall through to `*`.
