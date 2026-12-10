@@ -9,6 +9,8 @@ export interface QuestTab {
   id: string;
   name: string;
   color: string;
+  /** Marked complete: the name is struck through. */
+  done?: boolean;
 }
 
 /**
@@ -80,7 +82,8 @@ export function QuestTabs({
   const label = (quest: QuestTab, isSelected: boolean) => (
     <>
       <span className="size-2.5 shrink-0 rounded-full" style={{ background: quest.color }} aria-hidden />
-      <span className={cn("min-w-0 truncate", isSelected ? "max-w-48" : "max-w-40")}>{quest.name}</span>
+      <span className={cn("min-w-0 truncate", isSelected ? "max-w-48" : "max-w-40", quest.done && "line-through opacity-60")}>{quest.name}</span>
+      {quest.done && <span className="sr-only"> (complete)</span>}
     </>
   );
 
@@ -144,7 +147,8 @@ export function QuestTabs({
             {hidden.map((quest) => (
               <DropdownMenuItem key={quest.id} onSelect={() => onSelect(quest.id)} className="gap-2.5 py-2 text-xs font-semibold text-ink-strong">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: quest.color }} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{quest.name}</span>
+                <span className={cn("min-w-0 flex-1 truncate", quest.done && "line-through opacity-60")}>{quest.name}</span>
+                {quest.done && <span className="sr-only"> (complete)</span>}
                 {quest.id === selected && <Check className="text-accent" aria-hidden />}
               </DropdownMenuItem>
             ))}

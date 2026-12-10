@@ -387,13 +387,21 @@ const EXTRACT_FACTION_LABELS: Record<string, string> = {
 /** Map event fired when markers that place names should keep clear of come or go. */
 const LABEL_OBSTACLES_EVENT = "rp:labelobstacles";
 const LABEL_OBSTACLE_SELECTOR = ".rp-extract";
-const VISIBLE_OBSTACLE_SELECTOR = ".rp-extract:not(.rp-extract--crowded)";
+const VISIBLE_OBSTACLE_SELECTOR = ".rp-extract";
 
 const EXIT_ICON =
   '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h-4v11h4"/><path d="M7 8h7M11 5l3 3-3 3"/></svg>';
 
-/** A pill naming the extract or transit, so it reads as an exit without hovering it. */
+/**
+ * A pill naming the extract or transit, so it reads as an exit without hovering it. Where pills
+ * would overlap, one moves off its point (see placeExtracts) and a leader line joins it back.
+ */
 function exitIcon(name: string, color: string) {
+  const anchor = document.createElement("span");
+  anchor.className = "rp-extract-anchor";
+  anchor.style.setProperty("--glyph", color);
+  const leader = document.createElement("span");
+  leader.className = "rp-extract-leader";
   const chip = document.createElement("span");
   chip.className = "rp-extract";
   chip.style.setProperty("--glyph", color);
@@ -404,7 +412,8 @@ function exitIcon(name: string, color: string) {
   text.className = "rp-extract-name";
   text.textContent = name;
   chip.append(icon, text);
-  return L.divIcon({ className: "rp-extract-wrap", html: chip, iconSize: [0, 0] });
+  anchor.append(leader, chip);
+  return L.divIcon({ className: "rp-extract-wrap", html: anchor, iconSize: [0, 0] });
 }
 
 function extractDescription(extract: MapExtract, factionLabel: string) {
@@ -486,40 +495,89 @@ function buildExits(exits: ExitSpec[], color: string): LayerEntry {
   return { group, dimmables };
 }
 
-const COMPACT_EXTRACT_CLASS = "rp-extract--compact";
-const HIDDEN_EXTRACT_CLASS = "rp-extract--crowded";
+const MOVED_EXTRACT_CLASS = "rp-extract-anchor--moved";
 const extractFrames = new WeakMap<L.Map, number>();
 
+/** A screen box, as placement works with it. */
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+const boxesOverlap = (a: Box, b: Box, gap = LABEL_GAP_PX) =>
+  a.left < b.right + gap && a.right + gap > b.left && a.top < b.bottom + gap && a.bottom + gap > b.top;
+
+const shifted = (box: Box, dx: number, dy: number): Box => ({
+  left: box.left + dx,
+  top: box.top + dy,
+  right: box.right + dx,
+  bottom: box.bottom + dy,
+});
+
+/** Rows above and below, and a pill's width to either side, to try in turn: nearest first. */
+const MAX_ROWS = 10;
+const SIDE_STEPS = [0, -1, 1, -2, 2];
+
 /**
- * Where extract pills overlap, later ones shrink to their icon (the name stays
- * in the tooltip), and any that still overlap wait for a closer zoom; then the
- * place names re-check for overlaps.
+ * Where a pill that overlaps one already placed goes instead: the nearest spot, in whole rows
+ * up or down and half-widths to the side, that's clear of every placed pill; failing that, where
+ * it is. Pills are never hidden: every extract on the map keeps its name in view however far out
+ * it's zoomed. Only overlaps move a pill, never the edge of the view: a pill pulled into view
+ * would point far from its exit, and move again with every pan.
+ */
+export function placeBoxes(boxes: readonly Box[]): { dx: number; dy: number }[] {
+  const placed: Box[] = [];
+  return boxes.map((box) => {
+    const width = box.right - box.left;
+    const height = box.bottom - box.top;
+    if (width === 0 && height === 0) return { dx: 0, dy: 0 };
+    const candidates: { dx: number; dy: number }[] = [];
+    for (let row = 0; row <= MAX_ROWS; row++) {
+      for (const side of SIDE_STEPS) {
+        for (const sign of row === 0 ? [1] : [1, -1]) {
+          candidates.push({ dx: (side * (width + LABEL_GAP_PX)) / 2, dy: sign * row * (height + LABEL_GAP_PX) });
+        }
+      }
+    }
+    candidates.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
+    const clear = (offset: { dx: number; dy: number }) => {
+      const moved = shifted(box, offset.dx, offset.dy);
+      return placed.every((other) => !boxesOverlap(moved, other));
+    };
+    const offset = candidates.find(clear) ?? { dx: 0, dy: 0 };
+    placed.push(shifted(box, offset.dx, offset.dy));
+    return offset;
+  });
+}
+
+/**
+ * Where extract pills overlap, later ones move to the nearest clear spot with a leader line back
+ * to their point, so every name stays readable; then the place names re-check for overlaps.
  */
 function declutterExtracts(map: L.Map) {
   extractFrames.delete(map);
-  const chips = Array.from(map.getContainer().querySelectorAll<HTMLElement>(LABEL_OBSTACLE_SELECTOR));
-  for (const chip of chips) chip.classList.remove(COMPACT_EXTRACT_CLASS, HIDDEN_EXTRACT_CLASS);
-  const kept: DOMRect[] = [];
-  const crowded = (rect: DOMRect) =>
-    kept.some(
-      (other) =>
-        rect.left < other.right + LABEL_GAP_PX &&
-        rect.right + LABEL_GAP_PX > other.left &&
-        rect.top < other.bottom + LABEL_GAP_PX &&
-        rect.bottom + LABEL_GAP_PX > other.top
-    );
-  for (const chip of chips) {
-    let rect = chip.getBoundingClientRect();
-    if (crowded(rect)) {
-      chip.classList.add(COMPACT_EXTRACT_CLASS);
-      rect = chip.getBoundingClientRect();
-      if (crowded(rect)) {
-        chip.classList.add(HIDDEN_EXTRACT_CLASS);
-        continue;
-      }
-    }
-    kept.push(rect);
+  const container = map.getContainer();
+  const anchors = Array.from(container.querySelectorAll<HTMLElement>(".rp-extract-anchor"));
+  for (const anchor of anchors) {
+    anchor.classList.remove(MOVED_EXTRACT_CLASS);
+    anchor.style.removeProperty("--dx");
+    anchor.style.removeProperty("--dy");
   }
+  const boxes = anchors.map((anchor): Box => {
+    const rect = anchor.querySelector(".rp-extract")?.getBoundingClientRect();
+    return rect ? { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } : { left: 0, top: 0, right: 0, bottom: 0 };
+  });
+  placeBoxes(boxes).forEach(({ dx, dy }, index) => {
+    if (dx === 0 && dy === 0) return;
+    const anchor = anchors[index];
+    anchor.classList.add(MOVED_EXTRACT_CLASS);
+    anchor.style.setProperty("--dx", `${dx}px`);
+    anchor.style.setProperty("--dy", `${dy}px`);
+    anchor.style.setProperty("--leader", `${Math.hypot(dx, dy)}px`);
+    anchor.style.setProperty("--angle", `${Math.atan2(dy, dx)}rad`);
+  });
   map.fire(LABEL_OBSTACLES_EVENT);
 }
 

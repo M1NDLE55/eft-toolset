@@ -44,11 +44,14 @@ export function useQuestActions(gameMode: GameMode, graph: QuestGraph | null, pr
     return quest ? questName(quest) : fallback;
   };
 
+  /** Does the work, and says whether it saved. */
   const run = (work: () => void) => {
     try {
       work();
+      return true;
     } catch (reason) {
       setNotice({ tone: "error", text: reason instanceof Error ? reason.message : "Could not save your progress." });
+      return false;
     }
   };
 
@@ -58,15 +61,18 @@ export function useQuestActions(gameMode: GameMode, graph: QuestGraph | null, pr
       setNotice(ids.length > 1 ? { tone: "info", text: `Un-marked ${plural(ids.length, "quest")}.` } : null);
     });
 
-  /** Completes the quest, or un-marks it, asking first when later completed quests needed it. */
-  const toggle = (id: string, name = nameOf(id)) => {
+  /**
+   * Completes the quest, or un-marks it, asking first when later completed quests needed it.
+   * True when it marked the quest complete.
+   */
+  const toggle = (id: string, name = nameOf(id)): boolean => {
     if (progress.completed.includes(id)) {
       const dependents = graph ? completedDependents(graph, id, progress.completed) : [];
       if (dependents.length > 0) setPending({ id, name, dependents });
       else uncomplete([id]);
-      return;
+      return false;
     }
-    run(() => {
+    return run(() => {
       const added = completeQuest(gameMode, graph ?? NO_QUESTS, id);
       trackUsage("quest.complete");
       const earlier = added.filter((entry) => entry !== id);

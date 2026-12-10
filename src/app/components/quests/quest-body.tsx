@@ -355,7 +355,7 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
             }
           >
             {objectives.length > 0 ? (
-              <ObjectiveChecklist objectives={objectives} items={detail.items} maps={detail.maps} images={images?.objectives} />
+              <ObjectiveChecklist questId={detail.quest.id} objectives={objectives} items={detail.items} maps={detail.maps} images={images?.objectives} />
             ) : (
               <p className="border border-dashed border-line-2 p-4 text-sm text-ink-muted">tarkov.dev lists no objectives for this quest.</p>
             )}

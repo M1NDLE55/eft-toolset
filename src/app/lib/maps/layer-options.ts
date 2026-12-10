@@ -29,6 +29,7 @@ export const DEFAULT_LAYER_IDS = [
   "extracts:shared",
   "transits",
   "spawns:pmc",
+  "hazards",
 ] as const;
 
 /**

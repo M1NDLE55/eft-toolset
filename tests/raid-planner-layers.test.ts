@@ -34,6 +34,7 @@ describe("raid planner default layers", () => {
       "extracts:shared",
       "transits",
       "spawns:pmc",
+      "hazards",
     ]);
   });
 

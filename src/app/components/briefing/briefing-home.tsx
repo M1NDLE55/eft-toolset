@@ -8,6 +8,7 @@ import { getMapConfig, mapConfigs } from "@/app/lib/maps/maps-config";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
 import { getDefaultLayers } from "@/app/lib/maps/layer-options";
 import { clearDraft, hasMarks, RAID_DRAFT_SLOT, useDraft, writeDraft } from "@/app/lib/maps/draft-store";
+import { clearRaidSpots } from "@/app/lib/briefing/spot-store";
 import type { MapConfig, RaidPlan } from "@/app/lib/maps/types";
 import { activeLibrary } from "@/app/lib/account-sync/account-session";
 import { mapPageKey } from "@/app/lib/quests/maps";
@@ -109,6 +110,8 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
       notes: [],
     };
     writeDraft(RAID_DRAFT_SLOT, sketchMarks ? withSketchMarks(base, sketchMarks) : base);
+    // A new raid: the last one's ticked-off spots don't carry over.
+    clearRaidSpots(base.id);
     trackUsage("briefing.start", { subject: chosen.key });
     router.push("/briefing/go");
   }
