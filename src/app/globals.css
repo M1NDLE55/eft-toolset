@@ -439,11 +439,18 @@
   border: none;
 }
 
+/* At the extract's point; the pill sits on it unless another pill is there (src/app/lib/maps/layers.ts). */
+.rp-extract-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
 .rp-extract {
   position: absolute;
   left: 0;
   top: 0;
-  translate: -50% -50%;
+  translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px));
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -474,16 +481,36 @@
   color: color-mix(in srgb, var(--glyph) 55%, #fff);
 }
 
-.rp-extract.rp-extract--compact {
-  padding: 3px;
-}
-
-.rp-extract--compact .rp-extract-name {
+/* A pill moved off its point to stay clear of another: a line and a dot show where the exit is. */
+.rp-extract-leader {
   display: none;
 }
 
-.rp-extract.rp-extract--crowded {
-  visibility: hidden;
+.rp-extract-anchor--moved .rp-extract-leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: var(--leader);
+  height: 1.5px;
+  background: var(--glyph);
+  opacity: 0.85;
+  transform-origin: 0 50%;
+  rotate: var(--angle);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.rp-extract-anchor--moved::before {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--glyph);
+  box-shadow: 0 0 0 1.5px rgb(14 14 14 / 0.9);
+  content: "";
 }
 
 .rp-map .leaflet-marker-icon.rp-extract-wrap:focus-visible {
@@ -515,6 +542,111 @@
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
+}
+
+/* Ticked off: hollow and faded, with a tick for the number, so it can still be found to un-tick. */
+.rp-quest-pin.rp-quest-pin-done {
+  border-style: dashed;
+  background: rgb(14 14 14 / 0.75);
+  box-shadow: none;
+  color: var(--quest);
+  opacity: 0.65;
+}
+
+/* An objective's places flashing after its map button: a ring bursts out, the pin swells. */
+.rp-quest-burst-wrap {
+  background: none;
+  border: none;
+  pointer-events: none;
+}
+
+.rp-quest-burst {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--quest);
+  border-radius: 999px;
+  box-shadow:
+    0 0 14px var(--quest),
+    inset 0 0 8px var(--quest);
+  opacity: 0;
+  animation: rp-quest-burst 700ms ease-out 2;
+}
+
+@keyframes rp-quest-burst {
+  0% {
+    opacity: 1;
+    scale: 0.5;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+.rp-quest-pin.rp-quest-pin-burst {
+  opacity: 1;
+  scale: 1.5;
+  box-shadow: 0 0 14px var(--quest);
+  transition: scale 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-quest-burst {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* The popup a quest marker opens to tick it off (src/app/components/briefing/quest-markers.tsx). */
+.rp-quest-popup {
+  display: flex;
+  max-width: 16rem;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Leaflet spaces a popup's paragraphs apart; the flex gap does that here. */
+.rp-map .leaflet-popup-content .rp-quest-popup p {
+  margin: 0;
+}
+
+.rp-quest-popup-action {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-raised);
+  color: var(--color-ink-strong);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rp-quest-popup-action:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-ink-title);
+}
+
+.rp-quest-popup-action[aria-pressed="true"] {
+  border-color: var(--color-emerald-800, #005f46);
+  color: var(--color-emerald-300, #5ee9b5);
+}
+
+.rp-quest-popup-action:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.rp-quest-popup-action:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.rp-quest-popup-note {
+  color: var(--color-emerald-300, #5ee9b5);
 }
 
 .rp-map .leaflet-marker-icon.rp-quest-pin-wrap:focus-visible {

@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
-import { Check } from "lucide-react";
+import { Check, MapPin } from "lucide-react";
 import type { GameMode } from "@/components/game-mode/mode";
 import { MODE_LABEL } from "@/components/game-mode/mode";
 import { questStates, type QuestStatus } from "@/app/lib/quests/availability";
@@ -128,6 +128,99 @@ export function QuestCompleteList({ quests }: { quests: { id: string; name: stri
   );
 }
 
+/**
+ * Shows an objective's places on a map beside the checklist: a raid briefing's. Without it (the
+ * quest page) objectives have no map button.
+ */
+export interface ObjectiveLocator {
+  /** How many places the objective points at on this map; 0 for none. */
+  places: (objective: QuestObjective) => number;
+  locate: (objective: QuestObjective) => void;
+}
+
+const LocatorContext = createContext<ObjectiveLocator | null>(null);
+
+export const ObjectiveLocatorProvider = LocatorContext.Provider;
+
+/** The button that shows an objective's places on the map, when there's a map and places on it. */
+function LocateButton({ objective }: { objective: QuestObjective }) {
+  const locator = useContext(LocatorContext);
+  const count = locator?.places(objective) ?? 0;
+  if (!locator || count === 0) return null;
+  const label = count > 1 ? `Show the ${count} places on the map` : "Show on the map";
+  return (
+    <button
+      type="button"
+      onClick={() => locator.locate(objective)}
+      title={label}
+      className="-my-1.5 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center text-accent transition-colors hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <MapPin className="h-4 w-4" aria-hidden />
+      <span className="sr-only">
+        {label}: {objective.description || "Objective"}
+      </span>
+    </button>
+  );
+}
+
+/** The square tick box objectives and briefing quests share. */
+function tickBox(checked: boolean) {
+  return cn(
+    "flex h-6 w-6 shrink-0 items-center justify-center border transition-colors",
+    checked ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-line-2 text-transparent"
+  );
+}
+
+/**
+ * A quest's own tick, the size of an objective's, inside a 40px touch target: a briefing's quest
+ * header. Ticking it marks the quest complete in the player's progress (with the earlier quests it
+ * needed), so it stays complete after the raid ends; the End raid list shows the same state.
+ */
+export function QuestCompleteCheck({
+  quest,
+  onCompleted,
+  className,
+}: {
+  quest: { id: string; name: string };
+  /** After it marked the quest complete (not when un-marking it). */
+  onCompleted?: () => void;
+  className?: string;
+}) {
+  const { hydrated, progress, actions } = useTracking();
+  const completed = progress.completed.includes(quest.id);
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={completed}
+      aria-label={`${quest.name} complete`}
+      title={completed ? "Completed: click to un-mark" : "Mark the quest complete"}
+      disabled={!hydrated}
+      onClick={() => {
+        if (actions.toggle(quest.id, quest.name)) onCompleted?.();
+      }}
+      className={cn(
+        "group flex h-10 w-10 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40",
+        className
+      )}
+    >
+      <span className={cn(tickBox(completed), !completed && "group-hover:border-accent")}>
+        <Check className="h-3.5 w-3.5" aria-hidden />
+      </span>
+    </button>
+  );
+}
+
+/** The tracking notice (earlier quests also marked, or a save error), for a page that shows its own ticks. */
+export function QuestTrackingNotice({ className }: { className?: string }) {
+  const { actions } = useTracking();
+  return (
+    <div className={className}>
+      <Notice notice={actions.notice} onDismiss={actions.dismiss} />
+    </div>
+  );
+}
+
 const CONDITION_LABEL: Record<QuestObjectiveCondition["kind"], string> = {
   usingWeapon: "With any of",
   usingWeaponMods: "With mods",
@@ -159,24 +252,25 @@ function ObjectiveCheck({
   objective,
   checked,
   touch,
+  questDone,
 }: {
   objective: QuestObjective;
   checked: boolean;
   /** Draw the box inside a larger hit area, for compact rows. */
   touch?: boolean;
+  /** The quest is marked complete: every objective shows done, and un-marking the quest undoes that. */
+  questDone?: boolean;
 }) {
   const { gameMode, hydrated, actions } = useTracking();
-  const box = cn(
-    "flex h-6 w-6 shrink-0 items-center justify-center border transition-colors",
-    checked ? "border-emerald-800 bg-emerald-950/40 text-emerald-300" : "border-line-2 text-transparent"
-  );
+  const box = tickBox(checked);
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
       aria-label={objective.description || "Objective"}
-      disabled={!hydrated}
+      title={questDone ? "Done: the quest is marked complete" : undefined}
+      disabled={!hydrated || questDone}
       onClick={() => {
         try {
           setObjectiveDone(gameMode, objective.id, !checked);
@@ -186,6 +280,7 @@ function ObjectiveCheck({
       }}
       className={cn(
         "group shrink-0 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40",
+        questDone && "disabled:opacity-70",
         touch ? "flex h-10 w-10 items-center justify-center" : cn("mt-0.5", box, !checked && "hover:border-accent")
       )}
     >
@@ -200,13 +295,18 @@ function ObjectiveCheck({
   );
 }
 
-/** The quest's objectives as a checklist: ticks are saved with the player's progress. */
+/**
+ * The quest's objectives as a checklist: ticks are saved with the player's progress. Once the
+ * quest is marked complete they all show done, without changing which ones were ticked.
+ */
 export function ObjectiveChecklist({
+  questId,
   objectives,
   items,
   maps,
   images,
 }: {
+  questId: string;
   objectives: QuestObjective[];
   items: Record<string, QuestItem>;
   maps: Record<string, QuestMap>;
@@ -215,11 +315,12 @@ export function ObjectiveChecklist({
 }) {
   const { progress } = useTracking();
   const done = new Set(progress.objectives);
+  const questDone = progress.completed.includes(questId);
   const link = "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline";
   return (
     <ul className={`${panel} divide-y divide-raised-2`}>
       {objectives.map((objective) => {
-        const checked = done.has(objective.id);
+        const checked = questDone || done.has(objective.id);
         const objectiveMaps = mapLabels(objective.maps, maps);
         const count = objective.count !== null && objective.count > 1 && <span className="ml-2 text-xs text-accent">×{objective.count}</span>;
         // Item rows repeat the found-in-raid mark down a long list, so they say it short.
@@ -237,7 +338,7 @@ export function ObjectiveChecklist({
         if (item && around && objectiveImages.length === 0) {
           return (
             <li key={objective.id} className="flex items-center gap-1 py-0.5 pl-1 pr-3">
-              <ObjectiveCheck objective={objective} checked={checked} touch />
+              <ObjectiveCheck objective={objective} checked={checked} touch questDone={questDone} />
               <p className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
                 {around.before.trim() && <span className="text-xs text-ink-mid">{around.before.trim()}</span>}
                 <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
@@ -248,12 +349,13 @@ export function ObjectiveChecklist({
                   {badges(true)}
                 </span>
               </p>
+              <LocateButton objective={objective} />
             </li>
           );
         }
         return (
           <li key={objective.id} className="flex items-start gap-3 px-3 py-2.5">
-            <ObjectiveCheck objective={objective} checked={checked} />
+            <ObjectiveCheck objective={objective} checked={checked} questDone={questDone} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className={cn("text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
                 {objective.description || "Objective"}
@@ -299,6 +401,7 @@ export function ObjectiveChecklist({
               )}
               {objectiveImages.length > 0 && <WikiImages images={objectiveImages} className="mt-1" />}
             </div>
+            <LocateButton objective={objective} />
           </li>
         );
       })}

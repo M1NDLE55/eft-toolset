@@ -6,9 +6,9 @@ import { mapPageKey } from "@/app/lib/quests/maps";
 import { questName } from "@/app/lib/quests/display";
 import type { BriefingQuest } from "@/app/briefing/briefing-quests.server";
 import { QuestBadges } from "@/app/components/quests/quest-bits";
+import { QuestCompleteCheck, QuestTrackingNotice } from "@/app/components/quests/quest-tracker";
 import { basicRewards, QuestBody, questMetaParts } from "@/app/components/quests/quest-body";
 import { Button } from "@/components/ui/button";
-import { questColor } from "./quest-markers";
 
 /** Keys the quest needs on this map: the quest's own list, and any its objectives name. */
 export function questKeysOn(detail: QuestDetail, mapKey: string): string[] {
@@ -21,23 +21,27 @@ export function questKeysOn(detail: QuestDetail, mapKey: string): string[] {
 
 /**
  * One quest in a briefing, as its quest page shows it (src/app/components/quests/quest-body.tsx):
- * a compact header (name, trader, badges) with icon buttons to see it on the map, open its quest
- * page or remove it, then
+ * a compact header (a tick to mark it complete, name, trader, badges) with icon buttons to see it
+ * on the map, open its quest page or remove it, then
  * everything the quest page has but its written summary, objectives ticked off with the player's
  * quest progress and wiki pictures that open full size.
  */
 export function QuestPanel({
   quest: { detail, wiki, buildPage },
-  index,
+  color,
   mapKey,
   onShowOnMap,
   onRemove,
+  onCompleted,
 }: {
   quest: BriefingQuest;
-  index: number;
+  /** The quest's colour on the map. */
+  color: string;
   mapKey: string;
   onShowOnMap?: () => void;
   onRemove?: () => void;
+  /** After the player ticked the quest complete here. */
+  onCompleted?: () => void;
 }) {
   const { quest } = detail;
   const name = questName(quest);
@@ -50,10 +54,12 @@ export function QuestPanel({
   return (
     <article className="flex flex-col gap-8 p-4" aria-labelledby={headingId}>
       <header className="flex flex-col gap-2">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-1">
+          {/* The 40px target overhangs the 24px box, which lines up with the name. */}
+          <QuestCompleteCheck quest={{ id: quest.id, name }} onCompleted={onCompleted} className="-my-2 -ml-2" />
           <div className="min-w-0 flex-1">
             <h2 id={headingId} className="flex items-start gap-2 text-base font-bold uppercase tracking-wider text-ink-title">
-              <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: questColor(index) }} aria-hidden />
+              <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
               {name}
             </h2>
           </div>
@@ -89,6 +95,8 @@ export function QuestPanel({
             <QuestBadges quest={quest} />
           </div>
         </div>
+        {/* Takes no room until it has something to say. */}
+        <QuestTrackingNotice className="-mt-2 has-[p]:mt-0" />
       </header>
 
       <QuestBody detail={detail} wiki={wiki} buildPage={buildPage} level={3} idPrefix={`${headingId}-`} layout="briefing" />

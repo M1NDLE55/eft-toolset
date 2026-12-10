@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, Columns2, LoaderCircle, Map as MapIcon, Package, Pencil, PencilRuler, Plus, Rows2, Trash2 } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { useRouter } from "@/app/lib/navigation/hooks";
@@ -10,10 +10,15 @@ import { MAX_PLAN_NAME_LENGTH } from "@/app/lib/maps/limits";
 import { raidQuestIds, withRaidQuests } from "@/app/lib/maps/plan-kind";
 import { withSketchMarks } from "@/app/lib/briefing/sketch-source";
 import { useBriefingQuests } from "@/app/lib/briefing/use-briefing-quests";
+import { clearRaidSpots, setSpotDone, useRaidSpots } from "@/app/lib/briefing/spot-store";
+import { QUEST_PROGRESS_STORE, setObjectiveDone, useQuestProgress } from "@/app/lib/quests/progress-store";
+import { readStore } from "@/app/lib/storage/versioned-store";
+import { useHydrated } from "@/app/lib/storage/use-store";
 import { useRaidLayout, useRaidPanelWidth, writeRaidLayout } from "@/app/lib/briefing/layout-store";
 import { useGameMode } from "@/components/game-mode/context";
 import { MODE_LABEL } from "@/components/game-mode/mode";
-import { QuestTrackingProvider } from "@/app/components/quests/quest-tracker";
+import { ObjectiveLocatorProvider, QuestTrackingProvider, type ObjectiveLocator } from "@/app/components/quests/quest-tracker";
+import { mapPageKey } from "@/app/lib/quests/maps";
 import { PlanEditor, type EditorSession } from "@/app/components/maps/plan-editor";
 import { focusRing, iconButton } from "@/app/components/maps/ui";
 import { Button } from "@/components/ui/button";
@@ -24,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { EndRaidButton, type EndRaid } from "./end-raid";
 import { ItemsPanel } from "./items-panel";
 import { PANEL_WIDTH_VAR, PanelResizer } from "./panel-resizer";
-import { QuestMarkers, questColor } from "./quest-markers";
+import { QuestMarkers, questColor, type QuestTicks } from "./quest-markers";
 import { QuestPanel } from "./quest-panel";
 import { QuestPicker } from "./quest-picker";
 import { QuestTabs } from "./quest-tabs";
@@ -56,6 +61,10 @@ export interface BriefingWorkspaceProps {
  * each quest and for the keys and items to bring. On a wide screen the map can stay beside the
  * open tab; otherwise one tab shows at a time. Which tab is open is each viewer's own; the quests
  * and the drawings are the plan's, so a live plan shares them.
+ *
+ * Quests the player has marked complete stay in the briefing but go to the end of the tabs, so
+ * the next one comes up; each keeps its colour. Ticking objectives and spots off on the map is
+ * each player's own too: objectives are their quest progress, spots this browser's for the raid.
  */
 export function BriefingWorkspace({
   plan,
@@ -77,10 +86,14 @@ export function BriefingWorkspace({
   const aside = useRef<HTMLElement>(null);
   const questIds = raidQuestIds(plan);
   const { quests, details, loading, error, retry } = useBriefingQuests(questIds);
+  const hydrated = useHydrated();
+  const progress = useQuestProgress(gameMode);
+  const spots = useRaidSpots(plan.id);
   const [active, setActive] = useState<Tab>("map");
   const [panelTab, setPanelTab] = useState<Exclude<Tab, "map"> | null>(null);
   const [focusKey, setFocusKey] = useState(0);
   const [focus, setFocus] = useState<string | null>(null);
+  const [pulse, setPulse] = useState<{ objectiveId: string; key: number } | null>(null);
   const [adding, setAdding] = useState(false);
   const [sketching, setSketching] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -89,7 +102,38 @@ export function BriefingWorkspace({
   const readOnly = editor.readOnly;
   const split = layout === "split";
 
-  const firstPanel: Exclude<Tab, "map"> = questIds.length > 0 ? `quest:${questIds[0]}` : "items";
+  const questKey = questIds.join("\n");
+  // Each quest keeps the colour of its place in the plan, wherever its tab goes.
+  const colorOf = useMemo(() => {
+    const ids = questKey.split("\n");
+    return (id: string) => questColor(Math.max(0, ids.indexOf(id)));
+  }, [questKey]);
+  const completed = useMemo(() => new Set(hydrated ? progress.completed : []), [hydrated, progress.completed]);
+  // Not done first, then the completed ones, each in the plan's order.
+  const orderedIds = [...questIds.filter((id) => !completed.has(id)), ...questIds.filter((id) => completed.has(id))];
+  const ticks = useMemo((): QuestTicks => {
+    const objectives = new Set(hydrated ? progress.objectives : []);
+    for (const detail of details) {
+      if (completed.has(detail.quest.id)) for (const objective of detail.objectives) objectives.add(objective.id);
+    }
+    const saving = (work: () => void) => {
+      try {
+        work();
+      } catch (reason) {
+        setNotice(reason instanceof Error ? reason.message : "Could not save your progress.");
+      }
+    };
+    return {
+      objectives,
+      spots,
+      ready: hydrated,
+      completedQuests: completed,
+      setObjective: (objectiveId, done) => saving(() => setObjectiveDone(gameMode, objectiveId, done)),
+      setSpot: (key, done) => saving(() => setSpotDone(plan.id, key, done)),
+    };
+  }, [hydrated, progress.objectives, details, completed, spots, gameMode, plan.id]);
+
+  const firstPanel: Exclude<Tab, "map"> = orderedIds.length > 0 ? `quest:${orderedIds[0]}` : "items";
   const openPanel: Exclude<Tab, "map"> =
     active !== "map" ? active : panelTab && (panelTab === "items" || questIds.includes(panelTab.slice(6))) ? panelTab : firstPanel;
 
@@ -121,6 +165,30 @@ export function BriefingWorkspace({
     if (focus === id) setFocus(null);
   }
 
+  /** The quest was just ticked complete in its tab: its tab goes to the end, and the next quest not done opens. */
+  function questCompleted(id: string) {
+    const done = new Set(readStore(QUEST_PROGRESS_STORE)[gameMode].completed);
+    const at = questIds.indexOf(id);
+    const next = [...questIds.slice(at + 1), ...questIds.slice(0, Math.max(0, at))].find((entry) => !done.has(entry));
+    const detail = detailFor(id);
+    const name = detail ? questName(detail.quest) : "The quest";
+    if (!next) {
+      setNotice(`${name} is marked complete.`);
+      return;
+    }
+    setNotice(`${name} is marked complete: its tab moved to the end.`);
+    open(`quest:${next}`);
+  }
+
+  // An objective's map button: the map moves to its places on this map and flashes them.
+  const locator: ObjectiveLocator = {
+    places: (objective) => objective.locations.filter((location) => mapPageKey(location.map) === config.key).length,
+    locate: (objective) => {
+      setPulse((current) => ({ objectiveId: objective.id, key: (current?.key ?? 0) + 1 }));
+      setActive("map");
+    },
+  };
+
   function showOnMap(id: string) {
     setFocus(id);
     setFocusKey((value) => value + 1);
@@ -128,10 +196,11 @@ export function BriefingWorkspace({
   }
 
   const detailFor = (id: string) => details.find((detail) => detail.quest.id === id);
-  const endQuests = questIds.flatMap((id, index) => {
+  const endQuests = orderedIds.flatMap((id) => {
     const detail = detailFor(id);
-    return detail ? [{ id, name: questName(detail.quest), color: questColor(index) }] : [];
+    return detail ? [{ id, name: questName(detail.quest), color: colorOf(id) }] : [];
   });
+  const closeRaid = endRaid ?? { note: "The briefing stays saved to come back to.", onClose: () => router.push(home.href) };
   const tabClass = (selected: boolean) =>
     cn(
       "flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition-colors",
@@ -145,7 +214,6 @@ export function BriefingWorkspace({
   const panel = (() => {
     if (openPanel === "items") return <ItemsPanel details={details} mapKey={config.key} />;
     const id = openPanel.slice(6);
-    const index = questIds.indexOf(id);
     const entry = quests.find((candidate) => candidate.detail.quest.id === id);
     if (!entry) {
       return (
@@ -174,10 +242,21 @@ export function BriefingWorkspace({
         </div>
       );
     }
-    return <QuestPanel quest={entry} index={index} mapKey={config.key} onShowOnMap={() => showOnMap(id)} onRemove={readOnly ? undefined : () => removeQuest(id)} />;
+    return (
+      <ObjectiveLocatorProvider value={locator}>
+        <QuestPanel
+          quest={entry}
+          color={colorOf(id)}
+          mapKey={config.key}
+          onShowOnMap={() => showOnMap(id)}
+          onRemove={readOnly ? undefined : () => removeQuest(id)}
+          onCompleted={() => questCompleted(id)}
+        />
+      </ObjectiveLocatorProvider>
+    );
   })();
 
-  const tabQuests = questIds.map((id, index) => ({ id, name: detailFor(id)?.quest.name ?? "Loading…", color: questColor(index) }));
+  const tabQuests = orderedIds.map((id) => ({ id, name: detailFor(id)?.quest.name ?? "Loading…", color: colorOf(id), done: completed.has(id) }));
   // The tabs for the panel: in split view on a wide screen they sit on top of the panel they switch.
   // As many quests as fit get a tab, the rest a menu; Items and adding a quest stay in view.
   const panelTabs = (isSelected: (tab: Tab) => boolean) => (
@@ -264,7 +343,14 @@ export function BriefingWorkspace({
               {actions}
               <EndRaidButton
                 quests={endQuests}
-                endRaid={endRaid ?? { note: "The briefing stays saved to come back to.", onClose: () => router.push(home.href) }}
+                endRaid={{
+                  ...closeRaid,
+                  // Spots ticked off were this raid's: the next raid starts with every spot.
+                  onClose: () => {
+                    clearRaidSpots(plan.id);
+                    closeRaid.onClose();
+                  },
+                }}
               />
             </div>
           </div>
@@ -296,7 +382,9 @@ export function BriefingWorkspace({
               trackOpen={trackOpen}
               embedded
               className="h-full min-h-0"
-              overlay={(map) => <QuestMarkers map={map} details={details} mapKey={config.key} focus={focus} focusKey={focusKey} />}
+              overlay={(map) => (
+                <QuestMarkers map={map} details={details} colorOf={colorOf} mapKey={config.key} focus={focus} focusKey={focusKey} ticks={ticks} pulse={pulse} />
+              )}
             />
           </div>
           {split && <PanelResizer panel={aside} row={row} />}
