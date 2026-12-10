@@ -51,6 +51,7 @@ import {
   type UserRate,
 } from "./limits";
 import { DomainError, forbidden, invalid, limitError, migrate, notFound, type Migration, type Sql } from "./sql";
+import type { KnightQuota } from "@/app/lib/knight/api-types";
 
 /**
  * One user's account data, keyed by their WorkOS user id. It runs inside the user's Durable Object
@@ -216,7 +217,66 @@ export const USER_MIGRATIONS: readonly Migration[] = [
       `CREATE TABLE deletion_steps (step TEXT PRIMARY KEY, done_at INTEGER)`,
     ],
   },
+  {
+    // Knight, the site's chat agent: its daily usage, the one chat thread (with the turn lock) and
+    // the destructive actions waiting on the player's confirmation card.
+    version: 3,
+    statements: [
+      "CREATE TABLE knight_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL)",
+      `CREATE TABLE knight_thread (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        messages TEXT NOT NULL,
+        display TEXT NOT NULL,
+        links TEXT NOT NULL,
+        flags TEXT NOT NULL,
+        lock_until INTEGER,
+        updated_at INTEGER NOT NULL
+      )`,
+      `CREATE TABLE knight_actions (
+        action_id TEXT PRIMARY KEY,
+        tool_name TEXT NOT NULL,
+        args TEXT NOT NULL,
+        card TEXT NOT NULL,
+        status TEXT NOT NULL,
+        owner TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+    ],
+  },
 ];
+
+/** Knight's per-user limits: chat turns a minute (a token bucket) and a day (UTC). */
+export interface KnightLimits {
+  perMin: number;
+  daily: number;
+}
+
+export type KnightActionStatus = "pending" | "accepted" | "denied" | "expired";
+
+/** A staged Knight action: exactly what runs on Accept, and the card the player sees (without args). */
+export interface KnightActionRow {
+  actionId: string;
+  toolName: string;
+  args: Record<string, unknown>;
+  card: Record<string, unknown>;
+  status: KnightActionStatus;
+  owner: string;
+  createdAt: number;
+}
+
+/** The stored chat: the model's context, what the page shows, link placeholders and session flags. */
+export interface KnightThreadData {
+  messages: unknown[];
+  display: unknown[];
+  links: unknown;
+  flags: Record<string, unknown>;
+}
+
+/** Cards older than this can't be accepted (the runtime's default, confirm.ts). */
+export const KNIGHT_ACTION_TTL_MS = 30 * 60_000;
+/** Settled actions are kept a day (a late click still answers "already settled"), then deleted. */
+const KNIGHT_ACTION_RETENTION_MS = 24 * 60 * 60_000;
+const KNIGHT_MINUTE_KEY = "knight:minute";
 
 const HOUR_MS = 60 * 60_000;
 const DISPLAY_NAME_PATTERN = /^[^\u0000-\u001f\u007f\u2028\u2029<>]{2,32}$/;
@@ -390,6 +450,20 @@ export function checkBuildValue(value: unknown): BuildValue {
 export function checkGroupValue(value: unknown): GroupValue {
   if (!isGroup(value)) throw invalid("That isn't a valid item group.");
   return { name: value.name.trim(), items: [...new Set(value.items)] };
+}
+
+type KnightActionSqlRow = { action_id: string; tool_name: string; args: string; card: string; status: string; owner: string; created_at: number };
+
+function knightActionFromRow(row: KnightActionSqlRow): KnightActionRow {
+  return {
+    actionId: row.action_id,
+    toolName: row.tool_name,
+    args: JSON.parse(row.args),
+    card: JSON.parse(row.card),
+    status: row.status as KnightActionStatus,
+    owner: row.owner,
+    createdAt: row.created_at,
+  };
 }
 
 export class UserStore {
@@ -1393,8 +1467,164 @@ export class UserStore {
       this.sql.exec("DELETE FROM builds");
       this.sql.exec("DELETE FROM item_groups");
       this.sql.exec("DELETE FROM settings");
+      this.sql.exec("DELETE FROM knight_usage");
+      this.sql.exec("DELETE FROM knight_thread");
+      this.sql.exec("DELETE FROM knight_actions");
     });
     return codes;
+  }
+
+  // Knight (the chat agent)
+
+  private knightDay(now = this.now()) {
+    return new Date(now).toISOString().slice(0, 10);
+  }
+
+  private knightUsed(day = this.knightDay()) {
+    return this.sql.exec<{ count: number }>("SELECT count FROM knight_usage WHERE day = ?", day).toArray()[0]?.count ?? 0;
+  }
+
+  private static knightMinuteLimit(limits: KnightLimits): BucketLimit {
+    return { burst: limits.perMin, refillPerSecond: limits.perMin / 60 };
+  }
+
+  /** The player's Knight quota now, without charging anything. */
+  knightQuota(limits: KnightLimits): KnightQuota {
+    const now = this.now();
+    const remainingDaily = Math.max(0, limits.daily - this.knightUsed(this.knightDay(now)));
+    const nextMidnight = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate() + 1);
+    const quota: KnightQuota = { dailyLimit: limits.daily, remainingDaily, perMinuteLimit: limits.perMin, resetAtIso: new Date(nextMidnight).toISOString() };
+    if (remainingDaily === 0) return { ...quota, retryAfterSec: Math.max(1, Math.ceil((nextMidnight - now) / 1000)) };
+    // The minute bucket as it would be now, refilled since its last charge.
+    const limit = UserStore.knightMinuteLimit(limits);
+    const row = this.sql.exec<{ tokens: number; updated_at: number }>("SELECT tokens, updated_at FROM budgets WHERE key = ?", KNIGHT_MINUTE_KEY).toArray()[0];
+    const tokens = row ? Math.min(limit.burst, row.tokens + (Math.max(0, now - row.updated_at) / 1000) * limit.refillPerSecond) : limit.burst;
+    return tokens >= 1 ? quota : { ...quota, retryAfterSec: Math.max(1, Math.ceil((1 - tokens) / limit.refillPerSecond)) };
+  }
+
+  /**
+   * Charges one chat turn: the daily count first (a refusal there takes nothing from the minute
+   * bucket), then the minute bucket; today's count goes up only when both allow it.
+   */
+  chargeKnight(limits: KnightLimits): { allowed: boolean; quota: KnightQuota; reason?: "daily" | "minute" } {
+    return this.atomically(() => {
+      const day = this.knightDay();
+      if (this.knightUsed(day) >= limits.daily) return { allowed: false, reason: "daily" as const, quota: this.knightQuota(limits) };
+      const budget = this.chargeBudget(KNIGHT_MINUTE_KEY, UserStore.knightMinuteLimit(limits), 1, 0);
+      if (!budget.allowed) return { allowed: false, reason: "minute" as const, quota: { ...this.knightQuota(limits), retryAfterSec: Math.max(1, budget.retryAfterSeconds) } };
+      // Earlier days' counts are never read again.
+      this.sql.exec("DELETE FROM knight_usage WHERE day < ?", day);
+      this.sql.exec("INSERT INTO knight_usage (day, count) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1", day);
+      return { allowed: true, quota: this.knightQuota(limits) };
+    });
+  }
+
+  /** Gives back today's turn when the model failed before replying. */
+  refundKnight() {
+    this.sql.exec("UPDATE knight_usage SET count = MAX(0, count - 1) WHERE day = ?", this.knightDay());
+  }
+
+  /** One chat turn at a time (two tabs can't both write the thread). The token releases it. */
+  acquireKnightLock(ttlMs = 120_000): { acquired: boolean; lockToken?: string } {
+    return this.atomically(() => {
+      const now = this.now();
+      const row = this.sql.exec<{ lock_until: number | null }>("SELECT lock_until FROM knight_thread WHERE id = 1").toArray()[0];
+      if (row && row.lock_until !== null && row.lock_until > now) return { acquired: false };
+      // A lock always ends later than any lock before it, so its end time is a unique token.
+      const until = Math.max(now + ttlMs, (row?.lock_until ?? 0) + 1);
+      if (row) this.sql.exec("UPDATE knight_thread SET lock_until = ? WHERE id = 1", until);
+      else this.sql.exec("INSERT INTO knight_thread (id, messages, display, links, flags, lock_until, updated_at) VALUES (1, '[]', '[]', '{}', '{}', ?, ?)", until, now);
+      return { acquired: true, lockToken: String(until) };
+    });
+  }
+
+  releaseKnightLock(lockToken: string) {
+    this.sql.exec("UPDATE knight_thread SET lock_until = NULL WHERE id = 1 AND lock_until = ?", Number(lockToken));
+  }
+
+  knightThread(): (KnightThreadData & { updatedAt: number }) | null {
+    const row = this.sql
+      .exec<{ messages: string; display: string; links: string; flags: string; updated_at: number }>("SELECT messages, display, links, flags, updated_at FROM knight_thread WHERE id = 1")
+      .toArray()[0];
+    if (!row) return null;
+    return { messages: JSON.parse(row.messages), display: JSON.parse(row.display), links: JSON.parse(row.links), flags: JSON.parse(row.flags), updatedAt: row.updated_at };
+  }
+
+  /**
+   * Writes the thread. With a lock token, only while that lock is still held: a turn that outlived
+   * its lock, or whose chat was cleared meanwhile, doesn't bring the old thread back.
+   */
+  saveKnightThread(data: KnightThreadData, lockToken?: string): boolean {
+    return this.atomically(() => {
+      const row = this.sql.exec<{ lock_until: number | null }>("SELECT lock_until FROM knight_thread WHERE id = 1").toArray()[0];
+      if (lockToken !== undefined && row?.lock_until !== Number(lockToken)) return false;
+      this.sql.exec(
+        `INSERT INTO knight_thread (id, messages, display, links, flags, lock_until, updated_at) VALUES (1, ?, ?, ?, ?, NULL, ?)
+         ON CONFLICT(id) DO UPDATE SET messages = excluded.messages, display = excluded.display, links = excluded.links, flags = excluded.flags, updated_at = excluded.updated_at`,
+        JSON.stringify(data.messages),
+        JSON.stringify(data.display),
+        JSON.stringify(data.links ?? {}),
+        JSON.stringify(data.flags ?? {}),
+        this.now()
+      );
+      return true;
+    });
+  }
+
+  /** New chat: the thread and its staged actions go; today's usage stays, so it can't reset the daily limit. */
+  clearKnight() {
+    this.transaction(() => {
+      this.sql.exec("DELETE FROM knight_thread");
+      this.sql.exec("DELETE FROM knight_actions");
+    });
+  }
+
+  /** Pending actions past their age become expired; settled ones past retention are deleted. */
+  private sweepKnightActions() {
+    const now = this.now();
+    this.sql.exec("UPDATE knight_actions SET status = 'expired' WHERE status = 'pending' AND created_at < ?", now - KNIGHT_ACTION_TTL_MS);
+    this.sql.exec("DELETE FROM knight_actions WHERE status != 'pending' AND created_at < ?", now - KNIGHT_ACTION_RETENTION_MS);
+  }
+
+  /** Stages an action; staging the same action again (same id) makes it pending again. */
+  knightActionPut(row: KnightActionRow) {
+    this.sweepKnightActions();
+    this.sql.exec(
+      `INSERT INTO knight_actions (action_id, tool_name, args, card, status, owner, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(action_id) DO UPDATE SET tool_name = excluded.tool_name, args = excluded.args, card = excluded.card, status = excluded.status, owner = excluded.owner, created_at = excluded.created_at`,
+      row.actionId,
+      row.toolName,
+      JSON.stringify(row.args),
+      JSON.stringify(row.card),
+      row.status,
+      row.owner,
+      row.createdAt
+    );
+  }
+
+  knightActionGet(actionId: string): KnightActionRow | null {
+    this.sweepKnightActions();
+    const row = this.sql.exec<KnightActionSqlRow>("SELECT * FROM knight_actions WHERE action_id = ?", actionId).toArray()[0];
+    return row ? knightActionFromRow(row) : null;
+  }
+
+  /** Moves a pending action of this owner to a final status, once: false when it wasn't pending. */
+  knightActionSettle(actionId: string, status: Exclude<KnightActionStatus, "pending">, owner: string): boolean {
+    this.sweepKnightActions();
+    return (
+      this.sql
+        .exec("UPDATE knight_actions SET status = ? WHERE action_id = ? AND status = 'pending' AND owner = ? RETURNING action_id", status, actionId, owner)
+        .toArray().length > 0
+    );
+  }
+
+  /** This owner's actions still waiting on a card, oldest first. */
+  knightActionList(owner: string): KnightActionRow[] {
+    this.sweepKnightActions();
+    return this.sql
+      .exec<KnightActionSqlRow>("SELECT * FROM knight_actions WHERE owner = ? AND status = 'pending' ORDER BY created_at, action_id", owner)
+      .toArray()
+      .map(knightActionFromRow);
   }
 
   /** Record kinds whose rows the client can write directly. */

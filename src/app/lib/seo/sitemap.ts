@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<SitemapEntry[]> {
     { path: "/maps", priority: 0.8, changeFrequency: "weekly" },
     { path: "/briefing", priority: 0.8, changeFrequency: "weekly" },
     { path: "/mcp", priority: 0.5, changeFrequency: "monthly" },
+    { path: "/knight", priority: 0.5, changeFrequency: "monthly" },
     { path: "/credits", priority: 0.2, changeFrequency: "yearly" },
     { path: "/policies/disclaimer-and-use-policy", priority: 0.2, changeFrequency: "yearly" },
     ...mapConfigs.map((map): Route => ({ path: `/maps/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),

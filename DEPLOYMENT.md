@@ -66,6 +66,7 @@ Secrets, set with `wrangler secret put <name>` (never in the config):
 | `LINK_KEYS` | Signs share and invite link codes: `1:<random string of 32+ characters>`. To rotate, append `,2:<new secret>` and keep the old one while its links should work. Without it, making links answers 503 |
 | `ADMIN_TOKEN` | Optional: 32+ characters, the bearer token for `/admin/reports` (the report queue). Without it the admin routes are off |
 | `REPORT_WEBHOOK_URL` | Optional: a URL that gets a short alert (no content, no reporter) for each new report |
+| `OPENROUTER_API_KEY` | Optional: the OpenRouter API key Knight (the chat at `/api/knight`) calls the model with. Without it Knight is off: the chat says so and `POST /api/knight/chat` answers 503 |
 
 Usage stats (all optional; each part stays off until its secrets exist; see USAGE_STATS.md):
 
@@ -77,6 +78,11 @@ Usage stats (all optional; each part stays off until its secrets exist; see USAG
 | `STATS_READ_TOKEN` | A random string of 32+ characters for `GET /api/admin/stats/daily` (bearer token) |
 
 They're secrets rather than `vars` so no ids or tokens sit in the repository.
+
+`KNIGHT_RATE_PER_MIN` (default 10) and `KNIGHT_DAILY_LIMIT` (default 50) are optional (`vars`): each
+signed-in user's Knight chat turns a minute and a UTC day. Starting a new chat doesn't reset the day's
+count, and a turn the model never answered is given back. Knight's tool calls also pay the user's
+MCP budget below.
 
 `MCP_USER_RATE_BURST` and `MCP_USER_RATE_PER_SECOND` are optional (`vars`). Upstash, `CLIENT_IP_HEADER`,
 `WARM_TARKOV_CACHE` and the Vercel variables are no longer used.

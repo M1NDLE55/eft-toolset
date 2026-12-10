@@ -19,6 +19,12 @@ APP_ORIGIN=
 MCP_USER_RATE_BURST=
 MCP_USER_RATE_PER_SECOND=
 
+# Knight, the site's chat agent: the OpenRouter API key (a secret; Knight is off without it), and
+# each signed-in user's chat turns a minute (default 10) and a UTC day (default 50).
+OPENROUTER_API_KEY=
+KNIGHT_RATE_PER_MIN=
+KNIGHT_DAILY_LIMIT=
+
 CLOUDFLARE_WEB_ANALYTICS_TOKEN=
 
 # Usage stats (USAGE_STATS.md). The admin dashboard's WorkOS user ids, the SQL API account and

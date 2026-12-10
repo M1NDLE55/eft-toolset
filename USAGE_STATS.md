@@ -151,7 +151,8 @@ Sign-in nudge placements (`NUDGE_PLACEMENTS` in `catalog.ts`): `plan-share` (the
 live" box in the raid plan Share dialog), `builds-list`, `plans-list` and `groups-list` (the "Saved in
 this browser · Sign in…" line on the builds, raid plans and item groups lists), `quests` (the quest
 tracker's line), `group-share` (the sign-in gate in the item group Share dialog), `settings` (the
-account section's sign-in button) and `data` (the sign-in link on `/data`). A nudge's sign-in link
+account section's sign-in button), `data` (the sign-in link on `/data`) and `knight` (the "Sign in to
+talk to Knight" button on `/knight`, Knight's sign-in gate). A nudge's sign-in link
 passes its placement as `/auth/sign-in?placement=…`; anything outside the list is ignored. Nudges show
 only to signed-out visitors, so the three nudge events come from signed-out ids; the `account.sign_in`
 that follows tells how many of those clicks became sign-ins.

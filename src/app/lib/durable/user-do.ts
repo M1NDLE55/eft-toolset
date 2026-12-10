@@ -5,7 +5,16 @@ import { USER_LIMITS, type UserRate } from "./limits";
 import { outcome, outcomeAsync, type Outcome } from "./outcome";
 import { drainOutbox } from "./outbox";
 import type { Sql } from "./sql";
-import { UserStore, type LinkRow, type LinkSnapshot, type PlanSummary } from "./user-store";
+import {
+  UserStore,
+  type KnightActionRow,
+  type KnightActionStatus,
+  type KnightLimits,
+  type KnightThreadData,
+  type LinkRow,
+  type LinkSnapshot,
+  type PlanSummary,
+} from "./user-store";
 
 /** The header the Worker sets on a change-feed upgrade: the device the socket belongs to. */
 export const DEVICE_HEADER = "X-EFT-Device";
@@ -111,6 +120,60 @@ export class UserDO extends DurableObject<Env> {
   /** Gives back a token when the request it paid for was refused for another reason. */
   refund(rate: UserRate, cost = 1) {
     this.store.refund(rate, cost);
+  }
+
+  // Knight (the chat agent): quota, the turn lock, the thread and staged actions
+
+  knightQuota(limits: KnightLimits) {
+    return this.store.knightQuota(limits);
+  }
+
+  chargeKnight(limits: KnightLimits) {
+    this.ensure();
+    return this.store.chargeKnight(limits);
+  }
+
+  refundKnight() {
+    this.store.refundKnight();
+  }
+
+  acquireKnightLock(ttlMs?: number) {
+    this.ensure();
+    return this.store.acquireKnightLock(ttlMs);
+  }
+
+  releaseKnightLock(lockToken: string) {
+    this.store.releaseKnightLock(lockToken);
+  }
+
+  knightThread() {
+    return this.store.knightThread();
+  }
+
+  saveKnightThread(data: KnightThreadData, lockToken?: string) {
+    this.ensure();
+    return this.store.saveKnightThread(data, lockToken);
+  }
+
+  clearKnight() {
+    this.store.clearKnight();
+  }
+
+  knightActionPut(row: KnightActionRow) {
+    this.ensure();
+    this.store.knightActionPut(row);
+  }
+
+  knightActionGet(actionId: string) {
+    return this.store.knightActionGet(actionId);
+  }
+
+  knightActionSettle(actionId: string, status: Exclude<KnightActionStatus, "pending">, owner: string) {
+    return this.store.knightActionSettle(actionId, status, owner);
+  }
+
+  knightActionList(owner: string) {
+    return this.store.knightActionList(owner);
   }
 
   // Profile and snapshot

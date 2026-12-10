@@ -40,6 +40,8 @@ export interface KnightRunOptions {
   stream?: boolean;
   /** A preview of the reply as it streams (placeholders filled in); result.reply is the final text. */
   onDelta?: (text: string) => void;
+  /** A Knight tool is about to run (for a "working on it" line); onToolCall follows when it ends. */
+  onToolStart?: (name: string) => void;
   onToolCall?: (event: KnightToolCall) => void;
   fetch?: typeof fetch;
   endpoint?: string;
@@ -355,6 +357,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     turnMessages.push({ role: "assistant", content: content || null, tool_calls: calls });
     const runOne = async (callMessage: ToolCallMessage) => {
       const begun = Date.now();
+      options.onToolStart?.(callMessage.function.name);
       const result = await executeKnightTool(session, callMessage.function.name, callMessage.function.arguments);
       const event: KnightToolCall = { name: callMessage.function.name, args: safeParse(callMessage.function.arguments), status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, ...(result.repaired ? { repaired: result.repaired } : {}) };
       toolCalls.push(event);

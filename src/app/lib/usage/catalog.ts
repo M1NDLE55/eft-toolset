@@ -141,9 +141,9 @@ export const UNSEEN_PAGE_ERROR_KINDS = ["stale_build", "chunk_reload"] as const 
  * Where a sign-in nudge sits, so its shows, clicks and the sign-ins it led to can be told apart even
  * when two share a route: the raid plan Share dialog's live-planning box, the "Saved in this browser"
  * line on the builds, plans and item groups lists, the quest tracker's line, the item group Share
- * dialog's sign-in gate, the Settings account section, and the /data page.
+ * dialog's sign-in gate, the Settings account section, the /data page, and Knight's sign-in gate on /knight.
  */
-export const NUDGE_PLACEMENTS = ["plan-share", "builds-list", "plans-list", "groups-list", "quests", "group-share", "settings", "data"] as const;
+export const NUDGE_PLACEMENTS = ["plan-share", "builds-list", "plans-list", "groups-list", "quests", "group-share", "settings", "data", "knight"] as const;
 export type NudgePlacement = (typeof NUDGE_PLACEMENTS)[number];
 
 export function isNudgePlacement(value: unknown): value is NudgePlacement {
@@ -177,7 +177,7 @@ export const USAGE_ROUTES = [
   "/gun-builder", "/gun-builder/$build", "/gun-builder/$build/list", "/gun-builder/best",
   "/gun-builder/best/$weapon", "/gun-builder/compare", "/gun-builder/gunsmith", "/gun-builder/gunsmith/$task",
   "/gun-builder/share/$slug", "/item", "/item/$itemName", "/item-groups", "/item-groups/$group", "/join", "/keys",
-  "/keys/$map", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
+  "/keys/$map", "/knight", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
   "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/briefing", "/briefing/$plan", "/briefing/map/$map",
   "/briefing/go", "/briefing/p/$planId",
   "/s/$code",

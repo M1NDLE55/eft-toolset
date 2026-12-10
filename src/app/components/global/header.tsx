@@ -3,7 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import Image from "@/app/lib/navigation/image";
 import { useSyncExternalStore } from "react";
-import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Settings, Tag, Target, type LucideIcon } from "lucide-react";
+import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Radio, Settings, Tag, Target, type LucideIcon } from "lucide-react";
 import { navLinks } from "@/app/lib/links";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/gun-builder": Crosshair,
   "/ammo": Target,
   "/item-groups": Layers,
+  "/knight": Radio,
   "/mcp": Bot,
 };
 
@@ -82,13 +83,14 @@ export function Header() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "site-nav-link relative flex items-center whitespace-nowrap px-3 py-5 text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                    // Tighter below xl so all the links fit beside the tools in the top bar from 1024px.
+                    "site-nav-link relative flex items-center whitespace-nowrap px-1.5 py-5 text-2xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-accent xl:px-3 xl:text-xs xl:tracking-widest",
                     active ? "text-accent-hi" : "text-ink-muted hover:text-ink"
                   )}
                 >
                   {Icon && <Icon className="site-nav-icon hidden shrink-0" strokeWidth={1.5} aria-hidden />}
                   <span className="site-nav-label">{link.text}</span>
-                  {active && <span aria-hidden className="site-nav-active absolute inset-x-3 bottom-0 h-0.5 bg-accent" />}
+                  {active && <span aria-hidden className="site-nav-active absolute inset-x-1.5 bottom-0 h-0.5 bg-accent xl:inset-x-3" />}
                 </Link>
               );
             })}

@@ -19,6 +19,7 @@ import { Route as ItemRouteRouteImport } from './routes/item/route'
 import { Route as ItemGroupsRouteRouteImport } from './routes/item-groups/route'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as KeysRouteRouteImport } from './routes/keys/route'
+import { Route as KnightRouteImport } from './routes/knight'
 import { Route as MapsRouteRouteImport } from './routes/maps/route'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as QuestsRouteRouteImport } from './routes/quests/route'
@@ -105,6 +106,11 @@ const JoinRoute = JoinRouteImport.update({
 const KeysRouteRoute = KeysRouteRouteImport.update({
   id: '/keys',
   path: '/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnightRoute = KnightRouteImport.update({
+  id: '/knight',
+  path: '/knight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapsRouteRoute = MapsRouteRouteImport.update({
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
+  '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -348,6 +355,7 @@ export interface FileRoutesByTo {
   '/credits': typeof CreditsRoute
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
+  '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/data': typeof DataRoute
   '/join': typeof JoinRoute
+  '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -449,6 +458,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/data'
     | '/join'
+    | '/knight'
     | '/mcp'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -490,6 +500,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/data'
     | '/join'
+    | '/knight'
     | '/mcp'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/data'
     | '/join'
+    | '/knight'
     | '/mcp'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -589,6 +601,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   DataRoute: typeof DataRoute
   JoinRoute: typeof JoinRoute
+  KnightRoute: typeof KnightRoute
   McpRoute: typeof McpRoute
   AdminStatsRoute: typeof AdminStatsRoute
   FleaMarketPveRoute: typeof FleaMarketPveRoute
@@ -667,6 +680,13 @@ declare module '@tanstack/react-router' {
       path: '/keys'
       fullPath: '/keys'
       preLoaderRoute: typeof KeysRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/knight': {
+      id: '/knight'
+      path: '/knight'
+      fullPath: '/knight'
+      preLoaderRoute: typeof KnightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maps': {
@@ -1082,6 +1102,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   DataRoute: DataRoute,
   JoinRoute: JoinRoute,
+  KnightRoute: KnightRoute,
   McpRoute: McpRoute,
   AdminStatsRoute: AdminStatsRoute,
   FleaMarketPveRoute: FleaMarketPveRoute,

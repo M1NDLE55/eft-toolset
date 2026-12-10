@@ -3,7 +3,7 @@
  * description here, the /mcp page renders the summaries, and the server instructions
  * list the tools by group.
  */
-import { QUEST_TOOL_GROUP } from "./quest-schemas";
+import { QUEST_TOOL_GROUP } from "./quest-catalog";
 
 export const MCP_PATH = "/api/mcp";
 

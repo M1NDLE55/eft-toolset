@@ -67,9 +67,9 @@ describe("UserStore schema", () => {
     migrate(sql, USER_MIGRATIONS.slice(0, 1), transaction);
     sql.exec("INSERT INTO budgets (key, tokens, updated_at) VALUES ('mcp', 12, 1)");
     const user = new UserStore(sql, transaction, clock.now);
-    expect(user.migrate()).toBe(2);
+    expect(user.migrate()).toBe(3);
     expect(sql.exec<{ tokens: number }>("SELECT tokens FROM budgets WHERE key = 'mcp'").one().tokens).toBe(12);
-    expect(user.migrate()).toBe(2);
+    expect(user.migrate()).toBe(3);
   });
 
   it("generates a display name instead of using the real name, and validates changes", () => {

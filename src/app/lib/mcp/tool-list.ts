@@ -184,26 +184,29 @@ function toolError(message: string): CallToolResult {
 }
 
 /**
- * Answers tools/call. An unknown tool and arguments that don't fit its schema come back as tool
- * errors (isError) naming the problem, as they always have, rather than as protocol errors; a
- * successful result is checked against the tool's output schema.
+ * Runs one tools/call against the server's listed tools. An unknown tool and arguments that don't
+ * fit its schema come back as tool errors (isError) naming the problem, as they always have, rather
+ * than as protocol errors; a successful result is checked against the tool's output schema. Knight
+ * calls this in process; the HTTP route reaches it through serveToolCalls.
  */
-function serveToolCalls(server: McpServer, tools: ReadonlyMap<string, ListedTool>) {
-  server.server.setRequestHandler("tools/call", async (request) => {
-    const { name, arguments: args } = request.params;
-    const tool = tools.get(name);
-    if (!tool) return toolError(`Tool ${name} not found`);
-    const input = await tool.inputSchema.safeParseAsync(args ?? {});
-    if (!input.success) return toolError(`Input validation error: Invalid arguments for tool ${name}: ${describeIssues(input.error)}`);
-    const result = await tool.run(input.data);
-    if (!result.isError) {
-      if (result.structuredContent === undefined) return toolError(`Output validation error: Tool ${name} has an output schema but no structured content was provided`);
-      const output = await tool.outputSchema.safeParseAsync(result.structuredContent);
-      if (!output.success) return toolError(`Output validation error: Invalid structured content for tool ${name}: ${describeIssues(output.error)}`);
-    }
-    // Every output schema has an object root, so no advertised schema needs passing for wrapping.
-    return server.server.projectCallToolResult(result, undefined);
-  });
+export async function callListedTool(server: McpServer, name: string, args: Record<string, unknown> | undefined): Promise<CallToolResult> {
+  const tool = (listings.get(server) ?? []).find((entry) => entry.name === name);
+  if (!tool) return toolError(`Tool ${name} not found`);
+  const input = await tool.inputSchema.safeParseAsync(args ?? {});
+  if (!input.success) return toolError(`Input validation error: Invalid arguments for tool ${name}: ${describeIssues(input.error)}`);
+  const result = await tool.run(input.data);
+  if (!result.isError) {
+    if (result.structuredContent === undefined) return toolError(`Output validation error: Tool ${name} has an output schema but no structured content was provided`);
+    const output = await tool.outputSchema.safeParseAsync(result.structuredContent);
+    if (!output.success) return toolError(`Output validation error: Invalid structured content for tool ${name}: ${describeIssues(output.error)}`);
+  }
+  // Every output schema has an object root, so no advertised schema needs passing for wrapping.
+  return server.server.projectCallToolResult(result, undefined);
+}
+
+/** Answers tools/call with callListedTool. */
+function serveToolCalls(server: McpServer) {
+  server.server.setRequestHandler("tools/call", (request) => callListedTool(server, request.params.name, request.params.arguments));
 }
 
 /**
@@ -217,7 +220,7 @@ function serveToolCalls(server: McpServer, tools: ReadonlyMap<string, ListedTool
  */
 export function serveCompactToolList(server: McpServer, options: { securitySchemes?: readonly object[]; signedIn: boolean }) {
   const { securitySchemes, signedIn } = options;
-  serveToolCalls(server, new Map((listings.get(server) ?? []).map((tool) => [tool.name, tool])));
+  serveToolCalls(server);
   const tools = (listings.get(server) ?? [])
     .filter((tool) => signedIn || !SIGN_IN_TOOL_NAMES.has(tool.name))
     .map((tool) => publish(tool, signedIn))
