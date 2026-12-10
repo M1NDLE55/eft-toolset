@@ -939,6 +939,8 @@ version is newer, the page refetches only its own data with that version as `p`
 with `{ p }`. A read with `p` takes at least that version, asking the refresher if its copy is older
 (waiting up to 5 seconds); each version is its own edge cache entry, so every open page asking for
 it shares one render per data centre. A read that couldn't get the version is cached only briefly.
+A route refetch that fails for a passing reason (no answer, data not ready in time) keeps the prices
+the page shows (`keepShownPrices`) rather than swapping to the error page; the next version tries again.
 The pages that follow it: the item prices hub, the PVE flea market, ammo, map keys, item pages, item
 groups and the home page's market board. Builds, Gunsmith and quests show prices too but refresh them
 on their next load.

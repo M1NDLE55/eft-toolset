@@ -3,11 +3,11 @@ import { CaliberPage } from "@/app/ammo/caliber-page";
 import { fetchCaliberPage } from "@/app/ammo/ammo.functions";
 import { pageHead } from "@/app/lib/seo/metadata";
 import { EDGE_TTL, edgeCacheHeaders } from "@/app/lib/server/edge-cache";
-import { useLiveRoutePrices, wantedPricesVersion } from "@/app/lib/prices/live-prices";
+import { keepShownPrices, useLiveRoutePrices, wantedPricesVersion } from "@/app/lib/prices/live-prices";
 
 export const Route = createFileRoute("/ammo/$caliber")({
   // `p`: the price version pushed to the page, once it has one (see live-prices.ts).
-  loader: ({ params }) => fetchCaliberPage({ data: { caliber: params.caliber, p: wantedPricesVersion() } }),
+  loader: ({ params, route }) => keepShownPrices(route, () => fetchCaliberPage({ data: { caliber: params.caliber, p: wantedPricesVersion() } })),
   staticData: { pageHead: true },
   head: ({ loaderData }) => pageHead({ page: loaderData?.metadata }),
   headers: () => edgeCacheHeaders(EDGE_TTL.prices),

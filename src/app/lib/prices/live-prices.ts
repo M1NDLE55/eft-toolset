@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useSyncExternalStore } 
 import { useRouter } from "@tanstack/react-router";
 import { GAME_MODE_COOKIE, isGameMode, type GameMode } from "@/components/game-mode/mode";
 import { useGameMode } from "@/components/game-mode/context";
+import { pageErrorKind } from "@/app/lib/usage/page-error";
 import { parsePriceUpdate, PRICE_SOCKET_EXPIRED, PRICE_SOCKET_PATH, type PriceUpdate } from "./live-protocol";
 
 // Live prices in the browser. A page that shows prices opens the game mode's price socket (one per
@@ -9,7 +10,8 @@ import { parsePriceUpdate, PRICE_SOCKET_EXPIRED, PRICE_SOCKET_PATH, type PriceUp
 // which price version is current. When that is newer than the version the page shows, the page
 // refetches just its own data for that version (`p`; each version is its own edge cache entry), and
 // the header says "Updating prices" meanwhile. If the socket can't open (old browser, blocked, the
-// refresher busy) nothing changes: the page keeps the prices it has.
+// refresher busy) nothing changes: the page keeps the prices it has. Nor does a refetch that fails
+// for a passing reason (no answer, data not ready in time): the page keeps the prices it shows.
 //
 // Live prices last 30 minutes (the refresher says how long, and closes the socket itself when the
 // time is up). Then the page pauses them and asks whether to continue (LivePricesPaused); continuing,
@@ -402,10 +404,42 @@ export function useLivePrices(gameMode: GameMode, shownVersion: number | null | 
   }, [latest, shownVersion]);
 }
 
+// The data a priced page shows, by route, from the moment a live update reloads it until its loader
+// runs again (keepShownPrices). Only that update's loader takes it: a reload for anything else (a mode
+// switch, Try Again) fails as it would have.
+const shownBeforeUpdate = new Map<string, unknown>();
+
 /** useLivePrices for a page whose prices come from its route loader: the loader runs again for the new version. */
 export function useLiveRoutePrices(routeId: string, shownVersion: number | null | undefined, gameMode?: GameMode) {
   const router = useRouter();
   const { gameMode: current, hydrated } = useGameMode();
   const mode = gameMode ?? current;
-  useLivePrices(mode, shownVersion, () => router.invalidate({ filter: (match) => match.routeId === routeId }), hydrated);
+  useLivePrices(
+    mode,
+    shownVersion,
+    () => {
+      const shown = router.state.matches.find((match) => match.routeId === routeId);
+      if (shown?.status === "success") shownBeforeUpdate.set(routeId, shown.loaderData);
+      return router.invalidate({ filter: (match) => match.routeId === routeId });
+    },
+    hydrated
+  );
+}
+
+/**
+ * A priced page's loader (one that useLiveRoutePrices updates). When the load is a live update and
+ * fails for a passing reason (a request that got no answer, data not ready in time), the page keeps
+ * the data it shows instead of swapping to the error page: the visitor still has prices, and the
+ * next version the refresher announces tries again. Anything else fails as before.
+ */
+export async function keepShownPrices<T>(route: { id: string }, load: () => Promise<T>): Promise<T> {
+  const shown = shownBeforeUpdate.get(route.id) as T | undefined;
+  shownBeforeUpdate.delete(route.id);
+  try {
+    return await load();
+  } catch (error) {
+    const kind = pageErrorKind(error);
+    if (shown === undefined || (kind !== "network" && kind !== "unavailable")) throw error;
+    return shown;
+  }
 }
