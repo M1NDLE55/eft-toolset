@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { getGroupItems, getItemDetail, getItemFacets, getItemUses, type ItemFacets } from "@/app/lib/api/tarkov-server";
+import { getGroupItems, getItemDetail, getItemFacets, getItemUses, getQuestList, TarkovUpstreamError, type ItemFacets } from "@/app/lib/api/tarkov-server";
+import { readAccountQuestProgress } from "@/app/lib/quests/account-progress";
 import type { CatalogItem } from "@/app/lib/cache/types";
 import { listCatalog, searchCatalog, suggestNames } from "@/app/lib/search/filter-catalog";
 import { matchItemReference, type ItemMatch, type MatchKind } from "@/app/lib/search/item-reference";
@@ -8,8 +9,9 @@ import { describeInexact, echo, fuzzyBudget, isInexact, SKIPPED_NOTE, unmatchedM
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { formatGroupPriceList } from "@/app/lib/item-groups/format";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
-import { betweenItems, InputError, type ToolContext } from "./context";
-import { neededSummary, priceSummary, projectDetail } from "./item-projection";
+import { betweenItems, InputError, type GameMode, type Read, type ToolContext } from "./context";
+import { env } from "./account-access";
+import { neededByYou, neededSummary, personalQuestNeeds, priceSummary, projectDetail, type PersonalQuestNeeds } from "./item-projection";
 import { getItemOutput, getItemPricesOutput, searchItemsOutput } from "./output-schemas";
 import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
@@ -111,6 +113,28 @@ const itemListEntry = z.union([
   }),
 ]);
 
+/**
+ * The signed-in user's quest needs for neededByYou; null signed out (no account read at all), where
+ * this server has no accounts, or when the quest list can't be read (the result just goes without).
+ */
+async function personalNeeds(context: ToolContext, read: Read, gameMode: GameMode): Promise<PersonalQuestNeeds | null> {
+  if (!context.userId) return null;
+  let durable;
+  try {
+    durable = env();
+  } catch (error) {
+    if (error instanceof InputError) return null;
+    throw error;
+  }
+  try {
+    const [list, account] = await Promise.all([read(() => getQuestList(gameMode)), readAccountQuestProgress(durable, context.userId, gameMode)]);
+    return personalQuestNeeds(gameMode, list, account.progress, account.known);
+  } catch (error) {
+    if (error instanceof TarkovUpstreamError) return null;
+    throw error;
+  }
+}
+
 export function registerItemTools(server: McpServer, context: ToolContext) {
   const define = toolDefiner(server, context);
   define(
@@ -197,10 +221,12 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         getItemDetail(gameMode, slug ? { slug } : { name: match.item.name })
       );
       if (!detail) throw new InputError(`No details are available for ${match.item.name}.`);
+      const personal = await personalNeeds(context, read, gameMode);
       return {
         gameMode,
         ...describeMatch(item, match),
         ...projectDetail(detail, context, new Set(include)),
+        ...(personal ? { neededByYou: neededByYou(detail.id, detail.hideoutRequirements, personal) } : {}),
       };
     }
   );
@@ -271,9 +297,10 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         });
       }
       const names = Array.from(requested.keys());
-      const [priced, uses] = await read(() =>
-        Promise.all([getGroupItems(gameMode, names), getItemUses(gameMode, names)])
-      );
+      const [[priced, uses], personal] = await Promise.all([
+        read(() => Promise.all([getGroupItems(gameMode, names), getItemUses(gameMode, names)])),
+        personalNeeds(context, read, gameMode),
+      ]);
       const byName = new Map(priced.map((item) => [item.name, item]));
       let rows = Array.from(requested.values()).map(({ item, count, inputs }) => {
         const data = byName.get(item.name);
@@ -292,6 +319,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
           totalRUB: unit === null ? null : unit * count,
           buyTotalRUB: buyUnit === null ? null : buyUnit * count,
           needed: itemUses ? neededSummary(itemUses) : null,
+          ...(personal ? { neededByYou: neededByYou(item.id, itemUses?.hideoutRequirements ?? [], personal) } : {}),
           usedInTasks: data ? Array.from(new Set(data.usedInTasks.map((task) => task.name))) : [],
         };
       });

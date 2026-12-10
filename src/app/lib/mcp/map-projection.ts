@@ -1,3 +1,4 @@
+import { getMapDetails } from "@/app/lib/api/tarkov-server";
 import { floorAt, getFloorStack } from "@/app/lib/maps/floors";
 import { getLayerGroups } from "@/app/lib/maps/layer-options";
 import {
@@ -8,6 +9,7 @@ import {
   spawnZones,
 } from "@/app/lib/maps/resolve";
 import { normalizeText } from "@/app/lib/search/normalize-text";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
 import type { GameMode, Read, ToolContext } from "./context";
@@ -46,7 +48,80 @@ interface MapQuery {
   spawnOffset?: number;
   lockOffset?: number;
   lootOffset: number;
+  /** Only bosses with this name (or one of their named escorts); other maps are searched when it doesn't spawn here. */
+  boss?: string;
   gameMode: GameMode;
+}
+
+/**
+ * Named escorts, keyed by their boss. tarkov.dev counts a boss's escorts but doesn't name them, so
+ * this is how "Big Pipe" finds Knight.
+ */
+const BOSS_ESCORTS: Record<string, readonly string[]> = {
+  knight: ["Big Pipe", "Birdeye"],
+};
+/** Other names players use for a boss or its group. */
+const BOSS_ALIASES: Record<string, readonly string[]> = {
+  knight: ["Goons"],
+  reshala: ["Bully"],
+  glukhar: ["Gluhar"],
+  zryachiy: ["Zryachi"],
+  kollontay: ["Kolontay"],
+};
+
+function bossKey(value: string) {
+  return normalizeText(value).replace(/['’]/g, "").replace(/^the\s+/, "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Whether a boss is the one asked for, ignoring case: its name, a named escort ("Birdeye" is
+ * Knight), or an alias; four or more letters of a word of its name count too ("kill" for Killa).
+ */
+export function bossMatches(bossName: string, query: string) {
+  const needle = bossKey(query);
+  if (!needle) return false;
+  const name = bossKey(bossName);
+  if (name === needle) return true;
+  const others = [...(BOSS_ESCORTS[name] ?? []), ...(BOSS_ALIASES[name] ?? [])];
+  if (others.some((other) => bossKey(other) === needle)) return true;
+  return needle.length >= 4 && name.split(" ").some((word) => word.startsWith(needle));
+}
+
+/** A boss's named escorts: ["Big Pipe", "Birdeye"] for Knight. */
+function namedEscorts(bossName: string): readonly string[] {
+  return BOSS_ESCORTS[bossKey(bossName)] ?? [];
+}
+
+/** Where else a boss spawns: each other map with the boss, at its best chance there. */
+async function bossElsewhere(context: ToolContext, read: Read, gameMode: GameMode, query: string, except: MapConfig) {
+  const found: { map: string; mapName: string; url: string; bossName: string; spawnChance: number; escorts: number; namedEscorts?: string[] }[] = [];
+  for (const config of mapConfigs) {
+    if (config.key === except.key) continue;
+    const details = await read(() => getMapDetails(gameMode, config.key)).catch((error: unknown) => {
+      // A map without data is skipped; a cancelled call still stops.
+      if (context.signal.aborted) throw error;
+      return null;
+    });
+    for (const boss of details?.bosses ?? []) {
+      if (!bossMatches(boss.name, query)) continue;
+      const existing = found.find((row) => row.map === config.key && row.bossName === boss.name);
+      if (existing) {
+        existing.spawnChance = Math.max(existing.spawnChance, boss.spawnChance);
+        existing.escorts = Math.max(existing.escorts, boss.escorts);
+      } else {
+        found.push({
+          map: config.key,
+          mapName: config.name,
+          url: `${context.origin}/maps/${config.key}`,
+          bossName: boss.name,
+          spawnChance: boss.spawnChance,
+          escorts: boss.escorts,
+          ...(namedEscorts(boss.name).length ? { namedEscorts: [...namedEscorts(boss.name)] } : {}),
+        });
+      }
+    }
+  }
+  return found.sort((a, b) => b.spawnChance - a.spawnChance);
 }
 
 function matchesAny(value: string | null, needles: readonly string[]) {
@@ -74,7 +149,7 @@ function roughPosition(config: MapConfig, point: GamePoint) {
 type Boss = NonNullable<MapDetails["bosses"]>[number];
 
 /** Boss spawns, merging identical entries, with coordinates for the locations the map has spawn points for. */
-function describeBosses(config: MapConfig, details: MapDetails) {
+function describeBosses(config: MapConfig, details: MapDetails, only?: string) {
   // A zone's boss spawn points place its bosses best; its other spawn points stand in otherwise.
   const zonePoints = new Map<string, GamePoint[]>();
   const bossPoints = new Map<string, GamePoint[]>();
@@ -95,11 +170,13 @@ function describeBosses(config: MapConfig, details: MapDetails) {
       };
     }),
     ...(boss.escorts ? { escorts: boss.escorts } : {}),
+    ...(namedEscorts(boss.name).length ? { namedEscorts: [...namedEscorts(boss.name)] } : {}),
     ...(boss.spawnTimeSeconds !== null ? { spawnTimeSeconds: boss.spawnTimeSeconds } : {}),
     ...(boss.trigger ? { trigger: boss.trigger } : {}),
   });
   const rows = new Map<string, { row: ReturnType<typeof describe>; count: number }>();
   for (const boss of details.bosses ?? []) {
+    if (only && !bossMatches(boss.name, only)) continue;
     const row = describe(boss);
     const key = JSON.stringify(row);
     const existing = rows.get(key);
@@ -137,6 +214,7 @@ export async function describeMap(
     spawnOffset = 0,
     lockOffset = 0,
     lootOffset,
+    boss,
     gameMode,
   }: MapQuery
 ) {
@@ -147,6 +225,30 @@ export async function describeMap(
   if (spawnKinds.length > 0) wanted.add("spawns");
   if (lockKeys.length > 0) wanted.add("locks");
   if (lootContainerTypes.length > 0) wanted.add("lootContainers");
+  const bossQuery = boss?.trim() || undefined;
+  if (bossQuery) wanted.add("bosses");
+  const bosses = wanted.has("bosses") ? describeBosses(config, details, bossQuery) : undefined;
+  // A boss that doesn't spawn here: where it does, from the data, so nobody guesses from memory.
+  let bossSearch: { bossElsewhere?: Awaited<ReturnType<typeof bossElsewhere>>; note: string } | null = null;
+  if (bossQuery && bosses && bosses.length === 0) {
+    const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, config);
+    const names = [...new Set(elsewhere.map((row) => row.bossName))];
+    const label = names.length === 1 ? names[0] : bossQuery;
+    bossSearch = {
+      bossElsewhere: elsewhere,
+      note: elsewhere.length
+        ? `${label} does not spawn on ${config.name}. Found on: ${elsewhere
+            .map((row) => `${row.mapName} (${names.length > 1 ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`)
+            .join(", ")}.`
+        : `No boss named "${bossQuery}" spawns on ${config.name} or any other map in ${gameMode} mode.`,
+    };
+  } else if (bossQuery && bosses?.length) {
+    // Found by an escort's name or an alias: say whose group it is.
+    const names = [...new Set(bosses.map((row) => row.name))];
+    if (!names.some((name) => bossKey(name) === bossKey(bossQuery))) {
+      bossSearch = { note: `"${bossQuery}" matched ${names.join(", ")} on ${config.name}.` };
+    }
+  }
 
   const listed = (["spawns", "locks", "lootContainers"] as const).filter((section) => wanted.has(section));
   const rowsPerSection = Math.floor(MAX_LISTED_ROWS / Math.max(1, listed.length));
@@ -193,7 +295,8 @@ export async function describeMap(
     ...(wanted.has("transits")
       ? { transits: details.transits.map((transit) => ({ name: transit.description, ...describePosition(config, transit.position) })) }
       : {}),
-    ...(wanted.has("bosses") ? { bosses: describeBosses(config, details) } : {}),
+    ...(bosses ? { bosses } : {}),
+    ...(bossSearch ?? {}),
     ...(wanted.has("areas")
       ? {
           areas: lockAreas(details).map((area) => ({

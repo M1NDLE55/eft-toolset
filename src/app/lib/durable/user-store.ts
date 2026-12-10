@@ -591,6 +591,20 @@ export class UserStore {
     return row ? planRecord(row) : null;
   }
 
+  /**
+   * Settings whose key starts with `prefix`, tombstones included (`deleted`, with their version), so a
+   * caller can read one group, such as a game mode's quest progress, without the whole library.
+   */
+  settingsWithPrefix(prefix: string): SettingRecord[] {
+    const pattern = `${prefix.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+    return this.sql
+      .exec<SettingRow>("SELECT * FROM settings WHERE key LIKE ? ESCAPE '\\' ORDER BY key", pattern)
+      .toArray()
+      // LIKE ignores ASCII case; keys are case-sensitive.
+      .filter((row) => row.key.startsWith(prefix))
+      .map(settingRecord);
+  }
+
   // Mutations
 
   /**

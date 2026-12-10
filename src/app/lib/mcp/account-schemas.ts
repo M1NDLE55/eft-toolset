@@ -42,8 +42,12 @@ export const listLinksOutput = object({
   links: list(object({ url: text, access: text, status: text, role: text.optional(), opens: num.optional(), copies: num.optional(), uses: num.optional(), maxUses: num.nullable().optional(), expiresAt: text.nullable() })),
 });
 
+const raidQuest = object({ id: text, name: text.nullable(), trader: text.nullable() });
+
 export const openLinkOutput = object({
   kind: z.enum(["build", "item_group", "raid_plan", "invite"]),
+  documentKind: z.enum(["sketch", "raid"]).optional(),
+  quests: list(raidQuest).optional(),
   can: list(text).describe("What you may do with it: view, copy, edit or join."),
   name: text,
   owner: text.optional(),
@@ -60,6 +64,7 @@ export const openLinkOutput = object({
 export const editRaidPlanOutput = object({
   rev: num,
   url: text,
+  quests: list(raidQuest).optional(),
   created: list(object({ op: num, id: text })).describe("The id of each item the ops added, by op index."),
   resolvedPlaces: list(object({ input: text, resolved: text })).optional(),
   warnings,
@@ -68,4 +73,22 @@ export const editRaidPlanOutput = object({
 export const membersOutput = object({
   members: list(object({ key: text, name: text, role: text, you: bool, online: bool, viaAI: bool.optional() })),
   anonymousViewers: num,
+});
+
+export const setAllowCopyOutput = object({
+  done: bool,
+  id: text,
+  allowCopy: bool,
+  version: num.optional(),
+  url: text,
+  message: text,
+});
+
+export const duplicateRaidPlanOutput = object({
+  done: bool,
+  id: text.describe("The copy's plan id."),
+  name: text,
+  copiedFrom: text,
+  kind: z.enum(["sketch", "raid"]),
+  url: text,
 });

@@ -113,10 +113,10 @@ const published = new Map<string, Tool>();
 
 /**
  * Inputs and results that only mean something with an account: a saved build to start from, a
- * saved build to write to, saving a plan to the account, and what was saved.
+ * saved build to write to, saving a plan to the account, what was saved, and the user's own needs.
  */
 const ACCOUNT_INPUTS = new Set(["savedBuildId", "saveTo", "save"]);
-const ACCOUNT_RESULTS = new Set(["saved", "planId"]);
+const ACCOUNT_RESULTS = new Set(["saved", "planId", "neededByYou"]);
 
 /** A published schema without the named properties, at any depth (and no longer required). */
 function withoutFields(node: unknown, fields: ReadonlySet<string>): unknown {

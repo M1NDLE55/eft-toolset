@@ -56,8 +56,16 @@ import { toolDefiner } from "./define-tool";
 import { buildInputSchema, gameModeSchema, offsetSchema, page, priceSourcesSchema, saveToSchema, slotPathSchema } from "./schemas";
 import { expandBuildInput, saveBuildTo } from "./account-tools";
 import { itemUrl, loadBuildSource } from "./sources";
+import { caliberSlug } from "@/app/lib/seo/ammo";
 
 const OPTIMIZE_TIMEOUT_MS = 20_000;
+
+/** The weapon's calibre name and its /ammo/<calibre> page, or nothing when it has no calibre. */
+export function caliberPage(origin: string, caliber: string | null | undefined): { caliber: string; ammoPageUrl: string } | null {
+  const name = formatCaliber(caliber);
+  const slug = name ? caliberSlug(name) : "";
+  return name && slug ? { caliber: name, ammoPageUrl: `${origin}/ammo/${slug}` } : null;
+}
 
 /** One optimiser time limit per tool call, shared by every optimiser run in that call. */
 function optimizerDeadline(context: ToolContext) {
@@ -249,6 +257,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           };
         }
       }
+      const ammoPage = caliberPage(context.origin, weapon.caliber);
       return {
         gameMode,
         id: weapon.id,
@@ -257,6 +266,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         url: itemUrl(context, weapon),
         caliber: formatCaliber(weapon.caliber),
         caliberId: caliberId(weapon.caliber),
+        ...(ammoPage ? { ammoPageUrl: ammoPage.ammoPageUrl } : {}),
         fireRate: weapon.fireRate ?? null,
         fireModes: weapon.fireModes ?? [],
         defaultAmmo: weapon.defaultAmmoName ?? null,
@@ -387,9 +397,11 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         return (a.recoilModifierPercent ?? 0) - (b.recoilModifierPercent ?? 0);
       });
       const ammoPage = page(sorted, offset, limit);
+      const caliber = caliberPage(context.origin, data.lookup.get(build.weaponId)?.caliber);
       return {
         gameMode,
         weapon: itemName(data.lookup, build.weaponId),
+        ...(caliber ?? {}),
         source: options.source,
         magazine: itemName(data.lookup, options.magazineId),
         loaded: loadedName,

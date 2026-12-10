@@ -6018,7 +6018,7 @@
     "term": "Knight",
     "aliases": [],
     "category": "boss",
-    "meaning": "Commander of the Goon squad, a rogue USEC unit. tarkov.dev gives a separate spawn chance per map: 20% on Customs, Woods, Shoreline and Lighthouse in PvP, 25-30% in PvE, 100% on Icebreaker. Whether the squad rotates between maps is disputed, and trackers only show player reports, often hours or days old.",
+    "meaning": "Commander of the Goon squad, a rogue USEC unit. tarkov.dev gives a separate spawn chance per map: with the full squad at 20% on Customs, Woods, Shoreline and Lighthouse in PvP, 25-30% in PvE. On Icebreaker he spawns 100% of the time, but with two Rogue guards instead of the full squad: Big Pipe and Birdeye do not spawn there. Whether the squad rotates between maps is disputed, and trackers only show player reports, often hours or days old.",
     "source": "https://tarkov.dev/boss/knight"
   },
   {
@@ -6035,7 +6035,7 @@
       "Goons"
     ],
     "category": "boss",
-    "meaning": "Knight, Big Pipe and Birdeye, a rogue USEC squad. tarkov.dev gives a separate spawn chance per map: 20% on Customs, Woods, Shoreline and Lighthouse in PvP, 25-30% in PvE, 100% on Icebreaker. Whether they rotate between maps is disputed. Trackers only show player reports, often hours or days old, so no tool knows where they are now.",
+    "meaning": "Knight, Big Pipe and Birdeye, a rogue USEC squad. In PvP and PvE the full trio spawns on Customs, Woods, Shoreline and Lighthouse; tarkov.dev gives a separate chance per map: 20% in PvP, 25-30% in PvE. On Icebreaker only Knight spawns (100%), with two Rogue guards: Big Pipe and Birdeye do not spawn on Icebreaker. Whether the squad rotates between maps is disputed. Trackers only show player reports, often hours or days old, so no tool knows where they are now.",
     "source": "https://tarkov.dev/boss/knight"
   },
   {

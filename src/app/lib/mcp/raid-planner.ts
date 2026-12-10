@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
+import { getQuestList, TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getFloorStack } from "@/app/lib/maps/floors";
 import { getLayerGroups } from "@/app/lib/maps/layer-options";
@@ -35,7 +35,7 @@ import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { createId } from "@/app/lib/id";
 import { findLandmark, landmarkNames, landmarkPlaces } from "@/app/lib/glossary/glossary";
 import type { MapConfig } from "@/app/lib/maps/types";
-import { betweenItems, InputError, round, type ToolContext } from "./context";
+import { betweenItems, InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { env as accountEnv, parseLink, userOf } from "./account-access";
 import { planObject } from "@/app/lib/durable/access";
 import { DomainError } from "@/app/lib/durable/sql";
@@ -48,7 +48,18 @@ import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
 import { loadMapDetails } from "./sources";
 import { describeMap, SECTIONS, DEFAULT_SECTIONS, MAX_LISTED_ROWS, SPAWN_KINDS } from "./map-projection";
-import { accountPlanPath } from "@/app/lib/maps/plan-kind";
+import {
+  accountPlanPath,
+  documentKind,
+  isRaidLayer,
+  mapLayers,
+  MAX_RAID_QUESTS,
+  RAID_PLAN_LAYER,
+  raidQuestIds,
+  withRaidQuests,
+  type DocumentKind,
+} from "@/app/lib/maps/plan-kind";
+import { normalizeText } from "@/app/lib/search/normalize-text";
 
 // One object with optional fields, rather than a union, publishes the point once per use. It
 // accepts what the union {x, z} | {place} did: coordinates win when both are given, and a
@@ -181,6 +192,100 @@ export function createPlaceResolver(config: MapConfig, details: MapDetails | nul
 
 export { pointSchema, type PointInput, type ResolvedPlace };
 
+// Raid Briefings: a plan with the raid:plan marker and quest:<id> layers (plan-kind.ts).
+
+/** A quest in a Raid Briefing as the tools describe it; name and trader are null for a quest this mode doesn't have. */
+export type RaidQuest = {
+  id: string;
+  name: string | null;
+  trader: string | null;
+};
+
+export const raidQuestsInputSchema = z
+  .array(z.string().min(1).max(200))
+  .max(MAX_RAID_QUESTS)
+  .describe("Quest names or ids; makes a Raid Briefing.");
+
+type QuestRow = { id: string; name: string; slug: string | null; trader: string | null };
+
+async function loadQuests(read: Read, gameMode: GameMode): Promise<QuestRow[]> {
+  const list = await read(() => getQuestList(gameMode));
+  return list.quests.map((quest) => ({ id: quest.id, name: quest.name, slug: quest.slug, trader: quest.trader }));
+}
+
+function questKey(value: string) {
+  return normalizeText(value).replace(/['’]/g, "").replace(/\s+/g, " ").trim();
+}
+
+/** The one quest a name, slug, or id means; ambiguous and unknown names are problems, with candidates. */
+function matchQuest(quests: QuestRow[], input: string): QuestRow | string {
+  const trimmed = input.trim();
+  const byId = quests.find((quest) => quest.id === trimmed || quest.slug === trimmed);
+  if (byId) return byId;
+  const needle = questKey(trimmed);
+  const exact = quests.filter((quest) => questKey(quest.name) === needle);
+  if (exact.length === 1) return exact[0];
+  const partial = exact.length ? exact : quests.filter((quest) => questKey(quest.name).includes(needle));
+  if (partial.length === 1) return partial[0];
+  if (partial.length > 1) {
+    const listed = partial.slice(0, 5).map((quest) => `${quest.name}${quest.trader ? ` (${quest.trader}, id ${quest.id})` : ` (id ${quest.id})`}`);
+    return `"${input}" matches several quests: ${listed.join("; ")}${partial.length > 5 ? `; and ${partial.length - 5} more` : ""}. Give the id.`;
+  }
+  return `No quest matches "${input}".`;
+}
+
+/** A matcher for quest names, slugs, and ids in one game mode: a quest, or why none was picked. */
+export async function createQuestMatcher(read: Read, gameMode: GameMode) {
+  const quests = await loadQuests(read, gameMode);
+  return (input: string): RaidQuest | { problem: string } => {
+    const match = matchQuest(quests, input);
+    return typeof match === "string" ? { problem: match } : { id: match.id, name: match.name, trader: match.trader };
+  };
+}
+
+/**
+ * Resolves quest names, slugs, and ids for a Raid Briefing: unique, in the order given. Every
+ * problem is reported at once; nothing is resolved when there are any.
+ */
+export async function resolveRaidQuests(read: Read, gameMode: GameMode, inputs: readonly string[], where = "quests"): Promise<RaidQuest[]> {
+  if (inputs.length === 0) return [];
+  const match = await createQuestMatcher(read, gameMode);
+  const problems: string[] = [];
+  const found: RaidQuest[] = [];
+  inputs.forEach((input, index) => {
+    const quest = match(input);
+    if ("problem" in quest) problems.push(`${where}[${index}]: ${quest.problem}`);
+    else if (!found.some((entry) => entry.id === quest.id)) found.push(quest);
+  });
+  if (problems.length) throw new InputError(`Fix ${problems.length === 1 ? "this quest" : "these quests"}:\n- ${problems.join("\n- ")}`);
+  return found;
+}
+
+/** Names and traders for a plan's quest ids; without quest data (or for an id this mode lacks) they are null. */
+export async function describeRaidQuests(read: Read, gameMode: GameMode, ids: readonly string[]): Promise<RaidQuest[]> {
+  if (ids.length === 0) return [];
+  let quests: QuestRow[] = [];
+  try {
+    quests = await loadQuests(read, gameMode);
+  } catch (error) {
+    if (!(error instanceof TarkovUpstreamError || error instanceof InputError)) throw error;
+  }
+  const byId = new Map(quests.map((quest) => [quest.id, quest]));
+  return ids.map((id) => {
+    const quest = byId.get(id);
+    return { id, name: quest?.name ?? null, trader: quest?.trader ?? null };
+  });
+}
+
+/** What every plan-reading tool says about a document's kind: sketch or raid, its quests, and the layers the map draws. */
+export async function briefingSummary(read: Read, gameMode: GameMode, plan: { enabledLayers: readonly string[] }): Promise<{ kind: DocumentKind; quests: RaidQuest[]; layers: string[] }> {
+  return {
+    kind: documentKind(plan),
+    quests: await describeRaidQuests(read, gameMode, raidQuestIds(plan)),
+    layers: mapLayers(plan.enabledLayers),
+  };
+}
+
 /**
  * The plan behind any link read_raid_plan takes: a share link (the plan is in it), an /s/ view or
  * copy link, or an account plan the user is a member of (with its ids, rev, and members).
@@ -254,6 +359,12 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         spawnOffset: offsetSchema.describe("Use nextSpawnOffset."),
         lockOffset: offsetSchema.describe("Use nextLockOffset."),
         lootOffset: offsetSchema.describe("Use nextLootOffset."),
+        boss: z
+          .string()
+          .min(1)
+          .max(80)
+          .optional()
+          .describe("Only this boss; if absent, see bossElsewhere."),
         gameMode: gameModeSchema,
       },
     },
@@ -300,11 +411,12 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           .max(MAX_LAYERS)
           .optional()
           .describe('Layer ids from get_map_details, such as "extracts:pmc" or "spawns:boss". Default: PMC and shared extracts and transits.'),
+        quests: raidQuestsInputSchema.optional(),
         save: z.boolean().default(false).describe("Also save it to the signed-in user's account as a live plan."),
         gameMode: gameModeSchema,
       },
     },
-    async ({ map, name, route, drawings, notes, layers, save, gameMode }, { read, noteSubject }) => {
+    async ({ map, name, route, drawings, notes, layers, quests, save, gameMode }, { read, noteSubject }) => {
       const config = resolveMap(map);
       noteSubject({ kind: "map", id: config.key });
       // Checked before any names are resolved, so an oversized plan costs nothing to refuse.
@@ -314,6 +426,15 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           `The plan has ${drawingPoints} drawing points; the limit is ${PLAN_EDIT_LIMITS.drawingPoints}. Simplify the drawings.`
         );
       }
+      // Raid Briefing markers given as layers (raid:plan, quest:<id>) are kept, not checked against the map.
+      const markerLayers = (layers ?? []).filter(isRaidLayer);
+      const questInputs = [...raidQuestIds({ enabledLayers: markerLayers }), ...(quests ?? [])];
+      const raidQuests = await resolveRaidQuests(read, gameMode, questInputs);
+      if (raidQuests.length > MAX_RAID_QUESTS) {
+        throw new InputError(`A Raid Briefing holds at most ${MAX_RAID_QUESTS} quests; ${raidQuests.length} were given.`);
+      }
+      // layers: ["raid:plan"] makes a Raid Briefing without quests.
+      const isBriefing = markerLayers.includes(RAID_PLAN_LAYER) || raidQuests.length > 0;
       const needsPlaces = [...route, ...drawings.flatMap((d) => d.points), ...notes.map((n) => n.at)].some(
         (entry) => "place" in entry
       );
@@ -328,8 +449,9 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       }
       const { toPoint, colorOf, resolvedPlaces, problems, state } = createPlaceResolver(config, details, warnings);
       const available = details ? new Set(getLayerGroups(details).flatMap((group) => group.options.map((option) => option.id))) : null;
-      const enabledLayers =
-        layers ?? ["extracts:pmc", "extracts:shared", "transits"].filter((id) => !available || available.has(id));
+      const enabledLayers = layers
+        ? mapLayers(layers)
+        : ["extracts:pmc", "extracts:shared", "transits"].filter((id) => !available || available.has(id));
       const unknownLayers = available ? enabledLayers.filter((id) => !available.has(id)) : [];
       const now = Date.now();
       // Resolving thousands of points is synchronous work, so other requests get turns between batches.
@@ -372,7 +494,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           }`
         );
       }
-      const plan: RaidPlan = {
+      const drawn: RaidPlan = {
         id: createId(),
         name: name?.trim() || defaultPlanName(config.name, route, resolvedPlaces),
         mapKey: config.key,
@@ -383,6 +505,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         drawings: planDrawings,
         notes: planNotes,
       };
+      const plan = isBriefing ? withRaidQuests(drawn, raidQuests.map((quest) => quest.id)) : drawn;
       const problem = describePlanProblem(plan);
       if (problem) throw new InputError(`The plan ${problem}.`);
       let payload: string;
@@ -401,7 +524,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       if (save) {
         // The account's caps are tighter than a share link's (§9.3); its limits and hourly rate apply.
         const created = await createAccountPlan(accountEnv(), userOf(context), plan, { kind: "create" });
-        saved = { planId: created.planId, planUrl: `${context.origin}/maps/p/${created.planId}` };
+        saved = { planId: created.planId, planUrl: `${context.origin}${accountPlanPath(created.planId, plan)}` };
       }
       return {
         ...(saved ?? {}),
@@ -413,7 +536,9 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         routeDistance: formatDistance(distance),
         drawings: plan.drawings.length,
         notes: plan.notes.length,
-        layers: plan.enabledLayers,
+        kind: documentKind(plan),
+        quests: raidQuests,
+        layers: mapLayers(plan.enabledLayers),
         ...(resolvedPlaces.length ? { resolvedPlaces } : {}),
         ...(warnings.length ? { warnings } : {}),
       };
@@ -458,8 +583,11 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         ...(offMap ? [`${offMap} point${offMap === 1 ? " is" : "s are"} outside the map.`] : []),
       ];
       const distance = routeLength(plan.route);
+      const briefing = await briefingSummary(read, gameMode, plan);
       return {
         name: plan.name,
+        kind: briefing.kind,
+        quests: briefing.quests,
         map: config ? { key: config.key, name: config.name } : { key: plan.mapKey, name: "Unknown map" },
         routeDistanceMeters: Math.round(distance),
         routeDistance: formatDistance(distance),
@@ -489,7 +617,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           z: note.position.z,
           near: near(note.position),
         })),
-        layers: plan.enabledLayers,
+        layers: briefing.layers,
         ...(warnings.length ? { warnings } : {}),
       };
     }

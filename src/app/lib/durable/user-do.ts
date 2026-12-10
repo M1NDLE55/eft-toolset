@@ -151,6 +151,12 @@ export class UserDO extends DurableObject<Env> {
     return this.store.record(kind, id);
   }
 
+  /** Synced settings whose key starts with `prefix` (tombstones included): one game mode's quest progress, say. */
+  settingsWithPrefix(prefix: string) {
+    this.ensure();
+    return this.store.settingsWithPrefix(prefix);
+  }
+
   async applyMutations(mutations: Mutation[], origin: Origin = "created"): Promise<Outcome<MutationResult[]>> {
     return outcomeAsync(() =>
       this.changing(

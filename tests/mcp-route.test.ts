@@ -118,7 +118,21 @@ describe("MCP endpoint", () => {
       MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted()
     );
     // The account tools that change something; every other tool only reads.
-    const writes = ["save_to_library", "delete_from_library", "share_link", "revoke_link", "copy_from_link", "join_raid_plan", "edit_raid_plan", "manage_raid_plan", "report_content"];
+    const writes = [
+      "save_to_library",
+      "delete_from_library",
+      "share_link",
+      "revoke_link",
+      "copy_from_link",
+      "join_raid_plan",
+      "edit_raid_plan",
+      "manage_raid_plan",
+      "report_content",
+      "set_allow_copy",
+      "duplicate_raid_plan",
+      "update_quest_progress",
+      "reset_quest_progress",
+    ];
     for (const tool of body.result.tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(!writes.includes(tool.name));
       if (!writes.includes(tool.name)) expect(tool.annotations?.idempotentHint, tool.name).toBe(!tool.name.startsWith("create_"));
@@ -738,6 +752,8 @@ describe("MCP endpoint", () => {
     expect(missingSlot.text).toContain("Slots in this build: Magazine; Receiver; Receiver / Scope (empty); Receiver / Rear sight");
 
     const ammo = await call("get_ammo_options", { build: full });
+    // The weapon's calibre and its /ammo/<calibre> page, as src/routes/ammo/$caliber.tsx serves it.
+    expect(ammo.data).toMatchObject({ caliber: "5.56x45mm NATO", ammoPageUrl: "http://localhost/ammo/5-56x45mm-nato" });
     expect(ammo.data.ammo[0]).toMatchObject({
       name: "Test SSA AP",
       caliber: "5.56x45mm NATO",
@@ -751,6 +767,7 @@ describe("MCP endpoint", () => {
     expect(loaded.data.ammo).toMatchObject({ name: "Test Ammo", fits: true });
     const weapon = await call("get_weapon", { weapon: "carbine", priceSources: { traders: false } });
     expect(weapon.data.caliber).toBe("5.56x45mm NATO");
+    expect(weapon.data.ammoPageUrl).toBe("http://localhost/ammo/5-56x45mm-nato");
     expect(weapon.data.baseStats).toMatchObject({
       priceRUB: null,
       priceNote: "Can't be bought: trader prices are turned off, and it has no flea price.",

@@ -8,10 +8,13 @@ import { mcpPost as POST } from "./mcp-post";
 // 43 KB with get_data_status (under 1 KB); the shared dataAsOf and dataNotice fields are left out of each tool.
 // 58 KB with the thirteen account tools (library, links, live plans, reports; about 15 KB together).
 // Seasonal PVP adds "pvp-season" to every tool's gameMode, in and out.
+// Raid Briefings (quests on create_raid_plan and edit_raid_plan, a boss filter on get_map_details) add under 0.5 KB.
+// 68 KB with the five quest tools (about 6 KB; list_quests and get_quest also signed out) and
+// set_allow_copy and duplicate_raid_plan (about 2 KB), plus neededByYou, kind and quests, and bossElsewhere.
 // The budget is for a signed-in caller, who gets the full list; a signed-out caller (only where
 // MCP sign-in is off) gets it without the tools and fields that need an account.
-const TOOL_LIST_BUDGET_BYTES = 59_000;
-const SIGNED_OUT_BUDGET_BYTES = 45_000;
+const TOOL_LIST_BUDGET_BYTES = 68_000;
+const SIGNED_OUT_BUDGET_BYTES = 48_000;
 const TOOL_BUDGET_BYTES = 4_500;
 
 afterEach(() => {

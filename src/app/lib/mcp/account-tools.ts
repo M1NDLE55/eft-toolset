@@ -35,6 +35,7 @@ import {
   previewInvite,
   removeMember,
   setMemberRole,
+  copyPlanAsMember,
   setPlanAllowCopy,
   transferPlan,
 } from "@/app/lib/sharing/server/plan-service";
@@ -45,17 +46,26 @@ import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema, buildInputSchema } from "./schemas";
 import { loadBuildSource, loadCatalogIndex, loadMapDetails } from "./sources";
 import { echo, fuzzyBudget, isInexact } from "./item-match";
-import { createPlaceResolver, pointSchema, type PointInput } from "./raid-planner";
+import { briefingSummary, createPlaceResolver, createQuestMatcher, describeRaidQuests, pointSchema, type PointInput } from "./raid-planner";
 import {
   accountResultOutput,
+  duplicateRaidPlanOutput,
   editRaidPlanOutput,
   listLibraryOutput,
   listLinksOutput,
   membersOutput,
   openLinkOutput,
   saveToLibraryOutput,
+  setAllowCopyOutput,
 } from "./account-schemas";
-import { accountPlanPath } from "@/app/lib/maps/plan-kind";
+import {
+  accountPlanPath,
+  documentKind,
+  MAX_RAID_QUESTS,
+  QUEST_LAYER_PREFIX,
+  RAID_PLAN_LAYER,
+  raidQuestIds,
+} from "@/app/lib/maps/plan-kind";
 
 /**
  * The account tools (§13): an agent signed in as a user does everything that user can on the site,
@@ -129,7 +139,7 @@ const targetSchema = z
   .union([z.string().min(1).max(64), z.object({ nearest: z.string().min(1).max(200) })])
   .describe('An item id, or {"nearest": <place>} for the waypoint or note nearest a place.');
 
-const AGENT_OPS = [
+export const AGENT_OPS = [
   "add_waypoint",
   "move_waypoint",
   "delete_waypoint",
@@ -143,6 +153,8 @@ const AGENT_OPS = [
   "show_layer",
   "hide_layer",
   "rename",
+  "add_quest",
+  "remove_quest",
 ] as const;
 
 /** Which fields each op needs; one flat object publishes far smaller than a union of thirteen. */
@@ -160,6 +172,8 @@ const NEEDS: Record<(typeof AGENT_OPS)[number], readonly string[]> = {
   show_layer: ["layer"],
   hide_layer: ["layer"],
   rename: ["name"],
+  add_quest: ["quest"],
+  remove_quest: ["quest"],
 };
 
 const agentOpSchema = z
@@ -179,6 +193,7 @@ const agentOpSchema = z
     expectRev: z.number().int().min(0).optional().describe("set_note_text: the note's textRev; omitted, last writer wins."),
     layer: z.string().max(120).optional(),
     name: z.string().min(1).max(120).optional(),
+    quest: z.string().min(1).max(200).optional(),
   })
   .superRefine((op, context) => {
     for (const field of NEEDS[op.op]) {
@@ -205,10 +220,31 @@ async function mapDetailsFor(read: Read, gameMode: GameMode, mapKey: string, war
   }
 }
 
-/** Turns agent ops into PlanOps against the current document (ids, order keys, text bases). */
-function toPlanOps(doc: PlanDoc, ops: AgentOp[], resolver: ReturnType<typeof createPlaceResolver>, created: { op: number; id: string }[], warnings: string[]): PlanOp[] {
+/**
+ * Turns agent ops into PlanOps against the current document (ids, order keys, text bases).
+ * `questIds` holds the quest each add_quest/remove_quest op resolved to; `layers` starts as the
+ * document's layers and ends as they will be after the ops.
+ */
+function toPlanOps(
+  doc: PlanDoc,
+  ops: AgentOp[],
+  resolver: ReturnType<typeof createPlaceResolver>,
+  created: { op: number; id: string }[],
+  warnings: string[],
+  questIds: ReadonlyMap<number, string> = new Map(),
+  layers: string[] = [...doc.layers]
+): PlanOp[] {
   const out: PlanOp[] = [];
   const working = { waypoints: { ...doc.waypoints }, notes: { ...doc.notes } };
+  const layerOn = (layer: string) => {
+    out.push({ t: "layer.on", layer });
+    if (!layers.includes(layer)) layers.push(layer);
+  };
+  const layerOff = (layer: string) => {
+    out.push({ t: "layer.off", layer });
+    const at = layers.indexOf(layer);
+    if (at !== -1) layers.splice(at, 1);
+  };
   const pick = (target: string | { nearest: string }, kind: "wp" | "note", where: string): string => {
     if (typeof target === "string") return target;
     const at = resolver.toPoint({ place: target.nearest }, where);
@@ -296,11 +332,35 @@ function toPlanOps(doc: PlanDoc, ops: AgentOp[], resolver: ReturnType<typeof cre
         return;
       case "show_layer":
       case "hide_layer":
-        out.push({ t: op.op === "show_layer" ? "layer.on" : "layer.off", layer: op.layer! });
+        if (op.op === "show_layer") layerOn(op.layer!);
+        else layerOff(op.layer!);
         return;
       case "rename":
         out.push({ t: "plan.rename", name: op.name! });
         return;
+      case "add_quest":
+      case "remove_quest": {
+        const id = questIds.get(index);
+        if (!id) return; // Its problem is already listed.
+        const layer = `${QUEST_LAYER_PREFIX}${id}`;
+        if (op.op === "remove_quest") {
+          if (layers.includes(layer)) layerOff(layer);
+          else warnings.push(`${where}: that quest isn't in the briefing.`);
+          return;
+        }
+        if (layers.includes(layer)) {
+          warnings.push(`${where}: that quest is already in the briefing.`);
+          return;
+        }
+        if (raidQuestIds({ enabledLayers: layers }).length >= MAX_RAID_QUESTS) {
+          resolver.problems.push(`${where}: a Raid Briefing holds at most ${MAX_RAID_QUESTS} quests; remove one first.`);
+          return;
+        }
+        // The marker first, so the document opens as a Raid Briefing.
+        if (!layers.includes(RAID_PLAN_LAYER)) layerOn(RAID_PLAN_LAYER);
+        layerOn(layer);
+        return;
+      }
     }
   });
   return out;
@@ -316,9 +376,13 @@ export async function describeAccountPlan(context: ToolContext, read: Read, game
   const resolver = config ? createPlaceResolver(config, details, []) : null;
   const near = (point: GamePoint) => (resolver && config ? nearestPlace(resolver.places, point, config) : null);
   const content = contentOf(snapshot.doc);
+  const briefing = await briefingSummary(read, gameMode, content);
   return {
     planId,
     url: `${context.origin}${accountPlanPath(planId, content)}`,
+    kind: briefing.kind,
+    quests: briefing.quests,
+    layers: briefing.layers,
     rev: snapshot.rev,
     role: snapshot.role,
     allowCopy: snapshot.allowCopy,
@@ -566,11 +630,22 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
           return { kind: "item_group" as const, can, owner: shared.ownerDisplayName, name: group.name, items: group.items };
         }
         const plan = shared.snapshot as ReturnType<typeof contentOf>;
-        return { kind: "raid_plan" as const, can, owner: shared.ownerDisplayName, name: plan.name, map: plan.mapKey, plan: summarizeContent(plan) };
+        const briefing = await briefingSummary(read, gameMode, plan);
+        return { kind: "raid_plan" as const, documentKind: briefing.kind, quests: briefing.quests, can, owner: shared.ownerDisplayName, name: plan.name, map: plan.mapKey, plan: summarizeContent(plan, briefing) };
       }
       if (parsed.kind === "plan") {
         const described = await describeAccountPlan(context, read, gameMode, parsed.planId);
-        return { kind: "raid_plan" as const, can: described.role === "viewer" ? ["view"] : ["view", "edit"], role: described.role, name: described.content.name, map: described.content.mapKey, plan: described };
+        const { content, ...plan } = described;
+        return {
+          kind: "raid_plan" as const,
+          documentKind: described.kind,
+          quests: described.quests,
+          can: described.role === "viewer" ? ["view"] : ["view", "edit"],
+          role: described.role,
+          name: content.name,
+          map: content.mapKey,
+          plan,
+        };
       }
       if (parsed.kind === "legacy-build") {
         const decoded = await parseSharedBuildInput(parsed.link).catch(() => {
@@ -580,7 +655,8 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       }
       if (parsed.kind !== "legacy-plan") throw new InputError("That invite doesn't exist.");
       const plan = await decodePlanLink(parsed.link);
-      return { kind: "raid_plan" as const, can: ["view", "copy"], name: plan.name, map: plan.mapKey, plan: summarizeContent(plan) };
+      const briefing = await briefingSummary(read, gameMode, plan);
+      return { kind: "raid_plan" as const, documentKind: briefing.kind, quests: briefing.quests, can: ["view", "copy"], name: plan.name, map: plan.mapKey, plan: summarizeContent(plan, briefing) };
     }
   );
 
@@ -649,12 +725,17 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       const details = await mapDetailsFor(read, gameMode, snapshot.doc.mapKey, warnings);
       const resolver = createPlaceResolver(config, details, warnings);
       const created: { op: number; id: string }[] = [];
-      const planOps = toPlanOps(snapshot.doc, ops, resolver, created, warnings);
+      const questIds = await resolveQuestOps(read, gameMode, ops, snapshot.doc.layers, resolver.problems);
+      const layers = [...snapshot.doc.layers];
+      const planOps = toPlanOps(snapshot.doc, ops, resolver, created, warnings, questIds, layers);
       if (resolver.problems.length) throw new InputError(`Nothing was changed. Fix:\n- ${resolver.problems.slice(0, 20).join("\n- ")}`);
       const result = await applyPlanOps(env(), { id: userId, name: "", via: "mcp", ...(context.client ? { client: context.client } : {}) }, planId, newOperationId(), planOps);
+      const after = { enabledLayers: layers };
       return {
         rev: result.rev,
-        url: `${context.origin}${accountPlanPath(planId, { enabledLayers: snapshot.doc.layers })}`,
+        url: `${context.origin}${accountPlanPath(planId, after)}`,
+        kind: documentKind(after),
+        quests: await describeRaidQuests(read, gameMode, raidQuestIds(after)),
         created,
         ...(resolver.resolvedPlaces.length ? { resolvedPlaces: resolver.resolvedPlaces } : {}),
         ...(warnings.length ? { warnings: [...new Set(warnings)] } : {}),
@@ -771,13 +852,96 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       return { done: true, message: "Thanks, it will be reviewed. The owner isn't told who reported it." };
     }
   );
+
+  // Account parity with the site's library and plan pages.
+  define(
+    "set_allow_copy",
+    { inputSchema: setAllowCopyInput, outputSchema: setAllowCopyOutput, annotations: { ...write, idempotentHint: true } },
+    (args) => setAllowCopy(context, args)
+  );
+  define("duplicate_raid_plan", { inputSchema: duplicateRaidPlanInput, outputSchema: duplicateRaidPlanOutput, annotations: write }, (args) => duplicateRaidPlan(context, args));
 }
 
-function summarizeContent(plan: { name: string; mapKey: string; route: { position: GamePoint }[]; drawings: unknown[]; notes: { title: string; body: string; position: GamePoint }[]; enabledLayers: string[] }) {
+function summarizeContent(
+  plan: { name: string; mapKey: string; route: { position: GamePoint }[]; drawings: unknown[]; notes: { title: string; body: string; position: GamePoint }[] },
+  briefing: Awaited<ReturnType<typeof briefingSummary>>
+) {
   return {
+    kind: briefing.kind,
+    quests: briefing.quests,
     route: plan.route.map((waypoint, index) => ({ step: index + 1, x: waypoint.position.x, z: waypoint.position.z })),
     drawings: plan.drawings.length,
     notes: plan.notes.map((note) => ({ title: note.title, body: note.body, x: note.position.x, z: note.position.z })),
-    layers: plan.enabledLayers,
+    layers: briefing.layers,
+  };
+}
+
+/**
+ * The quest each add_quest/remove_quest op means. remove_quest also takes the id of a quest the
+ * plan already has, even one this game mode's quest list lacks. Unmatched names go to `problems`.
+ */
+async function resolveQuestOps(read: Read, gameMode: GameMode, ops: AgentOp[], layers: readonly string[], problems: string[]) {
+  const ids = new Map<number, string>();
+  if (!ops.some((op) => op.op === "add_quest" || op.op === "remove_quest")) return ids;
+  const current = raidQuestIds({ enabledLayers: layers });
+  let match: Awaited<ReturnType<typeof createQuestMatcher>> | null = null;
+  for (const [index, op] of ops.entries()) {
+    if (op.op !== "add_quest" && op.op !== "remove_quest") continue;
+    const input = op.quest!.trim().replace(new RegExp(`^${QUEST_LAYER_PREFIX}`), "");
+    if (op.op === "remove_quest" && current.includes(input)) {
+      ids.set(index, input);
+      continue;
+    }
+    match ??= await createQuestMatcher(read, gameMode);
+    const quest = match(input);
+    if ("problem" in quest) problems.push(`ops[${index}].quest: ${quest.problem}`);
+    else ids.set(index, quest.id);
+  }
+  return ids;
+}
+
+// Account parity: what the site's library and plan pages do that the tools above don't.
+
+export const setAllowCopyInput = {
+  type: z.enum(["build", "item_group"]).describe("Raid plans: manage_raid_plan's set_allow_copy."),
+  id: z.string().min(1).max(64).describe("The record's id, from list_library."),
+  allowCopy: z.boolean().describe("Whether people with a view link may save a copy (copy links act as view links when off)."),
+};
+
+/** set_allow_copy: whether a saved build or item group may be copied from its links (PATCH /api/library/:type/:id/settings). */
+export async function setAllowCopy(context: ToolContext, { type, id, allowCopy }: z.output<z.ZodObject<typeof setAllowCopyInput>>) {
+  const outcome = await userObject(env(), userOf(context)).setAllowCopy(type, id, allowCopy);
+  if (!outcome.ok) throw new DomainError(outcome.error.code, outcome.error.message, outcome.error.details);
+  const record = outcome.value;
+  return {
+    done: true,
+    id: record.id,
+    allowCopy: record.kind === "build" || record.kind === "item_group" ? record.allowCopy : allowCopy,
+    version: "version" in record ? record.version : undefined,
+    url: recordUrl(context.origin, record),
+    message: allowCopy ? "Copies are allowed." : "Copies are off; copy links act as view links.",
+  };
+}
+
+export const duplicateRaidPlanInput = {
+  plan: z.string().min(1).max(300).describe("Plan id or URL (a sketch or a Raid Briefing)."),
+  name: z.string().min(1).max(120).optional().describe('Default: "<name> copy".'),
+};
+
+/** duplicate_raid_plan: a member's own copy of an account plan or briefing (POST /api/plans/:id/copy); needs "Allow copies" unless they own it. */
+export async function duplicateRaidPlan(context: ToolContext, { plan, name }: z.output<z.ZodObject<typeof duplicateRaidPlanInput>>) {
+  const userId = userOf(context);
+  const sourceId = planIdOf(plan);
+  const copied = await copyPlanAsMember(env(), userId, sourceId, name);
+  // The copy has the source's layers, so it is the same kind of document.
+  const snapshot = await memberSnapshot(userId, copied.id);
+  const content = contentOf(snapshot.doc);
+  return {
+    done: true,
+    id: copied.id,
+    name: copied.name,
+    copiedFrom: sourceId,
+    kind: documentKind(content),
+    url: `${context.origin}${accountPlanPath(copied.id, content)}`,
   };
 }

@@ -3,6 +3,8 @@
  * description here, the /mcp page renders the summaries, and the server instructions
  * list the tools by group.
  */
+import { QUEST_TOOL_GROUP } from "./quest-schemas";
+
 export const MCP_PATH = "/api/mcp";
 
 interface McpToolInfo {
@@ -19,7 +21,7 @@ interface McpToolInfo {
 interface McpToolGroup {
   tool: string;
   href: string;
-  tools: McpToolInfo[];
+  tools: readonly McpToolInfo[];
 }
 
 export const MCP_TOOL_GROUPS = [
@@ -151,6 +153,7 @@ export const MCP_TOOL_GROUPS = [
       },
     ],
   },
+  QUEST_TOOL_GROUP,
   {
     tool: "Wiki and glossary",
     href: "https://escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki",
@@ -257,6 +260,20 @@ export const MCP_TOOL_GROUPS = [
         summary: "Rename, allow copies, change roles, remove members, hand over, leave, or delete.",
         description:
           "Administers a raid plan with the user's role: rename (editors too), and for the owner set_allow_copy, set_role, remove_member, transfer (the owner becomes an editor) and delete; anyone can leave (an owner's plan passes to the next member).",
+      },
+      {
+        name: "set_allow_copy",
+        signIn: true,
+        title: "Allow copies",
+        summary: "Let people save a copy of a saved build or item group from its links, or stop them.",
+        description: "Turns Allow copies on or off for a saved build or item group (raid plans: manage_raid_plan). Off, copy links act as view links; copies already made stay.",
+      },
+      {
+        name: "duplicate_raid_plan",
+        signIn: true,
+        title: "Duplicate a raid plan",
+        summary: "Save your own copy of a raid plan or Raid Briefing you're in.",
+        description: "Saves the user's own copy of an account raid plan or Raid Briefing they are a member of, as a new plan they own (needs Allow copies unless they own it). Returns its id and URL.",
       },
       {
         name: "list_raid_plan_members",

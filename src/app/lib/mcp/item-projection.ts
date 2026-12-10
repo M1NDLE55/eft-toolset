@@ -11,6 +11,11 @@ import type {
 import type { BarterOffer, TaskUnlock } from "@/app/lib/types/gunBuilder";
 import { FLEA_MARKET, LOOT_ONLY, NO_FLEA_PRICE, bestSell, fleaPrices } from "@/app/lib/item-price";
 import { summarizeNeeds, taskNeed } from "@/app/lib/item-needs";
+import { questStates } from "@/app/lib/quests/availability";
+import { questGraph } from "@/app/lib/quests/graph";
+import { itemsNeeded, stillToDo, type NeededItem } from "@/app/lib/quests/items-needed";
+import type { QuestList, QuestProgress } from "@/app/lib/quests/types";
+import type { GameMode } from "@/components/game-mode/mode";
 import { round, type ToolContext } from "./context";
 import { itemUrl } from "./sources";
 
@@ -70,6 +75,67 @@ export function neededSummary(uses: ItemUses, detailed = false) {
       ? { forTasks: needs.forTasks, forHideout: needs.forHideout, hideoutSlots: needs.hideoutSlots }
       : {}),
     summary: needs.summary,
+  };
+}
+
+/** The user's quest needs for every item, from their saved progress, worked out once per call. */
+export interface PersonalQuestNeeds {
+  gameMode: GameMode;
+  /** Whether the account has quest progress for the mode; without it, every quest counts as open. */
+  known: boolean;
+  byItem: ReadonlyMap<string, NeededItem>;
+  /** Names of completed quests that needed each item. */
+  completedByItem: ReadonlyMap<string, string[]>;
+  questName: (id: string) => string;
+}
+
+export function personalQuestNeeds(gameMode: GameMode, list: QuestList, progress: QuestProgress, known: boolean): PersonalQuestNeeds {
+  const graph = questGraph(list.quests);
+  const states = questStates(graph, progress);
+  const needed = itemsNeeded(graph, progress, stillToDo, states);
+  const completedByItem = new Map<string, string[]>();
+  for (const quest of list.quests) {
+    if (states.get(quest.id)?.state !== "completed") continue;
+    for (const id of new Set(quest.needs.flatMap((need) => need.items))) {
+      const names = completedByItem.get(id) ?? [];
+      if (!names.includes(quest.name)) names.push(quest.name);
+      completedByItem.set(id, names);
+    }
+  }
+  return {
+    gameMode,
+    known,
+    byItem: new Map(needed.items.map((item) => [item.id, item])),
+    completedByItem,
+    questName: (id) => graph.byId.get(id)?.name ?? id,
+  };
+}
+
+/**
+ * neededByYou: what the user still needs of an item, as `needed` counts it but leaving out quests
+ * they completed (or failed, or that are for the other faction) and needs whose objective they
+ * ticked. Hideout upgrades count in full: hideout levels aren't tracked.
+ */
+export function neededByYou(itemId: string, hideout: readonly { count: number; foundInRaid: boolean }[], personal: PersonalQuestNeeds) {
+  const entry = personal.byItem.get(itemId);
+  const forHideout = hideout.reduce((total, requirement) => total + requirement.count, 0);
+  const hideoutFir = hideout.reduce((total, requirement) => total + (requirement.foundInRaid ? requirement.count : 0), 0);
+  const forQuests = entry ? entry.foundInRaid + entry.other : 0;
+  const notes = [
+    personal.known
+      ? `Quest counts leave out quests completed in ${personal.gameMode} and objectives ticked off.`
+      : `No quest progress is saved for ${personal.gameMode}, so every quest counts.`,
+  ];
+  if (forHideout > 0) notes.push(`Hideout upgrades (${forHideout}) count in full: hideout levels aren't tracked, so ask which are built.`);
+  return {
+    total: forQuests + forHideout,
+    foundInRaid: (entry?.foundInRaid ?? 0) + hideoutFir,
+    forQuests,
+    forHideout,
+    quests: (entry?.quests ?? []).map((quest) => ({ id: quest.id, name: personal.questName(quest.id), count: quest.count, fir: quest.foundInRaid })),
+    completedQuests: personal.completedByItem.get(itemId) ?? [],
+    progressKnown: personal.known,
+    note: notes.join(" "),
   };
 }
 

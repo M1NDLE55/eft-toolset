@@ -40,6 +40,17 @@ const flea = object({
 const needed = object({ total: num, foundInRaid: num, summary: text })
   .nullable()
   .describe("Items all tasks and hideout upgrades take, ignoring progress; foundInRaid of them FIR. Null if unused.");
+/** Signed in: what the user still needs, without their completed quests and ticked objectives; hideout counts in full. */
+const neededByYou = object({
+  total: num,
+  foundInRaid: num,
+  forQuests: num,
+  forHideout: num,
+  quests: list(object({ id: text, name: text, count: num, fir: bool })),
+  completedQuests: list(text),
+  progressKnown: bool,
+  note: text,
+}).optional();
 const priceReasons = {
   noSellReason: text.optional(),
   noBuyReason: text.optional(),
@@ -232,6 +243,7 @@ export const getItemOutput = result({
     .describe("Barters that give it."),
   sellTo: list(offer).describe("Traders and the lowest flea listing (before its fee), highest first."),
   needed,
+  neededByYou: neededByYou.describe("Signed in: needed, less the user's completed quests; hideout counts in full."),
   usedInTasks: list(
     object({
       name: text,
@@ -273,6 +285,7 @@ export const getItemPricesOutput = result({
       totalRUB: maybeNum,
       buyTotalRUB: maybeNum,
       needed,
+      neededByYou,
       usedInTasks: list(text),
     })
   ),
@@ -304,6 +317,7 @@ export const getWeaponOutput = result({
   url: text,
   caliber,
   caliberId,
+  ammoPageUrl: text.optional(),
   fireRate: maybeNum,
   fireModes: list(text),
   defaultAmmo: maybeText,
@@ -350,6 +364,8 @@ export const getSlotOptionsOutput = result({
 export const getAmmoOptionsOutput = result({
   gameMode,
   weapon: maybeText,
+  caliber: text.optional(),
+  ammoPageUrl: text.optional(),
   source: z.enum(["weapon", "magazine"]).nullable(),
   magazine: maybeText,
   loaded: maybeText,
@@ -431,8 +447,12 @@ export const getMapDetailsOutput = result({
   }),
   transits: named(),
   bosses: list(
-    object({ name: text, spawnChance: num, locations: list(object({ name: text, chance: num })) })
+    object({ name: text, spawnChance: num, locations: list(object({ name: text, chance: num })), namedEscorts: list(text).optional() })
   ).optional(),
+  bossElsewhere: list(object({ map: text, mapName: text, url: text, bossName: text, spawnChance: num, escorts: num }))
+    .optional()
+    .describe("With boss, when it doesn't spawn here: the maps it does."),
+  note: text.optional(),
   areas: named({ source: maybeText }),
   spawnZones: list(
     object({ kind: text, zone: maybeText, near: text.optional(), bosses: list(text).optional(), points: num, ...position })
@@ -454,6 +474,9 @@ export const getMapDetailsOutput = result({
   nextLootOffset: maybeNum.optional(),
 });
 
+const raidKind = z.enum(["sketch", "raid"]).describe("raid: a Raid Briefing.");
+const raidQuests = list(object({ id: text, name: maybeText, trader: maybeText }));
+
 export const createRaidPlanOutput = result({
   planId: text.optional().describe("With save: the account plan."),
   planUrl: text.optional(),
@@ -465,6 +488,8 @@ export const createRaidPlanOutput = result({
   routeDistance: text,
   drawings: num,
   notes: num,
+  kind: raidKind,
+  quests: raidQuests,
   layers: list(text),
   resolvedPlaces: list(
     object({
@@ -494,6 +519,8 @@ export const readRaidPlanOutput = result({
   route: list(object({ step: num, x: num, z: num, near: maybeText })),
   drawings: list(object({ kind: text, color: text, points: num, from: maybeText, to: maybeText })),
   notes: list(object({ title: text, body: text, x: num, z: num, near: maybeText })),
+  kind: raidKind,
+  quests: raidQuests,
   layers: list(text),
   warnings,
 });
