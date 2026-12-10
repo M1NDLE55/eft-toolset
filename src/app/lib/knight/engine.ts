@@ -1,0 +1,408 @@
+// Knight's agent loop over OpenRouter: model call, tool calls through the Knight tools (and the
+// confirmation gate), repeat up to maxIter, then a forced text turn. Plain fetch, no Node APIs, so
+// the same loop runs in the test harness and the Worker.
+import type { ConfirmationCard } from "../mcp/action-policy.ts";
+import { renderLinks, type LinkBook } from "./links.ts";
+import { buildMessages, gameModeOf, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
+import { createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type McpCaller, type PendingActionStore, type ToolResult } from "./tools.ts";
+
+export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017";
+/** Only these endpoints, in this order: Cohere first, Wafer if it errors or rate-limits. Never another host. */
+export const DEFAULT_PROVIDER_ORDER = ["cohere/fp8", "wafer/us"];
+export const DEFAULT_TEMPERATURE = 0.5;
+export const DEFAULT_MAX_ITER = 5;
+export const DEFAULT_MAX_TOKENS = 900;
+const TOOL_RESULT_CAP = 12_000;
+const FALLBACK_REPLY = "Birdeye's lost the radio. Ask again in a moment.";
+/** Read-only tool calls run at once; the site's MCP server turns away more than six at a time. */
+export const MAX_PARALLEL_TOOLS = 4;
+/** Sent last, and only on the forced text turn (rare), so a turn that ran out of tool rounds still answers; normal turns never carry it. */
+export const FINAL_TURN_NUDGE = "Tool rounds are used up. Answer the player now from the tool results above; if something is still missing, say what.";
+
+export interface KnightRunOptions {
+  /** The chat so far, ending with the player's new message (system messages are ignored). */
+  conversation: readonly ChatMessage[];
+  player: PlayerContext;
+  mcp: McpCaller;
+  apiKey: string;
+  /** Reuse across a chat's turns so earlier link placeholders still resolve. */
+  session?: KnightSession;
+  store?: PendingActionStore;
+  owner?: string;
+  model?: string;
+  providerOrder?: string[];
+  temperature?: number;
+  reasoningEffort?: "none" | "low" | "medium" | "high";
+  maxIter?: number;
+  maxTokens?: number;
+  /** Stream tokens; onDelta implies it. */
+  stream?: boolean;
+  /** A preview of the reply as it streams (placeholders filled in); result.reply is the final text. */
+  onDelta?: (text: string) => void;
+  onToolCall?: (event: KnightToolCall) => void;
+  fetch?: typeof fetch;
+  endpoint?: string;
+  signal?: AbortSignal;
+  /** Sent as X-Title / HTTP-Referer for OpenRouter's app attribution. */
+  appTitle?: string;
+  site?: string;
+}
+
+export interface KnightToolCall {
+  name: string;
+  args: unknown;
+  status: ToolResult["status"];
+  mcpTools: string[];
+  ms: number;
+  repaired?: string[];
+}
+
+export interface KnightMetrics {
+  latencyMs: number;
+  /** Run start to the first visible token of the reply (non-streaming: the whole run). */
+  ttftMs: number | null;
+  promptTokens: number;
+  cachedTokens: number;
+  completionTokens: number;
+  costUsd: number;
+  llmCalls: number;
+  providers: string[];
+}
+
+export interface KnightRunResult {
+  reply: string;
+  rawReply: string;
+  pendingConfirmations: ConfirmationCard[];
+  toolCalls: KnightToolCall[];
+  /** The conversation plus this turn's assistant and tool messages, for the next turn. */
+  messages: ChatMessage[];
+  metrics: KnightMetrics;
+  session: KnightSession;
+  finalize: FinalizeReport;
+  error?: string;
+}
+
+// ---------- DSML: DeepSeek's native tool-call text, when it leaks into content ----------
+
+const DSML_BLOCK = /<｜DSML｜\s*(?:function_)?calls>[\s\S]*?(?:<\/｜DSML｜\s*(?:function_)?calls>|$)/g;
+
+export function parseDsml(content: string): { name: string; arguments: string }[] {
+  const calls: { name: string; arguments: string }[] = [];
+  for (const block of content.match(DSML_BLOCK) ?? []) {
+    for (const invoke of block.matchAll(/<｜DSML｜\s*invoke name="([^"]+)">([\s\S]*?)(?:<\/｜DSML｜\s*invoke>|$)/g)) {
+      const args: Record<string, unknown> = {};
+      for (const parameter of invoke[2].matchAll(/<｜DSML｜\s*parameter name="([^"]+)"(?: string="(true|false)")?>([\s\S]*?)<\/｜DSML｜\s*parameter>/g)) {
+        if (parameter[2] === "true") args[parameter[1]] = parameter[3];
+        else {
+          try {
+            args[parameter[1]] = JSON.parse(parameter[3]);
+          } catch {
+            args[parameter[1]] = parameter[3];
+          }
+        }
+      }
+      const flat = Object.keys(args).length === 1 && args.arguments && typeof args.arguments === "object" ? args.arguments : args;
+      calls.push({ name: invoke[1], arguments: JSON.stringify(flat) });
+    }
+  }
+  return calls;
+}
+
+export function stripToolText(content: string): string {
+  return content
+    .replace(DSML_BLOCK, "")
+    .replace(/<\|?｜?[a-z_ ]*tool[▁_ ]?calls?[^>]*>[\s\S]*$/i, "")
+    .replace(/<tool_call>[\s\S]*?(<\/tool_call>|$)/g, "")
+    .trim();
+}
+
+// ---------- finalizer ----------
+
+export const BUILD_COST_NOTE = "Builder costs are 24h flea averages.";
+export const WIKI_CREDIT = "*(Source: EFT Wiki)*";
+
+export interface FinalizeReport {
+  swapped: number;
+  stripped: string[];
+  appended: string[];
+}
+
+/** The reply the player sees: tool markup out, untrusted URLs out, placeholders filled, required notes added. */
+export function finalizeReply(raw: string, session: Pick<KnightSession, "links" | "flags">): { reply: string } & FinalizeReport {
+  const rendered = renderLinks(stripToolText(raw), session.links);
+  let reply = rendered.text;
+  const appended: string[] = [];
+  if (session.flags.buildReturned && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
+  if (session.flags.wikiRan && !/EFT Wiki/i.test(reply)) appended.push(WIKI_CREDIT);
+  if (appended.length) reply = `${reply}\n\n${appended.join("\n")}`.trim();
+  return { reply, swapped: rendered.swapped, stripped: rendered.stripped, appended };
+}
+
+/** Streams the reply preview: holds back unfinished placeholders and stops at tool-call markup. */
+class DeltaEmitter {
+  private buffer = "";
+  private emitted = 0;
+  private stopped = false;
+  private readonly links: LinkBook;
+  private readonly sink: (text: string) => void;
+
+  constructor(links: LinkBook, sink: (text: string) => void) {
+    this.links = links;
+    this.sink = sink;
+  }
+
+  push(chunk: string) {
+    if (this.stopped) return;
+    this.buffer += chunk;
+    const markup = this.buffer.search(/<｜|<\||<tool_call>/);
+    let cut = markup >= 0 ? markup : this.buffer.length;
+    if (markup >= 0) this.stopped = true;
+    const open = this.buffer.lastIndexOf("{{", cut);
+    if (open >= this.emitted && this.buffer.indexOf("}}", open) < 0) cut = Math.min(cut, open);
+    // A lone trailing "<" or "{" may start markup or a placeholder.
+    if (cut === this.buffer.length && /[<{]$/.test(this.buffer)) cut -= 1;
+    if (cut <= this.emitted) return;
+    const piece = this.buffer.slice(this.emitted, cut).replace(/\{\{(build|plan|import)_link_\d+\}\}/g, (match) => this.links.links.get(match) ?? "");
+    this.emitted = cut;
+    if (piece) this.sink(piece);
+  }
+}
+
+// ---------- OpenRouter ----------
+
+interface ModelTurn {
+  content: string;
+  toolCalls: ToolCallMessage[];
+  usage: any;
+  provider: string | null;
+  firstTokenAt: number | null;
+  error?: string;
+}
+
+async function callModel(options: KnightRunOptions, messages: ChatMessage[], toolChoice: "auto" | "none", emitter: DeltaEmitter | null): Promise<ModelTurn> {
+  const doFetch = options.fetch ?? fetch;
+  const stream = options.stream ?? !!options.onDelta;
+  const payload = {
+    model: options.model ?? DEFAULT_MODEL,
+    messages,
+    // Tools stay in every request, even the forced text turn, so the cached prefix never changes.
+    tools: KNIGHT_TOOLS,
+    tool_choice: toolChoice,
+    temperature: options.temperature ?? DEFAULT_TEMPERATURE,
+    max_tokens: options.maxTokens ?? DEFAULT_MAX_TOKENS,
+    reasoning: { effort: options.reasoningEffort ?? "none" },
+    provider: { order: options.providerOrder ?? DEFAULT_PROVIDER_ORDER, allow_fallbacks: false },
+    usage: { include: true },
+    stream,
+  };
+  const waits = [800, 2000];
+  let last: ModelTurn = { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: "no response" };
+  for (let attempt = 0; attempt <= waits.length; attempt++) {
+    let response: Response;
+    try {
+      response = await doFetch(options.endpoint ?? OPENROUTER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${options.apiKey}`,
+          "Content-Type": "application/json",
+          "X-Title": options.appTitle ?? "EFT Toolset Knight",
+          "HTTP-Referer": options.site ?? "https://www.eft-toolset.com",
+        },
+        body: JSON.stringify(payload),
+        signal: options.signal,
+      });
+    } catch (error) {
+      last = { ...last, error: error instanceof Error ? error.message : String(error) };
+      if (options.signal?.aborted) return last;
+      if (attempt < waits.length) await sleep(waits[attempt]);
+      continue;
+    }
+    const isStream = (response.headers.get("content-type") ?? "").includes("text/event-stream");
+    const turn = isStream ? await readStream(response, emitter) : await readJson(response);
+    if (!turn.error) return turn;
+    last = turn;
+    const retryable = response.status === 429 || response.status >= 500 || /\b(429|5\d\d)\b|rate|overloaded|timeout/i.test(turn.error);
+    if (!retryable || attempt >= waits.length) return last;
+    await sleep(waits[attempt]);
+  }
+  return last;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function readJson(response: Response): Promise<ModelTurn> {
+  const text = await response.text();
+  let body: any;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: `HTTP ${response.status}: unreadable body` };
+  }
+  // OpenRouter can answer 200 with an error object (an upstream failure).
+  if (!response.ok || body?.error) return { content: "", toolCalls: [], usage: body?.usage ?? null, provider: body?.provider ?? null, firstTokenAt: null, error: `HTTP ${response.status}: ${JSON.stringify(body?.error ?? body).slice(0, 300)}` };
+  const message = body?.choices?.[0]?.message ?? {};
+  return {
+    content: typeof message.content === "string" ? message.content : "",
+    toolCalls: (message.tool_calls ?? []).map((call: any, index: number) => ({ id: call.id ?? `call_${index}`, type: "function" as const, function: { name: call.function?.name ?? "", arguments: call.function?.arguments ?? "{}" } })),
+    usage: body.usage ?? null,
+    provider: body.provider ?? null,
+    firstTokenAt: null,
+  };
+}
+
+async function readStream(response: Response, emitter: DeltaEmitter | null): Promise<ModelTurn> {
+  if (!response.ok || !response.body) return { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: `HTTP ${response.status}: ${(await response.text()).slice(0, 300)}` };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  let content = "";
+  let usage: any = null;
+  let provider: string | null = null;
+  let firstTokenAt: number | null = null;
+  let error: string | undefined;
+  const calls = new Map<number, ToolCallMessage>();
+  const handle = (data: string) => {
+    if (data === "[DONE]") return;
+    let chunk: any;
+    try {
+      chunk = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (chunk.error) error = JSON.stringify(chunk.error).slice(0, 300);
+    if (chunk.provider) provider = chunk.provider;
+    if (chunk.usage) usage = chunk.usage;
+    const delta = chunk.choices?.[0]?.delta ?? {};
+    if (typeof delta.content === "string" && delta.content) {
+      if (firstTokenAt === null && delta.content.trim()) firstTokenAt = Date.now();
+      content += delta.content;
+      emitter?.push(delta.content);
+    }
+    for (const part of delta.tool_calls ?? []) {
+      const index = typeof part.index === "number" ? part.index : calls.size;
+      const call = calls.get(index) ?? { id: part.id ?? `call_${index}`, type: "function" as const, function: { name: "", arguments: "" } };
+      if (part.id) call.id = part.id;
+      if (part.function?.name) call.function.name += part.function.name;
+      if (part.function?.arguments) call.function.arguments += part.function.arguments;
+      calls.set(index, call);
+    }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) pending += decoder.decode(value, { stream: true });
+    let boundary: number;
+    while ((boundary = pending.search(/\r?\n/)) >= 0) {
+      const line = pending.slice(0, boundary).trim();
+      pending = pending.slice(boundary + (pending[boundary] === "\r" ? 2 : 1));
+      if (line.startsWith("data:")) handle(line.slice(5).trim());
+    }
+    if (done) break;
+  }
+  if (pending.trim().startsWith("data:")) handle(pending.trim().slice(5).trim());
+  const toolCalls = [...calls.entries()].sort(([left], [right]) => left - right).map(([, call]) => ({ ...call, function: { ...call.function, arguments: call.function.arguments || "{}" } }));
+  return { content, toolCalls, usage, provider, firstTokenAt, ...(error ? { error } : {}) };
+}
+
+// ---------- the loop ----------
+
+/** Knight tools that only read: a batch of these runs in parallel; anything else runs in order. */
+const READ_ONLY_TOOLS = new Set(["get_item", "price_items", "weapon_and_ammo", "map_details", "lookup_term", "wiki_page", "quests", "data_status"]);
+
+export async function runKnight(options: KnightRunOptions): Promise<KnightRunResult> {
+  const started = Date.now();
+  const session = options.session ?? createSession({ gameMode: gameModeOf(options.player), mcp: options.mcp, store: options.store, owner: options.owner, site: options.site });
+  session.gameMode = gameModeOf(options.player);
+  session.mcp = options.mcp;
+  const pendingBefore = session.pending.length;
+  const conversation: ChatMessage[] = options.conversation.filter((message) => message.role !== "system");
+  const turnMessages: ChatMessage[] = [];
+  const toolCalls: KnightToolCall[] = [];
+  const metrics: KnightMetrics = { latencyMs: 0, ttftMs: null, promptTokens: 0, cachedTokens: 0, completionTokens: 0, costUsd: 0, llmCalls: 0, providers: [] };
+  const emitter = options.onDelta ? new DeltaEmitter(session.links, options.onDelta) : null;
+  const maxIter = Math.max(1, options.maxIter ?? DEFAULT_MAX_ITER);
+  let raw = "";
+  let error: string | undefined;
+
+  for (let iter = 1; iter <= maxIter; iter++) {
+    const last = iter === maxIter;
+    const messages = buildMessages(options.player, [...conversation, ...turnMessages]);
+    if (last && turnMessages.length) messages.push({ role: "system", content: FINAL_TURN_NUDGE });
+    const turn = await callModel(options, messages, last ? "none" : "auto", emitter);
+    metrics.llmCalls++;
+    if (turn.provider && !metrics.providers.includes(turn.provider)) metrics.providers.push(turn.provider);
+    if (turn.usage) {
+      metrics.promptTokens += turn.usage.prompt_tokens ?? 0;
+      metrics.completionTokens += turn.usage.completion_tokens ?? 0;
+      metrics.cachedTokens += turn.usage.prompt_tokens_details?.cached_tokens ?? 0;
+      metrics.costUsd += typeof turn.usage.cost === "number" ? turn.usage.cost : 0;
+    }
+    if (turn.firstTokenAt !== null && metrics.ttftMs === null) metrics.ttftMs = turn.firstTokenAt - started;
+    if (turn.error) {
+      error = turn.error;
+      break;
+    }
+    let calls = turn.toolCalls;
+    let content = turn.content;
+    if (!calls.length && /<｜DSML｜/.test(content)) {
+      calls = parseDsml(content).map((call, index) => ({ id: `dsml_${iter}_${index}`, type: "function" as const, function: call }));
+      content = stripToolText(content);
+    }
+    if (!calls.length || last) {
+      raw = content;
+      break;
+    }
+    turnMessages.push({ role: "assistant", content: content || null, tool_calls: calls });
+    const runOne = async (callMessage: ToolCallMessage) => {
+      const begun = Date.now();
+      const result = await executeKnightTool(session, callMessage.function.name, callMessage.function.arguments);
+      const event: KnightToolCall = { name: callMessage.function.name, args: safeParse(callMessage.function.arguments), status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, ...(result.repaired ? { repaired: result.repaired } : {}) };
+      toolCalls.push(event);
+      options.onToolCall?.(event);
+      return { role: "tool" as const, tool_call_id: callMessage.id, content: result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content };
+    };
+    const parallel = calls.every((callMessage) => READ_ONLY_TOOLS.has(callMessage.function.name));
+    const results: ChatMessage[] = parallel ? await mapPool(calls, MAX_PARALLEL_TOOLS, runOne) : [];
+    if (!parallel) for (const callMessage of calls) results.push(await runOne(callMessage));
+    turnMessages.push(...results);
+  }
+
+  const finalized = finalizeReply(raw, session);
+  const reply = finalized.reply || FALLBACK_REPLY;
+  metrics.latencyMs = Date.now() - started;
+  if (metrics.ttftMs === null) metrics.ttftMs = metrics.latencyMs;
+  turnMessages.push({ role: "assistant", content: raw || reply });
+  return {
+    reply,
+    rawReply: raw,
+    pendingConfirmations: session.pending.slice(pendingBefore),
+    toolCalls,
+    messages: [...conversation, ...turnMessages],
+    metrics,
+    session,
+    finalize: { swapped: finalized.swapped, stripped: finalized.stripped, appended: finalized.appended },
+    ...(error ? { error } : {}),
+  };
+}
+
+/** fn over items, at most `limit` at a time, results in input order. */
+async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      out[index] = await fn(items[index]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+function safeParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
