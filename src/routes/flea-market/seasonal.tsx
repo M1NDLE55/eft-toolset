@@ -4,11 +4,11 @@ import { fetchSeasonalPriceHighlights } from "@/app/flea-market/flea-market.func
 import { FleaMarketFrame } from "@/app/components/global/page-frames";
 import { pageHead } from "@/app/lib/seo/metadata";
 import { EDGE_TTL, edgeCacheHeaders } from "@/app/lib/server/edge-cache";
-import { useLiveRoutePrices, wantedPricesVersion } from "@/app/lib/prices/live-prices";
+import { keepShownPrices, useLiveRoutePrices, wantedPricesVersion } from "@/app/lib/prices/live-prices";
 
 export const Route = createFileRoute("/flea-market/seasonal")({
   // `p`: the seasonal price version pushed to the page, once it has one (see live-prices.ts).
-  loader: () => fetchSeasonalPriceHighlights({ data: { p: wantedPricesVersion("pvp-season") } }),
+  loader: ({ route }) => keepShownPrices(route, () => fetchSeasonalPriceHighlights({ data: { p: wantedPricesVersion("pvp-season") } })),
   staticData: { pageHead: true },
   head: () => pageHead({ page: fleaMarketMetadata("pvp-season") }),
   headers: () => edgeCacheHeaders(EDGE_TTL.prices),
