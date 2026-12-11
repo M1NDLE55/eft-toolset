@@ -8,7 +8,9 @@ import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { setPlatform } from "@/app/lib/server/platform";
 import { ERROR_META_KEY, runTool, type ToolContext } from "@/app/lib/mcp/context";
-import { questToolHandlers } from "@/app/lib/mcp/quest-tools";
+import { questToolHandlers, resolveQuest } from "@/app/lib/mcp/quest-tools";
+import type { QuestList, QuestSummary } from "@/app/lib/quests/types";
+import { questNameKey } from "@/app/lib/search/quest-name";
 import {
   getQuestInput,
   getQuestOutput,
@@ -390,5 +392,49 @@ describe("through the MCP route", () => {
     expect(names(all.quests)).toEqual(["Debut", "Shootout"]);
     expect(all.quests.every((quest) => quest.state === undefined)).toBe(true);
     expect((await anonymous.fail("update_quest_progress", { ops: [{ op: "complete", quest: "Debut" }] })).error?.code).toBe("forbidden");
+  });
+});
+
+describe("quest names with hyphens, punctuation and part numbers", () => {
+  const quest = (id: string, name: string, faction: QuestSummary["faction"] = null) => ({ id, name, slug: id, faction, requires: [] }) as unknown as QuestSummary;
+  const list = {
+    quests: [
+      quest("c1", "Chemical - Part 1"),
+      quest("c2", "Chemical - Part 2"),
+      quest("c3", "Chemical - Part 3"),
+      quest("c4", "Chemical - Part 4"),
+      ...Array.from({ length: 13 }, (_, index) => quest(`g${index + 1}`, `Gunsmith Master - Part ${index + 1}`)),
+      quest("bc", "Background Check"),
+      quest("ss", "Shootout Picnic"),
+    ],
+    items: {},
+    maps: {},
+    traders: [],
+  } as unknown as QuestList;
+  const id = (reference: string) => resolveQuest(list, reference)?.id ?? null;
+
+  it("reads punctuation and Pt./p. abbreviations the way the names are written", () => {
+    expect(questNameKey("Chemical - Part 1")).toBe("chemical part 1");
+    expect(questNameKey("Chemical Part 1")).toBe("chemical part 1");
+    expect(questNameKey("Chemical: Pt. 1")).toBe("chemical part 1");
+    expect(questNameKey("Chemical pt1")).toBe("chemical part 1");
+    expect(questNameKey("Chemical, p.1")).toBe("chemical part 1");
+    expect(questNameKey("Chemical — Part1")).toBe("chemical part 1");
+    expect(questNameKey("Shootout picnic!")).toBe("shootout picnic");
+  });
+
+  it("matches \"Chemical Part 1\" to Chemical - Part 1 exactly, never to Parts 2-4", () => {
+    for (const reference of ["Chemical Part 1", "chemical - part 1", "Chemical Pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical – Part 1"]) expect(id(reference), reference).toBe("c1");
+    expect(id("Chemical Part 3")).toBe("c3");
+    expect(id("Chemical 2")).toBe("c2");
+  });
+
+  it("keeps the part number in the word-stem fallback and in partial names", () => {
+    // "Gunsmith Part 1" now names Gunsmith Master - Part 1 (Parts 10-13 have other numbers).
+    expect(id("Gunsmith Part 1")).toBe("g1");
+    expect(id("Gunsmith Part 12")).toBe("g12");
+    expect(id("Master Part 1")).toBe("g1");
+    expect(id("Checking")).toBe("bc");
+    expect(() => id("Chemical")).toThrow(/Several quests match "Chemical"/);
   });
 });

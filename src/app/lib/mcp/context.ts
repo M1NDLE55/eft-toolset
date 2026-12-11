@@ -7,6 +7,7 @@ import {
   type DataSource,
   type PriceSourceInfo,
 } from "@/app/lib/api/tarkov-server";
+import { OptimizerBusyError } from "@/app/lib/builds/optimizer-slots";
 import { InputError } from "@/app/lib/input-error";
 import type { GameMode } from "@/components/game-mode/mode";
 import { readToolResult, storeToolResult } from "./result-cache";
@@ -47,9 +48,9 @@ export type Read = <T>(work: () => Promise<T>) => Promise<T>;
  */
 export type NoteSubject = (subject: UsageSubject) => void;
 
-type ToolOutcome = "ok" | "input_error" | "upstream_error" | "timeout" | "crash" | "refused";
+type ToolOutcome = "ok" | "input_error" | "upstream_error" | "timeout" | "crash" | "refused" | "busy";
 
-const ERROR_MESSAGES: Record<Exclude<ToolOutcome, "ok" | "input_error" | "refused">, string> = {
+const ERROR_MESSAGES: Record<Exclude<ToolOutcome, "ok" | "input_error" | "refused" | "busy">, string> = {
   upstream_error: "Tarkov.dev data is temporarily unavailable and this server has no copy of it yet.",
   timeout: "The request took too long and was stopped. Try a narrower request.",
   crash: "The tool failed unexpectedly.",
@@ -61,10 +62,13 @@ const ERROR_CODES: Record<Exclude<ToolOutcome, "ok" | "refused">, string> = {
   upstream_error: "upstream_unavailable",
   timeout: "timeout",
   crash: "internal_error",
+  busy: "busy",
 };
 
 /** Retry hint when the adapter gives none. */
 const DEFAULT_RETRY_AFTER_SECONDS = 5;
+/** Retry hint for a busy optimiser: a run takes a few seconds. */
+const BUSY_RETRY_AFTER_SECONDS = 2;
 
 /** Where a failed result's error object sits in _meta. */
 export const ERROR_META_KEY = "eft-toolset/error";
@@ -136,9 +140,11 @@ export async function runTool(
     const retryAfterSeconds =
       outcome === "upstream_error"
         ? Math.max(1, Math.ceil(((error as TarkovUpstreamError).retryAfterMs ?? DEFAULT_RETRY_AFTER_SECONDS * 1000) / 1000))
-        : null;
+        : outcome === "busy"
+          ? BUSY_RETRY_AFTER_SECONDS
+          : null;
     const message =
-      outcome === "input_error"
+      outcome === "input_error" || outcome === "busy"
         ? (error as Error).message
         : outcome === "crash"
           ? `${ERROR_MESSAGES.crash} Reference: ${context.requestId}.`
@@ -148,7 +154,7 @@ export async function runTool(
     const details = {
       code: ERROR_CODES[outcome],
       // Input errors need a different request; a crash is a bug, so the same call would fail again.
-      retryable: outcome === "upstream_error" || outcome === "timeout",
+      retryable: outcome === "upstream_error" || outcome === "timeout" || outcome === "busy",
       ...(retryAfterSeconds !== null ? { retryAfterSeconds } : {}),
       ...(outcome === "input_error" && (error as InputError).details ? { details: (error as InputError).details } : {}),
     };
@@ -168,7 +174,8 @@ export async function runTool(
         tool: call.tool,
         subject,
         gameMode: call.gameMode,
-        outcome,
+        // The usage stats count a busy server as a refusal (their outcomes are fixed).
+        outcome: outcome === "busy" ? "refused" : outcome,
         duration: durationBucket(durationMs),
         country: context.usage?.country,
       },
@@ -251,6 +258,7 @@ function refusedResult(error: DomainError | RouteError): CallToolResult {
 
 function classifyError(error: unknown, context: ToolContext): Exclude<ToolOutcome, "ok"> {
   if (error instanceof InputError) return "input_error";
+  if (error instanceof OptimizerBusyError) return "busy";
   if (error instanceof DomainError || (error instanceof RouteError && error.code)) return "refused";
   if (error instanceof TarkovUpstreamError) return "upstream_error";
   const aborted = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");

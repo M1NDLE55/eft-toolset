@@ -79,9 +79,9 @@ export const MCP_TOOL_GROUPS = [
       {
         name: "get_slot_options",
         title: "List parts for a slot",
-        summary: "Parts that fit a slot, with stats, prices, and conflicts.",
+        summary: "Parts that fit a slot, or a kind like red dot anywhere, with stats and prices.",
         description:
-          "Parts that fit one slot of a build: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, slot count, and conflicts with installed parts. Install one with modify_build. A slot behind an empty mount fails with details.emptySlots: what to install first.",
+          "Parts that fit one slot of a build, or with category (suppressor, optic, red_dot, holo, lpvo, scope) that kind anywhere on it with the mounts it needs: ergonomics, recoil modifier, weight, price (the cheaper of trader and flea 24-hour average), trader and loyalty level, magazine capacity, sight kind, and conflicts. Install one with modify_build. A slot behind an empty mount fails with details.emptySlots.",
       },
       {
         name: "get_ammo_options",
@@ -102,14 +102,14 @@ export const MCP_TOOL_GROUPS = [
         title: "Modify build",
         summary: "Install or remove parts, fill required slots with the cheapest parts, and set ammo.",
         description:
-          "Applies changes to a build in order: install a part (replacing what is there and keeping attachments that fit), remove one, fill empty required slots with the cheapest parts, or set or clear the ammo. Returns the updated build, its stats, and a new shareLink.",
+          "Applies changes to a build in order: install a part (replacing what is there and keeping attachments that fit), or with slot a kind of part (suppressor, optic, red_dot...) installed with its mounts; remove one, fill empty required slots with the cheapest parts, or set or clear the ammo. Returns the updated build, its stats, and a new shareLink.",
       },
       {
         name: "optimize_build",
         title: "Optimise build",
-        summary: "Optimise for ergonomics, recoil, or cost, with an optional budget.",
+        summary: "Optimise for balance, recoil, ergonomics, or cost, with an optional budget.",
         description:
-          "Picks parts for the best ergonomics, lowest recoil, or lowest cost, optionally within budgetRUB, avoiding conflicts. A bare weapon starts from its default preset. Keeps the magazine size and sight kinds; does not choose ammo. It may replace installed parts unless keepInstalledParts is set. An unreachable budget returns the cheapest build with minimumCostRUB; budgetLeftRUB is what a budget has left.",
+          "Picks parts for a balanced build (default), lowest recoil, best ergonomics, or lowest cost, optionally within budgetRUB, avoiding conflicts. Always leaves working sights; optic picks a kind, suppressed adds a suppressor. Does not choose ammo. Unmet asks show in problems. An unreachable budget returns the cheapest build with minimumCostRUB.",
       },
       {
         name: "compare_builds",
@@ -140,9 +140,9 @@ export const MCP_TOOL_GROUPS = [
       {
         name: "create_raid_plan",
         title: "Create raid plan",
-        summary: "Draw routes, arrows, and notes, using named places, and get a share link.",
+        summary: "Draw routes and notes, or auto-plan a loot, stash, or quest run, and get a share link.",
         description:
-          "Draws a plan on a map (a route of waypoints, pen and arrow drawings, note pins, and the layers to show) and returns a shareLink that opens it in the app to view, edit, and save; save: true also makes a live plan for edit_raid_plan. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, stationary weapons, keys (for their locks), or landmarks like Big Red; case, punctuation, and small typos are ignored. resolvedPlaces shows what each name became; when approximate, call the place by its resolved name. Every problem is reported at once; unknown colours and layers only warn.",
+          "Draws a plan on a map (waypoints, pen and arrow drawings, note pins, layers) and returns a shareLink to view, edit, and save it; save: true also makes a live plan for edit_raid_plan. auto plans the route itself: from a spawn side to a guaranteed extract via loot, stashes, and quest objectives, with bearings and coverage. Points are coordinates or place names: extracts, transits, areas, spawn zones, switches, hazards, keys, or landmarks like Big Red; small typos are ignored. resolvedPlaces shows what each name became. Every problem is reported at once.",
       },
       {
         name: "read_raid_plan",

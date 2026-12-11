@@ -4,6 +4,7 @@ import { InputError } from "@/app/lib/input-error";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { editDistance, nameWords, typoAllowance } from "@/app/lib/search/name-match";
 import { floorAt, floorName } from "./floors";
+import { stripPlaceAnnotation } from "./place-label";
 import { spawnZoneName } from "./spawn-areas";
 
 export { spawnZoneName };
@@ -358,7 +359,9 @@ export interface PlaceMatchOptions {
 }
 
 /** Matches a place name, from exact to a close spelling; never throws. */
-export function matchPlace(places: readonly Place[], reference: string, options: PlaceMatchOptions = {}): PlaceMatch {
+export function matchPlace(places: readonly Place[], input: string, options: PlaceMatchOptions = {}): PlaceMatch {
+  // A label a plan tool returned ("Dorms (area, 0 m)") names the same place.
+  const reference = stripPlaceAnnotation(input);
   const given = nameWords(reference);
   // "the Smugglers' Boat extract" means Smugglers' Boat.
   const meaningful = given.filter((word) => !FILLER_WORDS.has(word));

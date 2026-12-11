@@ -407,10 +407,11 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       annotations: readOnly,
       inputSchema: {
         type: z.enum(["build", "item_group", "raid_plan"]).optional().describe("Default: everything."),
+        includeItems: z.boolean().optional().describe("Item groups' item names too, e.g. to price them."),
         offset: offsetSchema,
       },
     },
-    async ({ type, offset }) => {
+    async ({ type, includeItems, offset }) => {
       const library = await userObject(env(), userOf(context)).library();
       const pick = <T,>(rows: T[]) => rows.slice(offset, offset + PAGE);
       const builds = library.records.filter((record): record is BuildRecord => record.kind === "build");
@@ -422,7 +423,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
           ? { builds: pick(builds).map((build) => ({ id: build.id, name: build.name, weaponId: build.weaponId, version: build.version, allowCopy: build.allowCopy, url: recordUrl(context.origin, build) })) }
           : {}),
         ...(!type || type === "item_group"
-          ? { itemGroups: pick(groups).map((group) => ({ id: group.id, name: group.name, items: group.items.length, version: group.version, allowCopy: group.allowCopy, url: recordUrl(context.origin, group) })) }
+          ? { itemGroups: pick(groups).map((group) => ({ id: group.id, name: group.name, items: group.items.length, ...(includeItems ? { itemNames: [...group.items] } : {}), version: group.version, allowCopy: group.allowCopy, url: recordUrl(context.origin, group) })) }
           : {}),
         ...(!type || type === "raid_plan"
           ? {

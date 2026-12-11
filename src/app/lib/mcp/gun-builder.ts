@@ -2,14 +2,25 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { MODE_LABEL } from "@/components/game-mode/mode";
 import { getPreset } from "@/app/lib/api/tarkov-server";
-import type { BuildNode } from "@/app/lib/types/gunBuilder";
+import type { BuildItemData, BuildNode, PriceSources } from "@/app/lib/types/gunBuilder";
 import { filterCatalog } from "@/app/lib/search/filter-catalog";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoOptions } from "@/app/lib/builds/ammo";
 import { diffBuildTrees, statDeltas } from "@/app/lib/builds/compare";
 import { conflictReason, installedOutside } from "@/app/lib/builds/conflicts";
-import { optimizeBuild, type OptimizeGoal, type OptimizeOptions } from "@/app/lib/builds/optimizer";
-import { releaseOptimizerSlot, tryAcquireOptimizerSlot } from "@/app/lib/builds/optimizer-slots";
+import {
+  isCarrier,
+  isSuppressor,
+  OPTIC_STYLES,
+  opticKind,
+  opticMatches,
+  optimizeBuild,
+  type OptimizeGoal,
+  type OptimizeOptions,
+  type OptimizeResult,
+  type UnmetRequirement,
+} from "@/app/lib/builds/optimizer";
+import { OptimizerBusyError, releaseOptimizerSlot, tryAcquireOptimizerSlot } from "@/app/lib/builds/optimizer-slots";
 import { reconstructPresetTree } from "@/app/lib/builds/presets";
 import { presetParts } from "@/app/lib/builds/purchase";
 import { effectivePrice, offerLabel, traderLabel } from "@/app/lib/builds/price";
@@ -29,8 +40,8 @@ import {
   type PartLookup,
 } from "@/app/lib/builds/resolve";
 import { buildShoppingList, formatShoppingList } from "@/app/lib/builds/shopping";
-import { computeStats } from "@/app/lib/builds/stats";
-import { removeMod } from "@/app/lib/builds/tree";
+import { computeStats, isDetailed } from "@/app/lib/builds/stats";
+import { childAt, removeMod } from "@/app/lib/builds/tree";
 import {
   caliberId,
   describeBuild,
@@ -80,8 +91,9 @@ async function runOptimizer(
   deadline: AbortSignal,
   context: ToolContext
 ) {
+  // Nothing wrong with the request: a retryable "busy" error, so callers send it again shortly.
   if (!tryAcquireOptimizerSlot()) {
-    throw new InputError("The optimiser is busy with other builds. Try again in a few seconds.");
+    throw new OptimizerBusyError("The optimiser is busy with other builds. Try again in a few seconds.");
   }
   try {
     return await optimizeBuild(root, lookup, options, { signal: deadline });
@@ -137,6 +149,220 @@ function slotOrRoutes(root: BuildNode, lookup: PartLookup, slotPath: readonly st
   }
 }
 
+/** Kinds of part a build can be searched for across all the mounts that can hold one. */
+const PART_CATEGORIES = ["suppressor", "optic", "red_dot", "holo", "lpvo", "scope"] as const;
+type PartCategory = (typeof PART_CATEGORIES)[number];
+
+const partCategorySchema = z
+  .enum(PART_CATEGORIES)
+  .describe("A kind of part, found anywhere on the build.");
+
+/** What a plain-words query like "red dot" or "silencer" asks for, if it names a kind of part. */
+function categoryFromQuery(query: string | undefined): PartCategory | null {
+  const text = normalizeText(query ?? "").replace(/[^a-z0-9]+/g, " ").trim();
+  if (!text) return null;
+  if (/^(?:red ?dots?|reflex(?: sights?)?|collimators?|red ?dot sights?)$/.test(text)) return "red_dot";
+  if (/^(?:holo|holos|holographic(?: sights?)?)$/.test(text)) return "holo";
+  if (/^(?:lpvos?|low power(?: variable)?(?: optics?| scopes?)?)$/.test(text)) return "lpvo";
+  if (/^(?:scopes?|riflescopes?|magnified(?: optics?| scopes?)?|sniper scopes?)$/.test(text)) return "scope";
+  if (/^(?:optics?|sights?|optical sights?)$/.test(text)) return "optic";
+  if (/^(?:suppressors?|silencers?|sound suppressors?|cans?)$/.test(text)) return "suppressor";
+  return null;
+}
+
+function categoryMatcher(category: PartCategory): (item: BuildItemData) => boolean {
+  switch (category) {
+    case "suppressor":
+      return (item) => isSuppressor(item) && !/barrel/i.test(item.name);
+    case "optic":
+      return (item) => item.sight === "optic" && opticKind(item) !== "special";
+    default:
+      return (item) => opticMatches(item, category);
+  }
+}
+
+// Slots a route may pass through below its first part: the ones mounts and muzzle devices hang in.
+const ROUTE_SLOT = /^mod_(?:scope|mount|muzzle|tactical|sight_rear|sight_front)/;
+// Parts in a route, the wanted part included: rings on a rail on a mount is as deep as it goes.
+const MAX_ROUTE_PARTS = 4;
+const MAX_ROUTE_CANDIDATES = 400;
+
+interface RouteStep {
+  slotPath: string[];
+  item: BuildItemData;
+  priceRUB: number | null;
+}
+
+interface PartRoute {
+  target: BuildItemData;
+  /** Parts to install in order, mounts first and the wanted part last. */
+  steps: RouteStep[];
+  /** The installed part the first step replaces, if any. */
+  replaces: BuildNode | null;
+  /** Null when a part in the route has no price from the sources. */
+  totalPriceRUB: number | null;
+  conflict: string | null;
+}
+
+interface Chain {
+  price: number;
+  priced: boolean;
+  links: { slotId: string; item: BuildItemData }[];
+}
+
+/**
+ * Every way to fit a matching part into the build: straight into a slot, or on the mounts,
+ * rails or muzzle adapters it needs, through any slot of the build (an empty one, or one whose
+ * part the route replaces). Keeps the cheapest route per part.
+ */
+function findPartRoutes(
+  root: BuildNode,
+  lookup: PartLookup,
+  matches: (item: BuildItemData) => boolean,
+  sources: PriceSources,
+  within: string[] | null
+): PartRoute[] {
+  const priceOf = (item: BuildItemData) => effectivePrice(item, sources);
+  const chainMemo = new Map<string, Map<string, Chain>>();
+  // The cheapest chains from inside a part down to each matching part, by its id.
+  const chainsFrom = (item: BuildItemData, depth: number): Map<string, Chain> => {
+    const key = `${item.id}|${depth}`;
+    const known = chainMemo.get(key);
+    if (known) return known;
+    const result = new Map<string, Chain>();
+    chainMemo.set(key, result);
+    if (depth >= MAX_ROUTE_PARTS) return result;
+    for (const slot of item.slots) {
+      if (!ROUTE_SLOT.test(slot.nameId)) continue;
+      for (const id of new Set(slot.allowedItemIds)) {
+        const part = lookup.get(id);
+        if (!isDetailed(part)) continue;
+        const price = priceOf(part);
+        const offer = (chain: Chain) => {
+          const target = chain.links.at(-1)!.item.id;
+          const previous = result.get(target);
+          const better =
+            !previous ||
+            (chain.priced !== previous.priced ? chain.priced : chain.price < previous.price || (chain.price === previous.price && chain.links.length < previous.links.length));
+          if (better) result.set(target, chain);
+        };
+        if (matches(part)) offer({ price: price ?? 0, priced: price !== null, links: [{ slotId: slot.id, item: part }] });
+        else if (part.slots.length && (isCarrier(part, slot.nameId) || slot.nameId.startsWith("mod_muzzle"))) {
+          for (const sub of chainsFrom(part, depth + 1).values()) {
+            offer({
+              price: (price ?? 0) + sub.price,
+              priced: price !== null && sub.priced,
+              links: [{ slotId: slot.id, item: part }, ...sub.links],
+            });
+          }
+        }
+      }
+    }
+    return result;
+  };
+
+  const best = new Map<string, PartRoute>();
+  const consider = (route: PartRoute) => {
+    const previous = best.get(route.target.id);
+    const rank = (entry: PartRoute) => [entry.conflict ? 1 : 0, entry.totalPriceRUB === null ? 1 : 0, entry.replaces ? 1 : 0, entry.totalPriceRUB ?? 0, entry.steps.length];
+    if (!previous) return best.set(route.target.id, route);
+    const [a, b] = [rank(route), rank(previous)];
+    for (let index = 0; index < a.length; index += 1) {
+      if (a[index] !== b[index]) {
+        if (a[index] < b[index]) best.set(route.target.id, route);
+        return;
+      }
+    }
+  };
+  const insideWithin = (path: string[]) =>
+    !within || (path.length >= within.length && within.every((part, index) => path[index] === part));
+  const walk = (node: BuildNode, path: string[]) => {
+    const item = lookup.get(node.itemId);
+    if (!isDetailed(item)) return;
+    for (const slot of item.slots) {
+      const slotPath = [...path, slot.id];
+      const current = childAt(node, slot.id);
+      if (current) walk(current, slotPath);
+      if (!insideWithin(slotPath)) continue;
+      // A route may replace a mount or muzzle device, or an empty slot's nothing; not a part
+      // the gun needs, such as a handguard or a barrel, unless it's the slot asked about.
+      const replaceable = !current || ROUTE_SLOT.test(slot.nameId) || slot.nameId.startsWith("mod_reciever") || (within && within.length === slotPath.length);
+      if (!replaceable) continue;
+      const installed = installedOutside(root, current);
+      for (const id of new Set(slot.allowedItemIds)) {
+        const part = lookup.get(id);
+        if (!isDetailed(part) || part.id === current?.itemId && !matches(part)) continue;
+        const price = priceOf(part);
+        const chains: Chain[] = matches(part)
+          ? [{ price: price ?? 0, priced: price !== null, links: [] }]
+          : part.slots.length
+            ? [...chainsFrom(part, 1).values()].map((sub) => ({ price: (price ?? 0) + sub.price, priced: price !== null && sub.priced, links: sub.links }))
+            : [];
+        for (const chain of chains) {
+          const steps: RouteStep[] = [{ slotPath, item: part, priceRUB: price }];
+          let at = slotPath;
+          for (const link of chain.links) {
+            at = [...at, link.slotId];
+            steps.push({ slotPath: at, item: link.item, priceRUB: priceOf(link.item) });
+          }
+          const conflict = steps.map((step) => conflictReason(step.item, step.slotPath.at(-1)!, installed, lookup)).find(Boolean) ?? null;
+          consider({
+            target: steps.at(-1)!.item,
+            steps,
+            replaces: current ?? null,
+            totalPriceRUB: chain.priced ? chain.price : null,
+            conflict,
+          });
+          if (best.size > MAX_ROUTE_CANDIDATES) return;
+        }
+      }
+    }
+  };
+  walk(root, []);
+  return [...best.values()];
+}
+
+/** Applies a route: installs each of its parts in turn. */
+function installRoute(root: BuildNode, lookup: PartLookup, route: PartRoute) {
+  let current = root;
+  for (const step of route.steps) current = installPart(current, lookup, step.slotPath, step.item.id).root;
+  return current;
+}
+
+/**
+ * The route modify_build installs for a kind of part with no part named: the best stats for the
+ * money among buyable routes without a conflict (a suppressor's recoil and ergonomics; for an
+ * optic, ergonomics and price).
+ */
+function pickRoute(routes: PartRoute[], category: PartCategory): PartRoute | null {
+  const score = (route: PartRoute) => {
+    const parts = route.steps.map((step) => step.item);
+    const ergo = parts.reduce((sum, part) => sum + part.ergonomics, 0);
+    const recoil = parts.reduce((sum, part) => sum - part.recoilModifier * 100, 0);
+    const price = (route.totalPriceRUB ?? 0) / 1000;
+    return category === "suppressor" ? recoil + ergo * 0.4 - price * 0.05 : ergo * 0.5 - price * 0.1;
+  };
+  const usable = routes.filter((route) => !route.conflict && route.totalPriceRUB !== null);
+  const pool = usable.length ? usable : routes.filter((route) => !route.conflict);
+  return pool.toSorted((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+/** A route's parts with the slots they go in, labelled as in the build once they're installed. */
+function describeRoute(root: BuildNode, lookup: PartLookup, route: PartRoute) {
+  let after = root;
+  try {
+    after = installRoute(root, lookup, route);
+  } catch {
+    // Labels fall back to slot ids.
+  }
+  return route.steps.map((step) => ({
+    slotPath: step.slotPath,
+    slot: slotLabel(after, lookup, step.slotPath),
+    name: step.item.name,
+    priceRUB: step.priceRUB,
+  }));
+}
+
 const buyableOnlySchema = z
   .boolean()
   .default(false)
@@ -144,7 +370,23 @@ const buyableOnlySchema = z
 
 const buildChangeSchema = z.discriminatedUnion("action", [
   z
-    .object({ action: z.literal("install"), slotPath: slotPathSchema, item: itemReference.describe("Part id or name.") })
+    .object({
+      action: z.literal("install"),
+      slotPath: slotPathSchema.optional(),
+      item: itemReference.optional().describe("Part id or name."),
+      slot: partCategorySchema.optional(),
+    })
+    .superRefine((change, context) => {
+      if (change.slot) return;
+      if (!change.slotPath) context.addIssue({ code: "custom", path: ["slotPath"], message: "install needs slotPath (or slot, a kind of part)." });
+      if (!change.item) {
+        context.addIssue({
+          code: "custom",
+          path: ["item"],
+          message: `install needs item (a part id or name), or slot (${PART_CATEGORIES.join(", ")}) to pick the best part and its mounts.`,
+        });
+      }
+    })
     .describe("Install a part, replacing what is there and keeping attachments that still fit."),
   z.object({ action: z.literal("remove"), slotPath: slotPathSchema }).describe("Empty a slot."),
   z
@@ -174,12 +416,225 @@ const buildChangeInput = z
     action: z
       .enum(["install", "remove", "fill_required", "set_ammo", "clear_ammo"])
       .describe(
-        "install: put item in slotPath, replacing what is there and keeping attachments that fit. remove: empty slotPath. fill_required: fill empty required slots and an empty magazine slot (only under slotPath, if given) with the cheapest parts. set_ammo: load item. clear_ammo: unload."
+        "install: put item in slotPath, replacing what is there and keeping attachments that fit; or give slot to fit the best buyable one with its mounts (item picks the part, slotPath the place). remove: empty slotPath. fill_required: fill empty required slots and an empty magazine slot (only under slotPath, if given) with the cheapest parts. set_ammo: load item. clear_ammo: unload."
       ),
     slotPath: slotPathSchema.optional(),
     item: itemReference.optional().describe("Part or ammo id or name."),
+    slot: partCategorySchema.optional(),
   })
   .pipe(buildChangeSchema);
+
+/** optimize_build's goals: the optimiser's own names, and the plainer names callers use. */
+const GOALS = {
+  balanced: "balanced",
+  lowest_recoil: "recoil",
+  highest_ergonomics: "ergonomics",
+  cheapest: "cost",
+  recoil: "recoil",
+  ergonomics: "ergonomics",
+  cost: "cost",
+} as const satisfies Record<string, OptimizeGoal>;
+
+// Only the optimiser's names are published, to keep tools/list small; the plainer names still parse.
+const goalSchema = z.preprocess(
+  (goal) => (typeof goal === "string" && goal in GOALS ? GOALS[goal as keyof typeof GOALS] : goal),
+  z.enum(["balanced", "recoil", "ergonomics", "cost"])
+);
+
+const GOAL_SUFFIX = new RegExp(` \\((?:${Object.keys(GOALS).join("|")})\\)$`);
+
+const opticSchema = z
+  .enum(OPTIC_STYLES)
+  .optional()
+  .describe("Unset: DMRs get a scope.");
+
+/** "traders at LL2 (no flea)", for messages about what the price sources allow. */
+function describeSources(prices: { traders: boolean; flea: boolean; barters?: boolean; maxTraderLevel?: number; traderLevels?: Record<string, number> }) {
+  const sources: string[] = [];
+  if (prices.traders) {
+    const level = prices.maxTraderLevel ? ` at LL${prices.maxTraderLevel}` : "";
+    sources.push(`traders${level}${prices.traderLevels && Object.keys(prices.traderLevels).length ? " (with traderLevels)" : ""}`);
+  }
+  if (prices.barters) sources.push("barters");
+  if (prices.flea) sources.push("the flea market");
+  const text = sources.length ? sources.join(" or ") : "any source (all price sources are off)";
+  return prices.flea || !sources.length ? text : `${text} (no flea)`;
+}
+
+/**
+ * A problem line when the weapon or a part can't be bought from the price sources, so the build
+ * has no full price; null when everything is buyable.
+ */
+function unbuyableProblem(
+  description: { weapon: { name: string; priceRUB?: number | null; comesWithWeapon?: unknown }; parts: { name: string; priceRUB: number | null }[] },
+  prices: Parameters<typeof describeSources>[0]
+) {
+  const weaponUnbuyable = description.weapon.priceRUB === null;
+  const parts = [...new Set(description.parts.filter((part) => part.priceRUB === null).map((part) => part.name))];
+  if (!weaponUnbuyable && parts.length === 0) return null;
+  const where = describeSources(prices);
+  const lines: string[] = [];
+  if (weaponUnbuyable) lines.push(`Weapon ${description.weapon.name} isn't buyable from ${where}.`);
+  if (parts.length) lines.push(`${parts.length === 1 ? "This part isn't" : "These parts aren't"} buyable from ${where}: ${parts.join("; ")}.`);
+  return lines.join(" ");
+}
+
+const UNMET_TEXT: Record<UnmetRequirement, (request: { optic?: string; suppressed?: boolean }) => string> = {
+  sights: () => "No usable sights: no optic or iron sights from the price sources fit the build.",
+  optic: ({ optic }) =>
+    optic === "none"
+      ? "An optic stayed on: the build can't aim without one."
+      : `No ${optic ? optic.replace("_", " ") : "magnified"} optic${optic ? "" : " (or red dot)"} from the price sources fits the build${optic ? " within the budget" : ""}; try another optic kind, a bigger budget or more price sources.`,
+  suppressor: () =>
+    "No suppressor from the price sources fits the build within the budget; raise the budget or allow more price sources or trader levels.",
+};
+
+function unmetProblems(result: Pick<OptimizeResult, "unmet">, request: { optic?: string; suppressed?: boolean }) {
+  return result.unmet.map((entry) => UNMET_TEXT[entry](request));
+}
+
+/** get_slot_options for a kind of part: every place in the build it fits, with the mounts it needs. */
+function categoryOptions(
+  build: Awaited<ReturnType<typeof resolveBuild>>,
+  lookup: PartLookup,
+  kind: PartCategory,
+  options: {
+    slotPath: string[] | undefined;
+    query: string | undefined;
+    sortBy: "ergonomics" | "recoil" | "price" | "name";
+    buyableOnly: boolean;
+    limit: number;
+    offset: number;
+    priceSources: PriceSources;
+    limits: Parameters<typeof itemRow>[2];
+  }
+) {
+  const { root } = build;
+  const warnings = [...build.warnings];
+  let within: string[] | null = null;
+  if (options.slotPath) {
+    try {
+      const target = resolveSlotPath(root, lookup, options.slotPath);
+      within = [...target.parentPath, target.slot.id];
+    } catch (error) {
+      if (!(error instanceof SlotNotReachedError)) throw error;
+      warnings.push(`${error.message} Searched the whole build instead.`);
+    }
+  }
+  const matcher = categoryMatcher(kind);
+  let routes = findPartRoutes(root, lookup, matcher, options.priceSources, within);
+  if (within && routes.length === 0) {
+    routes = findPartRoutes(root, lookup, matcher, options.priceSources, null);
+    if (routes.length) warnings.push(`No ${kind.replace("_", " ")} fits under slotPath; these fit elsewhere in the build.`);
+  }
+  if (options.query?.trim()) {
+    const targets = routes.map((route) => route.target);
+    const ids = new Set(filterCatalog(asCatalog(targets), options.query, [], targets.length, targets.length).map((match) => match.id));
+    routes = routes.filter((route) => ids.has(route.target.id));
+  }
+  const rows = routes
+    .map((route) => {
+      const steps = describeRoute(root, lookup, route);
+      const placed = steps.at(-1)!;
+      return {
+        ...itemRow(route.target, options.priceSources, options.limits),
+        slotPath: placed.slotPath,
+        slotLabel: placed.slot,
+        ...(steps.length > 1 ? { via: steps.slice(0, -1) } : {}),
+        totalPriceRUB: route.totalPriceRUB,
+        ...(route.replaces && route.replaces.itemId !== route.target.id ? { replaces: itemName(lookup, route.replaces.itemId) } : {}),
+        ...(route.conflict ? { conflict: route.conflict } : {}),
+        ...(route.replaces?.itemId === route.target.id ? { installed: true as const } : {}),
+        firstSlotPath: route.steps[0].slotPath,
+      };
+    })
+    .filter((row) => !options.buyableOnly || row.totalPriceRUB !== null);
+  if (rows.length === 0) {
+    throw new InputError(
+      `No ${kind.replace("_", " ")}${options.buyableOnly ? " that the price sources sell" : ""} fits this build${options.query ? ` matching "${options.query}"` : ""}.`
+    );
+  }
+  const price = (row: (typeof rows)[number]) => row.totalPriceRUB ?? Number.POSITIVE_INFINITY;
+  const sorted = rows.toSorted((a, b) => {
+    if (options.sortBy === "ergonomics") return b.ergonomics - a.ergonomics || price(a) - price(b);
+    if (options.sortBy === "recoil") return (a.recoilModifierPercent ?? 0) - (b.recoilModifierPercent ?? 0) || price(a) - price(b);
+    if (options.sortBy === "price") return price(a) - price(b);
+    return a.name.localeCompare(b.name);
+  });
+  const optionsPage = page(sorted, options.offset, options.limit);
+  const first = resolveSlotPath(root, lookup, within ?? sorted[0].firstSlotPath);
+  const firstPath = [...first.parentPath, first.slot.id];
+  return {
+    slot: {
+      id: first.slot.id,
+      nameId: first.slot.nameId,
+      name: first.slot.name,
+      label: slotLabel(root, lookup, firstPath),
+      required: first.slot.required,
+      slotPath: firstPath,
+    },
+    category: kind,
+    current: first.current ? itemName(lookup, first.current.itemId) : null,
+    total: sorted.length,
+    options: optionsPage.items.map(({ firstSlotPath: _first, ...row }) => row),
+    nextOffset: optionsPage.nextOffset,
+    note: `Each option lists slotPath (where the part goes) and via (mounts or adapters to install first, in order). modify_build with {"action": "install", "slot": "${kind}", "item": <name>} installs the whole chain.`,
+    ...(warnings.length ? { warnings } : {}),
+  };
+}
+
+/**
+ * When a weapon query like "AK" matches several guns (including prefixes like "AKS-74U"),
+ * narrows to what is actually buyable under `priceSources`. Picks automatically when exactly one
+ * matching gun can be bought, or (with `cheapest`, for a cost build) the cheapest buyable one;
+ * otherwise lists the buyable matches, saying the list is only what these price sources can buy.
+ */
+export function resolveWeaponForPricing(
+  data: Parameters<typeof resolveWeapon>[0],
+  reference: string,
+  priceSources: PriceSources,
+  notes: string[],
+  options: { cheapest?: boolean } = {}
+) {
+  try {
+    return resolveWeapon(data, reference, notes);
+  } catch (error) {
+    if (!(error instanceof InputError) || !/matches several weapons/i.test(error.message)) throw error;
+    const wanted = normalizeText(reference).split(/\s+/).filter(Boolean);
+    if (!wanted.length) throw error;
+    const matches = data.guns.filter((gun) => {
+      const words = `${normalizeText(gun.name)} ${normalizeText(gun.shortName ?? "")}`.split(/\s+/).filter(Boolean);
+      return wanted.every((token) => words.some((word) => word === token || word.startsWith(token)));
+    });
+    if (!matches.length) throw error;
+    const buyable = matches.filter((gun) => {
+      const item = data.lookup.get(gun.id);
+      return item ? effectivePrice(item, priceSources) !== null : false;
+    });
+    if (buyable.length === 1) {
+      notes.push(`"${reference}" matched several weapons; picked ${buyable[0].name} (the only one buyable under these price sources).`);
+      return buyable[0];
+    }
+    if (buyable.length > 1) {
+      const short = (gun: (typeof buyable)[number]) => gun.shortName || gun.name;
+      if (options.cheapest) {
+        const priced = buyable
+          .map((gun) => ({ gun, price: effectivePrice(data.lookup.get(gun.id)!, priceSources) ?? Number.POSITIVE_INFINITY }))
+          .toSorted((left, right) => left.price - right.price || left.gun.name.localeCompare(right.gun.name));
+        const pick = priced[0].gun;
+        notes.push(
+          `"${reference}" matched ${buyable.length} buyable weapons at these levels (${buyable.slice(0, 10).map(short).join(", ")}); picked the cheapest: ${pick.name}. Say so, and that the list is only what these price sources can buy.`
+        );
+        return pick;
+      }
+      const list = buyable.slice(0, 10).map((gun) => gun.name).join("; ");
+      throw new InputError(
+        `Only these ${buyable.length} weapons matching "${reference}" are buyable under these price sources: ${list}. Say the list is filtered to what the player can buy, then pick the obvious one or ask; use a full name or id.`
+      );
+    }
+    throw new InputError(`None of the ${matches.length} weapons matching "${reference}" can be bought under these price sources.`);
+  }
+}
 
 export function registerGunBuilderTools(server: McpServer, context: ToolContext) {
   const define = toolDefiner(server, context);
@@ -299,7 +754,12 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       outputSchema: getSlotOptionsOutput,
       inputSchema: {
         build: buildInputSchema,
-        slotPath: slotPathSchema,
+        slotPath: slotPathSchema.optional().describe('Slots from the weapon down: slot ids, name ids like "mod_muzzle", or names like "Muzzle".'),
+        category: partCategorySchema
+          .optional()
+          .describe(
+            "Find this kind of part anywhere (or under slotPath), with the mounts it needs. So does a query like \"red dot\"."
+          ),
         query: z.string().max(200).optional().describe("Filter parts by name."),
         sortBy: z.enum(["ergonomics", "recoil", "price", "name"]).default("ergonomics"),
         buyableOnly: buyableOnlySchema,
@@ -309,10 +769,29 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         priceSources: priceSourcesSchema,
       },
     },
-    async ({ build: input, slotPath, query, sortBy, buyableOnly, limit, offset, gameMode, priceSources: prices }, { read, noteSubject }) => {
+    async ({ build: input, slotPath, category, query, sortBy, buyableOnly, limit, offset, gameMode, priceSources: prices }, { read, noteSubject }) => {
       const { data, sources: priceSources, limits } = await loadBuildPricing(read, gameMode, prices);
       const build = await resolveBuild(data, await expandBuildInput(context, input));
       noteSubject({ kind: "weapon", id: build.weaponId });
+      const kind = category ?? categoryFromQuery(query);
+      if (kind) {
+        return {
+          gameMode,
+          ...categoryOptions(build, data.lookup, kind, {
+            slotPath,
+            query: category && !categoryFromQuery(query) ? query : undefined,
+            sortBy,
+            buyableOnly,
+            limit,
+            offset,
+            priceSources,
+            limits,
+          }),
+        };
+      }
+      if (!slotPath) {
+        throw new InputError(`get_slot_options needs slotPath, or category (${PART_CATEGORIES.join(", ")}) to search the whole build.`);
+      }
       const target = slotOrRoutes(build.root, data.lookup, slotPath, priceSources);
       const installed = installedOutside(build.root, target.current);
       let candidates = Array.from(new Set(target.slot.allowedItemIds)).flatMap((id) => {
@@ -511,8 +990,39 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       let ammoId = build.ammoId;
       const deadline = optimizerDeadline(context);
       for (const change of changes) {
-        if (change.action === "install") {
-          const installed = installPart(root, data.lookup, change.slotPath, change.item, data.budget);
+        if (change.action === "install" && change.slot) {
+          const kind = change.slot;
+          const matcher = categoryMatcher(kind);
+          let wanted: ((item: BuildItemData) => boolean) | null = null;
+          if (change.item) {
+            const reference = change.item;
+            const named = filterCatalog(asCatalog([...data.lookup.values()].filter(matcher)), reference, [], 50, 50).map((match) => match.id);
+            const ids = new Set(named.length ? [named[0]] : []);
+            if (data.lookup.has(reference.trim())) ids.add(reference.trim());
+            if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`);
+            wanted = (item) => ids.has(item.id);
+          }
+          const within = change.slotPath ? (() => {
+            const target = resolveSlotPath(root, data.lookup, change.slotPath!);
+            return [...target.parentPath, target.slot.id];
+          })() : null;
+          const routes = findPartRoutes(root, data.lookup, wanted ? (item) => matcher(item) && wanted(item) : matcher, priceSources, within);
+          const route = pickRoute(routes, kind);
+          if (!route) {
+            throw new InputError(
+              `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`
+            );
+          }
+          const steps = describeRoute(root, data.lookup, route);
+          root = installRoute(root, data.lookup, route);
+          const via = steps.slice(0, -1).map((step) => `${step.name} in ${step.slot}`);
+          const replaced = route.replaces ? ` (replacing ${itemName(data.lookup, route.replaces.itemId)})` : "";
+          const total = route.totalPriceRUB === null ? "; a part in it has no price from the price sources" : ` for ${formatRoubles(route.totalPriceRUB)} in all`;
+          applied.push(
+            `Installed ${route.target.name} in ${steps.at(-1)!.slot}${via.length ? `, on ${via.join(", then ")}` : ""}${replaced}${total}.`
+          );
+        } else if (change.action === "install") {
+          const installed = installPart(root, data.lookup, change.slotPath!, change.item!, data.budget);
           root = installed.root;
           applied.push(
             `Installed ${installed.part.name} in ${installed.label}${installed.replaced ? ` (replacing ${itemName(data.lookup, installed.replaced.itemId)})` : ""}${installed.conflict ? `. Warning: ${installed.conflict}.` : "."}${installed.note ? ` ${installed.note}` : ""}`
@@ -581,25 +1091,27 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       outputSchema: optimizeBuildOutput,
       inputSchema: {
         build: buildInputSchema,
-        goal: z.enum(["ergonomics", "recoil", "cost"]),
-        budgetRUB: z.number().int().min(0).max(1_000_000_000).optional().describe("Maximum total cost including the weapon."),
+        goal: goalSchema,
+        budgetRUB: z.number().int().min(0).max(1_000_000_000).optional().describe("Total cap incl. weapon."),
         keepInstalledParts: z.boolean().default(false),
         allowUnpriced: z
           .boolean()
           .default(false)
-          .describe("Allow parts the selected sources don't price (not for the cost goal)."),
+          .describe("Allow unpriced parts."),
         minMagazineCapacity: z
           .number()
           .int()
           .min(0)
           .max(1_000)
           .optional()
-          .describe("Smallest magazine allowed; default: the installed one's capacity; 0: any."),
+          .describe("Default: the installed capacity; 0: any."),
         keepSights: z
           .boolean()
           .default(true)
-          .describe("Swap a sight only for one of the same kind (optic, rear, or front)."),
-        slotPath: slotPathSchema.optional().describe("Only optimise this slot and what attaches to it."),
+          .describe("Must aim: optic or irons."),
+        optic: opticSchema,
+        suppressed: z.boolean().optional(),
+        slotPath: slotPathSchema.optional().describe("Only this slot and below."),
         saveTo: saveToSchema,
         gameMode: gameModeSchema,
         priceSources: priceSourcesSchema,
@@ -614,6 +1126,8 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         allowUnpriced,
         minMagazineCapacity,
         keepSights,
+        optic,
+        suppressed,
         slotPath,
         saveTo,
         gameMode,
@@ -624,14 +1138,23 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       const pricing = await loadBuildPricing(read, gameMode, prices);
       const { data, sources: priceSources } = pricing;
       const expanded = await expandBuildInput(context, input);
+      // Resolve weapon name with price-source awareness (e.g. "AK" at LL1 without flea picks AKS-74U).
       // A bare weapon has no sights for keepSights to keep, so the optimiser would drop them all:
       // start from the weapon's default preset when it has one. parts: [] still starts bare.
       const notes: string[] = [];
       const bare = expanded.weapon !== undefined && expanded.preset === undefined && expanded.parts === undefined;
-      const bareWeapon = bare ? resolveWeapon(data, expanded.weapon!, notes) : null;
-      const fromPreset = Boolean(bareWeapon?.defaultPresetId);
-      const build = await resolveBuild(data, fromPreset ? { ...expanded, weapon: bareWeapon!.id, preset: "default" } : expanded);
-      if (fromPreset) build.warnings.unshift(...notes, "Started from the weapon's default preset; pass a preset, or parts ([] for none), to start elsewhere.");
+      const resolvedWeapon = expanded.weapon !== undefined && !expanded.shareLink ? resolveWeaponForPricing(data, expanded.weapon, priceSources, notes, { cheapest: goal === "cost" }) : null;
+      const fromPreset = bare && Boolean(resolvedWeapon?.defaultPresetId);
+      const nextInput = resolvedWeapon
+        ? { ...expanded, weapon: resolvedWeapon.id, ...(fromPreset ? { preset: "default" } : {}) }
+        : expanded;
+      const build = await resolveBuild(data, nextInput);
+      if (notes.length || fromPreset) {
+        build.warnings.unshift(
+          ...notes,
+          ...(fromPreset ? ["Started from the weapon's default preset; pass a preset, or parts ([] for none), to start elsewhere."] : [])
+        );
+      }
       noteSubject({ kind: "weapon", id: build.weaponId });
       const target = slotPath ? resolveSlotPath(build.root, data.lookup, slotPath) : null;
       const bought = await purchaseContext(pricing, build.weaponId);
@@ -639,7 +1162,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
         build.root,
         data.lookup,
         {
-          goal: goal as OptimizeGoal,
+          goal,
           priceSources,
           ...bought,
           budget: budgetRUB ?? null,
@@ -648,6 +1171,8 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           target: target ? { parentPath: target.parentPath, slotId: target.slot.id } : null,
           ammoId: build.ammoId,
           keepSights,
+          ...(optic ? { optic } : {}),
+          ...(suppressed ? { suppressed } : {}),
           ...(minMagazineCapacity === undefined ? {} : { minMagazineCapacity: minMagazineCapacity || null }),
         },
         optimizerDeadline(context),
@@ -657,27 +1182,38 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
       const before = computeStats(build.root, data.lookup, priceSources, ammo, bought);
       const after = computeStats(result.root, data.lookup, priceSources, ammo, bought);
       // Optimising an optimised build replaces the goal in its name instead of stacking another.
-      const name = input.name?.trim() || `${build.name.replace(/ \((?:ergonomics|recoil|cost)\)$/, "")} (${goal})`;
+      const name = input.name?.trim() || `${build.name.replace(GOAL_SUFFIX, "")} (${goal})`;
       const description = await describeBuild(context, pricing, { ...build, root: result.root, name });
-      const overBudget = budgetRUB !== undefined && !result.withinBudget;
       const weapon = data.lookup.get(build.weaponId);
       const weaponPrice = weapon ? effectivePrice(weapon, priceSources) : null;
       const cheapest = Math.round(result.costRUB);
+      const unbuyable = unbuyableProblem(description, prices);
+      // A build that can't be bought from the allowed sources has no honest total to compare.
+      const withinBudget = result.withinBudget && !unbuyable;
+      const overBudget = budgetRUB !== undefined && !result.withinBudget;
+      const problems = [
+        ...(unbuyable ? [unbuyable] : []),
+        ...unmetProblems(result, { optic, suppressed }),
+        ...(result.conflicts > 0 ? [`${result.conflicts} part conflict${result.conflicts === 1 ? "" : "s"} could not be resolved; see conflicts.`] : []),
+        ...(description.problems ?? []),
+      ];
       const saved = saveTo ? await saveBuildTo(context, saveTo, { ...build, root: result.root }) : null;
       return {
         gameMode,
         goal,
         ...(saved ? { saved } : {}),
         changed: result.changed,
-        withinBudget: result.withinBudget,
-        // So callers quote what is left instead of subtracting; 0 when over budget (see notice).
-        ...(budgetRUB === undefined ? {} : { budgetLeftRUB: Math.max(0, budgetRUB - cheapest) }),
-        ...(overBudget
+        withinBudget,
+        // So callers quote what is left instead of subtracting; 0 when over budget (see notice),
+        // and absent when the build can't be bought, since its cost leaves parts out.
+        ...(budgetRUB === undefined || unbuyable ? {} : { budgetLeftRUB: Math.max(0, budgetRUB - cheapest) }),
+        ...(overBudget && !unbuyable
           ? {
               minimumCostRUB: cheapest,
               notice: `The budget of ${formatRoubles(budgetRUB)} can't be met: the cheapest build the optimiser found costs ${formatRoubles(cheapest)}${weaponPrice === null ? "" : ` (the weapon alone costs ${formatRoubles(weaponPrice)})`}. This is that build; raise the budget to at least ${formatRoubles(cheapest)}, or allow more price sources or trader levels.`,
             }
           : {}),
+        ...(unbuyable ? { notice: `${unbuyable} withinBudget is false because costRUB leaves those out.` } : {}),
         remainingConflicts: result.conflicts,
         changes: diffBuildTrees(build.root, result.root, data.lookup)
           .filter((row) => row.status !== "same")
@@ -695,6 +1231,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           verdict: delta.verdict,
         })),
         ...description,
+        problems,
         ...(build.warnings.length ? { warnings: build.warnings } : {}),
       };
     }

@@ -9,6 +9,10 @@ import {
   spawnZones,
 } from "@/app/lib/maps/resolve";
 import { normalizeText } from "@/app/lib/search/normalize-text";
+import { sideOf } from "@/app/lib/maps/compass";
+import { extractAvailability } from "@/app/lib/maps/extract-rules";
+import { lootClusters, resolveLootTypes } from "@/app/lib/maps/loot-classes";
+import { mapCompass, stashSummary } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
@@ -229,18 +233,28 @@ export async function describeMap(
   if (bossQuery) wanted.add("bosses");
   const bosses = wanted.has("bosses") ? describeBosses(config, details, bossQuery) : undefined;
   // A boss that doesn't spawn here: where it does, from the data, so nobody guesses from memory.
-  let bossSearch: { bossElsewhere?: Awaited<ReturnType<typeof bossElsewhere>>; note: string } | null = null;
+  let bossSearch: { bossElsewhere?: Awaited<ReturnType<typeof bossElsewhere>>; mapBosses?: { name: string; spawnChance: number }[]; note: string } | null = null;
   if (bossQuery && bosses && bosses.length === 0) {
     const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, config);
     const names = [...new Set(elsewhere.map((row) => row.bossName))];
     const label = names.length === 1 ? names[0] : bossQuery;
+    // The bosses that do spawn here, with their real chances, so the answer needn't guess them.
+    const mapBosses: { name: string; spawnChance: number }[] = [];
+    for (const row of details.bosses ?? []) {
+      if (!mapBosses.some((entry) => entry.name === row.name && entry.spawnChance === row.spawnChance)) mapBosses.push({ name: row.name, spawnChance: row.spawnChance });
+    }
+    const here = mapBosses.length
+      ? ` Bosses on ${config.name}: ${mapBosses.map((row) => `${row.name} ${percent(row.spawnChance)}`).join(", ")} (mapBosses; quote only these).`
+      : ` No bosses spawn on ${config.name}.`;
     bossSearch = {
       bossElsewhere: elsewhere,
-      note: elsewhere.length
-        ? `${label} does not spawn on ${config.name}. Found on: ${elsewhere
-            .map((row) => `${row.mapName} (${names.length > 1 ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`)
-            .join(", ")}.`
-        : `No boss named "${bossQuery}" spawns on ${config.name} or any other map in ${gameMode} mode.`,
+      mapBosses: mapBosses.slice(0, MAX_BOSSES),
+      note:
+        (elsewhere.length
+          ? `${label} does not spawn on ${config.name}. Found on: ${elsewhere
+              .map((row) => `${row.mapName} (${names.length > 1 ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`)
+              .join(", ")}.`
+          : `No boss named "${bossQuery}" spawns on ${config.name} or any other map in ${gameMode} mode.`) + here,
     };
   } else if (bossQuery && bosses?.length) {
     // Found by an escort's name or an alias: say whose group it is.
@@ -270,6 +284,7 @@ export async function describeMap(
     players: details.players,
     raidDurationMinutes: details.raidDuration,
     levels: getFloorStack(config).map((floor) => floor.name),
+    compass: mapCompass(details),
     layers: getLayerGroups(details).map((group) => ({
       group: group.name,
       options: group.options.map((option) => ({ id: option.id, label: option.label, count: option.count })),
@@ -279,6 +294,8 @@ export async function describeMap(
           extracts: details.extracts.map((extract) => ({
             name: extract.name,
             faction: extract.faction,
+            ...describeAvailability(config, details, extract),
+            side: sideOf(details, extract.position, config),
             ...(extract.transferItem
               ? {
                   requiresItem:
@@ -372,9 +389,28 @@ export async function describeMap(
             ...describePosition(config, container.position),
           })),
           nextLootOffset: lootPage.nextOffset,
+          stashSummary: stashSummary(details),
+          ...(lootContainerTypes.length ? { lootClusters: filteredClusters(details, lootContainerTypes) } : {}),
         }
       : {}),
   };
+}
+
+/** Whether a PMC can count on an extract (extract-rules.ts); scav extracts say nothing. */
+function describeAvailability(config: MapConfig, details: MapDetails, extract: MapDetails["extracts"][number]) {
+  if (extract.faction === "scav") return {};
+  const rule = extractAvailability(config.key, extract, details);
+  return { availability: rule.availability, ...(rule.requires?.length ? { requires: rule.requires } : {}) };
+}
+
+const MAX_LISTED_CLUSTERS = 12;
+
+/** Containers of the types asked for, grouped into named clusters. */
+function filteredClusters(details: MapDetails, references: readonly string[]) {
+  const { typeIds } = resolveLootTypes(details, references);
+  return lootClusters(details, typeIds)
+    .slice(0, MAX_LISTED_CLUSTERS)
+    .map((cluster) => ({ name: cluster.name, count: cluster.count, x: Math.round(cluster.center.x), z: Math.round(cluster.center.z), level: cluster.level }));
 }
 
 /**

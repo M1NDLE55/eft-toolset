@@ -184,10 +184,11 @@ describe("optimiser", () => {
   });
 
   it("keeps sub-parts of a replaced part in matching slots where possible", async () => {
+    // A slot the gun needs filled (a stock, unlike an optional foregrip rail) keeps its part.
     const data = lookup(
       gun([slot("hg", ["hgOld", "hgNew"])]),
-      item("hgOld", { ergonomics: 1, slots: [slot("rail_000", ["fg"], { nameId: "mod_foregrip_000" })] }),
-      item("hgNew", { ergonomics: 6, slots: [slot("rail_new", ["fg"], { nameId: "mod_foregrip_001" })] }),
+      item("hgOld", { ergonomics: 1, slots: [slot("rail_000", ["fg"], { nameId: "mod_stock_000" })] }),
+      item("hgNew", { ergonomics: 6, slots: [slot("rail_new", ["fg"], { nameId: "mod_stock_001" })] }),
       item("fg", { ergonomics: -1 })
     );
     const root: BuildNode = {

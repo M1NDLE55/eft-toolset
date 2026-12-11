@@ -91,6 +91,12 @@ export interface MapBoss {
 
 export interface MapDetails {
   key: string;
+  /**
+   * tarkov.dev's rotation from game coordinates to compass directions, in degrees: 180 means game -z
+   * is north and game -x is east. Absent in older cached data; compass.ts falls back to the map's
+   * display rotation.
+   */
+  coordinateToCardinalRotation?: number | null;
   players: string | null;
   raidDuration: number | null;
   extracts: MapExtract[];

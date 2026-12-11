@@ -12,7 +12,7 @@ const counts = object({ ownedPlans: num, sharedPlans: num, builds: num, itemGrou
 
 export const listLibraryOutput = object({
   builds: list(object({ id: text, name: text, weaponId: text, version: num, allowCopy: bool, url: text })).optional(),
-  itemGroups: list(object({ id: text, name: text, items: num, version: num, allowCopy: bool, url: text })).optional(),
+  itemGroups: list(object({ id: text, name: text, items: num, itemNames: list(text).optional(), version: num, allowCopy: bool, url: text })).optional(),
   raidPlans: list(object({ id: text, name: text, map: text, role: text, relation: text, rev: num, url: text }).nullable()).optional(),
   usage: counts,
   limits: counts,

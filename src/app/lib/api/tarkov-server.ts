@@ -413,6 +413,7 @@ export interface RawMap {
   name?: string;
   players?: string | null;
   raidDuration?: number | null;
+  coordinateToCardinalRotation?: number | null;
   extracts?: {
     id?: string;
     name?: string | null;
@@ -3464,6 +3465,7 @@ function projectMap(
     key,
     players: raw.players ?? null,
     raidDuration: finiteNumber(raw.raidDuration),
+    coordinateToCardinalRotation: finiteNumber(raw.coordinateToCardinalRotation),
     extracts: (raw.extracts ?? []).flatMap((extract) => {
       if (!extract.position || !extract.id) return [];
       return [

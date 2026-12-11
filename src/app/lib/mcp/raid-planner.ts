@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
-import { getQuestList, TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
+import { getQuestDetail, getQuestList, TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
+import { planRun, type RunPlan, type RunQuestTarget, type RunResult } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { getFloorStack } from "@/app/lib/maps/floors";
 import { getLayerGroups } from "@/app/lib/maps/layer-options";
@@ -59,7 +60,8 @@ import {
   withRaidQuests,
   type DocumentKind,
 } from "@/app/lib/maps/plan-kind";
-import { normalizeText } from "@/app/lib/search/normalize-text";
+import { editDistance, nameWords, typoAllowance } from "@/app/lib/search/name-match";
+import { questNameKey } from "@/app/lib/search/quest-name";
 
 // One object with optional fields, rather than a union, publishes the point once per use. It
 // accepts what the union {x, z} | {place} did: coordinates win when both are given, and a
@@ -206,56 +208,163 @@ export const raidQuestsInputSchema = z
   .max(MAX_RAID_QUESTS)
   .describe("Quest names or ids; makes a Raid Briefing.");
 
-type QuestRow = { id: string; name: string; slug: string | null; trader: string | null };
+export type QuestRow = { id: string; name: string; slug: string | null; trader: string | null; maps: readonly string[] };
 
 async function loadQuests(read: Read, gameMode: GameMode): Promise<QuestRow[]> {
   const list = await read(() => getQuestList(gameMode));
-  return list.quests.map((quest) => ({ id: quest.id, name: quest.name, slug: quest.slug, trader: quest.trader }));
+  return list.quests.map((quest) => ({ id: quest.id, name: quest.name, slug: quest.slug, trader: quest.trader, maps: quest.maps ?? [] }));
 }
 
-function questKey(value: string) {
-  return normalizeText(value).replace(/['’]/g, "").replace(/\s+/g, " ").trim();
+/** Punctuation and "Pt. 1" ignored: "Chemical Part 1" is "Chemical - Part 1" exactly. */
+const questKey = questNameKey;
+
+/** Words that say nothing about which quest is meant. */
+const QUEST_FILLER = new Set(["the", "a", "an", "quest", "task", "mission"]);
+
+/** A word reduced to its stem, so "checking" meets "check" and "extortionists" meets "extortionist". */
+function questStem(word: string) {
+  if (word.length > 5 && word.endsWith("ing")) return word.slice(0, -3);
+  if (word.length > 4 && word.endsWith("ed")) return word.slice(0, -2);
+  return word;
 }
 
-/** The one quest a name, slug, or id means; ambiguous and unknown names are problems, with candidates. */
-function matchQuest(quests: QuestRow[], input: string): QuestRow | string {
+/** The words that name a quest, stemmed; numbers are kept whole ("1" tells Part 1 from Parts 2-4). */
+function questStems(value: string) {
+  return nameWords(questNameKey(value)).filter((word) => !QUEST_FILLER.has(word)).map(questStem);
+}
+
+function stemsMeet(given: string, candidate: string) {
+  if (given === candidate) return true;
+  if (/^\d+$/.test(given) || /^\d+$/.test(candidate)) return false;
+  const shorter = given.length <= candidate.length ? given : candidate;
+  const longer = given.length <= candidate.length ? candidate : given;
+  return shorter.length >= 4 && longer.startsWith(shorter);
+}
+
+/** How a quest was found: matched says the name differed from the one given. */
+type QuestMatch = { quest: QuestRow; approximate: boolean };
+
+function listCandidates(input: string, candidates: QuestRow[]) {
+  const listed = candidates.slice(0, 5).map((quest) => `${quest.name}${quest.trader ? ` (${quest.trader}, id ${quest.id})` : ` (id ${quest.id})`}`);
+  return `"${input}" matches several quests: ${listed.join("; ")}${candidates.length > 5 ? `; and ${candidates.length - 5} more` : ""}. Give the id.`;
+}
+
+/**
+ * The one quest a name, slug, or id means; ambiguous and unknown names are problems, with
+ * candidates. Past exact and partial names it forgives: word stems ("Checking" for Background
+ * Check), a missing "The", and close spellings, when one quest stands out, preferring quests on
+ * `mapKey` when several fit.
+ */
+export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): QuestMatch | string {
   const trimmed = input.trim();
   const byId = quests.find((quest) => quest.id === trimmed || quest.slug === trimmed);
-  if (byId) return byId;
+  if (byId) return { quest: byId, approximate: false };
+  const onMap = (candidates: QuestRow[]) => (mapKey ? candidates.filter((quest) => quest.maps.includes(mapKey)) : []);
+  const pick = (candidates: QuestRow[]) => {
+    if (candidates.length === 1) return candidates[0];
+    const local = onMap(candidates);
+    return local.length === 1 ? local[0] : null;
+  };
   const needle = questKey(trimmed);
   const exact = quests.filter((quest) => questKey(quest.name) === needle);
-  if (exact.length === 1) return exact[0];
-  const partial = exact.length ? exact : quests.filter((quest) => questKey(quest.name).includes(needle));
-  if (partial.length === 1) return partial[0];
-  if (partial.length > 1) {
-    const listed = partial.slice(0, 5).map((quest) => `${quest.name}${quest.trader ? ` (${quest.trader}, id ${quest.id})` : ` (id ${quest.id})`}`);
-    return `"${input}" matches several quests: ${listed.join("; ")}${partial.length > 5 ? `; and ${partial.length - 5} more` : ""}. Give the id.`;
+  if (exact.length === 1) return { quest: exact[0], approximate: false };
+  // Whole words first, so "Master Part 1" is Part 1 and not Parts 10-13 too.
+  const containing = exact.length ? exact : quests.filter((quest) => questKey(quest.name).includes(needle));
+  const wholeWords = containing.filter((quest) => ` ${questKey(quest.name)} `.includes(` ${needle} `));
+  const partial = wholeWords.length ? wholeWords : containing;
+  if (partial.length) {
+    const chosen = pick(partial);
+    if (chosen) return { quest: chosen, approximate: questKey(chosen.name) !== needle };
+    return listCandidates(input, partial);
+  }
+  // Word stems: every word given meets a word of the name.
+  const given = questStems(trimmed);
+  if (given.length) {
+    const scored = quests
+      .map((quest) => {
+        const words = questStems(quest.name);
+        const met = given.every((word) => words.some((other) => stemsMeet(word, other)));
+        return { quest, met, share: words.length ? given.length / words.length : 0 };
+      })
+      .filter((entry) => entry.met);
+    if (scored.length) {
+      const chosen = pick(scored.map((entry) => entry.quest));
+      if (chosen) return { quest: chosen, approximate: true };
+      // Of several, the one whose name the words cover best, when it alone covers that much.
+      const best = Math.max(...scored.map((entry) => entry.share));
+      const top = scored.filter((entry) => entry.share === best).map((entry) => entry.quest);
+      const winner = pick(top);
+      if (winner) return { quest: winner, approximate: true };
+      return listCandidates(input, scored.map((entry) => entry.quest));
+    }
+  }
+  // Close spellings of the whole name.
+  const compact = nameWords(trimmed).join("");
+  if (compact.length >= 4) {
+    const allowance = typoAllowance(compact.length);
+    const close = quests
+      .map((quest) => ({ quest, gap: editDistance(compact, nameWords(quest.name).filter((word) => !QUEST_FILLER.has(word)).join(""), allowance) }))
+      .filter((entry) => entry.gap <= allowance);
+    if (close.length) {
+      const nearest = Math.min(...close.map((entry) => entry.gap));
+      const chosen = pick(close.filter((entry) => entry.gap === nearest).map((entry) => entry.quest));
+      if (chosen) return { quest: chosen, approximate: true };
+    }
   }
   return `No quest matches "${input}".`;
 }
 
-/** A matcher for quest names, slugs, and ids in one game mode: a quest, or why none was picked. */
-export async function createQuestMatcher(read: Read, gameMode: GameMode) {
+/** A quest name given that was read as a different one: "Checking" as Background Check. */
+export type MatchedQuest = { input: string; matched: string };
+
+/**
+ * A matcher for quest names, slugs, and ids in one game mode: a quest, or why none was picked.
+ * With mapKey, quests on that map win when a loose name fits several.
+ */
+export async function createQuestMatcher(read: Read, gameMode: GameMode, mapKey?: string) {
   const quests = await loadQuests(read, gameMode);
-  return (input: string): RaidQuest | { problem: string } => {
-    const match = matchQuest(quests, input);
-    return typeof match === "string" ? { problem: match } : { id: match.id, name: match.name, trader: match.trader };
+  return (input: string): (RaidQuest & { matchedFrom?: string }) | { problem: string } => {
+    const match = matchQuest(quests, input, mapKey);
+    if (typeof match === "string") return { problem: match };
+    const { quest, approximate } = match;
+    return { id: quest.id, name: quest.name, trader: quest.trader, ...(approximate ? { matchedFrom: input } : {}) };
   };
 }
 
 /**
  * Resolves quest names, slugs, and ids for a Raid Briefing: unique, in the order given. Every
- * problem is reported at once; nothing is resolved when there are any.
+ * problem is reported at once; nothing is resolved when there are any. Loose matches are pushed
+ * onto `matched` so the caller can say what each name was read as.
  */
-export async function resolveRaidQuests(read: Read, gameMode: GameMode, inputs: readonly string[], where = "quests"): Promise<RaidQuest[]> {
+export async function resolveRaidQuests(
+  read: Read,
+  gameMode: GameMode,
+  inputs: readonly string[],
+  where = "quests",
+  options: { mapKey?: string; matched?: MatchedQuest[]; duplicates?: string[] } = {}
+): Promise<RaidQuest[]> {
   if (inputs.length === 0) return [];
-  const match = await createQuestMatcher(read, gameMode);
+  const match = await createQuestMatcher(read, gameMode, options.mapKey);
   const problems: string[] = [];
   const found: RaidQuest[] = [];
+  // The first name given for each quest, so two different names for one quest can be pointed out.
+  const firstInput = new Map<string, string>();
   inputs.forEach((input, index) => {
     const quest = match(input);
-    if ("problem" in quest) problems.push(`${where}[${index}]: ${quest.problem}`);
-    else if (!found.some((entry) => entry.id === quest.id)) found.push(quest);
+    if ("problem" in quest) {
+      problems.push(`${where}[${index}]: ${quest.problem}`);
+      return;
+    }
+    const { matchedFrom, ...entry } = quest;
+    if (matchedFrom !== undefined && entry.name) options.matched?.push({ input: matchedFrom, matched: entry.name });
+    const shown = input.trim() === entry.id ? (entry.name ?? input.trim()) : input.trim();
+    const earlier = firstInput.get(entry.id);
+    if (earlier === undefined) {
+      firstInput.set(entry.id, shown);
+      found.push(entry);
+    } else if (earlier.toLowerCase() !== shown.toLowerCase()) {
+      options.duplicates?.push(`Both "${earlier}" and "${shown}" matched ${entry.name ?? "the same quest"} (added once).`);
+    }
   });
   if (problems.length) throw new InputError(`Fix ${problems.length === 1 ? "this quest" : "these quests"}:\n- ${problems.join("\n- ")}`);
   return found;
@@ -315,6 +424,101 @@ async function readablePlan(context: ToolContext, link: string) {
       // Note text is compare-and-set: edit_raid_plan's expectRev is this.
       textRevs: Object.fromEntries(Object.values(doc.notes).map((note) => [note.id, Math.max(note.titleRev, note.bodyRev)])),
     },
+  };
+}
+
+// Auto routes: create_raid_plan's auto block plans the route with run-planner.ts.
+
+// Kept small: every client loads tools/list. Route points given with auto become stops it must make.
+export const autoRunSchema = z
+  .object({
+    startSide: z.enum(["north", "south", "east", "west"]).optional(),
+    startPlace: z.string().max(200).optional(),
+    endPlace: z.string().max(200).optional(),
+    loot: z.array(z.string().max(120)).max(20).optional().describe('"stash", "highValue", "quick" or container types.'),
+    avoid: z.array(z.string().max(120)).max(20).optional(),
+    maxDistanceMeters: z.number().max(20_000).optional(),
+    maxStops: z.number().int().max(40).optional(),
+    bothSides: z.boolean().optional(),
+  })
+  .describe("Plans the route from a spawn side to a guaranteed extract via loot and quests; route points become stops.");
+export type AutoRunInput = z.output<typeof autoRunSchema>;
+
+/** Objectives per quest an auto route visits, and spots kept for an objective found at any of several. */
+const MAX_AUTO_OBJECTIVES = 4;
+const MAX_ANY_OF_SPOTS = 12;
+
+/** Where each quest's required objectives are on this map, as run-planner targets; quests without any are listed. */
+async function questTargets(read: Read, gameMode: GameMode, quests: readonly RaidQuest[], config: MapConfig) {
+  const targets: RunQuestTarget[] = [];
+  const unplaced: string[] = [];
+  if (quests.length === 0) return { targets, unplaced };
+  const slugs = new Map((await loadQuests(read, gameMode)).map((quest) => [quest.id, quest.slug]));
+  for (const quest of quests) {
+    const slug = slugs.get(quest.id);
+    let detail: Awaited<ReturnType<typeof getQuestDetail>> = null;
+    try {
+      detail = slug ? await read(() => getQuestDetail(gameMode, slug)) : null;
+    } catch (error) {
+      // Without quest data the run is still planned; the quest is listed as having no positions.
+      if (!(error instanceof TarkovUpstreamError || error instanceof InputError)) throw error;
+    }
+    let placed = 0;
+    for (const objective of detail?.objectives ?? []) {
+      if (objective.optional || placed >= MAX_AUTO_OBJECTIVES) continue;
+      const spots = objective.locations.filter((location) => location.map === config.key).slice(0, MAX_ANY_OF_SPOTS);
+      if (spots.length === 0) continue;
+      placed += 1;
+      const description = objective.description.length > 60 ? `${objective.description.slice(0, 57)}...` : objective.description;
+      targets.push({
+        name: `${quest.name ?? "Quest"}: ${description}`,
+        points: spots.map((spot) => ({
+          x: spot.x,
+          z: spot.z,
+          level: floorAt(config, { x: spot.x, z: spot.z, ...(spot.y !== null ? { y: spot.y } : {}) }).name,
+        })),
+        ...(spots.length > 1 ? { anyOf: true } : {}),
+      });
+    }
+    if (placed === 0) unplaced.push(quest.name ?? quest.id);
+  }
+  return { targets, unplaced };
+}
+
+function runSummary(plan: RunPlan) {
+  return {
+    direction: plan.direction,
+    start: plan.start,
+    extract: plan.extract,
+    distanceMeters: plan.distanceMeters,
+    estimatedWalkMeters: plan.estimatedWalkMeters,
+    maxDistanceMeters: plan.maxDistanceMeters,
+    coverage: plan.coverage,
+    waypoints: plan.waypoints.map((waypoint, index) => ({
+      step: index + 1,
+      label: waypoint.label,
+      x: waypoint.x,
+      z: waypoint.z,
+      level: waypoint.level,
+      ...(waypoint.note ? { note: waypoint.note } : {}),
+    })),
+    legs: plan.legs,
+    ...(plan.skipped.length ? { skipped: plan.skipped } : {}),
+    ...(plan.avoided.length ? { avoided: plan.avoided } : {}),
+  };
+}
+
+/** What create_raid_plan reports about an auto route: the run, the reverse run with bothSides, and why. */
+function autoSummary(run: RunResult, unplaced: readonly string[]) {
+  return {
+    spawnAxis: run.spawnAxis,
+    spawnSides: run.spawnSides,
+    ...(run.sideNote ? { sideNote: run.sideNote } : {}),
+    lootTypes: run.lootTypes,
+    ...(run.unknownLoot.length ? { unknownLoot: run.unknownLoot } : {}),
+    ...(unplaced.length ? { questsWithoutPositions: [...unplaced] } : {}),
+    ...runSummary(run.primary),
+    ...(run.reverse ? { alternateRoute: { ...runSummary(run.reverse), drawnAs: "blue arrow" } } : {}),
   };
 }
 
@@ -412,11 +616,12 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           .optional()
           .describe('Layer ids from get_map_details, such as "extracts:pmc" or "spawns:boss". Default: PMC and shared extracts and transits.'),
         quests: raidQuestsInputSchema.optional(),
+        auto: autoRunSchema.optional(),
         save: z.boolean().default(false).describe("Also save it to the signed-in user's account as a live plan."),
         gameMode: gameModeSchema,
       },
     },
-    async ({ map, name, route, drawings, notes, layers, quests, save, gameMode }, { read, noteSubject }) => {
+    async ({ map, name, route, drawings, notes, layers, quests, auto, save, gameMode }, { read, noteSubject }) => {
       const config = resolveMap(map);
       noteSubject({ kind: "map", id: config.key });
       // Checked before any names are resolved, so an oversized plan costs nothing to refuse.
@@ -429,16 +634,21 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       // Raid Briefing markers given as layers (raid:plan, quest:<id>) are kept, not checked against the map.
       const markerLayers = (layers ?? []).filter(isRaidLayer);
       const questInputs = [...raidQuestIds({ enabledLayers: markerLayers }), ...(quests ?? [])];
-      const raidQuests = await resolveRaidQuests(read, gameMode, questInputs);
+      const matchedQuests: MatchedQuest[] = [];
+      const duplicateQuests: string[] = [];
+      const raidQuests = await resolveRaidQuests(read, gameMode, questInputs, "quests", { mapKey: config.key, matched: matchedQuests, duplicates: duplicateQuests });
       if (raidQuests.length > MAX_RAID_QUESTS) {
         throw new InputError(`A Raid Briefing holds at most ${MAX_RAID_QUESTS} quests; ${raidQuests.length} were given.`);
       }
       // layers: ["raid:plan"] makes a Raid Briefing without quests.
       const isBriefing = markerLayers.includes(RAID_PLAN_LAYER) || raidQuests.length > 0;
-      const needsPlaces = [...route, ...drawings.flatMap((d) => d.points), ...notes.map((n) => n.at)].some(
-        (entry) => "place" in entry
-      );
-      const warnings: string[] = [];
+      const needsPlaces =
+        Boolean(auto) ||
+        [...route, ...drawings.flatMap((d) => d.points), ...notes.map((n) => n.at)].some((entry) => "place" in entry);
+      const warnings: string[] = [
+        ...matchedQuests.map((entry) => `Quest "${entry.input}" was read as ${entry.matched}; say so if another quest was meant.`),
+        ...duplicateQuests,
+      ];
       let details: MapDetails | null = null;
       try {
         details = await loadMapDetails(read, gameMode, config);
@@ -449,7 +659,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       }
       const { toPoint, colorOf, resolvedPlaces, problems, state } = createPlaceResolver(config, details, warnings);
       const available = details ? new Set(getLayerGroups(details).flatMap((group) => group.options.map((option) => option.id))) : null;
-      const enabledLayers = layers
+      let enabledLayers = layers
         ? mapLayers(layers)
         : ["extracts:pmc", "extracts:shared", "transits"].filter((id) => !available || available.has(id));
       const unknownLayers = available ? enabledLayers.filter((id) => !available.has(id)) : [];
@@ -460,7 +670,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         if (++pointsResolved % POINTS_PER_TURN === 0) await betweenItems(context.signal);
         return toPoint(entry, where);
       };
-      const planRoute = [];
+      let planRoute = [];
       for (const [index, entry] of route.entries()) {
         planRoute.push({ id: createId(), position: await resolvePoint(entry, `route[${index}]`) });
       }
@@ -494,9 +704,66 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
           }`
         );
       }
+      let autoName: string | null = null;
+      let autoResult: ReturnType<typeof autoSummary> | null = null;
+      // A loot run that found nothing to loot, with no quests or stops of its own, isn't worth saving.
+      let emptyLootRun = false;
+      if (auto && details) {
+        const { targets, unplaced } = await questTargets(read, gameMode, raidQuests, config);
+        // Route points given with auto are stops it must make, in the order that suits the run.
+        const routeStops: RunQuestTarget[] = planRoute.map((waypoint, index) => {
+          const entry = route[index];
+          const label = "place" in entry ? (resolvedPlaces.find((item) => item.input === entry.place)?.resolved.replace(/ \([^)]*\)$/, "") ?? entry.place) : `Waypoint ${index + 1}`;
+          return { name: label, points: [{ x: waypoint.position.x, z: waypoint.position.z }] };
+        });
+        const run = planRun(details, {
+          start: auto.startPlace ? { place: auto.startPlace } : auto.startSide ? { side: auto.startSide } : {},
+          end: auto.endPlace ? { place: auto.endPlace } : "best_guaranteed",
+          targets: { loot: auto.loot ?? [], quests: [...routeStops, ...targets] },
+          avoid: auto.avoid ?? [],
+          ...(auto.maxDistanceMeters !== undefined ? { maxDistanceMeters: auto.maxDistanceMeters } : {}),
+          ...(auto.maxStops !== undefined ? { maxStops: auto.maxStops } : {}),
+          bothSides: Boolean(auto.bothSides),
+        });
+        const primary = run.primary;
+        planRoute = primary.waypoints.map((waypoint) => ({ id: createId(), position: { x: waypoint.x, z: waypoint.z } }));
+        const room = Math.max(0, PLAN_EDIT_LIMITS.notes - planNotes.length);
+        const autoNotes = [...primary.notes];
+        if (run.reverse) {
+          const reverse = run.reverse;
+          planDrawings.push({
+            id: createId(),
+            kind: "arrow" as const,
+            color: PLAN_COLORS[4],
+            points: reverse.waypoints.map((waypoint) => ({ x: waypoint.x, z: waypoint.z })),
+          });
+          autoNotes.push({
+            at: { x: reverse.start.x, z: reverse.start.z },
+            title: `Reverse run: ${reverse.direction}`.slice(0, MAX_NOTE_TITLE_LENGTH),
+            body: `Blue arrow: ${reverse.start.label} to ${reverse.extract.name} (${reverse.extract.availability}), ${formatDistance(reverse.distanceMeters)}, ${reverse.coverage.summary}.`,
+          });
+          for (const note of reverse.notes) {
+            if (!autoNotes.some((other) => other.title === note.title)) autoNotes.push(note);
+          }
+        }
+        if (autoNotes.length > room) warnings.push(`${autoNotes.length - room} route notes were left out: the plan is full.`);
+        for (const note of autoNotes.slice(0, room)) {
+          planNotes.push({ id: createId(), position: { x: note.at.x, z: note.at.z }, title: note.title, body: note.body.slice(0, PLAN_EDIT_LIMITS.noteBodyLength), color: PLAN_COLORS[0] });
+        }
+        const autoLayers = [...primary.layers, ...(run.reverse?.layers ?? [])].filter((id) => !available || available.has(id));
+        enabledLayers = Array.from(new Set([...enabledLayers, ...autoLayers]));
+        for (const warning of [...primary.warnings, ...(run.reverse?.warnings ?? [])]) if (!warnings.includes(warning)) warnings.push(warning);
+        if (run.sideNote) warnings.push(run.sideNote);
+        if (run.unknownLoot.length) warnings.push(`No loot of these kinds on ${config.name}: ${run.unknownLoot.join(", ")}.`);
+        if (unplaced.length) warnings.push(`No map positions for: ${unplaced.join(", ")}; their objectives aren't route stops.`);
+        const kind = run.lootTypes.length ? (/^\d+\/\d+ stashes /.test(primary.coverage.summary) ? "stash" : "loot") : raidQuests.length ? "quest" : "";
+        autoName = `${config.name}: ${primary.direction}${kind ? ` ${kind} run` : ` to ${primary.extract.name}`}`.slice(0, MAX_PLAN_NAME_LENGTH);
+        autoResult = autoSummary(run, unplaced);
+        emptyLootRun = Boolean(auto.loot?.length) && primary.coverage.totalCount === 0 && raidQuests.length === 0 && route.length === 0;
+      }
       const drawn: RaidPlan = {
         id: createId(),
-        name: name?.trim() || defaultPlanName(config.name, route, resolvedPlaces),
+        name: name?.trim() || autoName || defaultPlanName(config.name, route, resolvedPlaces),
         mapKey: config.key,
         createdAt: now,
         updatedAt: now,
@@ -521,7 +788,11 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       }
       const distance = routeLength(plan.route);
       let saved: { planId: string; planUrl: string } | null = null;
-      if (save) {
+      if (save && emptyLootRun) {
+        warnings.push(
+          `Not saved: ${config.name} has no containers of the kinds asked for (${(auto?.loot ?? []).join(", ")}), so the route has nothing to loot. Offer other loot or a quest briefing instead.`
+        );
+      } else if (save) {
         // The account's caps are tighter than a share link's (§9.3); its limits and hourly rate apply.
         const created = await createAccountPlan(accountEnv(), userOf(context), plan, { kind: "create" });
         saved = { planId: created.planId, planUrl: `${context.origin}${accountPlanPath(created.planId, plan)}` };
@@ -540,6 +811,8 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         quests: raidQuests,
         layers: mapLayers(plan.enabledLayers),
         ...(resolvedPlaces.length ? { resolvedPlaces } : {}),
+        ...(matchedQuests.length ? { matchedQuests } : {}),
+        ...(autoResult ? { auto: autoResult } : {}),
         ...(warnings.length ? { warnings } : {}),
       };
     }

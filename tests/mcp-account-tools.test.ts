@@ -94,6 +94,17 @@ describe("library tools", () => {
     expect(updated.version).toBe(2);
   });
 
+  it("lists item groups' item names with includeItems, for pricing them", async () => {
+    const knight = await agent("knight");
+    await knight.call("save_to_library", { type: "item_group", name: "Loot", items: ["Test Rifle", "Test Mod"] });
+    type Groups = { itemGroups: { name: string; items: number; itemNames?: string[] }[] };
+    const plain = await knight.call<Groups>("list_library", { type: "item_group" });
+    expect(plain.itemGroups).toEqual([expect.objectContaining({ name: "Loot", items: 2 })]);
+    expect(plain.itemGroups[0]).not.toHaveProperty("itemNames");
+    const full = await knight.call<Groups>("list_library", { type: "item_group", includeItems: true });
+    expect(full.itemGroups[0]).toMatchObject({ name: "Loot", items: 2, itemNames: ["Test Rifle", "Test Mod"] });
+  });
+
   it("shares a copy link another agent opens and copies, and needs sign-in for any of it", async () => {
     const knight = await agent("knight");
     const saved = await knight.call<{ id: string }>("save_to_library", { type: "build", build: { weapon: "weapon" }, name: "Shared" });

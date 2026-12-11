@@ -439,9 +439,17 @@ export const getMapDetailsOutput = result({
   players: maybeText,
   raidDurationMinutes: maybeNum,
   levels: list(text),
+  compass: object({
+    northOffsetDeg: num.describe("Degrees clockwise from the top of the drawn map to true north."),
+    spawnAxis: maybeText.describe('The line PMCs spawn along, e.g. "east-west".'),
+    spawnSides: list(text),
+  }).optional(),
   layers: list(object({ group: text, options: list(object({ id: text, label: text, count: num })) })),
   extracts: named({
     faction: text,
+    availability: z.enum(["always", "chance", "conditional"]).optional().describe("For PMCs."),
+    requires: list(text).optional(),
+    side: text.optional(),
     requiresItem: text.optional().describe("Item handed over to extract."),
     switches: list(text).optional().describe("Switches named after the extract; what each does is in switches."),
   }),
@@ -452,6 +460,7 @@ export const getMapDetailsOutput = result({
   bossElsewhere: list(object({ map: text, mapName: text, url: text, bossName: text, spawnChance: num, escorts: num }))
     .optional()
     .describe("With boss, when it doesn't spawn here: the maps it does."),
+  mapBosses: list(object({ name: text, spawnChance: num })).optional().describe("With boss, when it doesn't spawn here: the bosses that do."),
   note: text.optional(),
   areas: named({ source: maybeText }),
   spawnZones: list(
@@ -502,6 +511,19 @@ export const createRaidPlanOutput = result({
       alsoNamed: list(text).optional(),
     })
   ).optional(),
+  matchedQuests: list(object({ input: text, matched: text })).optional(),
+  auto: object({
+    spawnAxis: maybeText,
+    spawnSides: list(text),
+    sideNote: text.optional(),
+    direction: text,
+    extract: object({ name: text, availability: text, x: num, z: num }),
+    distanceMeters: num,
+    coverage: object({ hitCount: num, totalCount: num, summary: text }),
+    waypoints: list(object({ step: num, label: text, x: num, z: num })),
+    legs: list(object({ from: text, to: text, distanceMeters: num, bearing: text })),
+    alternateRoute: object({ direction: text, extract: object({ name: text, availability: text }) }).optional(),
+  }).optional(),
   warnings,
 });
 

@@ -11,10 +11,12 @@ import { mcpPost as POST } from "./mcp-post";
 // Raid Briefings (quests on create_raid_plan and edit_raid_plan, a boss filter on get_map_details) add under 0.5 KB.
 // 68 KB with the five quest tools (about 6 KB; list_quests and get_quest also signed out) and
 // set_allow_copy and duplicate_raid_plan (about 2 KB), plus neededByYou, kind and quests, and bossElsewhere.
+// 70 KB with create_raid_plan's auto route block, optimize_build's balanced goal, optic and suppressed,
+// and part categories on get_slot_options and modify_build (about 1 KB together; signed out too).
 // The budget is for a signed-in caller, who gets the full list; a signed-out caller (only where
 // MCP sign-in is off) gets it without the tools and fields that need an account.
-const TOOL_LIST_BUDGET_BYTES = 68_000;
-const SIGNED_OUT_BUDGET_BYTES = 48_000;
+const TOOL_LIST_BUDGET_BYTES = 70_000;
+const SIGNED_OUT_BUDGET_BYTES = 50_000;
 const TOOL_BUDGET_BYTES = 4_500;
 
 afterEach(() => {

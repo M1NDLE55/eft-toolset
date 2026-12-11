@@ -83,6 +83,8 @@ export interface PersonalQuestNeeds {
   gameMode: GameMode;
   /** Whether the account has quest progress for the mode; without it, every quest counts as open. */
   known: boolean;
+  /** The player's faction; quests only for the other one are left out. Null counts both. */
+  faction: QuestProgress["faction"];
   byItem: ReadonlyMap<string, NeededItem>;
   /** Names of completed quests that needed each item. */
   completedByItem: ReadonlyMap<string, string[]>;
@@ -105,6 +107,7 @@ export function personalQuestNeeds(gameMode: GameMode, list: QuestList, progress
   return {
     gameMode,
     known,
+    faction: progress.faction,
     byItem: new Map(needed.items.map((item) => [item.id, item])),
     completedByItem,
     questName: (id) => graph.byId.get(id)?.name ?? id,
@@ -113,8 +116,8 @@ export function personalQuestNeeds(gameMode: GameMode, list: QuestList, progress
 
 /**
  * neededByYou: what the user still needs of an item, as `needed` counts it but leaving out quests
- * they completed (or failed, or that are for the other faction) and needs whose objective they
- * ticked. Hideout upgrades count in full: hideout levels aren't tracked.
+ * they completed (or failed, or that are only for the other faction, once one is set) and needs
+ * whose objective they ticked. Hideout upgrades count in full: hideout levels aren't tracked.
  */
 export function neededByYou(itemId: string, hideout: readonly { count: number; foundInRaid: boolean }[], personal: PersonalQuestNeeds) {
   const entry = personal.byItem.get(itemId);
@@ -125,6 +128,9 @@ export function neededByYou(itemId: string, hideout: readonly { count: number; f
     personal.known
       ? `Quest counts leave out quests completed in ${personal.gameMode} and objectives ticked off.`
       : `No quest progress is saved for ${personal.gameMode}, so every quest counts.`,
+    personal.faction
+      ? `Only ${personal.faction} and both-faction quests count.`
+      : "No faction is set, so USEC-only and BEAR-only quests both count: ask which they play and save it with update_quest_progress set_faction.",
   ];
   if (forHideout > 0) notes.push(`Hideout upgrades (${forHideout}) count in full: hideout levels aren't tracked, so ask which are built.`);
   return {

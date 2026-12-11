@@ -17,13 +17,15 @@ beforeAll(() => setWikiSnapshotDirectory(writeFixtureSnapshot()));
 
 const USER = "user_dev_knight";
 let durable: ReturnType<typeof durableEnv>;
+/** This test's upstream responses, by resource; a describe's beforeEach can add to them. */
+let fixtures: Record<string, unknown>;
 
 beforeEach(() => {
   clearTarkovResourceCache();
   resetRequestBudgets();
   vi.stubEnv("DEV_AUTH", "1");
   vi.spyOn(console, "info").mockImplementation(() => undefined);
-  const fixtures = createQuestFixtures();
+  fixtures = createQuestFixtures();
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const resource = new URL(String(input)).pathname.split("/").pop()!;
     const fixture = fixtures[resource];
@@ -153,5 +155,74 @@ describe("get_item_prices neededByYou", () => {
     await progress((current) => ({ ...current, completed: ["qa1", "qb2"] }));
     const done = await knight.call<PricesResult>("get_item_prices", { items: ["Test Rifle"] });
     expect(done.rows[0].neededByYou).toMatchObject({ total: 1, forQuests: 0, quests: [], completedQuests: ["Checking"] });
+  });
+});
+
+/**
+ * Three more quests that take Test Rifle (not found in raid): Profit Retention (BEAR only, 30),
+ * Shadow Work (USEC only, 4) and Open Market (both factions, "Any", 2). Checking takes one more.
+ */
+function addFactionQuests() {
+  type Data = { data: Record<string, unknown> };
+  const tasks = (fixtures.tasks as Data).data.tasks as Record<string, unknown>;
+  const quest = (id: string, factionName: string, count: number) => ({
+    id,
+    name: `${id}-name`,
+    normalizedName: id,
+    trader: "trader",
+    minPlayerLevel: 1,
+    factionName,
+    objectives: [{ id: `${id}-give`, type: "giveItem", description: `${id}-give-text`, items: ["weapon"], count, foundInRaid: false }],
+  });
+  Object.assign(tasks, { qbear: quest("qbear", "BEAR", 30), qusec: quest("qusec", "USEC", 4), qany: quest("qany", "Any", 2) });
+  Object.assign((fixtures.tasks_en as Data).data, {
+    "qbear-name": "Profit Retention",
+    "qusec-name": "Shadow Work",
+    "qany-name": "Open Market",
+    "qbear-give-text": "Hand over the rifles",
+    "qusec-give-text": "Hand over the rifles",
+    "qany-give-text": "Hand over the rifles",
+  });
+}
+
+describe("neededByYou by faction", () => {
+  const rifleQuests = async () => {
+    const knight = await agent();
+    const rifle = (await knight.call<ItemResult>("get_item", { item: "Test Rifle" })).neededByYou!;
+    return { ...rifle, names: rifle.quests.map((quest) => quest.name).sort() };
+  };
+
+  beforeEach(() => {
+    addFactionQuests();
+  });
+
+  it("counts both factions' quests while no faction is set", async () => {
+    await progress((current) => ({ ...current, completed: ["qa1"], faction: null }));
+    const rifle = await rifleQuests();
+    expect(rifle.names).toEqual(["Checking", "Open Market", "Profit Retention", "Shadow Work"]);
+    expect(rifle.forQuests).toBe(1 + 30 + 4 + 2);
+    expect(rifle.note).toMatch(/No faction is set, so USEC-only and BEAR-only quests both count/);
+  });
+
+  it("leaves out BEAR-only quests for a USEC player, keeping USEC and both-faction ones", async () => {
+    await progress((current) => ({ ...current, faction: "USEC" }));
+    const rifle = await rifleQuests();
+    expect(rifle.names).toEqual(["Checking", "Open Market", "Shadow Work"]);
+    expect(rifle).toMatchObject({ forQuests: 1 + 4 + 2, forHideout: 1, total: 1 + 4 + 2 + 1 });
+    expect(rifle.note).toMatch(/Only USEC and both-faction quests count/);
+  });
+
+  it("leaves out USEC-only quests for a BEAR player, keeping BEAR and both-faction ones", async () => {
+    await progress((current) => ({ ...current, faction: "BEAR" }));
+    const rifle = await rifleQuests();
+    expect(rifle.names).toEqual(["Checking", "Open Market", "Profit Retention"]);
+    expect(rifle).toMatchObject({ forQuests: 1 + 30 + 2, forHideout: 1, total: 1 + 30 + 2 + 1 });
+  });
+
+  it("never lists the other faction's quests as completed ones", async () => {
+    await progress((current) => ({ ...current, faction: "USEC", completed: ["qusec"] }));
+    const rifle = await rifleQuests();
+    expect(rifle.names).toEqual(["Checking", "Open Market"]);
+    expect(rifle.completedQuests).toEqual(["Shadow Work"]);
   });
 });

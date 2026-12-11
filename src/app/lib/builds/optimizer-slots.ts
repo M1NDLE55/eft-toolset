@@ -10,9 +10,10 @@ const MAX_WAITING = 4;
 /** How long a page render waits for a slot before giving up: well inside its render deadline. */
 const OPTIMIZER_WAIT_MS = 10_000;
 
+/** Every optimiser slot is taken: the same call can succeed in a moment (MCP tools answer it as retryable "busy"). */
 export class OptimizerBusyError extends Error {
-  constructor() {
-    super("The optimiser is busy.");
+  constructor(message = "The optimiser is busy.") {
+    super(message);
     this.name = "OptimizerBusyError";
   }
 }

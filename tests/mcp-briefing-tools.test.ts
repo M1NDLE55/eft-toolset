@@ -10,6 +10,7 @@ import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject, userObject } from "@/app/lib/durable/access";
 import { RAID_PLAN_LAYER } from "@/app/lib/maps/plan-kind";
 import { bossMatches } from "@/app/lib/mcp/map-projection";
+import { matchQuest, type QuestRow } from "@/app/lib/mcp/raid-planner";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
 import { durableEnv } from "./helpers/durable-env";
@@ -247,15 +248,51 @@ describe("account parity tools", () => {
   });
 });
 
+describe("create_raid_plan: duplicates, empty loot runs, quest-only routes", () => {
+  it("says when two names given are the same quest, and adds it once (m4)", async () => {
+    const knight = await agent("knight");
+    const created = await knight.call<{ quests: Quest[]; warnings?: string[] }>("create_raid_plan", { map: "factory", quests: ["Test Task", "Test", "Test Task"] });
+    expect(created.quests.map((quest) => quest.id)).toEqual(["task"]);
+    expect(created.warnings).toContain('Both "Test Task" and "Test" matched Test Task (added once).');
+    // The same name twice is no news.
+    expect(created.warnings?.filter((warning) => warning.startsWith("Both")).length).toBe(1);
+  });
+
+  it("doesn't save a loot run that found nothing to loot, and says why (m6)", async () => {
+    const knight = await agent("knight");
+    const empty = await knight.call<{ planId?: string; waypoints: number; warnings?: string[] }>("create_raid_plan", { map: "factory", auto: { loot: ["stash"] }, save: true });
+    expect(empty.planId).toBeUndefined();
+    expect(empty.warnings).toContainEqual(expect.stringMatching(/^Not saved: Factory has no containers of the kinds asked for \(stash\)/));
+    expect(await knight.call<{ raidPlans: unknown[] }>("list_library", { type: "raid_plan" })).toMatchObject({ raidPlans: [] });
+    // Loot that is there still saves.
+    const crates = await knight.call<{ planId?: string; warnings?: string[] }>("create_raid_plan", { map: "factory", auto: { loot: ["crate"] }, save: true });
+    expect(crates.planId).toEqual(expect.any(String));
+    // A briefing with quests saves even when the loot asked for isn't on the map.
+    const briefing = await knight.call<{ planId?: string }>("create_raid_plan", { map: "factory", quests: ["Test Task"], auto: { loot: ["stash"] }, save: true });
+    expect(briefing.planId).toEqual(expect.any(String));
+  });
+
+  it("routes a quest-only briefing to a guaranteed extract when Knight sends an empty auto block (M2)", async () => {
+    const knight = await agent("knight");
+    const routed = await knight.call<{ planId?: string; kind: string; waypoints: number; auto?: { extract?: { name: string } } }>("create_raid_plan", { map: "factory", quests: ["Test Task"], auto: {}, save: true });
+    expect(routed.kind).toBe("raid");
+    expect(routed.planId).toEqual(expect.any(String));
+    expect(routed.auto?.extract?.name).toEqual(expect.any(String));
+    expect(routed.waypoints).toBeGreaterThan(0);
+  });
+});
+
 describe("get_map_details boss filter", () => {
   it("says where a boss spawns when it isn't on the map asked for", async () => {
     const knight = await agent("knight");
-    const customs = await knight.call<{ bosses: unknown[]; bossElsewhere: { map: string; mapName: string; url: string; bossName: string; spawnChance: number }[]; note: string }>("get_map_details", { map: "customs", boss: "killa" });
+    const customs = await knight.call<{ bosses: unknown[]; bossElsewhere: { map: string; mapName: string; url: string; bossName: string; spawnChance: number }[]; mapBosses: { name: string; spawnChance: number }[]; note: string }>("get_map_details", { map: "customs", boss: "killa" });
     expect(customs.bosses).toEqual([]);
     expect(customs.bossElsewhere).toEqual([
       { map: "interchange", mapName: "Interchange", url: "http://localhost/maps/interchange", bossName: "Killa", spawnChance: 0.33, escorts: 0 },
     ]);
-    expect(customs.note).toBe("Killa does not spawn on Customs. Found on: Interchange (33%).");
+    // The bosses that do spawn on Customs, with their real chances, so nothing is guessed.
+    expect(customs.mapBosses).toEqual([{ name: "Knight", spawnChance: 0.25 }]);
+    expect(customs.note).toBe("Killa does not spawn on Customs. Found on: Interchange (33%). Bosses on Customs: Knight 25% (mapBosses; quote only these).");
 
     const nowhere = await knight.call<{ bossElsewhere: unknown[]; note: string }>("get_map_details", { map: "customs", boss: "Nobody" });
     expect(nowhere.bossElsewhere).toEqual([]);
@@ -284,5 +321,34 @@ describe("get_map_details boss filter", () => {
     expect(bossMatches("Killa", "kill")).toBe(true);
     expect(bossMatches("Killa", "Tagilla")).toBe(false);
     expect(bossMatches("Tagilla", "Killa")).toBe(false);
+  });
+});
+
+describe("briefing quest names with hyphens, punctuation and part numbers", () => {
+  const row = (id: string, name: string, maps: string[] = ["factory"]): QuestRow => ({ id, name, slug: id, trader: "Skier", maps });
+  const quests = [
+    row("c1", "Chemical - Part 1"),
+    row("c2", "Chemical - Part 2"),
+    row("c3", "Chemical - Part 3"),
+    row("c4", "Chemical - Part 4"),
+    ...Array.from({ length: 13 }, (_, index) => row(`g${index + 1}`, `Gunsmith Master - Part ${index + 1}`, [])),
+    row("bc", "Background Check", ["customs"]),
+  ];
+  const matched = (input: string) => {
+    const result = matchQuest(quests, input);
+    return typeof result === "string" ? result : `${result.quest.id}${result.approximate ? " ~" : ""}`;
+  };
+
+  it("matches \"Chemical Part 1\" (and Pt. 1, p.1) to Chemical - Part 1 exactly", () => {
+    for (const input of ["Chemical Part 1", "Chemical - Part 1", "chemical pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical — Part 1"]) expect(matched(input), input).toBe("c1");
+    expect(matched("Chemical Part 4")).toBe("c4");
+  });
+
+  it("keeps numbers in stems and partial names, so Part 1 never meets Parts 10-13", () => {
+    expect(matched("Gunsmith Part 1")).toBe("g1 ~");
+    expect(matched("Gunsmith Part 11")).toBe("g11 ~");
+    expect(matched("Master Part 1")).toBe("g1 ~");
+    expect(matched("Checking")).toBe("bc ~");
+    expect(matched("Chemical")).toMatch(/matches several quests/);
   });
 });
