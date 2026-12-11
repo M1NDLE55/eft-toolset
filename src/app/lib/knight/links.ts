@@ -59,7 +59,7 @@ export class LinkBook {
 
   trust(url: string) {
     const clean = trimUrl(url);
-    if (trustedHost(clean)) this.trusted.add(clean);
+    if (trustedHost(clean) || clean === this.site || clean.startsWith(`${this.site}/`)) this.trusted.add(clean);
   }
 
   /** Placeholders the model sent back in tool arguments, turned back into the real links. */

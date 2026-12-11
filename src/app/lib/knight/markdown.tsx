@@ -33,7 +33,10 @@ export function safeHref(raw: string, options: KnightMarkdownOptions = {}): stri
   }
   if (url.protocol === "https:") return url.href;
   const allowLocalhost = options.allowLocalhost ?? DEV;
-  if (url.protocol === "http:" && allowLocalhost && LOCAL_HOSTS.has(url.hostname)) return url.href;
+  const currentOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  if (url.protocol === "http:" && allowLocalhost && (LOCAL_HOSTS.has(url.hostname) || (currentOrigin && url.origin === currentOrigin))) {
+    return url.href;
+  }
   return null;
 }
 
@@ -41,8 +44,9 @@ export function safeHref(raw: string, options: KnightMarkdownOptions = {}): stri
 function isSiteLink(href: string): boolean {
   if (href.startsWith("/")) return true;
   try {
-    const { hostname } = new URL(href);
-    return SITE_HOST.test(hostname) || LOCAL_HOSTS.has(hostname);
+    const url = new URL(href);
+    const currentOrigin = typeof window !== "undefined" ? window.location.origin : "";
+    return SITE_HOST.test(url.hostname) || LOCAL_HOSTS.has(url.hostname) || (DEV && Boolean(currentOrigin) && url.origin === currentOrigin);
   } catch {
     return false;
   }

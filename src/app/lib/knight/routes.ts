@@ -28,6 +28,7 @@ import {
   inProcessMcp,
   knightApiKey,
   knightLimits,
+  knightOrigin,
   knightToolLabel,
   knightUser,
   publicCard,
@@ -200,7 +201,7 @@ async function runTurn(input: TurnInput) {
     const mcp = inProcessMcp(request, userId);
     const store = new DurablePendingActionStore(user, userId);
     const [stored, player] = await Promise.all([user.knightThread(), readPlayer(env, userId, gameMode)]);
-    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId });
+    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId, site: knightOrigin(request) });
     // The cost and wiki notes belong to the reply of the turn that used those tools.
     restored.session.flags = { buildReturned: false, wikiRan: false };
     const userMessage: KnightDisplayMessage = { id: displayId("u"), role: "user", content: message, createdAt: Date.now() };
