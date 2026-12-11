@@ -1,7 +1,9 @@
-// Knight's API: the saved chat (GET /api/knight), a streamed turn (POST /api/knight/chat), the
-// player's answer to a confirmation card (POST /api/knight/confirm) and New Chat (DELETE).
+// Knight's API: today's chat (GET /api/knight), earlier days one at a time (GET
+// /api/knight/history), a streamed turn (POST /api/knight/chat), the player's answer to a
+// confirmation card (POST /api/knight/confirm) and clearing the chat (DELETE /api/knight).
 import type { Remote } from "@/app/lib/durable/access";
 import type { UserDO } from "@/app/lib/durable/user-do";
+import { clampTzOffset } from "@/app/lib/durable/user-store";
 import { gameModeOf as cookieGameMode } from "@/app/lib/server/page-cache";
 import { platform } from "@/app/lib/server/platform";
 import { bindings, fail, json, limitIp, readJson, requireSameOrigin, route } from "@/app/lib/sharing/server/http";
@@ -14,6 +16,7 @@ import type {
   KnightConfirmRequest,
   KnightConfirmResponse,
   KnightDisplayMessage,
+  KnightHistoryResponse,
   KnightPublicCard,
   KnightQuota,
   KnightSseEvent,
@@ -23,6 +26,7 @@ import { resolveConfirmation } from "./confirm.ts";
 import { runKnight, type KnightRunResult } from "./engine.ts";
 import { normalizeMcpResult } from "./tools.ts";
 import {
+  cachedAssetLookup,
   displayId,
   DurablePendingActionStore,
   inProcessMcp,
@@ -75,6 +79,23 @@ async function pendingCards(store: DurablePendingActionStore): Promise<KnightPub
 
 // ---------- GET /api/knight ----------
 
+/** A whole number of milliseconds since the epoch in the query, or undefined when absent or not one. */
+function queryEpochMs(request: Request, name: string): number | undefined {
+  const raw = new URL(request.url).searchParams.get(name)?.trim();
+  if (!raw || !/^\d{1,16}$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
+function utcMidnight(now = Date.now()) {
+  const date = new Date(now);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+/**
+ * The log from `?since=` (epoch ms; the page sends its local midnight) on, or from today's UTC
+ * midnight without one, with whether anything is older, and the session's state.
+ */
 export function getKnight(request: Request) {
   return route(async () => {
     const session = await requireUser(request);
@@ -83,15 +104,49 @@ export function getKnight(request: Request) {
     const user = knightUser(env, session.userId);
     const gameMode = requestGameMode(request);
     const store = new DurablePendingActionStore(user, session.userId);
-    const [stored, cards, quota, player] = await Promise.all([user.knightThread(), pendingCards(store), user.knightQuota(knightLimits()), readPlayer(env, session.userId, gameMode)]);
-    const display = Array.isArray(stored?.display) ? (stored.display as KnightDisplayMessage[]) : [];
+    const now = Date.now();
+    const given = queryEpochMs(request, "since");
+    const since = given === undefined ? utcMidnight(now) : Math.min(given, now);
+    const rawOffset = new URL(request.url).searchParams.get("tzOffset")?.trim();
+    const tzOffset = rawOffset && /^-?\d{1,4}$/.test(rawOffset) ? Number(rawOffset) : undefined;
+    const [initialPage, cards, quota, player] = await Promise.all([user.knightMessagesSince(since), pendingCards(store), user.knightQuota(knightLimits()), readPlayer(env, session.userId, gameMode)]);
+    // On a fresh day with earlier history, preload the previous active day in the same request so
+    // scrolling up glides smoothly into yesterday instead of snapping abruptly.
+    const page =
+      initialPage.messages.length === 0 && initialPage.hasEarlier && tzOffset !== undefined && Number.isSafeInteger(tzOffset)
+        ? await user.knightPreviousDay(since, tzOffset)
+        : initialPage;
     const body: KnightStateResponse = {
-      messages: withCardStatuses(display, new Set(cards.map((card) => card.actionId))),
+      messages: withCardStatuses(page.messages, new Set(cards.map((card) => card.actionId))),
+      hasEarlier: page.hasEarlier,
       pendingCards: cards,
       quota,
       configured: knightApiKey() !== undefined,
       playerSummary: player.summary,
     };
+    return withSession(json(body), session);
+  });
+}
+
+// ---------- GET /api/knight/history ----------
+
+/**
+ * The latest day with messages before `?before=` (epoch ms), in the player's time zone
+ * (`?tzOffset=`, Date.prototype.getTimezoneOffset's minutes; UTC without one).
+ */
+export function getKnightHistory(request: Request) {
+  return route(async () => {
+    const session = await requireUser(request);
+    await limitIp(request, "web");
+    const before = queryEpochMs(request, "before");
+    if (before === undefined || before <= 0) fail("invalid", "before must be a time in epoch milliseconds.");
+    const rawOffset = new URL(request.url).searchParams.get("tzOffset")?.trim();
+    if (rawOffset && !/^[-+]?\d{1,5}$/.test(rawOffset)) fail("invalid", "tzOffset must be a whole number of minutes.");
+    const tzOffset = clampTzOffset(rawOffset ? Number(rawOffset) : 0);
+    const user = knightUser(bindings(), session.userId);
+    const store = new DurablePendingActionStore(user, session.userId);
+    const [page, cards] = await Promise.all([user.knightPreviousDay(before, tzOffset), pendingCards(store)]);
+    const body: KnightHistoryResponse = { messages: withCardStatuses(page.messages, new Set(cards.map((card) => card.actionId))), hasEarlier: page.hasEarlier };
     return withSession(json(body), session);
   });
 }
@@ -201,9 +256,11 @@ async function runTurn(input: TurnInput) {
     const mcp = inProcessMcp(request, userId);
     const store = new DurablePendingActionStore(user, userId);
     const [stored, player] = await Promise.all([user.knightThread(), readPlayer(env, userId, gameMode)]);
-    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId, site: knightOrigin(request) });
+    // After KNIGHT_IDLE_RESET_MS without a turn, the model starts from a fresh context; the log stays.
+    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId, site: knightOrigin(request), assets: cachedAssetLookup(), player: player.summary });
     // The cost and wiki notes belong to the reply of the turn that used those tools.
     restored.session.flags = { buildReturned: false, wikiRan: false };
+    restored.session.usedFleaBuild = false;
     const userMessage: KnightDisplayMessage = { id: displayId("u"), role: "user", content: message, createdAt: Date.now() };
     // Deltas are sent in order, without holding up the model stream.
     let chain = Promise.resolve();
@@ -227,6 +284,8 @@ async function runTurn(input: TurnInput) {
         ranTools = true;
         queue({ type: "tool", name, label: knightToolLabel(name) });
       },
+      // Cards come from the tools' own data: nothing extra reaches the model.
+      onVisual: (visual) => queue({ type: "visual", visual }),
       signal: signalWithDeadline(request.signal, TURN_DEADLINE_MS),
       site: restored.session.links.site,
     });
@@ -246,9 +305,12 @@ async function runTurn(input: TurnInput) {
       createdAt: Date.now(),
       ...(result.pendingConfirmations.length ? { cards: result.pendingConfirmations.map((card) => publicCard(card)) } : {}),
       ...(toolsUsed.length ? { toolsUsed } : {}),
+      ...(result.visuals.length ? { visuals: result.visuals } : {}),
     };
-    const display = [...restored.display, userMessage, reply];
-    await user.saveKnightThread(serializeSession(restored.session, result.messages, display), lockToken);
+    // Only while this turn still holds the lock: a turn whose chat was cleared meanwhile saves nothing.
+    if (await user.knightAppendMessages([userMessage, reply], lockToken)) {
+      await user.saveKnightThread(serializeSession(restored.session, result.messages), lockToken);
+    }
     const [cards, quota] = await Promise.all([pendingCards(store), user.knightQuota(limits)]);
     await send({ type: "done", message: reply, pendingCards: cards, quota });
   } catch (error) {
@@ -319,21 +381,8 @@ export function postKnightConfirm(request: Request) {
       const cardStatus = RESOLVED_STATUS[status];
       if (cardStatus) {
         systemMessage = { id: displayId("s"), role: "system", content: summary, createdAt: Date.now() };
-        const stored = (await user.knightThread()) as Partial<StoredKnight> | null;
-        const display = (Array.isArray(stored?.display) ? stored.display : []).map((message) =>
-          message.cards?.some((card) => card.actionId === actionId && card.status === "pending")
-            ? { ...message, cards: message.cards.map((card) => (card.actionId === actionId && card.status === "pending" ? { ...card, status: cardStatus, resolutionSummary: summary } : card)) }
-            : message
-        );
-        await user.saveKnightThread(
-          {
-            messages: Array.isArray(stored?.messages) ? stored.messages : [],
-            display: [...display, systemMessage].slice(-200),
-            links: stored?.links ?? { placeholders: [], trusted: [] },
-            flags: stored?.flags ?? {},
-          },
-          lock.lockToken
-        );
+        await user.knightUpdateCardStatus(actionId, cardStatus, summary);
+        await user.knightAppendMessages([systemMessage], lock.lockToken);
       }
       const response: KnightConfirmResponse = { actionId, status, summary, ...(systemMessage ? { systemMessage } : {}), pendingCards: await pendingCards(store) };
       return withSession(json(response), session);

@@ -22,6 +22,184 @@ export interface KnightPublicCard {
   resolutionSummary?: string;
 }
 
+export interface KnightVisualAmmoRound {
+  name: string;
+  shortName: string;
+  damage: number;
+  projectiles: number;
+  penetration: number;
+  armorDamagePercent?: number;
+  priceRUB?: number | null;
+  source?: string | null;
+  fleaBanned?: boolean;
+}
+
+export interface KnightVisualAmmoChart {
+  kind: "ammo_chart";
+  caliber: string;
+  weaponName?: string;
+  url?: string;
+  rounds: KnightVisualAmmoRound[];
+}
+
+export interface KnightVisualItem {
+  kind: "item";
+  name: string;
+  shortName?: string;
+  url?: string;
+  image?: string;
+  slots?: number;
+  fleaPriceRUB?: number | null;
+  fleaNetRUB?: number | null;
+  fleaFeeRUB?: number | null;
+  bestTraderName?: string | null;
+  bestTraderRUB?: number | null;
+  bestSellSource?: string | null;
+  bestSellRUB?: number | null;
+  perSlotRUB?: number | null;
+  change48hPercent?: number | null;
+  fleaStatus?: string | null;
+  neededTotal?: number;
+  neededFir?: number;
+  neededQuests?: string[];
+  completedQuests?: string[];
+  progressKnown?: boolean;
+}
+
+export interface KnightVisualItemListRow {
+  name: string;
+  shortName?: string;
+  url?: string;
+  image?: string;
+  count: number;
+  unitSellRUB?: number | null;
+  lineSellRUB?: number | null;
+  unitBuyRUB?: number | null;
+  lineBuyRUB?: number | null;
+  neededTotal?: number;
+  neededFir?: number;
+}
+
+export interface KnightVisualItemList {
+  kind: "item_list";
+  totalSellRUB?: number | null;
+  totalBuyRUB?: number | null;
+  rows: KnightVisualItemListRow[];
+}
+
+export interface KnightVisualBuildPart {
+  slot: string;
+  name: string;
+  priceRUB?: number | null;
+  source?: string | null;
+  image?: string;
+}
+
+export interface KnightVisualBuild {
+  kind: "build";
+  name: string;
+  weaponName: string;
+  caliber?: string;
+  weaponImage?: string;
+  shareUrl?: string;
+  weaponUrl?: string;
+  costRUB?: number | null;
+  budgetLeftRUB?: number | null;
+  ergonomics?: number | null;
+  recoilVertical?: number | null;
+  recoilHorizontal?: number | null;
+  weightKg?: number | null;
+  ammo?: {
+    name: string;
+    damage?: number | null;
+    penetration?: number | null;
+    priceRUB?: number | null;
+    source?: string | null;
+  };
+  parts: KnightVisualBuildPart[];
+  problems?: string[];
+  requiredTasks?: string[];
+}
+
+export interface KnightVisualWeapon {
+  kind: "weapon";
+  name: string;
+  shortName?: string;
+  caliber?: string;
+  fireRate?: number | null;
+  image?: string;
+  url?: string;
+  ammoPageUrl?: string;
+  ergonomics?: number | null;
+  recoilVertical?: number | null;
+  recoilHorizontal?: number | null;
+  weightKg?: number | null;
+  priceRUB?: number | null;
+}
+
+export interface KnightVisualMapPin {
+  kind: "extract" | "boss" | "transit" | "waypoint";
+  label: string;
+  x: number;
+  z: number;
+  detail?: string;
+}
+
+export interface KnightVisualMap {
+  kind: "map";
+  mapKey: string;
+  mapName: string;
+  title?: string;
+  planKind?: "sketch" | "raid";
+  url?: string;
+  shareUrl?: string;
+  route?: { x: number; z: number }[];
+  pins: KnightVisualMapPin[];
+  bosses?: { name: string; spawnChance: number }[];
+  quests?: { id: string; name: string; trader?: string }[];
+  extractCount?: number;
+  routeDistance?: number | null;
+}
+
+export interface KnightVisualQuest {
+  kind: "quest";
+  name: string;
+  trader?: string;
+  url?: string;
+  minLevel?: number | null;
+  maps?: string[];
+  kappa?: boolean;
+  lightkeeper?: boolean;
+  faction?: string | null;
+  state?: "completed" | "available" | "locked" | "failed" | string;
+  objectives: { description: string; done?: boolean; optional?: boolean }[];
+  neededItems?: { name: string; count: number; fir?: boolean }[];
+}
+
+export interface KnightVisualQuestProgress {
+  kind: "quest_progress";
+  level?: number | null;
+  faction?: string | null;
+  completedCount: number;
+  totalCount?: number | null;
+  availableCount?: number | null;
+  objectivesDoneCount?: number;
+  kappaDone?: number;
+  kappaTotal?: number;
+  availableQuests: { name: string; trader?: string; maps?: string[] }[];
+  url?: string;
+}
+
+export type KnightVisual =
+  | KnightVisualAmmoChart
+  | KnightVisualItem
+  | KnightVisualItemList
+  | KnightVisualBuild
+  | KnightVisualWeapon
+  | KnightVisualMap
+  | KnightVisualQuest
+  | KnightVisualQuestProgress;
+
 export interface KnightDisplayMessage {
   id: string;
   role: "user" | "assistant" | "system";
@@ -29,10 +207,12 @@ export interface KnightDisplayMessage {
   createdAt: number;
   cards?: KnightPublicCard[];
   toolsUsed?: string[];
+  visuals?: KnightVisual[];
 }
 
 export interface KnightStateResponse {
   messages: KnightDisplayMessage[];
+  hasEarlier: boolean;
   pendingCards: KnightPublicCard[];
   quota: KnightQuota;
   configured: boolean;
@@ -43,6 +223,11 @@ export interface KnightStateResponse {
   };
 }
 
+export interface KnightHistoryResponse {
+  messages: KnightDisplayMessage[];
+  hasEarlier: boolean;
+}
+
 export interface KnightChatRequest {
   message: string;
   gameMode?: GameMode;
@@ -50,6 +235,7 @@ export interface KnightChatRequest {
 
 export type KnightSseEvent =
   | { type: "tool"; name: string; label: string }
+  | { type: "visual"; visual: KnightVisual }
   | { type: "delta"; text: string }
   | {
       type: "done";

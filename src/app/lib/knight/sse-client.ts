@@ -75,6 +75,11 @@ export function parseKnightEvent(payload: string): KnightSseEvent | null {
     case "done":
     case "error":
       return value as KnightSseEvent;
+    case "visual": {
+      // A card a tool produced; one without a kind can't be drawn.
+      const visual = (value as { visual?: unknown }).visual;
+      return visual && typeof visual === "object" && typeof (visual as { kind?: unknown }).kind === "string" ? (value as KnightSseEvent) : null;
+    }
     default:
       return null;
   }

@@ -4,3 +4,5 @@ export * from "./links.ts";
 export * from "./confirm.ts";
 export * from "./tools.ts";
 export * from "./engine.ts";
+export * from "./visuals.ts";
+export * from "./visual-merge.ts";

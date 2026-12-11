@@ -10,7 +10,7 @@ import { EDGE_TTL, EDGE_TTL_HEADER } from "./edge-cache";
 import { sharingEndpoint } from "@/app/lib/sharing/server/router";
 import { GET as marketHistoryGet } from "@/app/lib/prices/history-route";
 import { MARKET_HISTORY_PATH } from "@/app/lib/prices/market-history";
-import { deleteKnight, getKnight, postKnightChat, postKnightConfirm } from "@/app/lib/knight/routes";
+import { deleteKnight, getKnight, getKnightHistory, postKnightChat, postKnightConfirm } from "@/app/lib/knight/routes";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -27,6 +27,7 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "/auth/dev-sign-in": { GET: devSignIn },
   "/api/usage": { POST: postUsage },
   "/api/knight": { GET: getKnight, DELETE: deleteKnight },
+  "/api/knight/history": { GET: getKnightHistory },
   "/api/knight/chat": { POST: postKnightChat },
   "/api/knight/confirm": { POST: postKnightConfirm },
   "/api/admin/stats": { GET: getAdminStats },

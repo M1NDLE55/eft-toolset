@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { BucketLimit, RequestBudget } from "@/app/lib/api/rate-limit-store";
+import type { KnightCardStatus, KnightDisplayMessage } from "@/app/lib/knight/api-types";
 import type { FeedMessage, LibraryRecord, Mutation, MutationResult, Origin, Role } from "@/app/lib/sharing/types";
 import { USER_LIMITS, type UserRate } from "./limits";
 import { outcome, outcomeAsync, type Outcome } from "./outcome";
@@ -122,7 +123,7 @@ export class UserDO extends DurableObject<Env> {
     this.store.refund(rate, cost);
   }
 
-  // Knight (the chat agent): quota, the turn lock, the thread and staged actions
+  // Knight (the chat agent): quota, the turn lock, the thread, its message log and staged actions
 
   knightQuota(limits: KnightLimits) {
     return this.store.knightQuota(limits);
@@ -157,6 +158,23 @@ export class UserDO extends DurableObject<Env> {
 
   clearKnight() {
     this.store.clearKnight();
+  }
+
+  knightMessagesSince(sinceMs: number) {
+    return this.store.knightMessagesSince(sinceMs);
+  }
+
+  knightPreviousDay(beforeMs: number, tzOffsetMin: number) {
+    return this.store.knightPreviousDay(beforeMs, tzOffsetMin);
+  }
+
+  knightAppendMessages(messages: KnightDisplayMessage[], lockToken?: string) {
+    this.ensure();
+    return this.store.knightAppendMessages(messages, lockToken);
+  }
+
+  knightUpdateCardStatus(actionId: string, status: KnightCardStatus, resolutionSummary?: string) {
+    return this.store.knightUpdateCardStatus(actionId, status, resolutionSummary);
   }
 
   knightActionPut(row: KnightActionRow) {

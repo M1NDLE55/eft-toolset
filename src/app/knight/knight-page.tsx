@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, CircleAlert, Clock, Radio, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type RefObject, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { ArrowDown, CircleAlert, Clock, X } from "lucide-react";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { useHydrated } from "@/app/lib/storage/use-store";
 import { useGameMode } from "@/components/game-mode/context";
 import { KnightComposer } from "@/app/components/knight/composer";
 import { KnightGate, KnightLoadError, KnightUnconfigured } from "@/app/components/knight/knight-gate";
-import { KnightHeader } from "@/app/components/knight/knight-header";
-import { KnightMessageLog } from "@/app/components/knight/message-log";
-import { knightResetTime, useKnightChat, type KnightNotice } from "@/app/components/knight/use-knight-chat";
+import { KnightCallSign, KnightStatusBar } from "@/app/components/knight/knight-header";
+import { knightDayLabel, KnightMessageLog } from "@/app/components/knight/message-log";
+import { knightResetTime, startOfToday, useKnightChat, type KnightNotice } from "@/app/components/knight/use-knight-chat";
 import { PAGE_MAIN } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
 
@@ -33,21 +33,28 @@ const STARTERS = [
 /**
  * Keeps the log on the newest message while the player is at the bottom, and lets go as soon as
  * they scroll up to read (growing content never scrolls by itself, so only the player moves it up).
+ * The signature follows the newest message, so earlier days loading in above never pull it down.
  */
-function useStickToBottom(signature: string) {
+function useStickToBottom(signature: string, ready: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
   const lastTop = useRef(0);
   const placed = useRef(false);
   const [away, setAway] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
-    if (!element || !stuck.current) return;
-    // The first time there is something to show, jump; after that, glide.
-    element.scrollTo({ top: element.scrollHeight, behavior: placed.current ? "smooth" : "auto" });
-    placed.current = true;
-  }, [signature]);
+    if (!ready || !element || !stuck.current) return;
+    // First ready paint jumps straight to the bottom before paint (e.g. landing on Today with
+    // yesterday preloaded above); subsequent updates glide smoothly.
+    if (!placed.current) {
+      element.scrollTop = element.scrollHeight;
+      lastTop.current = element.scrollTop;
+      placed.current = true;
+      return;
+    }
+    element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
+  }, [signature, ready]);
 
   const onScroll = () => {
     const element = ref.current;
@@ -71,6 +78,113 @@ function useStickToBottom(signature: string) {
   };
 
   return { ref, onScroll, away, jump };
+}
+
+/** How far (px) the log must sit from the top for scrolling up to fetch the day before. */
+const EARLIER_TOP_PX = 24;
+/** How far a touch must drag down at the top of a log too short to scroll. */
+const EARLIER_PULL_PX = 36;
+
+/**
+ * Fetches the day before as the player reaches the top of the log: by scrolling, or (when today's
+ * chat is too short to scroll at all) with an upward wheel or a downward pull at the top. The rows
+ * that arrive go in above without moving what the player is reading.
+ */
+function useEarlierOnTop(
+  ref: RefObject<HTMLDivElement | null>,
+  chat: Pick<ReturnType<typeof useKnightChat>, "messages" | "hasEarlier" | "loadingEarlier" | "loadEarlier">,
+  enabled: boolean,
+  freshDay: boolean
+) {
+  const anchor = useRef<{ height: number; top: number } | null>(null);
+  const edges = useRef<{ first?: string; last?: string }>({});
+  const touchStart = useRef<number | null>(null);
+  const wasReadyFresh = useRef(enabled && freshDay);
+  const suppressScrollUntil = useRef(0);
+
+  const first = chat.messages[0]?.id;
+  const last = chat.messages[chat.messages.length - 1]?.id;
+
+  // Leaving a ready fresh-day welcome shrinks the scroll area; ignore any layout-shrink scroll event
+  // from that transition so we don't fetch an extra older day just because the player sent a message.
+  useLayoutEffect(() => {
+    const readyFresh = enabled && freshDay;
+    if (wasReadyFresh.current && enabled && !freshDay) suppressScrollUntil.current = Date.now() + 200;
+    wasReadyFresh.current = readyFresh;
+  }, [enabled, freshDay]);
+
+  // Before paint: if rows went in above (the oldest changed, the newest didn't), shift by exactly
+  // what was added so the view holds still.
+  useLayoutEffect(() => {
+    const previous = edges.current;
+    edges.current = { first, last };
+    const element = ref.current;
+    const saved = anchor.current;
+    if (element && saved && last !== undefined && first !== previous.first && last === previous.last) {
+      element.scrollTop = saved.top + (element.scrollHeight - saved.height);
+      anchor.current = null;
+    }
+    if (!chat.loadingEarlier) anchor.current = null;
+  }, [ref, first, last, chat.loadingEarlier]);
+
+  const trigger = () => {
+    const element = ref.current;
+    if (!enabled || !element || !chat.hasEarlier || chat.loadingEarlier) return;
+    anchor.current = { height: element.scrollHeight, top: element.scrollTop };
+    void chat.loadEarlier();
+  };
+
+  const onScroll = () => {
+    const element = ref.current;
+    if (!element || Date.now() < suppressScrollUntil.current) return;
+    // In a real browser, a container that doesn't overflow only fires scroll on layout shrink;
+    // upward wheel and touch pull handle loading earlier days there.
+    if (element.clientHeight > 0 && element.scrollHeight <= element.clientHeight) return;
+    if (element.scrollTop <= EARLIER_TOP_PX) trigger();
+  };
+
+  const onWheel = (event: ReactWheelEvent<HTMLElement>) => {
+    if (event.deltaY < 0 && (ref.current?.scrollTop ?? 0) <= 2) trigger();
+  };
+
+  const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    touchStart.current = (ref.current?.scrollTop ?? 0) <= 2 ? (event.touches[0]?.clientY ?? null) : null;
+  };
+
+  const onTouchMove = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    const y = event.touches[0]?.clientY;
+    if (start === null || y === undefined || (ref.current?.scrollTop ?? 0) > 2) return;
+    if (y - start > EARLIER_PULL_PX) {
+      touchStart.current = null;
+      trigger();
+    }
+  };
+
+  const onTouchEnd = () => {
+    touchStart.current = null;
+  };
+
+  return { onScroll, onWheel, onTouchStart, onTouchMove, onTouchEnd };
+}
+
+/**
+ * The top of the log while there are earlier days: an empty slot that holds its height (so nothing
+ * shifts when it lights up), then a quiet "Earlier messages" while they load. Never a button: the
+ * player only has to scroll up.
+ */
+function EarlierSlot({ loading, failed }: { loading: boolean; failed: boolean }) {
+  return (
+    <div className="flex h-7 items-start justify-center">
+      {loading ? (
+        <p role="status" className="flex items-center gap-2 text-3xs uppercase tracking-widest text-ink-dim">
+          <span className="size-1.5 animate-pulse bg-accent" aria-hidden /> Earlier messages
+        </p>
+      ) : failed ? (
+        <p className="text-3xs uppercase tracking-widest text-ink-faint">Earlier messages unavailable. Scroll up to retry</p>
+      ) : null}
+    </div>
+  );
 }
 
 function NoticeBar({ notice, onDismiss }: { notice: KnightNotice; onDismiss: () => void }) {
@@ -102,19 +216,32 @@ function NoticeBar({ notice, onDismiss }: { notice: KnightNotice; onDismiss: () 
   );
 }
 
-function EmptyChat({ onPick, disabled }: { onPick: (prompt: string) => void; disabled: boolean }) {
+function EmptyChat({
+  onPick,
+  disabled,
+  hasAbove = false,
+  dayLabel,
+}: {
+  onPick: (prompt: string) => void;
+  disabled: boolean;
+  /** Earlier days are preloaded above, so fill the viewport below them and separate with today's date rule. */
+  hasAbove?: boolean;
+  dayLabel: string;
+}) {
   return (
-    <div className="flex flex-col gap-5 py-6">
-      <div className="flex items-start gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
-          <Radio className="size-4" aria-hidden />
-        </span>
-        <div className="flex flex-col gap-1">
-          <span className="text-3xs font-bold uppercase tracking-widest text-accent-hi">Knight · Intel</span>
-          <p className="text-sm leading-relaxed text-ink-body">
-            Knight on the line. Tell me what you&apos;re hunting, what&apos;s in your stash, or where you&apos;re dropping in.
-          </p>
+    <div className={cn("knight-column mx-auto flex w-full max-w-4xl flex-col gap-5", hasAbove ? "mt-6 min-h-full pt-1 pb-6" : "py-6")}>
+      {hasAbove && (
+        <div role="separator" aria-label={dayLabel} className="flex items-center gap-3 text-3xs uppercase tracking-widest tabular-nums text-ink-faint">
+          <span className="h-px flex-1 bg-line/70" aria-hidden />
+          <span aria-hidden>{dayLabel}</span>
+          <span className="h-px flex-1 bg-line/70" aria-hidden />
         </div>
+      )}
+      <div className="flex flex-col gap-3">
+        <KnightCallSign />
+        <p className="text-sm leading-relaxed text-ink-body">
+          Knight on the line. Tell me what you&apos;re hunting, what&apos;s in your stash, or where you&apos;re dropping in.
+        </p>
       </div>
       <div className="flex flex-col gap-2">
         <h2 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Try</h2>
@@ -125,7 +252,7 @@ function EmptyChat({ onPick, disabled }: { onPick: (prompt: string) => void; dis
                 type="button"
                 disabled={disabled}
                 onClick={() => onPick(prompt)}
-                className="border border-line-2 bg-raised px-3 py-2 text-left text-xs text-ink-strong transition-colors hover:border-accent hover:bg-accent-wash hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+                className="border border-line/80 bg-transparent px-3 py-2 text-left text-xs text-ink-soft transition-colors hover:border-accent-line hover:bg-accent-wash/50 hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
               >
                 {prompt}
               </button>
@@ -141,9 +268,18 @@ function KnightChatView() {
   const { gameMode } = useGameMode();
   const chat = useKnightChat({ enabled: true, gameMode });
   const [draft, setDraft] = useState("");
+  const ready = chat.load.status === "ready";
+  const streaming = chat.streaming !== null;
+  const todayStart = startOfToday();
+  const hasTodayMessages = chat.messages.some((message) => message.createdAt >= todayStart);
+  const freshDay = !hasTodayMessages && chat.pendingCards.length === 0 && !streaming;
+
   const { ref: logRef, onScroll: onLogScroll, away, jump } = useStickToBottom(
-    `${chat.messages.length}:${chat.streaming ? `${chat.streaming.text.length}:${chat.streaming.toolLabel ?? ""}` : "-"}:${chat.notice?.title ?? ""}:${chat.pendingCards.length}`
+    `${freshDay ? "fresh" : "active"}:${chat.messages[chat.messages.length - 1]?.id ?? "-"}:${chat.streaming ? `${chat.streaming.text.length}:${chat.streaming.toolLabel ?? ""}` : "-"}:${chat.notice?.title ?? ""}:${chat.pendingCards.length}`,
+    ready
   );
+
+  const earlier = useEarlierOnTop(logRef, chat, ready && chat.configured, freshDay);
 
   if (chat.load.status === "unauthorized") {
     return (
@@ -155,15 +291,12 @@ function KnightChatView() {
     );
   }
 
-  const ready = chat.load.status === "ready";
-  const streaming = chat.streaming !== null;
   const dailyExhausted = chat.quota?.remainingDaily === 0;
   const blockedReason = dailyExhausted
     ? "Daily limit reached. Knight's back after the reset"
     : chat.coolingDown
       ? "Radio cooling down"
       : null;
-  const empty = chat.messages.length === 0 && chat.pendingCards.length === 0 && !streaming;
 
   const send = (text: string) => {
     setDraft("");
@@ -174,51 +307,80 @@ function KnightChatView() {
   };
 
   return (
-    <main className="flex h-[calc(100dvh-var(--shell-top))] min-h-[30rem] min-w-0 flex-1 justify-center bg-base sm:px-4">
-      <div className="flex min-h-0 w-full max-w-4xl flex-col border-line bg-well sm:border-x">
-        <KnightHeader
-          gameMode={gameMode}
-          playerSummary={chat.playerSummary}
-          quota={chat.quota}
-          canClear={ready && chat.configured && (chat.messages.length > 0 || chat.pendingCards.length > 0)}
-          clearing={chat.clearing}
-          onClear={() => void chat.clear()}
-        />
+    <main className="knight-chat-shell relative flex h-[calc(100dvh-var(--shell-top))] min-h-0 min-w-0 shrink-0 flex-col">
+      <div aria-hidden className="knight-glass-backdrop pointer-events-none absolute inset-x-0 hidden px-4 sm:px-6">
+        <div className="knight-glass-sheet mx-auto h-full w-full max-w-4xl" />
+      </div>
 
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div ref={logRef} onScroll={onLogScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
-            {chat.load.status === "loading" && (
+      {!freshDay && <h1 className="sr-only">Knight</h1>}
+
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        <div
+          ref={logRef}
+          onScroll={() => {
+            onLogScroll();
+            earlier.onScroll();
+          }}
+          onWheel={earlier.onWheel}
+          onTouchStart={earlier.onTouchStart}
+          onTouchMove={earlier.onTouchMove}
+          onTouchEnd={earlier.onTouchEnd}
+          data-knight-scroll
+          className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
+        >
+          {ready && chat.configured && (chat.hasEarlier || chat.loadingEarlier) && (
+            <div className="knight-column mx-auto w-full max-w-4xl">
+              <EarlierSlot loading={chat.loadingEarlier} failed={chat.earlierFailed} />
+            </div>
+          )}
+          {chat.load.status === "loading" && (
+            <div className="knight-column mx-auto w-full max-w-4xl">
               <p role="status" className="flex items-center gap-2 py-6 text-2xs uppercase tracking-widest text-ink-low">
                 <span className="size-2 animate-pulse bg-accent" aria-hidden /> Raising Knight on the radio…
               </p>
-            )}
-            {chat.load.status === "error" && <KnightLoadError message={chat.load.message} onRetry={chat.retry} />}
-            {ready && !chat.configured && <KnightUnconfigured />}
-            {ready && chat.configured && (empty ? <EmptyChat onPick={send} disabled={Boolean(blockedReason)} /> : null)}
-            {ready && (chat.messages.length > 0 || chat.pendingCards.length > 0 || streaming) && (
+            </div>
+          )}
+          {chat.load.status === "error" && (
+            <div className="knight-column mx-auto w-full max-w-4xl">
+              <KnightLoadError message={chat.load.message} onRetry={chat.retry} />
+            </div>
+          )}
+          {ready && !chat.configured && (
+            <div className="knight-column mx-auto w-full max-w-4xl">
+              <KnightUnconfigured />
+            </div>
+          )}
+          {ready && (chat.messages.length > 0 || chat.pendingCards.length > 0 || streaming) && (
+            <div className="knight-column mx-auto w-full max-w-4xl">
               <KnightMessageLog
                 messages={chat.messages}
                 pendingCards={chat.pendingCards}
                 cardUpdates={chat.cardUpdates}
                 busyCards={chat.busyCards}
                 streaming={chat.streaming}
+                forceDayDividers={freshDay}
                 onDecide={(actionId, decision) => void chat.confirm(actionId, decision)}
               />
-            )}
-          </div>
-          {away && (
-            <button
-              type="button"
-              onClick={jump}
-              className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 border border-accent-line bg-panel px-3 py-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi shadow-lg transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <ArrowDown className="size-3.5" aria-hidden /> Latest
-            </button>
+            </div>
+          )}
+          {ready && chat.configured && freshDay && (
+            <EmptyChat onPick={send} disabled={Boolean(blockedReason)} hasAbove={chat.messages.length > 0} dayLabel={knightDayLabel(todayStart)} />
           )}
         </div>
+        {away && (
+          <button
+            type="button"
+            onClick={jump}
+            className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 border border-accent-line bg-panel px-3 py-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi shadow-lg transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <ArrowDown className="size-3.5" aria-hidden /> Latest
+          </button>
+        )}
+      </div>
 
-        {ready && chat.configured && (
-          <div className="flex flex-col gap-2 border-t border-line bg-panel px-4 pt-3 pb-3">
+      {ready && chat.configured && (
+        <div className="knight-composer-bar relative z-10 shrink-0 px-4 pt-2 pb-4 sm:px-6">
+          <div className="knight-column mx-auto flex w-full max-w-4xl flex-col gap-2">
             {chat.notice && <NoticeBar notice={chat.notice} onDismiss={chat.dismissNotice} />}
             {dailyExhausted && chat.quota && !chat.notice && (
               <p className="text-xs text-amber-300">
@@ -234,10 +396,11 @@ function KnightChatView() {
               streaming={streaming}
               blockedReason={blockedReason}
               locked={dailyExhausted}
+              meta={<KnightStatusBar gameMode={gameMode} playerSummary={chat.playerSummary} quota={chat.quota} />}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -248,12 +411,22 @@ export function KnightPage() {
 
   if (hydrated && signedIn) return <KnightChatView />;
 
-  // Signed out, or the static page before it starts in the browser (no sign-in button until it
-  // knows, so a signed-in player doesn't see one flash past).
+  if (!hydrated) {
+    return (
+      <main className={PAGE_MAIN}>
+        <div className="flex w-full max-w-4xl flex-col py-6">
+          <p role="status" className="flex items-center gap-2 text-2xs uppercase tracking-widest text-ink-low">
+            <span className="size-2 animate-pulse bg-accent" aria-hidden /> Raising Knight on the radio…
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className={PAGE_MAIN}>
       <div className="flex w-full max-w-4xl flex-col">
-        <KnightGate pending={!hydrated} />
+        <KnightGate />
       </div>
     </main>
   );

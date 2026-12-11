@@ -2,10 +2,14 @@
 // from the player's toggle, never from the model. Every MCP call goes through the confirmation
 // gate (confirm.ts): destructive ones become cards and do not run.
 import { MAX_RAID_QUESTS } from "../maps/plan-kind.ts";
+import { stripPlaceAnnotation } from "../maps/place-label.ts";
 import type { ConfirmationCard } from "../mcp/action-policy.ts";
+import type { KnightVisual } from "./api-types.ts";
 import { gatedCall, MemoryPendingActionStore, resolveConfirmation, type McpCaller, type PendingActionStore, type PendingResult } from "./confirm.ts";
 import { LinkBook, longLinkKind, rewriteDevOrigins, URL_PATTERN } from "./links.ts";
 import type { GameMode } from "./prompt.ts";
+import { addVisual } from "./visual-merge.ts";
+import { extractVisual, sanitizeVisuals, type KnightAssetLookup } from "./visuals.ts";
 
 export { MemoryPendingActionStore, resolveConfirmation };
 export type { McpCaller, PendingActionStore, PendingResult };
@@ -26,6 +30,8 @@ const fn = (name: string, description: string, properties: Record<string, Schema
 
 const EDIT_OPS = ["add_waypoint", "move_waypoint", "delete_waypoint", "add_note", "move_note", "set_note_text", "delete_note", "delete_drawing", "show_layer", "hide_layer", "rename", "add_quest", "remove_quest"] as const;
 const RECORD_TYPES = ["build", "item_group", "raid_plan"] as const;
+const OPTICS = ["none", "red_dot", "holo", "lpvo", "scope"] as const;
+const SIDES = ["north", "south", "east", "west"] as const;
 
 export const KNIGHT_TOOLS = [
   fn("get_item", "One item: flea/trader prices, best sell, flea fee, per slot, 48h change, quest and hideout needs (FIR counts), neededByYou.", {
@@ -35,30 +41,35 @@ export const KNIGHT_TOOLS = [
   fn("price_items", "Several items with counts: per row and overall totalRUB (sell) and buyTotalRUB (cost), neededByYou. Quote totals; never add or multiply.", {
     items: { type: "array", items: { type: "object", properties: { item: str(), count: int() }, required: ["item", "count"], additionalProperties: false } },
   }, ["items"]),
-  fn("build_gun", "Builds, prices and loads buyable ammo on a gun (or changes a saved build); returns stats, parts, problems, link. saveName saves it new; overwriteBuildId replaces a saved build (needs the player's confirmation).", {
+  fn("build_gun", "Builds, prices and loads buyable ammo on a gun (or changes a saved build); returns stats, parts, problems, withinBudget, link. saveName saves it new; overwriteBuildId replaces a saved build (needs the player's confirmation).", {
     weapon: str(),
-    goal: oneOf(["lowest_recoil", "best_ergonomics", "cheapest"]),
+    goal: oneOf(["balanced", "recoil", "ergonomics", "cost"]),
     budgetRUB: intOrNull("Total cap, e.g. 300000; null if none."),
-    traderLevel: intOrNull("All traders' LL 1-4; null if none."),
+    traderLevel: intOrNull("All traders' LL 1-4; null: any. Omit: by player level."),
+    flea: bool("false: traders only. Omit: by player level."),
+    suppressed: bool(),
+    optic: oneOf(OPTICS),
     ammo: str("Only if the player named one."),
-    base: str("Saved build name or build link to start from."),
-    changes: { type: "array", items: { type: "object", properties: { action: oneOf(["install", "remove", "set_ammo"]), slot: str(), item: str() }, required: ["action"], additionalProperties: false }, description: "Edit base instead of optimising." },
+    base: str("Saved build or link; changes without it edit the last build."),
+    changes: { type: "array", items: { type: "object", properties: { action: oneOf(["install", "remove", "set_ammo"]), slot: str("Slot or suppressor, red dot, holo, scope (no item needed)."), item: str() }, required: ["action"], additionalProperties: false }, description: "Edit base instead of optimising." },
     saveName: str(),
     overwriteBuildId: str("Saved build name or id."),
-  }, ["weapon", "goal", "budgetRUB", "traderLevel"]),
-  fn("weapon_and_ammo", "weapon: stats, caliber, slots. ammo: rounds that fit, with prices and the ammo page. slot: parts for one slot (mounts handled). compare: two weapons' defaults.", {
+  }, ["weapon"]),
+  fn("weapon_and_ammo", "weapon: stats, caliber, slots. ammo: rounds that fit, with prices and the ammo page. slot: parts for a slot or kind (red dot, suppressor...), mounts handled. compare: two weapons' defaults.", {
     action: oneOf(["weapon", "ammo", "slot", "compare"]),
     weapon: str(),
+    base: str("slot: build link or saved build."),
     other: str("compare: second weapon."),
-    slot: str("scope, muzzle, stock, grip, handguard, magazine..."),
+    slot: str("red dot, scope, suppressor, muzzle, stock, grip, magazine..."),
     sortBy: oneOf(["penetration", "damage", "price", "recoil", "ergonomics"]),
     traderLevel: intOrNull("Trader LL cap; null if none."),
     flea: bool("false: traders only."),
   }, ["action", "weapon"]),
-  fn("map_details", "A map's extracts, transits, bosses (chance, escorts), hazards, switches. boss: that boss only; bossElsewhere names the maps it's really on. No map: list maps.", {
+  fn("map_details", "A map's compass, extracts (availability, side), transits, bosses (chance, escorts), hazards, switches, stashes. boss: that boss only; bossElsewhere names its real maps. No map: list maps.", {
     map: str(),
     boss: str(),
-    sections: { type: "array", items: oneOf(["extracts", "transits", "bosses", "areas", "hazards", "switches", "locks", "spawns"]) },
+    sections: { type: "array", items: oneOf(["extracts", "transits", "bosses", "areas", "hazards", "switches", "locks", "spawns", "lootContainers"]) },
+    loot: strs("Container types: safe, jacket..."),
   }),
   fn("lookup_term", "Jargon, nicknames, callouts and bosses (FIR, Big Red, Goons) mapped to items, maps and places.", { terms: strs() }, ["terms"]),
   fn("wiki_page", "Community EFT Wiki snapshot: quest guides, boss behaviour, mechanics. Unknown titles return candidates.", { page: str(), sections: strs("Headings to read.") }, ["page"]),
@@ -78,13 +89,22 @@ export const KNIGHT_TOOLS = [
     level: int(),
     faction: oneOf(["USEC", "BEAR"]),
   }, ["action"]),
-  fn("raid_plan", "create: a map plan; quests or openQuests makes a Raid Briefing; save keeps it in their account. read, edit (live ops), duplicate, manage (rename, delete, members). plan: name, id or link.", {
+  fn("raid_plan", "create: a map plan; quests/openQuests make a Raid Briefing; loot, startSide, avoid etc. auto-route spawn to extract; save keeps it. read, edit (live ops), duplicate, manage (rename, delete, members). plan: name, id or link.", {
     action: oneOf(["create", "read", "edit", "duplicate", "manage"]),
     map: str(),
     name: str(),
     quests: strs(),
     openQuests: bool("create: add the player's open quests on this map (up to 12)."),
     route: strs("Place names in order."),
+    loot: strs("stash, highValue, quick, safe..."),
+    startSide: oneOf(SIDES),
+    startPlace: str(),
+    endPlace: str(),
+    avoid: strs(),
+    maxDistanceMeters: int(),
+    bothSides: bool(),
+    layers: strs(),
+    notes: { type: "array", items: { type: "object", properties: { place: str(), x: { type: "number" }, z: { type: "number" }, text: str() }, required: ["text"], additionalProperties: false } },
     save: bool(),
     plan: str(),
     ops: { type: "array", items: { type: "object", properties: { op: oneOf(EDIT_OPS), quest: str(), place: str(), near: str("Target the waypoint/note nearest this place."), title: str(), body: str(), layer: str(), name: str() }, required: ["op"], additionalProperties: false } },
@@ -93,8 +113,8 @@ export const KNIGHT_TOOLS = [
     role: oneOf(["editor", "viewer"]),
     allowCopy: bool(),
   }, ["action"]),
-  fn("library", "The player's saved builds, item groups and raid plans. list; save_group (new, or add/remove items); save_build (build link or weapon); delete; allow_copy. Records by name.", {
-    action: oneOf(["list", "save_group", "save_build", "delete", "allow_copy"]),
+  fn("library", "The player's saved builds, item groups and raid plans. list; save_group (new, or add/remove items); save_build (build link or weapon); price (an item group's value; no name: all, most valuable first); delete; allow_copy. Records by name.", {
+    action: oneOf(["list", "save_group", "save_build", "price", "delete", "allow_copy"]),
     type: oneOf(RECORD_TYPES),
     name: str(),
     items: strs(),
@@ -149,6 +169,30 @@ export interface KnightSession {
   calls: McpCallRecord[];
   pending: ConfirmationCard[];
   flags: { buildReturned: boolean; wikiRan: boolean };
+  /** Cards for the page, from tool results; never sent to the model. */
+  visuals: KnightVisual[];
+  /** Item and part pictures for those cards; without it they go without. */
+  assets?: KnightAssetLookup;
+  /** The player's level and faction from their quest progress: build_gun's flea and trader defaults. */
+  playerLevel?: number | null;
+  playerFaction?: string | null;
+  /** The last build build_gun returned (the real link), so "make it suppressed" edits it. */
+  lastBuildLink?: string;
+  /** That build's weapon, when known: changes for another weapon start fresh instead. */
+  lastBuildWeapon?: string;
+  /** That build's price sources and budget: follow-up edits that leave them out keep them. */
+  lastBuildConstraints?: BuildConstraints;
+  /** A build this turn priced flea parts (at their 24h average), so the reply carries the cost note. */
+  usedFleaBuild?: boolean;
+}
+
+/** A build's flea, trader cap (null: any), budget (null: none) and goal, as the next edit inherits them. */
+export interface BuildConstraints {
+  flea?: boolean;
+  traderLevel?: number | null;
+  budgetRUB?: number | null;
+  /** optimize_build's goal for it (balanced, recoil, ergonomics, cost): a follow-up repeating it still edits. */
+  goal?: string;
 }
 
 export interface SessionOptions {
@@ -157,6 +201,11 @@ export interface SessionOptions {
   store?: PendingActionStore;
   owner?: string;
   site?: string;
+  assets?: KnightAssetLookup;
+  playerLevel?: number | null;
+  playerFaction?: string | null;
+  lastBuildLink?: string;
+  usedFleaBuild?: boolean;
 }
 
 export function createSession(options: SessionOptions): KnightSession {
@@ -169,6 +218,12 @@ export function createSession(options: SessionOptions): KnightSession {
     calls: [],
     pending: [],
     flags: { buildReturned: false, wikiRan: false },
+    visuals: [],
+    ...(options.assets ? { assets: options.assets } : {}),
+    playerLevel: options.playerLevel ?? null,
+    playerFaction: options.playerFaction ?? null,
+    ...(options.lastBuildLink ? { lastBuildLink: options.lastBuildLink } : {}),
+    usedFleaBuild: options.usedFleaBuild === true,
   };
 }
 
@@ -213,11 +268,15 @@ type Call = ({ staged: false } & McpOutcome) | { staged: true; pending: PendingR
 
 class ToolInputError extends Error {}
 
-/** The server turned the call away before running it (its concurrency cap): safe to send again. */
-const isBusy = (raw: unknown) => /service is busy/i.test(typeof raw === "string" ? raw : JSON.stringify(raw ?? "").slice(0, 400));
-const BUSY_WAITS = [250, 700];
+/**
+ * The server turned the call away before running it (its concurrency cap, or every optimiser slot
+ * taken: code "busy", retryable): safe to send again.
+ */
+export const isBusy = (raw: unknown) => /service is busy|optimi[sz]er is busy|"code"\s*:\s*"busy"/i.test(typeof raw === "string" ? raw : JSON.stringify(raw ?? "").slice(0, 600));
+/** An optimiser run takes a few seconds, so the later waits are longer. */
+const BUSY_WAITS = [300, 900, 2000];
 
-/** session.mcp, sending a call again (twice at most) when the server says it is busy. */
+/** session.mcp, sending a call again (three times at most) when the server says it is busy. */
 function busyRetry(mcp: McpCaller): McpCaller {
   return async (tool, args) => {
     let result = await mcp(tool, args);
@@ -319,15 +378,19 @@ export interface ToolResult {
   mcpTools: string[];
   pending?: PendingResult[];
   repaired?: string[];
+  /** The MCP data before slimming, for the page's card. Never sent to the model. */
+  raw?: unknown;
+  /** The card this result shows on the page, if any. Never sent to the model. */
+  visual?: KnightVisual;
 }
 
-const isAmbiguous = (text: string) => /could be any of|matches several|matches more than one|Use the full name/i.test(text);
+const isAmbiguous = (text: string) => /could be any of|matches several|matches more than one|Use the full name|are buyable under these price sources/i.test(text);
 
 function fromOutcome(session: KnightSession, outcome: McpOutcome, mcpTools: string[], shape: ShapeOptions = {}, extra: Record<string, unknown> = {}): ToolResult {
   if (outcome.ok) {
     const notes = shapeForModel(extra, session.links) as object;
     const body = outcome.data && typeof outcome.data === "object" && !Array.isArray(outcome.data) ? { ...notes, ...(shapeForModel(outcome.data, session.links, shape) as object) } : outcome.data ?? outcome.text;
-    return { content: JSON.stringify(body), status: "ok", mcpTools };
+    return { content: JSON.stringify(body), status: "ok", mcpTools, raw: outcome.data };
   }
   const message = rewriteDevOrigins(outcome.text, session.links.site).slice(0, 1200);
   if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "Ask the player which one (list the options), or pick the obvious one and say so." }), status: "ambiguous", mcpTools };
@@ -398,6 +461,18 @@ const SLOT_IDS: [RegExp, string][] = [
 ];
 const slotId = (slot: string) => (/^mod_/.test(slot) ? slot : SLOT_IDS.find(([pattern]) => pattern.test(slot))?.[1]);
 
+/** Kinds of part modify_build and get_slot_options find anywhere on a build, with the mounts they need. */
+type PartKind = "suppressor" | "optic" | "red_dot" | "holo" | "lpvo" | "scope";
+const PART_KINDS: [RegExp, PartKind][] = [
+  [/^(?:muzzle )?(?:suppressors?|silencers?|cans?)$/i, "suppressor"],
+  [/^(?:red[ _]?dots?|reflex(?: sights?)?|collimators?)$/i, "red_dot"],
+  [/^(?:holos?|holographic(?: sights?)?)$/i, "holo"],
+  [/^(?:lpvos?|low power(?: variable)?(?: optics?| scopes?)?)$/i, "lpvo"],
+  [/^(?:scopes?|magnified(?: optics?| scopes?)?)$/i, "scope"],
+  [/^(?:optics?|sights?)$/i, "optic"],
+];
+const partKind = (slot: string) => PART_KINDS.find(([pattern]) => pattern.test(slot.trim()))?.[1];
+
 const PART_TRADERS = ["Prapor", "Skier", "Peacekeeper", "Mechanic", "Ragman", "Jaeger"];
 
 function priceSources(args: any): Record<string, unknown> {
@@ -424,20 +499,24 @@ interface LibraryRecord {
   name: string;
   version?: number;
   url?: string;
+  /** An item group's item names, when listed with includeItems. */
+  items?: string[];
 }
 
 const LIBRARY_KEYS: Record<RecordType, string> = { build: "builds", item_group: "itemGroups", raid_plan: "raidPlans" };
 const norm = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-async function libraryRecords(session: KnightSession, type?: RecordType): Promise<LibraryRecord[] | McpOutcome> {
+async function libraryRecords(session: KnightSession, type?: RecordType, includeItems = false): Promise<LibraryRecord[] | McpOutcome> {
   const records: LibraryRecord[] = [];
   let offset = 0;
   for (let page = 0; page < 5; page++) {
-    const result = await read(session, "list_library", { ...(type ? { type } : {}), ...(offset ? { offset } : {}) });
+    const result = await read(session, "list_library", { ...(type ? { type } : {}), ...(includeItems ? { includeItems: true } : {}), ...(offset ? { offset } : {}) });
     if (!result.ok) return result;
     for (const kind of type ? [type] : RECORD_TYPES) {
       for (const entry of result.data?.[LIBRARY_KEYS[kind]] ?? []) {
-        if (entry && typeof entry.id === "string") records.push({ type: kind, id: entry.id, name: String(entry.name ?? ""), version: typeof entry.version === "number" ? entry.version : undefined, url: entry.url });
+        if (!entry || typeof entry.id !== "string") continue;
+        const items = Array.isArray(entry.itemNames) ? entry.itemNames.filter((item: unknown): item is string => typeof item === "string") : undefined;
+        records.push({ type: kind, id: entry.id, name: String(entry.name ?? ""), version: typeof entry.version === "number" ? entry.version : undefined, url: entry.url, ...(items ? { items } : {}) });
       }
     }
     if (typeof result.data?.nextOffset !== "number") break;
@@ -450,6 +529,11 @@ async function libraryRecords(session: KnightSession, type?: RecordType): Promis
 async function findRecord(session: KnightSession, ref: string, type?: RecordType): Promise<LibraryRecord | ToolResult> {
   const records = await libraryRecords(session, type);
   if (!Array.isArray(records)) return fromOutcome(session, records, ["list_library"]);
+  return pickRecord(records, ref, type);
+}
+
+/** The one record a name or id means among those listed, else an error or "ask which" result. */
+function pickRecord(records: LibraryRecord[], ref: string, type?: RecordType): LibraryRecord | ToolResult {
   const wanted = norm(ref);
   const byId = records.find((record) => record.id === ref.trim());
   const exact = records.filter((record) => norm(record.name) === wanted);
@@ -482,14 +566,65 @@ async function planRef(session: KnightSession, ref: string): Promise<{ plan: str
 
 // ---------- execution ----------
 
+/** A card waits at most this long for its pictures; the tool result never waits on more. */
+const VISUAL_DEADLINE_MS = 1500;
+
+/** The page's card for a result: from its raw data, best effort, never throwing and never slow. */
+async function visualFor(session: KnightSession, name: string, args: Record<string, unknown>, result: ToolResult): Promise<KnightVisual | undefined> {
+  if (result.status !== "ok" || result.raw === undefined) return undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const deadline = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), VISUAL_DEADLINE_MS);
+    });
+    const visual = await Promise.race([extractVisual(name, args, result.raw, { gameMode: session.gameMode, site: session.links.site, assets: session.assets }), deadline]);
+    return visual ?? undefined;
+  } catch {
+    return undefined;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Adds a card to the session's (since `from`) as addVisual does: a repeat, or a plain map card a raid
+ * plan's card covers, is left out; a plan card replaces this turn's plain map card for the same map;
+ * a full turn (MAX_VISUALS_PER_MESSAGE, MAX_VISUALS_BYTES) takes a plan or build card by evicting
+ * the oldest lookup card, and leaves anything else out. The page merges streamed cards the same way.
+ * Returns the card as added (sanitized), or null.
+ */
+export function commitVisual(session: KnightSession, visual: KnightVisual | undefined, from = 0): KnightVisual | null {
+  if (!visual) return null;
+  const [clean] = sanitizeVisuals([visual], session.links.site);
+  if (!clean) return null;
+  const next = addVisual(session.visuals.slice(from), clean);
+  if (!next) return null;
+  session.visuals.splice(from, session.visuals.length - from, ...next);
+  return clean;
+}
+
+export interface ExecuteOptions {
+  /**
+   * Leave the card on result.visual for the caller to commit (the engine commits a parallel
+   * batch's cards in call order); otherwise it is added to session.visuals here.
+   */
+  deferVisual?: boolean;
+}
+
 /** Runs one Knight tool call. Never throws: failures come back as an error result for the model. */
-export async function executeKnightTool(session: KnightSession, name: string, rawArgs: unknown): Promise<ToolResult> {
+export async function executeKnightTool(session: KnightSession, name: string, rawArgs: unknown, options: ExecuteOptions = {}): Promise<ToolResult> {
   const repairs: string[] = [];
   let args: any = typeof rawArgs === "string" ? parseJson(rawArgs) ?? {} : rawArgs;
   args = session.links.resolveArgs(args && typeof args === "object" && !Array.isArray(args) ? args : {});
   try {
     const result = await runTool(session, name, args, repairs);
     if (repairs.length) result.repaired = repairs;
+    // The card is built from result.raw after result.content is final: content is the same with or without it.
+    const visual = await visualFor(session, name, args, result);
+    if (visual) {
+      result.visual = visual;
+      if (!options.deferVisual) commitVisual(session, visual);
+    }
     return result;
   } catch (error) {
     if (error instanceof ToolInputError) return argError(error.message);
@@ -562,7 +697,13 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       if (!map) return fromOutcome(session, await read(session, "list_maps", {}), ["list_maps"]);
       const boss = text(a.boss, repairs);
       const sections = list(a.sections);
+      const loot = list(a.loot).slice(0, 20);
       const args: Record<string, unknown> = { map, gameMode, ...(boss ? { boss } : {}) };
+      // Container types list those containers (and their clusters) alongside the default sections.
+      if (loot.length) {
+        args.lootContainerTypes = loot;
+        if (!sections.includes("lootContainers")) sections.push(...(sections.length ? [] : ["extracts", "transits", "bosses"]), "lootContainers");
+      }
       if (sections.length) args.sections = sections;
       else if (boss) args.sections = ["bosses"];
       return fromOutcome(session, await read(session, "get_map_details", args), ["get_map_details"], { maxArray: 30 });
@@ -609,14 +750,107 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
 /** The build's loaded round: the server reports {loaded: name | null, ...}; older results a plain name or null. */
 const ammoLoaded = (ammo: unknown) => (ammo && typeof ammo === "object" && "loaded" in ammo ? !!(ammo as { loaded: unknown }).loaded : !!ammo);
 
-const GOALS: Record<string, string> = { lowest_recoil: "recoil", best_ergonomics: "ergonomics", cheapest: "cost", recoil: "recoil", ergonomics: "ergonomics", cost: "cost" };
+/** optimize_build's goals, and the older names the model may still send. */
+const GOALS: Record<string, string> = {
+  balanced: "balanced", recoil: "recoil", ergonomics: "ergonomics", cost: "cost",
+  lowest_recoil: "recoil", best_ergonomics: "ergonomics", highest_ergonomics: "ergonomics", cheapest: "cost",
+};
+
+/** Flea unlocks at level 15; most traders' LL2 at about 14. */
+const FLEA_LEVEL = 15;
+
+/** The trader loyalty level a player of this level can usually count on: LL2 from 14, LL3 from 26, LL4 from 36. */
+export function defaultTraderLevel(playerLevel: number): number {
+  if (playerLevel < 14) return 1;
+  if (playerLevel < 26) return 2;
+  if (playerLevel < 36) return 3;
+  return 4;
+}
+
+/** Marksman and sniper rifles (the optimiser gives them a magnified optic), pistols and shotguns: no default red dot. */
+const NO_AUTO_RED_DOT =
+  /svd|sr-?25|\bm1a\b|rsass|m700|dvl|t-?5000|axmc|mjolnir|mk-?18|vpo-?215|mosin|sv-?98|\bsks\b|tx-?15|\brfb\b|\bg28\b|\bvss\b|\bsr-?2m\b|pistol|revolver|glock|\bm9a3\b|\bm1911\b|\bm45a1\b|\busp\b|\bp226\b|five-seven|desert eagle|deagle|\bpl-?15\b|\bapb\b|\baps\b|\bpm\b|\btt\b|\brsh-?12\b|\bcr ?\d{3}|shotgun|\bmp-?1[35]\d\b|\bm870\b|\b870\b|m590|saiga-?12|\baa-?12\b|\bks-?23|\btoz\b|\bmts\b|super 90|\bm3\b|\bkel-?tec\b|\bksg\b/i;
+/** Slower than this (m/s) is subsonic. */
+const SUBSONIC_MPS = 340;
+
+const isSubsonic = (row: any) => {
+  const speed = typeof row?.speedMps === "number" ? row.speedMps : typeof row?.initialSpeed === "number" ? row.initialSpeed : null;
+  return (speed !== null && speed < SUBSONIC_MPS) || /\bUS\b|subsonic/i.test(String(row?.name ?? ""));
+};
+
+/** Whether a weapon name refers to the same gun as another ("M4A1" and "Colt M4A1 5.56x45 assault rifle"). */
+const sameWeapon = (left: string, right: string) => {
+  const a = norm(left), b = norm(right);
+  return !!a && !!b && (a.includes(b) || b.includes(a));
+};
 
 async function buildGun(session: KnightSession, a: any, repairs: string[]): Promise<ToolResult> {
   const gameMode = session.gameMode;
   const weapon = text(a.weapon, repairs);
-  const baseRef = text(a.base, repairs);
+  let baseRef = text(a.base, repairs);
+  const rawChanges: any[] = Array.isArray(a.changes) ? a.changes : [];
+  const extra: Record<string, unknown> = {};
+  // The last build, when this call is about the same gun.
+  const last = session.lastBuildLink && (!weapon || !session.lastBuildWeapon || sameWeapon(weapon, session.lastBuildWeapon)) ? session.lastBuildLink : undefined;
+  const limits = session.lastBuildConstraints;
+  // Follow-ups often repeat the first turn's goal and budget: the same values ask for no new build.
+  const sameGoal = a.goal === undefined || (limits?.goal !== undefined && (GOALS[a.goal] ?? a.goal) === limits.goal);
+  const sameBudget = a.budgetRUB === undefined || (limits !== undefined && (Number.isInteger(a.budgetRUB) && a.budgetRUB > 0 ? a.budgetRUB : null) === (limits.budgetRUB ?? null));
+  const sameSource = (key: "flea" | "traderLevel") => a[key] === undefined || !limits || !(key in limits) || a[key] === limits[key];
+  const noBase = !baseRef && !rawChanges.length;
+  // "Save this build as X" saves the build on screen, not a new one optimised from stock.
+  if (noBase && last && (text(a.saveName) || text(a.overwriteBuildId)) && a.suppressed !== true && a.optic === undefined && a.ammo === undefined && sameGoal && sameBudget && sameSource("flea") && sameSource("traderLevel")) {
+    return saveLastBuild(session, last, a);
+  }
+  // Edits, and suppressor/optic follow-ups without a different goal or budget, continue the last
+  // build of the same gun instead of starting over from stock.
+  const modifierOnly = noBase && (a.suppressed === true || (typeof a.optic === "string" && a.optic !== "none")) && sameGoal && sameBudget;
+  if (!baseRef && (rawChanges.length || modifierOnly) && last) {
+    baseRef = last;
+    extra.usedLastBuild = true;
+  }
   if (!weapon && !baseRef) return argError("build_gun needs weapon.");
-  const sources = priceSources(a);
+
+  // An edit of the last build keeps its flea, trader cap and budget unless the model set them again.
+  const level = typeof session.playerLevel === "number" ? session.playerLevel : null;
+  const notes: string[] = [];
+  const kept = extra.usedLastBuild ? session.lastBuildConstraints : undefined;
+  const inherited: string[] = [];
+  let flea: boolean | undefined = typeof a.flea === "boolean" ? a.flea : undefined;
+  if (flea === undefined && typeof kept?.flea === "boolean") {
+    flea = kept.flea;
+    if (!flea) inherited.push("traders only");
+  }
+  let traderLevel: unknown = a.traderLevel;
+  if (traderLevel === undefined && kept && kept.traderLevel !== undefined) {
+    traderLevel = kept.traderLevel;
+    if (typeof traderLevel === "number") inherited.push(`LL${traderLevel}`);
+  }
+  let budget: number | null = Number.isInteger(a.budgetRUB) && a.budgetRUB > 0 ? a.budgetRUB : null;
+  if (a.budgetRUB === undefined && typeof kept?.budgetRUB === "number" && kept.budgetRUB > 0) {
+    budget = kept.budgetRUB;
+    inherited.push(`${budget} budget`);
+  }
+  if (inherited.length) notes.push(`Kept the last build's limits: ${inherited.join(", ")}.`);
+  // Below level 15 there is no flea, and trader loyalty follows the level. Only when still unset.
+  if (flea === undefined && level !== null && level < FLEA_LEVEL) {
+    flea = false;
+    notes.push(`Flea off: the player is level ${level} (flea unlocks at ${FLEA_LEVEL}).`);
+  }
+  if (traderLevel === undefined && level !== null) {
+    traderLevel = defaultTraderLevel(level);
+    notes.push(`Traders capped at LL${traderLevel} for level ${level}.`);
+  }
+  const sources = priceSources({ ...a, flea, traderLevel });
+  let optic = (OPTICS as readonly string[]).includes(a.optic) ? (a.optic as string) : undefined;
+  // An uncapped "meta" rifle build aims through a red dot unless told otherwise; marksman rifles,
+  // pistols and shotguns are left to the optimiser (a magnified optic, or irons).
+  const cap = typeof traderLevel === "number" ? traderLevel : null;
+  if (!optic && !baseRef && budget === null && (a.goal === undefined || a.goal === "recoil" || a.goal === "balanced") && (cap === null || cap >= 3) && weapon && !NO_AUTO_RED_DOT.test(weapon)) {
+    optic = "red_dot";
+    notes.push('Red dot fitted by default (no optic asked for); optic "none" keeps irons.');
+  }
+  const suppressed = a.suppressed === true;
   const mcpTools: string[] = [];
   let build: Record<string, unknown>;
   if (baseRef) {
@@ -625,22 +859,25 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
     build = input;
   } else build = { weapon, preset: "default" };
 
-  const changes = Array.isArray(a.changes) ? a.changes : [];
+  // "Make it suppressed" on a build: install one (with its mounts) rather than optimising again.
+  const changes = rawChanges.map(buildChange);
+  if (baseRef && (changes.length || suppressed || optic)) {
+    if (suppressed && !changes.some((change) => change.slot === "suppressor")) changes.push({ action: "install", slot: "suppressor" });
+    if (optic && optic !== "none" && !changes.some((change) => change.slot && change.slot !== "suppressor")) changes.push({ action: "install", slot: optic });
+  }
   let result: McpOutcome;
+  // The goal the build was made for: an edit keeps the last build's.
+  let goalUsed = extra.usedLastBuild ? limits?.goal : undefined;
   if (changes.length) {
-    const mapped = changes.map((change: any) => {
-      const slot = text(change?.slot);
-      const id = slot ? slotId(slot) : undefined;
-      if (change?.action !== "set_ammo" && slot && !id) throw new ToolInputError(`Unknown slot "${slot}".`);
-      return { action: change?.action, ...(id ? { slotPath: [id] } : {}), ...(text(change?.item) ? { item: text(change.item) } : {}) };
-    });
-    result = await read(session, "modify_build", { build, changes: mapped, gameMode, ...sources });
+    // modify_build takes no budget: the over-budget figures below still compare its cost.
+    result = await read(session, "modify_build", { build, changes, gameMode, ...sources });
     mcpTools.push("modify_build");
   } else {
-    const goal = GOALS[a.goal] ?? "recoil";
-    if (!GOALS[a.goal]) repairs.push(`goal "${a.goal}" -> recoil`);
-    const args: Record<string, unknown> = { build, goal, gameMode, ...sources };
-    if (Number.isInteger(a.budgetRUB) && a.budgetRUB > 0) args.budgetRUB = a.budgetRUB;
+    const goal = GOALS[a.goal] ?? "balanced";
+    goalUsed = goal;
+    if (a.goal !== undefined && !GOALS[a.goal]) repairs.push(`goal "${a.goal}" -> balanced`);
+    const args: Record<string, unknown> = { build, goal, gameMode, ...sources, ...(optic ? { optic } : {}), ...(suppressed ? { suppressed: true } : {}) };
+    if (budget !== null) args.budgetRUB = budget;
     result = await read(session, "optimize_build", args);
     if (!result.ok && /preset/i.test(result.text) && !isAmbiguous(result.text) && build.preset) {
       args.build = { weapon };
@@ -650,17 +887,31 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
   }
   if (!result.ok) return fromOutcome(session, result, mcpTools);
 
-  // Ammo: the round the player named, else the best buyable one at their levels.
+  // Ammo: the round the player named, else the best buyable one at their levels: supersonic unless
+  // the gun is suppressed (subsonic only when nothing faster can be bought).
   let link: string = result.data?.shareLink;
-  let ammoNote: string | undefined;
+  const problems: string[] = Array.isArray(result.data?.problems) ? result.data.problems.filter((entry: unknown) => typeof entry === "string") : [];
   const named = text(a.ammo, repairs);
   const caliberOnly = named && /^\d+(\.\d+)?\s*x\s*\d+/i.test(named) && !/\s[A-Za-z]/.test(named.replace(/^\S+/, ""));
   let ammoName: string | undefined = named && !caliberOnly ? named : undefined;
+  let subsonicPick = false;
   if (!ammoName && link && !ammoLoaded(result.data?.ammo)) {
-    const options = await read(session, "get_ammo_options", { build: { shareLink: link }, buyableOnly: true, sortBy: "penetration", limit: 1, gameMode, ...sources });
+    const ammoSources = sources.priceSources as Record<string, unknown> | undefined;
+    const lowLevels = Number.isInteger(traderLevel) && (traderLevel as number) <= 2;
+    const priceArgs = ammoSources || lowLevels ? { priceSources: { ...(ammoSources ?? {}), ...(lowLevels ? { barters: true } : {}) } } : {};
+    const options = await read(session, "get_ammo_options", { build: { shareLink: link }, buyableOnly: true, sortBy: "penetration", limit: 8, gameMode, ...priceArgs });
     mcpTools.push("get_ammo_options");
-    ammoName = options.ok ? options.data?.ammo?.[0]?.name : undefined;
-    if (!ammoName) ammoNote = "No buyable ammo at these trader levels.";
+    const rows: any[] = options.ok && Array.isArray(options.data?.ammo) ? options.data.ammo.filter((row: any) => typeof row?.name === "string") : [];
+    const pick = (suppressed ? rows[0] : rows.find((row) => !isSubsonic(row))) ?? rows[0];
+    ammoName = pick?.name;
+    if (pick && isSubsonic(pick) && !suppressed) {
+      subsonicPick = true;
+      problems.push(`Loaded subsonic ${pick.name}: no supersonic round is buyable at these levels.`);
+    }
+    if (rows.length) {
+      extra.ammoOptions = rows.slice(0, 3).map((row) => ({ name: row.name, pen: row.penetration, dmg: row.damage, velocity: row.speedMps ?? row.initialSpeed ?? null, subsonic: isSubsonic(row), priceRUB: row.priceRUB ?? null }));
+    }
+    if (!ammoName) extra.ammoNote = "No buyable ammo at these trader levels.";
   }
   if (ammoName && link) {
     const loaded = await read(session, "modify_build", { build: { shareLink: link }, changes: [{ action: "set_ammo", item: ammoName }], gameMode, ...sources });
@@ -668,41 +919,91 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
     if (loaded.ok) {
       result = loaded;
       link = loaded.data?.shareLink ?? link;
-    } else ammoNote = `Couldn't load ${ammoName}.`;
+      for (const problem of Array.isArray(loaded.data?.problems) ? loaded.data.problems : []) if (typeof problem === "string" && !problems.includes(problem)) problems.push(problem);
+    } else extra.ammoNote = `Couldn't load ${ammoName}.`;
   }
-  const extra: Record<string, unknown> = {};
-  if (ammoNote) extra.ammoNote = ammoNote;
+  if (subsonicPick) extra.loadedAmmo = { name: ammoName, subsonic: true };
+  if (notes.length) extra.note = notes.join(" ");
   const cost = result.data?.stats?.costRUB;
-  if (Number.isInteger(a.budgetRUB) && a.budgetRUB > 0 && typeof cost === "number") {
-    extra.budgetRUB = a.budgetRUB;
-    if (typeof result.data?.budgetLeftRUB !== "number") extra.budgetLeftRUB = Math.max(0, a.budgetRUB - cost);
-    extra.overBudgetRUB = Math.max(0, cost - a.budgetRUB);
+  if (budget !== null && typeof cost === "number") {
+    extra.budgetRUB = budget;
+    if (typeof result.data?.budgetLeftRUB !== "number") extra.budgetLeftRUB = Math.max(0, budget - cost);
+    extra.overBudgetRUB = Math.max(0, cost - budget);
   }
   session.flags.buildReturned = true;
+  if (flea !== false) session.usedFleaBuild = true;
+  if (typeof link === "string" && /^https?:\/\//.test(link)) {
+    session.lastBuildLink = link;
+    session.lastBuildConstraints = {
+      ...(typeof flea === "boolean" ? { flea } : {}),
+      ...(traderLevel === null || (Number.isInteger(traderLevel) && (traderLevel as number) >= 1 && (traderLevel as number) <= 4) ? { traderLevel: traderLevel as number | null } : {}),
+      budgetRUB: budget,
+      ...(goalUsed ? { goal: goalUsed } : {}),
+    };
+    const weaponName = typeof result.data?.weapon === "string" ? result.data.weapon : typeof result.data?.weapon?.name === "string" ? result.data.weapon.name : weapon;
+    if (weaponName) session.lastBuildWeapon = weaponName;
+    else if (!extra.usedLastBuild) delete session.lastBuildWeapon;
+  }
 
+  const staged = link ? await saveBuild(session, link, a, ammoName ? { action: "set_ammo", item: ammoName } : { action: "fill_required" }, sources, mcpTools, extra) : [];
+  // problems and withinBudget always reach the model, even when the server left them out.
+  const data = { ...result.data, problems, ...(typeof result.data?.withinBudget === "boolean" ? {} : typeof extra.overBudgetRUB === "number" ? { withinBudget: extra.overBudgetRUB === 0 } : {}) };
+  const shaped = fromOutcome(session, { ...result, data }, mcpTools, {}, extra);
+  if (!staged.length) return shaped;
+  const body = { ...JSON.parse(shaped.content), overwrite: staged[0].pending };
+  return { content: JSON.stringify(body), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
+}
+
+/**
+ * saveName saves the build as a new record; overwriteBuildId writes it over a saved build (staged
+ * for the player's confirmation). Outcomes land on extra (saved, overwrite); staged calls come back.
+ */
+async function saveBuild(session: KnightSession, link: string, a: any, finalChange: Record<string, unknown>, sources: Record<string, unknown>, mcpTools: string[], extra: Record<string, unknown>): Promise<Extract<Call, { staged: true }>[]> {
+  const gameMode = session.gameMode;
   const saveName = text(a.saveName);
-  if (saveName && link) {
+  if (saveName) {
     const saved = await call(session, "save_to_library", { type: "build", build: { shareLink: link }, name: saveName, gameMode });
     mcpTools.push("save_to_library");
     if (!saved.staged) extra.saved = saved.ok ? { name: saveName, url: saved.data?.url } : { error: saved.text.slice(0, 300) };
   }
   const overwrite = text(a.overwriteBuildId);
   const staged: Extract<Call, { staged: true }>[] = [];
-  if (overwrite && link) {
+  if (overwrite) {
     const record = await findRecord(session, overwrite, "build");
     if (isResult(record)) extra.overwrite = JSON.parse(record.content);
     else {
-      const finalChange = ammoName ? { action: "set_ammo", item: ammoName } : { action: "fill_required" };
       const gated = await call(session, "modify_build", { build: { shareLink: link }, changes: [finalChange], saveTo: { id: record.id, ...(record.version !== undefined ? { baseVersion: record.version } : {}) }, gameMode, ...sources }, { targetLabel: record.name });
       mcpTools.push("modify_build");
       if (gated.staged) staged.push(gated);
       else extra.overwrite = gated.ok ? "done" : { error: gated.text.slice(0, 300) };
     }
   }
-  const shaped = fromOutcome(session, result, mcpTools, {}, extra);
-  if (!staged.length) return shaped;
-  const body = { ...JSON.parse(shaped.content), overwrite: staged[0].pending };
-  return { content: JSON.stringify(body), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
+  return staged;
+}
+
+/** "Save this build as X" (or over a saved build): the last build as it is, with nothing optimised again. */
+async function saveLastBuild(session: KnightSession, link: string, a: any): Promise<ToolResult> {
+  const kept = session.lastBuildConstraints;
+  const mcpTools: string[] = [];
+  const extra: Record<string, unknown> = { usedLastBuild: true, ...(session.lastBuildWeapon ? { weapon: session.lastBuildWeapon } : {}), shareLink: link, note: "Saved the last build as it is; nothing was rebuilt." };
+  const staged = await saveBuild(session, link, a, { action: "fill_required" }, priceSources({ flea: kept?.flea, traderLevel: kept?.traderLevel }), mcpTools, extra);
+  const body = shapeForModel(extra, session.links) as Record<string, unknown>;
+  if (staged.length) return { content: JSON.stringify({ ...body, overwrite: staged[0].pending }), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
+  const failed = (!!extra.saved && typeof extra.saved === "object" && "error" in extra.saved) || (!!extra.overwrite && typeof extra.overwrite === "object");
+  return { content: JSON.stringify(body), status: failed ? "error" : "ok", mcpTools };
+}
+
+/** A change for modify_build: a kind of part ("suppressor", "red dot") installs the best one with its mounts. */
+function buildChange(change: any): Record<string, unknown> {
+  const action = change?.action;
+  const slot = text(change?.slot);
+  const item = text(change?.item);
+  const kind = slot && action === "install" ? partKind(slot) : undefined;
+  // A named part for an optic kind may be any sight ("scope": "EOTech XPS3"), so it's found as an optic.
+  if (kind) return { action, slot: item && kind !== "suppressor" ? "optic" : kind, ...(item ? { item } : {}) };
+  const id = slot ? slotId(slot) : undefined;
+  if (action !== "set_ammo" && slot && !id) throw new ToolInputError(`Unknown slot "${slot}".`);
+  return { action, ...(id ? { slotPath: [id] } : {}), ...(item ? { item } : {}) };
 }
 
 // ---------- weapon_and_ammo ----------
@@ -726,6 +1027,7 @@ async function weaponAndAmmo(session: KnightSession, a: any, repairs: string[]):
       return fromOutcome(session, await read(session, "compare_builds", { left: { weapon, preset: "default" }, right: { weapon: other, preset: "default" }, gameMode, ...sources }), ["compare_builds"]);
     }
     case "slot":
+    case "slots":
       return slotOptions(session, weapon, String(a.slot ?? ""), a, sources);
   }
   return argError("weapon_and_ammo action must be weapon, ammo, slot or compare.");
@@ -734,10 +1036,20 @@ async function weaponAndAmmo(session: KnightSession, a: any, repairs: string[]):
 /** Parts for one slot; a slot that hangs off an empty mount gets the cheapest mount installed first (up to 3 deep). */
 async function slotOptions(session: KnightSession, weapon: string, slot: string, a: any, sources: Record<string, unknown>): Promise<ToolResult> {
   const gameMode = session.gameMode;
-  const id = slotId(slot);
-  if (!id) return argError(`Unknown slot "${slot}". Use: scope, muzzle, stock, pistol grip, foregrip, handguard, barrel, magazine, mount, tactical, rear sight, front sight, gas block, dust cover, charging handle.`);
   const sortBy = ["ergonomics", "recoil", "price", "name"].includes(a.sortBy) ? a.sortBy : "ergonomics";
   const extra = { gameMode, limit: 15, sortBy, buyableOnly: false, ...sources };
+  const baseRef = text(a.base);
+  let start: Record<string, unknown> = { weapon, preset: "default" };
+  if (baseRef) {
+    const input = await buildInput(session, baseRef);
+    if (isResult(input)) return input;
+    start = input;
+  }
+  // A kind of part ("red dot", "suppressor") is searched across every mount path, not one slot.
+  const kind = partKind(slot);
+  if (kind) return fromOutcome(session, await read(session, "get_slot_options", { build: start, category: kind, ...extra }), ["get_slot_options"]);
+  const id = slotId(slot);
+  if (!id) return argError(`Unknown slot "${slot}". Use: red dot, holo, scope, suppressor, muzzle, stock, pistol grip, foregrip, handguard, barrel, magazine, mount, tactical, rear sight, front sight, gas block, dust cover, charging handle.`);
   const tools = ["get_slot_options"];
   const options = async (build: Record<string, unknown>) => {
     let result = await read(session, "get_slot_options", { build, slotPath: [id], ...extra });
@@ -747,7 +1059,7 @@ async function slotOptions(session: KnightSession, weapon: string, slot: string,
     }
     return result;
   };
-  let current: Record<string, unknown> = { weapon, preset: "default" };
+  let current: Record<string, unknown> = start;
   let result = await options(current);
   const installed: string[] = [];
   for (let depth = 0; depth < 3 && !result.ok && /has no slot|is empty/.test(result.text) && id !== "mod_mount"; depth++) {
@@ -869,21 +1181,111 @@ async function updateQuests(session: KnightSession, a: any, repairs: string[]): 
 
 // ---------- raid plans ----------
 
+/** edit_raid_plan's length caps per field: longer text is cut to fit rather than bounced. */
+const EDIT_TEXT_MAX: Record<string, number> = { quest: 200, title: 120, body: 1000, layer: 120, name: 120 };
+const PLACE_MAX = 200;
+
+/** A place as the model gave it: a returned label ("Dorms (area, 0 m)") back to its name, within the cap. */
+const placeText = (value: unknown) => {
+  const words = text(value);
+  return words ? stripPlaceAnnotation(words).slice(0, PLACE_MAX) : undefined;
+};
+
+/** A title that runs past its cap goes on into the body, so nothing the model wrote is lost. */
+function clampNoteText(out: Record<string, unknown>) {
+  const title = typeof out.title === "string" ? out.title : "";
+  if (title.length > EDIT_TEXT_MAX.title && out.body === undefined) out.body = title;
+  for (const [key, max] of Object.entries(EDIT_TEXT_MAX)) {
+    const value = out[key];
+    if (typeof value === "string" && value.length > max) out[key] = `${value.slice(0, max - 1).trimEnd()}…`;
+  }
+}
+
 function editOp(op: any): Record<string, unknown> {
   const kind = String(op?.op ?? "");
-  const place = text(op?.place);
-  const near = text(op?.near) ?? (kind.startsWith("move_") || kind.startsWith("delete_") || kind.startsWith("set_note") ? place : undefined);
+  const place = placeText(op?.place);
+  const nearText = placeText(op?.near);
+  const near = nearText ?? (kind.startsWith("move_") || kind.startsWith("delete_") || kind.startsWith("set_note") ? place : undefined);
   const out: Record<string, unknown> = { op: kind };
   if (kind === "add_waypoint" || kind === "add_note") {
-    if (place) out.at = { place };
+    // The model often names the spot as near: it's where the new pin goes.
+    const at = place ?? nearText;
+    if (at) out.at = { place: at };
   } else if (kind.startsWith("move_")) {
     if (near) out.target = { nearest: near };
     if (place && place !== near) out.to = { place };
   } else if (kind === "delete_drawing") {
-    if (text(op?.near)) out.id = text(op?.near);
+    if (text(op?.near)) out.id = text(op?.near)!.slice(0, 64);
   } else if (near) out.target = { nearest: near };
   for (const key of ["quest", "title", "body", "layer", "name"]) if (text(op?.[key])) out[key] = text(op[key]);
+  clampNoteText(out);
   return out;
+}
+
+/** A plan link with the plan stored inside it (an unsaved plan): nothing to edit live. */
+const isPayloadPlanLink = (value: string) => /#p=|\/(?:raid-planner|maps)\/share\//.test(value);
+
+const AUTO_KEYS = ["loot", "startSide", "startPlace", "endPlace", "avoid", "bothSides", "maxDistanceMeters"] as const;
+
+/** create_raid_plan's auto block, when the model asked for any part of an auto route. */
+function autoRun(a: any): Record<string, unknown> | undefined {
+  if (!AUTO_KEYS.some((key) => a[key] !== undefined && a[key] !== null && !(Array.isArray(a[key]) && !a[key].length))) return undefined;
+  const auto: Record<string, unknown> = {};
+  const loot = list(a.loot).slice(0, 20);
+  const avoid = list(a.avoid).slice(0, 20);
+  if (loot.length) auto.loot = loot;
+  if (avoid.length) auto.avoid = avoid;
+  if ((SIDES as readonly string[]).includes(a.startSide)) auto.startSide = a.startSide;
+  for (const key of ["startPlace", "endPlace"] as const) if (text(a[key])) auto[key] = text(a[key])!.slice(0, 200);
+  if (typeof a.maxDistanceMeters === "number" && a.maxDistanceMeters > 0) auto.maxDistanceMeters = Math.min(20_000, a.maxDistanceMeters);
+  if (a.bothSides === true) auto.bothSides = true;
+  return auto;
+}
+
+/** Note pins for create_raid_plan: at a place or coordinates, the text as the title (and body when long). */
+function planNotes(value: unknown): Record<string, unknown>[] {
+  return (Array.isArray(value) ? value : [])
+    .map((note: any): Record<string, unknown> | null => {
+      const words = text(note?.text);
+      const place = text(note?.place);
+      const at = place ? { place } : typeof note?.x === "number" && typeof note?.z === "number" ? { x: note.x, z: note.z } : null;
+      if (!words || !at) return null;
+      return { at, title: words.slice(0, 60), body: words.length > 60 ? words.slice(0, 500) : "" };
+    })
+    .filter((note): note is Record<string, unknown> => note !== null)
+    .slice(0, 20);
+}
+
+const extractForModel = (extract: any) =>
+  extract && typeof extract === "object"
+    ? { name: extract.name, side: extract.side, faction: extract.faction, availability: extract.availability, ...(extract.requires ? { requires: extract.requires } : {}), ...(extract.note ? { note: extract.note } : {}) }
+    : undefined;
+
+const coverageText = (coverage: any) => (typeof coverage?.summary === "string" ? coverage.summary : coverage);
+
+/** An auto route as the model sees it: direction, why, the extract, legs with bearings, and what was left out. */
+function autoForModel(auto: any): Record<string, unknown> {
+  const waypoints = Array.isArray(auto?.waypoints) ? auto.waypoints.map((point: any) => ({ step: point?.step, label: point?.label, ...(point?.level ? { level: point.level } : {}), ...(point?.note ? { note: point.note } : {}) })) : undefined;
+  const alternate = auto?.alternateRoute;
+  return {
+    direction: auto?.direction,
+    ...(auto?.spawnAxis ? { spawnAxis: auto.spawnAxis } : {}),
+    ...(Array.isArray(auto?.spawnSides) && auto.spawnSides.length ? { spawnSides: auto.spawnSides } : {}),
+    ...(auto?.sideNote ? { sideNote: auto.sideNote } : {}),
+    ...(auto?.start?.label ? { start: auto.start.label } : {}),
+    extract: extractForModel(auto?.extract),
+    distanceMeters: auto?.distanceMeters,
+    coverage: coverageText(auto?.coverage),
+    legs: auto?.legs,
+    waypoints,
+    ...(auto?.skipped ? { skipped: auto.skipped } : {}),
+    ...(auto?.avoided ? { avoided: auto.avoided } : {}),
+    ...(auto?.unknownLoot ? { unknownLoot: auto.unknownLoot } : {}),
+    ...(auto?.questsWithoutPositions ? { questsWithoutPositions: auto.questsWithoutPositions } : {}),
+    ...(alternate
+      ? { alternateRoute: { direction: alternate.direction, extract: extractForModel(alternate.extract), distanceMeters: alternate.distanceMeters, coverage: coverageText(alternate.coverage), drawnAs: alternate.drawnAs } }
+      : {}),
+  };
 }
 
 async function raidPlan(session: KnightSession, a: any, repairs: string[]): Promise<ToolResult> {
@@ -913,15 +1315,29 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       if (text(a.name)) args.name = text(a.name);
       if (route.length) args.route = route;
       if (questNames.length) args.quests = questNames;
+      // A briefing of quests with no route of its own still gets one: spawn, objectives, extract.
+      const auto = autoRun(a) ?? (questNames.length && !route.length ? {} : undefined);
+      if (auto) args.auto = auto;
+      const layers = list(a.layers);
+      if (layers.length) args.layers = layers;
+      const notes = planNotes(a.notes);
+      if (notes.length) args.notes = notes;
       const result = await call(session, "create_raid_plan", args);
       tools.push("create_raid_plan");
       if (result.staged) return stagedResult([result], tools);
+      // The model gets the auto route's summary without coordinates or the planner's internals;
+      // the card keeps the raw one (the extract's position).
+      const raw = result.ok ? result.data : undefined;
+      if (result.ok && result.data?.auto) {
+        extra.auto = autoForModel(result.data.auto);
+        result.data = { ...result.data, auto: undefined };
+      }
       // A saved plan's own page is the link to give (as the {{plan_link_N}} the guide tells the
       // model to paste); the payload link is a frozen copy of it.
       const key = result.ok && result.data?.planId ? (typeof result.data.planUrl === "string" ? "planUrl" : typeof result.data.url === "string" ? "url" : null) : null;
-      if (!key) return fromOutcome(session, result, tools, {}, extra);
+      if (!key) return { ...fromOutcome(session, result, tools, {}, extra), ...(raw !== undefined ? { raw } : {}) };
       const placeholder = session.links.placeholder("plan", rewriteDevOrigins(result.data[key], session.links.site));
-      return fromOutcome(session, { ...result, data: { ...result.data, [key]: placeholder } }, tools, { drop: ["shareLink"] }, extra);
+      return { ...fromOutcome(session, { ...result, data: { ...result.data, [key]: placeholder } }, tools, { drop: ["shareLink"] }, extra), raw };
     }
     case "read": {
       if (!planName) return argError("raid_plan read needs plan.");
@@ -935,6 +1351,9 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       if (!ops.length) return argError("raid_plan edit needs ops.");
       const ref = await planRef(session, planName);
       if (isResult(ref)) return ref;
+      if (isPayloadPlanLink(ref.plan)) {
+        return argError("That plan was never saved (its link holds the plan), so it can't be edited. Make it again with raid_plan create, save: true and the change, or edit a saved plan by name.");
+      }
       const result = await call(session, "edit_raid_plan", { plan: ref.plan, ops, gameMode }, ref.name ? { targetLabel: ref.name } : {});
       return result.staged ? stagedResult([result], ["edit_raid_plan"]) : fromOutcome(session, result, ["edit_raid_plan"]);
     }
@@ -991,10 +1410,14 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
     case "save_build": {
       const ref = text(a.build) ?? text(a.weapon);
       if (!ref) return argError("save_build needs build (a link) or a weapon.");
-      const build = isLink(ref) ? { shareLink: ref } : { weapon: ref, preset: "default" };
+      // A weapon name for the gun just built means that build, not its stock preset.
+      const useLast = !isLink(ref) && !!session.lastBuildLink && !!session.lastBuildWeapon && sameWeapon(ref, session.lastBuildWeapon);
+      const build = isLink(ref) ? { shareLink: ref } : useLast ? { shareLink: session.lastBuildLink } : { weapon: ref, preset: "default" };
       const result = await call(session, "save_to_library", { type: "build", build, ...(name ? { name } : {}), gameMode });
-      return result.staged ? stagedResult([result], ["save_to_library"]) : fromOutcome(session, result, ["save_to_library"], {}, { saved: name ?? "build" });
+      return result.staged ? stagedResult([result], ["save_to_library"]) : fromOutcome(session, result, ["save_to_library"], {}, { saved: name ?? "build", ...(useLast ? { usedLastBuild: true } : {}) });
     }
+    case "price":
+      return priceGroups(session, name);
     case "delete": {
       if (!name) return argError("delete needs name.");
       const record = await findRecord(session, name, type);
@@ -1013,7 +1436,56 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
       return result.staged ? stagedResult([result], ["list_library", tool as string]) : fromOutcome(session, result, ["list_library", tool as string]);
     }
   }
-  return argError("library action must be list, save_group, save_build, delete or allow_copy.");
+  return argError("library action must be list, save_group, save_build, price, delete or allow_copy.");
+}
+
+/** Groups priced at once when no name is given (most valuable first), and items priced per group. */
+const MAX_PRICED_GROUPS = 6;
+const MAX_GROUP_ITEMS = 100;
+
+/**
+ * Saved item groups priced with get_item_prices: one group by name, or (no name) up to six, most
+ * valuable first, so "which group is worth most?" takes one tool call and no guessed URLs.
+ */
+async function priceGroups(session: KnightSession, name: string | undefined): Promise<ToolResult> {
+  const gameMode = session.gameMode;
+  const tools = ["list_library"];
+  const records = await libraryRecords(session, "item_group", true);
+  if (!Array.isArray(records)) return fromOutcome(session, records, tools);
+  let groups = records;
+  if (name) {
+    const found = pickRecord(records, name, "item_group");
+    if (isResult(found)) return found;
+    groups = [found];
+  }
+  if (!groups.length) return { content: JSON.stringify({ groups: [], note: "No saved item groups yet." }), status: "ok", mcpTools: tools };
+  const priced = await Promise.all(
+    groups.slice(0, MAX_PRICED_GROUPS).map(async (group) => {
+      const items = group.items ?? [];
+      const base = { name: group.name, itemCount: items.length, ...(group.url ? { url: group.url } : {}) };
+      if (!items.length) return { ...base, totalRUB: 0, buyTotalRUB: 0 };
+      const result = await read(session, "get_item_prices", { items: items.slice(0, MAX_GROUP_ITEMS), gameMode });
+      if (!result.ok) return { ...base, error: result.text.split("\n")[0].slice(0, 200) };
+      const unpriced = [...(Array.isArray(result.data?.unresolved) ? result.data.unresolved : []), ...(Array.isArray(result.data?.noBuyer) ? result.data.noBuyer : [])].filter((entry): entry is string => typeof entry === "string");
+      return {
+        ...base,
+        totalRUB: typeof result.data?.totalRUB === "number" ? result.data.totalRUB : null,
+        buyTotalRUB: typeof result.data?.buyTotalRUB === "number" ? result.data.buyTotalRUB : null,
+        ...(items.length > MAX_GROUP_ITEMS ? { note: `Priced the first ${MAX_GROUP_ITEMS} items.` } : {}),
+        ...(unpriced.length ? { unpriced: unpriced.slice(0, 10) } : {}),
+        ...(name && Array.isArray(result.data?.rows) ? { items: result.data.rows.map((row: any) => ({ name: row?.name, totalRUB: row?.totalRUB ?? null, buyTotalRUB: row?.buyTotalRUB ?? null })) } : {}),
+      };
+    })
+  );
+  tools.push("get_item_prices");
+  if (name) return { content: JSON.stringify(shapeForModel(priced[0], session.links, { maxArray: 40 })), status: "error" in priced[0] ? "error" : "ok", mcpTools: tools };
+  const ranked = [...priced].sort((left, right) => (("totalRUB" in right && right.totalRUB) || 0) - (("totalRUB" in left && left.totalRUB) || 0));
+  const body = {
+    groups: ranked,
+    mostValuable: ranked.find((group) => "totalRUB" in group && typeof group.totalRUB === "number" && group.totalRUB > 0)?.name ?? null,
+    ...(records.length > MAX_PRICED_GROUPS ? { note: `Priced ${MAX_PRICED_GROUPS} of ${records.length} groups; name one to price it.` } : {}),
+  };
+  return { content: JSON.stringify(shapeForModel(body, session.links)), status: "ok", mcpTools: tools };
 }
 
 // ---------- links ----------

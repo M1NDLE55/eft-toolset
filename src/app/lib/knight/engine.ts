@@ -2,9 +2,11 @@
 // confirmation gate), repeat up to maxIter, then a forced text turn. Plain fetch, no Node APIs, so
 // the same loop runs in the test harness and the Worker.
 import type { ConfirmationCard } from "../mcp/action-policy.ts";
-import { renderLinks, type LinkBook } from "./links.ts";
+import type { KnightVisual } from "./api-types.ts";
+import { ANY_PLACEHOLDER, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
-import { createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type McpCaller, type PendingActionStore, type ToolResult } from "./tools.ts";
+import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type McpCaller, type PendingActionStore, type ToolResult } from "./tools.ts";
+import { sanitizeVisuals } from "./visuals.ts";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017";
@@ -43,6 +45,8 @@ export interface KnightRunOptions {
   /** A Knight tool is about to run (for a "working on it" line); onToolCall follows when it ends. */
   onToolStart?: (name: string) => void;
   onToolCall?: (event: KnightToolCall) => void;
+  /** A card for the page (built from tool data, never sent to the model), in tool-call order. */
+  onVisual?: (visual: KnightVisual) => void;
   fetch?: typeof fetch;
   endpoint?: string;
   signal?: AbortSignal;
@@ -77,6 +81,8 @@ export interface KnightRunResult {
   rawReply: string;
   pendingConfirmations: ConfirmationCard[];
   toolCalls: KnightToolCall[];
+  /** This turn's cards for the page, at most MAX_VISUALS_PER_MESSAGE. */
+  visuals: KnightVisual[];
   /** The conversation plus this turn's assistant and tool messages, for the next turn. */
   messages: ChatMessage[];
   metrics: KnightMetrics;
@@ -130,12 +136,15 @@ export interface FinalizeReport {
   appended: string[];
 }
 
-/** The reply the player sees: tool markup out, untrusted URLs out, placeholders filled, required notes added. */
-export function finalizeReply(raw: string, session: Pick<KnightSession, "links" | "flags">): { reply: string } & FinalizeReport {
+/**
+ * The reply the player sees: tool markup out, untrusted URLs out, placeholders filled, required notes
+ * added. The 24h cost note only follows a build that priced flea parts (not a traders-only one).
+ */
+export function finalizeReply(raw: string, session: Pick<KnightSession, "links" | "flags" | "usedFleaBuild">): { reply: string } & FinalizeReport {
   const rendered = renderLinks(stripToolText(raw), session.links);
   let reply = rendered.text;
   const appended: string[] = [];
-  if (session.flags.buildReturned && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
+  if (session.flags.buildReturned && session.usedFleaBuild && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
   if (session.flags.wikiRan && !/EFT Wiki/i.test(reply)) appended.push(WIKI_CREDIT);
   if (appended.length) reply = `${reply}\n\n${appended.join("\n")}`.trim();
   return { reply, swapped: rendered.swapped, stripped: rendered.stripped, appended };
@@ -165,7 +174,7 @@ class DeltaEmitter {
     // A lone trailing "<" or "{" may start markup or a placeholder.
     if (cut === this.buffer.length && /[<{]$/.test(this.buffer)) cut -= 1;
     if (cut <= this.emitted) return;
-    const piece = this.buffer.slice(this.emitted, cut).replace(/\{\{(build|plan|import)_link_\d+\}\}/g, (match) => this.links.links.get(match) ?? "");
+    const piece = this.buffer.slice(this.emitted, cut).replace(ANY_PLACEHOLDER, (match) => this.links.links.get(match) ?? "");
     this.emitted = cut;
     if (piece) this.sink(piece);
   }
@@ -182,7 +191,7 @@ interface ModelTurn {
   error?: string;
 }
 
-async function callModel(options: KnightRunOptions, messages: ChatMessage[], toolChoice: "auto" | "none", emitter: DeltaEmitter | null): Promise<ModelTurn> {
+async function callModel(options: KnightRunOptions, messages: ChatMessage[], toolChoice: "auto" | "none" | "required", emitter: DeltaEmitter | null): Promise<ModelTurn> {
   const doFetch = options.fetch ?? fetch;
   const stream = options.stream ?? !!options.onDelta;
   const payload = {
@@ -308,6 +317,22 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
 
 // ---------- the loop ----------
 
+/** Sent if the model tries to recite game prices, ammo/gun stats, or trader levels without calling a tool. */
+const UNGROUNDED_TOOL_NUDGE =
+  "Stop: you wrote Tarkov prices, stats, or trader levels from memory without calling a tool. Call the matching tool right now before answering.";
+
+/** Heuristic: detects Tarkov stats/prices/trader levels emitted in a turn that called zero tools. */
+export function looksUngroundedWithoutTools(text: string): boolean {
+  if (!text) return false;
+  return (
+    /₽|\b\d[\d,.]*\s*(?:rub|roubles?)\b/i.test(text) ||
+    /\b\d+\s*(?:pen|penetration|dmg|damage|ergo|ergonomics|recoil|frag|fragmentation)\b/i.test(text) ||
+    /\b(?:pen|damage|dmg|recoil|ergo)\s*:?\s*\d+/i.test(text) ||
+    /\bLL\s*[1-4]\b/.test(text) ||
+    /\b\d{1,3}%\s*(?:spawn|chance)\b/i.test(text)
+  );
+}
+
 /** Knight tools that only read: a batch of these runs in parallel; anything else runs in order. */
 const READ_ONLY_TOOLS = new Set(["get_item", "price_items", "weapon_and_ammo", "map_details", "lookup_term", "wiki_page", "quests", "data_status"]);
 
@@ -316,7 +341,12 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   const session = options.session ?? createSession({ gameMode: gameModeOf(options.player), mcp: options.mcp, store: options.store, owner: options.owner, site: options.site });
   session.gameMode = gameModeOf(options.player);
   session.mcp = options.mcp;
+  // build_gun's flea and trader-level defaults follow the player's level.
+  if (typeof options.player.level === "number") session.playerLevel = options.player.level;
+  if (typeof options.player.faction === "string") session.playerFaction = options.player.faction;
   const pendingBefore = session.pending.length;
+  session.visuals ??= [];
+  const visualsBefore = session.visuals.length;
   const conversation: ChatMessage[] = options.conversation.filter((message) => message.role !== "system");
   const turnMessages: ChatMessage[] = [];
   const toolCalls: KnightToolCall[] = [];
@@ -325,12 +355,27 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   const maxIter = Math.max(1, options.maxIter ?? DEFAULT_MAX_ITER);
   let raw = "";
   let error: string | undefined;
+  let ungroundedRetried = false;
+  let forceToolNext = false;
 
   for (let iter = 1; iter <= maxIter; iter++) {
     const last = iter === maxIter;
     const messages = buildMessages(options.player, [...conversation, ...turnMessages]);
     if (last && turnMessages.length) messages.push({ role: "system", content: FINAL_TURN_NUDGE });
-    const turn = await callModel(options, messages, last ? "none" : "auto", emitter);
+    const forceTool = !last && forceToolNext;
+    forceToolNext = false;
+    if (forceTool) messages.push({ role: "system", content: UNGROUNDED_TOOL_NUDGE });
+    // Before any tool has run this turn, hold deltas briefly so an ungrounded memory reply can be
+    // discarded and retried with tool_choice="required" without flashing hallucinated stats.
+    const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
+    const held: string[] = [];
+    const stepEmitter = holdForGuard && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
+    const choice: "auto" | "none" | "required" = last ? "none" : forceTool ? "required" : "auto";
+    let turn = await callModel(options, messages, choice, stepEmitter);
+    if (turn.error && choice === "required" && /HTTP 400/i.test(turn.error)) {
+      // Fallback if an upstream provider doesn't support tool_choice="required".
+      turn = await callModel(options, messages, "auto", stepEmitter);
+    }
     metrics.llmCalls++;
     if (turn.provider && !metrics.providers.includes(turn.provider)) metrics.providers.push(turn.provider);
     if (turn.usage) {
@@ -350,23 +395,40 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       calls = parseDsml(content).map((call, index) => ({ id: `dsml_${iter}_${index}`, type: "function" as const, function: call }));
       content = stripToolText(content);
     }
+    if (!calls.length && holdForGuard && looksUngroundedWithoutTools(content)) {
+      ungroundedRetried = true;
+      forceToolNext = true;
+      continue;
+    }
     if (!calls.length || last) {
+      if (held.length && options.onDelta) for (const chunk of held) options.onDelta(chunk);
       raw = content;
       break;
     }
     turnMessages.push({ role: "assistant", content: content || null, tool_calls: calls });
-    const runOne = async (callMessage: ToolCallMessage) => {
+    // Cards are committed in call order, each as soon as every call before it has finished.
+    const cards: (KnightVisual | null | undefined)[] = new Array(calls.length).fill(undefined);
+    let committed = 0;
+    const flushCards = () => {
+      while (committed < calls.length && cards[committed] !== undefined) {
+        const added = commitVisual(session, cards[committed++] ?? undefined, visualsBefore);
+        if (added) options.onVisual?.(added);
+      }
+    };
+    const runOne = async (callMessage: ToolCallMessage, index: number) => {
       const begun = Date.now();
       options.onToolStart?.(callMessage.function.name);
-      const result = await executeKnightTool(session, callMessage.function.name, callMessage.function.arguments);
+      const result = await executeKnightTool(session, callMessage.function.name, callMessage.function.arguments, { deferVisual: true });
       const event: KnightToolCall = { name: callMessage.function.name, args: safeParse(callMessage.function.arguments), status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, ...(result.repaired ? { repaired: result.repaired } : {}) };
       toolCalls.push(event);
       options.onToolCall?.(event);
+      cards[index] = result.visual ?? null;
+      flushCards();
       return { role: "tool" as const, tool_call_id: callMessage.id, content: result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content };
     };
     const parallel = calls.every((callMessage) => READ_ONLY_TOOLS.has(callMessage.function.name));
     const results: ChatMessage[] = parallel ? await mapPool(calls, MAX_PARALLEL_TOOLS, runOne) : [];
-    if (!parallel) for (const callMessage of calls) results.push(await runOne(callMessage));
+    if (!parallel) for (const [index, callMessage] of calls.entries()) results.push(await runOne(callMessage, index));
     turnMessages.push(...results);
   }
 
@@ -380,6 +442,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     rawReply: raw,
     pendingConfirmations: session.pending.slice(pendingBefore),
     toolCalls,
+    visuals: sanitizeVisuals(session.visuals.slice(visualsBefore), session.links.site),
     messages: [...conversation, ...turnMessages],
     metrics,
     session,
@@ -389,13 +452,13 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
 }
 
 /** fn over items, at most `limit` at a time, results in input order. */
-async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
   const worker = async () => {
     while (next < items.length) {
       const index = next++;
-      out[index] = await fn(items[index]);
+      out[index] = await fn(items[index], index);
     }
   };
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));

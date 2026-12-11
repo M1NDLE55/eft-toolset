@@ -2,15 +2,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { userObject } from "@/app/lib/durable/access";
-import type { KnightClearResponse, KnightConfirmResponse, KnightSseEvent, KnightStateResponse } from "@/app/lib/knight/api-types";
+import type { KnightClearResponse, KnightConfirmResponse, KnightHistoryResponse, KnightSseEvent, KnightStateResponse } from "@/app/lib/knight/api-types";
 import { OPENROUTER_URL } from "@/app/lib/knight/engine";
 import type { ChatMessage } from "@/app/lib/knight/prompt";
-import { CONTEXT_MAX_BYTES, CONTEXT_MAX_MESSAGES, restoreSession, serializeSession, trimContext } from "@/app/lib/knight/worker";
+import { CONTEXT_MAX_BYTES, CONTEXT_MAX_MESSAGES, KNIGHT_IDLE_RESET_MS, restoreSession, serializeSession, trimContext } from "@/app/lib/knight/worker";
 import { endpointFor } from "@/app/lib/server/endpoints";
 import { setPlatform } from "@/app/lib/server/platform";
 import { newRecordId } from "@/app/lib/sharing/ids";
 import type { BuildValue } from "@/app/lib/sharing/types";
 import { durableEnv } from "./helpers/durable-env";
+
+/** Canned MCP results by tool name (for tools whose real data the tests don't load); others run for real. */
+const cannedTools = new Map<string, unknown>();
+vi.mock("@/app/lib/mcp/tool-list", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/lib/mcp/tool-list")>();
+  return {
+    ...actual,
+    callListedTool: async (...args: Parameters<typeof actual.callListedTool>) => {
+      const canned = cannedTools.get(args[1]);
+      if (canned !== undefined) return { content: [{ type: "text", text: JSON.stringify(canned) }], structuredContent: canned };
+      return actual.callListedTool(...args);
+    },
+  };
+});
 
 const ORIGIN = "http://localhost:3000";
 const USER = "knight-tester";
@@ -80,6 +94,7 @@ beforeEach(() => {
   resetRequestBudgets();
   script = [];
   modelRequests = [];
+  cannedTools.clear();
   durable = durableEnv();
   setPlatform({ durable: durable.env as never });
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -113,7 +128,7 @@ async function state() {
 
 describe("access", () => {
   it("answers 401 signed out, on every route", async () => {
-    for (const [method, path] of [["GET", "/api/knight"], ["POST", "/api/knight/chat"], ["POST", "/api/knight/confirm"], ["DELETE", "/api/knight"]] as const) {
+    for (const [method, path] of [["GET", "/api/knight"], ["GET", "/api/knight/history?before=1"], ["POST", "/api/knight/chat"], ["POST", "/api/knight/confirm"], ["DELETE", "/api/knight"]] as const) {
       const response = await call(method, path, { user: null, body: method === "POST" ? { message: "hi" } : undefined });
       expect(response.status, `${method} ${path}`).toBe(401);
     }
@@ -147,8 +162,91 @@ describe("GET /api/knight", () => {
     const response = await call("GET", "/api/knight", { cookie: "eft-game-mode=pve" });
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = (await response.json()) as KnightStateResponse;
-    expect(body).toMatchObject({ messages: [], pendingCards: [], configured: true, quota: { dailyLimit: 50, remainingDaily: 50, perMinuteLimit: 10 } });
+    expect(body).toMatchObject({ messages: [], hasEarlier: false, pendingCards: [], configured: true, quota: { dailyLimit: 50, remainingDaily: 50, perMinuteLimit: 10 } });
     expect(body.playerSummary).toMatchObject({ level: null, faction: null });
+  });
+});
+
+describe("day-by-day history and the idle reset", () => {
+  // 2027-01-15 20:00 UTC, then the next day's 09:00 UTC: 13 hours apart.
+  const EVENING = Date.UTC(2027, 0, 15, 20, 0);
+  const NEXT_MORNING = Date.UTC(2027, 0, 16, 9, 0);
+  let now = EVENING;
+
+  beforeEach(() => {
+    now = EVENING;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+  });
+
+  const json = async <T>(path: string) => {
+    const response = await call("GET", path);
+    expect(response.status, path).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    return (await response.json()) as T;
+  };
+
+  it("starts the model afresh after 8 idle hours, while earlier days stay fetchable", async () => {
+    script = [{ text: "Customs has three PMC extracts." }];
+    expect((await events(await chat("Extracts on Customs?"))).at(-1)!.type).toBe("done");
+    // Two hours later (within the idle window) the next turn still carries the context.
+    now += 2 * 60 * 60_000;
+    script = [{ text: "Smugglers' Boat, yes." }];
+    await events(await chat("Is the boat one?"));
+    expect(modelRequests.at(-1)!.messages.map((message) => message.content)).toContain("Extracts on Customs?");
+
+    // The next morning, 11 hours on: today's log is empty, and yesterday's is one page back.
+    now = NEXT_MORNING;
+    expect(NEXT_MORNING - (EVENING + 2 * 60 * 60_000)).toBeGreaterThan(KNIGHT_IDLE_RESET_MS);
+    const morning = await json<KnightStateResponse>("/api/knight");
+    expect(morning).toMatchObject({ messages: [], hasEarlier: true });
+    // With tzOffset, a fresh day preloads the previous active day so scrolling up is smooth.
+    const morningPreload = await json<KnightStateResponse>(`/api/knight?since=${Date.UTC(2027, 0, 16)}&tzOffset=0`);
+    expect(morningPreload.hasEarlier).toBe(false);
+    expect(morningPreload.messages.map((message) => message.content)).toEqual([
+      "Extracts on Customs?",
+      "Customs has three PMC extracts.",
+      "Is the boat one?",
+      "Smugglers' Boat, yes.",
+    ]);
+
+    script = [{ text: "Labs needs a keycard." }];
+    await events(await chat("What about Labs?"));
+    const context = modelRequests.at(-1)!.messages.filter((message) => message.role !== "system");
+    expect(context).toEqual([expect.objectContaining({ role: "user", content: "What about Labs?" })]);
+    expect(JSON.stringify(modelRequests.at(-1))).not.toContain("Customs");
+
+    const today = await json<KnightStateResponse>(`/api/knight?since=${Date.UTC(2027, 0, 16)}`);
+    expect(today.hasEarlier).toBe(true);
+    expect(today.messages.map((message) => message.content)).toEqual(["What about Labs?", "Labs needs a keycard."]);
+    // Without since (or a bad one): from UTC midnight.
+    expect((await json<KnightStateResponse>("/api/knight")).messages).toEqual(today.messages);
+    expect((await json<KnightStateResponse>("/api/knight?since=yesterday")).messages).toEqual(today.messages);
+    expect((await json<KnightStateResponse>("/api/knight?since=0")).messages).toHaveLength(6);
+
+    const history = await json<KnightHistoryResponse>(`/api/knight/history?before=${today.messages[0].createdAt}&tzOffset=0`);
+    expect(history.hasEarlier).toBe(false);
+    expect(history.messages.map((message) => message.content)).toEqual([
+      "Extracts on Customs?",
+      "Customs has three PMC extracts.",
+      "Is the boat one?",
+      "Smugglers' Boat, yes.",
+    ]);
+    // In UTC+3 (offset -180) the 20:00 UTC exchange is the 15th's 23:00 and the 22:00 one the 16th's 01:00: two days.
+    const plusThree = await json<KnightHistoryResponse>(`/api/knight/history?before=${today.messages[0].createdAt}&tzOffset=-180`);
+    expect(plusThree.messages.map((message) => message.content)).toEqual(["Is the boat one?", "Smugglers' Boat, yes."]);
+    expect(plusThree.hasEarlier).toBe(true);
+    const dayBefore = await json<KnightHistoryResponse>(`/api/knight/history?before=${plusThree.messages[0].createdAt}&tzOffset=-180`);
+    expect(dayBefore).toMatchObject({ messages: [{ content: "Extracts on Customs?" }, { content: "Customs has three PMC extracts." }], hasEarlier: false });
+    expect(await json<KnightHistoryResponse>(`/api/knight/history?before=${history.messages[0].createdAt}`)).toEqual({ messages: [], hasEarlier: false });
+  });
+
+  it("validates the history query", async () => {
+    expect((await call("GET", "/api/knight/history")).status).toBe(400);
+    expect((await call("GET", "/api/knight/history?before=abc")).status).toBe(400);
+    expect((await call("GET", "/api/knight/history?before=0")).status).toBe(400);
+    expect((await call("GET", "/api/knight/history?before=1000&tzOffset=east")).status).toBe(400);
+    // An offset past any real zone is clamped, not refused.
+    expect((await call("GET", "/api/knight/history?before=1000&tzOffset=99999")).status).toBe(200);
   });
 });
 
@@ -190,6 +288,60 @@ describe("a streamed turn", () => {
     expect(context[0].content).toBe("What builds do I have?");
     expect(context.at(-1)!.content).toBe("And now?");
     expect((await state()).messages).toHaveLength(4);
+  });
+
+  it("streams a visual card from the tool's data, sends it with done, and keeps it for a reload, without telling the model", async () => {
+    cannedTools.set("get_quest", {
+      gameMode: "regular",
+      id: "q1",
+      name: "Debut",
+      url: `${ORIGIN}/quests/debut`,
+      trader: "Prapor",
+      minLevel: 1,
+      kappa: true,
+      lightkeeper: false,
+      maps: ["Customs"],
+      objectives: [{ id: "o1", description: "Eliminate 5 Scavs on Customs", done: true, locations: [{ map: "customs", x: 1, z: 2 }] }],
+      neededItems: [{ name: "MP-133 12ga shotgun", count: 2, foundInRaid: false }],
+      state: "available",
+    });
+    script = [{ toolCalls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] }, { text: "Debut: five Scavs, two shotguns." }];
+    const stream = await events(await chat("What's Debut?"));
+    const expected = {
+      kind: "quest",
+      name: "Debut",
+      trader: "Prapor",
+      // The dev origin's link, as a site path.
+      url: "/quests/debut",
+      minLevel: 1,
+      maps: ["Customs"],
+      kappa: true,
+      lightkeeper: false,
+      faction: null,
+      state: "available",
+      objectives: [{ description: "Eliminate 5 Scavs on Customs", done: true }],
+      neededItems: [{ name: "MP-133 12ga shotgun", count: 2, fir: false }],
+    };
+    expect(stream.map((event) => event.type)).toEqual(["tool", "visual", ...stream.slice(2, -1).map(() => "delta"), "done"]);
+    expect(stream[1]).toEqual({ type: "visual", visual: expected });
+    const done = stream.at(-1) as Extract<KnightSseEvent, { type: "done" }>;
+    expect(done.message).toMatchObject({ role: "assistant", content: "Debut: five Scavs, two shotguns.", toolsUsed: ["quests"], visuals: [expected] });
+    // The model got the slimmed result only: no card, no coordinates.
+    const toolMessage = modelRequests[1].messages.find((message) => message.role === "tool")!;
+    expect(toolMessage.content).not.toContain('"kind"');
+    expect(toolMessage.content).not.toContain('"x"');
+
+    const saved = await state();
+    expect(saved.messages.map((message) => message.visuals)).toEqual([undefined, [expected]]);
+    const history = await call("GET", `/api/knight/history?before=${Date.now() + 60_000}`);
+    expect(((await history.json()) as KnightHistoryResponse).messages[1].visuals).toEqual([expected]);
+
+    // A turn without a card sends none and stores none.
+    script = [{ text: "Anything else?" }];
+    const plain = await events(await chat("Thanks"));
+    expect(plain.some((event) => event.type === "visual")).toBe(false);
+    expect((plain.at(-1) as Extract<KnightSseEvent, { type: "done" }>).message).not.toHaveProperty("visuals");
+    expect((await state()).messages.at(-1)).not.toHaveProperty("visuals");
   });
 
   it("gives the turn back when the model fails before replying, and saves nothing", async () => {
@@ -333,7 +485,7 @@ describe("saved session", () => {
     first.session.links.placeholder("plan", plan);
     first.session.links.placeholder("build", build2);
     first.session.links.trust(`${site}/item/salewa`);
-    const saved = serializeSession(first.session, [{ role: "user", content: "hi" }], []);
+    const saved = serializeSession(first.session, [{ role: "user", content: "hi" }]);
     const restored = restoreSession(JSON.parse(JSON.stringify(saved)), { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     expect([...restored.session.links.links.entries()]).toEqual([...first.session.links.links.entries()]);
     expect(restored.session.links.trusted.has(`${site}/item/salewa`)).toBe(true);
@@ -341,7 +493,79 @@ describe("saved session", () => {
     expect(restored.session.links.placeholder("build", `${site}/gun-builder/share/x#b=1`)).toBe("{{build_link_3}}");
   });
 
-  it("drops earlier turns' tool traffic and trims whole turns to the limits", () => {
+  it("carries the player's level and faction, and the last build for follow-up edits", () => {
+    const first = restoreSession(null, { gameMode: "regular", mcp: noop, store, owner: USER_ID, player: { level: 9, faction: "BEAR" } });
+    expect(first.session).toMatchObject({ playerLevel: 9, playerFaction: "BEAR" });
+    expect(first.session.lastBuildLink).toBeUndefined();
+    const build = `${site}/gun-builder/share/m4#b=${"Q".repeat(300)}`;
+    const build2 = `${site}/gun-builder/share/ak#b=${"R".repeat(300)}`;
+    first.session.links.placeholder("build", build);
+    first.session.links.placeholder("plan", `${site}/maps/share/customs#p=${"P".repeat(300)}`);
+    first.session.links.placeholder("build", build2);
+    // An older saved thread has no lastBuildLink: the newest build link in the link book stands in.
+    const linksOnly = serializeSession(first.session, [{ role: "user", content: "hi" }]);
+    expect(restoreSession(JSON.parse(JSON.stringify(linksOnly)), { gameMode: "regular", mcp: noop, store, owner: USER_ID }).session.lastBuildLink).toBe(build2);
+    first.session.lastBuildLink = build;
+    first.session.lastBuildWeapon = "M4A1";
+    const saved = serializeSession(first.session, [{ role: "user", content: "hi" }]);
+    expect(saved).toMatchObject({ lastBuildLink: build, lastBuildWeapon: "M4A1" });
+    const restored = restoreSession(JSON.parse(JSON.stringify(saved)), { gameMode: "regular", mcp: noop, store, owner: USER_ID, player: { level: 30, faction: "USEC" } });
+    expect(restored.session).toMatchObject({ lastBuildLink: build, lastBuildWeapon: "M4A1", playerLevel: 30, playerFaction: "USEC", usedFleaBuild: false });
+  });
+
+  it("carries the last build's flea, trader cap and budget for the next turn's edit", () => {
+    const first = restoreSession(null, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    const build = `${site}/gun-builder/share/m4#b=${"Q".repeat(300)}`;
+    first.session.lastBuildLink = build;
+    first.session.lastBuildConstraints = { flea: false, traderLevel: 2, budgetRUB: 250000 };
+    const saved = serializeSession(first.session, [{ role: "user", content: "hi" }]);
+    expect(saved.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000 });
+    const restored = restoreSession(JSON.parse(JSON.stringify(saved)), { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    expect(restored.session.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000 });
+    // "Any LL" and "no budget" survive as null; malformed fields are dropped.
+    const loose = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildConstraints: { traderLevel: null, budgetRUB: null, flea: "yes" } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    expect(loose.session.lastBuildConstraints).toEqual({ traderLevel: null, budgetRUB: null });
+    const junk = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildConstraints: { traderLevel: 9, budgetRUB: -1 } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    expect(junk.session).not.toHaveProperty("lastBuildConstraints");
+    // An older thread with no constraints, or constraints for another link, restores none.
+    const { lastBuildConstraints: _dropped, ...older } = JSON.parse(JSON.stringify(saved));
+    expect(restoreSession(older, { gameMode: "regular", mcp: noop, store, owner: USER_ID }).session).not.toHaveProperty("lastBuildConstraints");
+    const stale = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildLink: undefined }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    expect(stale.session).not.toHaveProperty("lastBuildConstraints");
+  });
+
+  it("carries the last build's goal, so a follow-up repeating it still edits that build", () => {
+    const first = restoreSession(null, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    const build = `${site}/gun-builder/share/m4#b=${"Q".repeat(300)}`;
+    first.session.lastBuildLink = build;
+    first.session.lastBuildConstraints = { traderLevel: 2, budgetRUB: 250000, goal: "recoil" };
+    const saved = JSON.parse(JSON.stringify(serializeSession(first.session, [{ role: "user", content: "hi" }])));
+    expect(restoreSession(saved, { gameMode: "regular", mcp: noop, store, owner: USER_ID }).session.lastBuildConstraints).toEqual({ traderLevel: 2, budgetRUB: 250000, goal: "recoil" });
+    // A goal optimize_build doesn't know is dropped.
+    const odd = restoreSession({ ...saved, lastBuildConstraints: { traderLevel: 2, goal: "fastest" } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    expect(odd.session.lastBuildConstraints).toEqual({ traderLevel: 2 });
+  });
+
+  it("restores nothing (context, links, flags) from a session idle 8 hours or more", () => {
+    const now = Date.UTC(2027, 0, 16, 9);
+    const saved = {
+      messages: [{ role: "user" as const, content: "old" }, { role: "assistant" as const, content: "reply" }],
+      links: { placeholders: [["{{build_link_1}}", `${site}/gun-builder/share/x#b=1`]] as [string, string][], trusted: [`${site}/item/salewa`] },
+      flags: { buildReturned: true, wikiRan: true },
+    };
+    const fresh = restoreSession({ ...saved, updatedAt: now - KNIGHT_IDLE_RESET_MS - 1 }, { gameMode: "regular", mcp: noop, store, owner: USER_ID, now });
+    expect(fresh.idleReset).toBe(true);
+    expect(fresh.messages).toEqual([]);
+    expect(fresh.session.links.links.size).toBe(0);
+    expect(fresh.session.links.trusted.has(`${site}/item/salewa`)).toBe(false);
+    expect(fresh.session.flags).toEqual({ buildReturned: false, wikiRan: false });
+    const kept = restoreSession({ ...saved, updatedAt: now - KNIGHT_IDLE_RESET_MS + 1 }, { gameMode: "regular", mcp: noop, store, owner: USER_ID, now });
+    expect(kept.idleReset).toBe(false);
+    expect(kept.messages).toHaveLength(2);
+    expect(kept.session.links.links.size).toBe(1);
+  });
+
+  it("stubs earlier turns' tool payloads while keeping tool_calls, and trims whole turns to the limits", () => {
     const toolTurn = (n: number): ChatMessage[] => [
       { role: "user", content: `q${n}` },
       { role: "assistant", content: null, tool_calls: [{ id: `c${n}`, type: "function", function: { name: "get_item", arguments: "{}" } }] },
@@ -349,7 +573,10 @@ describe("saved session", () => {
       { role: "assistant", content: `a${n}` },
     ];
     const two = trimContext([...toolTurn(1), ...toolTurn(2)]);
-    expect(two.map((message) => message.role)).toEqual(["user", "assistant", "user", "assistant", "tool", "assistant"]);
+    expect(two.map((message) => message.role)).toEqual(["user", "assistant", "tool", "assistant", "user", "assistant", "tool", "assistant"]);
+    // Earlier tool payload is stubbed down; latest turn keeps its full payload.
+    expect(two[2].content).toContain("omitted");
+    expect(two[6].content).toBe("x".repeat(100));
     const many = trimContext(Array.from({ length: 15 }, (_, index) => toolTurn(index)).flat());
     expect(many.length).toBeLessThanOrEqual(CONTEXT_MAX_MESSAGES);
     expect(many[0].role).toBe("user");
@@ -357,11 +584,10 @@ describe("saved session", () => {
     const big = trimContext(Array.from({ length: 6 }, (_, index) => [{ role: "user" as const, content: "y".repeat(20_000) }, { role: "assistant" as const, content: `a${index}` }]).flat());
     expect(new TextEncoder().encode(JSON.stringify(big)).length).toBeLessThanOrEqual(CONTEXT_MAX_BYTES);
     expect(big.at(-1)).toEqual({ role: "assistant", content: "a5" });
-    // Trimmed history stays the same into the next turn (cache-friendly) up to the last turn's
-    // question; that turn then keeps only its reply.
+    // Trimmed history stays byte-identical into the next turn up to the previous turn's tool call.
     const lastQuestion = many.findIndex((message) => message.role === "user" && message.content === "q14");
     const next = trimContext([...many, { role: "user", content: "again" }, { role: "assistant", content: "ok" }]);
-    expect(next.slice(0, lastQuestion + 1)).toEqual(many.slice(0, lastQuestion + 1));
-    expect(next[lastQuestion + 1]).toEqual({ role: "assistant", content: "a14" });
+    expect(next.slice(0, lastQuestion + 2)).toEqual(many.slice(0, lastQuestion + 2));
+    expect(next[lastQuestion + 2].content).toContain("omitted");
   });
 });

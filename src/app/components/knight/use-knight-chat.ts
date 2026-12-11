@@ -5,21 +5,25 @@ import type { GameMode } from "@/components/game-mode/mode";
 import type {
   KnightCardStatus,
   KnightChatRequest,
-  KnightClearResponse,
   KnightConfirmRequest,
   KnightConfirmResponse,
   KnightDisplayMessage,
+  KnightHistoryResponse,
   KnightPublicCard,
   KnightQuota,
   KnightSseEvent,
   KnightStateResponse,
+  KnightVisual,
 } from "@/app/lib/knight/api-types";
+import { mergeVisual } from "@/app/lib/knight/visual-merge";
 import { KnightSseParser, formatWait, readKnightError, type KnightHttpError } from "@/app/lib/knight/sse-client";
 
 /**
- * The /knight chat's state and its calls to the Worker: the saved conversation (GET /api/knight), a
- * streamed reply (POST /api/knight/chat, server-sent events), Accept/Deny on a confirmation card
- * (POST /api/knight/confirm) and New chat (DELETE /api/knight).
+ * The /knight chat's state and its calls to the Worker. Knight is one continuous radio channel: the
+ * page opens on today's messages (GET /api/knight?since=<local midnight>), earlier days come in one
+ * at a time as the player scrolls up (GET /api/knight/history), a reply streams in (POST
+ * /api/knight/chat, server-sent events) and Accept/Deny settles a confirmation card (POST
+ * /api/knight/confirm).
  */
 
 export type KnightLoad = { status: "loading" } | { status: "unauthorized" } | { status: "error"; message: string } | { status: "ready" };
@@ -29,6 +33,8 @@ export interface KnightStreaming {
   text: string;
   /** What Knight is doing right now ("Checking item intel"), while a tool runs. */
   toolLabel: string | null;
+  /** Cards the reply's tools have produced so far, shown as they arrive. */
+  visuals: KnightVisual[];
 }
 
 export interface KnightNotice {
@@ -47,6 +53,16 @@ export type KnightPlayerSummary = KnightStateResponse["playerSummary"];
 export const KNIGHT_MAX_MESSAGE = 2000;
 
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json" };
+
+/** Local midnight today, in epoch ms. */
+export const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+/** After a failed earlier-messages load, scrolling up again retries only after this long. */
+const EARLIER_RETRY_MS = 3000;
 
 let localIds = 0;
 const localId = (prefix: string) => `local-${prefix}-${Date.now().toString(36)}-${++localIds}`;
@@ -125,16 +141,34 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
   const [streaming, setStreaming] = useState<KnightStreaming | null>(null);
   const [notice, setNotice] = useState<KnightNotice | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
-  const [clearing, setClearing] = useState(false);
+  const [hasEarlier, setHasEarlier] = useState(false);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [earlierFailed, setEarlierFailed] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // Mirrors of the state the earlier-messages load reads, so rapid scroll events can't double-fire it.
+  const messagesRef = useRef<KnightDisplayMessage[]>([]);
+  const earlierRef = useRef({ hasEarlier: false, loading: false, failedAt: 0 });
+  const earlierAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   // The saved conversation, once signed in (and again after Retry).
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    // A reload starts over from today: drop any earlier-messages load still in flight.
+    earlierAbortRef.current?.abort();
+    earlierAbortRef.current = null;
+    earlierRef.current = { hasEarlier: false, loading: false, failedAt: 0 };
     const run = async () => {
       try {
-        const response = await fetch("/api/knight", { headers: { accept: "application/json" }, cache: "no-store", signal: controller.signal });
+        const response = await fetch(`/api/knight?since=${startOfToday()}&tzOffset=${new Date().getTimezoneOffset()}`, {
+          headers: { accept: "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
         if (response.status === 401) {
           setLoad({ status: "unauthorized" });
           return;
@@ -146,6 +180,10 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
         }
         const state = (await response.json()) as KnightStateResponse;
         setMessages(state.messages ?? []);
+        earlierRef.current.hasEarlier = state.hasEarlier === true;
+        setHasEarlier(state.hasEarlier === true);
+        setLoadingEarlier(false);
+        setEarlierFailed(false);
         setPendingCards(state.pendingCards ?? []);
         setCardUpdates({});
         setQuota(state.quota ?? null);
@@ -164,7 +202,11 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
   // A reply still streaming stops when the page goes away.
   useEffect(() => {
     const ref = abortRef;
-    return () => ref.current?.abort();
+    const earlier = earlierAbortRef;
+    return () => {
+      ref.current?.abort();
+      earlier.current?.abort();
+    };
   }, []);
 
   // After a per-minute limit, wait it out, then let the composer send again.
@@ -201,37 +243,52 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     setNotice(null);
     const userMessage: KnightDisplayMessage = { id: localId("user"), role: "user", content: message, createdAt: Date.now() };
     setMessages((current) => [...current, userMessage]);
-    setStreaming({ text: "", toolLabel: null });
+    setStreaming({ text: "", toolLabel: null, visuals: [] });
 
     let text = "";
+    let visuals: KnightVisual[] = [];
     let finished = false;
     let accepted = false;
     const dropUserMessage = () => setMessages((current) => current.filter((entry) => entry.id !== userMessage.id));
     const keepPartial = (note: string) => {
-      if (!text.trim()) return;
-      const partial: KnightDisplayMessage = { id: localId("partial"), role: "assistant", content: `${text.trimEnd()}\n\n_${note}_`, createdAt: Date.now() };
+      if (!text.trim() && visuals.length === 0) return;
+      const partial: KnightDisplayMessage = {
+        id: localId("partial"),
+        role: "assistant",
+        content: `${text.trimEnd()}\n\n_${note}_`,
+        createdAt: Date.now(),
+        ...(visuals.length > 0 ? { visuals } : {}),
+      };
       setMessages((current) => [...current, partial]);
     };
 
     const handle = (event: KnightSseEvent) => {
       switch (event.type) {
         case "tool":
-          setStreaming({ text, toolLabel: event.label || event.name });
+          setStreaming({ text, toolLabel: event.label || event.name, visuals });
+          break;
+        case "visual":
+          // A raid plan's card replaces the plain card streamed earlier for the same map.
+          visuals = mergeVisual(visuals, event.visual);
+          setStreaming((current) => ({ text, toolLabel: current?.toolLabel ?? null, visuals }));
           break;
         case "delta":
           text += event.text;
-          setStreaming({ text, toolLabel: null });
+          setStreaming({ text, toolLabel: null, visuals });
           break;
-        case "done":
+        case "done": {
           finished = true;
-          setMessages((current) => [...current, event.message]);
+          // The saved message carries its cards; an older server that only streamed them still keeps them.
+          const message = event.message.visuals?.length || visuals.length === 0 ? event.message : { ...event.message, visuals };
+          setMessages((current) => [...current, message]);
           setPendingCards(event.pendingCards ?? []);
           if (event.quota) setQuota(event.quota);
           break;
+        }
         case "error":
           finished = true;
           showError({ status: 0, code: event.code, message: event.message, retryAfterSec: event.retryAfterSec, quota: event.quota });
-          if (text.trim()) keepPartial("Transmission cut.");
+          if (text.trim() || visuals.length > 0) keepPartial("Transmission cut.");
           else if (!accepted) dropUserMessage();
           break;
       }
@@ -329,34 +386,57 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     }
   };
 
-  /** New chat: forgets the conversation (and any card still waiting). */
-  const clear = async () => {
-    abortRef.current?.abort();
-    setClearing(true);
+  /** Loads the day of messages before the oldest one shown, and puts it above. */
+  const loadEarlier = async () => {
+    const guard = earlierRef.current;
+    if (!guard.hasEarlier || guard.loading || Date.now() - guard.failedAt < EARLIER_RETRY_MS) return;
+    guard.loading = true;
+    setLoadingEarlier(true);
+    setEarlierFailed(false);
+    const controller = new AbortController();
+    earlierAbortRef.current = controller;
+    const oldest = messagesRef.current[0];
+    const before = oldest ? oldest.createdAt : startOfToday();
+    let failed = false;
     try {
-      const response = await fetch("/api/knight", { method: "DELETE", headers: { accept: "application/json" }, cache: "no-store" });
+      const response = await fetch(`/api/knight/history?before=${before}&tzOffset=${new Date().getTimezoneOffset()}`, {
+        headers: { accept: "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
       if (response.status === 401) {
+        guard.hasEarlier = false;
+        setHasEarlier(false);
         setLoad({ status: "unauthorized" });
         return;
       }
       if (!response.ok) {
-        showError(await readKnightError(response));
+        failed = true;
         return;
       }
-      const result = (await response.json()) as KnightClearResponse;
-      setMessages([]);
-      setPendingCards([]);
-      setCardUpdates({});
-      setNotice(null);
-      if (result.quota) setQuota(result.quota);
-    } catch (reason) {
-      setNotice({
-        kind: "error",
-        title: "Couldn't start a new chat",
-        message: reason instanceof Error && reason.message ? reason.message : "Couldn't reach Knight.",
+      const history = (await response.json()) as KnightHistoryResponse;
+      if (controller.signal.aborted) return;
+      const older = history.messages ?? [];
+      setMessages((current) => {
+        const seen = new Set(current.map((entry) => entry.id));
+        const fresh = older.filter((entry) => !seen.has(entry.id));
+        return fresh.length > 0 ? [...fresh, ...current] : current;
       });
+      guard.hasEarlier = history.hasEarlier === true;
+      setHasEarlier(history.hasEarlier === true);
+    } catch {
+      if (!controller.signal.aborted) failed = true;
     } finally {
-      setClearing(false);
+      // A reload (or leaving the page) owns the state now; only the load still current settles it.
+      if (earlierAbortRef.current === controller) {
+        earlierAbortRef.current = null;
+        guard.loading = false;
+        if (failed) guard.failedAt = Date.now();
+        setEarlierFailed(failed);
+        setLoadingEarlier(false);
+      }
     }
   };
 
@@ -374,11 +454,13 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     notice,
     dismissNotice: () => setNotice(null),
     coolingDown: cooldownUntil !== null,
-    clearing,
+    hasEarlier,
+    loadingEarlier,
+    earlierFailed,
+    loadEarlier,
     send,
     stop,
     confirm,
-    clear,
   };
 }
 

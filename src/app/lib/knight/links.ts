@@ -8,6 +8,11 @@ export const SITE = "https://www.eft-toolset.com";
 const DEV_ORIGIN = /https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?=[/?#"'\s)\]]|$)/g;
 export const URL_PATTERN = /https?:\/\/[^\s)\]<>"'`]+/g;
 const PLACEHOLDER = /\{\{(build|plan|import)_link_(\d+)\}\}/g;
+/**
+ * Any {{<kind>_link_N}}, including kinds no tool hands out: the model sometimes invents one by
+ * analogy ({{group_link_1}} after saving an item group). Those are never filled, only removed.
+ */
+export const ANY_PLACEHOLDER = /\{\{\s*[a-z]+(?:_[a-z]+)*_link_\d+\s*\}\}/gi;
 
 /** Hosts whose links may reach the player: the site itself and the sources it credits. */
 const TRUSTED_HOSTS = [/^(?:.+\.)?eft-toolset\.com$/, /^escapefromtarkov\.fandom\.com$/, /^(?:.+\.)?tarkov\.dev$/];
@@ -106,8 +111,8 @@ export function renderLinks(text: string, book: LinkBook): { text: string; swapp
     swapped++;
     return url;
   });
-  // Placeholders nothing filled: drop the whole markdown link, then any bare one.
-  out = out.replace(/\[[^\]]*\]\(\s*\{\{(?:build|plan|import)_link_\d+\}\}\s*\)/g, "").replace(PLACEHOLDER, "");
+  // Placeholders nothing filled (or of a kind no tool makes): drop the whole markdown link, then any bare one.
+  out = out.replace(/\[[^\]]*\]\(\s*\{\{\s*[a-z]+(?:_[a-z]+)*_link_\d+\s*\}\}\s*\)/gi, "").replace(ANY_PLACEHOLDER, "");
   out = out
     .replace(/\(\s*\)/g, "")
     .replace(/[ \t]+\n/g, "\n")

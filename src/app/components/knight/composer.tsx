@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { SendHorizontal, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export function KnightComposer({
   streaming,
   blockedReason,
   locked = false,
+  meta,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -30,6 +32,8 @@ export function KnightComposer({
   blockedReason?: string | null;
   /** Nothing can be written either (the day's messages are used up). */
   locked?: boolean;
+  /** Subtle status shown on the right of the footer line. */
+  meta?: ReactNode;
 }) {
   const length = value.length;
   const tooLong = length > KNIGHT_MAX_MESSAGE;
@@ -45,8 +49,8 @@ export function KnightComposer({
     >
       <div
         className={cn(
-          "flex items-end gap-2 border bg-well p-1.5 transition-colors focus-within:border-accent-line-2",
-          tooLong ? "border-red-900/70" : "border-line-2"
+          "flex items-end gap-2 border bg-panel/45 p-1.5 transition-colors focus-within:border-accent-line-2",
+          tooLong ? "border-red-900/70" : "border-line-2/80"
         )}
       >
         <label htmlFor="knight-message" className="sr-only">
@@ -78,19 +82,18 @@ export function KnightComposer({
           </Button>
         )}
       </div>
-      <div className="flex items-center justify-between gap-3 px-0.5 text-3xs uppercase tracking-widest">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5 text-3xs uppercase tracking-widest">
         <span className={cn(blockedReason ? "text-amber-300" : "text-ink-faint")}>
-          {blockedReason ?? (
-            <>
-              <span className="max-sm:hidden">Enter to send · Shift+Enter for a new line · </span>Knight can make mistakes; check before you spend roubles
-            </>
-          )}
+          {blockedReason ?? "Knight can make mistakes; check before you spend roubles"}
         </span>
-        {length >= COUNTER_FROM && (
-          <span aria-live="polite" className={cn("shrink-0 tabular-nums", tooLong ? "font-bold text-red-300" : "text-ink-low")}>
-            {length}/{KNIGHT_MAX_MESSAGE}
-          </span>
-        )}
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          {length >= COUNTER_FROM && (
+            <span aria-live="polite" className={cn("shrink-0 tabular-nums", tooLong ? "font-bold text-red-300" : "text-ink-low")}>
+              {length}/{KNIGHT_MAX_MESSAGE}
+            </span>
+          )}
+          {meta}
+        </div>
       </div>
     </form>
   );

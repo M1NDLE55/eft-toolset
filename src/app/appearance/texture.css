@@ -72,6 +72,58 @@
 }
 
 /*
+ * Knight's scroll area spans the full viewport width so native smooth scrolling works in the
+ * margins too; in Smoked glass mode, the glass sheet sits behind the centered column while the
+ * shell lifts the column's inks and insets it to match every other page.
+ */
+:root[data-background="glass"] #content main.knight-chat-shell {
+  --knight-glass-y: clamp(1rem, 3vw, 2.5rem);
+  --sheet-pad: clamp(1rem, 2.5vw, 2rem);
+  padding-block: var(--knight-glass-y);
+
+  --color-ink-faint: color-mix(in oklab, var(--glass-ink-faint) 55%, var(--color-ink-strong));
+  --color-ink-dim: color-mix(in oklab, var(--glass-ink-dim) 55%, var(--color-ink-strong));
+  --color-ink-low: color-mix(in oklab, var(--glass-ink-low) 55%, var(--color-ink-strong));
+  --color-ink-muted: color-mix(in oklab, var(--glass-ink-muted) 55%, var(--color-ink-strong));
+  --color-ink-mid: color-mix(in oklab, var(--glass-ink-mid) 60%, var(--color-ink-strong));
+  --color-ink-soft: color-mix(in oklab, var(--glass-ink-soft) 65%, var(--color-ink-strong));
+  --color-ink-body: color-mix(in oklab, var(--glass-ink-body) 70%, var(--color-ink-strong));
+
+  & :is([class~="bg-well"], [class~="bg-base"], [class~="bg-panel"], [class~="bg-raised"], [class~="bg-raised-2"]) {
+    --color-ink-faint: var(--glass-ink-faint);
+    --color-ink-dim: var(--glass-ink-dim);
+    --color-ink-low: var(--glass-ink-low);
+    --color-ink-muted: var(--glass-ink-muted);
+    --color-ink-mid: var(--glass-ink-mid);
+    --color-ink-soft: var(--glass-ink-soft);
+    --color-ink-body: var(--glass-ink-body);
+  }
+
+  & > .knight-glass-backdrop {
+    display: block;
+    inset-block: var(--knight-glass-y);
+  }
+
+  & .knight-glass-sheet {
+    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+      0 40px 120px -30px rgb(0 0 0 / 0.7);
+    -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+    backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+  }
+
+  & .knight-column {
+    padding-inline: var(--sheet-pad);
+  }
+
+  & .knight-composer-bar {
+    padding-bottom: var(--sheet-pad);
+  }
+}
+
+/*
  * The same gap above, below and between sheets on every page, whatever padding the page gives its
  * column. A page that is a map keeps its own spacing, so the map isn't pushed down.
  */
