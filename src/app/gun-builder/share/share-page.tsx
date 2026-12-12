@@ -156,9 +156,9 @@ export function SharedBuildPreview({
   }
 
   const summary = [
-    { label: "Ergo", value: stats.ergonomics === null ? "—" : String(Math.round(stats.ergonomics)) },
-    { label: "Recoil V", value: stats.recoilVertical === null ? "—" : String(Math.round(stats.recoilVertical)) },
-    { label: "Recoil H", value: stats.recoilHorizontal === null ? "—" : String(Math.round(stats.recoilHorizontal)) },
+    { label: "Ergo", value: stats.ergonomics === null ? "-" : String(Math.round(stats.ergonomics)) },
+    { label: "Recoil V", value: stats.recoilVertical === null ? "-" : String(Math.round(stats.recoilVertical)) },
+    { label: "Recoil H", value: stats.recoilHorizontal === null ? "-" : String(Math.round(stats.recoilHorizontal)) },
     { label: "Weight", value: `${stats.weight.toFixed(2)} kg` },
     { label: "Cost", value: formatRub(stats.costRUB) },
   ];

@@ -7,7 +7,7 @@ import { normalizeText } from "./normalize-text";
 export function questNameKey(value: string) {
   return normalizeText(value)
     .replace(/['’‘`´]/g, "")
-    .replace(/[-–—:.,;"“”!?()[\]/\\#]+/g, " ")
+    .replace(/[-–\u2014:.,;"“”!?()[\]/\\#]+/g, " ")
     .replace(/\b(?:pt|p)\s*(?=\d)/g, "part ")
     .replace(/\bpart(?=\d)/g, "part ")
     .replace(/\s+/g, " ")

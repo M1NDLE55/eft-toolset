@@ -12,7 +12,7 @@ export function ItemHeader({ item }: { item: ComposedItem }) {
     item.weapon?.defaultWidth && item.weapon.defaultHeight
       ? `${item.weapon.defaultWidth}×${item.weapon.defaultHeight}`
       : null;
-  const knightPrompt = `Price check ${item.name} — keep or sell?`;
+  const knightPrompt = `Price check ${item.name}. Keep or sell?`;
   return (
     // On phones the picture, Knight and Share share the top row and the name gets the panel's full
     // width below, so a long name wraps instead of running under them; from sm all sit in one row.

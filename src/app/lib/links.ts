@@ -10,7 +10,7 @@ export type AppLink = {
 /** Knight, the site's own AI agent: first in the navigation, the home tools and the footer. */
 export const knightLink: AppLink = {
   text: "Knight",
-  title: "Knight — AI tactical agent",
+  title: "Knight, AI tactical agent",
   href: "/knight",
   description: "Chat with Knight for live keep-or-sell calls, trader-level gun builds, stash routes, and Raid Briefings.",
 };

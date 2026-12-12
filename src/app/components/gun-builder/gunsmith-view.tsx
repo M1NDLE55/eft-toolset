@@ -228,10 +228,10 @@ function ObjectiveSection({
       {build && (
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ["Ergonomics", build.ergonomics === null ? "—" : String(Math.round(build.ergonomics * 10) / 10)],
-            ["Recoil sum", recoilSum === null ? "—" : String(recoilSum)],
+            ["Ergonomics", build.ergonomics === null ? "-" : String(Math.round(build.ergonomics * 10) / 10)],
+            ["Recoil sum", recoilSum === null ? "-" : String(recoilSum)],
             ["Weight", `${build.weight.toFixed(2)} kg`],
-            ["Estimated cost", build.costRUB === null ? "—" : Rubles.format(build.costRUB)],
+            ["Estimated cost", build.costRUB === null ? "-" : Rubles.format(build.costRUB)],
           ].map(([label, value], index) => (
             <div
               key={label}
@@ -282,7 +282,7 @@ function ObjectiveSection({
                   <td className="hidden whitespace-nowrap px-3 py-2 text-ink-mid sm:table-cell">{formatRequirement(check)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="flex items-center justify-end gap-2 tabular-nums text-ink-strong">
-                      <span>{check.actual === null ? "—" : `${check.actual}${check.unit}`}</span>
+                      <span>{check.actual === null ? "-" : `${check.actual}${check.unit}`}</span>
                       <StatusBadge status={check.status} />
                     </span>
                   </td>

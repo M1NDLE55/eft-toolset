@@ -136,12 +136,17 @@ export interface FinalizeReport {
   appended: string[];
 }
 
+// Apply the same fallback to streamed and saved model text before expanding link placeholders.
+function cleanPunctuation(text: string) {
+  return text.replaceAll("\u2014", "-");
+}
+
 /**
  * The reply the player sees: tool markup out, untrusted URLs out, placeholders filled, required notes
  * added. The 24h cost note only follows a build that priced flea parts (not a traders-only one).
  */
 export function finalizeReply(raw: string, session: Pick<KnightSession, "links" | "flags" | "usedFleaBuild">): { reply: string } & FinalizeReport {
-  const rendered = renderLinks(stripToolText(raw), session.links);
+  const rendered = renderLinks(cleanPunctuation(stripToolText(raw)), session.links);
   let reply = rendered.text;
   const appended: string[] = [];
   if (session.flags.buildReturned && session.usedFleaBuild && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
@@ -165,7 +170,7 @@ class DeltaEmitter {
 
   push(chunk: string) {
     if (this.stopped) return;
-    this.buffer += chunk;
+    this.buffer += cleanPunctuation(chunk);
     const markup = this.buffer.search(/<｜|<\||<tool_call>/);
     let cut = markup >= 0 ? markup : this.buffer.length;
     if (markup >= 0) this.stopped = true;

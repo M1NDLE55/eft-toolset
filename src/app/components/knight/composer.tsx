@@ -89,7 +89,7 @@ export function KnightComposer({
             blockedReason
           ) : (
             <>
-              <span className="sm:hidden">Knight can make mistakes — verify first</span>
+              <span className="sm:hidden">Knight can make mistakes. Verify first.</span>
               <span className="hidden sm:inline">Knight can make mistakes; check before you spend roubles</span>
             </>
           )}

@@ -71,7 +71,7 @@ function compareKeys(a: MapKeyRow, b: MapKeyRow, key: KeySortKey, descending: bo
 }
 
 function QuestBadges({ tasks, questSlugs, className }: { tasks: string[]; questSlugs: Record<string, string | null>; className?: string }) {
-  if (tasks.length === 0) return <span className="text-xs text-ink-faint">—</span>;
+  if (tasks.length === 0) return <span className="text-xs text-ink-faint">-</span>;
   return (
     <div className={cn("flex flex-wrap gap-1", className)}>
       {tasks.map((task) => {
@@ -199,7 +199,7 @@ export function MapKeysView({
                 linkClassName="underline-offset-2 hover:underline"
               />
               <span className="text-xs tabular-nums text-ink-muted">
-                {topKey.buyPrice !== null ? Rubles.format(topKey.buyPrice) : "—"}
+                {topKey.buyPrice !== null ? Rubles.format(topKey.buyPrice) : "-"}
                 {topKey.buySource ? ` · ${topKey.buySource === "Flea Market" ? "Flea" : topKey.buySource}` : ""}
               </span>
             </div>
@@ -258,14 +258,14 @@ export function MapKeysView({
                     </div>
                     <div className="shrink-0 text-right tabular-nums">
                       <span className="block text-sm font-semibold text-ink-strong">
-                        {key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}
+                        {key.buyPrice === null ? "-" : Rubles.format(key.buyPrice)}
                       </span>
                       <span className="block text-xs text-ink-muted">{sourceLabel(key.buySource)}</span>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="tabular-nums text-ink-muted">
-                      Sells {key.sellPrice === null ? "—" : <strong className="font-medium text-ink-soft">{Rubles.format(key.sellPrice)}</strong>}
+                      Sells {key.sellPrice === null ? "-" : <strong className="font-medium text-ink-soft">{Rubles.format(key.sellPrice)}</strong>}
                     </span>
                     {key.tasks.length > 0 && <QuestBadges tasks={key.tasks} questSlugs={questSlugs} className="relative z-10" />}
                   </div>
@@ -304,12 +304,12 @@ export function MapKeysView({
                     <td className="px-2 py-2 text-right align-top tabular-nums text-ink-soft whitespace-nowrap">{key.locks}</td>
                     <td className="px-2 py-2 text-right align-top whitespace-nowrap">
                       <span className="block font-medium tabular-nums text-ink-strong">
-                        {key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}
+                        {key.buyPrice === null ? "-" : Rubles.format(key.buyPrice)}
                       </span>
                       <span className="block text-3xs text-ink-muted">{sourceLabel(key.buySource)}</span>
                     </td>
                     <td className="px-2 py-2 text-right align-top tabular-nums text-ink-soft whitespace-nowrap">
-                      {key.sellPrice === null ? "—" : Rubles.format(key.sellPrice)}
+                      {key.sellPrice === null ? "-" : Rubles.format(key.sellPrice)}
                     </td>
                     <td className="px-3 py-2 align-top">
                       <QuestBadges tasks={key.tasks} questSlugs={questSlugs} />

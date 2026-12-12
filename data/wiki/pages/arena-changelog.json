@@ -153,7 +153,7 @@
     {
       "heading": "In-Game Event: Wildcard",
       "level": 3,
-      "text": "New Class — Wildcard\n\nA new class, Wildcard, has been added to EFT: Arena as part of the Wildcard event.\n\nThe class's main feature is the ability to use any gear from the Arsenal without class restrictions, subject to the Metascore limit."
+      "text": "New Class – Wildcard\n\nA new class, Wildcard, has been added to EFT: Arena as part of the Wildcard event.\n\nThe class's main feature is the ability to use any gear from the Arsenal without class restrictions, subject to the Metascore limit."
     },
     {
       "heading": "Wildcard Questline",
@@ -768,7 +768,7 @@
     {
       "heading": "Assault weapon cost reduction",
       "level": 4,
-      "text": "Weapons (Meta score reduction)\n- AS VAL — −210;\n- AS VAL — −210;\n- MCX — −210;\n- HK 416A5 — −200;\n- Radian Model 1 — −190;\n- NL545 (GP) — −200;\n- M4A1 — −200;\n- NL545 (DI) — −190;\n- M16A1 — −130;\n- Mk 12 SPR — −180."
+      "text": "Weapons (Meta score reduction)\n- AS VAL – −210;\n- AS VAL – −210;\n- MCX – −210;\n- HK 416A5 – −200;\n- Radian Model 1 – −190;\n- NL545 (GP) – −200;\n- M4A1 – −200;\n- NL545 (DI) – −190;\n- M16A1 – −130;\n- Mk 12 SPR – −180."
     },
     {
       "heading": "ASh-12 Meta Score increase",
@@ -788,17 +788,17 @@
     {
       "heading": "Scout ammunition adjustments",
       "level": 4,
-      "text": "Slight improvements have been made to core Scout ammunition performance.\n\nThese changes are intended to improve consistency when penetrating class 4 armor and slightly increase headshot effectiveness, while still not guaranteeing outcomes.\n\n- 4.6×30mm FMJ SX — damage increased from 45 to 46;\n- 5.7×28mm SS190 — penetration increased from 37 to 38;\n- .45 ACP AP — penetration increased from 36 to 37;\n- 9×19mm PBP gzh — damage increased to 51; penetration increased to 40;\n- 9×21mm 7N42 “Zubilo” — damage increased to 53; penetration increased to 39."
+      "text": "Slight improvements have been made to core Scout ammunition performance.\n\nThese changes are intended to improve consistency when penetrating class 4 armor and slightly increase headshot effectiveness, while still not guaranteeing outcomes.\n\n- 4.6×30mm FMJ SX – damage increased from 45 to 46;\n- 5.7×28mm SS190 – penetration increased from 37 to 38;\n- .45 ACP AP – penetration increased from 36 to 37;\n- 9×19mm PBP gzh – damage increased to 51; penetration increased to 40;\n- 9×21mm 7N42 “Zubilo” – damage increased to 53; penetration increased to 39."
     },
     {
       "heading": "Bolt-action ammunition adjustments",
       "level": 4,
-      "text": "In older patches, due to the inherent weakness of the Enforcer class, bolt-action ammunition retained a performance gap that resulted in ~10% chance to fail penetrating class 5 armor plates. This gap has now been removed to reduce Enforcer dominance and ensure consistent chest-shot lethality with bolt-action rifles using the ammo types listed below.\n- 7.62×51mm Ball 11 Long Range — penetration increased from 59 to 63;\n- 7.62×54R Tungsten Carbide AP — penetration increased from 61 to 66."
+      "text": "In older patches, due to the inherent weakness of the Enforcer class, bolt-action ammunition retained a performance gap that resulted in ~10% chance to fail penetrating class 5 armor plates. This gap has now been removed to reduce Enforcer dominance and ensure consistent chest-shot lethality with bolt-action rifles using the ammo types listed below.\n- 7.62×51mm Ball 11 Long Range – penetration increased from 59 to 63;\n- 7.62×54R Tungsten Carbide AP – penetration increased from 61 to 66."
     },
     {
       "heading": "Fixes",
       "level": 3,
-      "text": "- Removed third progression tier for VSK-94 and 9A-91 (duplicate module was available by default);\n- Adjusted unlock requirements for Steyr AUG A3 5.56×45 — now requires Ref Loyalty Level 2;\n- Fixed NL545 camo painting issues;\n- Fixed issue allowing two headset items to be equipped simultaneously (BattlePass S2);\n- Fixed incompatibility between Hera Arms CQR and GL-Core S stocks;\n- Fixed compatibility issue between certain headsets and AirFrame Chops;\n- Fixed clipping on Galvion Caiman Hybrid helmet;\n- Fixed W-Task localization for SR-3M;\n- Rash guard “Arena Warrior” is granted to players who did not receive it previously."
+      "text": "- Removed third progression tier for VSK-94 and 9A-91 (duplicate module was available by default);\n- Adjusted unlock requirements for Steyr AUG A3 5.56×45 – now requires Ref Loyalty Level 2;\n- Fixed NL545 camo painting issues;\n- Fixed issue allowing two headset items to be equipped simultaneously (BattlePass S2);\n- Fixed incompatibility between Hera Arms CQR and GL-Core S stocks;\n- Fixed compatibility issue between certain headsets and AirFrame Chops;\n- Fixed clipping on Galvion Caiman Hybrid helmet;\n- Fixed W-Task localization for SR-3M;\n- Rash guard “Arena Warrior” is granted to players who did not receive it previously."
     },
     {
       "heading": "0.5.0.0.44620 (22 April 2026)",
@@ -808,7 +808,7 @@
     {
       "heading": "Fixes:",
       "level": 3,
-      "text": "- The ‘Arena Gladiator’ rash guard from the Tactical Map has been replaced with the correct version in the BattlePass — the ‘Arena Warrior’ rash guard;\n- Fixed the duplication of rewards on the Tactical Map screen when switching between the Customs Tactical Map and the Factory Tactical Map;\n- Fixed the absence of the “Tagilla (RU)” announcer voice in the voice selection menu;\n- Fixed the display of Tactical Map availability after purchase before re-entering the game client;\n- Fixed the absence of team armbands on the FORT Gladiator-S plate carrier in the ShootOut mode widget before the start of a round;\n- Fixed the display of durability for melee weapons;\n- Fixed the display of the Match MVP icon in the Match History;\n- Fixed the display of the ComTac VI (Black) and ComTac VI (Ranger Green) headset icons;\n- Fixed the incorrect calculation of player statistics following the 0.5.0 update;\n- Added the display of minutes to the time format shown in the statistics table for matches in ShootOut mode;\n- The TEP-300 and CENS earplugs are now permitted for use with the Titan Aramid (Rudiarius) helmet;\n- Fixed the localization in the ShootOut clash widget;\n- The ULACH helmet (Black) is no longer available to the Scout class;\n- Fixed the MP of the M32 headset (White), now matching the original M32;\n- Corrected the stats for the IRBIS 30AL grip (0/12 as in EFT instead of 0.5/10);\n- Added a second progression tier for the Radian Model 1, with the reward being the A-TACS AU camouflage;\n- Corrected the incorrect unlock condition for the M/98 (Gold) camouflage;\n- Fixed the price of the BGV-QDK tactical grip (90,000 roubles instead of 90,000 GP);\n- The A.R.M.S. scope mount is now only available to the Marksman class, rather than all classes;\n- Fixed the sensitivity changes when using SRO reflex sights;\n- Fixed the localization of the built-in armor in the Gladiator-S (Death is Inevitable) plate carrier, as well as the related preset bug;\n- CQCM mask (Black) is now available to all classes;\n- Added the missing progression tiers for the NL545 with the missing locked attachments;\n- Added a missing tier to the PKP progression with the missing locked attachment;\n- The cost of the Radian Model 1 base weapon has been raised to match the M4A1 price;\n- Added the compatibility between the Ushanka hat and GSSh-01 headset, as in Escape from Tarkov."
+      "text": "- The ‘Arena Gladiator’ rash guard from the Tactical Map has been replaced with the correct version in the BattlePass – the ‘Arena Warrior’ rash guard;\n- Fixed the duplication of rewards on the Tactical Map screen when switching between the Customs Tactical Map and the Factory Tactical Map;\n- Fixed the absence of the “Tagilla (RU)” announcer voice in the voice selection menu;\n- Fixed the display of Tactical Map availability after purchase before re-entering the game client;\n- Fixed the absence of team armbands on the FORT Gladiator-S plate carrier in the ShootOut mode widget before the start of a round;\n- Fixed the display of durability for melee weapons;\n- Fixed the display of the Match MVP icon in the Match History;\n- Fixed the display of the ComTac VI (Black) and ComTac VI (Ranger Green) headset icons;\n- Fixed the incorrect calculation of player statistics following the 0.5.0 update;\n- Added the display of minutes to the time format shown in the statistics table for matches in ShootOut mode;\n- The TEP-300 and CENS earplugs are now permitted for use with the Titan Aramid (Rudiarius) helmet;\n- Fixed the localization in the ShootOut clash widget;\n- The ULACH helmet (Black) is no longer available to the Scout class;\n- Fixed the MP of the M32 headset (White), now matching the original M32;\n- Corrected the stats for the IRBIS 30AL grip (0/12 as in EFT instead of 0.5/10);\n- Added a second progression tier for the Radian Model 1, with the reward being the A-TACS AU camouflage;\n- Corrected the incorrect unlock condition for the M/98 (Gold) camouflage;\n- Fixed the price of the BGV-QDK tactical grip (90,000 roubles instead of 90,000 GP);\n- The A.R.M.S. scope mount is now only available to the Marksman class, rather than all classes;\n- Fixed the sensitivity changes when using SRO reflex sights;\n- Fixed the localization of the built-in armor in the Gladiator-S (Death is Inevitable) plate carrier, as well as the related preset bug;\n- CQCM mask (Black) is now available to all classes;\n- Added the missing progression tiers for the NL545 with the missing locked attachments;\n- Added a missing tier to the PKP progression with the missing locked attachment;\n- The cost of the Radian Model 1 base weapon has been raised to match the M4A1 price;\n- Added the compatibility between the Ushanka hat and GSSh-01 headset, as in Escape from Tarkov."
     },
     {
       "heading": "0.5.0.0.44599 (21 April 2026)",
@@ -828,7 +828,7 @@
     {
       "heading": "New Tactical Map “Factory”",
       "level": 3,
-      "text": "Added a new Tactical Map “Factory” featuring over 40 points of interest and unique rewards:\n- Voiceover by guest announcer Tagilla (RU / EN);\n- Unique tactical clothing;\n- Weapon camouflages;\n- New masks and eyewear;\n- Gear (helmets, body armor, chest rigs, and plate carriers), including the FORT Gladiator-S plate carrier in multiple variants;\n- “Echo Belli” crates for EFT: Arena;\n- Battle Points for BattlePass Season 2;\n- Rewards are unlocked using Tactical Tokens earned through specific in-match actions. Tokens are map-specific — Factory tokens cannot be used for Customs and vice versa.\n\nThe Factory Tactical Map can be purchased via both the EFT: Arena and Escape from Tarkov websites."
+      "text": "Added a new Tactical Map “Factory” featuring over 40 points of interest and unique rewards:\n- Voiceover by guest announcer Tagilla (RU / EN);\n- Unique tactical clothing;\n- Weapon camouflages;\n- New masks and eyewear;\n- Gear (helmets, body armor, chest rigs, and plate carriers), including the FORT Gladiator-S plate carrier in multiple variants;\n- “Echo Belli” crates for EFT: Arena;\n- Battle Points for BattlePass Season 2;\n- Rewards are unlocked using Tactical Tokens earned through specific in-match actions. Tokens are map-specific – Factory tokens cannot be used for Customs and vice versa.\n\nThe Factory Tactical Map can be purchased via both the EFT: Arena and Escape from Tarkov websites."
     },
     {
       "heading": "Tactical Map selection",
@@ -848,7 +848,7 @@
     {
       "heading": "Reworked ShootOut mode returns",
       "level": 3,
-      "text": "The updated ShootOut mode returns to EFT: Arena — a fast-paced 2v2 tournament featuring 6 teams.\n\nTeams face off in sequence, with the top two advancing to a final clash to determine the winner."
+      "text": "The updated ShootOut mode returns to EFT: Arena – a fast-paced 2v2 tournament featuring 6 teams.\n\nTeams face off in sequence, with the top two advancing to a final clash to determine the winner."
     },
     {
       "heading": "Key changes compared to the previous version:",
@@ -858,7 +858,7 @@
     {
       "heading": "New location “Factory”",
       "level": 3,
-      "text": "Added a new arena location “Factory” — a section of the original EFT location, reworked and adapted for the ShootOut format."
+      "text": "Added a new arena location “Factory” – a section of the original EFT location, reworked and adapted for the ShootOut format."
     },
     {
       "heading": "New Weapon Tasks and paintable weapons",
@@ -903,7 +903,7 @@
     {
       "heading": "Daily and weekly tasks",
       "level": 3,
-      "text": "- Added daily and weekly tasks for ShootOut mode.\n- Reduced the number of mode-specific tasks — most can now be completed across multiple modes."
+      "text": "- Added daily and weekly tasks for ShootOut mode.\n- Reduced the number of mode-specific tasks – most can now be completed across multiple modes."
     },
     {
       "heading": "Armory additions",
@@ -943,7 +943,7 @@
     {
       "heading": "Meta score rebalance",
       "level": 3,
-      "text": "With Patch 0.5.0, we are introducing experimental changes to the Meta score limits. Previously, the limits of each of the four bars had to be considered when assembling a valid preset, helping maintain balance and variety in EFT: Arena. At the same time, the system felt overloaded, especially for new players.\n\nWe are temporarily removing restrictions for three Meta score bars: Firepower, Defense, and Utility. This will give players complete freedom in building presets, but may result in unbalanced “meme” builds appearing in matches.\n\nWe are closely monitoring this experiment and will decide on the future of the Meta score system based on your feedback. Your opinion matters — feel free to share it on our social media!"
+      "text": "With Patch 0.5.0, we are introducing experimental changes to the Meta score limits. Previously, the limits of each of the four bars had to be considered when assembling a valid preset, helping maintain balance and variety in EFT: Arena. At the same time, the system felt overloaded, especially for new players.\n\nWe are temporarily removing restrictions for three Meta score bars: Firepower, Defense, and Utility. This will give players complete freedom in building presets, but may result in unbalanced “meme” builds appearing in matches.\n\nWe are closely monitoring this experiment and will decide on the future of the Meta score system based on your feedback. Your opinion matters – feel free to share it on our social media!"
     },
     {
       "heading": "Starter presets rebalance",
@@ -973,7 +973,7 @@
     {
       "heading": "Barrels and handguards",
       "level": 4,
-      "text": "We continue to follow the same principle as before — the longer the barrel, the greater the recoil reduction bonus and the higher the ergonomics penalty. Based on this, the following changes were made:\n- Barrel parameters have been standardized for better clarity and more meaningful choice.\n- Handguards no longer reduce recoil but instead compensate for the ergonomics penalty from barrels.\n\nBase stats of some weapons have been adjusted to fine-tune recoil and ergonomics. This affected the following:\n- All AK, AKM, and AK-100 series weapons;\n- Steyr AUG A1;\n- Steyr AUG A3;\n- HK G36;\n- HK 416A5;\n- FN SCAR-L;\n- FN SCAR-H;\n- SIG MCX-SPEAR;\n- SIG MCX .300;\n- CMMG Mk47 Mutant;\n- Rifle Dynamics RD-704;\n- Aklys Defense Velociraptor;\n- All machine guns;\n- All bolt-action and marksman rifles in 7.62x51, 7.62x54R, and .338 calibers"
+      "text": "We continue to follow the same principle as before – the longer the barrel, the greater the recoil reduction bonus and the higher the ergonomics penalty. Based on this, the following changes were made:\n- Barrel parameters have been standardized for better clarity and more meaningful choice.\n- Handguards no longer reduce recoil but instead compensate for the ergonomics penalty from barrels.\n\nBase stats of some weapons have been adjusted to fine-tune recoil and ergonomics. This affected the following:\n- All AK, AKM, and AK-100 series weapons;\n- Steyr AUG A1;\n- Steyr AUG A3;\n- HK G36;\n- HK 416A5;\n- FN SCAR-L;\n- FN SCAR-H;\n- SIG MCX-SPEAR;\n- SIG MCX .300;\n- CMMG Mk47 Mutant;\n- Rifle Dynamics RD-704;\n- Aklys Defense Velociraptor;\n- All machine guns;\n- All bolt-action and marksman rifles in 7.62x51, 7.62x54R, and .338 calibers"
     },
     {
       "heading": "Muzzle devices",
@@ -998,7 +998,7 @@
     {
       "heading": "New customization options",
       "level": 3,
-      "text": "Customization items from Escape from Tarkov have been added to EFT: Arena:\n- USEC voice “Rob” — Prestige 3;\n- BEAR voice “Vitaly” — Prestige 3;;\n- USEC voice “Nikita” — available via Twitch Drops or website purchase;\n- BEAR voice “Nikita” — available via Twitch Drops or website purchase;\n- USEC head “Shawn” — Prestige 5;\n- BEAR head “Basilevs” — Prestige 5;\n- Gesture “OK” — Prestige 2;\n- Gestures “Rock”, “Scissors”, “Paper” — Prestige 1;"
+      "text": "Customization items from Escape from Tarkov have been added to EFT: Arena:\n- USEC voice “Rob” – Prestige 3;\n- BEAR voice “Vitaly” – Prestige 3;;\n- USEC voice “Nikita” – available via Twitch Drops or website purchase;\n- BEAR voice “Nikita” – available via Twitch Drops or website purchase;\n- USEC head “Shawn” – Prestige 5;\n- BEAR head “Basilevs” – Prestige 5;\n- Gesture “OK” – Prestige 2;\n- Gestures “Rock”, “Scissors”, “Paper” – Prestige 1;"
     },
     {
       "heading": "Available for purchase on the website:",
@@ -1048,12 +1048,12 @@
     {
       "heading": "Match History",
       "level": 4,
-      "text": "- Added a new option — Match History, allowing players to view detailed statistics of their matches:\n  - Match history is available in the “HISTORY” tab on the Career screen;\n  - Matches played within the last six months are saved into match history;\n  - 12 most recent matches are loaded at a time, with scroll support.\n- In Match History, players can view general statistics:\n  - game mode;\n  - map;\n  - date;\n  - match result;\n  - K/D of match participants;\n  - Match MVP.\n- In addition to general information, Match History displays match details:\n  - experience gained;\n  - money earned;\n  - headshot percentage;\n  - accuracy;\n  - devices planted and deactivated in BlastGang mode;\n  - objectives captured in CheckPoint mode.\n- Match History does not display invalid or custom matches."
+      "text": "- Added a new option – Match History, allowing players to view detailed statistics of their matches:\n  - Match history is available in the “HISTORY” tab on the Career screen;\n  - Matches played within the last six months are saved into match history;\n  - 12 most recent matches are loaded at a time, with scroll support.\n- In Match History, players can view general statistics:\n  - game mode;\n  - map;\n  - date;\n  - match result;\n  - K/D of match participants;\n  - Match MVP.\n- In addition to general information, Match History displays match details:\n  - experience gained;\n  - money earned;\n  - headshot percentage;\n  - accuracy;\n  - devices planted and deactivated in BlastGang mode;\n  - objectives captured in CheckPoint mode.\n- Match History does not display invalid or custom matches."
     },
     {
       "heading": "Profile Viewer",
       "level": 4,
-      "text": "- Added a new option — View Profile, allowing players to view information about other players.\n- To view your own or another player’s profile, right-click the player’s nickname and select “View Profile”:\n  - A player's profile can be viewed in:\n    - premade group;\n    - group invite window;\n    - chat window;\n    - friends list;\n    - Match History.\n  - A profile cannot be viewed during an ongoing match.\n- The “View Profile” screen displays a brief player statistical overview similar to EFT but adapted to EFT: Arena specifics.\n- Below the player statistics panel, there is a Rare Achievements panel."
+      "text": "- Added a new option – View Profile, allowing players to view information about other players.\n- To view your own or another player’s profile, right-click the player’s nickname and select “View Profile”:\n  - A player's profile can be viewed in:\n    - premade group;\n    - group invite window;\n    - chat window;\n    - friends list;\n    - Match History.\n  - A profile cannot be viewed during an ongoing match.\n- The “View Profile” screen displays a brief player statistical overview similar to EFT but adapted to EFT: Arena specifics.\n- Below the player statistics panel, there is a Rare Achievements panel."
     },
     {
       "heading": "Changes",
@@ -1258,7 +1258,7 @@
     {
       "heading": "BattlePass Season 1",
       "level": 3,
-      "text": "Added BattlePass: Season 1:\n- As part of the BattlePass, all rewards are available to players for free;\n- The BattlePass includes over 70 rewards: new weapon Radian Model 1, reflex sights, unique earplugs, helmets, tactical clothing, weapon paint kits, masks, vests and plate carriers, Lega Medals, new \"Ref's Drop\" crates for EFT: Arena;\n- Rewards are unlocked as you progress through the BattlePass and are purchased using the currency — Battle Points;\n  - Please note that the currency is unique to each season.\n\nWe’ve considered player feedback and adjusted the approach to content creation and certain BattlePass mechanics.\n\nChanges include:\n\n- Removed the EFT loot crates from BP rewards;\n- Added an exchange of Battle Points for the new crate \"Ref's Drop\" for players who accumulate a large number of Battle Points:\n  - The crate cannot be transferred to EFT.\n- Adjusted the selection and quantity of rewards based on player feedback after the end of BattlePass Season 0;\n- Added numerous functionable rewards: weapons, attachments, helmets, headsets, vests and plate carriers;\n- New tactical clothing with unique gloves and appearance:\n  - More attention was given to elements visible to players in combat (gloves and sleeves) when designing the tactical clothing."
+      "text": "Added BattlePass: Season 1:\n- As part of the BattlePass, all rewards are available to players for free;\n- The BattlePass includes over 70 rewards: new weapon Radian Model 1, reflex sights, unique earplugs, helmets, tactical clothing, weapon paint kits, masks, vests and plate carriers, Lega Medals, new \"Ref's Drop\" crates for EFT: Arena;\n- Rewards are unlocked as you progress through the BattlePass and are purchased using the currency – Battle Points;\n  - Please note that the currency is unique to each season.\n\nWe’ve considered player feedback and adjusted the approach to content creation and certain BattlePass mechanics.\n\nChanges include:\n\n- Removed the EFT loot crates from BP rewards;\n- Added an exchange of Battle Points for the new crate \"Ref's Drop\" for players who accumulate a large number of Battle Points:\n  - The crate cannot be transferred to EFT.\n- Adjusted the selection and quantity of rewards based on player feedback after the end of BattlePass Season 0;\n- Added numerous functionable rewards: weapons, attachments, helmets, headsets, vests and plate carriers;\n- New tactical clothing with unique gloves and appearance:\n  - More attention was given to elements visible to players in combat (gloves and sleeves) when designing the tactical clothing."
     },
     {
       "heading": "Ref's Drop crates",
@@ -1278,7 +1278,7 @@
     {
       "heading": "BattlePass levels",
       "level": 3,
-      "text": "- Added an ability to purchase 10 BattlePass levels and 30 Battle Points for the BattlePass Season 1 on the EFT: Arena website;\n  - For each purchased level, players additionally receive 2 Battle Points, as with standard level-ups.\n  - Upon reaching the maximum BattlePass level, compensation is granted — 2 Battle Points for each unearned level.\n- Activated immediately upon purchase;\n- Can be purchased an unlimited number of times per season."
+      "text": "- Added an ability to purchase 10 BattlePass levels and 30 Battle Points for the BattlePass Season 1 on the EFT: Arena website;\n  - For each purchased level, players additionally receive 2 Battle Points, as with standard level-ups.\n  - Upon reaching the maximum BattlePass level, compensation is granted – 2 Battle Points for each unearned level.\n- Activated immediately upon purchase;\n- Can be purchased an unlimited number of times per season."
     },
     {
       "heading": "Wipe logic (Personal, Global, Prestige) for BattlePass, Tactical Map, and Ref crates",
@@ -1448,7 +1448,7 @@
     {
       "heading": "Automatic medicine use",
       "level": 3,
-      "text": "Added an option for automatic stimulant use.\n\nAll injectors, as well as Analgin and Augmentin, now support this function and are used upon respawn or when the round gate opens. The settings can be changed via the item’s context menu — including enabling it only in specific game modes.\n\nAlmost all items use this feature by default. The exception is certain situational injectors:\n- Adrenaline;\n- eTG-change;\n- Perfotoran;\n- P22;\n- AHF1-M."
+      "text": "Added an option for automatic stimulant use.\n\nAll injectors, as well as Analgin and Augmentin, now support this function and are used upon respawn or when the round gate opens. The settings can be changed via the item’s context menu – including enabling it only in specific game modes.\n\nAlmost all items use this feature by default. The exception is certain situational injectors:\n- Adrenaline;\n- eTG-change;\n- Perfotoran;\n- P22;\n- AHF1-M."
     },
     {
       "heading": "CheckPoint game mode changes",

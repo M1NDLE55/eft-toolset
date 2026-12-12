@@ -13,14 +13,14 @@ import { cn } from "@/lib/utils";
 export const eyebrowClass = "text-4xs font-bold uppercase tracking-widest text-ink-faint";
 
 /** "₽236 840", or the fallback when there is no number. */
-export function rub(value: number | null | undefined, fallback = "—") {
+export function rub(value: number | null | undefined, fallback = "-") {
   return typeof value === "number" && Number.isFinite(value) ? Rubles.format(value) : fallback;
 }
 
 export function num(value: number | null | undefined, digits = 0) {
   return typeof value === "number" && Number.isFinite(value)
     ? value.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 })
-    : "—";
+    : "-";
 }
 
 export const has = (value: number | null | undefined): value is number => typeof value === "number" && Number.isFinite(value);

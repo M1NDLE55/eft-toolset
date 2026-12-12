@@ -307,7 +307,7 @@ describe("argument repair and slimming", () => {
 
   it("cleans second thoughts out of names", async () => {
     const { session, calls } = setup();
-    const result = await executeKnightTool(session, "get_item", { item: "Bolts of thread or bolt? no — Bolts" });
+    const result = await executeKnightTool(session, "get_item", { item: "Bolts of thread or bolt? no \u2014 Bolts" });
     expect(calls[0].args.item).toBe("Bolts");
     expect(result.repaired?.[0]).toContain("Bolts");
   });
@@ -404,7 +404,7 @@ describe("runKnight", () => {
     const { mcp } = mockMcp();
     const { fetchImpl, requests } = mockOpenRouter([
       { tool_calls: [{ name: "build_gun", args: { weapon: "M4A1", goal: "lowest_recoil", budgetRUB: 300000, traderLevel: 2 } }] },
-      { content: "Recoil king under budget. [Build]({{build_link_1}}) — also see https://evil.example.com." },
+      { content: "Recoil king under budget. [Build]({{build_link_1}}). Also see https://evil.example.com." },
     ]);
     const result = await runKnight({ conversation: [{ role: "user", content: "Low recoil M4 under 300k" }], player, mcp, apiKey: "test", fetch: fetchImpl });
     expect(result.reply).toContain(`[Build](${SITE}/gun-builder/share/m4#b=`);
@@ -494,14 +494,14 @@ describe("runKnight", () => {
     const { mcp } = mockMcp();
     const session = createSession({ gameMode: "regular", mcp });
     session.links.placeholder("build", `${SITE}/gun-builder/share/x#b=1`);
-    const chunks = ["Here", " it is: {{build_", "link_1}} done", "."];
+    const chunks = ["Here", " \u2014 ", "{{build_", "link_1}} done", "."];
     const sse = [...chunks.map((content) => `data: ${JSON.stringify({ provider: "Cohere", choices: [{ delta: { content } }] })}\n\n`), `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { prompt_tokens: 100, completion_tokens: 9, cost: 0.00001 } })}\n\n`, "data: [DONE]\n\n"].join("");
     const fetchImpl = (async () => new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } })) as unknown as typeof fetch;
     const deltas: string[] = [];
     const result = await runKnight({ conversation: [{ role: "user", content: "link?" }], player, mcp, apiKey: "t", fetch: fetchImpl, session, onDelta: (text) => deltas.push(text) });
-    expect(deltas.join("")).toBe(`Here it is: ${SITE}/gun-builder/share/x#b=1 done.`);
+    expect(deltas.join("")).toBe(`Here - ${SITE}/gun-builder/share/x#b=1 done.`);
     expect(deltas.some((delta) => delta.includes("{{"))).toBe(false);
-    expect(result.reply).toBe(`Here it is: ${SITE}/gun-builder/share/x#b=1 done.`);
+    expect(result.reply).toBe(`Here - ${SITE}/gun-builder/share/x#b=1 done.`);
     expect(result.metrics.ttftMs).not.toBeNull();
     expect(result.metrics.completionTokens).toBe(9);
   });

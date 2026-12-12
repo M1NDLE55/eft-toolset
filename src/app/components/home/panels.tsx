@@ -197,7 +197,7 @@ export function RecentItemsPanel({ limit = 5, className }: { limit?: number; cla
                     percent48h={data?.changeLast48hPercent}
                     now={now}
                   />
-                  <span className="shrink-0 text-sm tabular-nums text-ink-strong">{best ? Rubles.format(best.price) : "—"}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-ink-strong">{best ? Rubles.format(best.price) : "-"}</span>
                 </Link>
               </li>
             );

@@ -151,7 +151,7 @@ export function GameModeMenu({ className }: { className?: string }) {
                 key={value}
                 type="button"
                 aria-pressed={active}
-                title={active ? `${label} selected for ${current.label} — click to clear` : `Set ${current.label} faction to ${label}`}
+                title={active ? `${label} selected for ${current.label}. Click to clear` : `Set ${current.label} faction to ${label}`}
                 onClick={() => toggleFaction(value)}
                 className={cn(
                   "group/faction flex flex-1 flex-col items-center justify-center gap-1.5 px-2 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",

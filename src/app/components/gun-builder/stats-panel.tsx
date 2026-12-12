@@ -205,7 +205,7 @@ export function StatsPanel({
           shortLabel="Ergo"
           className="col-span-2 lg:col-span-1"
           loading={statsLoading}
-          value={stats.ergonomics === null ? "—" : String(Math.round(stats.ergonomics))}
+          value={stats.ergonomics === null ? "-" : String(Math.round(stats.ergonomics))}
           delta={base && stats.ergonomics !== null && <Delta value={stats.ergonomics - base.ergonomics} better="up" />}
         />
         <Stat
@@ -213,7 +213,7 @@ export function StatsPanel({
           shortLabel="Recoil V"
           className="col-span-2 lg:col-span-1"
           loading={statsLoading}
-          value={stats.recoilVertical === null ? "—" : String(Math.round(stats.recoilVertical))}
+          value={stats.recoilVertical === null ? "-" : String(Math.round(stats.recoilVertical))}
           delta={
             base?.recoilVertical != null &&
             stats.recoilVertical !== null && <Delta value={stats.recoilVertical - base.recoilVertical} better="down" />
@@ -224,7 +224,7 @@ export function StatsPanel({
           shortLabel="Recoil H"
           className="col-span-2 lg:col-span-1"
           loading={statsLoading}
-          value={stats.recoilHorizontal === null ? "—" : String(Math.round(stats.recoilHorizontal))}
+          value={stats.recoilHorizontal === null ? "-" : String(Math.round(stats.recoilHorizontal))}
           delta={
             base?.recoilHorizontal != null &&
             stats.recoilHorizontal !== null && <Delta value={stats.recoilHorizontal - base.recoilHorizontal} better="down" />
@@ -234,13 +234,13 @@ export function StatsPanel({
           label="Weight"
           className="col-span-3 lg:col-span-1"
           loading={statsLoading}
-          value={stats.ergonomics === null ? "—" : `${stats.weight.toFixed(2)} kg`}
+          value={stats.ergonomics === null ? "-" : `${stats.weight.toFixed(2)} kg`}
           delta={base && <Delta value={stats.weight - base.weight} better="down" digits={2} />}
         />
         <Stat
           label={stats.costMissingCount > 0 && !noSources ? "Cost*" : "Cost"}
           loading={statsLoading}
-          value={noSources ? "—" : formatRub(stats.costRUB)}
+          value={noSources ? "-" : formatRub(stats.costRUB)}
           className="col-span-3 lg:col-span-1"
         />
       </dl>
@@ -372,7 +372,7 @@ function BarStat({
     >
       <dt className="truncate text-3xs font-bold uppercase tracking-wider text-ink-muted">{label}</dt>
       <dd className="flex min-w-0 max-w-full flex-col items-center leading-tight">
-        <span className="truncate text-sm font-black tabular-nums text-ink-title">{value === null ? "—" : format(value)}</span>
+        <span className="truncate text-sm font-black tabular-nums text-ink-title">{value === null ? "-" : format(value)}</span>
         <span
           aria-hidden={!visible}
           className={cn(

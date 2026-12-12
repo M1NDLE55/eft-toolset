@@ -26,7 +26,7 @@ const STARTERS = [
   "Check my open quests",
   "Build a low-recoil M4A1 under 250k at LL2",
   "Create a Customs raid briefing for my open quests",
-  "Price check LEDX & GPU — keep or sell?",
+  "Price check LEDX & GPU. Keep or sell?",
   "Where are the Goons?",
   "What ammo should I run in my AK-74N?",
 ];

@@ -14,12 +14,12 @@ export function formatRecoilModifier(value: number) {
 }
 
 export function formatRub(value: number | null) {
-  return value === null ? "—" : Rubles.format(Math.round(value));
+  return value === null ? "-" : Rubles.format(Math.round(value));
 }
 
 /** Roubles shortened for narrow phone cells: "265k ₽", "1.2M ₽", "850 ₽". */
 export function formatRubCompact(value: number | null) {
-  if (value === null) return "—";
+  if (value === null) return "-";
   const magnitude = Math.abs(value);
   const sign = value < 0 ? "−" : "";
   if (magnitude >= 1_000_000) {

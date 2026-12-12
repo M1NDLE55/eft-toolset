@@ -30,7 +30,7 @@ const KIND_ORDER: Record<BestBuildKind, number> = {
 };
 
 function formatNumber(value: number | null, digits = 0) {
-  return value === null ? "—" : value.toFixed(digits).replace(/\.0+$/, "");
+  return value === null ? "-" : value.toFixed(digits).replace(/\.0+$/, "");
 }
 
 function StatBar({
@@ -177,7 +177,7 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
                         {KIND_TITLE[build.kind]}
                       </h3>
                       <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink-bright">
-                        {build.costRUB === null ? "—" : Rubles.format(build.costRUB)}
+                        {build.costRUB === null ? "-" : Rubles.format(build.costRUB)}
                       </p>
                     </div>
                     {badge && (

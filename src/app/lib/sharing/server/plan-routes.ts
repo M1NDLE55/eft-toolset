@@ -25,7 +25,7 @@ import { accountPlanPath, sentKind } from "@/app/lib/maps/plan-kind";
 
 const MAX_PLAN_BODY = 384 * 1024;
 
-/** POST /api/plans: { content, id?, offlineCopy? } — a new account plan (or one made offline, under its client id). */
+/** POST /api/plans: { content, id?, offlineCopy? } - a new account plan (or one made offline, under its client id). */
 export function postPlan(request: Request) {
   return route(async () => {
     requireSameOrigin(request);
@@ -49,7 +49,7 @@ export function getPlan(request: Request, planId: string) {
   });
 }
 
-/** POST /api/plans/:id/ops: { opId, ops, knownRev? } — the WebSocket `ops` message for clients without a socket. */
+/** POST /api/plans/:id/ops: { opId, ops, knownRev? } - the WebSocket `ops` message for clients without a socket. */
 export function postPlanOps(request: Request, planId: string) {
   return route(async () => {
     requireSameOrigin(request);

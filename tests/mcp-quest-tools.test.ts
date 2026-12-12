@@ -349,7 +349,7 @@ describe("quest references in progress and raid briefings", () => {
   const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
   it.each([
-    ...["Chemical Part 1", "chemical - part 1", "Chemical Pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical — Part1"]
+    ...["Chemical Part 1", "chemical - part 1", "Chemical Pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical \u2014 Part1"]
       .map((input) => ({ input, id: "c1", approximate: false })),
     { input: "Chemical Part 4", id: "c4", approximate: false },
     { input: "Gunsmith Part 1", id: "g1", approximate: true },

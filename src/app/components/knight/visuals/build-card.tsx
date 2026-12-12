@@ -88,9 +88,9 @@ export function BuildCard({ visual, snapshot }: { visual: KnightVisualBuild; sna
             <span className="font-semibold text-ink-title">{visual.ammo.name}</span>
             {(has(visual.ammo.damage) || has(visual.ammo.penetration)) && (
               <span className="tabular-nums text-ink-muted">
-                · {has(visual.ammo.damage) ? visual.ammo.damage : "—"}/
+                · {has(visual.ammo.damage) ? visual.ammo.damage : "-"}/
                 <span className={has(visual.ammo.penetration) ? penetrationTone(visual.ammo.penetration) : undefined}>
-                  {has(visual.ammo.penetration) ? visual.ammo.penetration : "—"}
+                  {has(visual.ammo.penetration) ? visual.ammo.penetration : "-"}
                 </span>
               </span>
             )}

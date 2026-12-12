@@ -110,7 +110,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           <>
             {/* First beside the title, last on a phone so the quest's own buttons stay on top. */}
             <AskKnightLink
-              prompt={`Walk me through the quest ${name} — what do I need to bring and do?`}
+              prompt={`Walk me through the quest ${name}. What do I need to bring and do?`}
               send
               label="Ask Knight about this quest"
               className="max-sm:order-last"

@@ -147,7 +147,7 @@ export function BuildPartsSection({
                   <td className="py-2 pr-3 pl-1 text-right align-top sm:px-3">
                     {!part.withWeapon && (
                       <span className="block whitespace-nowrap tabular-nums font-medium text-ink-strong">
-                        {part.priceRUB === null ? "—" : Rubles.format(part.priceRUB)}
+                        {part.priceRUB === null ? "-" : Rubles.format(part.priceRUB)}
                       </span>
                     )}
                     <span

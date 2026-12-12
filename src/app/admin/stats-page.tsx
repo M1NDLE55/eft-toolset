@@ -190,7 +190,7 @@ function Tile({ label, value, note }: { label: string; value: number | null; not
       <div className="text-2xs font-bold uppercase tracking-widest text-ink-muted">{label}</div>
       <div className="text-2xl font-black text-ink-title">
         {note ? <span className="mr-1 text-xs font-normal text-ink-muted">{note}</span> : null}
-        {value === null ? "—" : formatNumber(value)}
+        {value === null ? "-" : formatNumber(value)}
       </div>
     </div>
   );

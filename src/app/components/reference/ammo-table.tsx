@@ -215,7 +215,7 @@ export function AmmoRowsTable({
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
                     <span className="block text-sm font-semibold text-ink-strong">
-                      {round.price === null ? "—" : Rubles.format(round.price)}
+                      {round.price === null ? "-" : Rubles.format(round.price)}
                     </span>
                     <span className="block text-3xs text-ink-muted">{ammoSourceText(round)}</span>
                   </div>
@@ -364,7 +364,7 @@ export function AmmoRowsTable({
                   )}
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     <span className="block tabular-nums text-ink-strong">
-                      {round.price === null ? "—" : Rubles.format(round.price)}
+                      {round.price === null ? "-" : Rubles.format(round.price)}
                     </span>
                     <span className={cn("block text-3xs", round.source ? "text-ink-muted" : "text-ink-low")}>
                       {ammoSourceText(round)}

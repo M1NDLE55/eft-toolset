@@ -103,7 +103,7 @@ export function KnightUnconfigured() {
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300">
         <WifiOff className="size-4" aria-hidden /> Radio silence
       </p>
-      <p className="text-sm leading-relaxed text-ink-body">Birdeye&apos;s lost the radio — Knight isn&apos;t enabled on this server yet.</p>
+      <p className="text-sm leading-relaxed text-ink-body">Birdeye&apos;s lost the radio. Knight isn&apos;t enabled on this server yet.</p>
       <p className="text-xs text-ink-muted">Every other tool on the site works as usual.</p>
     </div>
   );

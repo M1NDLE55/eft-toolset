@@ -38,7 +38,7 @@ function Prices({ item }: { item: ComposedItem }) {
     <div className="grid grid-cols-2 gap-2">
       <Price
         title="Best buy"
-        value={buy ? Rubles.format(buy.priceRUB) : "—"}
+        value={buy ? Rubles.format(buy.priceRUB) : "-"}
         source={
           buy ? (
             <>
@@ -68,7 +68,7 @@ function Prices({ item }: { item: ComposedItem }) {
           </>
         }
       />
-      <Price title="Best sell" value={sell ? Rubles.format(sell.price) : "—"} source={sell ? sellSourceLabel(sell) : "Cannot be sold"} />
+      <Price title="Best sell" value={sell ? Rubles.format(sell.price) : "-"} source={sell ? sellSourceLabel(sell) : "Cannot be sold"} />
     </div>
   );
 }

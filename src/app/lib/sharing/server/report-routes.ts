@@ -111,7 +111,7 @@ async function alert(subject: string, reason: string) {
   }
 }
 
-/** POST /api/reports: { link | plan | invite, reason, detail? } — signed in or not. */
+/** POST /api/reports: { link | plan | invite, reason, detail? } - signed in or not. */
 export function postReport(request: Request) {
   return route(async () => {
     requireSameOrigin(request);

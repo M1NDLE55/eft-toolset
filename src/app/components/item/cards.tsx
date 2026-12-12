@@ -147,7 +147,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       const best = bestSell(item);
       return (
         <StatValue
-          value={best ? Rubles.format(best.price) : "—"}
+          value={best ? Rubles.format(best.price) : "-"}
           hint={best ? sellSourceLabel(best) : "Cannot be sold"}
         />
       );
@@ -160,7 +160,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       const slots = item.width * item.height;
       return (
         <StatValue
-          value={best && !item.weapon ? Rubles.format(best.price / slots) : "—"}
+          value={best && !item.weapon ? Rubles.format(best.price / slots) : "-"}
           hint={item.weapon ? "Depends on attachments" : plural(slots, "slot")}
         />
       );
@@ -172,7 +172,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       const flea = item.sellFor.find((offer) => offer.vendor.name === FLEA_MARKET);
       return (
         <StatValue
-          value={item.fleaMarketFee !== null ? Rubles.format(item.fleaMarketFee) : "—"}
+          value={item.fleaMarketFee !== null ? Rubles.format(item.fleaMarketFee) : "-"}
           hint={
             item.fleaBanned
               ? "Banned from flea"
@@ -192,7 +192,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       const change = item.changeLast48hPercent;
       return (
         <StatValue
-          value={change !== null ? `${change > 0 ? "+" : ""}${change.toFixed(1)}%` : "—"}
+          value={change !== null ? `${change > 0 ? "+" : ""}${change.toFixed(1)}%` : "-"}
           tone={change === null || change === 0 ? undefined : change > 0 ? "good" : "bad"}
           hint="Flea average"
         />

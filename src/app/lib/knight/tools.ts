@@ -444,10 +444,10 @@ const argError = (message: string): ToolResult => ({ content: JSON.stringify({ e
 
 // ---------- argument repair ----------
 
-/** Names with the model's second thoughts in them ("Bolts of thread or bolt? no — Bolt") -> the last clean part. */
+/** Names with the model's second thoughts in them ("Bolts of thread or bolt? no, Bolt") -> the last clean part. */
 export function cleanName(value: string, repairs: string[] = []): string {
   const parts = value
-    .split(/\?\s*no\b[\s,.:—–-]*|\s[—–]\s|\b(?:wait|actually|no,?\s*just|just|use)\b[\s,.:—–-]+/i)
+    .split(/\?\s*no\b[\s,.:\u2014–-]*|\s[\u2014–]\s|\b(?:wait|actually|no,?\s*just|just|use)\b[\s,.:\u2014–-]+/i)
     .map((part) => part.replace(/\b(?:LEDX|item|name)?\s*name:\s*/i, "").trim())
     .filter(Boolean);
   const out = parts.length > 1 ? parts.at(-1)! : value;
@@ -878,7 +878,7 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
   // so a stale saved level never silently nerfs everyday builds.
   if (a.usePlayerLevel === true) {
     if (level === null) {
-      notes.push("No player level saved — built with flea and all traders; name a trader LL (e.g. LL2) to cap it.");
+      notes.push("No player level saved. Used flea and all traders. Name a trader LL (e.g. LL2) to cap it.");
     } else {
       if (flea === undefined && level < FLEA_LEVEL) {
         flea = false;

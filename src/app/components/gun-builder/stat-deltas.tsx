@@ -24,7 +24,7 @@ function Responsive({ phone, wide }: { phone: string; wide: string }) {
 }
 
 function formatValue(key: StatKey, value: number | null) {
-  if (value === null) return "—";
+  if (value === null) return "-";
   if (key === "costRUB") return <Responsive phone={formatRubCompact(value)} wide={formatRub(value)} />;
   if (key === "weight") return formatWeight(value);
   return String(Math.round(value));
