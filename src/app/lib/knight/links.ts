@@ -7,6 +7,7 @@ export const SITE = "https://www.eft-toolset.com";
 /** A local dev server's origin, which development results link to. */
 const DEV_ORIGIN = /https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?=[/?#"'\s)\]]|$)/g;
 export const URL_PATTERN = /https?:\/\/[^\s)\]<>"'`]+/g;
+const PLACEHOLDER_KEY = /^\{\{(build|plan|import)_link_(\d+)\}\}$/;
 const PLACEHOLDER = /\{\{(build|plan|import)_link_(\d+)\}\}/g;
 /**
  * Any {{<kind>_link_N}}, including kinds no tool hands out: the model sometimes invents one by
@@ -77,8 +78,23 @@ export class LinkBook {
     return value;
   }
 
-  isPlaceholder(text: string) {
-    return /^\{\{(build|plan|import)_link_\d+\}\}$/.test(text.trim());
+  /** Restore exact keys in one pass. Older threads infer the last build from the largest suffix. */
+  restore(placeholders: unknown, trusted: unknown): string | undefined {
+    let latest: { index: number; url: string } | undefined;
+    for (const entry of Array.isArray(placeholders) ? placeholders : []) {
+      if (!Array.isArray(entry) || typeof entry[0] !== "string" || typeof entry[1] !== "string") continue;
+      const [key, url] = entry;
+      const match = PLACEHOLDER_KEY.exec(key);
+      if (!match) continue;
+      const kind = match[1] as LinkKind;
+      const index = Number(match[2]);
+      if (!Number.isSafeInteger(index)) continue;
+      this.links.set(key, url);
+      this.counts[kind] = Math.max(this.counts[kind], index);
+      if (kind === "build" && url.includes("/gun-builder/") && (!latest || index > latest.index)) latest = { index, url };
+    }
+    if (Array.isArray(trusted)) for (const url of trusted) if (typeof url === "string") this.trust(url);
+    return latest?.url;
   }
 }
 

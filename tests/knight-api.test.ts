@@ -489,6 +489,13 @@ describe("saved session", () => {
     const restored = restoreSession(JSON.parse(JSON.stringify(saved)), { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     expect([...restored.session.links.links.entries()]).toEqual([...first.session.links.links.entries()]);
     expect(restored.session.links.trusted.has(`${site}/item/salewa`)).toBe(true);
+    // Restoring sparse keys must neither invent an alias nor overwrite an existing link.
+    const sparse = restoreSession(
+      { links: { placeholders: [["{{build_link_2}}", build2]], trusted: [] } },
+      { gameMode: "regular", mcp: noop, store, owner: USER_ID },
+    );
+    expect(sparse.session.links.placeholder("build", build)).toBe("{{build_link_3}}");
+    expect(sparse.session.links.resolveArgs("{{build_link_2}}")).toBe(build2);
     // A new link continues the numbering.
     expect(restored.session.links.placeholder("build", `${site}/gun-builder/share/x#b=1`)).toBe("{{build_link_3}}");
   });

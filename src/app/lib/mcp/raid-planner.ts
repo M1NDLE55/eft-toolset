@@ -61,7 +61,7 @@ import {
   type DocumentKind,
 } from "@/app/lib/maps/plan-kind";
 import { editDistance, nameWords, typoAllowance } from "@/app/lib/search/name-match";
-import { questNameKey } from "@/app/lib/search/quest-name";
+import { matchQuestStems, questNameKey, questNameMatches, questStem } from "@/app/lib/search/quest-name";
 
 // One object with optional fields, rather than a union, publishes the point once per use. It
 // accepts what the union {x, z} | {place} did: coordinates win when both are given, and a
@@ -215,30 +215,12 @@ async function loadQuests(read: Read, gameMode: GameMode): Promise<QuestRow[]> {
   return list.quests.map((quest) => ({ id: quest.id, name: quest.name, slug: quest.slug, trader: quest.trader, maps: quest.maps ?? [] }));
 }
 
-/** Punctuation and "Pt. 1" ignored: "Chemical Part 1" is "Chemical - Part 1" exactly. */
-const questKey = questNameKey;
-
 /** Words that say nothing about which quest is meant. */
 const QUEST_FILLER = new Set(["the", "a", "an", "quest", "task", "mission"]);
-
-/** A word reduced to its stem, so "checking" meets "check" and "extortionists" meets "extortionist". */
-function questStem(word: string) {
-  if (word.length > 5 && word.endsWith("ing")) return word.slice(0, -3);
-  if (word.length > 4 && word.endsWith("ed")) return word.slice(0, -2);
-  return word;
-}
 
 /** The words that name a quest, stemmed; numbers are kept whole ("1" tells Part 1 from Parts 2-4). */
 function questStems(value: string) {
   return nameWords(questNameKey(value)).filter((word) => !QUEST_FILLER.has(word)).map(questStem);
-}
-
-function stemsMeet(given: string, candidate: string) {
-  if (given === candidate) return true;
-  if (/^\d+$/.test(given) || /^\d+$/.test(candidate)) return false;
-  const shorter = given.length <= candidate.length ? given : candidate;
-  const longer = given.length <= candidate.length ? candidate : given;
-  return shorter.length >= 4 && longer.startsWith(shorter);
 }
 
 /** How a quest was found: matched says the name differed from the one given. */
@@ -265,17 +247,10 @@ export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): 
     const local = onMap(candidates);
     return local.length === 1 ? local[0] : null;
   };
-  const needle = questKey(trimmed);
-  const exact = quests.filter((quest) => questKey(quest.name) === needle);
-  if (exact.length === 1) return { quest: exact[0], approximate: false };
-  // Whole words first, so "Master Part 1" is Part 1 and not Parts 10-13 too.
-  const containing = exact.length ? exact : quests.filter((quest) => questKey(quest.name).includes(needle));
-  const wholeWords = containing.filter((quest) => ` ${questKey(quest.name)} `.includes(` ${needle} `));
-  const partial = wholeWords.length ? wholeWords : containing;
-  if (partial.length) {
-    const chosen = pick(partial);
-    if (chosen) return { quest: chosen, approximate: questKey(chosen.name) !== needle };
-    return listCandidates(input, partial);
+  const { exact, matches } = questNameMatches(quests, questNameKey(trimmed));
+  if (matches.length) {
+    const chosen = pick(matches);
+    return chosen ? { quest: chosen, approximate: !exact } : listCandidates(input, matches);
   }
   // Word stems: every word given meets a word of the name.
   const given = questStems(trimmed);
@@ -283,7 +258,7 @@ export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): 
     const scored = quests
       .map((quest) => {
         const words = questStems(quest.name);
-        const met = given.every((word) => words.some((other) => stemsMeet(word, other)));
+        const met = matchQuestStems(given, words);
         return { quest, met, share: words.length ? given.length / words.length : 0 };
       })
       .filter((entry) => entry.met);
@@ -442,7 +417,6 @@ export const autoRunSchema = z
     bothSides: z.boolean().optional(),
   })
   .describe("Plans the route from a spawn side to a guaranteed extract via loot and quests; route points become stops.");
-export type AutoRunInput = z.output<typeof autoRunSchema>;
 
 /** Objectives per quest an auto route visits, and spots kept for an objective found at any of several. */
 const MAX_AUTO_OBJECTIVES = 4;

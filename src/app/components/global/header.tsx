@@ -3,8 +3,10 @@
 import Link from "@/app/lib/navigation/link";
 import Image from "@/app/lib/navigation/image";
 import { useState, useSyncExternalStore } from "react";
+import { SideDrawerContent } from "@/components/ui/side-drawer";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ClipboardList, Crosshair, House, Layers, Map, Menu, Plug, Radar, Settings, Tag, Target, User, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, Crosshair, House, Layers, Map, Menu, Plug, Radar, Settings, Tag, Target, User, type LucideIcon } from "lucide-react";
+import { KnightAvatar } from "@/app/components/knight/knight-header";
 import { navLinks } from "@/app/lib/links";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { cn } from "@/lib/utils";
@@ -34,21 +36,6 @@ const NAV_ICONS: Record<string, LucideIcon> = {
 };
 
 const KNIGHT_HREF = "/knight";
-
-/** Knight's skull-mask face: a face among the rail's line icons, so he's found at a glance. */
-function KnightNavAvatar({ className }: { className?: string }) {
-  return (
-    <img
-      src="/knight-avatar.webp"
-      alt=""
-      aria-hidden
-      width={64}
-      height={64}
-      decoding="async"
-      className={cn("shrink-0 border border-accent-line/70 bg-well object-cover object-top select-none", className)}
-    />
-  );
-}
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -103,7 +90,7 @@ export function Header() {
                 >
                   {link.href === KNIGHT_HREF ? (
                     // Beside the label in the classic top bar; above it, rail-sized, in Stash's rail (stash.css).
-                    <KnightNavAvatar className="site-nav-avatar mr-1.5 size-4.5" />
+                    <KnightAvatar className="site-nav-avatar mr-1.5 size-4.5" />
                   ) : (
                     Icon && <Icon className="site-nav-icon hidden shrink-0" strokeWidth={1.5} aria-hidden />
                   )}
@@ -157,75 +144,52 @@ export function Header() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </DialogPrimitive.Trigger>
-              <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/65 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 lg:hidden" />
-                <DialogPrimitive.Content
-                  className={cn(
-                    "unscaled fixed inset-y-0 right-0 z-50 flex w-[min(82vw,19rem)] flex-col border-l border-line-2 bg-panel shadow-2xl duration-200 ease-out lg:hidden",
-                    "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-                    "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
-                  )}
-                >
-                  <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-                    <DialogPrimitive.Title className="text-xs font-bold uppercase tracking-widest text-ink-low">
-                      Menu
-                    </DialogPrimitive.Title>
-                    <DialogPrimitive.Close
-                      aria-label="Close menu"
-                      className="inline-flex h-10 w-10 items-center justify-center text-ink-muted transition-colors hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
-                    >
-                      <X className="h-4 w-4" aria-hidden />
-                    </DialogPrimitive.Close>
-                  </div>
-                  <DialogPrimitive.Description className="sr-only">
-                    Site navigation, account and settings.
-                  </DialogPrimitive.Description>
-                  <nav aria-label="Mobile navigation" className="flex flex-1 flex-col overflow-y-auto py-1">
-                    {navLinks.map((link) => {
-                      const active = isActive(pathname, link.href);
-                      const Icon = NAV_ICONS[link.href];
-                      return (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          onClick={() => setMenuOpen(false)}
-                          aria-current={active ? "page" : undefined}
-                          className={cn(
-                            "relative flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
-                            active
-                              ? "bg-raised font-semibold text-accent-hi shadow-[inset_2px_0_0_var(--color-accent-hi)]"
-                              : "text-ink-soft hover:bg-raised hover:text-ink-title"
-                          )}
-                        >
-                          {link.href === KNIGHT_HREF ? (
-                            <KnightNavAvatar className="size-5" />
-                          ) : (
-                            Icon && <Icon className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
-                          )}
-                          <span>{link.text}</span>
-                        </Link>
-                      );
-                    })}
-                  </nav>
-                  <div className="flex flex-col border-t border-line py-1">
-                    <SettingsLink
-                      section="account"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
-                    >
-                      <User className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
-                      <span>{accountLabel}</span>
-                    </SettingsLink>
-                    <SettingsLink
-                      onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
-                    >
-                      <Settings className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
-                      <span>Settings</span>
-                    </SettingsLink>
-                  </div>
-                </DialogPrimitive.Content>
-              </DialogPrimitive.Portal>
+              <SideDrawerContent title="Menu" description="Site navigation, account and settings." closeLabel="Close menu" className="w-[min(82vw,19rem)]" hideOnDesktop>
+                <nav aria-label="Mobile navigation" className="flex flex-1 flex-col overflow-y-auto py-1">
+                  {navLinks.map((link) => {
+                    const active = isActive(pathname, link.href);
+                    const Icon = NAV_ICONS[link.href];
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "relative flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
+                          active
+                            ? "bg-raised font-semibold text-accent-hi shadow-[inset_2px_0_0_var(--color-accent-hi)]"
+                            : "text-ink-soft hover:bg-raised hover:text-ink-title"
+                        )}
+                      >
+                        {link.href === KNIGHT_HREF ? (
+                          <KnightAvatar className="size-5" />
+                        ) : (
+                          Icon && <Icon className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
+                        )}
+                        <span>{link.text}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="flex flex-col border-t border-line py-1">
+                  <SettingsLink
+                    section="account"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                  >
+                    <User className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
+                    <span>{accountLabel}</span>
+                  </SettingsLink>
+                  <SettingsLink
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                  >
+                    <Settings className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden />
+                    <span>Settings</span>
+                  </SettingsLink>
+                </div>
+              </SideDrawerContent>
             </DialogPrimitive.Root>
           </div>
         </div>

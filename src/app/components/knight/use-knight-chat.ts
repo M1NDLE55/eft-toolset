@@ -15,6 +15,7 @@ import type {
   KnightStateResponse,
   KnightVisual,
 } from "@/app/lib/knight/api-types";
+import { KNIGHT_MAX_MESSAGE } from "@/app/lib/knight/api-types";
 import { mergeVisual } from "@/app/lib/knight/visual-merge";
 import { KnightSseParser, formatWait, readKnightError, type KnightHttpError } from "@/app/lib/knight/sse-client";
 
@@ -26,7 +27,7 @@ import { KnightSseParser, formatWait, readKnightError, type KnightHttpError } fr
  * /api/knight/confirm).
  */
 
-export type KnightLoad = { status: "loading" } | { status: "unauthorized" } | { status: "error"; message: string } | { status: "ready" };
+type KnightLoad = { status: "loading" } | { status: "unauthorized" } | { status: "error"; message: string } | { status: "ready" };
 
 export interface KnightStreaming {
   /** The reply so far. */
@@ -49,8 +50,6 @@ export interface KnightCardUpdate {
 }
 
 export type KnightPlayerSummary = KnightStateResponse["playerSummary"];
-
-export const KNIGHT_MAX_MESSAGE = 2000;
 
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json" };
 
@@ -75,7 +74,7 @@ export function knightResetTime(quota: KnightQuota | undefined | null): string {
 }
 
 /** What to tell the player about an error answer, and whether the composer should wait. */
-export function describeKnightError(error: KnightHttpError): { notice: KnightNotice; cooldownSec?: number; unconfigured?: boolean } {
+function describeKnightError(error: KnightHttpError): { notice: KnightNotice; cooldownSec?: number; unconfigured?: boolean } {
   const code = error.code.toLowerCase();
   if (error.status === 429 || code.includes("rate") || code.includes("quota") || code.includes("limit")) {
     if (error.quota?.remainingDaily === 0) {
@@ -118,15 +117,6 @@ export function describeKnightError(error: KnightHttpError): { notice: KnightNot
     },
   };
 }
-
-const CONFIRM_STATUS: Record<KnightConfirmResponse["status"], KnightCardStatus | null> = {
-  executed: "executed",
-  cancelled: "cancelled",
-  expired: "expired",
-  failed: "failed",
-  not_found: "expired",
-  already_settled: null,
-};
 
 export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMode: GameMode }) {
   const [load, setLoad] = useState<KnightLoad>({ status: "loading" });
@@ -364,13 +354,16 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
         return;
       }
       const result = (await response.json()) as KnightConfirmResponse;
-      const status = CONFIRM_STATUS[result.status];
-      if (status) setCardUpdates((current) => ({ ...current, [actionId]: { status, resolutionSummary: result.summary } }));
+      const status = result.status === "not_found" ? "expired" : result.status;
+      if (status === "already_settled") {
+        // Another tab answered the card. Reload the resolution unless a turn is streaming.
+        if (!abortRef.current) reload();
+      } else {
+        setCardUpdates((current) => ({ ...current, [actionId]: { status, resolutionSummary: result.summary } }));
+      }
       const systemMessage = result.systemMessage;
       if (systemMessage) setMessages((current) => (current.some((entry) => entry.id === systemMessage.id) ? current : [...current, systemMessage]));
       setPendingCards(result.pendingCards ?? []);
-      // Settled somewhere else (another tab): read back what happened.
-      if (!status && !abortRef.current) reload();
     } catch (reason) {
       setNotice({
         kind: "error",
@@ -463,8 +456,6 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     confirm,
   };
 }
-
-export type KnightChat = ReturnType<typeof useKnightChat>;
 
 /**
  * A card as it stands now: the answer to Accept/Deny if there was one, else the server's pending

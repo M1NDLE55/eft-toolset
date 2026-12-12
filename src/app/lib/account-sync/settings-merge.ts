@@ -45,16 +45,19 @@ export function isQuestSettingKey(key: string) {
   return key.startsWith("quest-progress:");
 }
 
-/** Every quest setting key and its value for this progress. Empty buckets are included (as empty). */
-export function questSettings(progress: QuestProgressSettings): Map<string, QuestBucket | QuestMeta> {
+/** Encode only the mode being edited, including its empty buckets. */
+export function questSettingsForMode(mode: GameMode, progress: QuestProgress, settings = new Map<string, QuestBucket | QuestMeta>()) {
+  const buckets = Array.from({ length: QUEST_BUCKETS }, (): QuestBucket => ({ c: [], o: [] }));
+  for (const id of progress.completed) buckets[questBucketOf(id)].c.push(id);
+  for (const id of progress.objectives) buckets[questBucketOf(id)].o.push(id);
+  buckets.forEach((bucket, index) => settings.set(questBucketKey(mode, index), { c: bucket.c.sort(), o: bucket.o.sort() }));
+  settings.set(questMetaKey(mode), { level: progress.level, faction: progress.faction });
+  return settings;
+}
+
+export function questSettings(progress: QuestProgressSettings) {
   const settings = new Map<string, QuestBucket | QuestMeta>();
-  for (const mode of MODES) {
-    const buckets = Array.from({ length: QUEST_BUCKETS }, (): QuestBucket => ({ c: [], o: [] }));
-    for (const id of progress[mode].completed) buckets[questBucketOf(id)].c.push(id);
-    for (const id of progress[mode].objectives) buckets[questBucketOf(id)].o.push(id);
-    buckets.forEach((bucket, index) => settings.set(questBucketKey(mode, index), { c: bucket.c.sort(), o: bucket.o.sort() }));
-    settings.set(questMetaKey(mode), { level: progress[mode].level, faction: progress[mode].faction });
-  }
+  for (const mode of MODES) questSettingsForMode(mode, progress[mode], settings);
   return settings;
 }
 
@@ -76,25 +79,25 @@ export function isQuestMeta(value: unknown): value is QuestMeta {
  * value that doesn't look right is left out.
  */
 export function progressFromSettings(values: ReadonlyMap<string, unknown>): QuestProgressSettings {
-  const result = {} as QuestProgressSettings;
-  for (const mode of MODES) {
-    const completed: string[] = [];
-    const objectives: string[] = [];
-    for (let bucket = 0; bucket < QUEST_BUCKETS; bucket += 1) {
-      const value = values.get(questBucketKey(mode, bucket));
-      if (!isQuestBucket(value)) continue;
-      completed.push(...value.c);
-      objectives.push(...value.o);
-    }
-    const meta = values.get(questMetaKey(mode));
-    result[mode] = {
-      completed: [...new Set(completed)],
-      objectives: [...new Set(objectives)],
-      level: isQuestMeta(meta) ? meta.level : null,
-      faction: isQuestMeta(meta) ? meta.faction : null,
-    };
+  return eachMode((mode) => progressForMode(mode, values));
+}
+
+export function progressForMode(mode: GameMode, values: ReadonlyMap<string, unknown>): QuestProgress {
+  const completed: string[] = [];
+  const objectives: string[] = [];
+  for (let bucket = 0; bucket < QUEST_BUCKETS; bucket += 1) {
+    const value = values.get(questBucketKey(mode, bucket));
+    if (!isQuestBucket(value)) continue;
+    completed.push(...value.c);
+    objectives.push(...value.o);
   }
-  return result;
+  const meta = values.get(questMetaKey(mode));
+  return {
+    completed: [...new Set(completed)],
+    objectives: [...new Set(objectives)],
+    level: isQuestMeta(meta) ? meta.level : null,
+    faction: isQuestMeta(meta) ? meta.faction : null,
+  };
 }
 
 /** Progress with each list in one order, so two copies compare equal when they hold the same ticks. */

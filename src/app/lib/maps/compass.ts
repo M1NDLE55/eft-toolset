@@ -8,22 +8,11 @@ import type { GamePoint, MapConfig } from "./types";
 // in-game compass has it. The map is drawn with config.coordinateRotation the same way, so the two
 // differ only where the drawn map isn't north-up (Reserve).
 
-export type Bearing = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
-export type Side = "north" | "north-east" | "east" | "south-east" | "south" | "south-west" | "west" | "north-west";
+const BEARINGS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+const SIDES = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"] as const;
+export type Bearing = (typeof BEARINGS)[number];
+export type Side = (typeof SIDES)[number];
 export type SpawnAxis = "north-south" | "east-west" | "northeast-southwest" | "northwest-southeast";
-
-const BEARINGS: readonly Bearing[] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-const SIDES: readonly Side[] = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
-const BEARING_NAMES: Record<Bearing, string> = {
-  N: "north",
-  NE: "north-east",
-  E: "east",
-  SE: "south-east",
-  S: "south",
-  SW: "south-west",
-  W: "west",
-  NW: "north-west",
-};
 
 type Compassed = Pick<MapDetails, "key" | "coordinateToCardinalRotation">;
 
@@ -67,10 +56,6 @@ export function bearingDegrees(details: Compassed, from: GamePoint, to: GamePoin
 /** The 8-way compass bearing from one point to another, such as "NE". */
 export function bearing(details: Compassed, from: GamePoint, to: GamePoint, config?: MapConfig): Bearing {
   return BEARINGS[Math.round(bearingDegrees(details, from, to, config) / 45) % 8];
-}
-
-export function bearingName(value: Bearing): string {
-  return BEARING_NAMES[value];
 }
 
 /** The unit vector, in game x and z, that points towards a side of the map. */

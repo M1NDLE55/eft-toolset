@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { getGroupItems, getItemDetail, getItemFacets, getItemUses, getQuestList, TarkovUpstreamError, type ItemFacets } from "@/app/lib/api/tarkov-server";
-import { readAccountQuestProgress } from "@/app/lib/quests/account-progress";
 import type { CatalogItem } from "@/app/lib/cache/types";
 import { listCatalog, searchCatalog, suggestNames } from "@/app/lib/search/filter-catalog";
 import { matchItemReference, type ItemMatch, type MatchKind } from "@/app/lib/search/item-reference";
@@ -10,12 +9,11 @@ import { normalizeText } from "@/app/lib/search/normalize-text";
 import { formatGroupPriceList } from "@/app/lib/item-groups/format";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
 import { betweenItems, InputError, type GameMode, type Read, type ToolContext } from "./context";
-import { env } from "./account-access";
 import { neededByYou, neededSummary, personalQuestNeeds, priceSummary, projectDetail, type PersonalQuestNeeds } from "./item-projection";
 import { getItemOutput, getItemPricesOutput, searchItemsOutput } from "./output-schemas";
 import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
-import { itemUrl, loadCatalogIndex } from "./sources";
+import { itemUrl, loadCatalogIndex, optionalProgress } from "./sources";
 
 const MAX_PRICE_ITEMS = 100;
 const MAX_SEARCH_LIMIT = 100;
@@ -118,16 +116,10 @@ const itemListEntry = z.union([
  * this server has no accounts, or when the quest list can't be read (the result just goes without).
  */
 async function personalNeeds(context: ToolContext, read: Read, gameMode: GameMode): Promise<PersonalQuestNeeds | null> {
-  if (!context.userId) return null;
-  let durable;
+  const progress = optionalProgress(context, gameMode);
+  if (!progress) return null;
   try {
-    durable = env();
-  } catch (error) {
-    if (error instanceof InputError) return null;
-    throw error;
-  }
-  try {
-    const [list, account] = await Promise.all([read(() => getQuestList(gameMode)), readAccountQuestProgress(durable, context.userId, gameMode)]);
+    const [list, account] = await Promise.all([read(() => getQuestList(gameMode)), progress]);
     return personalQuestNeeds(gameMode, list, account.progress, account.known);
   } catch (error) {
     if (error instanceof TarkovUpstreamError) return null;

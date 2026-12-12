@@ -6,8 +6,7 @@ import Link from "@/app/lib/navigation/link";
 import type { KeyCount } from "@/app/lib/reference/keys";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { plural } from "@/app/lib/seo/format";
-import { KeySearchInput } from "@/app/keys/key-controls";
-import { ItemNameLink } from "./guide-primitives";
+import { FilterSearchInput, ItemNameLink } from "./guide-primitives";
 
 interface IndexedKey {
   name: string;
@@ -76,7 +75,8 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
     <div className="flex flex-col gap-6 max-sm:contents">
       {/* Cross-map key finder */}
       <div className="flex flex-col gap-3 border border-line bg-panel p-3 max-sm:order-2 sm:p-4">
-        <KeySearchInput
+        <FilterSearchInput
+          size="touch"
           value={query}
           onChange={setQuery}
           label="Search any Tarkov key or map"

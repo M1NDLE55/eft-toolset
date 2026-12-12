@@ -52,7 +52,7 @@ import {
   projectStats,
 } from "./build-projection";
 import { loadBuildPricing, purchaseContext } from "./build-prices";
-import { InputError, round, type ToolContext } from "./context";
+import { InputError, round, signalWithDeadline, type ToolContext } from "./context";
 import {
   compareBuildsOutput,
   evaluateBuildOutput,
@@ -80,7 +80,7 @@ export function caliberPage(origin: string, caliber: string | null | undefined):
 
 /** One optimiser time limit per tool call, shared by every optimiser run in that call. */
 function optimizerDeadline(context: ToolContext) {
-  return AbortSignal.any([context.signal, AbortSignal.timeout(OPTIMIZE_TIMEOUT_MS)]);
+  return signalWithDeadline(context.signal, OPTIMIZE_TIMEOUT_MS);
 }
 
 /** Runs the optimiser; running out of its time limit surfaces as an error the model can act on. */
@@ -909,7 +909,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
     },
     async ({ build: input, includeShoppingList, includeDiscordText, saveTo, gameMode, priceSources: prices }, { read, noteSubject }) => {
       const pricing = await loadBuildPricing(read, gameMode, prices);
-      const { data, sources: priceSources, limits } = pricing;
+      const { data, sources: priceSources } = pricing;
       const build = await resolveBuild(data, await expandBuildInput(context, input));
       noteSubject({ kind: "weapon", id: build.weaponId });
       const description = await describeBuild(context, pricing, build);

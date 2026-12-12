@@ -166,11 +166,6 @@ export function extractAvailability(
   return { availability: "always", source: "inferred" };
 }
 
-/** Whether a PMC run may end at an extract without asking: open every raid and needing nothing. */
-export function isGuaranteed(availability: ExtractAvailability): boolean {
-  return availability.availability === "always";
-}
-
 /** "always", "chance", or "conditional (flare)", for notes. */
 export function describeAvailability(availability: ExtractAvailability): string {
   if (availability.availability !== "conditional" || !availability.requires?.length) return availability.availability;

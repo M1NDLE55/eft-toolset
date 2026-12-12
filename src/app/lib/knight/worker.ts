@@ -4,12 +4,12 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { clientIp } from "@/app/lib/api/rate-limit";
 import { getGunPartLookup, getItemCatalog, releaseOperationSlot, tryAcquireOperationSlot } from "@/app/lib/api/tarkov-server";
 import type { CatalogEntry } from "@/app/lib/cache/types";
-import { userObject, type DurableBindings, type Remote } from "@/app/lib/durable/access";
+import type { DurableBindings, Remote } from "@/app/lib/durable/access";
 import type { UserDO } from "@/app/lib/durable/user-do";
 import type { KnightActionRow, KnightLimits } from "@/app/lib/durable/user-store";
 import type { ConfirmationCard } from "@/app/lib/mcp/action-policy";
 import { chargeMcpBudget } from "@/app/lib/mcp/budget";
-import type { ToolContext } from "@/app/lib/mcp/context";
+import { MCP_TOOL_DEADLINE_MS, signalWithDeadline, type ToolContext } from "@/app/lib/mcp/context";
 import { createEftMcpServer } from "@/app/lib/mcp/server";
 import { callListedTool } from "@/app/lib/mcp/tool-list";
 import { readAccountQuestProgress } from "@/app/lib/quests/account-progress";
@@ -18,12 +18,9 @@ import { requestCountry, requestIdentity } from "@/app/lib/usage/record";
 import type { GameMode } from "@/components/game-mode/mode";
 import type { KnightCardStatus, KnightPublicCard } from "./api-types.ts";
 import type { McpCaller, PendingAction, PendingActionStore, PendingStatus } from "./confirm.ts";
-import { LinkBook, type LinkKind } from "./links.ts";
 import type { ChatMessage, PlayerContext, PlayerMode } from "./prompt.ts";
 import { createSession, type BuildConstraints, type KnightSession } from "./tools.ts";
 import type { KnightAssetLookup } from "./visuals.ts";
-
-export { knightToolLabel } from "./tool-labels.ts";
 
 // ---------- settings ----------
 
@@ -55,25 +52,7 @@ export function knightOrigin(request: Request) {
   return process.env.NODE_ENV === "production" ? SITE_ORIGIN : new URL(request.url).origin;
 }
 
-/** Aborted when `signal` is, or after `ms`. */
-export function signalWithDeadline(signal: AbortSignal, ms: number): AbortSignal {
-  const controller = new AbortController();
-  const timeout = AbortSignal.timeout(ms);
-  const abort = (source: AbortSignal) => () => controller.abort(source.reason);
-  for (const source of [signal, timeout]) {
-    if (source.aborted) {
-      controller.abort(source.reason);
-      break;
-    }
-    source.addEventListener("abort", abort(source), { once: true });
-  }
-  return controller.signal;
-}
-
 // ---------- the in-process MCP caller ----------
-
-/** The MCP server's deadline for one tool call. */
-export const KNIGHT_TOOL_DEADLINE_MS = 40_000;
 
 function toolErrorResult(message: string, error: Record<string, unknown>): CallToolResult {
   return { content: [{ type: "text", text: `${message}\n${JSON.stringify(error)}` }], isError: true };
@@ -95,7 +74,7 @@ export function inProcessMcp(request: Request, userId: string): McpCaller {
     try {
       const context: ToolContext = {
         origin,
-        signal: signalWithDeadline(request.signal, KNIGHT_TOOL_DEADLINE_MS),
+        signal: signalWithDeadline(request.signal, MCP_TOOL_DEADLINE_MS),
         requestId: crypto.randomUUID().slice(0, 8),
         userId,
         client: "Knight",
@@ -158,10 +137,6 @@ export function cachedAssetLookup(): KnightAssetLookup {
 }
 
 // ---------- staged actions in the user's Durable Object ----------
-
-export function knightUser(env: Pick<DurableBindings, "USER">, userId: string): Remote<UserDO> {
-  return userObject(env, userId);
-}
 
 /**
  * Staged actions kept in the user's UserDO, so a card staged in one request can be accepted in
@@ -283,7 +258,6 @@ export const CONTEXT_MAX_BYTES = 64 * 1024;
  */
 const CONTEXT_TRIM_MESSAGES = 12;
 const CONTEXT_TRIM_BYTES = 48 * 1024;
-const PLACEHOLDER_KEY = /^\{\{(build|plan|import)_link_(\d+)\}\}$/;
 
 const bytes = (messages: readonly ChatMessage[]) => new TextEncoder().encode(JSON.stringify(messages)).length;
 
@@ -297,24 +271,14 @@ const OLD_TOOL_STUB = JSON.stringify({ ok: true, note: "earlier tool result omit
  */
 export function trimContext(messages: readonly ChatMessage[]): ChatMessage[] {
   const chat = messages.filter((message) => message.role !== "system");
-  let lastUser = -1;
-  for (let index = chat.length - 1; index >= 0; index--) {
-    if (chat[index].role === "user") {
-      lastUser = index;
-      break;
-    }
+  const firstUser = chat.findIndex((message) => message.role === "user");
+  if (firstUser === -1) return [];
+  const lastUser = chat.findLastIndex((message) => message.role === "user");
+  for (let i = firstUser; i < lastUser; i++) {
+    const message = chat[i];
+    if (message.role === "tool") chat[i] = { role: "tool", tool_call_id: message.tool_call_id, content: OLD_TOOL_STUB };
   }
-  const older: ChatMessage[] = [];
-  for (const message of lastUser > 0 ? chat.slice(0, lastUser) : []) {
-    if (message.role === "tool") {
-      older.push({ role: "tool", tool_call_id: message.tool_call_id, content: OLD_TOOL_STUB });
-      continue;
-    }
-    older.push(message);
-  }
-  let kept = [...older, ...(lastUser >= 0 ? chat.slice(lastUser) : chat)];
-  const firstUser = kept.findIndex((message) => message.role === "user");
-  kept = firstUser < 0 ? [] : kept.slice(firstUser);
+  let kept = chat.slice(firstUser);
   if (kept.length <= CONTEXT_MAX_MESSAGES && bytes(kept) <= CONTEXT_MAX_BYTES) return kept;
   // Over a limit: drop the oldest turns until under the lower marks (the latest turn always stays).
   while (kept.length > CONTEXT_TRIM_MESSAGES || bytes(kept) > CONTEXT_TRIM_BYTES) {
@@ -352,19 +316,10 @@ export function restoreSession(
   const idleReset = isIdle(saved, now);
   const stored = idleReset ? null : saved;
   const session = createSession({ ...sessionOptions, site: options.site ?? SITE_ORIGIN, playerLevel: player?.level ?? null, playerFaction: player?.faction ?? null });
-  const placeholders = Array.isArray(stored?.links?.placeholders) ? stored.links.placeholders : [];
-  for (const entry of placeholders) {
-    if (!Array.isArray(entry) || typeof entry[0] !== "string" || typeof entry[1] !== "string") continue;
-    const [key, url] = entry;
-    const kind = PLACEHOLDER_KEY.exec(key)?.[1] as LinkKind | undefined;
-    if (!kind) continue;
-    // Handed out again in the same order, each comes back under the same key; set it if not.
-    if (session.links.placeholder(kind, url) !== key) session.links.links.set(key, url);
-  }
-  for (const url of Array.isArray(stored?.links?.trusted) ? stored.links.trusted : []) if (typeof url === "string") session.links.trust(url);
+  const latestBuild = session.links.restore(stored?.links?.placeholders, stored?.links?.trusted);
   session.flags = { buildReturned: stored?.flags?.buildReturned === true, wikiRan: stored?.flags?.wikiRan === true };
   // The last build, so "make it suppressed" next turn edits it: as saved, else the newest build link handed out.
-  const lastBuild = typeof stored?.lastBuildLink === "string" ? stored.lastBuildLink : newestBuildLink(placeholders);
+  const lastBuild = typeof stored?.lastBuildLink === "string" ? stored.lastBuildLink : latestBuild;
   if (lastBuild) {
     session.lastBuildLink = lastBuild;
     if (typeof stored?.lastBuildWeapon === "string" && stored.lastBuildLink === lastBuild) session.lastBuildWeapon = stored.lastBuildWeapon;
@@ -391,19 +346,6 @@ function buildConstraints(value: unknown): BuildConstraints | undefined {
   if (raw.budgetRUB === null || (Number.isInteger(raw.budgetRUB) && (raw.budgetRUB as number) > 0)) out.budgetRUB = raw.budgetRUB as number | null;
   if (typeof raw.goal === "string" && BUILD_GOALS.has(raw.goal)) out.goal = raw.goal;
   return Object.keys(out).length ? out : undefined;
-}
-
-/** The URL of the highest-numbered {{build_link_N}} in a saved link book. */
-function newestBuildLink(placeholders: readonly unknown[]): string | undefined {
-  let best: { n: number; url: string } | undefined;
-  for (const entry of placeholders) {
-    if (!Array.isArray(entry) || typeof entry[0] !== "string" || typeof entry[1] !== "string") continue;
-    const match = PLACEHOLDER_KEY.exec(entry[0]);
-    if (match?.[1] !== "build" || !/\/gun-builder\//.test(entry[1])) continue;
-    const n = Number(match[2]);
-    if (!best || n > best.n) best = { n, url: entry[1] };
-  }
-  return best?.url;
 }
 
 export function serializeSession(session: KnightSession, messages: readonly ChatMessage[]): StoredKnight {

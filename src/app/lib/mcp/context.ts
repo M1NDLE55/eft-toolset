@@ -17,6 +17,13 @@ import { durationBucket, type UsageSubject } from "@/app/lib/usage/catalog";
 import { isValidSubject, recordUsage } from "@/app/lib/usage/record";
 import type { UsageIdentity } from "@/app/lib/usage/identity";
 
+export const MCP_TOOL_DEADLINE_MS = 40_000;
+
+/** Worker-only. Stop when the caller disconnects or the operation times out. */
+export function signalWithDeadline(signal: AbortSignal, ms: number) {
+  return AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+}
+
 export interface ToolContext {
   /** Origin used for links back into the app. */
   origin: string;

@@ -179,7 +179,7 @@ export function AmmoRowsTable({
     <div className="border border-line bg-panel">
       {/* Mobile sort bar + stacked zero-overflow cards */}
       <div className="sm:hidden">
-        {!mobileSort && <MobileSortBar options={AMMO_MOBILE_SORTS} sort={sort} onSort={toggleSort} />}
+        {!mobileSort && <MobileSortBar label="Sort ammo" options={AMMO_MOBILE_SORTS} sort={sort} onSort={toggleSort} />}
         <ul className="divide-y divide-raised-2">
           {phoneRows.map(({ round, caliberName, caliberSlug }) => {
             const total = totalDamage(round);

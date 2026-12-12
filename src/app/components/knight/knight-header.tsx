@@ -5,8 +5,6 @@ import type { KnightQuota } from "@/app/lib/knight/api-types";
 import { cn } from "@/lib/utils";
 import type { KnightPlayerSummary } from "./use-knight-chat";
 
-export const KNIGHT_MODE_LABEL: Record<GameMode, string> = { regular: "PvP", pve: "PvE", "pvp-season": "Seasonal PvP" };
-
 export function KnightAvatar({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const dims = size === "sm" ? "size-5" : size === "lg" ? "size-11" : "size-9";
   return (

@@ -8,8 +8,9 @@ import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
 import { Rubles } from "@/app/lib/currency";
 import { plural } from "@/app/lib/seo/format";
 import { cn } from "@/lib/utils";
-import { KeySearchInput, KeySortBar } from "@/app/keys/key-controls";
 import {
+  FilterSearchInput,
+  MobileSortBar,
   FilterEmptyState,
   FilterPill,
   FilterResetButton,
@@ -209,7 +210,7 @@ export function MapKeysView({
 
       {/* Search & filter toolbar */}
       <div className="flex flex-col gap-3 border border-line bg-panel p-3 sm:p-4">
-        <KeySearchInput value={query} onChange={setQuery} label={`Search ${map.name} keys or quests`} placeholder="Search keys or quests" />
+        <FilterSearchInput size="touch" value={query} onChange={setQuery} label={`Search ${map.name} keys or quests`} placeholder="Search keys or quests" />
         {/* One row on a phone, scrolling sideways if it must. */}
         <div className="flex flex-wrap items-center gap-1.5 max-sm:-mx-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-3 max-sm:scrollbar-none">
           <FilterPill active={questOnly} onClick={() => setQuestOnly((on) => !on)} className="max-sm:h-10">
@@ -238,7 +239,7 @@ export function MapKeysView({
         <div className="border border-line bg-panel">
           {/* Mobile zero-scroll stacked cards */}
           <div className="sm:hidden">
-            <KeySortBar options={MOBILE_SORTS} sort={sort} onSort={toggleSort} />
+            <MobileSortBar label="Sort keys" size="touch" options={MOBILE_SORTS} sort={sort} onSort={toggleSort} />
             <ul className="divide-y divide-raised-2">
               {visible.map((key) => (
                 // The whole card opens the key (its name's link stretches over it); quest links sit above.

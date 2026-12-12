@@ -3,9 +3,10 @@
 // the same loop runs in the test harness and the Worker.
 import type { ConfirmationCard } from "../mcp/action-policy.ts";
 import type { KnightVisual } from "./api-types.ts";
-import { ANY_PLACEHOLDER, renderLinks, type LinkBook } from "./links.ts";
+import type { McpCaller, PendingActionStore } from "./confirm.ts";
+import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
-import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type McpCaller, type PendingActionStore, type ToolResult } from "./tools.ts";
+import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
 import { sanitizeVisuals } from "./visuals.ts";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -101,14 +102,7 @@ export function parseDsml(content: string): { name: string; arguments: string }[
     for (const invoke of block.matchAll(/<｜DSML｜\s*invoke name="([^"]+)">([\s\S]*?)(?:<\/｜DSML｜\s*invoke>|$)/g)) {
       const args: Record<string, unknown> = {};
       for (const parameter of invoke[2].matchAll(/<｜DSML｜\s*parameter name="([^"]+)"(?: string="(true|false)")?>([\s\S]*?)<\/｜DSML｜\s*parameter>/g)) {
-        if (parameter[2] === "true") args[parameter[1]] = parameter[3];
-        else {
-          try {
-            args[parameter[1]] = JSON.parse(parameter[3]);
-          } catch {
-            args[parameter[1]] = parameter[3];
-          }
-        }
+        args[parameter[1]] = parameter[2] === "true" ? parameter[3] : safeParse(parameter[3]);
       }
       const flat = Object.keys(args).length === 1 && args.arguments && typeof args.arguments === "object" ? args.arguments : args;
       calls.push({ name: invoke[1], arguments: JSON.stringify(flat) });
@@ -196,6 +190,10 @@ interface ModelTurn {
   error?: string;
 }
 
+function failedTurn(error: string, usage: unknown = null, provider: string | null = null): ModelTurn {
+  return { content: "", toolCalls: [], usage, provider, firstTokenAt: null, error };
+}
+
 async function callModel(options: KnightRunOptions, messages: ChatMessage[], toolChoice: "auto" | "none" | "required", emitter: DeltaEmitter | null): Promise<ModelTurn> {
   const doFetch = options.fetch ?? fetch;
   const stream = options.stream ?? !!options.onDelta;
@@ -212,8 +210,9 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
     usage: { include: true },
     stream,
   };
+  const body = JSON.stringify(payload);
   const waits = [800, 2000];
-  let last: ModelTurn = { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: "no response" };
+  let last: ModelTurn = failedTurn("no response");
   for (let attempt = 0; attempt <= waits.length; attempt++) {
     let response: Response;
     try {
@@ -223,9 +222,9 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
           Authorization: `Bearer ${options.apiKey}`,
           "Content-Type": "application/json",
           "X-Title": options.appTitle ?? "EFT Toolset Knight",
-          "HTTP-Referer": options.site ?? "https://www.eft-toolset.com",
+          "HTTP-Referer": options.site ?? SITE,
         },
-        body: JSON.stringify(payload),
+        body,
         signal: options.signal,
       });
     } catch (error) {
@@ -253,10 +252,10 @@ async function readJson(response: Response): Promise<ModelTurn> {
   try {
     body = JSON.parse(text);
   } catch {
-    return { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: `HTTP ${response.status}: unreadable body` };
+    return failedTurn(`HTTP ${response.status}: unreadable body`);
   }
   // OpenRouter can answer 200 with an error object (an upstream failure).
-  if (!response.ok || body?.error) return { content: "", toolCalls: [], usage: body?.usage ?? null, provider: body?.provider ?? null, firstTokenAt: null, error: `HTTP ${response.status}: ${JSON.stringify(body?.error ?? body).slice(0, 300)}` };
+  if (!response.ok || body?.error) return failedTurn(`HTTP ${response.status}: ${JSON.stringify(body?.error ?? body).slice(0, 300)}`, body?.usage, body?.provider);
   const message = body?.choices?.[0]?.message ?? {};
   return {
     content: typeof message.content === "string" ? message.content : "",
@@ -268,7 +267,7 @@ async function readJson(response: Response): Promise<ModelTurn> {
 }
 
 async function readStream(response: Response, emitter: DeltaEmitter | null): Promise<ModelTurn> {
-  if (!response.ok || !response.body) return { content: "", toolCalls: [], usage: null, provider: null, firstTokenAt: null, error: `HTTP ${response.status}: ${(await response.text()).slice(0, 300)}` };
+  if (!response.ok || !response.body) return failedTurn(`HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let pending = "";
@@ -350,7 +349,6 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   if (typeof options.player.level === "number") session.playerLevel = options.player.level;
   if (typeof options.player.faction === "string") session.playerFaction = options.player.faction;
   const pendingBefore = session.pending.length;
-  session.visuals ??= [];
   const visualsBefore = session.visuals.length;
   const conversation: ChatMessage[] = options.conversation.filter((message) => message.role !== "system");
   const turnMessages: ChatMessage[] = [];
@@ -423,8 +421,10 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     const runOne = async (callMessage: ToolCallMessage, index: number) => {
       const begun = Date.now();
       options.onToolStart?.(callMessage.function.name);
-      const result = await executeKnightTool(session, callMessage.function.name, callMessage.function.arguments, { deferVisual: true });
-      const event: KnightToolCall = { name: callMessage.function.name, args: safeParse(callMessage.function.arguments), status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, ...(result.repaired ? { repaired: result.repaired } : {}) };
+      const { name, arguments: rawArgs } = callMessage.function;
+      const args = safeParse(rawArgs);
+      const result = await executeKnightTool(session, name, typeof args === "string" ? {} : args, { deferVisual: true });
+      const event: KnightToolCall = { name, args, status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, ...(result.repaired ? { repaired: result.repaired } : {}) };
       toolCalls.push(event);
       options.onToolCall?.(event);
       cards[index] = result.visual ?? null;
@@ -432,9 +432,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       return { role: "tool" as const, tool_call_id: callMessage.id, content: result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content };
     };
     const parallel = calls.every((callMessage) => READ_ONLY_TOOLS.has(callMessage.function.name));
-    const results: ChatMessage[] = parallel ? await mapPool(calls, MAX_PARALLEL_TOOLS, runOne) : [];
-    if (!parallel) for (const [index, callMessage] of calls.entries()) results.push(await runOne(callMessage, index));
-    turnMessages.push(...results);
+    turnMessages.push(...await mapPool(calls, parallel ? MAX_PARALLEL_TOOLS : 1, runOne));
   }
 
   const finalized = finalizeReply(raw, session);

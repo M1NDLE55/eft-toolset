@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 import { getQuestDetail, getQuestList } from "@/app/lib/api/tarkov-server";
-import { readAccountQuestProgress, writeQuestProgress, type AccountQuestProgress } from "@/app/lib/quests/account-progress";
+import { readAccountQuestProgress, writeQuestProgress } from "@/app/lib/quests/account-progress";
 import { completedDependents, questStates, withPrerequisites, type QuestStatus } from "@/app/lib/quests/availability";
 import { findQuestDetail } from "@/app/lib/quests/detail-lookup";
 import { filterQuests } from "@/app/lib/quests/filters";
@@ -9,9 +9,10 @@ import { questGraph, type QuestGraph } from "@/app/lib/quests/graph";
 import { itemsNeeded, stillToDo } from "@/app/lib/quests/items-needed";
 import type { QuestDetail, QuestList, QuestProgress, QuestRewards, QuestSummary } from "@/app/lib/quests/types";
 import { normalizeText } from "@/app/lib/search/normalize-text";
-import { questNameKey } from "@/app/lib/search/quest-name";
+import { matchQuestStems, questNameKey, questNameMatches, questStem } from "@/app/lib/search/quest-name";
 import { env, userOf } from "./account-access";
 import { InputError, round, type GameMode, type Read, type ToolContext } from "./context";
+import { optionalProgress } from "./sources";
 import { toolDefiner } from "./define-tool";
 import {
   getQuestInput,
@@ -46,17 +47,11 @@ const MAX_CANDIDATES = 10;
 const questUrl = (context: ToolContext, slug: string | null) => (slug ? `${context.origin}/quests/${encodeURIComponent(slug)}` : null);
 const ref = (graph: QuestGraph, id: string) => ({ id, name: graph.byId.get(id)?.name ?? id });
 
-/** The user's progress, or null signed out (or where this server has no accounts), for the public tools. */
-async function optionalProgress(context: ToolContext, gameMode: GameMode): Promise<AccountQuestProgress | null> {
-  if (!context.userId) return null;
-  let durable;
-  try {
-    durable = env();
-  } catch (error) {
-    if (error instanceof InputError) return null;
-    throw error;
-  }
-  return readAccountQuestProgress(durable, context.userId, gameMode);
+// Progress accepts plural variants, but keeps short words in candidate names.
+function progressStem(word: string) {
+  if (word.length > 4 && word.endsWith("es")) return word.slice(0, -2);
+  if (word.length > 3 && word.endsWith("s")) return word.slice(0, -1);
+  return questStem(word);
 }
 
 /**
@@ -74,48 +69,20 @@ export function resolveQuest(list: QuestList, reference: string, faction: QuestP
   // Punctuation and "Pt. 1" are ignored, so "Chemical Part 1" is "Chemical - Part 1" exactly.
   const wanted = questNameKey(key);
   if (!wanted) return null;
-  const exact = list.quests.filter((quest) => questNameKey(quest.name) === wanted);
-  if (exact.length > 0) return exact.find((quest) => faction && quest.faction === faction) ?? exact.find((quest) => !quest.faction) ?? exact[0];
-  // Whole words first, so "Master Part 1" is Part 1 and not Parts 10-13 too.
-  const containing = list.quests.filter((quest) => questNameKey(quest.name).includes(wanted));
-  const wholeWords = containing.filter((quest) => ` ${questNameKey(quest.name)} `.includes(` ${wanted} `));
-  const partial = wholeWords.length ? wholeWords : containing;
+  const byFaction = (group: QuestSummary[]) =>
+    group.find((quest) => faction && quest.faction === faction) ?? group.find((quest) => !quest.faction) ?? group[0];
+  const { exact, matches: partial } = questNameMatches(list.quests, wanted);
+  if (exact) return byFaction(partial);
   if (partial.length === 1) return partial[0];
   if (partial.length > 1) {
     const candidates = [...new Set(partial.map((quest) => quest.name))].slice(0, MAX_CANDIDATES);
     throw new InputError(`Several quests match "${trimmed}": ${candidates.join("; ")}. Give the full name or id.`, { candidates });
   }
-  // Forgiving word-stem fallback ("Checking" -> "Background Check") when a single quest stands out.
-  const stem = (word: string) =>
-    word.length > 5 && word.endsWith("ing")
-      ? word.slice(0, -3)
-      : word.length > 4 && word.endsWith("ed")
-        ? word.slice(0, -2)
-        : word.length > 4 && word.endsWith("es")
-          ? word.slice(0, -2)
-          : word.length > 3 && word.endsWith("s")
-            ? word.slice(0, -1)
-            : word;
-  // Numbers stay: "1" is what tells Part 1 from Parts 2-4.
-  const isNumber = (word: string) => /^\d+$/.test(word);
-  const given = wanted.split(" ").filter((word) => word.length > 2 || isNumber(word)).map((word) => (isNumber(word) ? word : stem(word)));
-  if (given.length) {
-    const byStem = list.quests.filter((quest) => {
-      const words = questNameKey(quest.name).split(" ").filter(Boolean).map((word) => (isNumber(word) ? word : stem(word)));
-      return given.every((token) => words.some((word) => word === token || (!isNumber(token) && !isNumber(word) && ((token.length >= 4 && word.startsWith(token)) || (word.length >= 4 && token.startsWith(word))))));
-    });
-    const byName = new Map<string, QuestSummary[]>();
-    for (const quest of byStem) {
-      const group = byName.get(quest.name) ?? [];
-      group.push(quest);
-      byName.set(quest.name, group);
-    }
-    if (byName.size === 1) {
-      const group = [...byName.values()][0];
-      return group.find((quest) => faction && quest.faction === faction) ?? group.find((quest) => !quest.faction) ?? group[0];
-    }
-  }
-  return null;
+  const given = wanted.split(" ").filter((word) => word.length > 2 || /^\d+$/.test(word)).map(progressStem);
+  if (!given.length) return null;
+  const matches = list.quests.filter((quest) => matchQuestStems(given, questNameKey(quest.name).split(" ").map(progressStem)));
+  // Multiple faction variants of the same name are safe to disambiguate. Different names aren't.
+  return matches.length && matches.every((quest) => quest.name === matches[0].name) ? byFaction(matches) : null;
 }
 
 function requireQuest(list: QuestList, reference: string, faction: QuestProgress["faction"]) {

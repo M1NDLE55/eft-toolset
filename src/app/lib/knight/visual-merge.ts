@@ -9,11 +9,11 @@ export const MAX_VISUALS_PER_MESSAGE = 3;
 export const MAX_VISUALS_BYTES = 12 * 1024;
 
 /** A plan card (a route, a plan page or a plan share link), as opposed to map_details' plain card. */
-export const isPlanCard = (visual: KnightVisual): visual is KnightVisualMap =>
+const isPlanCard = (visual: KnightVisual): visual is KnightVisualMap =>
   visual.kind === "map" && (!!visual.planKind || !!visual.route?.length || !!visual.shareUrl);
 
 /** A card for something the turn created or saved (a raid plan, a build): never crowded out by lookups. */
-export const isPrimaryVisual = (visual: KnightVisual) => isPlanCard(visual) || visual.kind === "build";
+const isPrimaryVisual = (visual: KnightVisual) => isPlanCard(visual) || visual.kind === "build";
 
 const isPlainMap = (visual: KnightVisual): visual is KnightVisualMap => visual.kind === "map" && !isPlanCard(visual);
 
@@ -22,17 +22,6 @@ const sameMap = (left: KnightVisualMap, right: KnightVisualMap) =>
 
 const utf8Bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
 
-/** Whether `visual` adds nothing to `turn`: a plain map card for a map the turn already has a plan card for. */
-export function supersededVisual(turn: readonly KnightVisual[], visual: KnightVisual): boolean {
-  return isPlainMap(visual) && turn.some((entry) => isPlanCard(entry) && sameMap(entry, visual));
-}
-
-/** The indexes in `turn` of the plain map cards `visual` (a plan card) replaces. */
-export function replacedVisuals(turn: readonly KnightVisual[], visual: KnightVisual): number[] {
-  if (!isPlanCard(visual)) return [];
-  return turn.flatMap((entry, index) => (isPlainMap(entry) && sameMap(entry, visual) ? [index] : []));
-}
-
 /**
  * `turn` with `visual` added, or null when it isn't: a plain map card a plan card covers, a repeat,
  * or a lookup card when the turn is full or it wouldn't fit in MAX_VISUALS_BYTES. A plan or build
@@ -40,9 +29,8 @@ export function replacedVisuals(turn: readonly KnightVisual[], visual: KnightVis
  * evicts another plan or build card.
  */
 export function addVisual(turn: readonly KnightVisual[], visual: KnightVisual): KnightVisual[] | null {
-  if (supersededVisual(turn, visual)) return null;
-  const replaced = new Set(replacedVisuals(turn, visual));
-  const next = turn.filter((_, index) => !replaced.has(index));
+  if (isPlainMap(visual) && turn.some((entry) => isPlanCard(entry) && sameMap(entry, visual))) return null;
+  const next = turn.filter((entry) => !(isPlanCard(visual) && isPlainMap(entry) && sameMap(entry, visual)));
   const key = JSON.stringify(visual);
   if (next.some((entry) => JSON.stringify(entry) === key)) return null;
   const primary = isPrimaryVisual(visual);

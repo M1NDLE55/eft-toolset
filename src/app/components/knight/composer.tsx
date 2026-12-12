@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SendHorizontal, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { KNIGHT_MAX_MESSAGE } from "./use-knight-chat";
+import { KNIGHT_MAX_MESSAGE } from "@/app/lib/knight/api-types";
 
 /** The counter shows from here on. */
 const COUNTER_FROM = KNIGHT_MAX_MESSAGE - 400;

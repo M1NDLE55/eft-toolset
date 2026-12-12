@@ -5,14 +5,11 @@ import { MAX_RAID_QUESTS } from "../maps/plan-kind.ts";
 import { stripPlaceAnnotation } from "../maps/place-label.ts";
 import type { ConfirmationCard } from "../mcp/action-policy.ts";
 import type { KnightVisual } from "./api-types.ts";
-import { gatedCall, MemoryPendingActionStore, resolveConfirmation, type McpCaller, type PendingActionStore, type PendingResult } from "./confirm.ts";
+import { gatedCall, MemoryPendingActionStore, type McpCaller, type PendingActionStore, type PendingResult } from "./confirm.ts";
 import { LinkBook, longLinkKind, rewriteDevOrigins, URL_PATTERN } from "./links.ts";
 import type { GameMode } from "./prompt.ts";
 import { addVisual } from "./visual-merge.ts";
 import { extractVisual, sanitizeVisuals, type KnightAssetLookup } from "./visuals.ts";
-
-export { MemoryPendingActionStore, resolveConfirmation };
-export type { McpCaller, PendingActionStore, PendingResult };
 
 // ---------- tool schemas (what the model sees) ----------
 
@@ -137,29 +134,9 @@ export const KNIGHT_TOOLS = [
   fn("data_status", "How fresh prices and game data are.", {}),
 ];
 
-export const KNIGHT_TOOL_NAMES = KNIGHT_TOOLS.map((tool) => tool.function.name);
-export type KnightToolName = (typeof KNIGHT_TOOL_NAMES)[number];
-
-/** Every MCP tool a Knight tool can reach (the 34 site tools plus the 5 quest tools). */
-export const WRAPPED_MCP_TOOLS = [
-  "get_item", "get_item_prices", "search_items", "list_weapons", "get_weapon", "get_slot_options", "get_ammo_options", "evaluate_build", "modify_build", "optimize_build", "compare_builds",
-  "list_maps", "get_map_details", "lookup_term", "get_wiki_page", "get_data_status",
-  "list_quests", "get_quest", "get_quest_progress", "update_quest_progress", "reset_quest_progress",
-  "create_raid_plan", "read_raid_plan", "edit_raid_plan", "duplicate_raid_plan", "manage_raid_plan", "list_raid_plan_members", "join_raid_plan", "report_content",
-  "list_library", "save_to_library", "delete_from_library", "set_allow_copy",
-  "share_link", "list_links", "open_link", "copy_from_link", "revoke_link", "create_import_link",
-] as const;
+const KNIGHT_TOOL_NAMES = KNIGHT_TOOLS.map((tool) => tool.function.name);
 
 // ---------- session ----------
-
-export interface McpCallRecord {
-  tool: string;
-  args: Record<string, unknown>;
-  ok: boolean;
-  staged?: boolean;
-  ms: number;
-  errorCode?: string;
-}
 
 export interface KnightSession {
   gameMode: GameMode;
@@ -167,7 +144,6 @@ export interface KnightSession {
   store: PendingActionStore;
   owner?: string;
   links: LinkBook;
-  calls: McpCallRecord[];
   pending: ConfirmationCard[];
   flags: { buildReturned: boolean; wikiRan: boolean };
   /** Cards for the page, from tool results; never sent to the model. */
@@ -216,7 +192,6 @@ export function createSession(options: SessionOptions): KnightSession {
     store: options.store ?? new MemoryPendingActionStore(),
     owner: options.owner,
     links: new LinkBook(options.site),
-    calls: [],
     pending: [],
     flags: { buildReturned: false, wikiRan: false },
     visuals: [],
@@ -265,7 +240,7 @@ function errorCodeOf(text: string, given?: unknown): string {
   return code ?? (/-32602|Input validation error|Invalid arguments/.test(text) ? "invalid_input" : "tool_error");
 }
 
-type Call = ({ staged: false } & McpOutcome) | { staged: true; pending: PendingResult; card: ConfirmationCard };
+type Call = ({ staged: false } & McpOutcome) | { staged: true; pending: PendingResult };
 
 class ToolInputError extends Error {}
 
@@ -292,19 +267,14 @@ function busyRetry(mcp: McpCaller): McpCaller {
 
 /** One MCP call, through the confirmation gate. */
 async function call(session: KnightSession, tool: string, args: Record<string, unknown>, gate: { targetLabel?: string; policyHints?: Record<string, unknown> } = {}): Promise<Call> {
-  const started = Date.now();
   try {
     const outcome = await gatedCall(busyRetry(session.mcp), tool, args, { store: session.store, owner: session.owner, ...gate });
     if (outcome.kind === "staged") {
       session.pending.push(outcome.card);
-      session.calls.push({ tool, args, ok: true, staged: true, ms: Date.now() - started });
-      return { staged: true, pending: outcome.pending, card: outcome.card };
+      return { staged: true, pending: outcome.pending };
     }
-    const result = normalizeMcpResult(outcome.result);
-    session.calls.push({ tool, args, ok: result.ok, ms: Date.now() - started, ...(result.errorCode ? { errorCode: result.errorCode } : {}) });
-    return { staged: false, ...result };
+    return { staged: false, ...normalizeMcpResult(outcome.result) };
   } catch (error) {
-    session.calls.push({ tool, args, ok: false, ms: Date.now() - started, errorCode: "transport" });
     return { staged: false, ok: false, data: null, text: error instanceof Error ? error.message : String(error), errorCode: "transport" };
   }
 }
@@ -422,7 +392,12 @@ export interface ToolResult {
 
 const isAmbiguous = (text: string) => /could be any of|matches several|matches more than one|Use the full name|are buyable under these price sources/i.test(text);
 
-function fromOutcome(session: KnightSession, outcome: McpOutcome, mcpTools: string[], shape: ShapeOptions = {}, extra: Record<string, unknown> = {}): ToolResult {
+async function readResult(session: KnightSession, tool: string, args: Record<string, unknown>, shape?: ShapeOptions) {
+  return fromOutcome(session, await read(session, tool, args), [tool], shape);
+}
+
+function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTools: string[], shape: ShapeOptions = {}, extra: Record<string, unknown> = {}): ToolResult {
+  if ("staged" in outcome && outcome.staged) return stagedResult([outcome], mcpTools);
   if (outcome.ok) {
     const notes = shapeForModel(extra, session.links) as object;
     const body = outcome.data && typeof outcome.data === "object" && !Array.isArray(outcome.data) ? { ...notes, ...(shapeForModel(outcome.data, session.links, shape) as object) } : outcome.data ?? outcome.text;
@@ -732,7 +707,7 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       const rawMap = text(a.map, repairs);
       const boss = text(a.boss, repairs);
       const anyMap = !rawMap || /^(any|all|any map|all maps)$/i.test(rawMap);
-      if (anyMap && !boss) return fromOutcome(session, await read(session, "list_maps", {}), ["list_maps"]);
+      if (anyMap && !boss) return readResult(session, "list_maps", {});
       // A boss lookup with no specific map (or "any") queries Customs so boss + bossElsewhere cover every map.
       const map = anyMap ? "customs" : rawMap!;
       const sections = list(a.sections);
@@ -754,7 +729,7 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
     case "lookup_term": {
       const terms = list(a.terms).length ? list(a.terms) : list(a.term);
       if (!terms.length) return argError("lookup_term needs terms.");
-      return fromOutcome(session, await read(session, "lookup_term", { terms }), ["lookup_term"]);
+      return readResult(session, "lookup_term", { terms });
     }
 
     case "wiki_page": {
@@ -782,7 +757,7 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       return links(session, a, repairs);
 
     case "data_status":
-      return fromOutcome(session, await read(session, "get_data_status", { gameMode }), ["get_data_status"]);
+      return readResult(session, "get_data_status", { gameMode });
   }
   return argError(`No tool named ${name}. Tools: ${KNIGHT_TOOL_NAMES.join(", ")}.`);
 }
@@ -1064,16 +1039,16 @@ async function weaponAndAmmo(session: KnightSession, a: any, repairs: string[]):
   const sources = priceSources(a);
   switch (a.action) {
     case "weapon":
-      return fromOutcome(session, await read(session, "get_weapon", { weapon, gameMode }), ["get_weapon"]);
+      return readResult(session, "get_weapon", { weapon, gameMode });
     case "ammo": {
       const sortBy = ["penetration", "damage", "price", "recoil"].includes(a.sortBy) ? a.sortBy : "penetration";
       const buyableOnly = Object.keys(sources).length > 0;
-      return fromOutcome(session, await read(session, "get_ammo_options", { build: { weapon }, sortBy, buyableOnly, limit: 12, gameMode, ...sources }), ["get_ammo_options"]);
+      return readResult(session, "get_ammo_options", { build: { weapon }, sortBy, buyableOnly, limit: 12, gameMode, ...sources });
     }
     case "compare": {
       const other = text(a.other, repairs);
       if (!other) return argError("compare needs other.");
-      return fromOutcome(session, await read(session, "compare_builds", { left: { weapon, preset: "default" }, right: { weapon: other, preset: "default" }, gameMode, ...sources }), ["compare_builds"]);
+      return readResult(session, "compare_builds", { left: { weapon, preset: "default" }, right: { weapon: other, preset: "default" }, gameMode, ...sources });
     }
     case "slot":
     case "slots":
@@ -1096,7 +1071,7 @@ async function slotOptions(session: KnightSession, weapon: string, slot: string,
   }
   // A kind of part ("red dot", "suppressor") is searched across every mount path, not one slot.
   const kind = partKind(slot);
-  if (kind) return fromOutcome(session, await read(session, "get_slot_options", { build: start, category: kind, ...extra }), ["get_slot_options"]);
+  if (kind) return readResult(session, "get_slot_options", { build: start, category: kind, ...extra });
   const id = slotId(slot);
   if (!id) return argError(`Unknown slot "${slot}". Use: red dot, holo, scope, suppressor, muzzle, stock, pistol grip, foregrip, handguard, barrel, magazine, mount, tactical, rear sight, front sight, gas block, dust cover, charging handle.`);
   const tools = ["get_slot_options"];
@@ -1138,18 +1113,18 @@ async function quests(session: KnightSession, a: any, repairs: string[]): Promis
   const gameMode = session.gameMode;
   switch (a.action) {
     case "progress":
-      return fromOutcome(session, await read(session, "get_quest_progress", { gameMode, includeItemsNeeded: a.itemsNeeded === true }), ["get_quest_progress"]);
+      return readResult(session, "get_quest_progress", { gameMode, includeItemsNeeded: a.itemsNeeded === true });
     case "get": {
       const quest = text(a.quest, repairs) ?? text(a.query, repairs);
       if (!quest) return argError("quests get needs quest.");
-      return fromOutcome(session, await read(session, "get_quest", { quest, gameMode }), ["get_quest"], { maxArray: 30 });
+      return readResult(session, "get_quest", { quest, gameMode }, { maxArray: 30 });
     }
     case "list": {
       const args: Record<string, unknown> = { gameMode, limit: 25 };
       for (const key of ["query", "trader", "map"] as const) if (text(a[key])) args[key] = text(a[key]);
       if (["available", "locked", "completed", "failed"].includes(a.state)) args.state = a.state;
       if (a.kappa === true) args.kappa = true;
-      return fromOutcome(session, await read(session, "list_quests", args), ["list_quests"], { maxArray: 25, drop: ["url", "kappa", "minLevel"] });
+      return readResult(session, "list_quests", args, { maxArray: 25, drop: ["url", "kappa", "minLevel"] });
     }
   }
   return argError("quests action must be list, get or progress.");
@@ -1186,7 +1161,7 @@ async function updateQuests(session: KnightSession, a: any, repairs: string[]): 
   switch (a.action) {
     case "reset": {
       const result = await call(session, "reset_quest_progress", { gameMode, confirm: true });
-      return result.staged ? stagedResult([result], ["reset_quest_progress"]) : fromOutcome(session, result, ["reset_quest_progress"]);
+      return fromOutcome(session, result, ["reset_quest_progress"]);
     }
     case "complete":
     case "uncomplete":
@@ -1392,7 +1367,7 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       if (!planName) return argError("raid_plan read needs plan.");
       const ref = await planRef(session, planName);
       if (isResult(ref)) return ref;
-      return fromOutcome(session, await read(session, "read_raid_plan", { link: ref.plan, gameMode }), ["read_raid_plan"]);
+      return readResult(session, "read_raid_plan", { link: ref.plan, gameMode });
     }
     case "edit": {
       if (!planName) return argError("raid_plan edit needs plan.");
@@ -1404,14 +1379,14 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
         return argError("That plan was never saved (its link holds the plan), so it can't be edited. Make it again with raid_plan create, save: true and the change, or edit a saved plan by name.");
       }
       const result = await call(session, "edit_raid_plan", { plan: ref.plan, ops, gameMode }, ref.name ? { targetLabel: ref.name } : {});
-      return result.staged ? stagedResult([result], ["edit_raid_plan"]) : fromOutcome(session, result, ["edit_raid_plan"]);
+      return fromOutcome(session, result, ["edit_raid_plan"]);
     }
     case "duplicate": {
       if (!planName) return argError("raid_plan duplicate needs plan.");
       const ref = await planRef(session, planName);
       if (isResult(ref)) return ref;
       const result = await call(session, "duplicate_raid_plan", { plan: ref.plan, ...(text(a.name) ? { name: text(a.name) } : {}) });
-      return result.staged ? stagedResult([result], ["duplicate_raid_plan"]) : fromOutcome(session, result, ["duplicate_raid_plan"]);
+      return fromOutcome(session, result, ["duplicate_raid_plan"]);
     }
     case "manage": {
       if (!planName || !a.manage) return argError("raid_plan manage needs plan and manage.");
@@ -1421,7 +1396,7 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       for (const key of ["name", "member", "role"]) if (text(a[key])) args[key] = text(a[key]);
       if (typeof a.allowCopy === "boolean") args.allowCopy = a.allowCopy;
       const result = await call(session, "manage_raid_plan", args, ref.name ? { targetLabel: ref.name } : {});
-      return result.staged ? stagedResult([result], ["manage_raid_plan"]) : fromOutcome(session, result, ["manage_raid_plan"]);
+      return fromOutcome(session, result, ["manage_raid_plan"]);
     }
   }
   return argError("raid_plan action must be create, read, edit, duplicate or manage.");
@@ -1437,7 +1412,7 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
   const name = text(a.name, repairs);
   switch (a.action) {
     case "list":
-      return fromOutcome(session, await read(session, "list_library", type ? { type } : {}), ["list_library"], { maxArray: 40 });
+      return readResult(session, "list_library", type ? { type } : {}, { maxArray: 40 });
     case "save_group": {
       if (!name) return argError("save_group needs name.");
       const items = list(a.items), add = list(a.add), remove = list(a.remove);
@@ -1446,7 +1421,7 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
         if (existing.status === "ambiguous") return existing;
         if (!items.length && !add.length) return argError(`No item group called "${name}" yet: give items to create it.`);
         const result = await call(session, "save_to_library", { type: "item_group", name, items: [...items, ...add], gameMode });
-        return result.staged ? stagedResult([result], ["list_library", "save_to_library"]) : fromOutcome(session, result, ["list_library", "save_to_library"], {}, { created: name });
+        return fromOutcome(session, result, ["list_library", "save_to_library"], {}, { created: name });
       }
       if (!items.length && !add.length && !remove.length) return argError("save_group needs items, add or remove.");
       const args: Record<string, unknown> = { type: "item_group", id: existing.id, ...(existing.version !== undefined ? { baseVersion: existing.version } : {}), gameMode };
@@ -1454,7 +1429,7 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
       if (add.length) args.add = add;
       if (remove.length) args.remove = remove;
       const result = await call(session, "save_to_library", args, { targetLabel: existing.name });
-      return result.staged ? stagedResult([result], ["list_library", "save_to_library"]) : fromOutcome(session, result, ["list_library", "save_to_library"], {}, { updated: existing.name });
+      return fromOutcome(session, result, ["list_library", "save_to_library"], {}, { updated: existing.name });
     }
     case "save_build": {
       const ref = text(a.build) ?? text(a.weapon);
@@ -1463,7 +1438,7 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
       const useLast = !isLink(ref) && !!session.lastBuildLink && !!session.lastBuildWeapon && sameWeapon(ref, session.lastBuildWeapon);
       const build = isLink(ref) ? { shareLink: ref } : useLast ? { shareLink: session.lastBuildLink } : { weapon: ref, preset: "default" };
       const result = await call(session, "save_to_library", { type: "build", build, ...(name ? { name } : {}), gameMode });
-      return result.staged ? stagedResult([result], ["save_to_library"]) : fromOutcome(session, result, ["save_to_library"], {}, { saved: name ?? "build", ...(useLast ? { usedLastBuild: true } : {}) });
+      return fromOutcome(session, result, ["save_to_library"], {}, { saved: name ?? "build", ...(useLast ? { usedLastBuild: true } : {}) });
     }
     case "price":
       return priceGroups(session, name);
@@ -1474,15 +1449,15 @@ async function library(session: KnightSession, a: any, repairs: string[]): Promi
       const args: Record<string, unknown> = { type: record.type, id: record.id };
       if (record.type !== "raid_plan" && record.version !== undefined) args.baseVersion = record.version;
       const result = await call(session, "delete_from_library", args, { targetLabel: record.name });
-      return result.staged ? stagedResult([result], ["list_library", "delete_from_library"]) : fromOutcome(session, result, ["list_library", "delete_from_library"]);
+      return fromOutcome(session, result, ["list_library", "delete_from_library"]);
     }
     case "allow_copy": {
       if (!name || typeof a.allowCopy !== "boolean") return argError("allow_copy needs name and allowCopy.");
       const record = await findRecord(session, name, type);
       if (isResult(record)) return record;
-      const [tool, args] = record.type === "raid_plan" ? ["manage_raid_plan", { plan: record.id, action: "set_allow_copy", allowCopy: a.allowCopy }] : ["set_allow_copy", { type: record.type, id: record.id, allowCopy: a.allowCopy }];
-      const result = await call(session, tool as string, args as Record<string, unknown>, { targetLabel: record.name });
-      return result.staged ? stagedResult([result], ["list_library", tool as string]) : fromOutcome(session, result, ["list_library", tool as string]);
+      const [tool, args]: [string, Record<string, unknown>] = record.type === "raid_plan" ? ["manage_raid_plan", { plan: record.id, action: "set_allow_copy", allowCopy: a.allowCopy }] : ["set_allow_copy", { type: record.type, id: record.id, allowCopy: a.allowCopy }];
+      const result = await call(session, tool, args, { targetLabel: record.name });
+      return fromOutcome(session, result, ["list_library", tool]);
     }
   }
   return argError("library action must be list, save_group, save_build, price, delete or allow_copy.");
@@ -1547,11 +1522,11 @@ async function links(session: KnightSession, a: any, repairs: string[]): Promise
   switch (a.action) {
     case "open":
       if (!link) return argError("open needs link.");
-      return fromOutcome(session, await read(session, "open_link", { link, gameMode }), ["open_link"]);
+      return readResult(session, "open_link", { link, gameMode });
     case "copy": {
       if (!link) return argError("copy needs link.");
       const result = await call(session, "copy_from_link", { link, ...(name ? { name } : {}) });
-      return result.staged ? stagedResult([result], ["copy_from_link"]) : fromOutcome(session, result, ["copy_from_link"]);
+      return fromOutcome(session, result, ["copy_from_link"]);
     }
     case "import": {
       const items = list(a.items);
@@ -1559,14 +1534,14 @@ async function links(session: KnightSession, a: any, repairs: string[]): Promise
       const plans = link && /#p=|\/share\//.test(link) ? [{ link }] : [];
       if (!items.length && !builds.length && !plans.length) return argError("import needs items (with name), builds or a plan link.");
       const args: Record<string, unknown> = { itemGroups: items.length ? [{ name: name ?? "Item group", items }] : [], builds, raidPlans: plans, gameMode };
-      return fromOutcome(session, await read(session, "create_import_link", args), ["create_import_link"]);
+      return readResult(session, "create_import_link", args);
     }
     case "share":
     case "list":
     case "revoke": {
       if (a.action === "revoke" && link) {
         const result = await call(session, "revoke_link", { link }, name ? { targetLabel: name } : {});
-        return result.staged ? stagedResult([result], ["revoke_link"]) : fromOutcome(session, result, ["revoke_link"]);
+        return fromOutcome(session, result, ["revoke_link"]);
       }
       if (!name) return argError(`${a.action} needs name (or link).`);
       const record = await findRecord(session, name, type);
@@ -1576,7 +1551,7 @@ async function links(session: KnightSession, a: any, repairs: string[]): Promise
         const args: Record<string, unknown> = { type: record.type, id: record.id, access };
         if (access === "invite") args.role = a.role === "editor" ? "editor" : "viewer";
         const result = await call(session, "share_link", args, { targetLabel: record.name });
-        return result.staged ? stagedResult([result], ["list_library", "share_link"]) : fromOutcome(session, result, ["list_library", "share_link"], {}, { record: record.name });
+        return fromOutcome(session, result, ["list_library", "share_link"], {}, { record: record.name });
       }
       const listed = await read(session, "list_links", { type: record.type, id: record.id });
       if (a.action === "list" || !listed.ok) return fromOutcome(session, listed, ["list_library", "list_links"], {}, { record: record.name });

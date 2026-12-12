@@ -1,5 +1,8 @@
 import type { GameMode } from "@/components/game-mode/mode";
 
+export const KNIGHT_MAX_MESSAGE = 2000;
+export const KNIGHT_ACTION_TTL_MS = 30 * 60_000;
+
 export interface KnightQuota {
   dailyLimit: number;
   remainingDaily: number;
@@ -210,9 +213,7 @@ export interface KnightDisplayMessage {
   visuals?: KnightVisual[];
 }
 
-export interface KnightStateResponse {
-  messages: KnightDisplayMessage[];
-  hasEarlier: boolean;
+export interface KnightStateResponse extends KnightHistoryResponse {
   pendingCards: KnightPublicCard[];
   quota: KnightQuota;
   configured: boolean;
@@ -258,7 +259,7 @@ export interface KnightConfirmRequest {
 
 export interface KnightConfirmResponse {
   actionId: string;
-  status: "executed" | "cancelled" | "not_found" | "expired" | "already_settled" | "failed";
+  status: Exclude<KnightCardStatus, "pending"> | "not_found" | "already_settled";
   summary: string;
   systemMessage?: KnightDisplayMessage;
   pendingCards: KnightPublicCard[];

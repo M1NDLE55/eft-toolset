@@ -51,7 +51,9 @@ import {
   type UserRate,
 } from "./limits";
 import { DomainError, forbidden, invalid, limitError, migrate, notFound, type Migration, type Sql } from "./sql";
-import type { KnightCardStatus, KnightDisplayMessage, KnightPublicCard, KnightQuota } from "@/app/lib/knight/api-types";
+import type { KnightCardStatus, KnightDisplayMessage, KnightHistoryResponse, KnightPublicCard, KnightQuota } from "@/app/lib/knight/api-types";
+import { KNIGHT_ACTION_TTL_MS } from "@/app/lib/knight/api-types";
+import type { PendingStatus as KnightActionStatus } from "@/app/lib/knight/confirm";
 import { sanitizeVisuals } from "@/app/lib/knight/visuals";
 
 /**
@@ -290,7 +292,7 @@ export interface KnightLimits {
   daily: number;
 }
 
-export type KnightActionStatus = "pending" | "accepted" | "denied" | "expired";
+export type { KnightActionStatus };
 
 /** A staged Knight action: exactly what runs on Accept, and the card the player sees (without args). */
 export interface KnightActionRow {
@@ -335,14 +337,7 @@ function threadFlags(data: KnightThreadData): Record<string, unknown> {
   };
 }
 
-/** A page of the chat log, and whether older messages exist before it. */
-export interface KnightMessagePage {
-  messages: KnightDisplayMessage[];
-  hasEarlier: boolean;
-}
-
-/** Cards older than this can't be accepted (the runtime's default, confirm.ts). */
-export const KNIGHT_ACTION_TTL_MS = 30 * 60_000;
+export { KNIGHT_ACTION_TTL_MS };
 /** Settled actions are kept a day (a late click still answers "already settled"), then deleted. */
 const KNIGHT_ACTION_RETENTION_MS = 24 * 60 * 60_000;
 const KNIGHT_MINUTE_KEY = "knight:minute";
@@ -1733,7 +1728,7 @@ export class UserStore {
   }
 
   /** The log from `sinceMs` on, oldest first, and whether anything is older. */
-  knightMessagesSince(sinceMs: number): KnightMessagePage {
+  knightMessagesSince(sinceMs: number): KnightHistoryResponse {
     this.pruneKnightMessages();
     return { messages: this.knightMessagesBetween(sinceMs, Number.MAX_SAFE_INTEGER), hasEarlier: this.knightHasMessagesBefore(sinceMs) };
   }
@@ -1743,7 +1738,7 @@ export class UserStore {
    * that local midnight up to `beforeMs`, oldest first. Days without messages are skipped.
    * `tzOffsetMin` is Date.prototype.getTimezoneOffset's (UTC minus local, in minutes).
    */
-  knightPreviousDay(beforeMs: number, tzOffsetMin: number): KnightMessagePage {
+  knightPreviousDay(beforeMs: number, tzOffsetMin: number): KnightHistoryResponse {
     this.pruneKnightMessages();
     const latest = this.sql.exec<{ at: number | null }>("SELECT MAX(created_at) AS at FROM knight_messages WHERE created_at < ?", beforeMs).toArray()[0]?.at;
     if (latest === null || latest === undefined) return { messages: [], hasEarlier: false };

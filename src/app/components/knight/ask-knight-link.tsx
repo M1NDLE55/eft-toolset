@@ -2,6 +2,7 @@
 
 import Link from "@/app/lib/navigation/link";
 import { askKnightHref } from "@/app/lib/knight/ask-link";
+import { KnightAvatar } from "./knight-header";
 import { cn } from "@/lib/utils";
 
 export type AskKnightLinkVariant = "button" | "subtle";
@@ -35,15 +36,7 @@ export function AskKnightLink({
         className
       )}
     >
-      <img
-        src="/knight-avatar.webp"
-        alt=""
-        aria-hidden
-        width={64}
-        height={64}
-        decoding="async"
-        className="size-4.5 shrink-0 border border-accent-line/70 bg-well object-cover object-top transition-colors group-hover:border-accent"
-      />
+      <KnightAvatar className="size-4.5 transition-colors group-hover:border-accent" />
       <span className="truncate">{label}</span>
     </Link>
   );

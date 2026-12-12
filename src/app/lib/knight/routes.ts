@@ -1,16 +1,16 @@
 // Knight's API: today's chat (GET /api/knight), earlier days one at a time (GET
 // /api/knight/history), a streamed turn (POST /api/knight/chat), the player's answer to a
 // confirmation card (POST /api/knight/confirm) and clearing the chat (DELETE /api/knight).
-import type { Remote } from "@/app/lib/durable/access";
+import { userObject, type Remote } from "@/app/lib/durable/access";
 import type { UserDO } from "@/app/lib/durable/user-do";
 import { clampTzOffset } from "@/app/lib/durable/user-store";
+import { signalWithDeadline } from "@/app/lib/mcp/context";
 import { gameModeOf as cookieGameMode } from "@/app/lib/server/page-cache";
 import { platform } from "@/app/lib/server/platform";
 import { bindings, fail, json, limitIp, readJson, requireSameOrigin, route } from "@/app/lib/sharing/server/http";
 import { requireUser, withSession } from "@/app/lib/sharing/server/session";
 import { isGameMode, type GameMode } from "@/components/game-mode/mode";
 import type {
-  KnightCardStatus,
   KnightChatRequest,
   KnightClearResponse,
   KnightConfirmRequest,
@@ -22,6 +22,8 @@ import type {
   KnightSseEvent,
   KnightStateResponse,
 } from "./api-types.ts";
+import { KNIGHT_MAX_MESSAGE } from "./api-types.ts";
+import { knightToolLabel } from "./tool-labels.ts";
 import { resolveConfirmation } from "./confirm.ts";
 import { runKnight, type KnightRunResult } from "./engine.ts";
 import { normalizeMcpResult } from "./tools.ts";
@@ -33,17 +35,13 @@ import {
   knightApiKey,
   knightLimits,
   knightOrigin,
-  knightToolLabel,
-  knightUser,
   publicCard,
   readPlayer,
   restoreSession,
   serializeSession,
-  signalWithDeadline,
   type StoredKnight,
 } from "./worker.ts";
 
-export const MAX_MESSAGE_LENGTH = 2000;
 /** A whole turn (several model calls and tools) stops here. */
 const TURN_DEADLINE_MS = 110_000;
 /** The turn lock outlives the turn's deadline, so it never lapses while a turn still runs. */
@@ -101,7 +99,7 @@ export function getKnight(request: Request) {
     const session = await requireUser(request);
     await limitIp(request, "web");
     const env = bindings();
-    const user = knightUser(env, session.userId);
+    const user = userObject(env, session.userId);
     const gameMode = requestGameMode(request);
     const store = new DurablePendingActionStore(user, session.userId);
     const now = Date.now();
@@ -143,7 +141,7 @@ export function getKnightHistory(request: Request) {
     const rawOffset = new URL(request.url).searchParams.get("tzOffset")?.trim();
     if (rawOffset && !/^[-+]?\d{1,5}$/.test(rawOffset)) fail("invalid", "tzOffset must be a whole number of minutes.");
     const tzOffset = clampTzOffset(rawOffset ? Number(rawOffset) : 0);
-    const user = knightUser(bindings(), session.userId);
+    const user = userObject(bindings(), session.userId);
     const store = new DurablePendingActionStore(user, session.userId);
     const [page, cards] = await Promise.all([user.knightPreviousDay(before, tzOffset), pendingCards(store)]);
     const body: KnightHistoryResponse = { messages: withCardStatuses(page.messages, new Set(cards.map((card) => card.actionId))), hasEarlier: page.hasEarlier };
@@ -158,7 +156,7 @@ export function deleteKnight(request: Request) {
     requireSameOrigin(request);
     const session = await requireUser(request);
     await limitIp(request, "web");
-    const user = knightUser(bindings(), session.userId);
+    const user = userObject(bindings(), session.userId);
     // A turn still running finds its lock gone and doesn't save the old chat back.
     await user.clearKnight();
     const body: KnightClearResponse = { cleared: true, quota: await user.knightQuota(knightLimits()) };
@@ -187,14 +185,14 @@ export function postKnightChat(request: Request) {
     const body = await readJson<Partial<KnightChatRequest>>(request, 16 * 1024);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message) fail("invalid", "Write a message for Knight.");
-    if (message.length > MAX_MESSAGE_LENGTH) fail("invalid", `Messages to Knight are at most ${MAX_MESSAGE_LENGTH} characters.`);
+    if (message.length > KNIGHT_MAX_MESSAGE) fail("invalid", `Messages to Knight are at most ${KNIGHT_MAX_MESSAGE} characters.`);
     if (body.gameMode !== undefined && !isGameMode(body.gameMode)) fail("invalid", "gameMode must be regular, pve or pvp-season.");
     const gameMode = requestGameMode(request, body.gameMode);
     const apiKey = knightApiKey();
     if (!apiKey) return json({ error: { code: "unavailable", message: "Knight isn't switched on here yet." } }, 503);
 
     const env = bindings();
-    const user = knightUser(env, session.userId);
+    const user = userObject(env, session.userId);
     const limits = knightLimits();
     const lock = await user.acquireKnightLock(TURN_LOCK_MS);
     if (!lock.acquired || !lock.lockToken) return json({ error: { code: "conflict", message: BUSY_MESSAGE } }, 409);
@@ -273,9 +271,6 @@ async function runTurn(input: TurnInput) {
       mcp,
       apiKey,
       session: restored.session,
-      store,
-      owner: userId,
-      stream: true,
       onDelta: (text) => {
         produced = true;
         queue({ type: "delta", text });
@@ -323,13 +318,6 @@ async function runTurn(input: TurnInput) {
 
 // ---------- POST /api/knight/confirm ----------
 
-const RESOLVED_STATUS: Partial<Record<KnightConfirmResponse["status"], KnightCardStatus>> = {
-  executed: "executed",
-  cancelled: "cancelled",
-  expired: "expired",
-  failed: "failed",
-};
-
 /** A failed tool's message, for the player: its first sentence, without the error JSON. */
 function failureText(text: string) {
   const line = text.split("\n")[0]?.replace(/^MCP error -?\d+:\s*/, "").trim() ?? "";
@@ -347,41 +335,36 @@ export function postKnightConfirm(request: Request) {
     if (body.decision !== "accept" && body.decision !== "deny") fail("invalid", "decision must be accept or deny.");
     const decision = body.decision;
 
-    const user = knightUser(bindings(), session.userId);
+    const user = userObject(bindings(), session.userId);
     const store = new DurablePendingActionStore(user, session.userId);
     const lock = await user.acquireKnightLock(CONFIRM_LOCK_MS);
     if (!lock.acquired || !lock.lockToken) return json({ error: { code: "conflict", message: BUSY_MESSAGE } }, 409);
     try {
-      const action = await store.get(actionId);
-      const resolved = action && action.owner === session.userId ? await resolveConfirmation(store, actionId, decision, inProcessMcp(request, session.userId), { owner: session.userId }) : null;
-      const title = action?.card.title ?? "That action";
+      const resolved = await resolveConfirmation(store, actionId, decision, inProcessMcp(request, session.userId), { owner: session.userId });
       let status: KnightConfirmResponse["status"];
       let summary: string;
-      if (!resolved || resolved.status === "not_found" || resolved.status === "forbidden") {
+      if (resolved.status === "not_found" || resolved.status === "forbidden") {
         status = "not_found";
         summary = "That confirmation card isn't there any more.";
       } else if (resolved.status === "executed") {
         const outcome = normalizeMcpResult(resolved.result);
         status = outcome.ok ? "executed" : "failed";
-        summary = outcome.ok ? `Done: ${title}.` : `Failed: ${title}. ${failureText(outcome.text)}`.trim();
+        summary = outcome.ok ? `Done: ${resolved.title}.` : `Failed: ${resolved.title}. ${failureText(outcome.text)}`.trim();
       } else if (resolved.status === "cancelled") {
         status = "cancelled";
-        summary = `Cancelled: ${title}. Nothing was changed.`;
+        summary = `Cancelled: ${resolved.title}. Nothing was changed.`;
       } else if (resolved.status === "expired") {
         status = "expired";
-        summary = `Expired: ${title}. Ask Knight again if you still want it.`;
+        summary = `Expired: ${resolved.title}. Ask Knight again if you still want it.`;
       } else {
-        // Already resolved: the store's sweep may have expired it first.
-        const current = await store.get(actionId);
-        status = current?.status === "expired" ? "expired" : "already_settled";
-        summary = status === "expired" ? `Expired: ${title}. Ask Knight again if you still want it.` : "That card was already answered.";
+        status = "already_settled";
+        summary = "That card was already answered.";
       }
 
       let systemMessage: KnightDisplayMessage | undefined;
-      const cardStatus = RESOLVED_STATUS[status];
-      if (cardStatus) {
+      if (status !== "not_found" && status !== "already_settled") {
         systemMessage = { id: displayId("s"), role: "system", content: summary, createdAt: Date.now() };
-        await user.knightUpdateCardStatus(actionId, cardStatus, summary);
+        await user.knightUpdateCardStatus(actionId, status, summary);
         await user.knightAppendMessages([systemMessage], lock.lockToken);
       }
       const response: KnightConfirmResponse = { actionId, status, summary, ...(systemMessage ? { systemMessage } : {}), pendingCards: await pendingCards(store) };
