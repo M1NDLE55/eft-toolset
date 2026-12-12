@@ -11,7 +11,6 @@ import { KnightGate, KnightLoadError, KnightUnconfigured } from "@/app/component
 import { KnightCallSign, KnightStatusBar } from "@/app/components/knight/knight-header";
 import { knightDayLabel, KnightMessageLog } from "@/app/components/knight/message-log";
 import { knightResetTime, startOfToday, useKnightChat, type KnightNotice } from "@/app/components/knight/use-knight-chat";
-import { PAGE_MAIN } from "@/app/components/global/page-header";
 import { parseKnightAskParams } from "@/app/lib/knight/ask-link";
 import { cn } from "@/lib/utils";
 
@@ -368,15 +367,7 @@ function KnightChatView({ ask }: { ask: KnightAsk | null }) {
     });
   }, [ask, ready, streaming, chat]);
 
-  if (chat.load.status === "unauthorized") {
-    return (
-      <main className={PAGE_MAIN}>
-        <div className="flex w-full max-w-4xl flex-col">
-          <KnightGate queuedPrompt={ask?.prompt} autoSend={ask?.autoSend} />
-        </div>
-      </main>
-    );
-  }
+  if (chat.load.status === "unauthorized") return <KnightLanding ask={ask} />;
 
   const dailyExhausted = chat.quota?.remainingDaily === 0;
   const blockedReason = dailyExhausted
@@ -493,30 +484,27 @@ function KnightChatView({ ask }: { ask: KnightAsk | null }) {
   );
 }
 
+function KnightLanding({ ask, loading = false }: { ask: KnightAsk | null; loading?: boolean }) {
+  return (
+    <main className="flex min-w-0 flex-1 items-center justify-center px-4 py-6 sm:py-10">
+      <div className="w-full max-w-3xl">
+        {loading ? (
+          <p role="status" className="flex items-center gap-2 text-2xs uppercase tracking-widest text-ink-low">
+            <span className="size-2 animate-pulse bg-accent" aria-hidden /> Raising Knight on the radio…
+          </p>
+        ) : (
+          <KnightGate queuedPrompt={ask?.prompt} autoSend={ask?.autoSend} />
+        )}
+      </div>
+    </main>
+  );
+}
+
 export function KnightPage() {
   const hydrated = useHydrated();
   const signedIn = useSignedInHint();
   const ask = useKnightAsk();
 
   if (hydrated && signedIn) return <KnightChatView ask={ask} />;
-
-  if (!hydrated) {
-    return (
-      <main className={PAGE_MAIN}>
-        <div className="flex w-full max-w-4xl flex-col py-6">
-          <p role="status" className="flex items-center gap-2 text-2xs uppercase tracking-widest text-ink-low">
-            <span className="size-2 animate-pulse bg-accent" aria-hidden /> Raising Knight on the radio…
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  return (
-    <main className={PAGE_MAIN}>
-      <div className="flex w-full max-w-4xl flex-col">
-        <KnightGate queuedPrompt={ask?.prompt} autoSend={ask?.autoSend} />
-      </div>
-    </main>
-  );
+  return <KnightLanding ask={ask} loading={!hydrated} />;
 }

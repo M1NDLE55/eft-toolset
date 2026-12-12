@@ -1,20 +1,11 @@
 "use client";
 
-import { Crosshair, LoaderCircle, LogIn, Radar, RotateCcw, ShieldCheck, Tag, WifiOff } from "lucide-react";
+import { LogIn, MessageSquare, RotateCcw, WifiOff } from "lucide-react";
 import { signInHref } from "@/app/lib/account/sign-in-link";
 import { askKnightHref } from "@/app/lib/knight/ask-link";
 import { useNudge } from "@/app/lib/nudges/use-nudge";
 import { Button } from "@/components/ui/button";
-import { KnightCallSign } from "./knight-header";
-
-export const KNIGHT_INTRO = "Knight. I run the Goons, and these days I run intel for you: prices, builds, raid plans.";
-
-const CAPABILITIES = [
-  { Icon: Tag, title: "Prices & keep/sell", text: "Live flea and trader prices, and whether your open quests still need it." },
-  { Icon: Crosshair, title: "Gun builds", text: "Budget loadouts built for your trader levels." },
-  { Icon: Radar, title: "Raid Briefings", text: "Maps marked with your active objectives and extracts." },
-  { Icon: ShieldCheck, title: "Your library", text: "Saves builds and plans. Deletes always ask first." },
-];
+import { KnightAvatar, KnightCallSign } from "./knight-header";
 
 /** The sign-in return path is capped (safeReturnPath), and an encoded question can run long. */
 const MAX_RETURN_PATH = 500;
@@ -33,66 +24,59 @@ export function knightReturnPath(queuedPrompt?: string, autoSend = false): strin
   return href;
 }
 
-/** Who Knight is and what he can do, for a signed-out visitor (and while the page starts up). */
-export function KnightGate({
-  pending = false,
-  queuedPrompt,
-  autoSend = false,
-}: {
-  pending?: boolean;
-  /** A question the visitor brought from the home page or a tool page, asked once they sign in. */
-  queuedPrompt?: string;
-  autoSend?: boolean;
-}) {
+export function KnightGate({ queuedPrompt, autoSend = false }: { queuedPrompt?: string; autoSend?: boolean }) {
+  const nudge = useNudge("knight", "gate", true);
+  const returnPath = knightReturnPath(queuedPrompt, autoSend);
+
   return (
-    <section aria-labelledby="knight-title" className="flex flex-col gap-6 py-2">
-      <KnightCallSign />
-      <blockquote className="border-l-2 border-accent pl-4 text-base leading-relaxed text-ink-title">“{KNIGHT_INTRO}”</blockquote>
-      <ul className="grid gap-4 py-1 sm:grid-cols-2">
-        {CAPABILITIES.map(({ Icon, title, text }) => (
-          <li key={title} className="flex items-start gap-2.5">
-            <Icon className="mt-0.5 size-4 shrink-0 text-accent-hi" strokeWidth={1.75} aria-hidden />
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs font-bold uppercase tracking-widest text-ink-strong">{title}</span>
-              <span className="text-xs text-ink-mid">{text}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {queuedPrompt && !pending && (
-        <div className="flex flex-col gap-1 border border-line-2 border-l-2 border-l-accent bg-panel/60 px-3 py-2.5">
-          <span className="text-3xs font-bold uppercase tracking-widest text-ink-low">Queued question</span>
-          <p className="break-words text-sm text-ink-strong">“{queuedPrompt}”</p>
-          <span className="text-xs text-ink-muted">
-            {autoSend ? "Sign in and Knight answers it straight away." : "Sign in and it's waiting in the chat for you to send."}
-          </span>
+    <section aria-labelledby="knight-title" className="border border-line-2 bg-panel/95">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-6">
+        <KnightCallSign />
+        <span className="border-l border-line-2 pl-4 text-xs text-ink-mid">Tarkov AI assistant</span>
+      </header>
+
+      <div className="flex flex-col gap-4 px-4 py-5 text-sm leading-relaxed sm:gap-5 sm:p-6">
+        <p className="max-w-prose text-ink-body">
+          I’m Knight, your AI teammate for Escape from Tarkov. Ask me to check live prices, put together a kit for your budget, or plan a raid around your quests.
+        </p>
+
+        <div className="flex items-center gap-3 text-3xs font-bold uppercase tracking-widest text-ink-low">
+          <span className="h-px flex-1 bg-line" />
+          {queuedPrompt ? "Queued question" : "Example chat"}
+          <span className="h-px flex-1 bg-line" />
         </div>
-      )}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        {pending ? (
-          <p role="status" className="flex items-center gap-2 text-2xs uppercase tracking-widest text-ink-low">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden /> Raising Knight on the radio…
+        <div className="flex flex-col items-end gap-1.5">
+          <span className="text-3xs font-bold uppercase tracking-widest text-ink-mid">You</span>
+          <p className="max-w-[88%] border border-line-2 bg-raised px-3.5 py-2 text-ink-strong [overflow-wrap:anywhere]">
+            {queuedPrompt ? `“${queuedPrompt}”` : "Just found a gas analyzer. Keep it or sell it?"}
+          </p>
+        </div>
+        {queuedPrompt ? (
+          <p className="text-right text-xs text-ink-muted">
+            {autoSend ? "Your question will be sent when you sign in." : "Sign in to review your question before sending it."}
           </p>
         ) : (
-          <KnightSignIn returnPath={knightReturnPath(queuedPrompt, autoSend)} />
+          <div className="flex max-w-prose items-start gap-3">
+            <KnightAvatar size="sm" className="mt-0.5 size-6" />
+            <p className="border-l-2 border-accent pl-3 text-ink-body">
+              <span className="sr-only">Knight: </span>
+              <strong className="text-ink-title">Keep it.</strong> You still need one found in raid for Therapist. Want me to check what else you need for her quests?
+            </p>
+          </div>
         )}
       </div>
-    </section>
-  );
-}
 
-/** The gate's sign-in, counted as the "knight" nudge (shown and clicked); it comes back to /knight (with any queued question). */
-function KnightSignIn({ returnPath }: { returnPath: string }) {
-  const nudge = useNudge("knight", "gate", true);
-  return (
-    <>
-      <Button asChild>
-        <a href={signInHref("knight", returnPath)} onClick={nudge.onClick}>
-          <LogIn aria-hidden /> Sign in to talk to Knight
-        </a>
-      </Button>
-      <p className="text-xs text-ink-muted">this is free btw</p>
-    </>
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-line bg-well/60 p-4 sm:flex-row sm:px-6">
+        <p className="flex items-center gap-2 text-xs text-ink-mid">
+          <MessageSquare className="size-4 text-accent-hi" aria-hidden /> Free to chat with your account
+        </p>
+        <Button asChild className="max-sm:w-full max-sm:whitespace-normal">
+          <a href={signInHref("knight", returnPath)} onClick={nudge.onClick}>
+            <LogIn aria-hidden /> Sign in to talk to Knight
+          </a>
+        </Button>
+      </div>
+    </section>
   );
 }
 
