@@ -76,22 +76,22 @@ export function BestBuildsHubClient({ weapons }: { weapons: BestBuildWeapon[] })
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Search & filter bar */}
-      <div className="flex flex-col gap-3 border border-line bg-panel p-3 sm:p-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-5 sm:gap-6">
+      {/* Search & filter bar: on phones it sticks to the top, edge to edge, while the weapons scroll under it */}
+      <div className="flex flex-col gap-2.5 border border-line bg-panel p-3 max-sm:sticky max-sm:top-0 max-sm:z-20 max-sm:-mx-4 max-sm:border-x-0 max-sm:border-t-0 max-sm:bg-panel/95 max-sm:px-4 max-sm:py-2.5 max-sm:backdrop-blur sm:gap-3 sm:p-4">
+        <div className="flex gap-2 sm:items-center">
           <FilterSearchInput
             value={query}
             onChange={setQuery}
             label="Search weapons by name or calibre"
-            placeholder="Search weapons or calibres…"
-            className="block flex-1"
+            placeholder="Search weapons…"
+            className="block min-w-0 flex-1"
           />
           <select
             aria-label="Filter by calibre"
             value={selectedCaliber}
             onChange={(event) => setSelectedCaliber(event.target.value)}
-            className="h-10 border border-line-2 bg-base px-2.5 text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:w-56"
+            className="h-10 w-30 shrink-0 border border-line-2 bg-base px-2 text-sm max-sm:text-xs text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:w-56 sm:px-2.5"
           >
             <option value="">All calibres ({calibers.length})</option>
             {calibers.map((entry) => (
@@ -102,9 +102,10 @@ export function BestBuildsHubClient({ weapons }: { weapons: BestBuildWeapon[] })
           </select>
         </div>
 
-        {/* Weapon class filter pills: horizontal scroll on mobile, wrapped on sm+ */}
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none sm:flex-wrap sm:overflow-visible">
-          <FilterPill active={selectedClass === ""} onClick={() => setSelectedClass("")} className="whitespace-nowrap">
+        {/* Weapon class filter pills: horizontal scroll on mobile (fading at the right edge so the cut reads as
+            "more this way"), wrapped on sm+ */}
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none max-sm:-mr-4 max-sm:pr-10 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] sm:flex-wrap sm:overflow-visible">
+          <FilterPill active={selectedClass === ""} onClick={() => setSelectedClass("")} className="whitespace-nowrap max-sm:h-9">
             All · {weapons.length}
           </FilterPill>
           {classCounts.map((entry) => {
@@ -114,7 +115,7 @@ export function BestBuildsHubClient({ weapons }: { weapons: BestBuildWeapon[] })
                 key={entry.name}
                 active={active}
                 onClick={() => setSelectedClass(active ? "" : entry.name)}
-                className="whitespace-nowrap"
+                className="whitespace-nowrap max-sm:h-9"
               >
                 {entry.name} <span className="text-ink-muted">· {entry.count}</span>
               </FilterPill>
@@ -138,7 +139,7 @@ export function BestBuildsHubClient({ weapons }: { weapons: BestBuildWeapon[] })
         <FilterEmptyState message="No weapons match these filters." onClear={clearFilters} />
       ) : (
         groups.map((group) => (
-          <section key={group.name} aria-labelledby={`class-${group.name}`} className="flex flex-col gap-3">
+          <section key={group.name} aria-labelledby={`class-${group.name}`} className="flex scroll-mt-32 flex-col gap-3">
             <div className="flex items-baseline justify-between gap-2">
               <h2 id={`class-${group.name}`} className={SECTION_HEADING}>
                 {group.name} <span className="text-ink-dim">· {group.weapons.length}</span>

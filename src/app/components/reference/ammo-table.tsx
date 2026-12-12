@@ -67,7 +67,8 @@ export function ArmorEffectiveness({ penetration }: { penetration: number }) {
           <span
             key={tier}
             className={cn(
-              "flex h-4.5 w-3.5 items-center justify-center border text-4xs font-bold tabular-nums leading-none",
+              // Phones get readable 11px digits; the dense desktop table keeps the slim strip.
+              "flex h-5 w-4 items-center justify-center border text-2xs font-bold tabular-nums leading-none sm:h-4.5 sm:w-3.5 sm:text-4xs",
               strong
                 ? "border-emerald-500/50 bg-emerald-950/70 text-emerald-300"
                 : partial
@@ -122,7 +123,7 @@ const DEFAULT_DESC: Record<AmmoSortKey, boolean> = {
   name: false,
 };
 
-const MOBILE_SORTS: { key: AmmoSortKey; label: string }[] = [
+export const AMMO_MOBILE_SORTS: { key: AmmoSortKey; label: string }[] = [
   { key: "penetration", label: "Pen" },
   { key: "damage", label: "Dmg" },
   { key: "price", label: "Price" },
@@ -137,6 +138,9 @@ export function AmmoRowsTable({
   onHoverRow,
   sort: controlledSort,
   onSortChange,
+  mobileSort,
+  mobileLimit,
+  onShowAll,
 }: {
   rows: AmmoRowItem[];
   showCaliber?: boolean;
@@ -144,15 +148,30 @@ export function AmmoRowsTable({
   onHoverRow?: (name: string | null) => void;
   sort?: SortState<AmmoSortKey>;
   onSortChange?: (next: SortState<AmmoSortKey>) => void;
+  /** A page-level sort for the phone cards: the card list's own sort strip is then left out. */
+  mobileSort?: SortState<AmmoSortKey>;
+  /** Show only this many phone cards, with a "Show all" button calling `onShowAll`. */
+  mobileLimit?: number;
+  onShowAll?: () => void;
 }) {
   const [localSort, setLocalSort] = useState<SortState<AmmoSortKey>>({ key: "penetration", descending: true });
   const sort = controlledSort ?? localSort;
   const setSort = onSortChange ?? setLocalSort;
+  const phoneSort = mobileSort ?? sort;
 
   const sorted = useMemo(
     () => [...rows].sort((a, b) => compareRows(a, b, sort.key, sort.descending)),
     [rows, sort.key, sort.descending]
   );
+  const phoneSorted = useMemo(
+    () =>
+      phoneSort.key === sort.key && phoneSort.descending === sort.descending
+        ? sorted
+        : [...rows].sort((a, b) => compareRows(a, b, phoneSort.key, phoneSort.descending)),
+    [rows, sorted, sort.key, sort.descending, phoneSort.key, phoneSort.descending]
+  );
+  const phoneRows = mobileLimit !== undefined ? phoneSorted.slice(0, mobileLimit) : phoneSorted;
+  const hiddenOnPhone = phoneSorted.length - phoneRows.length;
 
   const toggleSort = (key: AmmoSortKey) => setSort(nextSort(sort, key, DEFAULT_DESC));
 
@@ -160,9 +179,9 @@ export function AmmoRowsTable({
     <div className="border border-line bg-panel">
       {/* Mobile sort bar + stacked zero-overflow cards */}
       <div className="sm:hidden">
-        <MobileSortBar options={MOBILE_SORTS} sort={sort} onSort={toggleSort} />
+        {!mobileSort && <MobileSortBar options={AMMO_MOBILE_SORTS} sort={sort} onSort={toggleSort} />}
         <ul className="divide-y divide-raised-2">
-          {sorted.map(({ round, caliberName, caliberSlug }) => {
+          {phoneRows.map(({ round, caliberName, caliberSlug }) => {
             const total = totalDamage(round);
             const recoilPct = Math.round(round.recoil * 100);
             const highlighted = highlightedName === round.name;
@@ -229,6 +248,15 @@ export function AmmoRowsTable({
             );
           })}
         </ul>
+        {hiddenOnPhone > 0 && onShowAll && (
+          <button
+            type="button"
+            onClick={onShowAll}
+            className="flex h-11 w-full items-center justify-center gap-1.5 border-t border-line bg-raised text-xs font-bold uppercase tracking-widest text-accent-hi active:bg-accent-deep"
+          >
+            Show all {phoneSorted.length} rounds
+          </button>
+        )}
       </div>
 
       {/* Tablet & desktop compact table: fits cleanly inside 768px PAGE_COLUMN without horizontal scroll */}
@@ -358,19 +386,26 @@ export function AmmoTable({
   headingLevel = 2,
   highlightedName,
   onHoverRow,
+  mobileSort,
+  mobilePreview,
 }: {
   caliber: Caliber;
   headingLevel?: 2 | 3;
   highlightedName?: string | null;
   onHoverRow?: (name: string | null) => void;
+  /** The page's one sort for every calibre's phone cards (see AmmoRowsTable). */
+  mobileSort?: SortState<AmmoSortKey>;
+  /** On phones, show only this many rounds until "Show all" is pressed. */
+  mobilePreview?: number;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const id = `caliber-${caliber.slug}`;
   const top = caliber.rounds[0];
   const rows = useMemo(() => caliber.rounds.map((round) => ({ round })), [caliber.rounds]);
+  const [expanded, setExpanded] = useState(false);
 
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
+    <section aria-labelledby={id} id={`ammo-${caliber.slug}`} className="flex scroll-mt-16 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <Heading id={id} className="text-xs font-bold uppercase tracking-widest text-accent">
@@ -394,13 +429,20 @@ export function AmmoTable({
         {headingLevel === 3 && (
           <Link
             href={`/ammo/${caliber.slug}`}
-            className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-widest text-ink-soft hover:text-accent-hi"
+            className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-widest text-ink-soft hover:text-accent-hi max-sm:hidden"
           >
             Calibre guide &amp; guns <ArrowRight className="h-3 w-3" aria-hidden />
           </Link>
         )}
       </div>
-      <AmmoRowsTable rows={rows} highlightedName={highlightedName} onHoverRow={onHoverRow} />
+      <AmmoRowsTable
+        rows={rows}
+        highlightedName={highlightedName}
+        onHoverRow={onHoverRow}
+        mobileSort={mobileSort}
+        mobileLimit={mobilePreview !== undefined && !expanded ? mobilePreview : undefined}
+        onShowAll={() => setExpanded(true)}
+      />
     </section>
   );
 }

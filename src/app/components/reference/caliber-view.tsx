@@ -28,11 +28,11 @@ function HighlightCard({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border p-3",
+        "flex items-center gap-3 border p-2.5 sm:p-3",
         accent ? "border-accent-line bg-accent-deep" : "border-line bg-panel"
       )}
     >
-      <ItemIconTile src={round.gridImageLink} width={40} height={40} className="size-10" imageClassName="max-h-9" />
+      <ItemIconTile src={round.gridImageLink} width={40} height={40} className="size-10 max-sm:hidden" imageClassName="max-h-9" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{label}</span>
         <ItemNameLink
@@ -43,7 +43,7 @@ function HighlightCard({
         >
           {round.shortName || round.name}
         </ItemNameLink>
-        <span className="truncate text-xs tabular-nums text-ink-mid">{detail}</span>
+        <span className="text-xs tabular-nums text-ink-mid max-sm:line-clamp-2 sm:truncate">{detail}</span>
       </div>
     </div>
   );
@@ -95,10 +95,10 @@ export function CaliberView({
   );
 
   return (
-    <div className={cn("flex flex-col gap-6 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
-      {/* KPI summary cards: 2x2 grid so labels and details never cramp */}
+    <div className={cn("flex flex-col gap-5 transition-opacity sm:gap-6", switching && "opacity-50")} aria-busy={switching}>
+      {/* KPI summary cards: 2x2 grid (without pictures on phones) so the chart starts on the first screen */}
       {topPen && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
           <HighlightCard
             label="Best vs armor"
             round={topPen}

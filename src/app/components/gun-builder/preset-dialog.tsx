@@ -54,7 +54,7 @@ export function PresetDialog({
       <DialogTrigger asChild>
         <Button variant="outline" disabled={!weapon} aria-label="Presets">
           <Layers />
-          <span className="max-lg:sr-only">Presets</span>
+          <span className="sm:max-lg:sr-only">Presets</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">

@@ -66,9 +66,9 @@ export function lockedReason(status: QuestStatus, name: (id: string) => string) 
   return reasons.join(" · ");
 }
 
-export function StatePill({ state, title }: { state: QuestState; title?: string }) {
+export function StatePill({ state, title, className }: { state: QuestState; title?: string; className?: string }) {
   return (
-    <span title={title} className={cn("shrink-0 border px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wider", STATE_TONE[state])}>
+    <span title={title} className={cn("shrink-0 border px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wider", STATE_TONE[state], className)}>
       {STATE_LABEL[state]}
     </span>
   );

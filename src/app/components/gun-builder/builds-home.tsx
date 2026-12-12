@@ -186,13 +186,13 @@ export function BuildsHome() {
                     onPointerLeave={() => window.clearTimeout(intent.current)}
                     onPointerDown={() => prefetch(build, 0)}
                     onFocus={() => prefetch(build, 0)}
-                    className="flex min-w-0 flex-1 items-center gap-3 p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-title"
                   >
-                    <span className="flex h-10 w-14 shrink-0 items-center justify-center bg-base sm:h-12 sm:w-20">
+                    <span className="flex h-9 w-12 shrink-0 items-center justify-center bg-base sm:h-12 sm:w-20">
                       {gun?.gridImageLink ? (
                         <Image src={gun.gridImageLink} alt="" width={80} height={48} className="h-full w-full object-contain p-0.5" />
                       ) : gunsLoading ? (
-                        <span className="h-8 w-14 animate-shimmer" />
+                        <span className="h-8 w-12 animate-shimmer sm:w-14" />
                       ) : null}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -205,11 +205,12 @@ export function BuildsHome() {
                     </span>
                     <ChevronRight className="hidden h-4 w-4 shrink-0 text-accent sm:block" />
                   </Link>
-                  <div className="flex shrink-0 items-center border-l border-line">
+                  {/* Stacked on phones, so the build's name keeps the row's width. */}
+                  <div className="flex shrink-0 border-l border-line max-sm:flex-col max-sm:divide-y max-sm:divide-line sm:items-center">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-full min-h-10 w-11"
+                      className="min-h-10 w-11 max-sm:h-auto max-sm:flex-1 sm:h-full"
                       aria-label={`Duplicate ${build.name}`}
                       onClick={() =>
                         run(() => {
@@ -225,7 +226,7 @@ export function BuildsHome() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-full min-h-10 w-11 hover:text-red-300"
+                          className="min-h-10 w-11 hover:text-red-300 max-sm:h-auto max-sm:flex-1 sm:h-full"
                           aria-label={`Delete ${build.name}`}
                         >
                           <Trash2 />

@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatErgo, formatRecoilModifier, formatRub, formatWeight, shownPrice, type ShownPrice } from "./format";
 import { PriceSource } from "./price-source";
+import { MOBILE_SHEET, skipAutoFocusOnTouch } from "./mobile-sheet";
 
 export interface PickerTarget {
   parentPath: string[];
@@ -90,7 +91,8 @@ export function SlotPicker({
     <Dialog open={Boolean(target)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         portalContainer={target?.container}
-        className="flex max-h-[min(88dvh,760px)] max-w-3xl flex-col gap-3 p-4 sm:p-5"
+        onOpenAutoFocus={skipAutoFocusOnTouch}
+        className={cn("flex max-h-[min(88dvh,760px)] max-w-3xl flex-col gap-2 p-3 sm:gap-3 sm:p-5", MOBILE_SHEET)}
       >
         {target && (
           <PickerBody
@@ -249,7 +251,7 @@ function PickerBody({
                   )
                 }
                 className={cn(
-                  "flex h-10 flex-1 items-center justify-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:flex-none",
+                  "flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-3xs sm:h-10 font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:flex-none",
                   active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
                 )}
               >
@@ -372,7 +374,7 @@ function PickerBody({
       </ul>
 
       {target.currentItemId && (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:grid max-sm:grid-cols-2 max-sm:[&>*]:h-9">
           {installedItem && (
             <Button asChild variant="outline">
               <Link href={itemHref(installedItem)} prefetch={false}>

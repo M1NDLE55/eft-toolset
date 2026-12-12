@@ -31,7 +31,7 @@ export const sectionTitle = (id: SettingsSectionId) => SETTINGS_SECTIONS.find((s
 const linkClass =
   "text-xs font-bold uppercase tracking-widest text-accent-hi underline underline-offset-4 hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent";
 
-/** The list of sections beside Settings: a column on wide screens, a row of tabs on narrow ones. */
+/** The list of sections beside Settings: a column on wide screens, a two-by-two grid of tabs on narrow ones. */
 export function SettingsNav({
   active,
   onSelect,
@@ -43,7 +43,7 @@ export function SettingsNav({
 }) {
   return (
     <nav aria-label="Settings sections" className={className}>
-      <ul className="flex gap-1 overflow-x-auto sm:flex-col sm:gap-0.5 sm:overflow-visible">
+      <ul className="grid grid-cols-2 gap-1 sm:flex sm:flex-col sm:gap-0.5">
         {SETTINGS_SECTIONS.map((section) => {
           const Icon = ICONS[section.id];
           const current = active === section.id;
@@ -54,11 +54,11 @@ export function SettingsNav({
             </>
           );
           const itemClass = cn(
-            "flex w-full items-center gap-2.5 whitespace-nowrap px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+            "flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap px-3 py-2 text-left sm:min-h-0 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
             current ? "bg-raised text-ink-strong" : "text-ink-muted hover:bg-panel hover:text-ink"
           );
           return (
-            <li key={section.id} className="shrink-0">
+            <li key={section.id} className="min-w-0 sm:shrink-0">
               <button type="button" aria-current={current ? "page" : undefined} onClick={() => onSelect(section.id)} className={itemClass}>
                 {content}
               </button>

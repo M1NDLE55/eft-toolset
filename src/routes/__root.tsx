@@ -28,7 +28,7 @@ export const Route = createRootRoute({
     return {
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
         { name: "theme-color", content: "#0e0e0e" },
         { name: "color-scheme", content: "dark" },
         ...(notFound ? [{ name: "robots", content: "noindex" }] : []),

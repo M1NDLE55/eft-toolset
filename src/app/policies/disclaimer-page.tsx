@@ -1,5 +1,6 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
+import { ChevronRight } from "lucide-react";
 import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 
 export const DISCLAIMER_METADATA: Metadata = {
@@ -113,10 +114,34 @@ export function DisclaimerPage() {
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
-          {/* Contents sidebar */}
+          {/* Contents on phones: folded away, opening to a list of full-width rows. */}
+          <details className="group border border-line bg-panel sm:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest text-ink-low [&::-webkit-details-marker]:hidden">
+              <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-accent transition-transform group-open:rotate-90" />
+              Contents
+              <span className="ml-auto font-normal tabular-nums text-ink-dim">{SECTIONS.length} sections</span>
+            </summary>
+            <nav aria-label="Policy sections">
+              <ol className="flex flex-col border-t border-line py-1">
+                {SECTIONS.map((section, index) => (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      className="flex min-h-10 items-center gap-2.5 px-3 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title"
+                    >
+                      <span className="text-3xs tabular-nums text-ink-dim">{String(index + 1).padStart(2, "0")}</span>
+                      <span>{section.heading}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+
+          {/* Contents sidebar (a row of chips from sm, a column from lg) */}
           <nav
             aria-label="Policy sections"
-            className="border border-line bg-panel p-3 lg:sticky lg:top-6"
+            className="hidden border border-line bg-panel p-3 sm:block lg:sticky lg:top-6"
           >
             <h2 className="mb-2 text-3xs font-bold uppercase tracking-widest text-ink-low">Contents</h2>
             <ol className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">

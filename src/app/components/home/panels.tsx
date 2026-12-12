@@ -114,10 +114,15 @@ export function Panel({
     <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-3 border border-line bg-panel p-4", className)}>
       {/* The hint drops below the title rather than cut it short. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id={id} className="min-w-0">
+        <h2 id={id} className="min-w-0 max-sm:flex-1">
+          {/* On phones the title is a 40px target across the panel, its extra height taken back by the
+              negative margin so the panel's layout doesn't move. */}
           <Link
             href={href}
-            className={cn("group flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-ink-strong hover:text-ink-title", focus)}
+            className={cn(
+              "group flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-ink-strong hover:text-ink-title max-sm:-my-3 max-sm:min-h-10",
+              focus
+            )}
           >
             <span className="truncate">{title}</span>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -134,7 +139,7 @@ function Empty({ children, href, action }: { children: ReactNode; href: string; 
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-2 border border-dashed border-line-2 p-4">
       <p className="text-sm text-ink-muted">{children}</p>
-      <Link href={href} className={cn(eyebrow, "text-accent-hi underline-offset-4 hover:underline", focus)}>
+      <Link href={href} className={cn(eyebrow, "text-accent-hi underline-offset-4 hover:underline max-sm:-mb-2 max-sm:-mt-1 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center", focus)}>
         {action}
       </Link>
     </div>

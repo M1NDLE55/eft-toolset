@@ -44,7 +44,7 @@ function RecentChips() {
         <li key={item.name}>
           <Link
             href={itemHref(item)}
-            className="flex max-w-48 items-center gap-2 border border-line bg-panel py-1 pl-1 pr-2.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex max-w-48 items-center gap-2 border border-line bg-panel py-1 pl-1 pr-2.5 max-sm:min-h-9 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
           >
             {item.gridImageLink ? (
               <Image src={item.gridImageLink} alt="" width={22} height={22} className="size-5.5 shrink-0 object-contain" />
@@ -146,7 +146,7 @@ export function HomeScreen() {
         <div className="mt-4 flex w-full justify-end">
           <SettingsLink
             section="home-screen"
-            className="flex items-center gap-1.5 text-xs text-ink-dim transition-colors hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex items-center gap-1.5 text-xs text-ink-dim transition-colors max-sm:min-h-10 hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Settings className="h-3.5 w-3.5" aria-hidden />
             Customise home

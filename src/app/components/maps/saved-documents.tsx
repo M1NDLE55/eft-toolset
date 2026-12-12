@@ -9,11 +9,26 @@ import { useAccountView, useLibraryHydrated } from "@/app/lib/account-sync/accou
 import { LibraryPlaceLine } from "@/app/components/account/nudges";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { AccountPlanRows } from "./account-plans";
+import { cn } from "@/lib/utils";
 import { DocumentRow } from "./document-row";
 
 /** This browser's saved documents of one kind, newest first. */
 export function useLocalDocuments(kind: DocumentKind) {
   return usePlans().filter((plan) => documentKind(plan) === kind);
+}
+
+/** How many sketches or briefings the user has saved (the account's when signed in), or null until known. */
+export function useSavedDocumentCount(kind: DocumentKind) {
+  const hydrated = useLibraryHydrated();
+  const account = useAccountView();
+  const local = useLocalDocuments(kind).length;
+  if (account) return account.cachedPlans.filter((plan) => (plan.documentKind ?? "sketch") === kind).length;
+  return hydrated ? local : null;
+}
+
+/** The id of a kind's saved list heading, to link to it. */
+export function savedDocumentsId(kind: DocumentKind) {
+  return `${kind}-saved-heading`;
 }
 
 /**
@@ -49,8 +64,8 @@ export function SavedDocuments({
   }
 
   return (
-    <section aria-labelledby={`${kind}-saved-heading`} className="flex flex-col gap-3">
-      <h2 id={`${kind}-saved-heading`} className={SECTION_HEADING}>
+    <section aria-labelledby={savedDocumentsId(kind)} className="flex scroll-mt-20 flex-col gap-3">
+      <h2 id={savedDocumentsId(kind)} className={cn(SECTION_HEADING, "scroll-mt-20")}>
         {title}
         {account ? ` · ${accountCount}` : hydrated && plans.length > 0 ? ` · ${plans.length}` : ""}
       </h2>

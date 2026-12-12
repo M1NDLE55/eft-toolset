@@ -66,7 +66,7 @@ export function QuestStateTag({ id }: { id: string }) {
 }
 
 /** Marks the quest complete, and says where it stands for the player. */
-export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: Record<string, QuestRef> }) {
+export function QuestCompletePanel({ quest, names, className }: { quest: QuestRef; names: Record<string, QuestRef>; className?: string }) {
   const { gameMode, hydrated, progress, statuses, actions } = useTracking();
   const completed = progress.completed.includes(quest.id);
   const status = statuses?.get(quest.id);
@@ -84,7 +84,7 @@ export function QuestCompletePanel({ quest, names }: { quest: QuestRef; names: R
             ? `Locked: ${lockedReason(status, nameOf)}.`
             : "Not complete yet.";
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", className)}>
       <div className={cn(panel, "flex items-center gap-3 p-3")}>
         <CompleteToggle name={quest.name} completed={completed} disabled={!hydrated} onToggle={() => actions.toggle(quest.id, quest.name)} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -153,7 +153,7 @@ function LocateButton({ objective }: { objective: QuestObjective }) {
       type="button"
       onClick={() => locator.locate(objective)}
       title={label}
-      className="-my-1.5 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center text-accent transition-colors hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
+      className="relative z-10 -my-1.5 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center text-accent transition-colors hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
     >
       <MapPin className="h-4 w-4" aria-hidden />
       <span className="sr-only">
@@ -228,8 +228,15 @@ const CONDITION_LABEL: Record<QuestObjectiveCondition["kind"], string> = {
   notWearing: "Not wearing",
 };
 
+/**
+ * An objective's item and key links. On a phone they sit above the row's stretched tick, with a
+ * taller hit area that doesn't move the text (the negative margin undoes the padding in flex rows).
+ */
+const OBJECTIVE_LINK =
+  "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline max-sm:relative max-sm:z-10 max-sm:-my-2 max-sm:py-2";
+
 function Conditions({ conditions, items }: { conditions: QuestObjectiveCondition[]; items: Record<string, QuestItem> }) {
-  const link = "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline";
+  const link = OBJECTIVE_LINK;
   return conditions.map((condition) => (
     <p key={condition.kind} className="text-xs text-ink-muted">
       <span className="text-accent">{CONDITION_LABEL[condition.kind]}:</span>{" "}
@@ -279,7 +286,9 @@ function ObjectiveCheck({
         }
       }}
       className={cn(
-        "group shrink-0 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40",
+        // On a phone its hit area stretches over the whole row (the row is `relative`), so tapping
+        // an objective's text ticks it; links and buttons in the row sit above it.
+        "group shrink-0 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 max-sm:after:absolute max-sm:after:inset-0",
         questDone && "disabled:opacity-70",
         touch ? "flex h-10 w-10 items-center justify-center" : cn("mt-0.5", box, !checked && "hover:border-accent")
       )}
@@ -316,7 +325,8 @@ export function ObjectiveChecklist({
   const { progress } = useTracking();
   const done = new Set(progress.objectives);
   const questDone = progress.completed.includes(questId);
-  const link = "text-ink-soft underline-offset-2 hover:text-ink-title hover:underline";
+  const link = OBJECTIVE_LINK;
+  const row = "relative max-sm:min-h-11 max-sm:has-[button[role=checkbox]:active]:bg-raised";
   return (
     <ul className={`${panel} divide-y divide-raised-2`}>
       {objectives.map((objective) => {
@@ -337,7 +347,7 @@ export function ObjectiveChecklist({
         const objectiveImages = images?.[objective.id] ?? [];
         if (item && around && objectiveImages.length === 0) {
           return (
-            <li key={objective.id} className="flex items-center gap-1 py-0.5 pl-1 pr-3">
+            <li key={objective.id} className={cn(row, "flex items-center gap-1 py-0.5 pl-1 pr-3")}>
               <ObjectiveCheck objective={objective} checked={checked} touch questDone={questDone} />
               <p className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
                 {around.before.trim() && <span className="text-xs text-ink-mid">{around.before.trim()}</span>}
@@ -354,7 +364,7 @@ export function ObjectiveChecklist({
           );
         }
         return (
-          <li key={objective.id} className="flex items-start gap-3 px-3 py-2.5">
+          <li key={objective.id} className={cn(row, "flex items-start gap-3 px-3 py-2.5")}>
             <ObjectiveCheck objective={objective} checked={checked} questDone={questDone} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className={cn("text-sm", checked ? "text-ink-low line-through" : "text-ink-strong")}>
@@ -399,7 +409,7 @@ export function ObjectiveChecklist({
                   ))}
                 </p>
               )}
-              {objectiveImages.length > 0 && <WikiImages images={objectiveImages} className="mt-1" />}
+              {objectiveImages.length > 0 && <WikiImages images={objectiveImages} className="relative z-10 mt-1" />}
             </div>
             <LocateButton objective={objective} />
           </li>

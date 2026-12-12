@@ -30,7 +30,7 @@ import { SharePlan } from "./share-plan";
 import { TOOLS, Toolbar } from "./toolbar";
 import { useToolbarRow } from "./toolbar-fit";
 import type { LiveCursors } from "./cursor-layer";
-import { iconButton, overlayPanel } from "./ui";
+import { focusRing, iconButton, overlayPanel } from "./ui";
 
 const LazyCursorLayer = lazy(() => import("./cursor-layer").then((module) => ({ default: module.CursorLayer })));
 
@@ -258,6 +258,12 @@ export function PlanEditor({
   }, [config.svgPath]);
 
   const status = saveError || notice;
+  const heading = title ?? (plan.name || "Untitled sketch");
+  const canRename = !readOnly && !title;
+  function openRename() {
+    setRenameValue(plan.name);
+    setRenameOpen(true);
+  }
 
   return (
     // The zoom buttons are in the top left: below the title box when there is one (rp-zoom-low).
@@ -294,7 +300,8 @@ export function PlanEditor({
         }
       />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-1001 flex items-start gap-2 p-2 sm:p-3">
+      {/* On a phone it spans the whole map, so the Layers sheet can use the height below it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-1001 flex items-start gap-2 p-2 max-sm:bottom-0 sm:p-3">
         {!embedded && (
         <div ref={titleBox} className={cn(overlayPanel, "pointer-events-auto flex min-w-0 items-center max-sm:flex-1")}>
           <Link href={home.href} className={iconButton} title={home.label}>
@@ -302,8 +309,24 @@ export function PlanEditor({
             <span className="sr-only">{home.label}</span>
           </Link>
           <div className="min-w-0 flex-1 px-1 sm:max-w-xs">
-            <h1 className="truncate text-xs font-bold uppercase tracking-widest text-accent-hi sm:text-sm">
-              {title ?? (plan.name || "Untitled sketch")}
+            {/* A phone gives the name two lines rather than a few letters; tapping it renames (no pencil there). */}
+            <h1 className="text-xs font-bold uppercase tracking-widest text-accent-hi max-sm:leading-tight max-sm:tracking-wider sm:text-sm">
+              {canRename ? (
+                <>
+                  <button
+                    type="button"
+                    title={`Rename ${noun}`}
+                    onClick={openRename}
+                    className={cn("block w-full text-left uppercase sm:hidden", focusRing)}
+                  >
+                    <span className="line-clamp-2 break-words">{heading}</span>
+                    <span className="sr-only">: rename {noun}</span>
+                  </button>
+                  <span className="block truncate max-sm:hidden">{heading}</span>
+                </>
+              ) : (
+                <span className="block max-sm:line-clamp-2 max-sm:break-words sm:truncate">{heading}</span>
+              )}
             </h1>
             <p className="truncate text-3xs uppercase tracking-widest text-ink-muted">
               {subtitle ?? <>{config.name}
@@ -312,16 +335,8 @@ export function PlanEditor({
               {details?.players ? ` · ${details.players} players` : ""}</>}
             </p>
           </div>
-          {!readOnly && !title && (
-            <button
-              type="button"
-              title={`Rename ${noun}`}
-              onClick={() => {
-                setRenameValue(plan.name);
-                setRenameOpen(true);
-              }}
-              className={iconButton}
-            >
+          {canRename && (
+            <button type="button" title={`Rename ${noun}`} onClick={openRename} className={cn(iconButton, "max-sm:hidden")}>
               <Pencil className="h-4 w-4" aria-hidden />
               <span className="sr-only">Rename {noun}</span>
             </button>
@@ -375,13 +390,18 @@ export function PlanEditor({
 
       <div
         className={cn(
-          "pointer-events-none absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))]",
+          // A phone keeps the column between the top bar and the bottom edge; it scrolls when it's taller.
+          "pointer-events-none absolute z-1000 max-sm:top-14 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:flex max-sm:flex-col max-sm:justify-end",
           // Across the top centre, or down the left below the zoom buttons (and the title box, if any).
           toolsRow ? "sm:left-1/2 sm:top-3 sm:w-max sm:-translate-x-1/2" : cn("sm:left-3", embedded ? "sm:top-24" : "sm:top-36"),
           toolbarPrefs.side === "right" ? "max-sm:right-2" : "max-sm:left-2"
         )}
       >
-        <div ref={toolbarBox} data-row={toolsRow} className={cn("pointer-events-auto", readOnly && "hidden")}>
+        <div
+          ref={toolbarBox}
+          data-row={toolsRow}
+          className={cn("pointer-events-auto", readOnly ? "hidden" : "max-sm:flex max-sm:min-h-0 max-sm:flex-col")}
+        >
           <Toolbar
             tool={tool}
             onToolChange={setTool}
@@ -442,14 +462,25 @@ export function PlanEditor({
 
       <div
         className={cn(
-          "pointer-events-auto absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:right-3 sm:bottom-3",
+          // Under the toolbar on a phone, so the toolbar's options open over it.
+          "pointer-events-auto absolute z-1000 max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:z-999 sm:right-3 sm:bottom-3",
           toolbarPrefs.side === "right" ? "max-sm:left-2" : "max-sm:right-2"
         )}
       >
         <FloorSwitcher config={config} activeFloor={activeFloor} onChange={setActiveFloor} collapsed />
       </div>
 
-      <MapAttribution config={config} className="left-2 top-15 sm:bottom-3 sm:left-3 sm:top-auto" />
+      <MapAttribution
+        config={config}
+        className={cn(
+          "left-2 top-15 sm:bottom-3 sm:left-3 sm:top-auto",
+          // On a phone, beside the toolbar's column rather than under it.
+          !readOnly &&
+            (toolbarPrefs.side === "right"
+              ? "max-sm:max-w-[calc(100%-4.5rem)]"
+              : "max-sm:left-auto max-sm:right-2 max-sm:max-w-[calc(100%-4.5rem)]")
+        )}
+      />
 
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent className="max-w-sm">

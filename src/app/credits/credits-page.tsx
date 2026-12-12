@@ -183,7 +183,7 @@ export function CreditsPage() {
               <a
                 key={section.id}
                 href={`#${section.id}`}
-                className="border border-line-2 bg-panel px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
+                className="border border-line-2 bg-panel px-2.5 py-1 text-2xs font-bold max-sm:inline-flex max-sm:min-h-10 max-sm:items-center uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
               >
                 {section.heading}
               </a>

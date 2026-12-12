@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useRef, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import type { AmmoRound } from "@/app/lib/seo/ammo";
 import { Rubles } from "@/app/lib/currency";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
-import { formatAmmoDamage, penetrationTone, totalDamage } from "./ammo-table";
+import { ArmorEffectiveness, formatAmmoDamage, penetrationTone, totalDamage } from "./ammo-table";
 
 /** What the chart needs from a round: the calibre pages pass full rounds, Knight's cards a slimmer copy. */
 export type BallisticsRound = Pick<AmmoRound, "name" | "shortName" | "damage" | "projectiles" | "penetration" | "price">;
@@ -47,6 +47,9 @@ function subscribeMobile(listener: () => void) {
   return () => media.removeEventListener("change", listener);
 }
 
+/** How far from a tap, in screen pixels, a point still counts as tapped: dense clusters stay pickable. */
+const TAP_RADIUS_PX = 28;
+
 /**
  * Responsive SVG Penetration vs Damage ballistics scatter chart for a calibre.
  * `compact` drops the heading, the readout and the panel around the plot, for a host (Knight's chat
@@ -73,12 +76,19 @@ export function BallisticsChart<R extends BallisticsRound>({
   const xMax = Math.ceil((maxDmg * 1.08) / 20) * 20;
   const yMax = Math.max(20, Math.ceil((maxPen + 6) / 10) * 10);
 
-  // Compact 1:1-scaled viewBox on phones so text stays ~10-11px instead of shrinking to 5px.
+  const svgRef = useRef<SVGSVGElement>(null);
+  // The kind of pointer that started the current tap or click: a touch toggles, a mouse (already hovering) keeps.
+  const pointerKind = useRef<string>("mouse");
+
+  // Compact 1:1-scaled viewBox on phones so text stays ~11-12px instead of shrinking to 5px; a taller
+  // plot on the calibre pages spreads dense clusters apart for fingers.
   const width = narrow ? 340 : 560;
-  const height = narrow ? 240 : 270;
+  const height = narrow ? (compact ? 240 : 310) : 270;
   const pad = narrow
-    ? { top: 16, right: 16, bottom: 42, left: 66 }
+    ? { top: 16, right: 16, bottom: 42, left: 60 }
     : { top: 18, right: 24, bottom: 44, left: 74 };
+  const axisFont = narrow ? "11.5" : "10.5";
+  const labelFont = narrow ? "11.5" : "10.5";
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -105,21 +115,78 @@ export function BallisticsChart<R extends BallisticsRound>({
     const lx = cx + (onLeft ? -9 : 9);
     let ly = cy + 4;
     for (let attempt = 0; attempt < 6; attempt += 1) {
-      const collides = placed.some((other) => Math.abs(other.x - lx) < 56 && Math.abs(other.y - ly) < 13);
+      const collides = placed.some((other) => Math.abs(other.x - lx) < 56 && Math.abs(other.y - ly) < (narrow ? 14 : 13));
       if (!collides) break;
-      const step = Math.ceil((attempt + 1) / 2) * 13;
+      const step = Math.ceil((attempt + 1) / 2) * (narrow ? 14 : 13);
       ly = attempt % 2 === 0 ? Math.max(pad.top + 8, cy + 4 - step) : Math.min(pad.top + plotH - 4, cy + 4 + step);
     }
     placed.push({ x: lx, y: ly });
     labelLayout.set(round.name, { x: lx, y: ly, anchor: onLeft ? "end" : "start" });
   }
 
+  /** The plotted round nearest a tap, within a generous radius, or null when the tap hit empty plot. */
+  function nearestRound(event: MouseEvent<SVGSVGElement>): R | null {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const scaleX = width / rect.width;
+    const scaleY = height / rect.height;
+    const x = (event.clientX - rect.left) * scaleX;
+    const y = (event.clientY - rect.top) * scaleY;
+    const radius = TAP_RADIUS_PX * Math.max(scaleX, scaleY);
+    let best: R | null = null;
+    let bestDistance = radius * radius;
+    for (const round of rounds) {
+      const dx = xPos(totalDamage(round)) - x;
+      const dy = yPos(round.penetration) - y;
+      const distance = dx * dx + dy * dy;
+      if (distance <= bestDistance) {
+        best = round;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  // One click handler for the whole plot picks the nearest point, so overlapping touch targets in a
+  // cluster (M855 over MK 318, M995 over SSA AP) never swallow the round actually tapped.
+  function handlePlotClick(event: MouseEvent<SVGSVGElement>) {
+    // Keyboard "clicks" on a focused point carry no position: the point's own handler covers them.
+    if (event.detail === 0) return;
+    const round = nearestRound(event);
+    if (!round) {
+      onHover(null);
+      return;
+    }
+    const touch = pointerKind.current !== "mouse";
+    onHover(touch && round.name === activeName ? null : round.name);
+  }
+
+  function handlePointKey(event: KeyboardEvent<SVGGElement>, name: string) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onHover(name === activeName ? null : name);
+  }
+
+  // Hover follows the mouse only: on touch, pointerenter fires right before the click and would
+  // select the round only for the click to toggle it straight back off.
+  const onlyMouse = (event: PointerEvent, run: () => void) => {
+    if (event.pointerType !== "mouse") return;
+    run();
+  };
+
   const chart = (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${width} ${height}`}
-      className="block h-auto w-full"
+      className={cn("block h-auto w-full touch-manipulation select-none", narrow && !compact && "min-h-[260px]")}
       role="img"
       aria-label="Scatter plot of penetration against total damage"
+      onPointerDown={(event) => {
+        pointerKind.current = event.pointerType;
+      }}
+      onClick={handlePlotClick}
     >
       {/* Horizontal armor class grid lines */}
       {yTicks.map((tier) => {
@@ -128,7 +195,7 @@ export function BallisticsChart<R extends BallisticsRound>({
         return (
           <g key={tier}>
             <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="var(--color-line-2)" strokeDasharray={tier === 0 ? undefined : "3 3"} />
-            <text x={pad.left - 8} y={y + 3.5} textAnchor="end" fill="var(--color-ink-muted)" fontSize="10.5">
+            <text x={pad.left - 8} y={y + 3.5} textAnchor="end" fill="var(--color-ink-muted)" fontSize={axisFont}>
               {narrow ? (tier >= 10 && tier <= 60 ? `C${tier / 10}` : String(tier)) : label}
             </text>
           </g>
@@ -140,7 +207,7 @@ export function BallisticsChart<R extends BallisticsRound>({
         return (
           <g key={dmg}>
             <line x1={x} x2={x} y1={pad.top} y2={pad.top + plotH} stroke="var(--color-line)" />
-            <text x={x} y={pad.top + plotH + 16} textAnchor="middle" fill="var(--color-ink-muted)" fontSize="10.5">
+            <text x={x} y={pad.top + plotH + 16} textAnchor="middle" fill="var(--color-ink-muted)" fontSize={axisFont}>
               {dmg}
             </text>
           </g>
@@ -185,15 +252,15 @@ export function BallisticsChart<R extends BallisticsRound>({
             tabIndex={0}
             role="button"
             aria-label={`${round.name}: penetration ${round.penetration}, damage ${formatAmmoDamage(round)}`}
-            onClick={() => onHover(active ? null : round.name)}
-            onPointerEnter={() => onHover(round.name)}
-            onPointerLeave={() => onHover(null)}
+            onKeyDown={(event) => handlePointKey(event, round.name)}
+            onPointerEnter={(event) => onlyMouse(event, () => onHover(round.name))}
+            onPointerLeave={(event) => onlyMouse(event, () => onHover(null))}
             onFocus={() => onHover(round.name)}
             onBlur={() => onHover(null)}
             className="cursor-pointer outline-none"
           >
             {/* Invisible generous touch target */}
-            <circle cx={cx} cy={cy} r={14} fill="transparent" />
+            <circle cx={cx} cy={cy} r={narrow ? 12 : 14} fill="transparent" />
             {active && (
               <circle cx={cx} cy={cy} r={10} fill="none" stroke="var(--color-accent-hi)" strokeWidth={1.5} strokeOpacity={0.8} />
             )}
@@ -211,7 +278,7 @@ export function BallisticsChart<R extends BallisticsRound>({
                 y={pos.y}
                 textAnchor={pos.anchor}
                 fill={active ? "var(--color-ink-bright)" : "var(--color-ink-soft)"}
-                fontSize={active ? "11.5" : "10.5"}
+                fontSize={active ? (narrow ? "12.5" : "11.5") : labelFont}
                 fontWeight={active ? "700" : "500"}
               >
                 {round.shortName}
@@ -231,7 +298,7 @@ export function BallisticsChart<R extends BallisticsRound>({
         <h2 id="ballistics-chart" className={SECTION_HEADING}>
           Penetration vs damage
         </h2>
-        <span className="min-h-[2lh] text-xs tabular-nums text-ink-muted sm:min-h-[1lh] sm:text-right">
+        <span className="hidden text-xs tabular-nums text-ink-muted sm:block sm:min-h-[1lh] sm:text-right">
           {activeRound ? (
             <>
               <strong className="font-semibold text-ink-title">{activeRound.name}</strong>
@@ -244,7 +311,36 @@ export function BallisticsChart<R extends BallisticsRound>({
           )}
         </span>
       </div>
-      <div className="border border-line bg-panel p-2.5 sm:p-3">{chart}</div>
+      <div className="border border-line bg-panel p-1.5 sm:p-3">
+        {chart}
+        {/* Phones: the readout sits right under the plot, so a tapped round reads out without scrolling. */}
+        <div
+          aria-live="polite"
+          className="flex min-h-14 flex-col justify-center gap-1 border-t border-line px-1.5 pt-2 pb-0.5 text-xs tabular-nums text-ink-muted sm:hidden"
+        >
+          {activeRound ? (
+            <>
+              <strong className="truncate text-sm font-semibold text-ink-title">{activeRound.name}</strong>
+              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="flex flex-wrap items-center gap-x-2.5">
+                  <span>
+                    Pen <span className={cn("font-bold", penetrationTone(activeRound.penetration))}>{activeRound.penetration}</span>
+                  </span>
+                  <span>
+                    Dmg <span className="font-semibold text-ink-strong">{formatAmmoDamage(activeRound)}</span>
+                  </span>
+                  <span className="font-semibold text-ink-strong">
+                    {activeRound.price !== null ? Rubles.format(activeRound.price) : "Loot only"}
+                  </span>
+                </span>
+                <ArmorEffectiveness penetration={activeRound.penetration} />
+              </span>
+            </>
+          ) : (
+            <span>Tap a point to read out that round and highlight it in the table.</span>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

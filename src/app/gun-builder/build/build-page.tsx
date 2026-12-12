@@ -4,7 +4,19 @@ import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "@/app/lib/navigation/hooks";
-import { AlertTriangle, ArrowLeft, Award, Copy, GitCompareArrows, ListChecks, LoaderCircle, Pencil, Target, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Award,
+  ChevronDown,
+  Copy,
+  GitCompareArrows,
+  ListChecks,
+  LoaderCircle,
+  Pencil,
+  Target,
+  Trash2,
+} from "lucide-react";
 import type { BuildNode, GunBuild } from "@/app/lib/types/gunBuilder";
 import { useAccountMode, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import {
@@ -50,7 +62,7 @@ import { NameDialog } from "@/components/name-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { BuildCanvas } from "@/app/components/gun-builder/build-canvas";
-import { StatsPanel, missingKey } from "@/app/components/gun-builder/stats-panel";
+import { MobileStatsBar, StatsPanel, missingKey } from "@/app/components/gun-builder/stats-panel";
 import { OptimizerDialog } from "@/app/components/gun-builder/optimizer-dialog";
 import { UndoToast } from "@/app/components/gun-builder/undo-toast";
 import { AmmoPanel, AmmoPicker } from "@/app/components/gun-builder/ammo-picker";
@@ -114,6 +126,8 @@ function BuildEditor({ build }: { build: GunBuild }) {
   const [undo, setUndo] = useState<{ root: BuildNode; label: string } | null>(null);
   const [filling, setFilling] = useState<string | null>(null);
   const [ammoOpen, setAmmoOpen] = useState(false);
+  // Phones: the secondary actions (presets, share, duplicate, delete) sit behind a "More" toggle.
+  const [moreOpen, setMoreOpen] = useState(false);
   const selectedAmmoIds = useMemo(() => (build.ammoId ? [build.ammoId] : []), [build.ammoId]);
   const { items: ammoItems, loading: ammoLoading } = useAmmoItems(selectedAmmoIds);
   const intentTimer = useRef<number | undefined>(undefined);
@@ -280,15 +294,15 @@ function BuildEditor({ build }: { build: GunBuild }) {
   }
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-3 sm:gap-4">
+      <div className="flex items-center justify-between gap-3 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:scrollbar-none sm:flex-wrap">
         <Link
           href="/gun-builder"
-          className="inline-flex h-6 w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
+          className="inline-flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All builds
         </Link>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4 sm:flex-wrap">
           {weapon?.normalizedName && isItemSlug(weapon.normalizedName) && (
             <Link
               href={`/gun-builder/best/${weapon.normalizedName}`}
@@ -358,8 +372,13 @@ function BuildEditor({ build }: { build: GunBuild }) {
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 gap-2 max-sm:[&>*]:flex-1 max-lg:[&>*]:px-0 sm:max-lg:[&>*]:w-10">
-          <PresetDialog
+        {/*
+          Phones: Optimise and List up front, labelled, with the rest behind "More" on a second row.
+          From sm each action sits in one row (icon-only up to lg), so the wrappers are display: contents there.
+        */}
+        <div className="grid grid-cols-12 gap-2 max-sm:[&>*>*]:w-full sm:flex sm:shrink-0 sm:max-lg:[&>*>*]:w-10 sm:max-lg:[&>*>*]:px-0">
+          <div className={cn("order-4 col-span-6 min-w-0 sm:contents", !moreOpen && "max-sm:hidden")}>
+            <PresetDialog
             weapon={weapon}
             hasParts={parts > 0}
             onLoad={loadPreset}
@@ -369,8 +388,10 @@ function BuildEditor({ build }: { build: GunBuild }) {
                 offerUndo("Stripped all parts");
               })
             }
-          />
-          <OptimizerDialog
+            />
+          </div>
+          <div className="order-1 col-span-5 min-w-0 sm:contents">
+            <OptimizerDialog
             build={build}
             gameMode={gameMode}
             priceSources={priceSources}
@@ -378,32 +399,55 @@ function BuildEditor({ build }: { build: GunBuild }) {
             ammo={ammoData ?? null}
             disabled={!weapon}
             onApply={(root, base, label) => run(() => replaceTree(base, root, label))}
-          />
-          <ShareBuild build={build} />
-          <Button asChild variant="outline">
-            <Link href={`/gun-builder/${build.id}/list`} aria-label="Shopping list">
-              <ListChecks />
-              <span className="max-lg:sr-only">List</span>
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            aria-label="Duplicate build"
-            onClick={() =>
-              run(() => {
-                const copy = duplicateBuild(build.id);
-                router.push(`/gun-builder/${copy.id}`);
-              })
-            }
+            />
+          </div>
+          <div className={cn("order-4 col-span-6 min-w-0 sm:contents", !moreOpen && "max-sm:hidden")}>
+            <ShareBuild build={build} />
+          </div>
+          <div className="order-2 col-span-4 min-w-0 sm:contents">
+            <Button asChild variant="outline">
+              <Link href={`/gun-builder/${build.id}/list`} aria-label="Shopping list">
+                <ListChecks />
+                <span className="sm:max-lg:sr-only">List</span>
+              </Link>
+            </Button>
+          </div>
+          <div className="order-3 col-span-3 min-w-0 sm:hidden">
+            <Button
+              variant="outline"
+              aria-expanded={moreOpen}
+              aria-controls="build-more-actions"
+              onClick={() => setMoreOpen((open) => !open)}
+              className={cn("gap-1.5 px-2", moreOpen && "border-accent text-ink-title")}
+            >
+              More
+              <ChevronDown className={cn("transition-transform", moreOpen && "rotate-180")} />
+            </Button>
+          </div>
+          <div
+            id="build-more-actions"
+            className={cn("order-4 col-span-6 min-w-0 sm:contents", !moreOpen && "max-sm:hidden")}
           >
-            <Copy />
-            <span className="max-lg:sr-only">Duplicate</span>
-          </Button>
-          <ConfirmDialog
+            <Button
+              variant="outline"
+              aria-label="Duplicate build"
+              onClick={() =>
+                run(() => {
+                  const copy = duplicateBuild(build.id);
+                  router.push(`/gun-builder/${copy.id}`);
+                })
+              }
+            >
+              <Copy />
+              <span className="sm:max-lg:sr-only">Duplicate</span>
+            </Button>
+          </div>
+          <div className={cn("order-4 col-span-6 min-w-0 sm:contents", !moreOpen && "max-sm:hidden")}>
+            <ConfirmDialog
             trigger={
               <Button variant="outline" className="text-red-300 hover:text-red-200" aria-label="Delete build">
                 <Trash2 />
-                <span className="max-lg:sr-only">Delete</span>
+                <span className="sm:max-lg:sr-only">Delete</span>
               </Button>
             }
             title={`Delete “${build.name}”?`}
@@ -417,7 +461,8 @@ function BuildEditor({ build }: { build: GunBuild }) {
                 router.push("/gun-builder");
               })
             }
-          />
+            />
+          </div>
         </div>
       </div>
 
@@ -435,9 +480,11 @@ function BuildEditor({ build }: { build: GunBuild }) {
         </div>
       )}
 
+      <MobileStatsBar stats={stats} loading={loading} priceSources={priceSources} />
+
       {/* Below lg the stats come first, above the parts; from lg they sit in a sidebar on the right, so the canvas starts at the top. */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(28)] lg:items-start xl:grid-cols-[minmax(0,1fr)_--spacing(30)]">
-        <aside aria-label="Build summary" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:gap-2">
+      <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_--spacing(28)] lg:items-start xl:grid-cols-[minmax(0,1fr)_--spacing(30)]">
+        <aside aria-label="Build summary" className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:gap-2">
           <AmmoPanel
             ammo={ammoData}
             ammoId={build.ammoId ?? null}

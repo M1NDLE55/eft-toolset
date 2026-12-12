@@ -85,13 +85,18 @@ export function GunsmithHubClient({ tasks }: { tasks: GunsmithTaskSummary[] }) {
         <div className="flex flex-wrap items-center gap-1.5">
           {groupCounts.length > 1 && (
             <>
-              <FilterPill active={groupFilter === ""} onClick={() => setGroupFilter("")}>
+              <FilterPill active={groupFilter === ""} onClick={() => setGroupFilter("")} className="max-sm:h-10">
                 All ({tasks.length})
               </FilterPill>
               {groupCounts.map((group) => {
                 const active = groupFilter === group.key;
                 return (
-                  <FilterPill key={group.key} active={active} onClick={() => setGroupFilter(active ? "" : group.key)}>
+                  <FilterPill
+                    key={group.key}
+                    active={active}
+                    onClick={() => setGroupFilter(active ? "" : group.key)}
+                    className="max-sm:h-10"
+                  >
                     {group.short} <span className="text-ink-low">· {group.count}</span>
                   </FilterPill>
                 );
@@ -101,12 +106,12 @@ export function GunsmithHubClient({ tasks }: { tasks: GunsmithTaskSummary[] }) {
           {completedCount > 0 && (
             <>
               <span aria-hidden className="mx-1 h-4 w-px bg-line-2" />
-              <FilterPill active={hideCompleted} onClick={() => setHideCompleted((on) => !on)}>
+              <FilterPill active={hideCompleted} onClick={() => setHideCompleted((on) => !on)} className="max-sm:h-10">
                 Hide done ({completedCount})
               </FilterPill>
             </>
           )}
-          {hasFilters && <FilterResetButton onClick={clearFilters} className="ml-auto" />}
+          {hasFilters && <FilterResetButton onClick={clearFilters} className="ml-auto max-sm:h-10 max-sm:px-3" />}
         </div>
       </div>
 
@@ -151,7 +156,7 @@ export function GunsmithHubClient({ tasks }: { tasks: GunsmithTaskSummary[] }) {
                               {task.name}
                             </span>
                             {done && (
-                              <span className="inline-flex shrink-0 items-center gap-0.5 border border-emerald-900/60 bg-emerald-950/40 px-1.5 py-0.5 text-4xs font-bold uppercase tracking-wider text-emerald-300">
+                              <span className="inline-flex shrink-0 items-center gap-0.5 border border-emerald-900/60 bg-emerald-950/40 px-1.5 py-0.5 text-2xs font-bold sm:text-4xs uppercase tracking-wider text-emerald-300">
                                 <Check className="h-2.5 w-2.5" aria-hidden />
                                 Done
                               </span>

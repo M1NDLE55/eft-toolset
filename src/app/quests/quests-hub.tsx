@@ -6,7 +6,9 @@ import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import type { GameMode } from "@/components/game-mode/mode";
 import { QUEST_HUB_DESCRIPTION, QUEST_HUB_NAME, QUEST_HUB_TITLE, questHubFaq } from "@/app/lib/seo/quests";
 import type { QuestList } from "@/app/lib/quests/types";
-import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { PAGE_COLUMN } from "@/app/components/global/page-header";
+import { AboutHeader } from "@/app/components/quests/phone-about";
+import { cn } from "@/lib/utils";
 
 export const questsHubMetadata: Metadata = {
   title: QUEST_HUB_TITLE,
@@ -29,7 +31,7 @@ export function QuestsHub({
 }) {
   const faq = questHubFaq(loaded.list);
   return (
-    <div className={PAGE_COLUMN}>
+    <div className={cn(PAGE_COLUMN, "max-sm:gap-5")}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -37,24 +39,19 @@ export function QuestsHub({
         ])}
       />
       <JsonLd data={faqPage(faq)} />
-      <PageHeader
-        title="Tarkov quests"
-        intro={
-          <>
-            Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
-            remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP, PVE and seasonal PVP;
-            switch modes in the header. Also see{" "}
-            <Link href="/keys" className="text-accent-hi underline underline-offset-2">
-              keys by map
-            </Link>{" "}
-            and ready{" "}
-            <Link href="/gun-builder/gunsmith" className="text-accent-hi underline underline-offset-2">
-              Gunsmith builds
-            </Link>
-            .
-          </>
-        }
-      />
+      <AboutHeader title="Tarkov quests" label="About the quest tracker">
+        Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
+        remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP, PVE and seasonal PVP;
+        switch modes in the header. Also see{" "}
+        <Link href="/keys" className="text-accent-hi underline underline-offset-2">
+          keys by map
+        </Link>{" "}
+        and ready{" "}
+        <Link href="/gun-builder/gunsmith" className="text-accent-hi underline underline-offset-2">
+          Gunsmith builds
+        </Link>
+        .
+      </AboutHeader>
       <QuestsPageFromUrl initial={loaded} gunsmithSlugs={loaded.gunsmithSlugs} />
       <FaqSection id="quests-faq" title="Quest tracker questions" entries={faq} />
     </div>

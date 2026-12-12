@@ -8,14 +8,13 @@ import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
 import { Rubles } from "@/app/lib/currency";
 import { plural } from "@/app/lib/seo/format";
 import { cn } from "@/lib/utils";
+import { KeySearchInput, KeySortBar } from "@/app/keys/key-controls";
 import {
   FilterEmptyState,
   FilterPill,
   FilterResetButton,
-  FilterSearchInput,
   ItemIconTile,
   ItemNameLink,
-  MobileSortBar,
   SortHeader,
   liveModeNote,
   nextSort,
@@ -71,17 +70,17 @@ function compareKeys(a: MapKeyRow, b: MapKeyRow, key: KeySortKey, descending: bo
   return (left - right) * dir || (b.buyPrice ?? b.sellPrice ?? 0) - (a.buyPrice ?? a.sellPrice ?? 0) || a.name.localeCompare(b.name);
 }
 
-function QuestBadges({ tasks, questSlugs }: { tasks: string[]; questSlugs: Record<string, string | null> }) {
+function QuestBadges({ tasks, questSlugs, className }: { tasks: string[]; questSlugs: Record<string, string | null>; className?: string }) {
   if (tasks.length === 0) return <span className="text-xs text-ink-faint">—</span>;
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className={cn("flex flex-wrap gap-1", className)}>
       {tasks.map((task) => {
         const slug = questSlugs[task];
         return slug ? (
           <Link
             key={task}
             href={`/quests/${slug}`}
-            className="inline-block border border-accent-line bg-accent-wash px-1.5 py-0.5 text-2xs text-accent-hi transition-colors hover:border-accent hover:text-ink-title"
+            className="inline-block border border-accent-line bg-accent-wash px-1.5 py-0.5 text-2xs text-accent-hi transition-colors hover:border-accent hover:text-ink-title max-sm:inline-flex max-sm:min-h-8 max-sm:items-center max-sm:px-2 max-sm:text-xs"
           >
             {task}
           </Link>
@@ -148,9 +147,28 @@ export function MapKeysView({
   }
 
   return (
-    <div className={cn("flex flex-col gap-6 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
+    <div className={cn("flex flex-col gap-6 transition-opacity max-sm:gap-4", switching && "opacity-50")} aria-busy={switching}>
+      {/* A phone's summary: one strip, so the keys start near the top. Quest keys filter from the toolbar. */}
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-line bg-panel px-3 py-2 text-xs text-ink-muted sm:hidden">
+        <span>
+          <strong className="font-semibold tabular-nums text-ink-title">{map.keys.length}</strong> keys
+        </span>
+        <span>
+          <strong className="font-semibold tabular-nums text-ink-strong">{totalLocks}</strong> locked doors
+        </span>
+        <span>
+          <strong className="font-semibold tabular-nums text-accent-hi">{questKeyCount}</strong> for quests
+        </span>
+        {topKey?.buyPrice != null && (
+          <span className="min-w-0 basis-full truncate">
+            Priciest: <span className="text-ink-strong">{topKey.name}</span>{" "}
+            <span className="tabular-nums text-ink-soft">{Rubles.format(topKey.buyPrice)}</span>
+          </span>
+        )}
+      </p>
+
       {/* KPI summary cards */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 max-sm:hidden lg:grid-cols-4">
         <div className="flex flex-col gap-0.5 border border-line bg-panel p-3">
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Total keys</span>
           <span className="text-lg font-semibold tabular-nums text-ink-title">{map.keys.length}</span>
@@ -191,23 +209,19 @@ export function MapKeysView({
 
       {/* Search & filter toolbar */}
       <div className="flex flex-col gap-3 border border-line bg-panel p-3 sm:p-4">
-        <FilterSearchInput
-          value={query}
-          onChange={setQuery}
-          label={`Search ${map.name} keys or quests`}
-          placeholder={`Search ${map.name} keys or quests…`}
-        />
-        <div className="flex flex-wrap items-center gap-1.5">
-          <FilterPill active={questOnly} onClick={() => setQuestOnly((on) => !on)}>
+        <KeySearchInput value={query} onChange={setQuery} label={`Search ${map.name} keys or quests`} placeholder="Search keys or quests" />
+        {/* One row on a phone, scrolling sideways if it must. */}
+        <div className="flex flex-wrap items-center gap-1.5 max-sm:-mx-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-3 max-sm:scrollbar-none">
+          <FilterPill active={questOnly} onClick={() => setQuestOnly((on) => !on)} className="max-sm:h-10">
             Quest keys · {questKeyCount}
           </FilterPill>
-          <FilterPill active={buyableOnly} onClick={() => setBuyableOnly((on) => !on)}>
+          <FilterPill active={buyableOnly} onClick={() => setBuyableOnly((on) => !on)} className="max-sm:h-10">
             Buyable only
           </FilterPill>
-          <FilterPill active={multiLockOnly} onClick={() => setMultiLockOnly((on) => !on)}>
+          <FilterPill active={multiLockOnly} onClick={() => setMultiLockOnly((on) => !on)} className="max-sm:h-10">
             2+ locks
           </FilterPill>
-          {hasFilters && <FilterResetButton onClick={clearFilters} className="ml-auto" />}
+          {hasFilters && <FilterResetButton onClick={clearFilters} className="ml-auto max-sm:h-10" />}
         </div>
       </div>
 
@@ -224,10 +238,11 @@ export function MapKeysView({
         <div className="border border-line bg-panel">
           {/* Mobile zero-scroll stacked cards */}
           <div className="sm:hidden">
-            <MobileSortBar options={MOBILE_SORTS} sort={sort} onSort={toggleSort} />
+            <KeySortBar options={MOBILE_SORTS} sort={sort} onSort={toggleSort} />
             <ul className="divide-y divide-raised-2">
               {visible.map((key) => (
-                <li key={key.name} className="flex flex-col gap-2 px-3 py-2.5">
+                // The whole card opens the key (its name's link stretches over it); quest links sit above.
+                <li key={key.name} className="relative flex flex-col gap-2 px-3 py-2.5 has-[a:active]:bg-raised">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <ItemIconTile src={key.gridImageLink} />
@@ -236,23 +251,23 @@ export function MapKeysView({
                           name={key.name}
                           slug={key.slug}
                           className="line-clamp-2 text-sm font-medium leading-snug text-ink-strong"
-                          linkClassName="hover:text-ink-title hover:underline"
+                          linkClassName="hover:text-ink-title hover:underline after:absolute after:inset-0"
                         />
-                        <span className="block text-3xs text-ink-muted">{plural(key.locks, "lock")}</span>
+                        <span className="block text-xs text-ink-muted">{plural(key.locks, "lock")}</span>
                       </div>
                     </div>
                     <div className="shrink-0 text-right tabular-nums">
                       <span className="block text-sm font-semibold text-ink-strong">
                         {key.buyPrice === null ? "—" : Rubles.format(key.buyPrice)}
                       </span>
-                      <span className="block text-3xs text-ink-muted">{sourceLabel(key.buySource)}</span>
+                      <span className="block text-xs text-ink-muted">{sourceLabel(key.buySource)}</span>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="tabular-nums text-ink-muted">
                       Sells {key.sellPrice === null ? "—" : <strong className="font-medium text-ink-soft">{Rubles.format(key.sellPrice)}</strong>}
                     </span>
-                    {key.tasks.length > 0 && <QuestBadges tasks={key.tasks} questSlugs={questSlugs} />}
+                    {key.tasks.length > 0 && <QuestBadges tasks={key.tasks} questSlugs={questSlugs} className="relative z-10" />}
                   </div>
                 </li>
               ))}

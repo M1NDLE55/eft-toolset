@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import Accordion from "./accordion";
 import { RomanLiteral } from "@/app/lib/roman";
+import { cn } from "@/lib/utils";
 import type {
   CachedBarter,
   CachedContainedItem,
@@ -51,13 +52,13 @@ function Badge({ children }: { children: ReactNode }) {
   );
 }
 
-function WikiLink({ href, children }: { href: string; children: ReactNode }) {
+function WikiLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-accent-gold underline underline-offset-2 hover:underline-offset-4"
+      className={cn("inline-flex items-center gap-1 text-accent-gold underline underline-offset-2 hover:underline-offset-4", className)}
     >
       {children}
       <ExternalLink aria-hidden className="h-3 w-3" />
@@ -119,7 +120,11 @@ export function UsedInTasks({ tasks }: { tasks: CachedTask[] }) {
             <span>
               Level <span className="font-semibold text-ink-title">{task.minPlayerLevel}</span>+
             </span>
-            {task.wikiLink && <WikiLink href={task.wikiLink}>Wiki</WikiLink>}
+            {task.wikiLink && (
+              <WikiLink href={task.wikiLink} className="max-sm:-my-2 max-sm:-mr-2 max-sm:min-h-10 max-sm:px-2">
+                Wiki
+              </WikiLink>
+            )}
           </div>
           {task.objectives.length > 0 && (
             <ul className="ml-5 list-disc space-y-1 text-ink">

@@ -88,7 +88,7 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
   const maxHorizScale = Math.max(250, ...orderedBuilds.map((b) => b.recoilHorizontal ?? 0));
 
   return (
-    <div className={cn("flex flex-col gap-7 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
+    <div className={cn("flex flex-col gap-5 transition-opacity sm:gap-7", switching && "opacity-50")} aria-busy={switching}>
       <PageHeader
         eyebrow={eyebrow}
         title={`Best ${weapon.shortName} builds`}
@@ -137,12 +137,18 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
 
       {/* Side-by-side build comparison cards */}
       <section aria-labelledby="compare-builds" className="flex flex-col gap-3">
-        <h2 id="compare-builds" className={SECTION_HEADING}>
-          Compare {weapon.shortName} builds
-        </h2>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="compare-builds" className={SECTION_HEADING}>
+            Compare {weapon.shortName} builds
+          </h2>
+          {orderedBuilds.length > 1 && (
+            <span className="text-3xs uppercase tracking-widest text-ink-dim sm:hidden">Swipe for more →</span>
+          )}
+        </div>
+        {/* Phones: one swipeable row of cards, so the parts list starts on the first screens. */}
         <div
           className={cn(
-            "grid grid-cols-1 gap-3",
+            "gap-3 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:scrollbar-none sm:grid sm:grid-cols-1",
             orderedBuilds.length >= 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"
           )}
         >
@@ -153,7 +159,7 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
               <div
                 key={build.kind}
                 className={cn(
-                  "flex flex-col justify-between gap-4 border p-4 transition-colors",
+                  "flex flex-col justify-between gap-3 border p-3 transition-colors max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start sm:gap-4 sm:p-4",
                   selected ? "border-accent bg-accent-deep" : "border-line bg-panel"
                 )}
               >
@@ -174,7 +180,7 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-2 border-t border-line pt-3">
+                  <div className="flex flex-col gap-2 border-t border-line pt-2.5 sm:pt-3">
                     <StatBar
                       label="Vert recoil"
                       value={formatNumber(build.recoilVertical)}
@@ -200,13 +206,13 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
                   </div>
                 </div>
 
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-line pt-3">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-line pt-2.5 sm:pt-3">
                   <button
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveTab(build.kind)}
                     className={cn(
-                      "h-8 truncate border px-2 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                      "h-10 truncate border px-2 text-3xs sm:h-8 font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
                       selected
                         ? "border-accent bg-accent-hi text-on-accent"
                         : "border-line-2 bg-base text-ink-soft hover:border-accent hover:text-ink-title"
@@ -214,7 +220,7 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
                   >
                     {selected ? "Viewing" : "Parts"}
                   </button>
-                  <Button asChild size="sm" variant="outline" className="h-8 px-2.5">
+                  <Button asChild size="sm" variant="outline" className="h-10 px-2.5 sm:h-8">
                     <OpenInBuilderLink href={build.shareHref} title={`Open ${KIND_TITLE[build.kind]} in Gun Builder`}>
                       Open
                       <ArrowRight aria-hidden className="h-3 w-3" />

@@ -50,15 +50,20 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
     },
   ];
   return (
-    <div className={PAGE_COLUMN}>
+    <div className={`${PAGE_COLUMN} max-sm:gap-5`}>
       <JsonLd data={breadcrumbList([{ name: "EFT Toolset", path: "/" }, { name: "Ammo chart", path: "/ammo" }])} />
       <JsonLd data={faqPage(faq)} />
       <PageHeader
+        className="max-sm:gap-2"
         title="Tarkov ammo chart"
         intro={
           <>
-            Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
-            damage, velocity, recoil and live trader or flea prices.{" "}
+            {/* Phones get one short line so the rounds start on the first screen. */}
+            <span className="sm:hidden">Every Tarkov round by penetration, damage and live price. </span>
+            <span className="max-sm:hidden">
+              Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
+              damage, velocity, recoil and live trader or flea prices.{" "}
+            </span>
             <ServerModeNote rendered={gameMode} />
           </>
         }

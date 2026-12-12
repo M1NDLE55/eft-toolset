@@ -1,6 +1,6 @@
 import type { StatDelta, StatKey } from "@/app/lib/builds/compare";
 import { cn } from "@/lib/utils";
-import { formatRub, formatWeight } from "./format";
+import { formatRub, formatRubCompact, formatWeight } from "./format";
 
 const SHORT_LABELS: Record<StatKey, string> = {
   ergonomics: "Ergo",
@@ -11,9 +11,21 @@ const SHORT_LABELS: Record<StatKey, string> = {
   partCount: "Parts",
 };
 
+/** Full roubles from sm up; a short "265k ₽" on phones, where full figures overflow the cell. */
+function Responsive({ phone, wide }: { phone: string; wide: string }) {
+  return (
+    <>
+      <span className="sm:hidden" title={wide}>
+        {phone}
+      </span>
+      <span className="max-sm:hidden">{wide}</span>
+    </>
+  );
+}
+
 function formatValue(key: StatKey, value: number | null) {
   if (value === null) return "—";
-  if (key === "costRUB") return formatRub(value);
+  if (key === "costRUB") return <Responsive phone={formatRubCompact(value)} wide={formatRub(value)} />;
   if (key === "weight") return formatWeight(value);
   return String(Math.round(value));
 }
@@ -22,7 +34,7 @@ function formatDelta(key: StatKey, value: number | null) {
   if (value === null || value === 0) return "±0";
   const sign = value > 0 ? "+" : "−";
   const magnitude = Math.abs(value);
-  if (key === "costRUB") return `${sign}${formatRub(magnitude)}`;
+  if (key === "costRUB") return <Responsive phone={`${sign}${formatRubCompact(magnitude)}`} wide={`${sign}${formatRub(magnitude)}`} />;
   if (key === "weight") return `${sign}${magnitude.toFixed(2)}`;
   return `${sign}${Math.round(magnitude)}`;
 }
@@ -31,20 +43,34 @@ export function StatDeltaTable({
   rows,
   leftLabel,
   rightLabel,
+  leftShort,
+  rightShort,
   loading = false,
 }: {
   rows: StatDelta[];
   leftLabel: string;
   rightLabel: string;
+  /** Column headings on phones, where the full labels would truncate (e.g. "A" and "B"). */
+  leftShort?: string;
+  rightShort?: string;
   loading?: boolean;
 }) {
+  const heading = (label: string, short: string | undefined) =>
+    short ? (
+      <>
+        <span className="sm:hidden">{short}</span>
+        <span className="max-sm:hidden">{label}</span>
+      </>
+    ) : (
+      label
+    );
   return (
     <table className="w-full table-fixed border-collapse border border-line bg-panel text-sm">
       <thead>
         <tr className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
           <th scope="col" className="w-[25%] px-2 py-2 text-left font-bold sm:w-[28%] sm:px-3">Stat</th>
-          <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={leftLabel}>{leftLabel}</th>
-          <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={rightLabel}>{rightLabel}</th>
+          <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={leftLabel}>{heading(leftLabel, leftShort)}</th>
+          <th scope="col" className="truncate px-2 py-2 text-right font-bold tracking-wider sm:tracking-widest" title={rightLabel}>{heading(rightLabel, rightShort)}</th>
           <th scope="col" className="w-[26%] px-2 py-2 text-right font-bold sm:w-[22%] sm:px-3">Δ</th>
         </tr>
       </thead>

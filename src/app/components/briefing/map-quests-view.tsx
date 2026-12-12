@@ -45,7 +45,7 @@ function QuestRow({
           {quest.slug ? (
             <Link
               href={`/quests/${quest.slug}`}
-              className="text-sm font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline"
+              className="text-sm font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline max-sm:inline-flex max-sm:min-h-9 max-sm:items-center"
             >
               {quest.name}
             </Link>
@@ -73,11 +73,11 @@ function QuestRow({
                     or
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5">
+                <span className="inline-flex items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5 max-sm:min-h-9">
                   {key.image && (
                     <Image src={key.image} alt="" width={18} height={18} className="size-4 object-contain" />
                   )}
-                  <ItemNameLink name={key.name} slug={key.slug} className="text-xs text-ink-soft" />
+                  <ItemNameLink name={key.name} slug={key.slug} className="text-xs text-ink-soft max-sm:py-2" />
                 </span>
               </span>
             ))}
@@ -88,7 +88,7 @@ function QuestRow({
         href={briefingStartPath(mapKey, quest.id)}
         rel="nofollow"
         title={`Plan a raid with ${quest.name}`}
-        className="inline-flex shrink-0 items-center gap-1 px-2 py-1 text-3xs font-bold uppercase tracking-widest text-accent transition-colors hover:bg-accent-wash hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"
+        className="inline-flex shrink-0 items-center gap-1 px-2 py-1 text-3xs font-bold uppercase tracking-widest text-accent transition-colors hover:bg-accent-wash hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent max-sm:-my-1 max-sm:min-h-10 max-sm:px-3"
       >
         <span className="hidden sm:inline">Plan raid</span>
         <span className="sm:hidden">Raid</span>
@@ -202,7 +202,7 @@ export function MapQuestsView({
             </h2>
             <Link
               href={`/keys/${map.key}`}
-              className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2"
+              className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2 max-sm:min-h-10"
             >
               All {map.name} keys &amp; prices <ArrowRight className="h-3 w-3" aria-hidden />
             </Link>
@@ -213,7 +213,7 @@ export function MapQuestsView({
                 <ItemNameLink
                   name={key.name}
                   slug={key.slug}
-                  className="inline-flex items-center gap-1.5 border border-line-2 bg-base px-2 py-1 text-xs text-ink-soft"
+                  className="inline-flex items-center gap-1.5 border border-line-2 bg-base px-2 py-1 text-xs text-ink-soft max-sm:min-h-9"
                   linkClassName="transition-colors hover:border-accent hover:text-ink-title"
                 >
                   {key.image && <Image src={key.image} alt="" width={18} height={18} className="size-4 object-contain" />}
@@ -226,7 +226,7 @@ export function MapQuestsView({
                 <button
                   type="button"
                   onClick={() => setShowAllKeys((open) => !open)}
-                  className="inline-flex h-full items-center border border-accent-line bg-accent-wash px-2.5 py-1 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:border-accent"
+                  className="inline-flex h-full items-center border border-accent-line bg-accent-wash px-2.5 py-1 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:border-accent max-sm:min-h-9"
                 >
                   {showAllKeys ? "Show fewer" : `+${allKeys.length - 6} more`}
                 </button>

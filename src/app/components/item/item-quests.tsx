@@ -32,7 +32,7 @@ function Rows<T>({ rows, render }: { rows: T[]; render: (row: T) => ReactNode })
       <ul className={list}>{rows.slice(0, SHOWN).map(render)}</ul>
       {rest.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi">
+          <summary className="cursor-pointer text-2xs font-bold uppercase tracking-widest text-accent-hi max-sm:py-3">
             Show {rest.length} more
           </summary>
           <ul className={`${list} mt-2`}>{rest.map(render)}</ul>
@@ -46,7 +46,11 @@ function QuestTitle({ quest, name, hint }: { quest: QuestSummary; name: string; 
   const level = levelLabel(quest.minPlayerLevel);
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <Link href={`/quests/${quest.slug}`} className="text-sm text-ink underline-offset-2 hover:text-ink-title hover:underline">
+      {/* On phones the whole row is the link's target, not just its line of text. */}
+      <Link
+        href={`/quests/${quest.slug}`}
+        className="text-sm text-ink underline-offset-2 hover:text-ink-title hover:underline max-sm:after:absolute max-sm:after:inset-0"
+      >
         {name}
       </Link>
       <span className="text-2xs text-ink-low">
@@ -58,7 +62,7 @@ function QuestTitle({ quest, name, hint }: { quest: QuestSummary; name: string; 
 
 function KeyRow(row: ItemQuestKey) {
   return (
-    <li key={row.quest.id} className="flex items-start justify-between gap-3 border border-line bg-panel px-3 py-2">
+    <li key={row.quest.id} className="relative flex items-start justify-between gap-3 border border-line bg-panel px-3 py-2">
       <QuestTitle quest={row.quest} name={row.name} hint={row.hint} />
       {row.maps.length > 0 && <span className="shrink-0 text-right text-2xs text-ink-muted">{row.maps.join(", ")}</span>}
     </li>

@@ -33,7 +33,7 @@ const STATUS_BADGES = {
 function StatusBadge({ status }: { status: keyof typeof STATUS_BADGES }) {
   const { Icon, label, tone } = STATUS_BADGES[status];
   return (
-    <span className={cn("inline-flex items-center gap-1 border px-1.5 py-0.5 text-4xs font-bold uppercase tracking-wider", tone)}>
+    <span className={cn("inline-flex items-center gap-1 border px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wider sm:text-4xs", tone)}>
       <Icon aria-hidden className="h-3 w-3" />
       {label}
     </span>
@@ -213,7 +213,7 @@ function ObjectiveSection({
           {weapon.slug && (
             <Link
               href={`/gun-builder/best/${weapon.slug}`}
-              className="inline-flex items-center gap-1.5 text-3xs font-bold uppercase tracking-widest text-ink-muted hover:text-accent-hi"
+              className="inline-flex items-center gap-1.5 text-3xs font-bold uppercase tracking-widest text-ink-muted hover:text-accent-hi max-sm:min-h-10 max-sm:border max-sm:border-line-2 max-sm:px-3"
             >
               <Award className="h-3.5 w-3.5" aria-hidden />
               Best {weapon.shortName} builds
@@ -301,18 +301,18 @@ function ObjectiveSection({
                   {part.slug ? (
                     <ItemRundownLink
                       item={{ name: part.name, normalizedName: part.slug }}
-                      className="inline-block border border-accent-line bg-accent-wash px-2.5 py-1 text-xs text-ink-strong transition-colors hover:border-accent hover:text-ink-title"
+                      className="inline-block border border-accent-line bg-accent-wash px-2.5 py-1 text-xs text-ink-strong max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:px-3 transition-colors hover:border-accent hover:text-ink-title"
                     >
                       {part.name}
                     </ItemRundownLink>
                   ) : (
-                    <span className="inline-block border border-line-2 bg-base px-2.5 py-1 text-xs text-ink">{part.name}</span>
+                    <span className="inline-block border border-line-2 bg-base px-2.5 py-1 text-xs text-ink max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:px-3">{part.name}</span>
                   )}
                 </li>
               ))}
               {objective.requiredCategories.map((category) => (
                 <li key={category}>
-                  <span className="inline-block border border-line-2 bg-base px-2.5 py-1 text-xs text-ink-soft">
+                  <span className="inline-block border border-line-2 bg-base px-2.5 py-1 text-xs text-ink-soft max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:px-3">
                     Any {category.toLowerCase()}
                   </span>
                 </li>
@@ -388,11 +388,11 @@ export function GunsmithView({
       <PageHeader
         eyebrow={
           <nav aria-label="Breadcrumb">
-            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
               Gun builder
             </Link>
             {" / "}
-            <Link href="/gun-builder/gunsmith" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/gun-builder/gunsmith" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
               {GUNSMITH_HUB_NAME}
             </Link>
           </nav>
@@ -443,7 +443,7 @@ export function GunsmithView({
             {task.wikiLink && (
               <>
                 {" · "}
-                <a href={task.wikiLink} rel="noopener noreferrer" target="_blank" className="text-accent-hi underline-offset-2 hover:underline">
+                <a href={task.wikiLink} rel="noopener noreferrer" target="_blank" className="text-accent-hi underline-offset-2 hover:underline max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
                   Wiki
                 </a>
               </>

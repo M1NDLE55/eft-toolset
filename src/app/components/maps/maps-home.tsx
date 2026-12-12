@@ -2,7 +2,7 @@
 
 import Link from "@/app/lib/navigation/link";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Download, FileUp, KeyRound } from "lucide-react";
+import { ArrowDown, ChevronRight, Crosshair, Download, FileUp, KeyRound } from "lucide-react";
 import { importPlans, usePlans } from "@/app/lib/maps/store";
 import { activeLibrary, useAccountView, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { downloadPlanFile, readPlanFile } from "@/app/lib/maps/plan-file";
@@ -13,7 +13,7 @@ import { MapLinks } from "@/app/components/maps/map-picker";
 import { focusRing } from "@/app/components/maps/ui";
 import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
-import { SavedDocuments } from "./saved-documents";
+import { SavedDocuments, savedDocumentsId, useSavedDocumentCount } from "./saved-documents";
 
 function plural(count: number, word: string, words = `${word}s`) {
   return `${count} ${count === 1 ? word : words}`;
@@ -29,6 +29,7 @@ export function MapsHome({ children }: { children?: ReactNode }) {
   const [importing, setImporting] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const sketchCount = useSavedDocumentCount("sketch");
   const atCap = hydrated && !account ? capMessage("sketches and briefings", plans.length, MAX_PLANS) : null;
 
   function run(action: () => void, fallback: string) {
@@ -112,7 +113,13 @@ export function MapsHome({ children }: { children?: ReactNode }) {
               Interactive maps<span className="sr-only"> for Escape from Tarkov</span>
             </>
           }
-          intro="Every map with extracts, spawns, bosses, keys and loot. Open one and draw on it right away: routes, arrows and notes. Save what you draw as a sketch, or share it with a link."
+          intro={
+            <>
+              Every map with extracts, spawns, bosses, keys and loot. Open one and draw on it right away
+              {/* A phone keeps it short, so the maps start sooner. */}
+              <span className="max-sm:hidden">: routes, arrows and notes. Save what you draw as a sketch, or share it with a link</span>.
+            </>
+          }
           actions={
             <>
               <input
@@ -150,7 +157,20 @@ export function MapsHome({ children }: { children?: ReactNode }) {
               </Button>
             </>
           }
-        />
+        >
+          {sketchCount ? (
+            <a
+              href={`#${savedDocumentsId("sketch")}`}
+              className={cn(
+                "inline-flex min-h-10 items-center gap-1.5 self-start text-xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline sm:hidden",
+                focusRing
+              )}
+            >
+              Your sketches ({sketchCount})
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ) : null}
+        </PageHeader>
 
         {actionError && (
           <p role="alert" className="border border-red-900/60 bg-base px-3 py-2 text-sm text-red-200">

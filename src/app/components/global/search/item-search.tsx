@@ -43,8 +43,10 @@ export function ItemSearch({
   const showList = open && search.trim().length > 0;
   const active = results[Math.min(activeIndex, results.length - 1)];
 
+  // Only with a mouse: on a touch screen focusing pops the keyboard over the page as it loads.
   useEffect(() => {
-    if (autoFocus && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+    const media = (query: string) => window.matchMedia?.(query).matches ?? false;
+    if (autoFocus && media("(pointer: fine)") && !media("(pointer: coarse)")) inputRef.current?.focus();
   }, [autoFocus]);
 
   useEffect(() => () => window.clearTimeout(prefetchTimer.current), []);
@@ -142,7 +144,12 @@ export function ItemSearch({
           aria-expanded={showList && results.length > 0}
           aria-controls={listboxId}
           aria-activedescendant={showList && active ? `${listboxId}-${results.indexOf(active)}` : undefined}
-          className="h-12 w-full border border-line-2 bg-panel pl-10 pr-20 text-base text-ink-strong placeholder:text-ink-dim transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          // Room on the right for the clear button and spinner; while empty on a phone only the
+          // placeholder is there (the / hint is hidden), so it gets the width.
+          className={cn(
+            "h-12 w-full border border-line-2 bg-panel pl-10 text-base text-ink-strong placeholder:text-ink-dim transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            search ? "pr-20" : "pr-3 sm:pr-20"
+          )}
         />
         <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {loading && search && <LoaderCircle aria-label="Loading items" className="h-4 w-4 animate-spin text-accent" />}
@@ -177,7 +184,7 @@ export function ItemSearch({
               id={listboxId}
               role="listbox"
               aria-label="Item search results"
-              className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain py-1"
+              className="max-h-[min(420px,50dvh)] overflow-y-auto overscroll-contain py-1"
             >
               {results.map((item, index) => (
                 <li

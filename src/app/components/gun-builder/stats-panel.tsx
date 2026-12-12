@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, Check, LoaderCircle, Plus, RussianRuble } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, Check, ChevronDown, LoaderCircle, Plus, RussianRuble } from "lucide-react";
 import type { BuildStats, MissingSlot } from "@/app/lib/builds/stats";
 import type { PriceSources } from "@/app/lib/types/gunBuilder";
 import { cn } from "@/lib/utils";
-import { formatRub } from "./format";
+import { formatRub, formatRubCompact } from "./format";
 
 function Delta({ value, better, digits = 0 }: { value: number; better: "up" | "down"; digits?: number }) {
   const factor = 10 ** digits;
@@ -189,10 +190,16 @@ export function StatsPanel({
   const base = stats.base;
   const noSources = !priceSources.traders && !priceSources.flea;
   const statsLoading = loading && !base;
+  // Phones: where the cost comes from folds behind one line, so the parts start higher.
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const sourcesSummary = noSources
+    ? "No source"
+    : [priceSources.traders && "Traders", priceSources.flea && "Flea"].filter(Boolean).join(" + ");
 
   return (
     <section aria-label="Build stats" className="flex flex-col gap-px border border-line bg-line">
-      <dl className="grid grid-cols-6 gap-px lg:grid-cols-1">
+      {/* Phones show these in the sticky MobileStatsBar instead. */}
+      <dl className="grid grid-cols-6 gap-px max-sm:hidden lg:grid-cols-1">
         <Stat
           label="Ergonomics"
           shortLabel="Ergo"
@@ -238,7 +245,29 @@ export function StatsPanel({
         />
       </dl>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-panel px-3 py-2 lg:flex-col lg:items-stretch lg:gap-y-1.5">
+      <button
+        type="button"
+        aria-expanded={sourcesOpen}
+        aria-controls="build-cost-sources"
+        onClick={() => setSourcesOpen((open) => !open)}
+        className="flex h-10 items-center justify-between gap-2 bg-panel px-3 text-left text-3xs font-bold uppercase tracking-widest text-ink-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:hidden"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-ink-dim">Buy from</span>
+          <span className={cn("truncate", noSources ? "text-amber-300" : "text-ink-title")}>{sourcesSummary}</span>
+          {stats.costMissingCount > 0 && !noSources && (
+            <span className="shrink-0 normal-case tracking-normal text-ink-low">· {stats.costMissingCount} unpriced</span>
+          )}
+        </span>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", sourcesOpen && "rotate-180")} aria-hidden />
+      </button>
+      <div
+        id="build-cost-sources"
+        className={cn(
+          "flex flex-wrap items-center gap-x-4 gap-y-2 bg-panel px-3 py-2 lg:flex-col lg:items-stretch lg:gap-y-1.5",
+          !sourcesOpen && "max-sm:hidden"
+        )}
+      >
         <PriceSourcesControl priceSources={priceSources} onChange={onPriceSourcesChange} stacked />
         <ul aria-label="About the cost" className="flex list-disc flex-col gap-0.5 pl-4 text-xs text-ink-low marker:text-ink-dim lg:pl-3 lg:text-3xs">
           {costNotes(stats, priceSources).map((note) => (
@@ -294,6 +323,112 @@ export function StatsPanel({
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/** Remembers a stat's last value and reports how far it moved, for a couple of seconds after it changes. */
+function useStatChange(value: number | null, settled: boolean) {
+  const [previous, setPrevious] = useState(value);
+  const [change, setChange] = useState<{ delta: number; id: number } | null>(null);
+  if (value !== previous) {
+    setPrevious(value);
+    // Not while parts are still loading in: the numbers settle on their own then.
+    if (settled && value !== null && previous !== null) setChange({ delta: value - previous, id: (change?.id ?? 0) + 1 });
+  }
+  useEffect(() => {
+    if (!change) return;
+    const timer = window.setTimeout(() => setChange(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [change]);
+  return change;
+}
+
+function BarStat({
+  label,
+  value,
+  format,
+  formatDelta,
+  better,
+  settled,
+}: {
+  label: string;
+  value: number | null;
+  format: (value: number) => string;
+  formatDelta: (value: number) => string;
+  better: "up" | "down";
+  settled: boolean;
+}) {
+  const change = useStatChange(value, settled);
+  const shownDelta = change ? formatDelta(Math.abs(change.delta)) : "";
+  const visible = change && shownDelta !== formatDelta(0);
+  const good = change ? (better === "up" ? change.delta > 0 : change.delta < 0) : false;
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-col items-center justify-center px-1 py-1 transition-colors duration-700",
+        visible ? (good ? "bg-emerald-950/60" : "bg-red-950/50") : "bg-transparent"
+      )}
+    >
+      <dt className="truncate text-3xs font-bold uppercase tracking-wider text-ink-muted">{label}</dt>
+      <dd className="flex min-w-0 max-w-full flex-col items-center leading-tight">
+        <span className="truncate text-sm font-black tabular-nums text-ink-title">{value === null ? "—" : format(value)}</span>
+        <span
+          aria-hidden={!visible}
+          className={cn(
+            "h-3.5 text-2xs font-bold tabular-nums leading-3.5",
+            visible ? (good ? "text-emerald-300" : "text-red-300") : "text-transparent"
+          )}
+        >
+          {visible ? `${change!.delta > 0 ? "+" : "−"}${shownDelta}` : "·"}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * Phones (below sm): the build's headline stats in a bar that sticks to the top while the parts list
+ * scrolls under it, so picking a part shows its effect straight away. Each stat flashes its change.
+ */
+export function MobileStatsBar({
+  stats,
+  loading,
+  priceSources,
+}: {
+  stats: BuildStats;
+  loading: boolean;
+  priceSources: PriceSources;
+}) {
+  const noSources = !priceSources.traders && !priceSources.flea;
+  const settled = !loading;
+  const round = (value: number) => String(Math.round(value));
+  return (
+    <section
+      aria-label="Build stats at a glance"
+      className="sticky top-0 z-20 -mx-4 border-b border-line bg-base/95 px-2 backdrop-blur supports-backdrop-filter:bg-base/85 sm:hidden"
+    >
+      <dl className="grid grid-cols-5 divide-x divide-line">
+        <BarStat label="Ergo" value={stats.ergonomics} format={round} formatDelta={round} better="up" settled={settled} />
+        <BarStat label="Rec V" value={stats.recoilVertical} format={round} formatDelta={round} better="down" settled={settled} />
+        <BarStat label="Rec H" value={stats.recoilHorizontal} format={round} formatDelta={round} better="down" settled={settled} />
+        <BarStat
+          label="Weight"
+          value={stats.ergonomics === null ? null : stats.weight}
+          format={(value) => `${value.toFixed(2)}kg`}
+          formatDelta={(value) => value.toFixed(2)}
+          better="down"
+          settled={settled}
+        />
+        <BarStat
+          label={stats.costMissingCount > 0 && !noSources ? "Cost*" : "Cost"}
+          value={noSources ? null : stats.costRUB}
+          format={(value) => formatRubCompact(value)}
+          formatDelta={(value) => formatRubCompact(value)}
+          better="down"
+          settled={settled}
+        />
+      </dl>
     </section>
   );
 }

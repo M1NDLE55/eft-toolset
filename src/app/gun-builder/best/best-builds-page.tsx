@@ -43,7 +43,7 @@ function RelatedWeaponGrid({
         {allHref && weapons.length > limit && (
           <Link
             href={allHref}
-            className="text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2"
+            className="text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center"
           >
             Browse all weapons →
           </Link>
@@ -101,11 +101,11 @@ export function BestBuildsPage({ data: { slug, result, sameCaliber, sameClass } 
         result={result}
         eyebrow={
           <nav aria-label="Breadcrumb">
-            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
               Gun builder
             </Link>
             {" / "}
-            <Link href="/gun-builder/best" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/gun-builder/best" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
               {BEST_BUILDS_HUB_NAME}
             </Link>
           </nav>

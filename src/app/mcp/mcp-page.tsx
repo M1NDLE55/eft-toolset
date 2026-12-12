@@ -2,6 +2,7 @@ import Link from "@/app/lib/navigation/link";
 import { SettingsLink } from "@/app/components/settings/settings-dialog";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { CopySnippet } from "@/app/components/mcp/copy-snippet";
+import { McpToolGroup } from "@/app/components/mcp/tool-group";
 import { mcpAuthConfig } from "@/app/lib/mcp/auth";
 import { MCP_TOOL_GROUPS } from "@/app/lib/mcp/catalog";
 import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page-header";
@@ -135,17 +136,12 @@ export function McpPage() {
           </p>
         </section>
 
-        <section aria-labelledby="tools" className="flex flex-col gap-4">
+        <section aria-labelledby="tools" className="flex flex-col gap-2 sm:gap-4">
           <h2 id="tools" className="text-xs font-bold uppercase tracking-widest text-accent">
             Tools
           </h2>
           {MCP_TOOL_GROUPS.map((group) => (
-            <div key={group.tool} className="flex flex-col gap-1.5">
-              <h3 className="text-sm font-bold text-ink-strong">
-                <Link href={group.href} className="hover:text-ink-title hover:underline">
-                  {group.tool}
-                </Link>
-              </h3>
+            <McpToolGroup key={group.tool} tool={group.tool} href={group.href} count={group.tools.length}>
               <ul className="divide-y divide-line border border-line bg-panel">
                 {group.tools.map((tool) => (
                   <li key={tool.name} className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:gap-3">
@@ -154,7 +150,7 @@ export function McpPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </McpToolGroup>
           ))}
         </section>
 

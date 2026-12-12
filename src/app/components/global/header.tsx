@@ -2,7 +2,8 @@
 
 import Link from "@/app/lib/navigation/link";
 import Image from "@/app/lib/navigation/image";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Bot, ClipboardList, Crosshair, House, Layers, Map, Menu, Radar, Radio, Settings, Tag, Target, type LucideIcon } from "lucide-react";
 import { navLinks } from "@/app/lib/links";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
@@ -50,7 +51,8 @@ export function Header() {
   const signedIn = useSignedInHint();
   const accountLabel = signedIn ? "Account" : "Sign in";
   const settings = useSettingsDialog();
-  
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     // The class names prefixed site- are what the Stash style reshapes into a left icon rail on wide
     // screens (src/app/appearance/stash.css). Classic, and Stash on narrow screens, is this top bar.
@@ -110,7 +112,10 @@ export function Header() {
               Cached data
             </span>
           )}
-          <GameModeToggle />
+          {/* 40px options on phones (the switch's own inset is 2px, so a 44px switch with 1px inside). */}
+          <div className="contents max-sm:[&_.game-mode-switch]:h-11 max-sm:[&_.game-mode-switch]:p-px">
+            <GameModeToggle />
+          </div>
           {/* Stash's rail shows the mode in use as one button in place of the switch. */}
           <GameModeMenu className="hidden" />
           <SettingsLink
@@ -129,24 +134,37 @@ export function Header() {
             </span>
           </SettingsLink>
           <div className="site-menu lg:hidden">
-            <DropdownMenu>
+            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="h-10 w-10" aria-label="Open menu">
+                <Button variant="outline" size="icon" className="h-10 w-10" aria-label={menuOpen ? "Close menu" : "Open menu"}>
                   <Menu className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
+              {/* Dims the page behind the open menu; a tap on it closes the menu (Radix also closes on an outside press). */}
+              {menuOpen &&
+                createPortal(
+                  <div
+                    aria-hidden
+                    onClick={() => setMenuOpen(false)}
+                    className="pointer-events-auto fixed inset-0 z-40 bg-black/50 animate-in fade-in-0 lg:hidden"
+                  />,
+                  document.body
+                )}
               <DropdownMenuContent align="end" className="unscaled min-w-48">
-                {navLinks.map((link) => (
-                  <DropdownMenuItem key={link.href} asChild className="py-3">
-                    <Link
-                      href={link.href}
-                      aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                      className={cn(isActive(pathname, link.href) && "text-accent-hi")}
-                    >
-                      {link.text}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
+                {navLinks.map((link) => {
+                  const active = isActive(pathname, link.href);
+                  return (
+                    <DropdownMenuItem key={link.href} asChild className={cn("py-3", active && "bg-raised")}>
+                      <Link
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn("relative", active && "font-semibold text-accent-hi before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:bg-accent")}
+                      >
+                        {link.text}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
                 <DropdownMenuItem asChild className="py-3">
                   <SettingsLink section="account">{accountLabel}</SettingsLink>
                 </DropdownMenuItem>

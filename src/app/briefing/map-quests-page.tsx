@@ -24,6 +24,8 @@ export interface MapQuestsPageData extends MapQuestsData {
 }
 
 const link = "text-accent-hi underline underline-offset-2";
+/** The links under the intro: finger-sized on a phone. */
+const navChip = `${chip} inline-flex items-center gap-1.5 bg-panel text-3xs font-bold uppercase tracking-widest max-sm:min-h-10`;
 
 /**
  * Every quest with an objective on one map, by trader, with the keys each needs: what people
@@ -49,7 +51,7 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
         <PageHeader
           eyebrow={
             <nav aria-label="Breadcrumb">
-              <Link href="/briefing" className="hover:text-accent-hi hover:underline underline-offset-2">
+              <Link href="/briefing" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">
                 Raid Briefing
               </Link>
             </nav>
@@ -87,26 +89,17 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
           }
         >
           <nav aria-label={`${map.name} links`} className="flex flex-wrap gap-1.5">
-            <Link
-              href={`/maps/${map.key}`}
-              className={`${chip} inline-flex items-center gap-1.5 bg-panel text-3xs font-bold uppercase tracking-widest`}
-            >
+            <Link href={`/maps/${map.key}`} className={navChip}>
               <MapIcon className="h-3.5 w-3.5 text-accent" aria-hidden />
               {map.name} map
             </Link>
             {hasKeys && (
-              <Link
-                href={`/keys/${map.key}`}
-                className={`${chip} inline-flex items-center gap-1.5 bg-panel text-3xs font-bold uppercase tracking-widest`}
-              >
+              <Link href={`/keys/${map.key}`} className={navChip}>
                 <KeyRound className="h-3.5 w-3.5 text-accent" aria-hidden />
                 {map.name} keys &amp; prices
               </Link>
             )}
-            <Link
-              href={`/quests?map=${encodeURIComponent(map.key)}`}
-              className={`${chip} inline-flex items-center gap-1.5 bg-panel text-3xs font-bold uppercase tracking-widest`}
-            >
+            <Link href={`/quests?map=${encodeURIComponent(map.key)}`} className={navChip}>
               <ClipboardList className="h-3.5 w-3.5 text-accent" aria-hidden />
               Quest tracker
             </Link>
@@ -136,7 +129,7 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
               <li key={other.key}>
                 <Link
                   href={mapQuestsPath(other.key)}
-                  className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
+                  className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title max-sm:min-h-10"
                 >
                   <span>{other.name} quests</span>
                   <span className="text-3xs tabular-nums text-ink-dim">{other.count}</span>

@@ -99,7 +99,7 @@ export function QuestTabs({
             </span>
           ))}
           <span className={tabClass(false)}>
-            <span className="flex -space-x-1">
+            <span className="flex -space-x-1 max-sm:hidden">
               {quests.slice(0, 3).map((quest) => (
                 <span key={quest.id} className="size-2.5 rounded-full ring-2" />
               ))}
@@ -132,7 +132,8 @@ export function QuestTabs({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" title={`${hidden.length} more quests`} className={cn(tabClass(false), "data-[state=open]:text-ink-title")}>
-              <span className="flex -space-x-1" aria-hidden>
+              {/* The dots give way on a phone, leaving the room to the open quest's name. */}
+              <span className="flex -space-x-1 max-sm:hidden" aria-hidden>
                 {hidden.slice(0, 3).map((quest) => (
                   <span key={quest.id} className="size-2.5 rounded-full ring-2 ring-base" style={{ background: quest.color }} />
                 ))}
@@ -145,7 +146,7 @@ export function QuestTabs({
           <DropdownMenuContent align="start" className="unscaled max-h-80 w-64 overflow-y-auto p-1">
             <DropdownMenuLabel className="px-2 pt-1.5 pb-1 text-3xs font-bold uppercase tracking-widest text-ink-low">More quests</DropdownMenuLabel>
             {hidden.map((quest) => (
-              <DropdownMenuItem key={quest.id} onSelect={() => onSelect(quest.id)} className="gap-2.5 py-2 text-xs font-semibold text-ink-strong">
+              <DropdownMenuItem key={quest.id} onSelect={() => onSelect(quest.id)} className="gap-2.5 py-2 text-xs font-semibold text-ink-strong max-sm:min-h-11">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: quest.color }} aria-hidden />
                 <span className={cn("min-w-0 flex-1 truncate", quest.done && "line-through opacity-60")}>{quest.name}</span>
                 {quest.done && <span className="sr-only"> (complete)</span>}

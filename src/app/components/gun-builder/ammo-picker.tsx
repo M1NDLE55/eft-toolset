@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatRecoilModifier, formatRub, shownPrice } from "./format";
 import { PriceSource } from "./price-source";
+import { MOBILE_SHEET, skipAutoFocusOnTouch } from "./mobile-sheet";
 
 type SortKey = "name" | "penetration" | "damage" | "armor" | "recoil" | "price";
 
@@ -177,7 +178,10 @@ export function AmmoPicker({
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="flex max-h-[min(88dvh,760px)] max-w-3xl flex-col gap-3 p-4 sm:p-5">
+      <DialogContent
+        onOpenAutoFocus={skipAutoFocusOnTouch}
+        className={cn("flex max-h-[min(88dvh,760px)] max-w-3xl flex-col gap-2 p-3 sm:gap-3 sm:p-5", MOBILE_SHEET)}
+      >
         {open && <AmmoPickerBody options={options} selectedId={selectedId} priceSources={priceSources} onSelect={onSelect} />}
       </DialogContent>
     </Dialog>
