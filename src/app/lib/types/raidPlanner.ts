@@ -83,6 +83,8 @@ export interface MapBoss {
   locations: { zone: string; name: string; chance: number }[];
   /** Largest escort group that can come with the boss. */
   escorts: number;
+  /** Who the escorts are (tarkov.dev mob id and readable name), when the boss has any. */
+  escortKinds?: { mob: string; name: string }[];
   /** Seconds into the raid when the boss spawns, or null for the raid start. */
   spawnTimeSeconds: number | null;
   /** The game's trigger id when the spawn waits for an event, such as a switch. */

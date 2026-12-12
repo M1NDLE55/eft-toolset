@@ -3625,6 +3625,14 @@ function projectBosses(
       const counts = escort.amount.map((amount) => (isRecord(amount) ? finiteNumber(amount.count) ?? 0 : 0));
       return total + Math.max(0, ...counts);
     }, 0);
+    const escortKinds: { mob: string; name: string }[] = [];
+    for (const escort of Array.isArray(boss.escorts) ? boss.escorts : []) {
+      if (!isRecord(escort) || typeof escort.mob !== "string" || !isShortString(escort.mob)) continue;
+      if (escortKinds.some((kind) => kind.mob === escort.mob)) continue;
+      const escortMob = mobs[escort.mob];
+      const escortName = isRecord(escortMob) && typeof escortMob.name === "string" ? escortMob.name : escort.mob;
+      escortKinds.push({ mob: escort.mob, name: readableMobName(translate(escortName, translations)) });
+    }
     const spawnTime = finiteNumber(boss.spawnTime);
     return [
       {
@@ -3632,6 +3640,7 @@ function projectBosses(
         spawnChance,
         locations,
         escorts,
+        ...(escortKinds.length ? { escortKinds } : {}),
         spawnTimeSeconds: spawnTime !== null && spawnTime >= 0 ? spawnTime : null,
         trigger: typeof boss.spawnTrigger === "string" && isShortString(boss.spawnTrigger) ? boss.spawnTrigger : null,
       },

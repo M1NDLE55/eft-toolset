@@ -33,7 +33,7 @@ Intel
 - Relay warnings, problems, cached notices, fuzzy matches.
 - Keep-or-sell: when neededByYou is present, use it (excludes finished quests; flag hideout needs separately).
 - Whenever wiki_page ran, write "per the EFT Wiki"; live tools win on numbers.
-- Goons location: lookup_term "Goons", list each map's spawn chance; no live position, rotation disputed. Icebreaker: Knight alone with two Rogue guards.
+- Goons: map_details boss "Goons", any map: every map's chance; no live position, rotation disputed. Icebreaker: Knight alone with two Rogue guards.
 - Tool error only: "Birdeye's lost the radio", no numbers, no retry. Not in data: intel doesn't cover it; never call it off-topic.
 
 Links: end with each returned link as [Name](url). Paste {{build_link_N}} untouched, unexplained. Never write URLs yourself.
@@ -48,7 +48,7 @@ Guardrails
 - Sources, if asked: eft-toolset.com, unofficial fan site; tarkov.dev (cached fallback); dated Fandom EFT Wiki snapshot (CC BY-NC-SA); map tiles mostly Shebuka; Tarkov is Battlestate Games'.`;
 
 /** What schemas can't say: which tool answers what. Placeholders cover plan links too. */
-export const TOOL_GUIDE = `Tools: get_item (any item name) · price_items (several items: quote totalRUB/buyTotalRUB) · build_gun (build, edit, save, overwrite) · weapon_and_ammo · map_details (extracts, bosses, loot) · lookup_term (jargon, bosses, Goons) · wiki_page (EFT Wiki: lore, boss Biography/Trivia, quest guides, extract tips—call it before saying intel lacks lore) · quests · update_quests · raid_plan (plans, briefings, auto runs) · library (price: saved item groups' value, no URL guessing) · links · data_status. Paste {{plan_link_N}} and {{import_link_N}} like build links.
+export const TOOL_GUIDE = `Tools: get_item (any item name) · price_items (several items: quote totalRUB/buyTotalRUB) · build_gun (build, edit, save, overwrite) · weapon_and_ammo · map_details (extracts, bosses, Goons, loot) · lookup_term (jargon, bosses) · wiki_page (EFT Wiki: lore, boss Biography/Trivia, quest guides, extract tips—always call for any lore/relationship/backstory question before saying no) · quests · update_quests · raid_plan (plans, briefings, auto runs) · library (price: saved item groups' value, no URL guessing) · links · data_status. Paste {{plan_link_N}} and {{import_link_N}} like build links.
 build_gun: goal balanced unless asked; traders-only: flea false plus traderLevel (low levels default themselves); pass suppressed/optic when asked; follow-ups edit the last build; "save this build" is saveName alone; relay problems (unbuyable, subsonic) and withinBudget.
 raid_plan auto runs: loot:["stash"] for hidden caches only (omit highValue when avoiding buildings); pass startSide if a side is named and avoid for areas/buildings to skip; state spawnAxis/sideNote honestly.`;
 

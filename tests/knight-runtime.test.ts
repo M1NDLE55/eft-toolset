@@ -31,7 +31,7 @@ import {
   type McpCaller,
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
-import { isBusy } from "@/app/lib/knight/tools";
+import { bossChancesForModel, isBusy } from "@/app/lib/knight/tools";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
 import { encodeSharePayload } from "@/app/lib/share-codec";
 
@@ -908,6 +908,42 @@ describe("visual cards", () => {
     });
   });
 
+  it("map_details gives the model boss chances as percentages, never raw decimals", async () => {
+    const { session } = await richSetup();
+    const result = await executeKnightTool(session, "map_details", { map: "Customs" });
+    const body = JSON.parse(result.content);
+    expect(body.bosses).toEqual([
+      {
+        name: "Reshala",
+        spawnChance: "38%",
+        locations: [
+          { name: "Dorms", level: "Ground", shareOfSpawns: "50%", perRaid: "19%" },
+          { name: "Gas station", shareOfSpawns: "50%", perRaid: "19%" },
+        ],
+      },
+    ]);
+    expect(result.content).not.toMatch(/"(spawnChance|chance)":\s*0\./);
+    // The card still reads the raw chances.
+    expect((result.raw as { bosses: { spawnChance: number }[] }).bosses[0].spawnChance).toBe(0.38);
+  });
+
+  it("formats bossElsewhere and mapBosses chances as percentages too", () => {
+    expect(
+      bossChancesForModel({
+        bosses: [],
+        bossElsewhere: [{ map: "interchange", bossName: "Killa", spawnChance: 0.6 }, { map: "ground-zero-21", bossName: "Cultist Priest", spawnChance: 0.02 }],
+        mapBosses: [{ name: "Knight", spawnChance: 1 }],
+      })
+    ).toEqual({
+      bosses: [],
+      bossElsewhere: [{ map: "interchange", bossName: "Killa", spawnChance: "60%" }, { map: "ground-zero-21", bossName: "Cultist Priest", spawnChance: "2%" }],
+      mapBosses: [{ name: "Knight", spawnChance: "100%" }],
+    });
+    expect(bossChancesForModel({ bosses: [{ name: "Killa", spawnChance: 0.33, locations: [{ name: "Center", chance: 0.4 }] }] })).toEqual({
+      bosses: [{ name: "Killa", spawnChance: "33%", locations: [{ name: "Center", shareOfSpawns: "40%", perRaid: "13%" }] }],
+    });
+  });
+
   it("raid_plan create -> map: the route decoded from the plan link, quests, the plan page and share link", async () => {
     const { session } = await richSetup();
     const result = await executeKnightTool(session, "raid_plan", { action: "create", map: "Customs", quests: ["Debut"], save: true });
@@ -1702,5 +1738,36 @@ describe("raid_plan edit: returned labels and long text (soak #5)", () => {
     expect(result.status).toBe("arg_error");
     expect(json(result.content).error.message).toContain("never saved");
     expect(calls.some((entry) => entry.tool === "edit_raid_plan")).toBe(false);
+  });
+});
+
+describe("map_details: boss lookup without a specific map", () => {
+  it("queries Customs (for boss + bossElsewhere) when boss is set and map is omitted or 'any'", async () => {
+    const { mcp, of } = overrideMcp({
+      get_map_details: (args) => ({ map: args.map, bosses: [{ name: "Knight", spawnChance: 0.35 }], bossElsewhere: [{ map: "Woods", spawnChance: 0.35 }] }),
+    });
+    const session = createSession({ gameMode: "pvp-season", mcp });
+    const omitted = await executeKnightTool(session, "map_details", { boss: "Goons" });
+    const anyMap = await executeKnightTool(session, "map_details", { map: "any", boss: "Goons" });
+    expect(omitted.status).toBe("ok");
+    expect(anyMap.status).toBe("ok");
+    expect(of("list_maps")).toHaveLength(0);
+    expect(of("get_map_details").map((entry) => entry.args)).toEqual([
+      { map: "customs", gameMode: "pvp-season", boss: "Goons", sections: ["bosses"] },
+      { map: "customs", gameMode: "pvp-season", boss: "Goons", sections: ["bosses"] },
+    ]);
+    expect(json(omitted.content)).toMatchObject({
+      bosses: [{ name: "Knight", spawnChance: "35%" }],
+      bossElsewhere: [{ map: "Woods", spawnChance: "35%" }],
+    });
+  });
+
+  it("still returns list_maps when neither map nor boss is given", async () => {
+    const { mcp, of } = overrideMcp({ list_maps: () => ({ maps: [{ key: "customs", name: "Customs" }] }) });
+    const session = createSession({ gameMode: "regular", mcp });
+    const res = await executeKnightTool(session, "map_details", {});
+    expect(res.status).toBe("ok");
+    expect(of("list_maps")).toHaveLength(1);
+    expect(of("get_map_details")).toHaveLength(0);
   });
 });

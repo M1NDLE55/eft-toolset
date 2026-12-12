@@ -371,6 +371,41 @@ function shapeString(text: string, links: LinkBook, maxString: number): string |
   return value.length > maxString ? `${value.slice(0, maxString)}…` : value;
 }
 
+/** A 0–1 chance as a percentage: "60%", or "2.4%" under ten. */
+function percentText(chance: number) {
+  const value = chance * 100;
+  const rounded = value < 10 ? Math.round(value * 10) / 10 : Math.round(value);
+  return `${rounded}%`;
+}
+
+const chanceText = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? percentText(value) : value);
+
+/**
+ * Boss chances in get_map_details as percentages, so the model never quotes "Killa 0.6": each
+ * location's share of the boss's spawns, and the chance per raid that the boss is there.
+ */
+export function bossChancesForModel(data: unknown): unknown {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+  const value = data as Record<string, unknown>;
+  const rows = (list: unknown, shape: (row: Record<string, unknown>) => Record<string, unknown>) =>
+    Array.isArray(list) ? list.map((row) => (row && typeof row === "object" ? shape(row as Record<string, unknown>) : row)) : list;
+  const withChance = (row: Record<string, unknown>) => ({ ...row, spawnChance: chanceText(row.spawnChance) });
+  const out: Record<string, unknown> = { ...value };
+  if ("bosses" in value) {
+    out.bosses = rows(value.bosses, (boss) => ({
+      ...withChance(boss),
+      locations: rows(boss.locations, ({ chance, ...location }) => {
+        if (typeof chance !== "number") return location;
+        const perRaid = typeof boss.spawnChance === "number" ? { perRaid: percentText(boss.spawnChance * chance) } : {};
+        return { ...location, shareOfSpawns: percentText(chance), ...perRaid };
+      }),
+    }));
+  }
+  if ("bossElsewhere" in value) out.bossElsewhere = rows(value.bossElsewhere, withChance);
+  if ("mapBosses" in value) out.mapBosses = rows(value.mapBosses, withChance);
+  return out;
+}
+
 export interface ToolResult {
   /** What goes back to the model, as JSON text. */
   content: string;
@@ -693,9 +728,12 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       return weaponAndAmmo(session, a, repairs);
 
     case "map_details": {
-      const map = text(a.map, repairs);
-      if (!map) return fromOutcome(session, await read(session, "list_maps", {}), ["list_maps"]);
+      const rawMap = text(a.map, repairs);
       const boss = text(a.boss, repairs);
+      const anyMap = !rawMap || /^(any|all|any map|all maps)$/i.test(rawMap);
+      if (anyMap && !boss) return fromOutcome(session, await read(session, "list_maps", {}), ["list_maps"]);
+      // A boss lookup with no specific map (or "any") queries Customs so boss + bossElsewhere cover every map.
+      const map = anyMap ? "customs" : rawMap!;
       const sections = list(a.sections);
       const loot = list(a.loot).slice(0, 20);
       const args: Record<string, unknown> = { map, gameMode, ...(boss ? { boss } : {}) };
@@ -706,7 +744,10 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       }
       if (sections.length) args.sections = sections;
       else if (boss) args.sections = ["bosses"];
-      return fromOutcome(session, await read(session, "get_map_details", args), ["get_map_details"], { maxArray: 30 });
+      const outcome = await read(session, "get_map_details", args);
+      // The model reads percentages; the card reads the raw chances.
+      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 });
+      return outcome.ok ? { ...result, raw: outcome.data } : result;
     }
 
     case "lookup_term": {

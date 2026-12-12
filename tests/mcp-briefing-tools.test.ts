@@ -31,7 +31,7 @@ function briefingFixtures() {
     names[`extra${index}-name`] = `Extra Quest ${index}`;
   }
   const maps = fixtures.maps.data as { maps: Record<string, unknown>; mobs: Record<string, unknown> };
-  const plainMap = (normalizedName: string, bosses: unknown[]) => ({
+  const plainMap = (normalizedName: string, bosses: unknown[], extra: Record<string, unknown> = {}) => ({
     normalizedName,
     players: "8-12",
     raidDuration: 40,
@@ -42,13 +42,82 @@ function briefingFixtures() {
     locks: [],
     lootContainers: [],
     stationaryWeapons: [],
+    ...extra,
   });
+  const one = (mob: string, count = 1) => ({ mob, amount: [{ chance: 1, count }] });
+  const bossSpawn = (zoneName: string, x: number, y: number, z: number) => ({ zoneName, sides: ["savage"], categories: ["bot", "boss"], position: { x, y, z } });
   maps.maps.customs = plainMap("customs", [
-    { mob: "bossKnight", spawnChance: 0.25, spawnLocations: [{ name: "ZoneScavBase", chance: 1 }], escorts: [{ mob: "followerBigPipe", amount: [{ chance: 1, count: 1 }] }, { mob: "followerBirdEye", amount: [{ chance: 1, count: 1 }] }] },
+    { mob: "bossKnight", spawnChance: 0.25, spawnLocations: [{ name: "ZoneScavBase", chance: 1 }], escorts: [one("followerBigPipe"), one("followerBirdEye")] },
+    // PvE lists AI PMCs with the bosses.
+    { mob: "pmcUSEC", spawnChance: 0.8, spawnLocations: [], escorts: [one("pmcUSEC")] },
+    { mob: "pmcBEAR", spawnChance: 1, spawnLocations: [], escorts: [one("pmcBEAR")] },
   ]);
-  maps.maps.interchange = plainMap("interchange", [{ mob: "bossKilla", spawnChance: 0.33, spawnLocations: [{ name: "ZoneCenter", chance: 1 }] }]);
-  maps.mobs.bossKilla = { id: "bossKilla", name: "Killa" };
-  maps.mobs.bossKnight = { id: "bossKnight", name: "Knight" };
+  maps.maps.interchange = plainMap(
+    "interchange",
+    [
+      { mob: "bossKilla", spawnChance: 0.33, spawnLocations: [{ name: "ZoneCenter", chance: 0.4 }, { name: "ZoneIDEA", chance: 0.4 }, { name: "ZoneOLI", chance: 0.2 }] },
+      { mob: "bossTagilla", spawnChance: 0.35, spawnLocations: [{ name: "ZoneTagilla", chance: 1 }] },
+    ],
+    // Killa on the mall's first and second floors, Tagilla down in the garage.
+    {
+      spawns: [
+        bossSpawn("ZoneCenter", -27, 27, -2),
+        bossSpawn("ZoneIDEA", -66, 37, -276),
+        bossSpawn("ZoneTagilla", -155, 21.35, -176),
+        // Points on two floors give both.
+        bossSpawn("ZoneOLI", -84, 27, 78),
+        bossSpawn("ZoneOLI", -93, 37, 140),
+      ],
+    }
+  );
+  maps.maps.icebreaker = plainMap(
+    "icebreaker",
+    [
+      { mob: "bossKnight", spawnChance: 1, spawnLocations: [{ name: "BotZoneMash_t1", chance: 1 }], escorts: [one("ExUsec", 2)], spawnTime: 9999 },
+      { mob: "ExUsec", spawnChance: 1, spawnLocations: [{ name: "BotZoneFront", chance: 1 }], escorts: [one("ExUsec")] },
+    ],
+    { raidDuration: 50 }
+  );
+  maps.maps.terminal = plainMap(
+    "terminal",
+    [
+      { mob: "bossTagilla", spawnChance: 0.2, spawnLocations: [{ name: "Zone2ScavPort29", chance: 1 }], spawnTime: 5902 },
+      { mob: "PmcBot", spawnChance: 0.3, spawnLocations: [{ name: "Zone2ScavPort29", chance: 1 }], spawnTime: 120, spawnTrigger: "autoId_00000_D2_LEVER" },
+    ],
+    { raidDuration: 50 }
+  );
+  maps.maps.labyrinth = plainMap("the-labyrinth", [{ mob: "bossTagillaAgro", spawnChance: 1, spawnLocations: [], escorts: [one("bossKillaAgro")] }]);
+  maps.maps.nightFactory = plainMap("night-factory", [
+    { mob: "bossTagilla", spawnChance: 0.6, spawnLocations: [{ name: "BotZone", chance: 1 }] },
+    { mob: "sectantPriest", spawnChance: 0.08, spawnLocations: [{ name: "BotZone", chance: 1 }], escorts: [one("sectantWarrior", 3)] },
+  ]);
+  maps.maps.gz21 = plainMap("ground-zero-21", [{ mob: "sectantPriest", spawnChance: 0.02, spawnLocations: [{ name: "ZoneSandbox", chance: 1 }] }]);
+  Object.assign(maps.mobs, {
+    bossKilla: { id: "bossKilla", name: "Killa" },
+    bossKnight: { id: "bossKnight", name: "Knight" },
+    bossTagilla: { id: "bossTagilla", name: "Tagilla" },
+    bossTagillaAgro: { id: "bossTagillaAgro", name: "bossTagillaAgro" },
+    bossKillaAgro: { id: "bossKillaAgro", name: "bossKillaAgro" },
+    ExUsec: { id: "ExUsec", name: "ExUsec" },
+    PmcBot: { id: "PmcBot", name: "PmcBot" },
+    pmcUSEC: { id: "pmcUSEC", name: "USEC" },
+    pmcBEAR: { id: "pmcBEAR", name: "BEAR" },
+    sectantPriest: { id: "sectantPriest", name: "sectantPriest" },
+    sectantWarrior: { id: "sectantWarrior", name: "sectantWarrior" },
+  });
+  Object.assign(fixtures.maps_en.data, {
+    ZoneTagilla: "Tagilla",
+    ZoneIDEA: "IDEA",
+    BotZoneMash_t1: "Mash_t1",
+    BotZoneFront: "Front",
+    Zone2ScavPort29: "2ScavPort29",
+    ExUsec: "Rogue",
+    PmcBot: "Raider",
+    bossTagillaAgro: "Shadow of Tagilla",
+    bossKillaAgro: "Vengeful Killa",
+    sectantPriest: "Cultist Priest",
+    sectantWarrior: "Cultist Warrior",
+  });
   return fixtures;
 }
 
@@ -303,15 +372,98 @@ describe("get_map_details boss filter", () => {
     const knight = await agent("knight");
     const byEscort = await knight.call<{ bosses: { name: string; namedEscorts?: string[] }[]; bossElsewhere?: unknown; note: string }>("get_map_details", { map: "customs", boss: "Big Pipe", sections: ["extracts"] });
     expect(byEscort.bosses).toEqual([expect.objectContaining({ name: "Knight", namedEscorts: ["Big Pipe", "Birdeye"] })]);
-    expect(byEscort.bossElsewhere).toBeUndefined();
-    expect(byEscort.note).toMatch(/"Big Pipe" matched Knight on Customs/);
+    // Icebreaker's Knight comes with Rogues, not Big Pipe.
+    expect(byEscort.bossElsewhere).toEqual([]);
+    expect(byEscort.note).toBe('"Big Pipe" matched Knight on Customs. No other map has Knight in regular mode.');
 
     const fromElsewhere = await knight.call<{ bossElsewhere: { map: string; bossName: string }[] }>("get_map_details", { map: "interchange", boss: "BIRDEYE" });
     expect(fromElsewhere.bossElsewhere).toEqual([expect.objectContaining({ map: "customs", bossName: "Knight" })]);
 
     const onMap = await knight.call<{ bosses: { name: string }[]; note?: string }>("get_map_details", { map: "factory", boss: "Reshala" });
     expect(onMap.bosses.map((boss) => boss.name)).toEqual(["Reshala"]);
-    expect(onMap.note).toBeUndefined();
+    expect(onMap.note).toBe("No other map has Reshala in regular mode.");
+  });
+
+  it("lists the other maps a boss found here also spawns on, at this mode's chances", async () => {
+    const knight = await agent("knight");
+    const goons = await knight.call<{ bosses: { name: string }[]; bossElsewhere: { map: string; spawnChance: number }[]; note: string }>("get_map_details", { map: "icebreaker", boss: "Knight" });
+    expect(goons.bosses.map((boss) => boss.name)).toEqual(["Knight"]);
+    expect(goons.bossElsewhere).toEqual([expect.objectContaining({ map: "customs", spawnChance: 0.25 })]);
+    expect(goons.note).toBe("Also on: Customs (25%).");
+  });
+
+  it("reads Knight's escorts from each spawn: Rogues on Icebreaker are not the Goons", async () => {
+    const knight = await agent("knight");
+    type Row = { name: string; namedEscorts?: string[]; escortNames?: string[]; spawnTimeSeconds?: number; locations: { name: string }[] };
+    const icebreaker = await knight.call<{ bosses: Row[]; bossElsewhere?: { map: string; bossName: string }[] }>("get_map_details", { map: "icebreaker", boss: "Knight" });
+    expect(icebreaker.bosses).toEqual([expect.objectContaining({ name: "Knight", escorts: 2, escortNames: ["Rogue"], locations: [expect.objectContaining({ name: "Engine room" })] })]);
+    expect(icebreaker.bosses[0].namedEscorts).toBeUndefined();
+    // 9999 s is a placeholder past the 50-minute raid, not a spawn time.
+    expect(icebreaker.bosses[0].spawnTimeSeconds).toBeUndefined();
+
+    for (const query of ["Birdeye", "Goons"]) {
+      const goons = await knight.call<{ bosses: Row[]; bossElsewhere: { map: string; bossName: string; namedEscorts?: string[] }[] }>("get_map_details", { map: "icebreaker", boss: query });
+      expect(goons.bosses, query).toEqual([]);
+      expect(goons.bossElsewhere, query).toEqual([expect.objectContaining({ map: "customs", bossName: "Knight", namedEscorts: ["Big Pipe", "Birdeye"] })]);
+    }
+    // Knight himself is found on every map, Icebreaker included.
+    const everywhere = await knight.call<{ bossElsewhere: { map: string }[] }>("get_map_details", { map: "factory", boss: "Knight" });
+    expect(everywhere.bossElsewhere.map((row) => row.map)).toEqual(["icebreaker", "customs"]);
+  });
+
+  it("leaves AI PMCs out of the bosses", async () => {
+    const knight = await agent("knight");
+    const customs = await knight.call<{ bosses: { name: string }[] }>("get_map_details", { map: "customs", sections: ["bosses"] });
+    expect(customs.bosses.map((boss) => boss.name)).toEqual(["Knight"]);
+    const usec = await knight.call<{ bosses: unknown[]; bossElsewhere: unknown[] }>("get_map_details", { map: "customs", boss: "USEC" });
+    expect(usec.bosses).toEqual([]);
+    expect(usec.bossElsewhere).toEqual([]);
+  });
+
+  it("places bosses on their real floor and names Interchange's levels and zones", async () => {
+    const knight = await agent("knight");
+    const interchange = await knight.call<{ levels: string[]; bosses: { name: string; locations: { name: string; level?: string }[] }[] }>("get_map_details", { map: "interchange", sections: ["bosses"] });
+    expect(interchange.levels).toEqual(["Mall 2nd floor (map: 3rd Floor)", "Mall 1st floor (map: 2nd Floor)", "Ground / parking garage"]);
+    const killa = interchange.bosses.find((boss) => boss.name === "Killa")!;
+    expect(killa.locations.map((location) => location.level)).toEqual([
+      "Mall 1st floor (map: 2nd Floor)",
+      "Mall 2nd floor (map: 3rd Floor)",
+      "Mall 1st floor (map: 2nd Floor) / Mall 2nd floor (map: 3rd Floor)",
+    ]);
+    const tagilla = interchange.bosses.find((boss) => boss.name === "Tagilla")!;
+    expect(tagilla.locations).toEqual([expect.objectContaining({ name: "Parking garage below Goshan", level: "Ground / parking garage" })]);
+  });
+
+  it("cleans zone ids, triggers, and placeholder timers, and names Shadow of Tagilla's escort", async () => {
+    const knight = await agent("knight");
+    type Row = { name: string; spawnTimeSeconds?: number; trigger?: string; namedEscorts?: string[]; locations: { name: string }[] };
+    const terminal = await knight.call<{ bosses: Row[] }>("get_map_details", { map: "terminal", sections: ["bosses"] });
+    const tagilla = terminal.bosses.find((boss) => boss.name === "Tagilla")!;
+    expect(tagilla.locations[0].name).toBe("Scav Port");
+    expect(tagilla.spawnTimeSeconds).toBeUndefined();
+    const raider = terminal.bosses.find((boss) => boss.name === "Raider")!;
+    expect(raider).toMatchObject({ spawnTimeSeconds: 120, trigger: "D2 lever" });
+
+    const labyrinth = await knight.call<{ bosses: Row[] }>("get_map_details", { map: "labyrinth", sections: ["bosses"] });
+    expect(labyrinth.bosses).toEqual([expect.objectContaining({ name: "Shadow of Tagilla", namedEscorts: ["Vengeful Killa"] })]);
+    const vengeful = await knight.call<{ bosses: Row[]; note: string }>("get_map_details", { map: "labyrinth", boss: "Vengeful Killa" });
+    expect(vengeful.bosses.map((boss) => boss.name)).toEqual(["Shadow of Tagilla"]);
+  });
+
+  it("reads map variants (Night Factory, Ground Zero 21+) on their base map's layout", async () => {
+    const knight = await agent("knight");
+    const night = await knight.call<{ key: string; name: string; variantOf: string; url: string; bosses: { name: string; spawnChance: number }[] }>("get_map_details", { map: "night factory", sections: ["bosses"] });
+    expect(night).toMatchObject({ key: "factory", name: "Night Factory", variantOf: "Factory", url: "http://localhost/maps/factory" });
+    expect(night.bosses.map((boss) => [boss.name, boss.spawnChance])).toEqual([["Tagilla", 0.6], ["Cultist Priest", 0.08]]);
+
+    const gz = await knight.call<{ name: string }>("get_map_details", { map: "Ground Zero 21+", sections: ["bosses"] });
+    expect(gz.name).toBe("Ground Zero 21+");
+
+    const priest = await knight.call<{ bossElsewhere: { map: string; mapName: string; url: string; spawnChance: number }[] }>("get_map_details", { map: "customs", boss: "Cultist Priest" });
+    expect(priest.bossElsewhere).toEqual([
+      expect.objectContaining({ map: "night-factory", mapName: "Night Factory", url: "http://localhost/maps/factory", spawnChance: 0.08 }),
+      expect.objectContaining({ map: "ground-zero-21", mapName: "Ground Zero 21+", url: "http://localhost/maps/ground-zero", spawnChance: 0.02 }),
+    ]);
   });
 
   it("matches boss names, escorts, and aliases case-insensitively", () => {
@@ -321,6 +473,10 @@ describe("get_map_details boss filter", () => {
     expect(bossMatches("Killa", "kill")).toBe(true);
     expect(bossMatches("Killa", "Tagilla")).toBe(false);
     expect(bossMatches("Tagilla", "Killa")).toBe(false);
+    // With a spawn row's escorts, only those name the boss.
+    expect(bossMatches("Knight", "Birdeye", [])).toBe(false);
+    expect(bossMatches("Knight", "Goons", [])).toBe(false);
+    expect(bossMatches("Knight", "Goons", ["Big Pipe", "Birdeye"])).toBe(true);
   });
 });
 

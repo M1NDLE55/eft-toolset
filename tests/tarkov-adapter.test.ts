@@ -623,6 +623,7 @@ describe("Tarkov JSON adapter", () => {
           { zone: "ZoneDormitory", name: "Dorms", chance: 0.5 },
         ],
         escorts: 4,
+        escortKinds: [{ mob: "followerBully", name: "Follower bully" }],
         spawnTimeSeconds: null,
         trigger: null,
       },

@@ -459,7 +459,7 @@ export const getMapDetailsOutput = result({
   ).optional(),
   bossElsewhere: list(object({ map: text, mapName: text, url: text, bossName: text, spawnChance: num, escorts: num }))
     .optional()
-    .describe("With boss, when it doesn't spawn here: the maps it does."),
+    .describe("With boss: the other maps it spawns on."),
   mapBosses: list(object({ name: text, spawnChance: num })).optional().describe("With boss, when it doesn't spawn here: the bosses that do."),
   note: text.optional(),
   areas: named({ source: maybeText }),

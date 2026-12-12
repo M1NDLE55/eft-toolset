@@ -21,6 +21,35 @@ export const MAX_WIKI_CONTENT_CHARS = 12_000;
 // Pages up to this long come back whole; longer ones as their introduction and section list.
 export const WHOLE_PAGE_CHARS = 4_000;
 const MAX_SECTIONS = 20;
+// A summary adds a character page's Biography, Trivia and the like while it stays this short.
+export const SUMMARY_CHARS = 3_500;
+/** Sections a summary adds after the introduction, in order: lore first, then where to find them. */
+const SUMMARY_HEADINGS = ["biography", "background", "description", "trivia", "location", "bosses"];
+// An inline heading's text (in a tab or template the page's own headings miss) is cut at this length.
+const MAX_INLINE_CHARS = 6_000;
+
+/**
+ * Common names the wiki has no page or redirect for, as "Title" or "Title#Section". Keys are
+ * normalized titles.
+ */
+const WIKI_ALIASES: Record<string, string> = {
+  goons: "Knight",
+  "the goons": "Knight",
+  "pmc karma": "Karma",
+  pve: "Game modes#PvE and PvE Co-op game mode",
+  "pve mode": "Game modes#PvE and PvE Co-op game mode",
+  seasonal: "Game modes#Seasonal PvP game mode",
+  "seasonal pvp": "Game modes#Seasonal PvP game mode",
+  "seasonal mode": "Game modes#Seasonal PvP game mode",
+  "ground zero 21": "Ground Zero",
+  "ground zero 21+": "Ground Zero",
+};
+
+/** The page an alias stands for, as [title, fragment], or null. */
+export function wikiAlias(title: string): [string, string | undefined] | null {
+  const target = WIKI_ALIASES[title.trim().toLowerCase().replace(/\s+/g, " ")];
+  return target ? splitFragment(target) : null;
+}
 
 const LEFT_OUT: Record<string, { page: string; instead?: string }> = {
   weapon: {
@@ -49,10 +78,13 @@ export function registerWikiTools(server: McpServer, context: ToolContext) {
     },
     async ({ page, sections }) => {
       const link = parseWikiLink(page);
-      const [title, fragment] = link ? [link.title, link.fragment] : splitFragment(page);
+      const [asked, askedFragment] = link ? [link.title, link.fragment] : splitFragment(page);
+      const alias = wikiAlias(asked);
+      const [title, fragment] = alias ? [alias[0], askedFragment ?? alias[1]] : [asked, askedFragment];
       const date = (await wikiSnapshotDate()).slice(0, 10);
 
-      const wiki = isPossibleTitle(title) ? await findWikiPage(title) : null;
+      const found = isPossibleTitle(title) ? await findWikiPage(title) : null;
+      const wiki = found && alias ? { ...found, redirectedFrom: asked.trim() } : found;
       if (!wiki) {
         const [candidates, leftOut] = await Promise.all([searchWiki(title || page), findLeftOutPage(title || page)]);
         const about = leftOut ? LEFT_OUT[leftOut.kind] : undefined;
@@ -77,15 +109,27 @@ export function registerWikiTools(server: McpServer, context: ToolContext) {
       }
 
       const all = pageSections(wiki.page);
-      const wanted = sections ?? (fragment ? [fragment] : wiki.redirectFragment ? [wiki.redirectFragment] : undefined);
       const whole = all.reduce((total, section) => total + section.text.length, 0) <= WHOLE_PAGE_CHARS;
-      const { chosen, missing } = wanted
-        ? selectSections(all, wanted)
-        : { chosen: whole ? all.map((_, index) => index) : summary(all), missing: [] };
-      const { content, truncatedIn } = assemble(all, chosen);
       const notes: string[] = [];
+      let wanted = sections ?? (fragment ? [fragment] : undefined);
+      let inline: { heading: string; text: string } | null = null;
+      if (!wanted && wiki.redirectedFrom) {
+        // A redirect's own title names its subject best ("Cultist Circle" in Hideout#Modules), then its fragment.
+        const target = redirectTarget(all, [wiki.redirectedFrom, wiki.redirectFragment]);
+        if (typeof target === "string") wanted = [target];
+        else if (target) inline = target;
+        else if (wiki.redirectFragment) notes.push(`"${wiki.redirectedFrom}" points at a section this page lacks, so this is the page's summary.`);
+      }
+      const { chosen, missing } = inline
+        ? { chosen: [], missing: [] }
+        : wanted
+          ? selectSections(all, wanted)
+          : { chosen: whole ? all.map((_, index) => index) : summary(all), missing: [] };
+      const { content, truncatedIn } = inline
+        ? { content: inline.text, truncatedIn: null }
+        : assemble(all, chosen);
       if (missing.length > 0) notes.push(`No section matches ${missing.map((name) => `"${name}"`).join(", ")}; see sections.`);
-      if (!wanted && !whole) notes.push("This is the start of the page. Ask for sections by heading for the rest.");
+      if (!inline && !wanted && !whole) notes.push("This is the page's summary. Ask for other sections by heading.");
       if (truncatedIn !== null) {
         notes.push(
           `Content was cut at ${MAX_WIKI_CONTENT_CHARS.toLocaleString("en-US")} characters, in "${truncatedIn}". Ask for later sections by heading.`
@@ -118,13 +162,78 @@ function pageSections(page: WikiPageRecord): WikiSection[] {
   return [{ heading: INTRODUCTION, level: 1, text: fields }, ...page.sections];
 }
 
-function summary(all: WikiSection[]) {
+/** A section and its subsections, as indexes. */
+function withSubsections(all: WikiSection[], start: number) {
+  const chosen = [start];
+  if (isIntroduction(all[start])) return chosen;
+  for (let index = start + 1; index < all.length && all[index].level > all[start].level; index += 1) chosen.push(index);
+  return chosen;
+}
+
+/**
+ * The introduction, then a character or location page's Biography, Description, Trivia,
+ * Location, and Bosses while they fit in SUMMARY_CHARS (Biography always), so one call gives
+ * the lore. Other pages start with their first section.
+ */
+export function summary(all: WikiSection[]) {
   const first = all.findIndex((section) => section.text);
   if (first < 0) return [];
-  if (isIntroduction(all[first])) return [first];
-  const chosen = [first];
-  for (let index = first + 1; index < all.length && all[index].level > all[first].level; index += 1) chosen.push(index);
-  return chosen;
+  const chosen = withSubsections(all, first);
+  if (!isIntroduction(all[first])) return chosen;
+  const size = (indexes: number[]) => indexes.reduce((total, index) => total + all[index].text.length, 0);
+  let total = size(chosen);
+  for (const name of SUMMARY_HEADINGS) {
+    const start = all.findIndex((section, index) => index !== first && section.level === 2 && normalize(section.heading) === name);
+    if (start < 0) continue;
+    const part = withSubsections(all, start).filter((index) => !chosen.includes(index));
+    const added = size(part);
+    if (added === 0 || (name !== "biography" && total + added > SUMMARY_CHARS)) continue;
+    chosen.push(...part);
+    total += added;
+  }
+  return chosen.toSorted((a, b) => a - b);
+}
+
+/**
+ * Where a redirect should land: the heading named like the redirect's title or else its fragment
+ * (returned as that heading), else the text under an inline heading of that name (in a tab
+ * or template), else null.
+ */
+function redirectTarget(all: WikiSection[], names: (string | undefined)[]): string | { heading: string; text: string } | null {
+  const wanted = names.filter((name): name is string => Boolean(name?.trim()));
+  for (const name of wanted) {
+    const target = normalize(name);
+    const section = all.find((entry) => !isIntroduction(entry) && normalize(entry.heading) === target);
+    if (section) return section.heading;
+  }
+  for (const name of wanted) {
+    const text = inlineSection(all, name);
+    if (text) return { heading: name, text };
+  }
+  return null;
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Text under "===Name===" left inside a section (tabs and templates keep their headings as text),
+ * up to the next heading at its level or above.
+ */
+export function inlineSection(all: WikiSection[], name: string): string | null {
+  const heading = new RegExp(`(={2,6})[ \\t]*${escapeRegExp(name.trim())}[ \\t]*\\1`, "i");
+  for (const section of all) {
+    const match = heading.exec(section.text);
+    if (!match) continue;
+    const level = match[1].length;
+    const rest = section.text.slice(match.index + match[0].length);
+    const next = new RegExp(`(?:^|[\\n;]\\s*)={2,${level}}[^=\\n]+={2,${level}}(?!=)`).exec(rest);
+    const body = (next ? rest.slice(0, next.index) : rest).replace(/^[\s;]+/, "").trimEnd();
+    const text = `${"#".repeat(level)} ${name.trim()}\n${body}`;
+    return text.length > MAX_INLINE_CHARS ? `${text.slice(0, MAX_INLINE_CHARS).trimEnd()}…` : text;
+  }
+  return null;
 }
 
 function credit(page: WikiPageRecord, date: string) {

@@ -1189,6 +1189,7 @@ describe("MCP endpoint", () => {
           { name: "Dorms", chance: 0.5 },
         ],
         escorts: 4,
+        escortNames: ["Follower bully"],
       },
     ]);
     expect(details.data.spawnZones).toContainEqual({

@@ -162,6 +162,101 @@ describe("lookupTerm", () => {
     expect(lookupTerm("ps I love you").match).not.toBe("mentions");
   });
 
+  it("resolves multi-word names to their own entry, not the shorter name inside them", () => {
+    const expected: [string, string, string?][] = [
+      ["Shadow of Tagilla", "Shadow of Tagilla", "boss"],
+      ["Minotaur", "Shadow of Tagilla", "boss"],
+      ["Vengeful Killa", "Vengeful Killa", "boss"],
+      ["Cultist Priest", "Cultist Priest", "boss"],
+      ["Priest", "Cultist Priest", "boss"],
+      ["Cultist Circle", "Cultist Circle", "mechanic"],
+      ["PMC karma", "PMC karma", "mechanic"],
+      ["Scav karma", "Scav karma", "mechanic"],
+      ["Ground Zero 21+", "Ground Zero 21+", "map"],
+      ["GZ 21+", "Ground Zero 21+", "map"],
+      ["The Lab (Dark)", "The Lab (Dark)", "map"],
+      ["Dark Lab", "The Lab (Dark)", "map"],
+      ["Seasonal PvP", "Seasonal PvP", "mechanic"],
+      ["PvP Season", "Seasonal PvP", "mechanic"],
+      ["PvP", "PvP", "mechanic"],
+      ["PvE", "PvE", "mechanic"],
+      ["Black Division", "Black Division", "slang"],
+      ["The Wedge", "The Wedge", "boss"],
+      ["Wedge", "The Wedge", "boss"],
+      ["Sniper Scav", "Sniper Scav", "slang"],
+      ["Encoded DSP", "Encoded DSP", "item"],
+      ["DSP", "Encoded DSP", "item"],
+      ["Digital secure DSP radio transmitter", "Encoded DSP", "item"],
+      ["Sacred Amulet", "Sacred Amulet", "item"],
+      ["Tagged and Cursed", "Tagged and Cursed", "mechanic"],
+      ["Labrys", "The Labyrinth", "map"],
+      ["Tagilla", "Tagilla", "boss"],
+      ["Killa", "Killa", "boss"],
+      ["Cultist", "Cultist", "slang"],
+      ["PMC", "PMC", "slang"],
+    ];
+    for (const [query, term, category] of expected) {
+      const { match, entry } = only(query);
+      expect(match, query).toBe("exact");
+      expect(entry, query).toMatchObject({ term, ...(category ? { category } : {}) });
+    }
+
+    // Plain "karma" could mean either system, so both come back.
+    const karma = lookupTerm("karma");
+    expect(karma.match).toBe("exact");
+    expect(karma.entries.map((entry) => entry.term).toSorted()).toEqual(["PMC karma", "Scav karma"]);
+
+    // Inside a message, the longest name wins too.
+    const message = lookupTerm("is the shadow of tagilla or vengeful killa worse than the cultist priest?");
+    expect(message.match).toBe("mentions");
+    expect(message.entries.map((entry) => entry.term)).toEqual(["Shadow of Tagilla", "Vengeful Killa", "Cultist Priest"]);
+  });
+
+  it("keeps boss, faction, map and mechanic facts current with the wiki", () => {
+    const meaning = (term: string, category?: string) =>
+      GLOSSARY.find((entry) => entry.term === term && (!category || entry.category === category))!.meaning;
+
+    expect(meaning("Shadow of Tagilla")).toMatch(/Labyrinth/);
+    expect(meaning("Shadow of Tagilla")).toMatch(/spawns Vengeful Killa/);
+    expect(meaning("Vengeful Killa")).toMatch(/after Shadow of Tagilla is killed/);
+    expect(meaning("Cultist Priest")).toMatch(/22:00 and 7:00/);
+    expect(meaning("Cultist Priest")).toMatch(/Ground Zero 21\+/);
+    expect(meaning("Cultist Priest")).toMatch(/poisoned/);
+    expect(meaning("Cultist Priest")).toMatch(/thermal/);
+    expect(meaning("Cultist", "slang")).not.toMatch(/marked rooms/);
+    expect(meaning("Cultist Circle")).toMatch(/up to 5 items/);
+    expect(meaning("PMC karma")).toMatch(/Partisan/);
+    expect(meaning("Scav karma")).toMatch(/-5.*BTR Driver refuses/);
+    expect(meaning("BTR Driver")).toMatch(/Scav karma of -5/);
+    expect(meaning("Black Division")).toMatch(/Icebreaker and Terminal/);
+    expect(meaning("The Wedge")).toMatch(/level 3 of Icebreaker/);
+    expect(meaning("Tagged and Cursed")).toMatch(/150 m/);
+    expect(meaning("Encoded DSP")).toMatch(/Claymores/);
+    expect(meaning("Sacred Amulet")).toMatch(/Cultists don't attack/);
+    expect(meaning("Seasonal PvP")).toMatch(/four to six months/);
+    expect(meaning("Wipe")).not.toMatch(/periodic full reset/);
+    expect(meaning("Wipe")).toMatch(/Seasonal PvP/);
+
+    expect(meaning("Terminal", "map")).toMatch(/only one of five bosses spawns each raid/);
+    expect(meaning("Terminal", "map")).not.toMatch(/several bosses/);
+    expect(meaning("Interchange", "map")).toMatch(/Tagilla .*parking garage below Goshan/);
+    expect(meaning("The Labyrinth", "map")).toMatch(/Shadow of Tagilla.*Vengeful Killa/);
+    expect(meaning("Shoreline", "map")).toMatch(/Sanitar/);
+    expect(meaning("Rogue", "slang")).not.toMatch(/USEC players/);
+    expect(meaning("Partisan")).toMatch(/tripwires/);
+    expect(meaning("Partisan")).toMatch(/low-karma PMCs/);
+    expect(meaning("Kollontay")).toMatch(/baton.*jam/);
+    expect(meaning("Sanitar")).toMatch(/TerraGroup Labs/);
+    expect(meaning("Kaban")).toMatch(/LexOs.*Claymores/);
+    expect(meaning("Lightkeeper")).toMatch(/encoded DSP/);
+    expect(meaning("Zryachiy")).toMatch(/encoded DSP/);
+    // tarkov.dev's trader prices still list Therapist as a dogtag buyer.
+    expect(meaning("Therapist")).toMatch(/buys dogtags/);
+    // The Killa and Tagilla brothers wording stays.
+    expect(meaning("Killa")).toMatch(/Tagilla's older brother/);
+    expect(meaning("Tagilla")).toMatch(/Killa's younger brother/);
+  });
+
   it("suggests close names when nothing matches", () => {
     const result = lookupTerm("Big Rad House");
     expect(result.match).toBe("none");

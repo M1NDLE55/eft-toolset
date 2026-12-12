@@ -29,16 +29,79 @@ const MAP_ALIASES: Record<string, string> = {
   labyrinth: "the-labyrinth",
   streets: "streets-of-tarkov",
   gz: "ground-zero",
-  "ground zero 21": "ground-zero",
   ib: "icebreaker",
 };
+
+/**
+ * Maps tarkov.dev lists separately that share another map's layout: their own bosses and
+ * extracts, drawn on the base map.
+ */
+export interface MapVariant {
+  /** tarkov.dev's key for the variant's data. */
+  key: string;
+  name: string;
+  /** The map whose layout, tiles, and page it uses. */
+  base: string;
+  aliases: readonly string[];
+}
+
+export const MAP_VARIANTS: readonly MapVariant[] = [
+  { key: "night-factory", name: "Night Factory", base: "factory", aliases: ["night factory", "factory night", "nightfactory", "factory at night"] },
+  {
+    key: "ground-zero-21",
+    name: "Ground Zero 21+",
+    base: "ground-zero",
+    aliases: ["ground zero 21", "ground zero 21+", "groundzero 21", "gz 21", "gz21", "gz 21+", "gz21+", "ground zero high level", "high level ground zero"],
+  },
+  {
+    key: "the-lab-dark",
+    name: "The Lab (Dark)",
+    base: "the-lab",
+    aliases: ["the lab dark", "lab dark", "labs dark", "dark lab", "dark labs", "the lab (dark)", "lab (dark)", "labs (dark)"],
+  },
+];
+
+function variantKey(reference: string) {
+  return normalizeText(reference).replace(/^the\s+/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** A map variant named by its key, name, or a common name such as "night factory" or "gz 21+". */
+export function findMapVariant(reference: string): MapVariant | null {
+  const needle = variantKey(reference);
+  return (
+    MAP_VARIANTS.find(
+      (variant) =>
+        variant.key === reference.trim() ||
+        variantKey(variant.key) === needle ||
+        variantKey(variant.name) === needle ||
+        variant.aliases.some((alias) => variantKey(alias) === needle)
+    ) ?? null
+  );
+}
+
+/**
+ * The data a map reference reads: a variant's own key and name with its base map's layout, or
+ * the map itself.
+ */
+export function resolveMapData(reference: string): { config: MapConfig; dataKey: string; name: string; variant: MapVariant | null } {
+  const variant = findMapVariant(reference);
+  if (variant) {
+    const config = mapConfigs.find((candidate) => candidate.key === variant.base)!;
+    return { config, dataKey: variant.key, name: variant.name, variant };
+  }
+  const config = resolveMap(reference);
+  return { config, dataKey: config.key, name: config.name, variant: null };
+}
+
 const NEAREST_PLACE_METERS = 30;
 const SPAWN_CLUSTER_METERS = 40;
 const SPAWN_LANDMARK_METERS = 150;
 const SPAWN_MERGE_METERS = 150;
 
-/** Finds a map by key, name, or common short name such as "labs" or "streets". */
+/** Finds a map by key, name, or common short name such as "labs" or "streets"; a variant finds its base map. */
 export function resolveMap(reference: string): MapConfig {
+  const variant = findMapVariant(reference);
+  if (variant) return mapConfigs.find((config) => config.key === variant.base)!;
   const needle = normalizeText(reference).replace(/^the\s+/, "");
   const alias = MAP_ALIASES[needle];
   if (alias) return mapConfigs.find((config) => config.key === alias)!;

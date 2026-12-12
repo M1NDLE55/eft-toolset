@@ -5907,7 +5907,7 @@
       "GZ"
     ],
     "category": "map",
-    "meaning": "Central city map that contains the TerraGroup main building.",
+    "meaning": "Central city map that contains the TerraGroup main building. Matchmaking is split into a beginner queue (below level 21) and Ground Zero 21+ for experienced players.",
     "map": "ground-zero",
     "source": "https://escapefromtarkov.fandom.com/wiki/Ground_Zero"
   },
@@ -5917,7 +5917,7 @@
       "IB"
     ],
     "category": "map",
-    "meaning": "Ship-based map where Knight appears with Rogue guards on level 0.",
+    "meaning": "Ship-based map on Paradigm Shipping's nuclear icebreaker \"Boreas\" in the Gulf of Finland. Knight appears with Rogue guards on level 0, Rogues hold levels 0 and 1, Black Division operatives patrol the ship, and The Wedge holds the gym on level 3.",
     "map": "icebreaker",
     "source": "https://escapefromtarkov.fandom.com/wiki/Icebreaker"
   },
@@ -5925,7 +5925,7 @@
     "term": "Interchange",
     "aliases": [],
     "category": "map",
-    "meaning": "Map centred on the ULTRA shopping mall; Killa spawns in its stores.",
+    "meaning": "Map centred on the ULTRA shopping mall. Killa roams the mall's IDEA, OLI and Goshan stores and its central stores, and his brother Tagilla spawns in the underground parking garage below Goshan.",
     "map": "interchange",
     "source": "https://escapefromtarkov.fandom.com/wiki/Interchange"
   },
@@ -5949,7 +5949,7 @@
     "term": "Shoreline",
     "aliases": [],
     "category": "map",
-    "meaning": "Coastal resort map with a port, pier and cottages.",
+    "meaning": "Coastal map with a port, pier, cottages and the Azure Coast health resort, under which lies The Labyrinth. Sanitar and his 2-4 guards hold the port/pier area and the cottages, Cultists can appear at night, and transits lead on to Terminal, The Labyrinth, Icebreaker and Lighthouse.",
     "map": "shoreline",
     "source": "https://escapefromtarkov.fandom.com/wiki/Shoreline"
   },
@@ -5967,7 +5967,7 @@
     "term": "Terminal",
     "aliases": [],
     "category": "map",
-    "meaning": "Port map whose medium container ship berths area hosts several bosses per raid.",
+    "meaning": "Port map held by the Russian army, entered only by transiting from Shoreline between 21:00 and 6:00 with an access item; whether you die or extract, your character returns as it was before entering, minus the access item. Black Division operatives patrol it, and only one of five bosses spawns each raid, in the medium container ship berths area: Glukhar, Killa, Reshala, Sanitar or Tagilla.",
     "map": "terminal",
     "source": "https://escapefromtarkov.fandom.com/wiki/Terminal"
   },
@@ -5978,17 +5978,18 @@
       "Lab"
     ],
     "category": "map",
-    "meaning": "Underground TerraGroup Labs facility; the wiki lists entry as requiring a TerraGroup Labs access keycard, and insured items are not returned.",
+    "meaning": "Underground TerraGroup Labs facility; the wiki lists entry as requiring a TerraGroup Labs access keycard, and insured items are not returned. Scav Raiders defend it, replaced by Black Division in Seasonal PvP; see The Lab (Dark) for the darkened version.",
     "map": "the-lab",
     "source": "https://escapefromtarkov.fandom.com/wiki/The_Lab"
   },
   {
     "term": "The Labyrinth",
     "aliases": [
-      "Labyrinth"
+      "Labyrinth",
+      "Labrys"
     ],
     "category": "map",
-    "meaning": "Underground story-chapter location beneath the health resort.",
+    "meaning": "Underground story-chapter location, a fortified Knossos LLC facility beneath Shoreline's health resort. It is entered only by transiting from Shoreline with a Labrys access keycard, from the basement of the resort's west wing (which needs the Knossos LLC facility key). Shadow of Tagilla spawns every raid and can be anywhere; Vengeful Killa appears once he is killed.",
     "map": "the-labyrinth",
     "source": "https://escapefromtarkov.fandom.com/wiki/The_Labyrinth"
   },
@@ -5999,6 +6000,28 @@
     "meaning": "Forest map around the Priozersk nature reserve, with a sawmill by the south lake where Shturman spawns.",
     "map": "woods",
     "source": "https://escapefromtarkov.fandom.com/wiki/Woods"
+  },
+  {
+    "term": "Ground Zero 21+",
+    "aliases": [
+      "GZ 21+",
+      "Ground Zero (Level 21+)"
+    ],
+    "category": "map",
+    "meaning": "The experienced-player queue for Ground Zero: PMCs of level 21 and up, with groups matched by their highest-level member. Compared with the beginner queue it has 9-12 players instead of 9-10, a chance of rare loot, harder Scavs, and Cultists: a Cultist Priest with 3-4 warriors who can be anywhere. In Seasonal PvP, Black Division operatives roam it too.",
+    "map": "ground-zero",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Ground_Zero"
+  },
+  {
+    "term": "The Lab (Dark)",
+    "aliases": [
+      "Dark Lab",
+      "Lab (Dark)"
+    ],
+    "category": "map",
+    "meaning": "The darkened variant of The Lab, a separate map in tarkov.dev's data. It arrived with the Blackout event (14 July 2026): all lights are off and The Wedge and Black Division operatives spawn alongside Scav Raiders, The Wedge carrying the Admin's key. During the event the Parking Gate and Hangar Gate extracts first had to be activated in the system admin's office, where that raid's keypad code is found. tarkov.dev gives The Wedge (Labs) a 33% chance in PvP and 100% in PvE.",
+    "map": "the-lab",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Events"
   },
   {
     "term": "Big Pipe",
@@ -6025,7 +6048,7 @@
     "term": "Partisan",
     "aliases": [],
     "category": "boss",
-    "meaning": "Solo boss who sets traps and tripwires; wiki says he can be expected on Customs, Woods, Shoreline and Lighthouse.",
+    "meaning": "Solo boss who can appear anywhere on Customs, Woods, Shoreline and Lighthouse. He scouts and plants tripwires and traps before fighting, lures players into them, moves with quieter footsteps and tracks targets across the map, and never sets off tripwires, his own or players'. In PvP he is more likely to join raids with low-karma PMCs, such as those who camp in foliage or kill their own group, and hunts them down. Killing him as a Scav has no Scav karma penalty.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Partisan"
   },
   {
@@ -6066,7 +6089,7 @@
     "term": "Zryachiy",
     "aliases": [],
     "category": "boss",
-    "meaning": "Cultist boss who guards the Lighthouse island peninsula; he will not shoot players carrying an encoded DSP radio unless provoked.",
+    "meaning": "Cultist boss who guards the Lighthouse peninsula and the Claymore-lined bridge to Lightkeeper. He and his followers will not shoot players carrying an encoded DSP radio transmitter unless provoked (getting too close counts), and harming them decodes the transmitter.",
     "map": "lighthouse",
     "source": "https://escapefromtarkov.fandom.com/wiki/Zryachiy"
   },
@@ -6082,7 +6105,7 @@
     "term": "Sanitar",
     "aliases": [],
     "category": "boss",
-    "meaning": "Shoreline boss with 2-4 followers at the port/pier and cottages; also spawns on Terminal.",
+    "meaning": "Former key researcher at TerraGroup Labs who stayed behind when the staff evacuated. Shoreline boss with 2-4 guards at the port/pier area and near the cottages, and one of the five possible bosses on Terminal. He carries plenty of meds and breaks off mid-fight to heal or inject himself, and drops meds for friendly Scavs while roaming.",
     "map": "shoreline",
     "source": "https://escapefromtarkov.fandom.com/wiki/Sanitar"
   },
@@ -6090,7 +6113,7 @@
     "term": "Kaban",
     "aliases": [],
     "category": "boss",
-    "meaning": "Scav boss who holds the LexOs car dealership on Streets of Tarkov with bodyguards Basmach and Gus and snipers.",
+    "meaning": "Scav boss who holds the LexOs car dealership on Streets of Tarkov, which is riddled with Claymores. Bodyguards Basmach and Gus stay near him, guards patrol the compound, 2-3 snipers watch from the rooftops, and AGS-30 grenade launchers in the watchtowers and NSV machine guns cover the entrances.",
     "map": "streets-of-tarkov",
     "source": "https://escapefromtarkov.fandom.com/wiki/Kaban"
   },
@@ -6098,7 +6121,7 @@
     "term": "Kollontay",
     "aliases": [],
     "category": "boss",
-    "meaning": "Scav boss with 4 followers who holds the Klimov mall and the MVD academy on Streets of Tarkov.",
+    "meaning": "Scav boss with 4 followers who holds the Klimov mall and the MVD academy on Streets of Tarkov. While he holds his PR-Taran police baton, players' weapons near him jam, and he draws it and charges anyone who gets too close, even around corners.",
     "map": "streets-of-tarkov",
     "source": "https://escapefromtarkov.fandom.com/wiki/Kollontay"
   },
@@ -6114,12 +6137,51 @@
     "source": "https://escapefromtarkov.fandom.com/wiki/Shturman"
   },
   {
+    "term": "Shadow of Tagilla",
+    "aliases": [
+      "Minotaur",
+      "Shadow of Tagila"
+    ],
+    "category": "boss",
+    "map": "the-labyrinth",
+    "meaning": "Boss of The Labyrinth, the bunker beneath Shoreline's health resort, who spawns every raid and can be anywhere on the small map. He charges with the Chained Labrys (it and his ZABEY mask can't be looted) and switches to a Saiga-12K or AK-12 at range; he is immune to explosive damage and doesn't set off tripwires. Killing him spawns Vengeful Killa, and the quest Indisputable Authority needs him dead.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Shadow_of_Tagilla"
+  },
+  {
+    "term": "Vengeful Killa",
+    "aliases": [],
+    "category": "boss",
+    "map": "the-labyrinth",
+    "meaning": "Killa's Labyrinth version, who appears in The Labyrinth after Shadow of Tagilla is killed. He suppresses with an RPK-16 or other automatic weapon while moving from cover to cover, then pushes for the kill, wearing the Killa Edition Maska helmet and face shield and 6B13 M armor.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Vengeful_Killa"
+  },
+  {
+    "term": "Cultist Priest",
+    "aliases": [
+      "Priest",
+      "Zhrets"
+    ],
+    "category": "boss",
+    "meaning": "Leader of a Cultist squad of 2-4 warriors, who appear only between 22:00 and 7:00 on Night Factory, Customs, Woods, Shoreline and Ground Zero 21+. Cultists lie prone in ambush, move with quieter footsteps, run cold (28 °C) on thermal sights and stab with poisoned cultist knives whose Unknown toxin needs xTG-12 or Perfotoran. With his warriors dead, the priest drops a grenade at his feet when a player gets close. He can carry any key or keycard.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Cultists"
+  },
+  {
+    "term": "The Wedge",
+    "aliases": [
+      "Wedge"
+    ],
+    "category": "boss",
+    "map": "icebreaker",
+    "meaning": "Black Division boss, a former British SAS member called Thomas, who holds the gym on level 3 of Icebreaker. His guards scale with the raid: 3 with one player, 4 with two, 6 with three. A Labs version of him spawns in The Lab (Dark). The quest A Wedge Between Us needs his plate carrier and 4 of his guards killed.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/The_Wedge"
+  },
+  {
     "term": "BTR Driver",
     "aliases": [
       "BTR"
     ],
     "category": "trader",
-    "meaning": "In-raid service trader on the BTR armoured vehicle, which runs routes on Lighthouse, Streets of Tarkov and Woods.",
+    "meaning": "In-raid service trader on the BTR armoured vehicle, which runs routes on Lighthouse, Streets of Tarkov and Woods, offering taxi rides, covering fire and item extraction to up to 4 passengers. At a Scav karma of -5 he refuses entry and no longer offers his services.",
     "source": "https://escapefromtarkov.fandom.com/wiki/BTR_Driver"
   },
   {
@@ -6140,7 +6202,7 @@
     "term": "Lightkeeper",
     "aliases": [],
     "category": "trader",
-    "meaning": "In-raid trader in a locked area on the Lighthouse island, guarded by Zryachiy; each raid visit is limited to 10 minutes.",
+    "meaning": "In-raid trader at the lighthouse on Lighthouse's peninsula. The bridge to it is guarded by Zryachiy and full of Claymores, so you need an encoded DSP radio transmitter, which deactivates the Claymores and keeps Zryachiy from shooting. Each raid visit is limited to 10 minutes; he sells the Sacred Amulet and Rogue and Zryachiy support.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Lightkeeper"
   },
   {
@@ -6199,7 +6261,7 @@
       "Thera"
     ],
     "category": "trader",
-    "meaning": "Head of the Trauma Care Department; sells meds, provisions, keys and storage containers, and buys dogtags.",
+    "meaning": "Head of the Trauma Care Department; sells meds, provisions, keys, storage containers and maps, and buys dogtags.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Therapist"
   },
   {
@@ -8175,6 +8237,47 @@
     ]
   },
   {
+    "term": "Encoded DSP",
+    "aliases": [
+      "DSP",
+      "Digital secure DSP radio transmitter",
+      "Encoded DSP radio transmitter"
+    ],
+    "category": "item",
+    "map": "lighthouse",
+    "meaning": "An encoded Digital secure DSP radio transmitter. With it on you on Lighthouse, it deactivates the Claymores on the bridge to Lightkeeper and stops Zryachiy and his followers shooting you unless provoked. Harming Zryachiy, his followers or a PMC acquainted with Lightkeeper on the lighthouse premises decodes it. The questline to get one starts with To the Light - Trust but Verify.",
+    "items": [
+      "Digital secure DSP radio transmitter"
+    ],
+    "source": "https://escapefromtarkov.fandom.com/wiki/Lighthouse",
+    "itemRefs": [
+      {
+        "id": "62e910aaf957f2915e0a5e36",
+        "name": "Digital secure DSP radio transmitter",
+        "slug": "digital-secure-dsp-radio-transmitter"
+      }
+    ]
+  },
+  {
+    "term": "Sacred Amulet",
+    "aliases": [
+      "Amulet"
+    ],
+    "category": "item",
+    "meaning": "Special-slot item sold by Lightkeeper after the quest Snatch. While it is worn, Cultists don't attack unless provoked (Zryachiy's guards ignore it). It lasts 7 raids, keeps its uses when unequipped, and only one can be owned at a time. In the Cultist Circle it adds 15% to a sacrifice's value, using one charge.",
+    "items": [
+      "Sacred Amulet"
+    ],
+    "source": "https://escapefromtarkov.fandom.com/wiki/Lightkeeper",
+    "itemRefs": [
+      {
+        "id": "64d0b40fbe2eed70e254e2d4",
+        "name": "Sacred Amulet",
+        "slug": "sacred-amulet"
+      }
+    ]
+  },
+  {
     "term": ".338 AP",
     "aliases": [],
     "category": "ammo",
@@ -9121,10 +9224,11 @@
   {
     "term": "PvE",
     "aliases": [
-      "PvE Co-op"
+      "PvE Co-op",
+      "PvE Zone"
     ],
     "category": "mechanic",
-    "meaning": "AI-controlled PMC mode on a separate character, available to Edge of Darkness or Unheard owners or with the PvE expansion.",
+    "meaning": "Game mode (PvE Zone) with AI-controlled PMCs instead of other players, on a separate character; available to Edge of Darkness or Unheard owners or with the PvE expansion.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Game_modes"
   },
   {
@@ -9145,11 +9249,12 @@
     "term": "Scav karma",
     "aliases": [
       "Fence rep",
-      "Fence reputation"
+      "Fence reputation",
+      "Karma"
     ],
     "category": "mechanic",
-    "meaning": "Reputation with Fence, raised by cooperative Scav play and car extracts; it sets Fence's reputation, trader access and some transit fees.",
-    "source": "https://escapefromtarkov.fandom.com/wiki/Fence"
+    "meaning": "Your Scav reputation, shown as Fence's reputation; raised by cooperative Scav play and co-op or vehicle extracts, lowered by killing Scavs as a Scav. It sets Fence's payout, car extract fees, BTR trunk size and Scav cooldown and gear. At +6 AI Scavs back your player Scav and Scav bosses are allies; at -5 AI Scavs attack on sight and the BTR Driver refuses service. PMC karma is a separate mechanic.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Scavs"
   },
   {
     "term": "Secure container",
@@ -9211,11 +9316,60 @@
   {
     "term": "Wipe",
     "aliases": [
-      "wipe day"
+      "wipe day",
+      "Character wipe"
     ],
     "category": "mechanic",
-    "meaning": "A periodic full reset of player progress.",
-    "source": "https://tarkovforge.com/lore/glossary"
+    "meaning": "A reset of character progress such as level and stash; it can be global, personal or through Prestige. Since update 1.1.0.0 (3 August 2026), Seasonal PvP characters are separate from the PvP Zone and PvE Zone characters and reset automatically every four to six months when a new season starts.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Changelog"
+  },
+  {
+    "term": "PMC karma",
+    "aliases": [
+      "Karma",
+      "PvP karma"
+    ],
+    "category": "mechanic",
+    "meaning": "Hidden PMC rating that only exists in the PvP mode. Camping in foliage, killing your own group members and disconnecting lower it; killing foliage campers or players who killed their teammates, and using co-op extracts, raise it. Partisan is more likely to join raids with low-karma PMCs and hunts them. Scav karma (Fence reputation) is a separate mechanic.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Karma"
+  },
+  {
+    "term": "PvP",
+    "aliases": [
+      "PvP Zone",
+      "PvP mode"
+    ],
+    "category": "mechanic",
+    "meaning": "The main online mode (PvP Zone), played on your main PMC character against other players, Scavs and bosses: you bring your own gear and must extract to keep loot, and on death you lose everything except your melee weapon, special slots, armband and secure container, though insurance can return items. PMC karma exists only here. Seasonal PvP and PvE use separate characters.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Game_modes"
+  },
+  {
+    "term": "Seasonal PvP",
+    "aliases": [
+      "PvP Season",
+      "Seasonal mode",
+      "Seasonal character"
+    ],
+    "category": "mechanic",
+    "meaning": "PvP on a separate Seasonal character and dedicated servers, added in update 1.1.0.0 (3 August 2026) with the first season, KORD BREACH. Progress resets automatically every four to six months when a new season starts with a major content update. Seasons apply global modifiers and personal modifiers picked at character creation, insurance is disabled, and Seasonal rewards stay unlocked in every mode once earned.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Game_modes"
+  },
+  {
+    "term": "Tagged and Cursed",
+    "aliases": [
+      "Tagged",
+      "Cursed"
+    ],
+    "category": "mechanic",
+    "meaning": "Hidden state on PMCs who enter a raid without at least a firearm plus an armor vest, chest rig or backpack: Scavs actively hunt them, knowing their exact location within about 150 m. Equipping gear in the raid removes it.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Tagged_and_Cursed"
+  },
+  {
+    "term": "Cultist Circle",
+    "aliases": [],
+    "category": "mechanic",
+    "meaning": "Hideout module (free with The Unheard edition) where you sacrifice up to 5 items from a 9x6 grid and receive gifts after a timer; the items' combined base value decides what you get. At ₽350,001 or more the chance of rare, high-value items rises and the sacrifice takes 14 hours; at ₽400,000 or more there is a 25% chance of items for active quests and unfinished Hideout modules, taking 6 hours (14 otherwise). A Sacred Amulet adds 15% to the value, and some items trigger unique fixed rituals.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Hideout"
   },
   {
     "term": "AI Scav",
@@ -9253,7 +9407,7 @@
       "Witnesses of the Arrival"
     ],
     "category": "slang",
-    "meaning": "Member of the Witnesses of the Arrival, hooded night stalkers in marked rooms with knives; killing them has no Scav karma penalty.",
+    "meaning": "Member of the Witnesses of the Arrival, hooded AI who appear only between 22:00 and 7:00 in set zones of Night Factory, Customs, Woods, Shoreline and Ground Zero 21+, lying prone in ambush with poisoned knives under a Cultist Priest. Killing them has no Scav karma penalty.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Cultists"
   },
   {
@@ -9372,7 +9526,7 @@
       "Rogues"
     ],
     "category": "slang",
-    "meaning": "Ex-USEC AI faction, including the Goons, that holds the Lighthouse water treatment plant and usually holds fire on USEC players.",
+    "meaning": "Ex-USEC AI faction led by the Goons, found on Lighthouse (the wiki places them at the chalets; their Rogue USEC barrack key opens a room at the water treatment plant) and on levels 0 and 1 of Icebreaker. They patrol in groups and push with accurate suppressive fire and grenades. They don't treat player Scavs as hostile until shot at or crowded, and killing them has no Scav karma penalty.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Rogues"
   },
   {
@@ -9415,6 +9569,24 @@
     ],
     "category": "slang",
     "meaning": "Leaning left and right to signal friendly intent, usually between player Scavs.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Scavs"
+  },
+  {
+    "term": "Black Division",
+    "aliases": [
+      "BD"
+    ],
+    "category": "slang",
+    "meaning": "Special-operations faction that belongs to neither USEC nor BEAR, rumoured to clear restricted facilities at night to extract TerraGroup data. Heavily armed AI operatives found on Icebreaker and Terminal, and with their boss The Wedge in The Lab (Dark). In Seasonal PvP they also roam Ground Zero 21+, Shoreline, Streets of Tarkov and Woods and replace the Raiders in The Lab. Killing them as a Scav has no Scav karma penalty.",
+    "source": "https://escapefromtarkov.fandom.com/wiki/Black_Division"
+  },
+  {
+    "term": "Sniper Scav",
+    "aliases": [
+      "Scav sniper"
+    ],
+    "category": "slang",
+    "meaning": "AI Scav marksman posted on rooftops and other high perches who engages from range. tarkov.dev's PvE map data lists them on Customs, Woods, Shoreline, Lighthouse, Streets of Tarkov and Ground Zero; Prapor's Kings of the Rooftops has you kill 8 on Streets rooftops. Not the same as the Border Snipers beyond some map edges.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Scavs"
   }
 ]
