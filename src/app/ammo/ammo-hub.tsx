@@ -6,6 +6,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { AMMO_HUB_DESCRIPTION, AMMO_HUB_TITLE, bestByCaliber, type Caliber } from "@/app/lib/seo/ammo";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 export const ammoHubMetadata: Metadata = {
   title: AMMO_HUB_TITLE,
@@ -64,7 +65,14 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
               Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
               damage, velocity, recoil and live trader or flea prices.{" "}
             </span>
-            <ServerModeNote rendered={gameMode} />
+            <ServerModeNote rendered={gameMode} />{" "}
+            {/* Inline at the end of the intro rather than a row of its own, so a phone's rounds still start on the first screen. */}
+            <AskKnightLink
+              prompt="What ammo should I run for my trader level?"
+              label="Ask Knight what to run"
+              variant="subtle"
+              className="align-middle sm:min-h-0"
+            />
           </>
         }
       />

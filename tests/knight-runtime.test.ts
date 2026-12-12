@@ -1126,10 +1126,18 @@ const AMMO_ROWS = [
 ];
 
 describe("build_gun: player-level defaults, ammo and follow-up edits", () => {
-  it("turns the flea off below level 15 and uses LL1 below 14, without the 24h cost note", async () => {
+  it("ignores a saved player level unless usePlayerLevel is true, so stale levels never nerf builds", async () => {
     const { mcp, of } = overrideMcp({});
     const session = createSession({ gameMode: "regular", mcp, playerLevel: 10 });
-    const result = await executeKnightTool(session, "build_gun", { weapon: "M4A1" });
+    await executeKnightTool(session, "build_gun", { weapon: "M4A1" });
+    expect(of("optimize_build")[0].args).not.toHaveProperty("priceSources");
+    expect(session.usedFleaBuild).toBe(true);
+  });
+
+  it("turns the flea off below level 15 and uses LL1 below 14 when usePlayerLevel is true", async () => {
+    const { mcp, of } = overrideMcp({});
+    const session = createSession({ gameMode: "regular", mcp, playerLevel: 10 });
+    const result = await executeKnightTool(session, "build_gun", { weapon: "M4A1", usePlayerLevel: true });
     expect(of("optimize_build")[0].args).toMatchObject({ goal: "balanced", priceSources: { flea: false, maxTraderLevel: 1 } });
     expect(of("get_ammo_options")[0].args).toMatchObject({ limit: 8, buyableOnly: true, priceSources: { flea: false, maxTraderLevel: 1, barters: true } });
     const body = json(result.content);
@@ -1139,17 +1147,25 @@ describe("build_gun: player-level defaults, ammo and follow-up edits", () => {
     expect(finalizeReply("Built.", session).reply).toBe("Built.");
   });
 
-  it("keeps what the model sent, and only defaults what it left out", async () => {
+  it("keeps what the model sent, and only defaults what it left out when usePlayerLevel is true", async () => {
     const { mcp, of } = overrideMcp({});
     const session = createSession({ gameMode: "regular", mcp, playerLevel: 14 });
-    await executeKnightTool(session, "build_gun", { weapon: "M4A1", goal: "lowest_recoil", traderLevel: null });
+    await executeKnightTool(session, "build_gun", { weapon: "M4A1", goal: "lowest_recoil", traderLevel: null, usePlayerLevel: true });
     expect(of("optimize_build")[0].args.goal).toBe("recoil");
     expect(of("optimize_build")[0].args.priceSources).toEqual({ flea: false });
     const flea = createSession({ gameMode: "regular", mcp, playerLevel: 10 });
-    await executeKnightTool(flea, "build_gun", { weapon: "M4A1", flea: true, traderLevel: 3 });
+    await executeKnightTool(flea, "build_gun", { weapon: "M4A1", flea: true, traderLevel: 3, usePlayerLevel: true });
     expect(of("optimize_build")[1].args.priceSources).toEqual({ maxTraderLevel: 3 });
     expect(flea.usedFleaBuild).toBe(true);
     expect(finalizeReply("Built.", flea).reply).toBe(`Built.\n\n${BUILD_COST_NOTE}`);
+  });
+
+  it("builds uncapped with a note when usePlayerLevel is true and no level is saved", async () => {
+    const { mcp, of } = overrideMcp({});
+    const session = createSession({ gameMode: "regular", mcp });
+    const result = await executeKnightTool(session, "build_gun", { weapon: "M4A1", usePlayerLevel: true });
+    expect(of("optimize_build")[0].args).not.toHaveProperty("priceSources");
+    expect(json(result.content).note).toContain("No player level saved");
   });
 
   it("passes optic and suppressed to the optimiser", async () => {
@@ -1370,10 +1386,10 @@ describe("build_gun: follow-up edits keep the last build's limits (M1)", () => {
     await executeKnightTool(session, "build_gun", { weapon: "M4A1", changes: [{ action: "install", slot: "suppressor" }], traderLevel: 3 });
     expect(of("modify_build").at(-1)!.args.priceSources).toEqual({ flea: false, maxTraderLevel: 3 });
     expect(session.lastBuildConstraints).toEqual({ flea: false, traderLevel: 3, budgetRUB: 300000, goal: "balanced" });
-    // A new build of another gun starts from its own limits (and the player's level).
+    // A new build of another gun starts from its own limits (uncapped unless asked for player level).
     await executeKnightTool(session, "build_gun", { weapon: "AK-74N", goal: "balanced" });
-    expect(of("optimize_build").at(-1)!.args.priceSources).toEqual({ maxTraderLevel: 3 });
-    expect(session.lastBuildConstraints).toEqual({ traderLevel: 3, budgetRUB: null, goal: "balanced" });
+    expect(of("optimize_build").at(-1)!.args).not.toHaveProperty("priceSources");
+    expect(session.lastBuildConstraints).toEqual({ budgetRUB: null, goal: "balanced" });
   });
 
   it("an \"any LL\" first build stays uncapped on the edit, even when the player's level is known", async () => {
@@ -1385,20 +1401,20 @@ describe("build_gun: follow-up edits keep the last build's limits (M1)", () => {
   });
 });
 
-describe("build_gun: trader LL follows the player's level (M5)", () => {
+describe("build_gun: trader LL follows the player's level when requested (M5)", () => {
   it("maps level bands to loyalty levels", () => {
     expect([1, 13, 14, 25, 26, 35, 36, 60].map(defaultTraderLevel)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
   });
 
-  it("caps traders at LL3 for a level-30 player and says so, unless the model set a level", async () => {
+  it("caps traders at LL3 for a level-30 player when usePlayerLevel is true, unless the model set a level", async () => {
     const { mcp, of } = overrideMcp({});
-    const result = await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 30 }), "build_gun", { weapon: "SVDS", goal: "balanced", budgetRUB: 350000 });
+    const result = await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 30 }), "build_gun", { weapon: "SVDS", goal: "balanced", budgetRUB: 350000, usePlayerLevel: true });
     expect(of("optimize_build")[0].args.priceSources).toEqual({ maxTraderLevel: 3 });
     expect(of("get_ammo_options")[0].args.priceSources).toEqual({ maxTraderLevel: 3 });
     expect(json(result.content).note).toBe("Traders capped at LL3 for level 30.");
-    await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 20 }), "build_gun", { weapon: "M4A1", optic: "none" });
+    await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 20 }), "build_gun", { weapon: "M4A1", optic: "none", usePlayerLevel: true });
     expect(of("optimize_build")[1].args.priceSources).toEqual({ maxTraderLevel: 2 });
-    await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 20 }), "build_gun", { weapon: "M4A1", optic: "none", traderLevel: 4 });
+    await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 20 }), "build_gun", { weapon: "M4A1", optic: "none", traderLevel: 4, usePlayerLevel: true });
     expect(of("optimize_build")[2].args.priceSources).toEqual({ maxTraderLevel: 4 });
   });
 });
@@ -1406,7 +1422,7 @@ describe("build_gun: trader LL follows the player's level (M5)", () => {
 describe("build_gun: an uncapped meta build gets a red dot (m2)", () => {
   it("adds red_dot to recoil or balanced rifles with no budget at high or unknown LL", async () => {
     const { mcp, of } = overrideMcp({});
-    const result = await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 42 }), "build_gun", { weapon: "M4A1", goal: "recoil" });
+    const result = await executeKnightTool(createSession({ gameMode: "regular", mcp, playerLevel: 42 }), "build_gun", { weapon: "M4A1", goal: "recoil", usePlayerLevel: true });
     expect(of("optimize_build")[0].args).toMatchObject({ optic: "red_dot", priceSources: { maxTraderLevel: 4 } });
     expect(json(result.content).note).toContain("Red dot fitted by default");
     await executeKnightTool(createSession({ gameMode: "regular", mcp }), "build_gun", { weapon: "AK-74N" });

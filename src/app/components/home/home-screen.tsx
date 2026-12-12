@@ -19,6 +19,7 @@ import {
   RecentItemsPanel,
   ToolLinks,
 } from "./panels";
+import { KnightStrip } from "./knight-strip";
 
 function HomeSearch({ autoFocus = false, placeholder = "Search any item" }: { autoFocus?: boolean; placeholder?: string }) {
   const router = useRouter();
@@ -65,6 +66,7 @@ function Dashboard() {
       {/* Shown only where the header has no logo (the Stash style's rail, src/app/appearance/stash.css). */}
       <Image src="/black-logo.svg" alt="EFT Toolset" height={73} width={200} priority className="home-logo mx-auto mb-3 hidden h-auto w-full max-w-50 invert" />
       <HomeSearch />
+      <KnightStrip />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <RecentItemsPanel limit={5} />
         <PlansPanel className="md:row-span-2" />
@@ -86,6 +88,7 @@ function SearchFirst() {
         <HomeSearch autoFocus />
       </div>
       <RecentChips />
+      <KnightStrip className="max-w-2xl" />
       <ToolLinks className="mt-4" />
     </div>
   );
@@ -95,6 +98,7 @@ function MarketBoard() {
   return (
     <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
       <HomeSearch />
+      <KnightStrip compact />
       <MarketBoardPanels />
       <GroupsPanel />
       <ToolLinks compact />
@@ -115,6 +119,7 @@ function MapsFirst() {
           <HomeSearch placeholder="Search items" />
         </div>
       </div>
+      <KnightStrip compact />
       {/* Maps and sketches side by side while the maps get three columns and the panel its title
           (em of the text-xs labels, so this follows Comfort's text size); otherwise stacked. */}
       <div className="flex flex-wrap items-stretch gap-3 text-xs">

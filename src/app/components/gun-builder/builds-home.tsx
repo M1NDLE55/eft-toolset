@@ -23,6 +23,7 @@ import { NewBuildDialog } from "@/app/components/gun-builder/weapon-picker";
 import { ImportBuildDialog } from "@/app/components/gun-builder/import-build-dialog";
 import { formatDate } from "@/app/components/gun-builder/format";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 const FILTER_THRESHOLD = 6;
 
@@ -71,6 +72,12 @@ export function BuildsHome() {
         intro="Mod any weapon part by part, compare ergonomics, recoil and cost, and share builds."
         actions={
           <>
+            {/* First beside the title, last on a phone so the builder's own buttons stay on top. */}
+            <AskKnightLink
+              prompt="Build a gun under 250k for my trader level"
+              label="Ask Knight for a build"
+              className="max-sm:order-last"
+            />
             {hydrated && builds.length >= 2 && (
               <Button asChild variant="outline">
                 <Link href="/gun-builder/compare">

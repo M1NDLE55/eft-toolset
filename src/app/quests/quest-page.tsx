@@ -17,6 +17,7 @@ import type { QuestWiki } from "@/app/lib/wiki/quest-wiki";
 import { QUEST_OG_ALT } from "@/app/lib/seo/quest-og";
 import { PAGE_COLUMN, PageHeader, PageMedia } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 /** Breadcrumb links: a comfortable height to tap on a phone. */
 const CRUMB = "hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center";
@@ -106,29 +107,34 @@ export function QuestPage({ data }: { data: QuestPageData }) {
         title={name}
         className="max-sm:-order-3"
         actions={
-          (buildPage || (pages.length > 0 && !otherMode)) && (
-            <>
-              {buildPage && (
-                <Button asChild>
-                  <Link href={buildPage}>
-                    <Wrench aria-hidden />
-                    Gunsmith build
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              )}
-              {/* Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other mode has. */}
-              {pages.length > 0 && !otherMode && (
-                <Button asChild variant={buildPage ? "outline" : "default"}>
-                  <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
-                    <Radar aria-hidden />
-                    Plan a raid with this quest
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              )}
-            </>
-          )
+          <>
+            {/* First beside the title, last on a phone so the quest's own buttons stay on top. */}
+            <AskKnightLink
+              prompt={`Walk me through the quest ${name} — what do I need to bring and do?`}
+              send
+              label="Ask Knight about this quest"
+              className="max-sm:order-last"
+            />
+            {buildPage && (
+              <Button asChild>
+                <Link href={buildPage}>
+                  <Wrench aria-hidden />
+                  Gunsmith build
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )}
+            {/* Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other mode has. */}
+            {pages.length > 0 && !otherMode && (
+              <Button asChild variant={buildPage ? "outline" : "default"}>
+                <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
+                  <Radar aria-hidden />
+                  Plan a raid with this quest
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )}
+          </>
         }
         media={
           quest.image && (

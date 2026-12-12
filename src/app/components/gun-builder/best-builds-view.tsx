@@ -15,6 +15,7 @@ import { BuildPartsSection } from "./build-parts";
 import { OpenInBuilderLink } from "./open-in-builder-link";
 import { PageHeader, PageMedia, SECTION_HEADING } from "@/app/components/global/page-header";
 import { liveModeNote } from "@/app/components/reference/guide-primitives";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 const KIND_TITLE: Record<BestBuildKind, string> = {
   preset: "Factory preset",
@@ -101,6 +102,12 @@ export function BestBuildsView({ result, eyebrow }: { result: WeaponBestBuilds; 
         }
         actions={
           <>
+            <AskKnightLink
+              prompt={`Build a ${weapon.name} for my trader level`}
+              send
+              label="Custom build with Knight"
+              className="max-sm:order-last"
+            />
             {weapon.caliber && (
               <Button asChild variant="outline">
                 <Link href={`/ammo/${caliberSlug(weapon.caliber)}`}>

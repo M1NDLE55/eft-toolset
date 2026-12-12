@@ -172,6 +172,16 @@
     width: 20px;
     height: 20px;
   }
+  /* Knight's face in place of a line icon: a touch larger than the icons, so a face stands out in the rail. */
+  :root:not([data-style="classic"]) .site-nav .site-nav-avatar {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  :root:not([data-style="classic"]) .site-nav-link[aria-current="page"] .site-nav-avatar,
+  :root:not([data-style="classic"]) .site-nav-link:hover .site-nav-avatar {
+    border-color: var(--color-accent);
+  }
   :root:not([data-style="classic"]) .site-nav-active {
     display: none;
   }
@@ -234,5 +244,9 @@
   :root:not([data-style="classic"]) .site-settings-icon {
     width: 18px;
     height: 18px;
+  }
+  :root:not([data-style="classic"]) .site-nav .site-nav-avatar {
+    width: 20px;
+    height: 20px;
   }
 }

@@ -45,8 +45,9 @@ export const KNIGHT_TOOLS = [
     weapon: str(),
     goal: oneOf(["balanced", "recoil", "ergonomics", "cost"]),
     budgetRUB: intOrNull("Total cap, e.g. 300000; null if none."),
-    traderLevel: intOrNull("All traders' LL 1-4; null: any. Omit: by player level."),
-    flea: bool("false: traders only. Omit: by player level."),
+    traderLevel: intOrNull("All traders' LL 1-4; null: any."),
+    flea: bool("false: traders only."),
+    usePlayerLevel: bool("true only when asked for 'my level/traders'."),
     suppressed: bool(),
     optic: oneOf(OPTICS),
     ammo: str("Only if the player named one."),
@@ -873,14 +874,21 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
     inherited.push(`${budget} budget`);
   }
   if (inherited.length) notes.push(`Kept the last build's limits: ${inherited.join(", ")}.`);
-  // Below level 15 there is no flea, and trader loyalty follows the level. Only when still unset.
-  if (flea === undefined && level !== null && level < FLEA_LEVEL) {
-    flea = false;
-    notes.push(`Flea off: the player is level ${level} (flea unlocks at ${FLEA_LEVEL}).`);
-  }
-  if (traderLevel === undefined && level !== null) {
-    traderLevel = defaultTraderLevel(level);
-    notes.push(`Traders capped at LL${traderLevel} for level ${level}.`);
+  // Only cap flea and trader loyalty by the player's saved level when explicitly asked ("my level/traders"),
+  // so a stale saved level never silently nerfs everyday builds.
+  if (a.usePlayerLevel === true) {
+    if (level === null) {
+      notes.push("No player level saved — built with flea and all traders; name a trader LL (e.g. LL2) to cap it.");
+    } else {
+      if (flea === undefined && level < FLEA_LEVEL) {
+        flea = false;
+        notes.push(`Flea off: the player is level ${level} (flea unlocks at ${FLEA_LEVEL}).`);
+      }
+      if (traderLevel === undefined) {
+        traderLevel = defaultTraderLevel(level);
+        notes.push(`Traders capped at LL${traderLevel} for level ${level}.`);
+      }
+    }
   }
   const sources = priceSources({ ...a, flea, traderLevel });
   let optic = (OPTICS as readonly string[]).includes(a.optic) ? (a.optic as string) : undefined;

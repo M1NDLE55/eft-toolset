@@ -24,6 +24,7 @@ import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/compo
 import { SavedDocuments } from "@/app/components/maps/saved-documents";
 import { focusRing } from "@/app/components/maps/ui";
 import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 import { QuestPicker, useMapQuests } from "./quest-picker";
 import { useSketchChoices } from "./sketch-picker";
 
@@ -146,6 +147,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
               Raid Briefing<span className="sr-only"> for Escape from Tarkov</span>
             </>
           }
+          actions={<AskKnightLink prompt="Create a raid briefing for my open quests" label="Have Knight brief a raid" />}
           intro="Plan a raid around your quests. Pick the map you're heading to and the quests you'll do there. You get one page with the map (objectives marked, draw on it), a tab per quest, and the keys and items to bring with prices. Use it and throw it away, save it, or share it live with your squad."
         />
 

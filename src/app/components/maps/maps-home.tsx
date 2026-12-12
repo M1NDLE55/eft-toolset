@@ -13,6 +13,7 @@ import { MapLinks } from "@/app/components/maps/map-picker";
 import { focusRing } from "@/app/components/maps/ui";
 import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 import { SavedDocuments, savedDocumentsId, useSavedDocumentCount } from "./saved-documents";
 
 function plural(count: number, word: string, words = `${word}s`) {
@@ -134,6 +135,11 @@ export function MapsHome({ children }: { children?: ReactNode }) {
                   event.currentTarget.value = "";
                   void importFile(file);
                 }}
+              />
+              <AskKnightLink
+                prompt="Plan a loot run on Customs for my open quests"
+                label="Have Knight plan a route"
+                className="max-sm:order-last"
               />
               <Button
                 variant="outline"

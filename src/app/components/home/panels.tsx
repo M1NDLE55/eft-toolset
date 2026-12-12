@@ -611,6 +611,7 @@ export function ToolLinks({ compact = false, className }: { compact?: boolean; c
     >
       {appLinks.map((link) => {
         const Icon = toolIcons[link.href as keyof typeof toolIcons];
+        const knight = link.href === "/knight";
         return (
           <Link
             key={link.href}
@@ -624,10 +625,16 @@ export function ToolLinks({ compact = false, className }: { compact?: boolean; c
             <span
               className={cn(
                 "flex shrink-0 items-center justify-center border border-line-2 text-accent transition-colors group-hover:border-accent",
-                compact ? "h-8 w-8" : "h-10 w-10"
+                compact ? "h-8 w-8" : "h-10 w-10",
+                knight && "overflow-hidden border-accent-line/70 bg-well"
               )}
             >
-              <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
+              {knight ? (
+                // Knight gets his face in place of a line icon.
+                <img src="/knight-avatar.webp" alt="" aria-hidden width={64} height={64} decoding="async" className="size-full object-cover object-top" />
+              ) : (
+                Icon && <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
+              )}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="break-words text-xs font-bold uppercase tracking-widest text-ink-strong group-hover:text-ink-title">{link.title}</span>

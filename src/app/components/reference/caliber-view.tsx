@@ -10,6 +10,7 @@ import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
 import { Rubles } from "@/app/lib/currency";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 import { AmmoRowsTable, ammoSourceText, formatAmmoDamage, totalDamage } from "./ammo-table";
 import { BallisticsChart } from "./ballistics-chart";
 import { FilterPill, FilterSearchInput, ItemIconTile, ItemNameLink, liveModeNote } from "./guide-primitives";
@@ -140,9 +141,18 @@ export function CaliberView({
           <h2 id="caliber-table" className={SECTION_HEADING}>
             All {rounds.length} {caliber.name} rounds
           </h2>
-          <span className="text-xs text-ink-muted">
-            {liveModeNote(switching, current, gameMode)}
-          </span>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3">
+            <span className="text-xs text-ink-muted">
+              {liveModeNote(switching, current, gameMode)}
+            </span>
+            <AskKnightLink
+              prompt={`What ${caliber.name} ammo should I run?`}
+              send
+              label={`Ask Knight about ${caliber.name}`}
+              variant="subtle"
+              className="min-w-0"
+            />
+          </div>
         </div>
         {rounds.length > 3 && (
           <div className="flex flex-wrap items-center gap-2">

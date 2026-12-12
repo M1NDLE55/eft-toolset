@@ -7,7 +7,16 @@ export type AppLink = {
   description: string;
 };
 
+/** Knight, the site's own AI agent: first in the navigation, the home tools and the footer. */
+export const knightLink: AppLink = {
+  text: "Knight",
+  title: "Knight — AI tactical agent",
+  href: "/knight",
+  description: "Chat with Knight for live keep-or-sell calls, trader-level gun builds, stash routes, and Raid Briefings.",
+};
+
 export const appLinks: AppLink[] = [
+  knightLink,
   {
     text: "Item prices",
     title: "Flea market prices",
@@ -52,8 +61,8 @@ export const appLinks: AppLink[] = [
   },
 ];
 
-/** Header navigation: the tools, then Knight (the site's own AI agent) and the AI assistants (MCP) page. */
-export const navLinks: { text: string; href: string }[] = [...appLinks, { text: "Knight", href: "/knight" }, { text: "AI", href: "/mcp" }];
+/** Header navigation: Knight first, then the tools and the AI assistants (MCP) page. */
+export const navLinks: { text: string; href: string }[] = [...appLinks, { text: "MCP", href: "/mcp" }];
 
 /** Reference pages listed in the site footer next to the main tools. */
 export const guideLinks: { text: string; href: string }[] = [

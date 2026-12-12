@@ -9,6 +9,7 @@ import type { QuestList } from "@/app/lib/quests/types";
 import { PAGE_COLUMN } from "@/app/components/global/page-header";
 import { AboutHeader } from "@/app/components/quests/phone-about";
 import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 export const questsHubMetadata: Metadata = {
   title: QUEST_HUB_TITLE,
@@ -50,7 +51,15 @@ export function QuestsHub({
         <Link href="/gun-builder/gunsmith" className="text-accent-hi underline underline-offset-2">
           Gunsmith builds
         </Link>
-        .
+        .{" "}
+        {/* In the intro, which a phone folds behind About, so the quests still start at the top. */}
+        <AskKnightLink
+          prompt="What are my best open quests to stack into one raid?"
+          send
+          label="Plan a raid for my quests"
+          variant="subtle"
+          className="align-middle sm:min-h-0"
+        />
       </AboutHeader>
       <QuestsPageFromUrl initial={loaded} gunsmithSlugs={loaded.gunsmithSlugs} />
       <FaqSection id="quests-faq" title="Quest tracker questions" entries={faq} />

@@ -12,6 +12,7 @@ import { KnightCallSign, KnightStatusBar } from "@/app/components/knight/knight-
 import { knightDayLabel, KnightMessageLog } from "@/app/components/knight/message-log";
 import { knightResetTime, startOfToday, useKnightChat, type KnightNotice } from "@/app/components/knight/use-knight-chat";
 import { PAGE_MAIN } from "@/app/components/global/page-header";
+import { parseKnightAskParams } from "@/app/lib/knight/ask-link";
 import { cn } from "@/lib/utils";
 
 export const KNIGHT_PAGE_METADATA: Metadata = {
@@ -31,6 +32,33 @@ const STARTERS = [
 ];
 
 const PHONE_QUERY = "(max-width: 639.98px)";
+
+/** A question handed over in the URL (`/knight?q=...&send=1`) by the home page or a tool page. */
+type KnightAsk = { prompt: string; autoSend: boolean };
+
+/** Reads the handoff once, when the page opens (never on the server). */
+function useKnightAsk(): KnightAsk | null {
+  const [ask] = useState(() => (typeof window === "undefined" ? null : parseKnightAskParams(window.location.search)));
+  return ask;
+}
+
+/** Drops `q` and `send` from the address (keeping anything else), so a refresh never asks twice. */
+function clearKnightAskParams() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("q") && !url.searchParams.has("send")) return;
+  url.searchParams.delete("q");
+  url.searchParams.delete("send");
+  // The router's own history state is kept, so back and forward still work.
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+/** Puts the text in the composer and the caret at its end, ready to edit and send. */
+function focusComposer() {
+  const textarea = document.getElementById("knight-message");
+  if (!(textarea instanceof HTMLTextAreaElement) || textarea.disabled) return;
+  textarea.focus({ preventScroll: true });
+  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+}
 
 /**
  * iOS Safari doesn't shrink the page for the on-screen keyboard (dvh ignores it): it pans the page up
@@ -299,7 +327,7 @@ function EmptyChat({
   );
 }
 
-function KnightChatView() {
+function KnightChatView({ ask }: { ask: KnightAsk | null }) {
   const { gameMode } = useGameMode();
   const chat = useKnightChat({ enabled: true, gameMode });
   const [draft, setDraft] = useState("");
@@ -318,11 +346,33 @@ function KnightChatView() {
   const [shell, setShell] = useState<HTMLElement | null>(null);
   useVisualViewportHeight(shell);
 
+  // A question handed over in the URL: once the chat is up, send it (`send=1`) or leave it in the
+  // composer to review. Taken once and cleared from the address, so a refresh never asks again.
+  const askTaken = useRef(false);
+  useEffect(() => {
+    if (!ask || askTaken.current || !ready || !chat.configured) return;
+    askTaken.current = true;
+    clearKnightAskParams();
+    const canSend = ask.autoSend && !streaming && !chat.coolingDown && (chat.quota?.remainingDaily ?? 1) > 0;
+    if (canSend) {
+      void chat.send(ask.prompt).then((accepted) => {
+        if (accepted) return;
+        setDraft((current) => current || ask.prompt);
+        requestAnimationFrame(focusComposer);
+      });
+      return;
+    }
+    queueMicrotask(() => {
+      setDraft((current) => current || ask.prompt);
+      requestAnimationFrame(focusComposer);
+    });
+  }, [ask, ready, streaming, chat]);
+
   if (chat.load.status === "unauthorized") {
     return (
       <main className={PAGE_MAIN}>
         <div className="flex w-full max-w-4xl flex-col">
-          <KnightGate />
+          <KnightGate queuedPrompt={ask?.prompt} autoSend={ask?.autoSend} />
         </div>
       </main>
     );
@@ -446,8 +496,9 @@ function KnightChatView() {
 export function KnightPage() {
   const hydrated = useHydrated();
   const signedIn = useSignedInHint();
+  const ask = useKnightAsk();
 
-  if (hydrated && signedIn) return <KnightChatView />;
+  if (hydrated && signedIn) return <KnightChatView ask={ask} />;
 
   if (!hydrated) {
     return (
@@ -464,7 +515,7 @@ export function KnightPage() {
   return (
     <main className={PAGE_MAIN}>
       <div className="flex w-full max-w-4xl flex-col">
-        <KnightGate />
+        <KnightGate queuedPrompt={ask?.prompt} autoSend={ask?.autoSend} />
       </div>
     </main>
   );
