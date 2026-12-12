@@ -1,64 +1,18 @@
 // @vitest-environment node
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mcpPost as POST } from "./mcp-post";
-import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
-import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
-import { setPlatform } from "@/app/lib/server/platform";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { agent, setupMcp } from "./helpers/mcp";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject } from "@/app/lib/durable/access";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
-import { durableEnv } from "./helpers/durable-env";
 
 beforeAll(() => setWikiSnapshotDirectory(writeFixtureSnapshot()));
 
-let durable: ReturnType<typeof durableEnv>;
+let durable: ReturnType<typeof setupMcp>;
 
 beforeEach(() => {
-  clearTarkovResourceCache();
-  resetRequestBudgets();
-  vi.stubEnv("DEV_AUTH", "1");
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
-  const fixtures = createTarkovFixtures();
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const resource = new URL(String(input)).pathname.split("/").pop()!;
-    const fixture = (fixtures as Record<string, unknown>)[resource];
-    if (!fixture) return new Response("missing", { status: 404 });
-    return new Response(JSON.stringify(fixture), { status: 200 });
-  });
-  durable = durableEnv();
-  setPlatform({ durable: durable.env as never });
+  durable = setupMcp(createTarkovFixtures());
 });
-
-afterEach(() => {
-  setPlatform();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
-});
-
-/** An MCP client signed in as a local test user ("Bearer dev:<name>", development only). */
-async function agent(name: string) {
-  const transport = new StreamableHTTPClientTransport(new URL("http://localhost/api/mcp"), {
-    fetch: (async (url: string | URL, init?: RequestInit) => POST(new Request(url, init))) as typeof fetch,
-    requestInit: { headers: { Authorization: `Bearer dev:${name}`, "User-Agent": "Knight/1.0" } },
-  });
-  const client = new Client({ name: "Knight", version: "1" });
-  await client.connect(transport);
-  return {
-    async call<T = Record<string, unknown>>(tool: string, args: Record<string, unknown>): Promise<T> {
-      const result = await client.callTool({ name: tool, arguments: args });
-      if (result.isError) throw Object.assign(new Error((result.content as { text: string }[])[0].text), { meta: (result._meta as Record<string, unknown>)?.["eft-toolset/error"] });
-      return result.structuredContent as T;
-    },
-    async fail(tool: string, args: Record<string, unknown>) {
-      const result = await client.callTool({ name: tool, arguments: args });
-      expect(result.isError, `${tool} should fail`).toBe(true);
-      return { message: (result.content as { text: string }[])[0].text, error: (result._meta as Record<string, { code: string; details?: Record<string, unknown> }>)["eft-toolset/error"] };
-    },
-  };
-}
 
 describe("library tools", () => {
   it("saves, lists, edits with versions, reports conflicts with both versions, and deletes", async () => {

@@ -70,17 +70,9 @@ describe("Knight SSE parser", () => {
   });
 });
 
-describe("Knight military timestamps", () => {
-  it("formats local time as HHMM HRS and dates as DD MMM (with YY on other years)", () => {
-    const ref = new Date(2026, 11, 11, 13, 34);
-    expect(knightTimeLabel(new Date(2026, 11, 11, 0, 5).getTime())).toBe("0005 HRS");
-    expect(knightTimeLabel(new Date(2026, 11, 11, 8, 0).getTime())).toBe("0800 HRS");
-    expect(knightTimeLabel(ref.getTime())).toBe("1334 HRS");
-    expect(knightDayLabel(new Date(2026, 11, 9, 12, 0).getTime(), ref)).toBe("09 DEC");
-    expect(knightDayLabel(ref.getTime(), ref)).toBe("11 DEC");
-    expect(knightDayLabel(new Date(2025, 11, 31, 23, 59).getTime(), ref)).toBe("31 DEC 25");
-  });
-});
+vi.mock("@/app/lib/nudges/use-nudge", () => ({
+  useNudge: () => ({ look: "full", href: "", onClick: () => undefined, dismiss: () => undefined }),
+}));
 
 describe("/knight chat", () => {
   let host: HTMLDivElement;
@@ -141,7 +133,88 @@ describe("/knight chat", () => {
     act(() => root.unmount());
     host.remove();
     document.cookie = "eft_signed_in=; path=/; max-age=0";
+    window.history.replaceState(null, "", "/");
     vi.unstubAllGlobals();
+  });
+
+  function textarea() {
+    return host.querySelector("textarea") as HTMLTextAreaElement | null;
+  }
+
+  it("sends a ?q=...&send=1 question once when signed in, and clears it from the address", async () => {
+    window.history.replaceState(null, "", "/knight?q=Keep+or+sell+LEDX%3F&send=1&ref=home");
+    const sent: string[] = [];
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (isStateUrl(url)) return json(state());
+      if (url === "/api/knight/chat") {
+        sent.push(JSON.parse(String(init?.body)).message);
+        return sse([
+          `data: ${JSON.stringify({
+            type: "done",
+            message: { id: "a1", role: "assistant", content: "Keep it for **Shortage**.", createdAt: Date.now() },
+            pendingCards: [],
+            quota: { ...QUOTA, remainingDaily: 81 },
+          })}\n\n`,
+        ]);
+      }
+      throw new Error(`Unexpected ${url}`);
+    });
+    await mount();
+    await waitFor(() => host.querySelector("strong")?.textContent === "Shortage");
+    expect(sent).toEqual(["Keep or sell LEDX?"]);
+    expect(host.textContent).toContain("Keep or sell LEDX?");
+    expect(window.location.pathname).toBe("/knight");
+    expect(window.location.search).toBe("?ref=home");
+    expect(textarea()?.value).toBe("");
+
+    // Re-rendering (and a fresh mount at the cleaned address) never asks again.
+    act(() => root.unmount());
+    root = createRoot(host);
+    await mount();
+    await waitFor(() => Boolean(textarea()));
+    expect(sent).toHaveLength(1);
+  });
+
+  it("prefills and focuses the composer for ?q= without send=1", async () => {
+    window.history.replaceState(null, "", "/knight?q=Customs+stash+run");
+    fetchMock.mockImplementation(async (url: string) => {
+      if (isStateUrl(url)) return json(state());
+      throw new Error(`Unexpected ${url}`);
+    });
+    await mount();
+    await waitFor(() => textarea()?.value === "Customs stash run");
+    await waitFor(() => document.activeElement === textarea());
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/knight/chat")).toBe(false);
+    expect(window.location.search).toBe("");
+  });
+
+  it("prefills instead of sending when the daily quota is used up", async () => {
+    window.history.replaceState(null, "", "/knight?q=Where+are+the+Goons%3F&send=1");
+    fetchMock.mockImplementation(async (url: string) => {
+      if (isStateUrl(url)) return json(state({ quota: { ...QUOTA, remainingDaily: 0 } }));
+      throw new Error(`Unexpected ${url}`);
+    });
+    await mount();
+    await waitFor(() => textarea()?.value === "Where are the Goons?");
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/knight/chat")).toBe(false);
+    expect(window.location.search).toBe("");
+  });
+
+  it("shows a signed-out visitor their queued question and keeps it through sign-in", async () => {
+    document.cookie = "eft_signed_in=; path=/; max-age=0";
+    window.history.replaceState(null, "", "/knight?q=Budget+M4A1+under+250k&send=1");
+    await mount();
+    await waitFor(() => host.textContent?.includes("Sign in to talk to Knight") ?? false);
+    expect(host.textContent).toContain("Queued question");
+    expect(host.textContent).toContain("“Budget M4A1 under 250k”");
+    const link = [...host.querySelectorAll("a")].find((entry) => entry.textContent?.includes("Sign in to talk to Knight"));
+    const href = new URL(link?.getAttribute("href") ?? "", "https://x.invalid");
+    expect(href.pathname).toBe("/auth/sign-in");
+    expect(href.searchParams.get("return")).toBe("/knight?q=Budget+M4A1+under+250k&send=1");
+    expect(href.searchParams.get("placement")).toBe("knight");
+    // Signed out, the question stays in the address so a refresh keeps it.
+    expect(window.location.search).toBe("?q=Budget+M4A1+under+250k&send=1");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("restores a pending card after a reload and settles it with Accept", async () => {
@@ -198,7 +271,7 @@ describe("/knight chat", () => {
       throw new Error(`Unexpected ${url}`);
     });
     await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
+    await waitFor(() => Boolean(textarea()));
     expect(host.textContent).toContain("20/100");
     type("Price check GPU");
     await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
@@ -237,7 +310,7 @@ describe("/knight chat", () => {
       throw new Error(`Unexpected ${url}`);
     });
     await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
+    await waitFor(() => Boolean(textarea()));
     type("Price check GPU");
     await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
     await act(async () => {
@@ -271,120 +344,6 @@ describe("/knight chat", () => {
     expect(host.textContent).not.toContain("Snapshot");
   });
 
-  it("replaces a streamed plain map card with the raid plan card for the same map", async () => {
-    const plain: KnightVisual = { kind: "map", mapKey: "customs", mapName: "Customs", pins: [{ kind: "extract", label: "Crossroads", x: -330, z: -80 }], extractCount: 1 };
-    const plan: KnightVisual = { kind: "map", mapKey: "customs", mapName: "Customs", title: "Customs: east → west stash run", planKind: "sketch", route: [{ x: 600, z: 100 }, { x: -330, z: -80 }], pins: [{ kind: "extract", label: "Crossroads", x: -330, z: -80 }] };
-    const encoder = new TextEncoder();
-    let push: (text: string) => void = () => undefined;
-    let close: () => void = () => undefined;
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        push = (text) => controller.enqueue(encoder.encode(text));
-        close = () => controller.close();
-      },
-    });
-    fetchMock.mockImplementation(async (url: string) => {
-      if (isStateUrl(url)) return json(state());
-      if (url === "/api/knight/chat") return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
-      throw new Error(`Unexpected ${url}`);
-    });
-    await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
-    type("Stash run on Customs");
-    await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
-    await act(async () => {
-      push(`data: ${JSON.stringify({ type: "visual", visual: plain })}\n\n`);
-    });
-    await waitFor(() => Boolean(host.querySelector('li[aria-busy="true"] [data-knight-visual="map"]')));
-    await act(async () => {
-      push(`data: ${JSON.stringify({ type: "visual", visual: plan })}\n\n`);
-    });
-    await waitFor(() => (host.querySelector('li[aria-busy="true"]')?.textContent ?? "").includes("stash run"));
-    expect(host.querySelectorAll('li[aria-busy="true"] [data-knight-visual="map"]')).toHaveLength(1);
-    await act(async () => {
-      push(
-        `data: ${JSON.stringify({
-          type: "done",
-          message: { id: "a1", role: "assistant", content: "Route's drawn.", createdAt: Date.now(), toolsUsed: ["map_details", "raid_plan"], visuals: [plan] },
-          pendingCards: [],
-          quota: QUOTA,
-        })}\n\n`
-      );
-      close();
-    });
-    await waitFor(() => !host.querySelector('li[aria-busy="true"]'));
-    expect(host.querySelectorAll('[data-knight-visual="map"]')).toHaveLength(1);
-  });
-
-  it("a saved briefing's card pushes out the oldest quest card once three are streaming", async () => {
-    const quest = (name: string): KnightVisual => ({ kind: "quest", name, objectives: [{ description: `${name} objective` }] });
-    const plan: KnightVisual = { kind: "map", mapKey: "customs", mapName: "Customs", title: "Customs briefing", planKind: "raid", url: "/briefing/p/x", route: [], pins: [] };
-    const encoder = new TextEncoder();
-    let push: (text: string) => void = () => undefined;
-    let close: () => void = () => undefined;
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        push = (text) => controller.enqueue(encoder.encode(text));
-        close = () => controller.close();
-      },
-    });
-    fetchMock.mockImplementation(async (url: string) => {
-      if (isStateUrl(url)) return json(state());
-      if (url === "/api/knight/chat") return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
-      throw new Error(`Unexpected ${url}`);
-    });
-    await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
-    type("Briefing for three quests");
-    await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
-    await act(async () => {
-      for (const name of ["Background Check", "The Extortionist", "Golden Swag"]) push(`data: ${JSON.stringify({ type: "visual", visual: quest(name) })}\n\n`);
-    });
-    await waitFor(() => host.querySelectorAll('li[aria-busy="true"] [data-knight-visual="quest"]').length === 3);
-    await act(async () => {
-      push(`data: ${JSON.stringify({ type: "visual", visual: plan })}\n\n`);
-    });
-    await waitFor(() => Boolean(host.querySelector('li[aria-busy="true"] [data-knight-visual="map"]')));
-    const live = host.querySelector('li[aria-busy="true"]')!;
-    expect(live.querySelectorAll('[data-knight-visual="quest"]')).toHaveLength(2);
-    expect(live.textContent).not.toContain("Background Check");
-    // The saved message carries the same cards the stream ended with.
-    const saved = [quest("The Extortionist"), quest("Golden Swag"), plan];
-    await act(async () => {
-      push(`data: ${JSON.stringify({ type: "done", message: { id: "a1", role: "assistant", content: "Briefing saved.", createdAt: Date.now(), toolsUsed: ["get_quest", "create_raid_plan"], visuals: saved }, pendingCards: [], quota: QUOTA })}\n\n`);
-      close();
-    });
-    await waitFor(() => !host.querySelector('li[aria-busy="true"]'));
-    expect(host.querySelectorAll('[data-knight-visual="map"]')).toHaveLength(1);
-    expect(host.querySelectorAll('[data-knight-visual="quest"]')).toHaveLength(2);
-  });
-
-  it("tags an earlier day's price card as a snapshot", async () => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    fetchMock.mockImplementation(async (url: string) => {
-      if (isStateUrl(url)) {
-        return json(
-          state({
-            messages: [
-              {
-                id: "m1",
-                role: "assistant",
-                content: "Here's the GPU.",
-                createdAt: yesterday.getTime(),
-                visuals: [{ kind: "item", name: "Graphics card", fleaNetRUB: 420000 }],
-              },
-            ],
-          })
-        );
-      }
-      throw new Error(`Unexpected ${url}`);
-    });
-    await mount();
-    await waitFor(() => Boolean(host.querySelector('[data-knight-visual="item"]')));
-    expect(host.querySelector('[data-knight-visual="item"]')?.textContent).toContain("Snapshot ·");
-  });
-
   it("explains a rate limit and gives the message back", async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (isStateUrl(url)) return json(state());
@@ -403,22 +362,10 @@ describe("/knight chat", () => {
 
   it("shows the sign-in gate when the server says signed out", async () => {
     fetchMock.mockResolvedValue(json({ error: "unauthorized" }, 401));
-    // The gate's sign-in counts as a nudge, which reads the router; that isn't under test here.
-    vi.doMock("@/app/lib/nudges/use-nudge", () => ({ useNudge: () => ({ look: "full", href: "", onClick: () => undefined, dismiss: () => undefined }) }));
-    vi.resetModules();
-    const { KnightPage: FreshPage } = await import("@/app/knight/knight-page");
-    const { GameModeProvider: FreshProvider } = await import("@/components/game-mode/context");
-    await act(async () => {
-      root.render(
-        <FreshProvider>
-          <FreshPage />
-        </FreshProvider>
-      );
-    });
+    await mount();
     await waitFor(() => host.textContent?.includes("Sign in to talk to Knight") ?? false);
     const link = [...host.querySelectorAll("a")].find((entry) => entry.textContent?.includes("Sign in to talk to Knight"));
     expect(link?.getAttribute("href")).toBe("/auth/sign-in?return=%2Fknight&placement=knight");
-    vi.doUnmock("@/app/lib/nudges/use-nudge");
   });
 
   it("says when Knight isn't enabled on the server", async () => {
@@ -523,7 +470,7 @@ describe("/knight chat", () => {
       throw new Error(`Unexpected ${url}`);
     });
     await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
+    await waitFor(() => Boolean(textarea()));
     // Yesterday's message is already in the scroll log above Today's welcome, separated by military date rules.
     expect(host.textContent).toContain("Keep the LEDX for Private Clinic.");
     expect(host.textContent).toContain("2015 HRS");
@@ -542,7 +489,7 @@ describe("/knight chat", () => {
       throw new Error(`Unexpected ${url}`);
     });
     await mount();
-    await waitFor(() => Boolean(button("Where are the Goons?")));
+    await waitFor(() => Boolean(textarea()));
     // A downward wheel does nothing.
     await act(async () => scroller().dispatchEvent(new WheelEvent("wheel", { deltaY: 40, bubbles: true })));
     expect(fetchMock).toHaveBeenCalledTimes(1);

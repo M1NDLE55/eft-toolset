@@ -1,16 +1,11 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mcpPost as POST } from "./mcp-post";
-import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
-import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
-import { setPlatform } from "@/app/lib/server/platform";
+import { agent, setupMcp } from "./helpers/mcp";
 import { ERROR_META_KEY, runTool, type ToolContext } from "@/app/lib/mcp/context";
 import { questToolHandlers, resolveQuest } from "@/app/lib/mcp/quest-tools";
-import type { QuestList, QuestSummary } from "@/app/lib/quests/types";
-import { questNameKey } from "@/app/lib/search/quest-name";
+import type { QuestList } from "@/app/lib/quests/types";
+import { matchQuest } from "@/app/lib/mcp/raid-planner";
 import {
   getQuestInput,
   getQuestOutput,
@@ -18,7 +13,6 @@ import {
   getQuestProgressOutput,
   listQuestsInput,
   listQuestsOutput,
-  QUEST_TOOL_GROUP,
   resetQuestProgressInput,
   resetQuestProgressOutput,
   updateQuestProgressInput,
@@ -28,7 +22,6 @@ import {
 import { readAccountQuestProgress, writeQuestProgress } from "@/app/lib/quests/account-progress";
 import type { Mutation } from "@/app/lib/sharing/types";
 import { createQuestFixtures } from "./fixtures/tarkov";
-import { durableEnv } from "./helpers/durable-env";
 
 const USER = "user_dev_knight";
 
@@ -40,27 +33,10 @@ const SPECS: Record<QuestToolName, [z.ZodRawShape, z.ZodType]> = {
   reset_quest_progress: [resetQuestProgressInput, resetQuestProgressOutput],
 };
 
-let durable: ReturnType<typeof durableEnv>;
+let durable: ReturnType<typeof setupMcp>;
 
 beforeEach(() => {
-  clearTarkovResourceCache();
-  resetRequestBudgets();
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
-  const fixtures = createQuestFixtures();
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const resource = new URL(String(input)).pathname.split("/").pop()!;
-    const fixture = fixtures[resource];
-    if (!fixture) return new Response("missing", { status: 404 });
-    return new Response(JSON.stringify(fixture), { status: 200 });
-  });
-  durable = durableEnv();
-  setPlatform({ durable: durable.env as never });
-});
-
-afterEach(() => {
-  setPlatform();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
+  durable = setupMcp(createQuestFixtures());
 });
 
 /** Runs the quest tools as the server does (runTool), checking arguments and results against their schemas. */
@@ -89,13 +65,6 @@ function caller(userId?: string) {
 
 type QuestRow = { id: string; name: string; state?: string };
 const names = (rows: { name: string }[] | undefined) => (rows ?? []).map((row) => row.name).sort();
-
-describe("catalog entries", () => {
-  it("lists the five quest tools, the progress tools for signed-in users only", () => {
-    expect(QUEST_TOOL_GROUP.tools.map((tool) => tool.name)).toEqual(Object.keys(SPECS));
-    expect(QUEST_TOOL_GROUP.tools.filter((tool) => "signIn" in tool).map((tool) => tool.name)).toEqual(["get_quest_progress", "update_quest_progress", "reset_quest_progress"]);
-  });
-});
 
 describe("list_quests", () => {
   it("lists and filters quests signed out, without state", async () => {
@@ -329,30 +298,6 @@ describe("reset_quest_progress", () => {
   });
 });
 
-/** An MCP client on the real route: signed in as a local test user ("Bearer dev:<name>", development only), or signed out. */
-async function agent(name?: string) {
-  vi.stubEnv("DEV_AUTH", "1");
-  const transport = new StreamableHTTPClientTransport(new URL("http://localhost/api/mcp"), {
-    fetch: (async (url: string | URL, init?: RequestInit) => POST(new Request(url, init))) as typeof fetch,
-    requestInit: { headers: { ...(name ? { Authorization: `Bearer dev:${name}` } : {}), "User-Agent": "Knight/1.0" } },
-  });
-  const client = new Client({ name: "Knight", version: "1" });
-  await client.connect(transport);
-  return {
-    client,
-    async call<T = Record<string, unknown>>(tool: string, args: Record<string, unknown> = {}): Promise<T> {
-      const result = await client.callTool({ name: tool, arguments: args });
-      if (result.isError) throw new Error((result.content as { text: string }[])[0].text);
-      return result.structuredContent as T;
-    },
-    async fail(tool: string, args: Record<string, unknown> = {}) {
-      const result = await client.callTool({ name: tool, arguments: args });
-      expect(result.isError, `${tool} should fail`).toBe(true);
-      return { message: (result.content as { text: string }[])[0].text, error: (result._meta as Record<string, { code: string }> | undefined)?.[ERROR_META_KEY] };
-    },
-  };
-}
-
 describe("through the MCP route", () => {
   it("lists the quest tools, the progress tools only signed in", async () => {
     const signedIn = (await (await agent("knight")).client.listTools()).tools.map((tool) => tool.name);
@@ -395,46 +340,35 @@ describe("through the MCP route", () => {
   });
 });
 
-describe("quest names with hyphens, punctuation and part numbers", () => {
-  const quest = (id: string, name: string, faction: QuestSummary["faction"] = null) => ({ id, name, slug: id, faction, requires: [] }) as unknown as QuestSummary;
-  const list = {
-    quests: [
-      quest("c1", "Chemical - Part 1"),
-      quest("c2", "Chemical - Part 2"),
-      quest("c3", "Chemical - Part 3"),
-      quest("c4", "Chemical - Part 4"),
-      ...Array.from({ length: 13 }, (_, index) => quest(`g${index + 1}`, `Gunsmith Master - Part ${index + 1}`)),
-      quest("bc", "Background Check"),
-      quest("ss", "Shootout Picnic"),
-    ],
-    items: {},
-    maps: {},
-    traders: [],
-  } as unknown as QuestList;
-  const id = (reference: string) => resolveQuest(list, reference)?.id ?? null;
+describe("quest references in progress and raid briefings", () => {
+  const rows = [
+    ...Array.from({ length: 4 }, (_, i) => [`c${i + 1}`, `Chemical - Part ${i + 1}`]),
+    ...Array.from({ length: 13 }, (_, i) => [`g${i + 1}`, `Gunsmith Master - Part ${i + 1}`]),
+    ["bc", "Background Check"],
+  ].map(([id, name]) => ({ id, name, slug: id, trader: "Skier", maps: [], faction: null, requires: [] }));
+  const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
-  it("reads punctuation and Pt./p. abbreviations the way the names are written", () => {
-    expect(questNameKey("Chemical - Part 1")).toBe("chemical part 1");
-    expect(questNameKey("Chemical Part 1")).toBe("chemical part 1");
-    expect(questNameKey("Chemical: Pt. 1")).toBe("chemical part 1");
-    expect(questNameKey("Chemical pt1")).toBe("chemical part 1");
-    expect(questNameKey("Chemical, p.1")).toBe("chemical part 1");
-    expect(questNameKey("Chemical — Part1")).toBe("chemical part 1");
-    expect(questNameKey("Shootout picnic!")).toBe("shootout picnic");
+  it.each([
+    ...["Chemical Part 1", "chemical - part 1", "Chemical Pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical — Part1"]
+      .map((input) => ({ input, id: "c1", approximate: false })),
+    { input: "Chemical Part 4", id: "c4", approximate: false },
+    { input: "Gunsmith Part 1", id: "g1", approximate: true },
+    { input: "Gunsmith Part 12", id: "g12", approximate: true },
+    { input: "Master Part 1", id: "g1", approximate: true },
+    { input: "Checking", id: "bc", approximate: true },
+  ])("resolves $input to $id in both tools", ({ input, id, approximate }) => {
+    expect(resolveQuest(list, input)?.id).toBe(id);
+    const result = matchQuest(rows, input);
+    expect(result).toMatchObject({ quest: { id } });
+    expect(typeof result !== "string" && Boolean(result.approximate)).toBe(approximate);
   });
 
-  it("matches \"Chemical Part 1\" to Chemical - Part 1 exactly, never to Parts 2-4", () => {
-    for (const reference of ["Chemical Part 1", "chemical - part 1", "Chemical Pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical – Part 1"]) expect(id(reference), reference).toBe("c1");
-    expect(id("Chemical Part 3")).toBe("c3");
-    expect(id("Chemical 2")).toBe("c2");
+  it("keeps the part number even when the player omits 'Part'", () => {
+    expect(resolveQuest(list, "Chemical 2")?.id).toBe("c2");
   });
 
-  it("keeps the part number in the word-stem fallback and in partial names", () => {
-    // "Gunsmith Part 1" now names Gunsmith Master - Part 1 (Parts 10-13 have other numbers).
-    expect(id("Gunsmith Part 1")).toBe("g1");
-    expect(id("Gunsmith Part 12")).toBe("g12");
-    expect(id("Master Part 1")).toBe("g1");
-    expect(id("Checking")).toBe("bc");
-    expect(() => id("Chemical")).toThrow(/Several quests match "Chemical"/);
+  it("refuses to guess which part the player meant", () => {
+    expect(() => resolveQuest(list, "Chemical")).toThrow(/Several quests/);
+    expect(matchQuest(rows, "Chemical")).toMatch(/matches several quests/);
   });
 });

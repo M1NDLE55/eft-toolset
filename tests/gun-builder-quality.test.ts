@@ -3,10 +3,9 @@
 // returns must be playable, honest about what it costs and whether it can be bought, and free of
 // empty mounts, doubled sights and part conflicts. The synthetic cases at the end pin the
 // optimiser's rules on small made-up guns.
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { brotliDecompressSync } from "node:zlib";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resolve } from "node:path";
+import { serveBundledSnapshot } from "./fixtures/tarkov-snapshot";
+import { beforeEach, onTestFinished, describe, expect, it, vi } from "vitest";
 import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
@@ -24,13 +23,10 @@ function serveSnapshot() {
   vi.stubEnv("CLIENT_IP_HEADER", "cf-connecting-ip");
   setTarkovSnapshotDirForTests(SNAPSHOT_DIR);
   clearTarkovResourceCache();
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const [gameMode, resource] = new URL(String(input)).pathname.split("/").filter(Boolean);
-    try {
-      return new Response(brotliDecompressSync(readFileSync(join(SNAPSHOT_DIR, gameMode, `${resource}.json.br`))), { status: 200 });
-    } catch {
-      return new Response("missing", { status: 404 });
-    }
+  serveBundledSnapshot();
+  onTestFinished(() => {
+    setTarkovSnapshotDirForTests(null);
+    vi.unstubAllEnvs();
   });
 }
 

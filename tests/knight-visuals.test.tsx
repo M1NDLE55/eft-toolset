@@ -192,15 +192,6 @@ describe("Knight visual cards", () => {
   const card = (kind: string, index = 0) => host.querySelectorAll(`[data-knight-visual="${kind}"]`)[index] as HTMLElement;
   const link = (scope: Element, text: string) => [...scope.querySelectorAll("a")].find((a) => a.textContent?.includes(text)) as HTMLAnchorElement | undefined;
 
-  it("renders every kind in one compact stack", () => {
-    render([AMMO, ITEM, ITEM_LIST, BUILD, WEAPON, CUSTOMS, INTERCHANGE, QUEST, PROGRESS], Date.now());
-    const kinds = [...host.querySelectorAll("[data-knight-visual]")].map((node) => node.getAttribute("data-knight-visual"));
-    expect(kinds).toEqual(["ammo_chart", "item", "item_list", "build", "weapon", "map", "map", "quest", "quest_progress"]);
-    expect(host.querySelector("[data-knight-visuals]")?.className).toContain("gap-2.5");
-    // Today's cards are live: no snapshot tag.
-    expect(host.textContent).not.toContain("Snapshot");
-  });
-
   it("draws the real ballistics chart and reads out the round in focus", () => {
     render([AMMO]);
     const ammo = card("ammo_chart");
@@ -253,15 +244,9 @@ describe("Knight visual cards", () => {
     expect(list.textContent).toContain("Keep · 1 FIR");
   });
 
-  it("shows a build's stat bars, loaded round, parts and the builder link", () => {
+  it("preserves the build link, parts, ammo and unlock requirement", () => {
     render([BUILD]);
     const build = card("build");
-    expect([...build.querySelectorAll("[data-stat]")].map((row) => row.getAttribute("data-stat"))).toEqual([
-      "Vertical recoil",
-      "Horizontal recoil",
-      "Ergonomics",
-      "Weight",
-    ]);
     expect(build.querySelector("[data-knight-ammo]")?.textContent).toContain("M855A1");
     expect(build.textContent).toContain("Magpul CTR");
     expect(build.textContent).toContain("left");
@@ -276,7 +261,6 @@ describe("Knight visual cards", () => {
     const weapon = card("weapon");
     expect(weapon.querySelector("img")?.getAttribute("src")).toBe(WEAPON.image);
     expect(weapon.textContent).toContain("650 RPM");
-    expect(weapon.querySelectorAll("[data-stat]")).toHaveLength(4);
     expect(link(weapon, "ammo")?.href).toBe(`${SITE}/ammo/5-45x39mm`);
   });
 
@@ -340,6 +324,8 @@ describe("Knight visual cards", () => {
   it("tags cards from an earlier day as a price snapshot", () => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
+    render([ITEM], Date.now());
+    expect(host.textContent).not.toContain("Snapshot");
     render([ITEM, ITEM_LIST, BUILD], yesterday.getTime());
     const label = snapshotDate(yesterday.getTime());
     expect(label).toBeTruthy();

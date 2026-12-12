@@ -513,17 +513,17 @@ describe("saved session", () => {
     expect(restored.session).toMatchObject({ lastBuildLink: build, lastBuildWeapon: "M4A1", playerLevel: 30, playerFaction: "USEC", usedFleaBuild: false });
   });
 
-  it("carries the last build's flea, trader cap and budget for the next turn's edit", () => {
+  it("restores valid follow-up constraints only for the saved build", () => {
     const first = restoreSession(null, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     const build = `${site}/gun-builder/share/m4#b=${"Q".repeat(300)}`;
     first.session.lastBuildLink = build;
-    first.session.lastBuildConstraints = { flea: false, traderLevel: 2, budgetRUB: 250000 };
+    first.session.lastBuildConstraints = { flea: false, traderLevel: 2, budgetRUB: 250000, goal: "recoil" };
     const saved = serializeSession(first.session, [{ role: "user", content: "hi" }]);
-    expect(saved.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000 });
+    expect(saved.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000, goal: "recoil" });
     const restored = restoreSession(JSON.parse(JSON.stringify(saved)), { gameMode: "regular", mcp: noop, store, owner: USER_ID });
-    expect(restored.session.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000 });
+    expect(restored.session.lastBuildConstraints).toEqual({ flea: false, traderLevel: 2, budgetRUB: 250000, goal: "recoil" });
     // "Any LL" and "no budget" survive as null; malformed fields are dropped.
-    const loose = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildConstraints: { traderLevel: null, budgetRUB: null, flea: "yes" } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
+    const loose = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildConstraints: { traderLevel: null, budgetRUB: null, flea: "yes", goal: "fastest" } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     expect(loose.session.lastBuildConstraints).toEqual({ traderLevel: null, budgetRUB: null });
     const junk = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildConstraints: { traderLevel: 9, budgetRUB: -1 } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     expect(junk.session).not.toHaveProperty("lastBuildConstraints");
@@ -532,18 +532,6 @@ describe("saved session", () => {
     expect(restoreSession(older, { gameMode: "regular", mcp: noop, store, owner: USER_ID }).session).not.toHaveProperty("lastBuildConstraints");
     const stale = restoreSession({ ...JSON.parse(JSON.stringify(saved)), lastBuildLink: undefined }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
     expect(stale.session).not.toHaveProperty("lastBuildConstraints");
-  });
-
-  it("carries the last build's goal, so a follow-up repeating it still edits that build", () => {
-    const first = restoreSession(null, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
-    const build = `${site}/gun-builder/share/m4#b=${"Q".repeat(300)}`;
-    first.session.lastBuildLink = build;
-    first.session.lastBuildConstraints = { traderLevel: 2, budgetRUB: 250000, goal: "recoil" };
-    const saved = JSON.parse(JSON.stringify(serializeSession(first.session, [{ role: "user", content: "hi" }])));
-    expect(restoreSession(saved, { gameMode: "regular", mcp: noop, store, owner: USER_ID }).session.lastBuildConstraints).toEqual({ traderLevel: 2, budgetRUB: 250000, goal: "recoil" });
-    // A goal optimize_build doesn't know is dropped.
-    const odd = restoreSession({ ...saved, lastBuildConstraints: { traderLevel: 2, goal: "fastest" } }, { gameMode: "regular", mcp: noop, store, owner: USER_ID });
-    expect(odd.session.lastBuildConstraints).toEqual({ traderLevel: 2 });
   });
 
   it("restores nothing (context, links, flags) from a session idle 8 hours or more", () => {

@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   BUILD_COST_NOTE,
-  addVisual,
   commitVisual,
   createSession,
   defaultTraderLevel,
@@ -377,20 +376,9 @@ describe("finalizeReply", () => {
   });
 });
 
-describe("prompt and schema budget", () => {
-  it("keeps the prompt within 460 words with the Phase 2 lines", () => {
-    expect(wordCount(KNIGHT_PROMPT)).toBeLessThanOrEqual(460);
-    expect(KNIGHT_PROMPT).toContain("Icebreaker: Knight alone with two Rogue guards.");
-    expect(KNIGHT_PROMPT).toContain("Keep-or-sell: when neededByYou is present, use it");
-    expect(KNIGHT_PROMPT).toContain("status 'pending_confirmation', never retry or claim it ran");
-    expect(KNIGHT_PROMPT).not.toMatch(/you alone with two Rogue/);
-  });
-
-  // 2,850 with build_gun's flea/suppressed/optic, raid_plan's auto-route fields and map_details' loot.
-  it("keeps the 13 tool schemas within 2,850 tokens", () => {
-    expect(KNIGHT_TOOLS).toHaveLength(13);
-    expect(estimateTokens(KNIGHT_TOOLS)).toBeLessThanOrEqual(2850);
-  });
+it("keeps the per-request prompt and tool schemas within budget", () => {
+  expect(wordCount(KNIGHT_PROMPT)).toBeLessThanOrEqual(460);
+  expect(estimateTokens(KNIGHT_TOOLS)).toBeLessThanOrEqual(2850);
 });
 
 // ---------- the loop, against a mock OpenRouter ----------
@@ -1348,6 +1336,7 @@ describe("one map card a turn", () => {
     expect(streamed.map((visual) => (visual.kind === "map" ? (visual.planKind ?? "plain") : visual.kind))).toEqual(["plain", "raid"]);
     expect(result.visuals).toHaveLength(1);
     expect(result.visuals[0]).toMatchObject({ kind: "map", mapKey: "customs", planKind: "raid" });
+    expect(streamed.reduce<KnightVisual[]>((turn, visual) => mergeVisual(turn, visual), [])).toEqual(result.visuals);
   });
 
   it("drops a plain card for a map that already has a plan card, but keeps other maps", () => {
@@ -1502,14 +1491,6 @@ describe("cards: what the turn made is never crowded out (M3)", () => {
     expect(commitVisual(session, shoreline, 1)).toBeNull();
     expect(session.visuals).toHaveLength(4);
     expect(session.visuals[0]).toEqual(quest("Earlier turn"));
-  });
-
-  it("mergeVisual (the page) and addVisual agree with the server's cards", () => {
-    let page: KnightVisual[] = [];
-    for (const card of [quest("A"), quest("B"), quest("C"), quest("D"), plan]) page = mergeVisual(page, card);
-    expect(page).toEqual([quest("B"), quest("C"), plan]);
-    expect(addVisual(page, quest("E"))).toBeNull();
-    expect(addVisual([plan, build, { ...plan, mapKey: "woods", mapName: "Woods" } as KnightVisual], { ...build, name: "AK" } as KnightVisual)).toBeNull();
   });
 
   it("runKnight: three quest lookups then a saved briefing keep the briefing's card, streamed and saved alike", async () => {

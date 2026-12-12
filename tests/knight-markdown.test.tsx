@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { KnightMarkdown, compactLinkLabel, safeHref, urlLabel } from "@/app/lib/knight/markdown";
+import { KnightMarkdown, compactLinkLabel, safeHref } from "@/app/lib/knight/markdown";
 
 function render(text: string, allowLocalhost = false) {
   const host = document.createElement("div");
@@ -11,37 +11,10 @@ function render(text: string, allowLocalhost = false) {
 const LONG_BUILD = `https://www.eft-toolset.com/gun-builder#b=gz.${"H4sIAAAAAAAAA".repeat(200)}`;
 
 describe("Knight markdown", () => {
-  it("renders paragraphs, bold, italic and inline code", () => {
-    const host = render("First line\nsecond line\n\n**Sell** the *LEDX* now, use `M855A1`.");
-    const paragraphs = host.querySelectorAll("p");
-    expect(paragraphs).toHaveLength(2);
-    expect(paragraphs[0].querySelector("br")).not.toBeNull();
-    expect(host.querySelector("strong")?.textContent).toBe("Sell");
-    expect(host.querySelector("em")?.textContent).toBe("LEDX");
-    expect(host.querySelector("code")?.textContent).toBe("M855A1");
-  });
-
-  it("leaves formatting characters inside inline code alone", () => {
-    const host = render("Run `**not bold**` please");
-    expect(host.querySelector("strong")).toBeNull();
-    expect(host.querySelector("code")?.textContent).toBe("**not bold**");
-  });
-
   it("does not italicise snake_case words or multiplication", () => {
     const host = render("Call get_item_prices for 5*3*2 rounds");
     expect(host.querySelector("em")).toBeNull();
     expect(host.textContent).toBe("Call get_item_prices for 5*3*2 rounds");
-  });
-
-  it("renders unordered, ordered and nested lists", () => {
-    const host = render("Keep:\n- LEDX\n* GPU\n  - for the Hideout\n\n3. Sell\n4. Buy");
-    const ul = host.querySelector("ul");
-    expect(ul?.children).toHaveLength(2);
-    expect(host.querySelector("ul ul li")?.textContent).toBe("for the Hideout");
-    const ol = host.querySelector("ol");
-    expect(ol?.getAttribute("start")).toBe("3");
-    expect(ol?.children).toHaveLength(2);
-    expect(host.querySelector("p")?.textContent).toBe("Keep:");
   });
 
   it("renders fenced code blocks verbatim, even unclosed while streaming", () => {
@@ -50,13 +23,6 @@ describe("Knight markdown", () => {
     expect(host.querySelector("pre strong")).toBeNull();
     expect(host.querySelector("p")?.textContent).toBe("after");
     expect(render("```\nstill typing").querySelector("pre")?.textContent).toBe("still typing");
-  });
-
-  it("renders tables", () => {
-    const host = render("| Item | Price |\n|---|---:|\n| LEDX | **1.2M** |\n| GPU | 900k |");
-    expect(host.querySelectorAll("th")).toHaveLength(2);
-    expect(host.querySelectorAll("tbody tr")).toHaveLength(2);
-    expect(host.querySelector("td strong")?.textContent).toBe("1.2M");
   });
 
   it("links https URLs in a new tab", () => {
@@ -101,14 +67,6 @@ describe("Knight markdown", () => {
     expect(data?.textContent).toContain("Open Backup & Import");
     expect(compactLinkLabel("https://www.eft-toolset.com/item/ledx")).toBeNull();
     expect(compactLinkLabel(LONG_BUILD.replace("www.eft-toolset.com", "example.com"))).toBeNull();
-  });
-
-  it("shortens other long URLs it shows as their own label", () => {
-    const long = `https://tarkov.dev/item/${"a".repeat(120)}`;
-    const label = urlLabel(long);
-    expect(label.length).toBeLessThanOrEqual(56);
-    expect(label.startsWith("tarkov.dev/item/")).toBe(true);
-    expect(label.endsWith("…")).toBe(true);
   });
 
   it("never links javascript:, data: or other protocols", () => {

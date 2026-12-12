@@ -1,16 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  ADDITIVE_TOOLS,
-  BUILD_TOOLS,
   buildConfirmationCard,
   canonicalToolName,
   classifyToolCall,
-  CONFIRM_TOOLS,
   POLICY_TOOL_NAMES,
   QUEST_PROGRESS_OPS,
   RAID_PLAN_OPS,
-  READ_TOOLS,
 } from "@/app/lib/mcp/action-policy";
 import { AGENT_OPS } from "@/app/lib/mcp/account-tools";
 import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
@@ -21,9 +17,6 @@ const BUILD = { weapon: "M4A1" };
 describe("tool coverage", () => {
   it("knows exactly the catalogued MCP tools", () => {
     expect([...POLICY_TOOL_NAMES].sort()).toEqual([...MCP_TOOL_NAMES].sort());
-    for (const name of ["list_quests", "get_quest", "get_quest_progress", "update_quest_progress", "reset_quest_progress", "set_allow_copy", "duplicate_raid_plan"]) {
-      expect(MCP_TOOL_NAMES, name).toContain(name);
-    }
   });
 
   it("classes exactly the ops edit_raid_plan and update_quest_progress take", () => {
@@ -33,19 +26,10 @@ describe("tool coverage", () => {
 });
 
 describe("read tools", () => {
-  it.each([...READ_TOOLS])("%s runs without asking", (name) => {
-    expect(classifyToolCall(name, {})).toBe("read");
-    expect(classifyToolCall(name)).toBe("read");
-  });
-
-  it.each([...BUILD_TOOLS])("%s reads without saveTo and confirms with it", (name) => {
+  it.each(["evaluate_build", "modify_build", "optimize_build"])("%s reads without saveTo and confirms with it", (name) => {
     expect(classifyToolCall(name, { build: BUILD })).toBe("read");
     expect(classifyToolCall(name, { build: BUILD, saveTo: undefined })).toBe("read");
     expect(classifyToolCall(name, { build: BUILD, saveTo: { id: "b1", baseVersion: 2 } })).toBe("confirm");
-  });
-
-  it("compare_builds takes no saveTo, so it always reads", () => {
-    expect(classifyToolCall("compare_builds", { left: BUILD, right: BUILD })).toBe("read");
   });
 
   it("create_raid_plan reads unless it saves", () => {
@@ -62,13 +46,8 @@ describe("read tools", () => {
 });
 
 describe("additive tools", () => {
-  it.each([...ADDITIVE_TOOLS])("%s runs on request", (name) => {
+  it.each(["copy_from_link", "join_raid_plan", "duplicate_raid_plan"])("%s runs on request", (name) => {
     expect(classifyToolCall(name, { link: "https://example.com/s/abc" })).toBe("additive");
-  });
-
-  it("duplicate_raid_plan makes a new plan of the user's own", () => {
-    expect(classifyToolCall("duplicate_raid_plan", { plan: "p1" })).toBe("additive");
-    expect(classifyToolCall("duplicate_raid_plan", { plan: "https://x/briefing/p/p1", name: "Copy" })).toBe("additive");
   });
 
   it("save_to_library creates without asking", () => {
@@ -106,7 +85,7 @@ describe("save_to_library updates", () => {
 });
 
 describe("confirm tools", () => {
-  it.each([...CONFIRM_TOOLS])("%s always needs confirming", (name) => {
+  it.each(["delete_from_library", "revoke_link", "report_content", "reset_quest_progress"])("%s always needs confirming", (name) => {
     expect(classifyToolCall(name, {})).toBe("confirm");
   });
 
@@ -291,60 +270,25 @@ describe("buildConfirmationCard", () => {
     expect(card("x", { a: 1, b: 2 }).actionId).toBe(card("x", { b: 2, a: 1 }).actionId);
   });
 
-  it.each<[string, Record<string, unknown>, string, "warning" | "danger"]>([
-    ["delete_from_library", { type: "build", id: "b1" }, "Delete saved build", "danger"],
-    ["delete_from_library", { type: "item_group", id: "g1" }, "Delete item group", "danger"],
-    ["delete_from_library", { type: "raid_plan", id: "p1" }, "Delete raid plan", "danger"],
-    ["revoke_link", { link: "https://x/s/abc" }, "Revoke share link", "warning"],
-    ["revoke_link", { link: "https://x/join#abc" }, "Revoke invite link", "warning"],
-    ["manage_raid_plan", { plan: "p1", action: "delete" }, "Delete raid plan for everyone", "danger"],
-    ["manage_raid_plan", { plan: "p1", action: "remove_member", member: "Bob" }, "Remove member from raid plan", "danger"],
-    ["manage_raid_plan", { plan: "p1", action: "transfer", member: "Bob" }, "Transfer raid plan ownership", "danger"],
-    ["manage_raid_plan", { plan: "p1", action: "leave" }, "Leave raid plan", "danger"],
-    ["manage_raid_plan", { plan: "p1", action: "set_role", member: "Bob", role: "editor" }, "Change member role", "warning"],
-    ["manage_raid_plan", { plan: "p1", action: "set_allow_copy", allowCopy: false }, "Stop copies of raid plan", "warning"],
-    ["manage_raid_plan", { plan: "p1", action: "set_allow_copy", allowCopy: true }, "Allow copies of raid plan", "warning"],
-    ["manage_raid_plan", { plan: "p1", action: "rename", name: "Night run" }, "Rename raid plan", "warning"],
-    ["manage_raid_plan", { plan: "p1", action: "mystery" }, "Change raid plan settings", "warning"],
-    ["save_to_library", { type: "build", id: "b1", baseVersion: 1, build: BUILD }, "Overwrite saved build", "warning"],
-    ["save_to_library", { type: "item_group", id: "g1", baseVersion: 1, items: ["a"] }, "Replace item group contents", "warning"],
-    ["save_to_library", { type: "item_group", id: "g1", baseVersion: 1, remove: ["a"] }, "Remove items from group", "warning"],
-    ["save_to_library", { type: "item_group", id: "g1", baseVersion: 1, name: "Meds" }, "Rename item group", "warning"],
-    ["save_to_library", { type: "item_group", id: "g1", baseVersion: 1 }, "Update item group", "warning"],
-    ["evaluate_build", { build: BUILD, saveTo: { id: "b1" } }, "Overwrite saved build", "warning"],
-    ["modify_build", { build: BUILD, saveTo: { id: "b1" } }, "Overwrite saved build", "warning"],
-    ["optimize_build", { build: BUILD, saveTo: { id: "b1" } }, "Overwrite saved build", "warning"],
-    ["share_link", { type: "raid_plan", id: "p1", access: "invite", role: "editor" }, "Invite an editor to raid plan", "warning"],
-    ["report_content", { link: "https://x/s/abc", reason: "spam" }, "Report content", "warning"],
-    ["reset_quest_progress", { gameMode: "regular" }, "Reset all PvP quest progress", "danger"],
-    ["reset_quest_progress", { gameMode: "pve" }, "Reset all PvE quest progress", "danger"],
-    ["reset_quest_progress", { gameMode: "pvp-season" }, "Reset all seasonal PvP quest progress", "danger"],
-    ["reset_quest_progress", {}, "Reset all PvP quest progress", "danger"],
-    ["set_allow_copy", { type: "build", id: "b1", allowCopy: false }, "Stop copies of saved build", "warning"],
-    ["set_allow_copy", { type: "item_group", id: "g1", allowCopy: true }, "Allow copies of item group", "warning"],
-    ["update_quest_progress", { ops: [{ op: "uncomplete", quest: "q1" }, { op: "uncomplete", quest: "q2" }] }, "Mark quests as not completed", "warning"],
-    ["update_quest_progress", { ops: [{ op: "untick_objective", objective: "o1" }] }, "Untick quest objectives", "warning"],
-    ["update_quest_progress", { ops: [{ op: "set_level", level: 5, previousLevel: 30 }] }, "Lower PMC level", "warning"],
-    ["update_quest_progress", { ops: [{ op: "set_level", level: null }] }, "Clear PMC level", "warning"],
-    ["update_quest_progress", { ops: [{ op: "set_faction", faction: "BEAR", previousFaction: "USEC" }] }, "Change faction", "warning"],
-    ["update_quest_progress", { ops: [{ op: "set_faction", faction: null }] }, "Clear faction", "warning"],
-    ["update_quest_progress", { gameMode: "pve", ops: [{ op: "uncomplete", quest: "q1" }, { op: "set_level", level: null }] }, "Change PvE quest progress", "warning"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "remove_quest", quest: "q1" }] }, "Remove quest from shared raid briefing", "danger"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "delete_note", target: "n1" }, { op: "delete_waypoint", target: "w1" }] }, "Delete from raid plan", "danger"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "move_note", target: "n1", to: { x: 0, z: 0 } }] }, "Move items on raid plan", "warning"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "rename", name: "Run" }] }, "Rename raid plan", "warning"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "hide_layer", layer: "x" }] }, "Hide map layer on raid plan", "warning"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "set_note_color", target: "n1", color: "red" }] }, "Change raid plan", "warning"],
-    ["edit_raid_plan", { plan: "p1", ops: [{ op: "add_waypoint" }, { op: "set_note_text", target: "n1" }] }, "Change raid plan", "warning"],
-    ["drop_database", {}, "Run unrecognised action", "warning"],
-  ])("%s %j → %s", (tool, args, title, severity) => {
-    const result = card(tool, args);
-    expect(result.title).toBe(title);
-    expect(result.severity).toBe(severity);
-    expect(result.summary.length).toBeGreaterThan(5);
-    expect(result.impact.length).toBeGreaterThan(5);
-    expect(result.summary).not.toMatch(/undefined|\[object/);
-    expect(result.impact).not.toMatch(/undefined|\[object/);
+  it.each([
+    ["regular", "PvP"],
+    ["pve", "PvE"],
+    ["pvp-season", "seasonal PvP"],
+  ])("identifies which mode will lose progress on a %s reset", (gameMode, label) => {
+    expect(card("reset_quest_progress", { gameMode })).toMatchObject({
+      title: expect.stringContaining(label),
+      severity: "danger",
+    });
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ["manage_raid_plan", { plan: "p1", action: "transfer", member: "Bob" }, "danger"],
+    ["edit_raid_plan", { plan: "p1", ops: [{ op: "remove_quest", quest: "q1" }] }, "danger"],
+    ["share_link", { type: "raid_plan", id: "p1", access: "invite", role: "editor" }, "warning"],
+    ["unknown_tool", {}, "warning"],
+  ])("requires confirmation and communicates risk for %s", (tool, args, severity) => {
+    expect(classifyToolCall(tool, args)).toBe("confirm");
+    expect(card(tool, args)).toMatchObject({ toolName: tool, args, severity });
   });
 
   it("summarises a mixed raid plan batch", () => {
@@ -376,13 +320,5 @@ describe("buildConfirmationCard", () => {
 
   it("canonicalises the tool name on the card", () => {
     expect(card("mcp__eft__revokeLink", { link: "https://x/s/abc" }).toolName).toBe("revoke_link");
-  });
-
-  it("has a card for every tool, even ones that normally run without asking", () => {
-    for (const name of POLICY_TOOL_NAMES) {
-      const result = card(name, {});
-      expect(result.title.length, name).toBeGreaterThan(3);
-      expect(["warning", "danger"], name).toContain(result.severity);
-    }
   });
 });

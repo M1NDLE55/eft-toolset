@@ -1,63 +1,23 @@
 // @vitest-environment node
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mcpPost as POST } from "./mcp-post";
-import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
-import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
-import { setPlatform } from "@/app/lib/server/platform";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { agent, setupMcp } from "./helpers/mcp";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { writeQuestProgress } from "@/app/lib/quests/account-progress";
 import type { QuestProgress } from "@/app/lib/quests/types";
 import { createQuestFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
-import { durableEnv } from "./helpers/durable-env";
 
 beforeAll(() => setWikiSnapshotDirectory(writeFixtureSnapshot()));
 
 const USER = "user_dev_knight";
-let durable: ReturnType<typeof durableEnv>;
+let durable: ReturnType<typeof setupMcp>;
 /** This test's upstream responses, by resource; a describe's beforeEach can add to them. */
 let fixtures: Record<string, unknown>;
 
 beforeEach(() => {
-  clearTarkovResourceCache();
-  resetRequestBudgets();
-  vi.stubEnv("DEV_AUTH", "1");
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
   fixtures = createQuestFixtures();
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const resource = new URL(String(input)).pathname.split("/").pop()!;
-    const fixture = fixtures[resource];
-    if (!fixture) return new Response("missing", { status: 404 });
-    return new Response(JSON.stringify(fixture), { status: 200 });
-  });
-  durable = durableEnv();
-  setPlatform({ durable: durable.env as never });
+  durable = setupMcp(fixtures);
 });
-
-afterEach(() => {
-  setPlatform();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
-});
-
-/** An MCP client, signed in as "knight" (user_dev_knight) unless signedIn is false. */
-async function agent(signedIn = true) {
-  const transport = new StreamableHTTPClientTransport(new URL("http://localhost/api/mcp"), {
-    fetch: (async (url: string | URL, init?: RequestInit) => POST(new Request(url, init))) as typeof fetch,
-    requestInit: { headers: { ...(signedIn ? { Authorization: "Bearer dev:knight" } : {}), "User-Agent": "Knight/1.0" } },
-  });
-  const client = new Client({ name: "Knight", version: "1" });
-  await client.connect(transport);
-  return {
-    async call<T = Record<string, unknown>>(tool: string, args: Record<string, unknown>): Promise<T> {
-      const result = await client.callTool({ name: tool, arguments: args });
-      if (result.isError) throw new Error((result.content as { text: string }[])[0].text);
-      return result.structuredContent as T;
-    },
-  };
-}
 
 interface NeededByYou {
   total: number;
@@ -77,7 +37,7 @@ const progress = (change: (current: QuestProgress) => QuestProgress, gameMode: "
 
 describe("get_item neededByYou", () => {
   it("counts every quest while no progress is saved, and says so", async () => {
-    const knight = await agent();
+    const knight = await agent("knight");
     const mod = await knight.call<ItemResult>("get_item", { item: "Test Mod" });
     // Debut 2 FIR + Checking 3 FIR; hideout 2 FIR + 3.
     expect(mod.neededByYou).toMatchObject({
@@ -97,10 +57,10 @@ describe("get_item neededByYou", () => {
   });
 
   it("leaves out completed quests and ticked objectives, keeps hideout counts full, and leaves needed alone", async () => {
-    const anonymous = await agent(false);
+    const anonymous = await agent();
     const before = await anonymous.call<ItemResult>("get_item", { item: "Test Mod" });
     await progress((current) => ({ ...current, completed: ["qa1"] }));
-    const knight = await agent();
+    const knight = await agent("knight");
     const afterDebut = await knight.call<ItemResult>("get_item", { item: "Test Mod" });
     expect(afterDebut.needed).toEqual(before.needed);
     expect(afterDebut.neededByYou).toMatchObject({
@@ -122,14 +82,14 @@ describe("get_item neededByYou", () => {
 
   it("reads the game mode's own progress", async () => {
     await progress((current) => ({ ...current, completed: ["qa1", "qb2"] }), "pve");
-    const knight = await agent();
+    const knight = await agent("knight");
     expect((await knight.call<ItemResult>("get_item", { item: "Test Mod" })).neededByYou).toMatchObject({ forQuests: 5, progressKnown: false });
     expect((await knight.call<ItemResult>("get_item", { item: "Test Mod", gameMode: "pve" })).neededByYou).toMatchObject({ forQuests: 0, completedQuests: ["Debut", "Checking"], progressKnown: true });
   });
 
   it("is left out signed out, without touching any account", async () => {
     const getByName = vi.spyOn(durable.USER, "getByName");
-    const anonymous = await agent(false);
+    const anonymous = await agent();
     const mod = await anonymous.call<ItemResult>("get_item", { item: "Test Mod" });
     expect(mod.needed).toMatchObject({ total: 10 });
     expect(mod).not.toHaveProperty("neededByYou");
@@ -142,7 +102,7 @@ describe("get_item neededByYou", () => {
 describe("get_item_prices neededByYou", () => {
   it("adds each row's personal needs from one read of the progress", async () => {
     await progress((current) => ({ ...current, completed: ["qa1"] }));
-    const knight = await agent();
+    const knight = await agent("knight");
     const settings = vi.spyOn(durable.USER.raw(USER), "settingsWithPrefix");
     const prices = await knight.call<PricesResult>("get_item_prices", { items: ["Test Mod", "Test Rifle"] });
     expect(settings).toHaveBeenCalledTimes(1);
@@ -187,7 +147,7 @@ function addFactionQuests() {
 
 describe("neededByYou by faction", () => {
   const rifleQuests = async () => {
-    const knight = await agent();
+    const knight = await agent("knight");
     const rifle = (await knight.call<ItemResult>("get_item", { item: "Test Rifle" })).neededByYou!;
     return { ...rifle, names: rifle.quests.map((quest) => quest.name).sort() };
   };
@@ -204,19 +164,14 @@ describe("neededByYou by faction", () => {
     expect(rifle.note).toMatch(/No faction is set, so USEC-only and BEAR-only quests both count/);
   });
 
-  it("leaves out BEAR-only quests for a USEC player, keeping USEC and both-faction ones", async () => {
-    await progress((current) => ({ ...current, faction: "USEC" }));
+  it.each([
+    { faction: "USEC", quest: "Shadow Work", count: 4 },
+    { faction: "BEAR", quest: "Profit Retention", count: 30 },
+  ] as const)("counts shared and $faction quests plus hideout needs", async ({ faction, quest, count }) => {
+    await progress((current) => ({ ...current, faction }));
     const rifle = await rifleQuests();
-    expect(rifle.names).toEqual(["Checking", "Open Market", "Shadow Work"]);
-    expect(rifle).toMatchObject({ forQuests: 1 + 4 + 2, forHideout: 1, total: 1 + 4 + 2 + 1 });
-    expect(rifle.note).toMatch(/Only USEC and both-faction quests count/);
-  });
-
-  it("leaves out USEC-only quests for a BEAR player, keeping BEAR and both-faction ones", async () => {
-    await progress((current) => ({ ...current, faction: "BEAR" }));
-    const rifle = await rifleQuests();
-    expect(rifle.names).toEqual(["Checking", "Open Market", "Profit Retention"]);
-    expect(rifle).toMatchObject({ forQuests: 1 + 30 + 2, forHideout: 1, total: 1 + 30 + 2 + 1 });
+    expect(rifle.names).toEqual(["Checking", "Open Market", quest]);
+    expect(rifle).toMatchObject({ forQuests: 3 + count, forHideout: 1, total: 4 + count });
   });
 
   it("never lists the other faction's quests as completed ones", async () => {

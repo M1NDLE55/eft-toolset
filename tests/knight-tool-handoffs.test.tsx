@@ -2,13 +2,17 @@ import { act, type ComponentProps, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComposedItem } from "@/app/lib/cache/types";
-import type { AmmoRound, Caliber } from "@/app/lib/seo/ammo";
-import type { WeaponBestBuilds } from "@/app/lib/builds/best-builds";
-import type { QuestDetail, QuestList, QuestSummary } from "@/app/lib/quests/types";
+import { knightReturnPath } from "@/app/components/knight/knight-gate";
+import { KNIGHT_ASK_MAX_CHARS, askKnightHref, parseKnightAskParams } from "@/app/lib/knight/ask-link";
+import { KnightStrip } from "@/app/components/home/knight-strip";
+import { ItemHeader } from "@/app/components/item/item-header";
+import { MapsHome } from "@/app/components/maps/maps-home";
+import { GameModeProvider } from "@/components/game-mode/context";
 
+const pushMock = vi.fn();
 vi.mock("@/app/lib/navigation/hooks", () => ({
   usePathname: () => "/",
-  useRouter: () => ({ push: () => undefined, prefetch: () => undefined, replace: () => undefined, refresh: () => undefined }),
+  useRouter: () => ({ push: pushMock, prefetch: () => undefined, replace: () => undefined, refresh: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/app/lib/navigation/image", () => ({ default: () => null }));
@@ -26,28 +30,6 @@ vi.mock("@/app/lib/navigation/link", () => ({
     </a>
   ),
 }));
-// The pages' own tools are covered elsewhere; these tests only look at their headers.
-vi.mock("@/app/components/quests/quests-page-from-url", () => ({ QuestsPageFromUrl: () => null }));
-vi.mock("@/app/components/reference/ammo-chart-client", () => ({ AmmoChartClient: () => null }));
-vi.mock("@/app/components/reference/ballistics-chart", () => ({ BallisticsChart: () => null }));
-vi.mock("@/app/components/account/nudges", () => ({ LibraryPlaceLine: () => null }));
-vi.mock("@/app/components/quests/quest-body", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/app/components/quests/quest-body")>()),
-  QuestBody: () => null,
-}));
-
-const { askKnightHref } = await import("@/app/lib/knight/ask-link");
-const { ItemHeader } = await import("@/app/components/item/item-header");
-const { BuildsHome } = await import("@/app/components/gun-builder/builds-home");
-const { BestBuildsView } = await import("@/app/components/gun-builder/best-builds-view");
-const { MapsHome } = await import("@/app/components/maps/maps-home");
-const { BriefingHome } = await import("@/app/components/briefing/briefing-home");
-const { QuestsHub } = await import("@/app/quests/quests-hub");
-const { QuestPage } = await import("@/app/quests/quest-page");
-const { AmmoHub } = await import("@/app/ammo/ammo-hub");
-const { CaliberView } = await import("@/app/components/reference/caliber-view");
-const { GameModeProvider } = await import("@/components/game-mode/context");
-
 const item: ComposedItem = {
   id: "ledx",
   normalizedName: "ledx",
@@ -69,89 +51,37 @@ const item: ComposedItem = {
   craftsUsing: [],
 } as unknown as ComposedItem;
 
-function round(name: string, penetration: number, price: number | null): AmmoRound {
-  return {
-    name,
-    shortName: name,
-    slug: null,
-    gridImageLink: null,
-    damage: 40,
-    projectiles: 1,
-    penetration,
-    armorDamage: 50,
-    fragmentation: 0,
-    speed: 900,
-    recoil: 0,
-    accuracy: 0,
-    price,
-    source: price === null ? null : "Prapor",
-    traderLevel: price === null ? null : 2,
-  };
-}
+describe("Knight ask links", () => {
+  it("collapses whitespace and control characters and caps the length", () => {
+    expect(askKnightHref("  Customs\n\tstash\u0000 run  ")).toBe("/knight?q=Customs+stash+run");
+    const long = "x".repeat(KNIGHT_ASK_MAX_CHARS + 50);
+    const parsed = parseKnightAskParams(new URL(askKnightHref(long), "https://x.invalid").search);
+    expect(parsed?.prompt).toHaveLength(KNIGHT_ASK_MAX_CHARS);
+  });
 
-const caliber: Caliber = {
-  id: "545x39",
-  name: "5.45x39mm",
-  slug: "5-45x39mm",
-  rounds: [round("BS", 45, null), round("BT", 37, 900), round("PS", 28, 300)],
-};
+  it("requires an explicit send flag and a nonempty prompt to auto-send", () => {
+    expect(parseKnightAskParams("?q=%20%0A&send=1")).toBeNull();
+    expect(parseKnightAskParams("?q=Hi&send=true")?.autoSend).toBe(false);
+  });
 
-const bestBuilds: WeaponBestBuilds = {
-  weapon: { id: "ak74", slug: "ak-74n", name: "Kalashnikov AK-74N", shortName: "AK-74N", gridImageLink: null, caliber: "5.45x39mm", weaponClass: "Assault rifles" },
-  gameMode: "regular",
-  builds: [],
-} as unknown as WeaponBestBuilds;
-
-const quest: QuestSummary = {
-  id: "q1",
-  name: "Debut",
-  slug: "debut",
-  trader: "Prapor",
-  minPlayerLevel: 1,
-  faction: null,
-  kappaRequired: true,
-  lightkeeperRequired: false,
-  maps: ["customs"],
-  requires: [],
-  traderLevels: [],
-  failedBy: [],
-  prestige: null,
-  experience: 1_000,
-  needs: [],
-  keys: [],
-  objectives: [],
-  optionalObjectives: [],
-  image: null,
-};
-
-const noRewards = { items: [], traderStanding: [], offerUnlocks: [], skills: [], traderUnlocks: [], craftUnlocks: [] };
-const questDetail: QuestDetail = {
-  gameMode: "regular",
-  quest,
-  wikiLink: null,
-  restartable: false,
-  objectives: [],
-  rewards: noRewards,
-  startRewards: noRewards,
-  prerequisites: [],
-  unlocks: [],
-  chain: { before: [], after: [] },
-  quests: { q1: { id: "q1", name: "Debut", slug: "debut", trader: "Prapor", minPlayerLevel: 1, faction: null } },
-  items: {},
-  maps: { customs: { key: "customs", name: "Customs", page: "customs" } },
-} as unknown as QuestDetail;
+  it("keeps the sign-in return path under the cap, even for a long non-ASCII question", () => {
+    expect(knightReturnPath()).toBe("/knight");
+    expect(knightReturnPath("Keep or sell LEDX?", true)).toBe("/knight?q=Keep+or+sell+LEDX%3F&send=1");
+    const path = knightReturnPath("Ж".repeat(KNIGHT_ASK_MAX_CHARS), true);
+    expect(path.length).toBeLessThanOrEqual(500);
+    expect(path.endsWith("&send=1")).toBe(true);
+    expect(parseKnightAskParams(new URL(path, "https://x.invalid").search)?.prompt).toMatch(/^Ж+$/);
+  });
+});
 
 describe("Ask Knight handoffs on the tool pages", () => {
   let host: HTMLDivElement;
   let root: Root;
 
   const render = (node: ReactNode) => act(async () => root.render(<GameModeProvider>{node}</GameModeProvider>));
-  /** Every Ask Knight link on the page, as label → href. */
-  const knightLinks = () =>
-    Array.from(host.querySelectorAll<HTMLAnchorElement>('a[href^="/knight"]')).map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
-
   beforeEach(() => {
     (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    pushMock.mockReset();
     localStorage.clear();
     host = document.createElement("div");
     document.body.appendChild(host);
@@ -163,84 +93,43 @@ describe("Ask Knight handoffs on the tool pages", () => {
     host.remove();
   });
 
-  it("asks keep-or-sell about the item, sent straight away, short on a phone and in full from sm", async () => {
+  function input() {
+    return host.querySelector("#home-knight-question") as HTMLInputElement;
+  }
+
+  function type(text: string) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    act(() => {
+      setter?.call(input(), text);
+      input().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  it("sends a typed question to /knight and asks straight away", async () => {
+    await render(<KnightStrip />);
+    type("  Best ammo for the AK-74N?  ");
+    await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
+    expect(pushMock).toHaveBeenCalledWith("/knight?q=Best+ammo+for+the+AK-74N%3F&send=1");
+  });
+
+  it("opens plain /knight when submitted empty", async () => {
+    await render(<KnightStrip compact />);
+    await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
+    expect(pushMock).toHaveBeenCalledWith("/knight");
+  });
+
+  it("auto-sends the selected item's name", async () => {
     await render(<ItemHeader item={item} />);
-    const href = askKnightHref("Price check LEDX Skin Transilluminator — keep or sell?", { send: true });
-    expect(href).toBe("/knight?q=Price+check+LEDX+Skin+Transilluminator+%E2%80%94+keep+or+sell%3F&send=1");
-    expect(knightLinks()).toEqual([
-      ["Keep or sell?", href],
-      ["Ask Knight: keep or sell?", href],
-    ]);
-    const [phone, wide] = host.querySelectorAll('a[href^="/knight"]');
-    expect(phone.className).toContain("sm:hidden");
-    expect(wide.className).toContain("max-sm:hidden");
-    // Beside Share, in the same row.
-    expect(phone.parentElement?.querySelector('button[aria-label="Share this item"]')).not.toBeNull();
+    const links = host.querySelectorAll<HTMLAnchorElement>('a[href^="/knight"]');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(parseKnightAskParams(link.search)).toEqual({ prompt: expect.stringContaining(item.name), autoSend: true });
+    }
   });
 
-  it("keeps the item header's buttons in the page flow on a phone when there is no picture", async () => {
-    await render(<ItemHeader item={{ ...item, gridImageLink: null }} />);
-    const actions = host.querySelector('a[href^="/knight"]')!.parentElement!;
-    expect(actions.className).not.toContain("max-sm:absolute");
-  });
-
-  it("prefills a budget build request on the gun builder home", async () => {
-    await render(<BuildsHome />);
-    expect(knightLinks()).toEqual([["Ask Knight for a build", askKnightHref("Build a gun under 250k for my trader level")]]);
-    expect(knightLinks()[0][1]).not.toContain("send=");
-  });
-
-  it("asks for a custom build of the weapon on its best builds page", async () => {
-    await render(<BestBuildsView result={bestBuilds} />);
-    expect(knightLinks()).toEqual([
-      ["Custom build with Knight", "/knight?q=Build+a+Kalashnikov+AK-74N+for+my+trader+level&send=1"],
-    ]);
-  });
-
-  it("offers a route plan on the maps home and a briefing on Raid Briefing, prefilled to edit", async () => {
+  it("leaves a suggested route editable before sending", async () => {
     await render(<MapsHome />);
-    expect(knightLinks()).toEqual([["Have Knight plan a route", askKnightHref("Plan a loot run on Customs for my open quests")]]);
-    act(() => root.unmount());
-    root = createRoot(host);
-    await render(<BriefingHome />);
-    expect(knightLinks()).toEqual([["Have Knight brief a raid", askKnightHref("Create a raid briefing for my open quests")]]);
-  });
-
-  it("puts the quest hub's raid plan in the intro a phone folds away", async () => {
-    const list = { quests: [], maps: {}, items: {}, traders: [] } as unknown as QuestList;
-    await render(<QuestsHub loaded={{ gameMode: "regular", list, renderedAt: 0 }} />);
-    expect(knightLinks()).toEqual([
-      ["Plan a raid for my quests", askKnightHref("What are my best open quests to stack into one raid?", { send: true })],
-    ]);
-    expect(host.querySelector('a[href^="/knight"]')!.closest("p")).not.toBeNull();
-  });
-
-  it("walks through the quest from its page", async () => {
-    await render(
-      <QuestPage
-        data={{
-          gameMode: "regular",
-          slug: "debut",
-          detail: questDetail,
-          wiki: null,
-          mapsWithKeys: [],
-          buildPage: null,
-          neighbours: [],
-          metadata: {},
-        }}
-      />
-    );
-    expect(knightLinks()).toEqual([
-      ["Ask Knight about this quest", askKnightHref("Walk me through the quest Debut — what do I need to bring and do?", { send: true })],
-    ]);
-  });
-
-  it("asks what ammo to run on the ammo chart and about the calibre on its page", async () => {
-    await render(<AmmoHub data={{ gameMode: "regular", calibers: [caliber] }} />);
-    expect(knightLinks()).toEqual([["Ask Knight what to run", askKnightHref("What ammo should I run for my trader level?")]]);
-    act(() => root.unmount());
-    root = createRoot(host);
-    await render(<CaliberView gameMode="regular" caliber={caliber} weapons={[]} otherCalibers={[]} />);
-    expect(knightLinks()).toEqual([["Ask Knight about 5.45x39mm", "/knight?q=What+5.45x39mm+ammo+should+I+run%3F&send=1"]]);
+    const link = host.querySelector<HTMLAnchorElement>('a[href^="/knight"]');
+    expect(parseKnightAskParams(link!.search)).toEqual({ prompt: expect.stringContaining("Customs"), autoSend: false });
   });
 });

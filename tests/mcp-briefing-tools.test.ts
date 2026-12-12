@@ -1,23 +1,16 @@
 // @vitest-environment node
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { mcpPost as POST } from "./mcp-post";
-import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
-import { resetRequestBudgets } from "@/app/lib/api/rate-limit";
-import { setPlatform } from "@/app/lib/server/platform";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { agent, setupMcp } from "./helpers/mcp";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject, userObject } from "@/app/lib/durable/access";
 import { RAID_PLAN_LAYER } from "@/app/lib/maps/plan-kind";
 import { bossMatches } from "@/app/lib/mcp/map-projection";
-import { matchQuest, type QuestRow } from "@/app/lib/mcp/raid-planner";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
-import { durableEnv } from "./helpers/durable-env";
 
 beforeAll(() => setWikiSnapshotDirectory(writeFixtureSnapshot()));
 
-let durable: ReturnType<typeof durableEnv>;
+let durable: ReturnType<typeof setupMcp>;
 
 /** Twelve extra quests (for the cap), and Customs and Interchange with their bosses. */
 function briefingFixtures() {
@@ -122,48 +115,8 @@ function briefingFixtures() {
 }
 
 beforeEach(() => {
-  clearTarkovResourceCache();
-  resetRequestBudgets();
-  vi.stubEnv("DEV_AUTH", "1");
-  vi.spyOn(console, "info").mockImplementation(() => undefined);
-  const fixtures = briefingFixtures();
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const resource = new URL(String(input)).pathname.split("/").pop()!;
-    const fixture = (fixtures as Record<string, unknown>)[resource];
-    if (!fixture) return new Response("missing", { status: 404 });
-    return new Response(JSON.stringify(fixture), { status: 200 });
-  });
-  durable = durableEnv();
-  setPlatform({ durable: durable.env as never });
+  durable = setupMcp(briefingFixtures());
 });
-
-afterEach(() => {
-  setPlatform();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
-});
-
-/** An MCP client signed in as a local test user ("Bearer dev:<name>", development only). */
-async function agent(name: string) {
-  const transport = new StreamableHTTPClientTransport(new URL("http://localhost/api/mcp"), {
-    fetch: (async (url: string | URL, init?: RequestInit) => POST(new Request(url, init))) as typeof fetch,
-    requestInit: { headers: { Authorization: `Bearer dev:${name}`, "User-Agent": "Knight/1.0" } },
-  });
-  const client = new Client({ name: "Knight", version: "1" });
-  await client.connect(transport);
-  return {
-    async call<T = Record<string, unknown>>(tool: string, args: Record<string, unknown>): Promise<T> {
-      const result = await client.callTool({ name: tool, arguments: args });
-      if (result.isError) throw new Error((result.content as { text: string }[])[0].text);
-      return result.structuredContent as T;
-    },
-    async fail(tool: string, args: Record<string, unknown>) {
-      const result = await client.callTool({ name: tool, arguments: args });
-      expect(result.isError, `${tool} should fail`).toBe(true);
-      return { message: (result.content as { text: string }[])[0].text, error: (result._meta as Record<string, { code: string }> | undefined)?.["eft-toolset/error"] };
-    },
-  };
-}
 
 type Quest = { id: string; name: string | null; trader: string | null };
 
@@ -477,34 +430,5 @@ describe("get_map_details boss filter", () => {
     expect(bossMatches("Knight", "Birdeye", [])).toBe(false);
     expect(bossMatches("Knight", "Goons", [])).toBe(false);
     expect(bossMatches("Knight", "Goons", ["Big Pipe", "Birdeye"])).toBe(true);
-  });
-});
-
-describe("briefing quest names with hyphens, punctuation and part numbers", () => {
-  const row = (id: string, name: string, maps: string[] = ["factory"]): QuestRow => ({ id, name, slug: id, trader: "Skier", maps });
-  const quests = [
-    row("c1", "Chemical - Part 1"),
-    row("c2", "Chemical - Part 2"),
-    row("c3", "Chemical - Part 3"),
-    row("c4", "Chemical - Part 4"),
-    ...Array.from({ length: 13 }, (_, index) => row(`g${index + 1}`, `Gunsmith Master - Part ${index + 1}`, [])),
-    row("bc", "Background Check", ["customs"]),
-  ];
-  const matched = (input: string) => {
-    const result = matchQuest(quests, input);
-    return typeof result === "string" ? result : `${result.quest.id}${result.approximate ? " ~" : ""}`;
-  };
-
-  it("matches \"Chemical Part 1\" (and Pt. 1, p.1) to Chemical - Part 1 exactly", () => {
-    for (const input of ["Chemical Part 1", "Chemical - Part 1", "chemical pt. 1", "Chemical pt1", "Chemical, p.1", "Chemical — Part 1"]) expect(matched(input), input).toBe("c1");
-    expect(matched("Chemical Part 4")).toBe("c4");
-  });
-
-  it("keeps numbers in stems and partial names, so Part 1 never meets Parts 10-13", () => {
-    expect(matched("Gunsmith Part 1")).toBe("g1 ~");
-    expect(matched("Gunsmith Part 11")).toBe("g11 ~");
-    expect(matched("Master Part 1")).toBe("g1 ~");
-    expect(matched("Checking")).toBe("bc ~");
-    expect(matched("Chemical")).toMatch(/matches several quests/);
   });
 });
