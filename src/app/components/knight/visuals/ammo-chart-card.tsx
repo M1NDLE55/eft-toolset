@@ -31,7 +31,10 @@ function RoundReadout({ round, label }: { round: KnightVisualAmmoRound; label: s
           </span>
         )}
       </span>
-      <ArmorEffectiveness penetration={round.penetration} />
+      {/* The shared strip's class digits, a size up on a phone: readable and easier to tell apart. */}
+      <span className="contents max-sm:[&>span>span]:h-5 max-sm:[&>span>span]:min-w-5 max-sm:[&>span>span]:px-1 max-sm:[&>span>span]:text-xs">
+        <ArmorEffectiveness penetration={round.penetration} />
+      </span>
       <span className="ml-auto flex items-center gap-1.5 tabular-nums">
         {round.fleaBanned && <Pill tone="bad">Flea banned</Pill>}
         {typeof round.priceRUB === "number" ? (

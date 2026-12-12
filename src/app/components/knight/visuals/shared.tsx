@@ -54,8 +54,9 @@ export function OutLink({
   );
 }
 
+// A phone gets a 32px-tall target.
 export const headerLinkClass =
-  "inline-flex shrink-0 items-center border border-line-2 bg-base/40 px-2 py-1 text-3xs font-bold uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent";
+  "inline-flex shrink-0 items-center border border-line-2 bg-base/40 px-2 py-1 max-sm:min-h-8 text-3xs font-bold uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent";
 
 export const nameLinkClass = "text-ink-title underline-offset-2 hover:text-accent-hi hover:underline focus-visible:outline-2 focus-visible:outline-accent";
 
@@ -129,17 +130,19 @@ export function VisualCard({
       data-knight-visual={kind}
       className={cn("group/visual flex min-w-0 flex-col border border-line/70 bg-panel/60 text-xs text-ink-body transition-colors hover:border-line-2", className)}
     >
-      <header className="flex min-w-0 items-center gap-2.5 border-b border-line/60 px-3 py-2">
+      {/* On a phone the title keeps at least half the row and wraps to two lines; actions too wide to
+          fit beside it drop to their own row, on the right. */}
+      <header className="flex min-w-0 items-center gap-2 border-b border-line/60 px-2.5 py-1.5 max-sm:flex-wrap max-sm:gap-y-1.5 sm:gap-2.5 sm:px-3 sm:py-2">
         {leading}
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:min-w-[55%]">
           <span className={eyebrowClass}>{eyebrow}</span>
-          <h3 className="truncate text-sm font-semibold leading-tight text-ink-title">{title}</h3>
+          <h3 className="text-sm font-semibold leading-tight text-ink-title [overflow-wrap:anywhere] max-sm:line-clamp-2 sm:truncate">{title}</h3>
           {subtitle && <span className="truncate text-2xs text-ink-muted">{subtitle}</span>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 max-sm:ml-auto">{actions}</div>}
       </header>
-      {children !== undefined && children !== null && children !== false && <div className={cn("flex flex-col gap-2.5 px-3 py-2.5", bodyClassName)}>{children}</div>}
-      {footer && <footer className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line/60 bg-base/25 px-3 py-2">{footer}</footer>}
+      {children !== undefined && children !== null && children !== false && <div className={cn("flex flex-col gap-2 px-2.5 py-2 sm:gap-2.5 sm:px-3 sm:py-2.5", bodyClassName)}>{children}</div>}
+      {footer && <footer className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-line/60 bg-base/25 px-2.5 py-1.5 sm:gap-x-3 sm:gap-y-1.5 sm:px-3 sm:py-2">{footer}</footer>}
     </section>
   );
 }

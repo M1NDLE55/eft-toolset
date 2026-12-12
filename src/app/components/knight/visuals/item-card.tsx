@@ -38,7 +38,7 @@ function SellComparison({ visual }: { visual: KnightVisualItem }) {
         const win = rows.length > 1 && row.value === best;
         return (
           <div key={row.key} className="flex items-center gap-2" data-sell={row.key}>
-            <span className="w-24 shrink-0 truncate text-ink-muted" title={row.label}>
+            <span className="w-20 shrink-0 truncate text-ink-muted sm:w-24" title={row.label}>
               {row.label}
             </span>
             <span className="h-[5px] flex-1 overflow-hidden bg-line" aria-hidden>
@@ -47,7 +47,7 @@ function SellComparison({ visual }: { visual: KnightVisualItem }) {
                 style={{ width: `${Math.max(4, ((row.value as number) / max) * 100)}%` }}
               />
             </span>
-            <span className={cn("w-24 shrink-0 text-right font-semibold tabular-nums", win ? "text-emerald-300" : "text-ink-strong")}>
+            <span className={cn("w-20 shrink-0 text-right font-semibold tabular-nums sm:w-24", win ? "text-emerald-300" : "text-ink-strong")}>
               {rub(row.value)}
             </span>
             {row.note && <span className="hidden w-28 shrink-0 truncate text-3xs text-ink-faint sm:inline">{row.note}</span>}
@@ -65,7 +65,7 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
   return (
     <VisualCard
       kind="item"
-      leading={<Thumb src={visual.image} className="size-12" fallback={<Package className="size-5 text-ink-faint" aria-hidden />} />}
+      leading={<Thumb src={visual.image} className="size-9 sm:size-12" fallback={<Package className="size-5 text-ink-faint" aria-hidden />} />}
       eyebrow={visual.shortName && visual.shortName !== visual.name ? `Item · ${visual.shortName}` : "Item"}
       title={
         <OutLink href={visual.url} className={nameLinkClass}>
@@ -84,7 +84,7 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
       footer={
         <>
           {has(visual.fleaPriceRUB) && (
-            <span className="text-ink-muted">
+            <span className="hidden text-ink-muted sm:inline">
               Flea list <strong className="font-semibold tabular-nums text-ink-strong">{rub(visual.fleaPriceRUB)}</strong>
             </span>
           )}

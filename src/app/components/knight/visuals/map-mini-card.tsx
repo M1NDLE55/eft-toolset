@@ -131,7 +131,11 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
                 </span>
               )}
               {visual.shareUrl && visual.url && (
-                <OutLink href={visual.url} className="text-ink-soft underline-offset-2 hover:text-ink-title hover:underline" arrow={false}>
+                <OutLink
+                  href={visual.url}
+                  className="text-ink-soft underline-offset-2 hover:text-ink-title hover:underline max-sm:inline-flex max-sm:min-h-8 max-sm:items-center max-sm:py-1.5"
+                  arrow={false}
+                >
                   Map →
                 </OutLink>
               )}
@@ -251,7 +255,7 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
           ))}
         </svg>
       </div>
-      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 px-3">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 px-2.5 sm:px-3">
         {activePin ? (
           <span className="flex min-w-0 items-center gap-1.5" role="status">
             <span className={cn("size-2 shrink-0", PIN_STYLE[activePin.kind]?.legend)} aria-hidden />
@@ -273,7 +277,12 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
                 {PIN_STYLE[kind]?.plural ?? kind}
               </span>
             ))}
-            {pins.length > 0 && <span className="ml-auto text-3xs text-ink-faint">Hover a marker for its name</span>}
+            {pins.length > 0 && (
+              <>
+                <span className="ml-auto text-3xs text-ink-faint sm:hidden">Tap a marker for details</span>
+                <span className="ml-auto hidden text-3xs text-ink-faint sm:inline">Hover a marker for its name</span>
+              </>
+            )}
           </>
         )}
       </div>

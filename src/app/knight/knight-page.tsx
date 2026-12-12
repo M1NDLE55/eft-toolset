@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { ArrowDown, CircleAlert, Clock, X } from "lucide-react";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { useSignedInHint } from "@/app/lib/account/signed-in";
@@ -29,6 +29,40 @@ const STARTERS = [
   "Where are the Goons?",
   "What ammo should I run in my AK-74N?",
 ];
+
+const PHONE_QUERY = "(max-width: 639.98px)";
+
+/**
+ * iOS Safari doesn't shrink the page for the on-screen keyboard (dvh ignores it): it pans the page up
+ * to the composer instead, pushing the header and the log off the top. On a phone this sizes the
+ * chat to the visible viewport (--knight-viewport, read by the shell's height) and undoes the pan,
+ * so the log shrinks and the header and composer both stay on screen. Left alone while pinch-zoomed.
+ */
+function useVisualViewportHeight(shell: HTMLElement | null) {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const phone = window.matchMedia?.(PHONE_QUERY);
+    if (!shell || !viewport || !phone) return;
+    const sync = () => {
+      if (!phone.matches || Math.abs(viewport.scale - 1) > 0.01) {
+        shell.style.removeProperty("--knight-viewport");
+        return;
+      }
+      shell.style.setProperty("--knight-viewport", `${Math.round(viewport.height)}px`);
+      if (viewport.offsetTop > 0 || window.scrollY > 0) window.scrollTo(0, 0);
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    phone.addEventListener("change", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+      phone.removeEventListener("change", sync);
+      shell.style.removeProperty("--knight-viewport");
+    };
+  }, [shell]);
+}
 
 /**
  * Keeps the log on the newest message while the player is at the bottom, and lets go as soon as
@@ -229,7 +263,7 @@ function EmptyChat({
   dayLabel: string;
 }) {
   return (
-    <div className={cn("knight-column mx-auto flex w-full max-w-4xl flex-col gap-5", hasAbove ? "mt-6 min-h-full pt-1 pb-6" : "py-6")}>
+    <div className={cn("knight-column mx-auto flex w-full max-w-4xl flex-col gap-3.5 sm:gap-5", hasAbove ? "mt-4 min-h-full pt-1 pb-4 sm:mt-6 sm:pb-6" : "py-3 sm:py-6")}>
       {hasAbove && (
         <div role="separator" aria-label={dayLabel} className="flex items-center gap-3 text-3xs uppercase tracking-widest tabular-nums text-ink-faint">
           <span className="h-px flex-1 bg-line/70" aria-hidden />
@@ -237,22 +271,23 @@ function EmptyChat({
           <span className="h-px flex-1 bg-line/70" aria-hidden />
         </div>
       )}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 sm:gap-3">
         <KnightCallSign />
         <p className="text-sm leading-relaxed text-ink-body">
           Knight on the line. Tell me what you&apos;re hunting, what&apos;s in your stash, or where you&apos;re dropping in.
         </p>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
         <h2 className="text-3xs font-bold uppercase tracking-widest text-ink-low">Try</h2>
-        <ul className="flex flex-wrap gap-2">
-          {STARTERS.map((prompt) => (
-            <li key={prompt}>
+        {/* A phone gets two columns of 40px-tall chips, easy to tap; wider screens a wrapping row. */}
+        <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {STARTERS.map((prompt, index) => (
+            <li key={prompt} className={index >= 4 ? "hidden sm:block" : "max-sm:flex"}>
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => onPick(prompt)}
-                className="border border-line/80 bg-transparent px-3 py-2 text-left text-xs text-ink-soft transition-colors hover:border-accent-line hover:bg-accent-wash/50 hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+                className="flex min-h-10 w-full items-center border border-line/80 bg-transparent px-3 py-2 text-left text-xs text-ink-soft max-sm:leading-snug transition-colors hover:border-accent-line hover:bg-accent-wash/50 hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 sm:block sm:min-h-0 sm:w-auto"
               >
                 {prompt}
               </button>
@@ -280,6 +315,8 @@ function KnightChatView() {
   );
 
   const earlier = useEarlierOnTop(logRef, chat, ready && chat.configured, freshDay);
+  const [shell, setShell] = useState<HTMLElement | null>(null);
+  useVisualViewportHeight(shell);
 
   if (chat.load.status === "unauthorized") {
     return (
@@ -307,7 +344,7 @@ function KnightChatView() {
   };
 
   return (
-    <main className="knight-chat-shell relative flex h-[calc(100dvh-var(--shell-top))] min-h-0 min-w-0 shrink-0 flex-col">
+    <main ref={setShell} className="knight-chat-shell relative flex h-[calc(var(--knight-viewport,100dvh)-var(--shell-top))] min-h-0 min-w-0 shrink-0 flex-col">
       <div aria-hidden className="knight-glass-backdrop pointer-events-none absolute inset-x-0 hidden px-4 sm:px-6">
         <div className="knight-glass-sheet mx-auto h-full w-full max-w-4xl" />
       </div>
@@ -326,7 +363,7 @@ function KnightChatView() {
           onTouchMove={earlier.onTouchMove}
           onTouchEnd={earlier.onTouchEnd}
           data-knight-scroll
-          className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
+          className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-6 sm:py-6"
         >
           {ready && chat.configured && (chat.hasEarlier || chat.loadingEarlier) && (
             <div className="knight-column mx-auto w-full max-w-4xl">
@@ -371,7 +408,8 @@ function KnightChatView() {
           <button
             type="button"
             onClick={jump}
-            className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 border border-accent-line bg-panel px-3 py-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi shadow-lg transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+            // A phone keeps it on the right edge, out of the reading line of Knight's messages.
+            className="absolute bottom-3 flex items-center gap-1.5 border border-accent-line bg-panel px-3 py-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi shadow-lg transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent max-sm:right-3 max-sm:min-h-9 max-sm:bg-panel/85 max-sm:shadow-black/40 max-sm:backdrop-blur-sm sm:left-1/2 sm:-translate-x-1/2"
           >
             <ArrowDown className="size-3.5" aria-hidden /> Latest
           </button>
@@ -379,7 +417,7 @@ function KnightChatView() {
       </div>
 
       {ready && chat.configured && (
-        <div className="knight-composer-bar relative z-10 shrink-0 px-4 pt-2 pb-4 sm:px-6">
+        <div className="knight-composer-bar relative z-10 shrink-0 px-3 pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-2 sm:pb-4">
           <div className="knight-column mx-auto flex w-full max-w-4xl flex-col gap-2">
             {chat.notice && <NoticeBar notice={chat.notice} onDismiss={chat.dismissNotice} />}
             {dailyExhausted && chat.quota && !chat.notice && (

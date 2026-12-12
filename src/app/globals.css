@@ -996,3 +996,10 @@ body:has(.knight-chat-shell) {
 body:has(.knight-chat-shell) > footer {
   display: none;
 }
+
+/* Phones: dial back the site's global content-zoom inside Knight so messages, cards and composer feel native. */
+@media (max-width: 639px) {
+  .knight-chat-shell {
+    --content-zoom: 0.94;
+  }
+}

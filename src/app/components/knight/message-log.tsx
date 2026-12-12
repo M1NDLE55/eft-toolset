@@ -88,20 +88,20 @@ function KnightRow({ message, cards }: { message: KnightDisplayMessage; cards: C
     <li className="flex flex-col gap-1.5">
       <div className={tagClass}>
         <span className="flex items-center">
-          <KnightAvatar size="sm" className="size-6" />
+          <KnightAvatar size="sm" className="size-5 sm:size-6" />
           <span className="sr-only">Knight</span>
         </span>
         <span className="font-normal tabular-nums text-ink-faint">{knightTimeLabel(message.createdAt)}</span>
       </div>
       {message.content.trim() && (
-        <div className="border-l-2 border-accent-line/70 py-0.5 pl-3.5 text-sm leading-relaxed text-ink-body">
+        <div className="border-l-2 border-accent-line/70 py-0.5 pl-2.5 text-sm leading-relaxed text-ink-body sm:pl-3.5">
           <KnightMarkdown text={message.content} />
         </div>
       )}
       <KnightVisuals visuals={message.visuals} createdAt={message.createdAt} />
       <Cards cards={message.cards ?? []} {...cards} />
       {tools.length > 0 && (
-        <p className="text-3xs uppercase tracking-widest text-ink-faint">
+        <p className="hidden text-3xs uppercase tracking-widest text-ink-faint sm:block">
           Intel from · <span className="normal-case tracking-normal text-ink-dim">{[...new Set(tools.map(toolName))].join(", ")}</span>
         </p>
       )}
@@ -116,7 +116,7 @@ function UserRow({ message }: { message: KnightDisplayMessage }) {
         <span className="font-normal tabular-nums text-ink-faint">{knightTimeLabel(message.createdAt)}</span>
         <span className="text-ink-mid">You</span>
       </div>
-      <div className="max-w-[85%] border border-line/70 bg-raised/55 px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap text-ink-strong [overflow-wrap:anywhere]">
+      <div className="max-w-[88%] border border-line/70 bg-raised/55 px-3 py-1.5 text-sm leading-relaxed whitespace-pre-wrap text-ink-strong [overflow-wrap:anywhere] sm:max-w-[85%] sm:px-3.5 sm:py-2">
         {message.content}
       </div>
     </li>
@@ -146,13 +146,13 @@ function StreamingRow({ streaming }: { streaming: KnightStreaming }) {
     <li className="flex flex-col gap-1.5" aria-busy="true">
       <div className={tagClass}>
         <span className="flex items-center">
-          <KnightAvatar size="sm" className="size-6" />
+          <KnightAvatar size="sm" className="size-5 sm:size-6" />
           <span className="sr-only">Knight</span>
         </span>
         <span className="font-normal text-ink-faint">live</span>
       </div>
       {streaming.text && (
-        <div className="border-l-2 border-accent py-0.5 pl-3.5 text-sm leading-relaxed text-ink-body">
+        <div className="border-l-2 border-accent py-0.5 pl-2.5 text-sm leading-relaxed text-ink-body sm:pl-3.5">
           <KnightMarkdown text={streaming.text} />
         </div>
       )}
@@ -199,7 +199,7 @@ export function KnightMessageLog({
   const multiDay = forceDayDividers || new Set(days).size > 1;
 
   return (
-    <ol aria-label="Conversation with Knight" className="flex flex-col gap-5">
+    <ol aria-label="Conversation with Knight" className="flex flex-col gap-3.5 sm:gap-5">
       {messages.map((message, index) => (
         <Fragment key={message.id}>
           {multiDay && days[index] !== days[index - 1] && <DayDivider createdAt={message.createdAt} />}

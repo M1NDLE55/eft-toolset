@@ -41,7 +41,7 @@ export function KnightComposer({
 
   return (
     <form
-      className="flex flex-col gap-1.5"
+      className="flex flex-col gap-1 sm:gap-1.5"
       onSubmit={(event) => {
         event.preventDefault();
         if (canSend) onSend();
@@ -49,7 +49,7 @@ export function KnightComposer({
     >
       <div
         className={cn(
-          "flex items-end gap-2 border bg-panel/45 p-1.5 transition-colors focus-within:border-accent-line-2",
+          "flex items-end gap-1.5 border bg-panel/45 p-1 transition-colors focus-within:border-accent-line-2 sm:gap-2 sm:p-1.5",
           tooLong ? "border-red-900/70" : "border-line-2/80"
         )}
       >
@@ -59,41 +59,51 @@ export function KnightComposer({
         <textarea
           id="knight-message"
           rows={1}
+          enterKeyHint="send"
           value={value}
           disabled={locked}
-          placeholder={locked ? "Today's messages are used up" : "Ask Knight about prices, builds, quests or a raid plan…"}
+          placeholder={locked ? "Today's messages are used up" : "Ask Knight…"}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
             event.preventDefault();
             if (canSend) onSend();
           }}
-          className="field-sizing-content max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-relaxed text-ink-strong outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
+          className="field-sizing-content max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[16px] leading-snug text-ink-strong outline-none placeholder:text-ink-faint disabled:cursor-not-allowed sm:max-h-48 sm:min-h-10 sm:px-2.5 sm:py-2 sm:text-sm sm:leading-relaxed"
         />
         {streaming ? (
-          <Button type="button" variant="outline" onClick={onStop} className="shrink-0" title="Stop Knight's reply">
+          <Button type="button" variant="outline" onClick={onStop} className="size-11 shrink-0 p-0 sm:size-auto sm:px-3.5 sm:py-2" title="Stop Knight's reply">
             <Square className="fill-current" aria-hidden />
             <span className="max-sm:sr-only">Stop</span>
           </Button>
         ) : (
-          <Button type="submit" disabled={!canSend} className="shrink-0">
+          <Button type="submit" disabled={!canSend} className="size-11 shrink-0 p-0 sm:size-auto sm:px-3.5 sm:py-2">
             <SendHorizontal aria-hidden />
             <span className="max-sm:sr-only">Send</span>
           </Button>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5 text-3xs uppercase tracking-widest">
-        <span className={cn(blockedReason ? "text-amber-300" : "text-ink-faint")}>
-          {blockedReason ?? "Knight can make mistakes; check before you spend roubles"}
-        </span>
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          {length >= COUNTER_FROM && (
-            <span aria-live="polite" className={cn("shrink-0 tabular-nums", tooLong ? "font-bold text-red-300" : "text-ink-low")}>
-              {length}/{KNIGHT_MAX_MESSAGE}
-            </span>
+      <div className="flex items-center justify-between gap-x-2 px-0.5 text-4xs uppercase tracking-wider sm:flex-wrap sm:gap-x-3 sm:gap-y-1 sm:text-3xs sm:tracking-widest">
+        <span className={cn("min-w-0 truncate", blockedReason ? "text-amber-300" : "text-ink-faint")}>
+          {blockedReason ? (
+            blockedReason
+          ) : (
+            <>
+              <span className="sm:hidden">Knight can make mistakes — verify first</span>
+              <span className="hidden sm:inline">Knight can make mistakes; check before you spend roubles</span>
+            </>
           )}
-          {meta}
-        </div>
+        </span>
+        {(length >= COUNTER_FROM || meta) && (
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            {length >= COUNTER_FROM && (
+              <span aria-live="polite" className={cn("shrink-0 tabular-nums", tooLong ? "font-bold text-red-300" : "text-ink-low")}>
+                {length}/{KNIGHT_MAX_MESSAGE}
+              </span>
+            )}
+            {meta}
+          </div>
+        )}
       </div>
     </form>
   );
