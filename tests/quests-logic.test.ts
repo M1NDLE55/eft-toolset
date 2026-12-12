@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { questSummary } from "@/app/lib/quests/summary";
 import { completedDependents, questStates, withPrerequisites } from "@/app/lib/quests/availability";
 import { filterQuests } from "@/app/lib/quests/filters";
 import { aroundItemName, sameNameHints } from "@/app/lib/quests/display";
@@ -79,6 +80,17 @@ const progress = (overrides: Partial<QuestProgress> = {}): QuestProgress => ({
 });
 
 describe("quest availability", () => {
+  it("counts each available quest once per home map, including shared map variants", () => {
+    const quests = [
+      quest("open", { maps: ["factory", "night-factory", "woods"] }),
+      quest("done", { maps: ["factory"] }),
+      quest("locked", { maps: ["woods"], minPlayerLevel: 15 }),
+      quest("other", { maps: ["woods"], faction: "BEAR" }),
+    ];
+    const summary = questSummary({ ...LIST, quests }, progress({ level: 5, faction: "USEC", completed: ["done"] }));
+    expect(summary).toEqual({ available: 1, completed: 1, byMap: new Map([["factory", 1], ["woods", 1]]) });
+  });
+
   it("unlocks quests whose requirements are met, counting a quest that can be taken now as started", () => {
     const states = questStates(graph, progress());
     expect(states.get("a")!.state).toBe("available");

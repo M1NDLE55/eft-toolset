@@ -113,7 +113,7 @@ describe("Ask Knight handoffs on the tool pages", () => {
   });
 
   it("opens plain /knight when submitted empty", async () => {
-    await render(<KnightStrip compact />);
+    await render(<KnightStrip layout="market" />);
     await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
     expect(pushMock).toHaveBeenCalledWith("/knight");
   });
@@ -129,7 +129,7 @@ describe("Ask Knight handoffs on the tool pages", () => {
 
   it("leaves a suggested route editable before sending", async () => {
     await render(<MapsHome />);
-    const link = host.querySelector<HTMLAnchorElement>('a[href^="/knight"]');
+    const link = host.querySelector<HTMLAnchorElement>('a[href^="/knight?q="]');
     expect(parseKnightAskParams(link!.search)).toEqual({ prompt: expect.stringContaining("Customs"), autoSend: false });
   });
 });

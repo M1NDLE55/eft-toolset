@@ -1,93 +1,84 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight, Send } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { useRouter } from "@/app/lib/navigation/hooks";
 import { KnightAvatar } from "@/app/components/knight/knight-header";
+import { useSignedInHint } from "@/app/lib/account/signed-in";
 import { KNIGHT_ASK_MAX_CHARS, askKnightHref } from "@/app/lib/knight/ask-link";
+import type { HomeLayout } from "@/app/lib/settings/store";
 import { cn } from "@/lib/utils";
 
-export const KNIGHT_STRIP_PROMPTS = ["Budget M4A1 under 250k", "Customs stash run", "Keep or sell LEDX?"] as const;
+const prompts = {
+  bento: ["What should I focus on next?", "What do I need for my quests?"],
+  search: ["Keep or sell a LEDX?", "What do I need gas analyzers for?"],
+  market: ["What’s worth picking up today?", "Where should I sell a GPU?"],
+  maps: ["Which map has the most of my open quests?", "Plan a Customs stash run"],
+  groups: ["Which valuables should I keep for quests?", "What should I track on the flea market?"],
+  routes: ["Plan a loot run on Customs for my open quests", "Which map has the most of my open quests?"],
+  briefing: ["Create a raid briefing for my open quests", "What should I bring for my quests?"],
+  quests: ["What are my best open quests to stack into one raid?", "Which quest items should I keep?"],
+} satisfies Record<HomeLayout | "groups" | "routes" | "briefing" | "quests", string[]>;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-accent";
 
-/**
- * The home page's radio line to Knight: a question box that opens /knight and sends it straight
- * away, plus a few one-tap prompts. Signed-out visitors land on the gate with the question kept.
- */
-export function KnightStrip({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function KnightStrip({ layout = "bento" }: { layout?: keyof typeof prompts }) {
   const router = useRouter();
+  const signedIn = useSignedInHint();
   const [value, setValue] = useState("");
+  const dashboard = layout === "bento";
+  const draft = layout === "routes" || layout === "briefing";
 
   return (
     <section
       aria-labelledby="home-knight-title"
-      className={cn(
-        "flex w-full min-w-0 flex-col gap-2.5 border border-line border-l-2 border-l-accent bg-panel p-3 sm:p-4",
-        compact ? "sm:gap-2 sm:py-3" : "sm:gap-3",
-        className
-      )}
+      className={cn("flex w-full min-w-0 flex-col justify-center gap-3 border-l-2 border-accent bg-panel p-4", !dashboard && "sm:py-3")}
     >
-      <div className={cn("flex min-w-0 flex-col gap-2.5", !compact && "md:flex-row md:items-center md:gap-4")}>
-        <Link href="/knight" className={cn("group flex min-w-0 shrink-0 items-center gap-3", focus)}>
-          <KnightAvatar className="size-9 transition-colors group-hover:border-accent sm:size-10" />
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span id="home-knight-title" className="text-sm font-black uppercase leading-none tracking-widest text-ink-title group-hover:text-accent-hi">
-              Knight
+      <div className={cn("flex min-w-0 flex-col gap-3", !dashboard && "sm:flex-row sm:items-center sm:gap-5")}>
+        <Link href="/knight" className={cn("group flex flex-wrap items-center gap-x-3 gap-y-1", focus)}>
+          <KnightAvatar size="lg" className="transition-colors group-hover:border-accent" />
+          <span>
+            <span id="home-knight-title" className="flex items-center gap-1 text-sm font-black uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
+              Knight <ArrowUpRight aria-hidden className="size-3.5 text-accent" />
             </span>
-            <span className="text-xs leading-snug text-ink-muted">Tactical AI · builds, loot routes, prices &amp; quests</span>
+            <span className="block text-xs text-ink-mid">Tarkov AI assistant</span>
           </span>
+          {!signedIn && <span className={cn("ml-auto text-2xs text-ink-low", !dashboard && "sm:hidden")}>Free with sign-in</span>}
         </Link>
+        {dashboard && <p className="text-sm text-ink-body">What’s in your stash? I can check prices and flag what you need for quests.</p>}
         <form
-          role="search"
           aria-label="Ask Knight"
-          className="flex min-w-0 flex-1 items-stretch gap-2"
+          className="flex min-w-0 flex-1 items-stretch border border-line-2 bg-well focus-within:border-accent"
           onSubmit={(event) => {
             event.preventDefault();
             router.push(askKnightHref(value, { send: true }));
           }}
         >
-          <label htmlFor="home-knight-question" className="sr-only">
-            Ask Knight
-          </label>
           <input
             id="home-knight-question"
-            type="text"
+            aria-label="Message Knight"
             value={value}
             maxLength={KNIGHT_ASK_MAX_CHARS}
             enterKeyHint="send"
             autoComplete="off"
-            placeholder="Ask Knight anything…"
+            placeholder="Message Knight…"
             onChange={(event) => setValue(event.target.value)}
-            // 16px on phones so iOS Safari doesn't zoom in on focus.
-            className="min-h-10 min-w-0 flex-1 border border-line-2 bg-well px-3 text-base text-ink-strong outline-none transition-colors placeholder:text-ink-faint focus:border-accent-line-2 sm:min-h-9 sm:text-sm"
+            className="min-w-0 flex-1 bg-transparent px-3 text-base text-ink-strong outline-none placeholder:text-ink-low sm:text-sm"
           />
-          <button
-            type="submit"
-            className={cn(
-              "min-h-10 shrink-0 bg-accent px-4 text-xs font-bold uppercase tracking-widest text-on-accent transition-colors hover:bg-accent-hi sm:min-h-9",
-              focus
-            )}
-          >
-            Ask
+          <button type="submit" aria-label={value.trim() ? "Send to Knight" : "Open Knight chat"} className={cn("grid size-10 place-items-center text-accent-hi hover:bg-accent-wash", focus)}>
+            <Send className="size-4" aria-hidden />
           </button>
         </form>
       </div>
-      <ul aria-label="Try asking Knight" className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
-        {KNIGHT_STRIP_PROMPTS.map((prompt) => (
-          <li key={prompt} className="min-w-0">
-            <Link
-              href={askKnightHref(prompt, { send: true })}
-              className={cn(
-                "flex min-h-8 max-w-full items-center border border-line/80 px-2.5 text-xs text-ink-soft transition-colors hover:border-accent-line hover:bg-accent-wash/50 hover:text-accent-hi max-sm:min-h-9",
-                focus
-              )}
-            >
-              <span className="truncate">{prompt}</span>
-            </Link>
-          </li>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        {prompts[layout].map((prompt, index) => (
+          <Link key={prompt} href={askKnightHref(prompt, { send: !draft })} className={cn("inline-flex min-h-9 items-center text-left text-ink-soft hover:text-accent-hi sm:min-h-6", !dashboard && index > 0 && "max-sm:hidden", focus)}>
+            <span aria-hidden className="mr-1.5 text-accent">↗</span>{prompt}
+          </Link>
         ))}
-      </ul>
+        {!signedIn && !dashboard && <span className="ml-auto hidden text-2xs text-ink-low sm:block">Free with sign-in</span>}
+      </div>
     </section>
   );
 }

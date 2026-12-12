@@ -12,13 +12,14 @@ import { SettingsLink } from "@/app/components/settings/settings-dialog";
 import { DEFAULT_HOME_LAYOUT, useHomeLayout, type HomeLayout } from "@/app/lib/settings/store";
 import {
   BuildsPanel,
-  GroupsPanel,
-  MapsGrid,
-  MarketBoardPanels,
   PlansPanel,
+  QuestPanel,
   RecentItemsPanel,
   ToolLinks,
+  useHomePlans,
 } from "./panels";
+import { GroupsPanel, MarketBoardPanels } from "@/app/components/item/market-panels";
+import { MapLinks } from "@/app/components/maps/map-picker";
 import { KnightStrip } from "./knight-strip";
 
 function HomeSearch({ autoFocus = false, placeholder = "Search any item" }: { autoFocus?: boolean; placeholder?: string }) {
@@ -61,73 +62,63 @@ function RecentChips() {
 }
 
 function Dashboard() {
+  const plans = useHomePlans();
   return (
-    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
-      {/* Shown only where the header has no logo (the Stash style's rail, src/app/appearance/stash.css). */}
-      <Image src="/black-logo.svg" alt="EFT Toolset" height={73} width={200} priority className="home-logo mx-auto mb-3 hidden h-auto w-full max-w-50 invert" />
+    <>
+      <Image src="/black-logo.svg" alt="EFT Toolset" height={73} width={200} priority className="home-logo mx-auto hidden h-auto w-full max-w-40 invert" />
       <HomeSearch />
-      <KnightStrip />
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <RecentItemsPanel limit={5} />
-        <PlansPanel className="md:row-span-2" />
-        <BuildsPanel />
-        <GroupsPanel className="md:col-span-2" />
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <KnightStrip />
+        <QuestPanel />
       </div>
-    </div>
+      <RecentItemsPanel />
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start gap-3 empty:hidden">
+        <PlansPanel plans={plans} />
+        <BuildsPanel />
+      </div>
+      <GroupsPanel />
+    </>
   );
 }
 
 function SearchFirst() {
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center gap-5 pt-8 sm:pt-12">
-      <Image src="/black-logo.svg" alt="" height={110} width={300} priority className="h-auto w-full max-w-75 invert" />
-      <p className="max-w-xl text-center text-sm text-ink-mid">
-        Fast, free tools for Escape from Tarkov. Live tarkov.dev data for PVP, PVE and seasonal PVP, saved locally, shareable by link.
-      </p>
-      <div className="w-full max-w-2xl">
+    <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 pt-4 sm:pt-10">
+      <Image src="/black-logo.svg" alt="EFT Toolset" height={110} width={300} priority className="h-auto w-full max-w-60 invert" />
+      <div className="w-full [&_input]:h-14 sm:[&_input]:text-lg">
         <HomeSearch autoFocus />
       </div>
       <RecentChips />
-      <KnightStrip className="max-w-2xl" />
-      <ToolLinks className="mt-4" />
+      <KnightStrip layout="search" />
     </div>
   );
 }
 
 function MarketBoard() {
   return (
-    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
-      <HomeSearch />
-      <KnightStrip compact />
+    <>
+      <HomeSearch placeholder="Check an item’s price" />
+      <GroupsPanel offerSetup />
       <MarketBoardPanels />
-      <GroupsPanel />
-      <ToolLinks compact />
-    </div>
+      <KnightStrip layout="market" />
+    </>
   );
 }
 
 function MapsFirst() {
+  const plans = useHomePlans();
   return (
-    <div className="flex w-full max-w-(--page-width) flex-col gap-3 pt-6">
-      {/* The search sits beside the title while both fit on one line, and below it otherwise. */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-[2_1_22rem]">
-          <p className="text-2xl font-black uppercase tracking-widest text-ink-title">Where are you dropping?</p>
-          <p className="mt-1 text-sm text-ink-muted">Open a map and draw on it, or brief a raid with your quests.</p>
-        </div>
-        <div className="max-w-sm min-w-0 flex-[1_1_20rem]">
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-black uppercase tracking-widest text-ink-title">Raid planner</h2>
+        <div className="min-w-0 max-w-sm flex-[1_1_14rem]">
           <HomeSearch placeholder="Search items" />
         </div>
       </div>
-      <KnightStrip compact />
-      {/* Maps and sketches side by side while the maps get three columns and the panel its title
-          (em of the text-xs labels, so this follows Comfort's text size); otherwise stacked. */}
-      <div className="flex flex-wrap items-stretch gap-3 text-xs">
-        <MapsGrid className="min-w-0 flex-[2_1_35em]" />
-        <PlansPanel className="flex-[1_1_18em]" />
-      </div>
-      <ToolLinks compact />
-    </div>
+      <PlansPanel plans={plans} />
+      <MapLinks plans={plans} />
+      <KnightStrip layout="maps" />
+    </>
   );
 }
 
@@ -146,9 +137,10 @@ export function HomeScreen() {
   return (
     <main className="flex flex-1 flex-col items-center px-4 pb-12">
       <h1 className="sr-only">EFT Toolset: Escape from Tarkov flea market prices, interactive maps and gun builder</h1>
-      <div className="flex w-full max-w-(--page-width) flex-col items-center">
+      <div className="flex w-full max-w-(--page-width) flex-col gap-4 pt-6">
         <Layout />
-        <div className="mt-4 flex w-full justify-end">
+        <ToolLinks />
+        <div className="flex w-full justify-end">
           <SettingsLink
             section="home-screen"
             className="flex items-center gap-1.5 text-xs text-ink-dim transition-colors max-sm:min-h-10 hover:text-accent-hi focus-visible:outline-2 focus-visible:outline-accent"

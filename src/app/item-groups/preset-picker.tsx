@@ -14,9 +14,8 @@ import { createGroupFromPreset, findGroup } from "@/app/lib/item-groups/store";
 import type { Group } from "@/app/lib/item-groups/validation";
 
 /** "Add a preset": a list of ready-made groups, each added as a group of the user's own. */
-export function PresetPicker({ groups, disabled = false }: { groups: Group[]; disabled?: boolean }) {
+export function PresetPicker({ groups }: { groups: Group[] }) {
   const router = useRouter();
-  const { itemsByName } = useCatalog();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,6 +30,47 @@ export function PresetPicker({ groups, disabled = false }: { groups: Group[]; di
     }
   };
 
+  const choices = (
+    <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
+      {error && (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <ul className={groups.length ? "flex flex-col gap-2" : "grid gap-3 md:grid-cols-2"}>
+        {GROUP_PRESETS.map((preset) => {
+          const exists = Boolean(findGroup(groups, preset.name));
+          return (
+            <li key={preset.id} className="flex items-center gap-3 border border-line bg-panel p-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-strong">
+                  {preset.name}
+                  <span className="text-xs font-normal text-ink-muted">
+                    {preset.items.length} items{exists ? " · you have a group with this name" : ""}
+                  </span>
+                </span>
+                <span className="text-xs text-ink-muted">{preset.description}</span>
+                <GroupImages names={preset.items} />
+              </div>
+              <Button size="sm" onClick={() => add(preset)} aria-label={`Add the ${preset.name} preset`}>
+                <Plus /> Add
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+
+  if (!groups.length) {
+    return (
+      <section className="flex flex-col gap-3" aria-labelledby="starter-groups">
+        <h2 id="starter-groups" className="text-xs font-bold uppercase tracking-widest text-accent">Start a watchlist</h2>
+        {choices}
+      </section>
+    );
+  }
+
   return (
     <Dialog
       open={open}
@@ -40,7 +80,7 @@ export function PresetPicker({ groups, disabled = false }: { groups: Group[]; di
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" disabled={disabled}>
+        <Button variant="outline">
           <LayoutList /> Add preset
         </Button>
       </DialogTrigger>
@@ -49,45 +89,24 @@ export function PresetPicker({ groups, disabled = false }: { groups: Group[]; di
           <DialogTitle>Add a preset</DialogTitle>
           <DialogDescription>Start from a ready-made group. It becomes yours to rename and change.</DialogDescription>
         </DialogHeader>
-        <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
-          {error && (
-            <p role="alert" className="text-sm text-red-400">
-              {error}
-            </p>
-          )}
-          <ul className="flex flex-col gap-2">
-            {GROUP_PRESETS.map((preset) => {
-              const exists = Boolean(findGroup(groups, preset.name));
-              return (
-                <li key={preset.id} className="flex items-center gap-3 border border-line bg-panel p-3">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-strong">
-                      {preset.name}
-                      <span className="text-xs font-normal text-ink-muted">
-                        {preset.items.length} items{exists ? " · you have a group with this name" : ""}
-                      </span>
-                    </span>
-                    <span className="text-xs text-ink-muted">{preset.description}</span>
-                    <span className="flex items-center gap-1" aria-hidden>
-                      {preset.items.slice(0, 6).map((name) => {
-                        const image = itemsByName.get(name)?.gridImageLink;
-                        return image ? (
-                          <Image key={name} src={image} alt="" width={28} height={28} className="h-7 w-7 bg-raised object-contain" />
-                        ) : (
-                          <span key={name} className="h-7 w-7 bg-raised" />
-                        );
-                      })}
-                    </span>
-                  </div>
-                  <Button size="sm" onClick={() => add(preset)} aria-label={`Add the ${preset.name} preset`}>
-                    <Plus /> Add
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {choices}
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function GroupImages({ names }: { names: readonly string[] }) {
+  const { itemsByName } = useCatalog();
+  return (
+    <span className="flex flex-wrap items-center gap-1" aria-hidden>
+      {names.slice(0, 6).map((name) => {
+        const image = itemsByName.get(name)?.gridImageLink;
+        return image ? (
+          <Image key={name} src={image} alt="" width={28} height={28} className="size-7 bg-raised object-contain" />
+        ) : (
+          <span key={name} className="size-7 bg-raised" />
+        );
+      })}
+    </span>
   );
 }

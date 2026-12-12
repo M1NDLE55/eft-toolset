@@ -9,7 +9,7 @@ import type { QuestList } from "@/app/lib/quests/types";
 import { PAGE_COLUMN } from "@/app/components/global/page-header";
 import { AboutHeader } from "@/app/components/quests/phone-about";
 import { cn } from "@/lib/utils";
-import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
+import { KnightStrip } from "@/app/components/home/knight-strip";
 
 export const questsHubMetadata: Metadata = {
   title: QUEST_HUB_TITLE,
@@ -41,9 +41,7 @@ export function QuestsHub({
       />
       <JsonLd data={faqPage(faq)} />
       <AboutHeader title="Tarkov quests" label="About the quest tracker">
-        Every quest by trader, level and map. Tick off what you&apos;ve done to see what&apos;s available now, every item your
-        remaining quests need (found in raid marked), and each trader&apos;s chain. Progress is kept separately for PVP, PVE and seasonal PVP;
-        switch modes in the header. Also see{" "}
+        Mark quests complete to see what opens next and which items to keep. Each game mode tracks progress separately. Browse{" "}
         <Link href="/keys" className="text-accent-hi underline underline-offset-2">
           keys by map
         </Link>{" "}
@@ -51,16 +49,9 @@ export function QuestsHub({
         <Link href="/gun-builder/gunsmith" className="text-accent-hi underline underline-offset-2">
           Gunsmith builds
         </Link>
-        .{" "}
-        {/* In the intro, which a phone folds behind About, so the quests still start at the top. */}
-        <AskKnightLink
-          prompt="What are my best open quests to stack into one raid?"
-          send
-          label="Plan a raid for my quests"
-          variant="subtle"
-          className="align-middle sm:min-h-0"
-        />
+        .
       </AboutHeader>
+      <KnightStrip layout="quests" />
       <QuestsPageFromUrl initial={loaded} gunsmithSlugs={loaded.gunsmithSlugs} />
       <FaqSection id="quests-faq" title="Quest tracker questions" entries={faq} />
     </div>

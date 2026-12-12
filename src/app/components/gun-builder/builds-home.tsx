@@ -99,43 +99,6 @@ export function BuildsHome() {
         {hydrated && <LibraryPlaceLine placement="builds-list" count={builds.length} />}
       </PageHeader>
 
-      <nav aria-label="Weapon build guides" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Link
-          href="/gun-builder/best"
-          className="group flex items-center gap-3 border border-line bg-panel px-4 py-3 transition-colors hover:border-accent hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
-            <Award className="h-4 w-4" aria-hidden />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-xs font-bold uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
-              Best weapon builds
-            </span>
-            <span className="text-xs text-ink-muted">
-              Lowest recoil &amp; max ergonomics builds for every gun, ready to open and tweak.
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
-        </Link>
-        <Link
-          href="/gun-builder/gunsmith"
-          className="group flex items-center gap-3 border border-line bg-panel px-4 py-3 transition-colors hover:border-accent hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
-            <Wrench className="h-4 w-4" aria-hidden />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-xs font-bold uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
-              Gunsmith builds
-            </span>
-            <span className="text-xs text-ink-muted">
-              Checked parts lists for every Gunsmith task, with live prices and requirement checks.
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
-        </Link>
-      </nav>
-
       {actionError && (
         <p role="alert" className="border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-200">
           {actionError}
@@ -260,6 +223,43 @@ export function BuildsHome() {
           </ul>
         </>
       )}
+
+      <nav aria-label="Weapon build guides" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Link
+          href="/gun-builder/best"
+          className="group flex items-center gap-3 border border-line bg-panel px-4 py-3 transition-colors hover:border-accent hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
+            <Award className="h-4 w-4" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-xs font-bold uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
+              Best weapon builds
+            </span>
+            <span className="text-xs text-ink-muted">
+              Lowest recoil &amp; max ergonomics builds for every gun, ready to open and tweak.
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
+        </Link>
+        <Link
+          href="/gun-builder/gunsmith"
+          className="group flex items-center gap-3 border border-line bg-panel px-4 py-3 transition-colors hover:border-accent hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
+            <Wrench className="h-4 w-4" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-xs font-bold uppercase tracking-widest text-ink-title group-hover:text-accent-hi">
+              Gunsmith builds
+            </span>
+            <span className="text-xs text-ink-muted">
+              Checked parts lists for every Gunsmith task, with live prices and requirement checks.
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
+        </Link>
+      </nav>
     </div>
   );
 }

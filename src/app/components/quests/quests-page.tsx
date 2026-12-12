@@ -133,6 +133,7 @@ export function QuestsPage({
 
   const graph = list ? questGraph(list.quests) : null;
   const statuses = useMemo(() => (graph && hydrated ? questStates(graph, progress) : null), [graph, hydrated, progress]);
+  const availableCount = useMemo(() => statuses && Array.from(statuses.values()).filter((entry) => entry.state === "available").length, [statuses]);
   const actions = useQuestActions(gameMode, graph, progress);
 
   const change = (patch: Partial<QuestPageState>) => {
@@ -273,7 +274,7 @@ export function QuestsPage({
           {/* A phone leaves this to the Progress view, to keep the bar short. */}
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-low max-sm:hidden">
             {hydrated ? `${MODE_LABEL[gameMode]} progress` : " "}
-            {hydrated && list && ` · ${progress.completed.length} done`}
+            {availableCount !== null && ` · ${availableCount} available · ${progress.completed.length} done`}
           </span>
         </div>
         {filtered && (

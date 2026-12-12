@@ -6,22 +6,22 @@ export const HOME_LAYOUTS = [
   {
     id: "bento",
     name: "Dashboard",
-    description: "A tile per tool showing your recent items, latest build, latest plan and watchlists.",
+    description: "Ask Knight, check quest progress and pick up saved work. Market highlights appear until you view items.",
   },
   {
     id: "search",
     name: "Search first",
-    description: "A large item search with your recent items and the four tools underneath.",
+    description: "Jump straight into item search, with recent items, Knight and tool shortcuts below.",
   },
   {
     id: "market",
     name: "Market board",
-    description: "The biggest flea market movers and the best value per slot, with your watchlists.",
+    description: "Watchlists first, then 48-hour flea price changes and the best sell value per slot.",
   },
   {
     id: "maps",
     name: "Maps first",
-    description: "Every map up front, with your saved plans one click away.",
+    description: "Resume a plan, compare available quests by map or start a raid briefing.",
   },
 ] as const;
 

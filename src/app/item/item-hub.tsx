@@ -1,5 +1,7 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
+import { GroupsPanel, MarketBoardPanels } from "@/app/components/item/market-panels";
+import { KnightStrip } from "@/app/components/home/knight-strip";
 import { RecentItems } from "@/app/components/item/scouted-items";
 import { PriceHighlightTables } from "@/app/components/item/price-highlights";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
@@ -64,10 +66,7 @@ export function ItemHub({ data: { gameMode, highlights } }: { data: ItemHubData 
           title="Tarkov flea market prices"
           intro={
             <>
-              Live flea market and trader prices for every Escape from Tarkov item, in PVP, PVE and seasonal PVP. Search any item to see
-              what it sells for, the best place to sell it after the flea fee, its value per slot, and every task, hideout
-              upgrade, barter and craft that needs it. Press <kbd className="border border-line-2 px-1 text-2xs">/</kbd>{" "}
-              anywhere to search. Playing PVE or the season? See the{" "}
+              Press <kbd className="border border-line-2 px-1 text-2xs">/</kbd> to search for an item, compare trader offers and check what you’ll keep after flea fees. See{" "}
               <Link href="/flea-market/pve" className="text-accent-hi underline underline-offset-2">
                 PVE
               </Link>{" "}
@@ -80,6 +79,9 @@ export function ItemHub({ data: { gameMode, highlights } }: { data: ItemHubData 
           }
         />
         <RecentItems />
+        <GroupsPanel />
+        <MarketBoardPanels highlights />
+        <KnightStrip layout="market" />
         <PriceHighlightTables gameMode={gameMode} highlights={highlights} />
         <FaqSection id="price-faq" title="Flea market price questions" entries={FAQ} />
       </div>

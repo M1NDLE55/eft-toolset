@@ -4,6 +4,8 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { KeyRound, Map as MapIcon } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import type { KeyCount } from "@/app/lib/reference/keys";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
+import { MapCardBody, mapCardClass } from "@/app/components/maps/map-card";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { plural } from "@/app/lib/seo/format";
 import { FilterSearchInput, ItemNameLink } from "./guide-primitives";
@@ -80,10 +82,10 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
           value={query}
           onChange={setQuery}
           label="Search any Tarkov key or map"
-          placeholder={`Find any of ${totalKeys} keys or a map…`}
+          placeholder="Search keys or maps"
         />
         <p className="text-xs text-ink-muted">
-          Found a key in raid? Type its name to see which map it unlocks, check its price, or jump straight to that map&apos;s key chart.
+          Search {totalKeys} keys and keycards by name or map.
         </p>
       </div>
 
@@ -153,40 +155,31 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
             No maps match &ldquo;{query.trim()}&rdquo;.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {matchingMaps.map((map) => (
-              <li
-                key={map.key}
-                className="group flex items-stretch border border-line bg-panel transition-colors hover:border-accent"
-              >
-                <Link
-                  href={`/keys/${map.key}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 p-3.5 transition-colors hover:bg-accent-deep focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
-                    <KeyRound aria-hidden className="h-4 w-4" />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink-strong group-hover:text-ink-title">
-                      {map.name}
-                    </span>
-                    <span className="text-xs text-ink-muted">
-                      {plural(map.keys, "key")}
-                      {map.locks && map.locks > map.keys ? ` · ${map.locks} locks` : ""}
-                      {map.powerLocks && map.powerLocks > 0 ? ` · ${map.powerLocks} power` : ""}
-                    </span>
-                  </span>
-                </Link>
-                <Link
-                  href={`/maps/${map.key}`}
-                  title={`Open interactive ${map.name} map`}
-                  aria-label={`Open interactive ${map.name} map`}
-                  className="flex w-11 shrink-0 items-center justify-center border-l border-line text-ink-low transition-colors hover:bg-raised hover:text-accent-hi focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-                >
-                  <MapIcon className="h-4 w-4" aria-hidden />
-                </Link>
-              </li>
-            ))}
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {matchingMaps.map((map) => {
+              const config = getMapConfig(map.key);
+              const details = (
+                <>
+                  {plural(map.keys, "key")}
+                  {map.locks && map.locks > map.keys ? ` · ${map.locks} locks` : ""}
+                  {map.powerLocks && map.powerLocks > 0 ? ` · ${map.powerLocks} power` : ""}
+                </>
+              );
+              return (
+                <li key={map.key} className="flex flex-col border border-line bg-panel">
+                  <Link href={`/keys/${map.key}`} className={mapCardClass}>
+                    {config ? <MapCardBody config={config}>{details}</MapCardBody> : <>{map.name} · {details}</>}
+                  </Link>
+                  <Link
+                    href={`/maps/${map.key}`}
+                    aria-label={`Open interactive ${map.name} map`}
+                    className="flex min-h-10 items-center gap-2 px-3 text-xs text-accent-hi hover:bg-raised focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <MapIcon className="size-4" aria-hidden /> Open map
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

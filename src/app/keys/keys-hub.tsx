@@ -54,8 +54,7 @@ export function KeysHub({ counts }: { counts: KeyCount[] }) {
           </div>
         </div>
         <p className={cn(PAGE_TEXT, "max-sm:order-3")}>
-          Every key and keycard that opens a lock on each map, with its flea market and trader price, what it sells for,
-          and the tasks that need it. Search any key to see which map it belongs to, or pick a map to compare all of its keys.
+          Find the doors a key opens, compare prices and check which quests need it.
         </p>
       </header>
       {counts.length === 0 ? (

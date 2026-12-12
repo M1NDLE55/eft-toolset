@@ -1,29 +1,29 @@
 "use client";
 
-import Image from "@/app/lib/navigation/image";
 import { trackUsage } from "@/app/lib/usage/track";
-import Link from "@/app/lib/navigation/link";
+import { useState } from "react";
+import { GroupTile } from "@/app/components/item/market-panels";
+import { KnightStrip } from "@/app/components/home/knight-strip";
 import { useRouter } from "@/app/lib/navigation/hooks";
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NameDialog } from "@/components/name-dialog";
 import { customEncodeURI } from "@/app/lib/URIEncoding";
 import { createGroup, useGroups } from "@/app/lib/item-groups/store";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
-import { useCatalog } from "@/app/lib/cache/hooks";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { LibraryPlaceLine } from "@/app/components/account/nudges";
 import { MAX_GROUPS } from "@/app/lib/item-groups/limits";
 import { capMessage } from "@/app/lib/storage/caps";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
-import { PresetPicker } from "./preset-picker";
+import { GroupImages, PresetPicker } from "./preset-picker";
 
 export function ItemGroupsPage() {
   const router = useRouter();
   const groups = useGroups();
   const hydrated = useHydrated();
-  const { itemsByName } = useCatalog();
+  const [now] = useState(() => Date.now());
   const saved = hydrated ? groups.length : 0;
   const atCap = hydrated ? capMessage("item groups", groups.length, MAX_GROUPS) : null;
 
@@ -31,26 +31,26 @@ export function ItemGroupsPage() {
     <div className={PAGE_COLUMN}>
       <PageHeader
         title="Item groups"
-        intro="Watchlists with live prices."
+        intro="Track your loot across watchlists. Totals use the best available sell price for each item."
         actions={
           <div className="flex flex-wrap gap-2">
-          <PresetPicker groups={groups} disabled={!hydrated} />
-          <NameDialog
-            trigger={
-              <Button>
-                <Plus /> New group
-              </Button>
-            }
-            title="New group"
-            description="Name your new item group."
-            submitLabel="Create"
-            maxLength={MAX_GROUP_NAME_LENGTH}
-            onSubmit={(name) => {
-              const created = createGroup(name);
-              trackUsage("group.create");
-              router.push(`/item-groups/${customEncodeURI(created)}`);
-            }}
-          />
+            {saved > 0 && <PresetPicker groups={groups} />}
+            <NameDialog
+              trigger={
+                <Button>
+                  <Plus /> New group
+                </Button>
+              }
+              title="New group"
+              description="Name your new item group."
+              submitLabel="Create"
+              maxLength={MAX_GROUP_NAME_LENGTH}
+              onSubmit={(name) => {
+                const created = createGroup(name);
+                trackUsage("group.create");
+                router.push(`/item-groups/${customEncodeURI(created)}`);
+              }}
+            />
           </div>
         }
       >
@@ -70,40 +70,19 @@ export function ItemGroupsPage() {
           ))}
         </div>
       ) : groups.length > 0 ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {groups.map((group) => (
-            <li key={group.name}>
-              <Link
-                href={`/item-groups/${customEncodeURI(group.name)}`}
-                className="group flex items-center gap-4 border border-line bg-panel p-3 transition-colors hover:border-accent"
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-semibold text-ink-strong group-hover:text-ink-title">{group.name}</span>
-                  <span className="text-xs text-ink-muted">
-                    {group.items.length} item{group.items.length === 1 ? "" : "s"}
-                  </span>
-                </div>
-                <div className="hidden shrink-0 items-center gap-1 sm:flex" aria-hidden>
-                  {group.items.slice(0, 5).map((name) => {
-                    const image = itemsByName.get(name)?.gridImageLink;
-                    return image ? (
-                      <Image key={name} src={image} alt="" width={32} height={32} className="h-8 w-8 bg-raised object-contain" />
-                    ) : (
-                      <span key={name} className="h-8 w-8 bg-raised" />
-                    );
-                  })}
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-accent" />
-              </Link>
+            <li key={group.name} className="min-w-0">
+              <GroupTile group={group} now={now}>
+                <GroupImages names={group.items} />
+              </GroupTile>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-center gap-2 border border-dashed border-line-2 p-8 text-center">
-          <p className="font-semibold text-ink">No item groups yet</p>
-          <p className="text-sm text-ink-muted">Create one, or add a preset, to track prices for the loot you care about.</p>
-        </div>
+        <PresetPicker groups={groups} />
       )}
+      <KnightStrip layout="groups" />
     </div>
   );
 }

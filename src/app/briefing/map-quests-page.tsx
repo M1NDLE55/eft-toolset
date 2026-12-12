@@ -1,3 +1,4 @@
+import { MapDirectory } from "@/app/components/maps/map-card";
 import { ArrowRight, ClipboardList, KeyRound, Map as MapIcon, Radar } from "lucide-react";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
@@ -124,19 +125,9 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
 
         <nav aria-label="Quests on other maps" className="flex flex-col gap-2">
           <h2 className={heading}>Quests on other maps</h2>
-          <ul className="flex flex-wrap gap-1.5">
-            {otherMaps.map((other) => (
-              <li key={other.key}>
-                <Link
-                  href={mapQuestsPath(other.key)}
-                  className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title max-sm:min-h-10"
-                >
-                  <span>{other.name} quests</span>
-                  <span className="text-3xs tabular-nums text-ink-dim">{other.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MapDirectory entries={otherMaps.map((map) => ({
+            key: map.key, name: map.name, href: mapQuestsPath(map.key), label: plural(map.count, "quest"),
+          }))} />
         </nav>
       </div>
     </div>

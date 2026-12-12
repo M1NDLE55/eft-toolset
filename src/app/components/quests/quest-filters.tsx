@@ -79,7 +79,7 @@ export function mapChoices(list: QuestList) {
 export function QuestSearch({
   text,
   onChange,
-  label = "Search quests, traders or items",
+  label,
 }: {
   text: string;
   onChange: (patch: Partial<QuestPageState>) => void;
@@ -87,7 +87,7 @@ export function QuestSearch({
 }) {
   return (
     <label className="relative block min-w-0 flex-1">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? "Search quests, traders or items"}</span>
       <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
       <input
         type="search"
@@ -95,7 +95,7 @@ export function QuestSearch({
         maxLength={100}
         enterKeyHint="search"
         onChange={(event) => onChange({ text: event.target.value })}
-        placeholder={label}
+        placeholder={label ?? "Search quests"}
         className={cn(field, "pl-9")}
       />
     </label>

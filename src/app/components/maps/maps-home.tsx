@@ -9,11 +9,12 @@ import { downloadPlanFile, readPlanFile } from "@/app/lib/maps/plan-file";
 import { MAX_PLANS } from "@/app/lib/maps/limits";
 import { capMessage } from "@/app/lib/storage/caps";
 import { Button } from "@/components/ui/button";
+import { accountPlans } from "@/app/lib/maps/plan-list";
 import { MapLinks } from "@/app/components/maps/map-picker";
 import { focusRing } from "@/app/components/maps/ui";
-import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
-import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
+import { KnightStrip } from "@/app/components/home/knight-strip";
 import { SavedDocuments, savedDocumentsId, useSavedDocumentCount } from "./saved-documents";
 
 function plural(count: number, word: string, words = `${word}s`) {
@@ -114,13 +115,7 @@ export function MapsHome({ children }: { children?: ReactNode }) {
               Interactive maps<span className="sr-only"> for Escape from Tarkov</span>
             </>
           }
-          intro={
-            <>
-              Every map with extracts, spawns, bosses, keys and loot. Open one and draw on it right away
-              {/* A phone keeps it short, so the maps start sooner. */}
-              <span className="max-sm:hidden">: routes, arrows and notes. Save what you draw as a sketch, or share it with a link</span>.
-            </>
-          }
+          intro="Open a map to see extracts, spawns, keys and loot. Draw and share a route, or start a briefing with your quests."
           actions={
             <>
               <input
@@ -135,11 +130,6 @@ export function MapsHome({ children }: { children?: ReactNode }) {
                   event.currentTarget.value = "";
                   void importFile(file);
                 }}
-              />
-              <AskKnightLink
-                prompt="Plan a loot run on Customs for my open quests"
-                label="Have Knight plan a route"
-                className="max-sm:order-last"
               />
               <Button
                 variant="outline"
@@ -194,12 +184,8 @@ export function MapsHome({ children }: { children?: ReactNode }) {
           </p>
         )}
 
-        <section aria-labelledby="maps-heading" className="flex flex-col gap-3">
-          <h2 id="maps-heading" className={SECTION_HEADING}>
-            Pick a map
-          </h2>
-          <MapLinks />
-        </section>
+        <MapLinks plans={account ? accountPlans(account) : plans} />
+        <KnightStrip layout="routes" />
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Link

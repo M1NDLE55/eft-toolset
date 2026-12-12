@@ -25,14 +25,14 @@ const GROUPS: { state: QuestState; title: string; open: boolean }[] = [
 ];
 
 /** The quests on a map, grouped by where they stand for the player, available first. */
-export function useMapQuests(mapKey: string | null) {
+function useMapQuests(mapKey: string) {
   const query = useQuestList();
   const hydrated = useHydrated();
   const progress = useQuestProgress(query.gameMode);
   const list = query.list;
   const statuses = useMemo(() => (list && hydrated ? questStates(questGraph(list.quests), progress) : null), [list, hydrated, progress]);
   const quests = useMemo(() => (list && mapKey ? filterQuests(list, { map: mapKey, ownFaction: true }, statuses ?? undefined) : []), [list, mapKey, statuses]);
-  return { query, list, statuses, quests, progress };
+  return { query, statuses, quests, progress };
 }
 
 /**

@@ -7,7 +7,7 @@ export type AppLink = {
   description: string;
 };
 
-/** Knight, the site's own AI agent: first in the navigation, the home tools and the footer. */
+/** Knight, the site's own AI agent: featured in the navigation, on home and in the footer. */
 export const knightLink: AppLink = {
   text: "Knight",
   title: "Knight, AI tactical agent",

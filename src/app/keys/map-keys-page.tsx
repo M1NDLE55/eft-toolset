@@ -1,3 +1,4 @@
+import { MapDirectory } from "@/app/components/maps/map-card";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
 import { ClipboardList, Map as MapIcon } from "lucide-react";
@@ -104,19 +105,9 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
       <FaqSection id="keys-faq" title={`${config.name} key questions`} entries={faq} />
       <nav aria-label="Keys on other maps" className="flex flex-col gap-2">
         <h2 className={SECTION_HEADING}>Keys on other maps</h2>
-        <ul className="flex flex-wrap gap-1.5">
-          {otherMaps.map((map) => (
-            <li key={map.key}>
-              <Link
-                href={`/keys/${map.key}`}
-                className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
-              >
-                <span>{map.name} keys</span>
-                <span className="text-3xs tabular-nums text-ink-dim">{map.keys}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <MapDirectory entries={otherMaps.map((map) => ({
+          key: map.key, name: map.name, href: `/keys/${map.key}`, label: plural(map.keys, "key"),
+        }))} />
       </nav>
     </div>
   );
