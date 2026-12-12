@@ -346,8 +346,8 @@ export const KNIGHT_ACTION_TTL_MS = 30 * 60_000;
 /** Settled actions are kept a day (a late click still answers "already settled"), then deleted. */
 const KNIGHT_ACTION_RETENTION_MS = 24 * 60 * 60_000;
 const KNIGHT_MINUTE_KEY = "knight:minute";
-/** Chat log messages are kept this long. */
-export const KNIGHT_MESSAGE_RETENTION_MS = 30 * 24 * 60 * 60_000;
+/** Chat log messages are kept this long (365 days). */
+export const KNIGHT_MESSAGE_RETENTION_MS = 365 * 24 * 60 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 /** The furthest any time zone is from UTC, in minutes (UTC-14 to UTC+14). */
 const MAX_TZ_OFFSET_MIN = 14 * 60;

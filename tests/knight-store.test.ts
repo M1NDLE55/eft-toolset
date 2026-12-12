@@ -260,7 +260,7 @@ describe("Knight message log", () => {
     expect(localDayStart(at(14, 1), 300)).toBe(Date.UTC(2027, 0, 13, 5));
   });
 
-  it("deletes messages older than 30 days on append and on the alarm's sweep", () => {
+  it("deletes messages older than 365 days on append and on the alarm's sweep", () => {
     const { user, clock } = setup();
     user.knightAppendMessages([message("u_old", NOON - KNIGHT_MESSAGE_RETENTION_MS - 1), message("u_keep", NOON - KNIGHT_MESSAGE_RETENTION_MS + DAY)]);
     expect(user.knightMessagesSince(0).messages.map((entry) => entry.id)).toEqual(["u_keep"]);

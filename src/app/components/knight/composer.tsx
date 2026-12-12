@@ -69,15 +69,15 @@ export function KnightComposer({
             event.preventDefault();
             if (canSend) onSend();
           }}
-          className="field-sizing-content max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[16px] leading-snug text-ink-strong outline-none placeholder:text-ink-faint disabled:cursor-not-allowed sm:max-h-48 sm:min-h-10 sm:px-2.5 sm:py-2 sm:text-sm sm:leading-relaxed"
+          className="field-sizing-content max-h-28 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] leading-snug text-ink-strong outline-none placeholder:text-ink-faint disabled:cursor-not-allowed sm:max-h-48 sm:min-h-10 sm:px-2.5 sm:py-2 sm:text-sm sm:leading-relaxed"
         />
         {streaming ? (
-          <Button type="button" variant="outline" onClick={onStop} className="size-11 shrink-0 p-0 sm:size-auto sm:px-3.5 sm:py-2" title="Stop Knight's reply">
+          <Button type="button" variant="outline" onClick={onStop} className="size-11 shrink-0 p-0 sm:h-10 sm:w-auto sm:px-4" title="Stop Knight's reply">
             <Square className="fill-current" aria-hidden />
             <span className="max-sm:sr-only">Stop</span>
           </Button>
         ) : (
-          <Button type="submit" disabled={!canSend} className="size-11 shrink-0 p-0 sm:size-auto sm:px-3.5 sm:py-2">
+          <Button type="submit" disabled={!canSend} className="size-11 shrink-0 p-0 sm:h-10 sm:w-auto sm:px-4">
             <SendHorizontal aria-hidden />
             <span className="max-sm:sr-only">Send</span>
           </Button>
