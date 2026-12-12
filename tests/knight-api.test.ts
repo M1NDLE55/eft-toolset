@@ -162,7 +162,7 @@ describe("GET /api/knight", () => {
     const response = await call("GET", "/api/knight", { cookie: "eft-game-mode=pve" });
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = (await response.json()) as KnightStateResponse;
-    expect(body).toMatchObject({ messages: [], hasEarlier: false, pendingCards: [], configured: true, quota: { dailyLimit: 50, remainingDaily: 50, perMinuteLimit: 10 } });
+    expect(body).toMatchObject({ messages: [], hasEarlier: false, pendingCards: [], configured: true, quota: { dailyLimit: 100, remainingDaily: 100, perMinuteLimit: 10 } });
     expect(body.playerSummary).toMatchObject({ level: null, faction: null });
   });
 });
@@ -266,7 +266,7 @@ describe("a streamed turn", () => {
     const done = stream.at(-1) as Extract<KnightSseEvent, { type: "done" }>;
     expect(done.type).toBe("done");
     expect(done.message).toMatchObject({ role: "assistant", content: "One build on file: Shared M4.", toolsUsed: ["library"] });
-    expect(done.quota.remainingDaily).toBe(49);
+    expect(done.quota.remainingDaily).toBe(99);
     expect(done.pendingCards).toEqual([]);
     // The model saw PvE from the request and the account's sign-in.
     expect(modelRequests[0].messages[1].content).toContain("Mode: PvE");
@@ -278,7 +278,7 @@ describe("a streamed turn", () => {
       ["user", "What builds do I have?"],
       ["assistant", "One build on file: Shared M4."],
     ]);
-    expect(saved.quota.remainingDaily).toBe(49);
+    expect(saved.quota.remainingDaily).toBe(99);
 
     // The next turn starts from the saved context.
     script = [{ text: "Still one." }];
@@ -348,10 +348,10 @@ describe("a streamed turn", () => {
     script = [{ status: 400 }];
     const stream = await events(await chat("hello"));
     expect(stream).toHaveLength(1);
-    expect(stream[0]).toMatchObject({ type: "error", code: "upstream_unavailable", quota: { remainingDaily: 50 } });
+    expect(stream[0]).toMatchObject({ type: "error", code: "upstream_unavailable", quota: { remainingDaily: 100 } });
     const after = await state();
     expect(after.messages).toEqual([]);
-    expect(after.quota.remainingDaily).toBe(50);
+    expect(after.quota.remainingDaily).toBe(100);
     // The lock was released: another turn runs.
     script = [{ text: "Copy." }];
     expect((await events(await chat("hello again"))).at(-1)!.type).toBe("done");
@@ -366,7 +366,7 @@ describe("a streamed turn", () => {
     expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
     const body = (await refused.json()) as { error: { code: string }; quota: { remainingDaily: number; retryAfterSec: number } };
     expect(body.error.code).toBe("rate_limited");
-    expect(body.quota.remainingDaily).toBe(49);
+    expect(body.quota.remainingDaily).toBe(99);
     expect(body.quota.retryAfterSec).toBeGreaterThan(0);
   });
 
@@ -389,7 +389,7 @@ describe("a streamed turn", () => {
     const response = await chat("hello");
     expect(response.status).toBe(409);
     // Nothing was charged.
-    expect((await state()).quota.remainingDaily).toBe(50);
+    expect((await state()).quota.remainingDaily).toBe(100);
   });
 });
 
@@ -460,11 +460,11 @@ describe("confirmation cards", () => {
     const { card } = await stageDelete();
     const response = await call("DELETE", "/api/knight");
     expect(response.status).toBe(200);
-    expect((await response.json()) as KnightClearResponse).toMatchObject({ cleared: true, quota: { remainingDaily: 49 } });
+    expect((await response.json()) as KnightClearResponse).toMatchObject({ cleared: true, quota: { remainingDaily: 99 } });
     const saved = await state();
     expect(saved.messages).toEqual([]);
     expect(saved.pendingCards).toEqual([]);
-    expect(saved.quota.remainingDaily).toBe(49);
+    expect(saved.quota.remainingDaily).toBe(99);
     const late = (await (await call("POST", "/api/knight/confirm", { body: { actionId: card.actionId, decision: "accept" } })).json()) as KnightConfirmResponse;
     expect(late.status).toBe("not_found");
     expect(await builds()).toHaveLength(1);

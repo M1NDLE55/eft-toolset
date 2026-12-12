@@ -79,7 +79,7 @@ Usage stats (all optional; each part stays off until its secrets exist; see USAG
 
 They're secrets rather than `vars` so no ids or tokens sit in the repository.
 
-`KNIGHT_RATE_PER_MIN` (default 10) and `KNIGHT_DAILY_LIMIT` (default 50) are optional (`vars`): each
+`KNIGHT_RATE_PER_MIN` (default 10) and `KNIGHT_DAILY_LIMIT` (default 100) are optional (`vars`): each
 signed-in user's Knight chat turns a minute and a UTC day. Starting a new chat doesn't reset the day's
 count, and a turn the model never answered is given back. Knight's tool calls also pay the user's
 MCP budget below.

@@ -7,7 +7,8 @@ import { knightDayLabel, knightTimeLabel } from "@/app/components/knight/message
 import { KnightSseParser } from "@/app/lib/knight/sse-client";
 import type { KnightPublicCard, KnightQuota, KnightStateResponse, KnightVisual } from "@/app/lib/knight/api-types";
 
-const QUOTA: KnightQuota = { dailyLimit: 50, remainingDaily: 42, perMinuteLimit: 6, resetAtIso: "2026-12-11T00:00:00.000Z" };
+const QUOTA: KnightQuota = { dailyLimit: 100, remainingDaily: 82, perMinuteLimit: 10, resetAtIso: "2026-12-11T00:00:00.000Z" };
+const LOW_QUOTA: KnightQuota = { dailyLimit: 100, remainingDaily: 20, perMinuteLimit: 10, resetAtIso: "2026-12-11T00:00:00.000Z" };
 
 const CARD: KnightPublicCard = {
   actionId: "act-1",
@@ -167,7 +168,8 @@ describe("/knight chat", () => {
     });
     await mount();
     await waitFor(() => Boolean(button("Accept")));
-    expect(host.textContent).toContain("42/50");
+    // Plenty of daily quota left (82/100): counter stays hidden.
+    expect(host.textContent).not.toContain("82/100");
     expect(host.textContent).toContain("Delete build “Budget M4”");
 
     await act(async () => button("Accept")?.click());
@@ -179,7 +181,7 @@ describe("/knight chat", () => {
 
   it("streams a reply with tool activity and shows the final message", async () => {
     fetchMock.mockImplementation(async (url: string) => {
-      if (isStateUrl(url)) return json(state());
+      if (isStateUrl(url)) return json(state({ quota: LOW_QUOTA }));
       if (url === "/api/knight/chat") {
         return sse([
           'data: {"type":"tool","name":"get_item_prices","label":"Checking item intel"}\n\n',
@@ -189,7 +191,7 @@ describe("/knight chat", () => {
             type: "done",
             message: { id: "a1", role: "assistant", content: "Sell the **GPU**.", createdAt: Date.now(), toolsUsed: ["get_item_prices"] },
             pendingCards: [],
-            quota: { ...QUOTA, remainingDaily: 41 },
+            quota: { ...LOW_QUOTA, remainingDaily: 19 },
           })}\n\n`,
         ]);
       }
@@ -197,12 +199,13 @@ describe("/knight chat", () => {
     });
     await mount();
     await waitFor(() => Boolean(button("Where are the Goons?")));
+    expect(host.textContent).toContain("20/100");
     type("Price check GPU");
     await act(async () => (host.querySelector("form") as HTMLFormElement).requestSubmit());
     await waitFor(() => Boolean(host.querySelector("strong")));
     expect(host.querySelector("strong")?.textContent).toBe("GPU");
     expect(host.textContent).toContain("Price check GPU");
-    expect(host.textContent).toContain("41/50");
+    expect(host.textContent).toContain("19/100");
     expect(host.textContent).toContain("item prices");
     expect((host.querySelector("textarea") as HTMLTextAreaElement).value).toBe("");
   });

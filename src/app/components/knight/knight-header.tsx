@@ -47,15 +47,17 @@ export function KnightStatusBar({
   const player = playerSummary && playerSummary.gameMode === gameMode ? playerSummary : undefined;
   const playerBits = [player?.level ? `Lvl ${player.level}` : null, player?.faction ? player.faction : null].filter(Boolean);
   const remaining = quota?.remainingDaily ?? null;
-  const lowQuota = quota !== null && remaining !== null && remaining > 0 && remaining <= Math.max(3, Math.round(quota.dailyLimit * 0.1));
+  // Stay out of the way while the player has plenty left; surface once at or under 25% of the daily cap.
+  const showQuota = quota !== null && remaining !== null && remaining <= Math.max(10, Math.round(quota.dailyLimit * 0.25));
+  const lowQuota = showQuota && remaining > 0 && remaining <= Math.max(3, Math.round(quota.dailyLimit * 0.1));
 
-  if (playerBits.length === 0 && !(quota && remaining !== null)) return null;
+  if (playerBits.length === 0 && !showQuota) return null;
 
   return (
     <span aria-label="Knight status" className="inline-flex shrink-0 items-center gap-2 text-3xs uppercase tracking-widest text-ink-faint">
       {playerBits.length > 0 && <span title="From your quest progress">{playerBits.join(" · ")}</span>}
-      {playerBits.length > 0 && quota && remaining !== null && <span aria-hidden>·</span>}
-      {quota && remaining !== null && (
+      {playerBits.length > 0 && showQuota && <span aria-hidden>·</span>}
+      {showQuota && quota && remaining !== null && (
         <span
           className={cn(
             "tabular-nums",

@@ -28,7 +28,7 @@ export { knightToolLabel } from "./tool-labels.ts";
 // ---------- settings ----------
 
 const DEFAULT_RATE_PER_MIN = 10;
-const DEFAULT_DAILY_LIMIT = 50;
+const DEFAULT_DAILY_LIMIT = 100;
 
 function positiveNumber(name: string, fallback: number) {
   const raw = process.env[name]?.trim();
