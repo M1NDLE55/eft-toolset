@@ -1,10 +1,10 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import type { ReactNode } from "react";
-import Link from "@/app/lib/navigation/link";
+
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/maps/map-chrome";
 import wikiSnapshot from "../../../data/wiki/manifest.json";
-import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page-header";
+import { ReferenceDocument } from "@/app/components/global/reference-document";
 
 export const CREDITS_METADATA: Metadata = {
   title: "Credits",
@@ -172,61 +172,11 @@ const sections: { id: string; heading: string; category: string; licence: string
 
 export function CreditsPage() {
   return (
-    <main className={PAGE_MAIN}>
-      <article className={PAGE_COLUMN}>
-        <PageHeader
-          title="Credits"
-          intro="EFT Toolset is built on community data, map artwork and open-source software. These are every source we use, their licences, and how we use them."
-        >
-          <nav aria-label="Jump to credit section" className="flex flex-wrap gap-1.5">
-            {sections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="border border-line-2 bg-panel px-2.5 py-1 text-2xs font-bold max-sm:inline-flex max-sm:min-h-10 max-sm:items-center uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
-              >
-                {section.heading}
-              </a>
-            ))}
-          </nav>
-        </PageHeader>
-
-        <ol className="flex flex-col gap-4">
-          {sections.map((section, index) => (
-            <li
-              key={section.id}
-              id={section.id}
-              className="scroll-mt-20 border border-line bg-panel"
-            >
-              <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-raised px-4 py-2.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-3xs font-bold tabular-nums text-ink-dim">0{index + 1}</span>
-                  <h2 className="text-sm font-bold uppercase tracking-widest text-accent">{section.heading}</h2>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="border border-line-2 bg-base px-2 py-0.5 text-4xs font-bold uppercase tracking-wider text-ink-low">
-                    {section.category}
-                  </span>
-                  <span className="border border-accent-line bg-accent-wash px-2 py-0.5 text-4xs font-bold uppercase tracking-wider text-accent-hi">
-                    {section.licence}
-                  </span>
-                </div>
-              </header>
-              <div className="flex max-w-3xl flex-col gap-3 p-4 text-sm leading-relaxed text-ink-mid">
-                {section.content}
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <p className="text-xs text-ink-muted">
-          See also our{" "}
-          <Link href="/policies/disclaimer-and-use-policy" className="text-accent-hi underline underline-offset-2">
-            Disclaimer and use policy
-          </Link>
-          .
-        </p>
-      </article>
-    </main>
+    <ReferenceDocument
+      title="Credits"
+      intro="The people and projects behind EFT Toolset’s data, maps and software, and the licences that cover their work."
+      sections={sections}
+      related={{ href: "/policies/disclaimer-and-use-policy", label: "Disclaimer and use policy" }}
+    />
   );
 }

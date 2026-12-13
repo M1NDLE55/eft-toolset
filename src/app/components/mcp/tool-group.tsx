@@ -1,54 +1,41 @@
-"use client";
-
-import { useSyncExternalStore, type ReactNode } from "react";
-import Link from "@/app/lib/navigation/link";
 import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import Link from "@/app/lib/navigation/link";
+import { BUILD_TOOLS, READ_TOOLS } from "@/app/lib/mcp/action-policy";
+import type { MCP_TOOL_GROUPS } from "@/app/lib/mcp/catalog";
 
-const WIDE = "(min-width: 640px)";
+const reads = new Set<string>(READ_TOOLS);
 
-function subscribe(listener: () => void) {
-  const media = window.matchMedia?.(WIDE);
-  media?.addEventListener("change", listener);
-  return () => media?.removeEventListener("change", listener);
+function permission(name: string) {
+  if (reads.has(name)) return "Read";
+  if (BUILD_TOOLS.some((tool) => tool === name)) return "Can write with saveTo";
+  if (name === "create_raid_plan") return "Can write with save";
+  return "Can write";
 }
 
-/** From sm up (and on the server, so the page is whole without JavaScript), every group is open. */
-function useWide() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia?.(WIDE).matches ?? true, () => true);
-}
-
-/**
- * One tool's MCP tools. On a phone it folds into a disclosure, so the reference isn't screens long;
- * from sm it's always open and its title is a plain heading.
- */
-export function McpToolGroup({ tool, href, count, children }: { tool: string; href: string; count: number; children: ReactNode }) {
-  const wide = useWide();
+export function McpToolGroup({ group }: { group: (typeof MCP_TOOL_GROUPS)[number] }) {
   return (
-    <details open={wide || undefined} className="group/tools">
-      <summary
-        onClick={(event) => {
-          // Wide, it stays open; the tool's link inside still works.
-          if (wide && !(event.target as Element).closest("a")) event.preventDefault();
-        }}
-        className={cn(
-          "flex list-none items-center gap-2 [&::-webkit-details-marker]:hidden",
-          wide ? "cursor-default" : "min-h-11 cursor-pointer border border-line bg-panel px-3"
-        )}
-      >
-        {!wide && <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-accent transition-transform group-open/tools:rotate-90" />}
-        <h3 className="min-w-0 flex-1 text-sm font-bold text-ink-strong">
-          {wide ? (
-            <Link href={href} className="hover:text-ink-title hover:underline">
-              {tool}
-            </Link>
-          ) : (
-            tool
-          )}
-        </h3>
-        {!wide && <span className="shrink-0 text-3xs uppercase tracking-widest text-ink-low">{count} tools</span>}
+    <details className="group/tools">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 hover:bg-raised [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-accent group-open/tools:rotate-90" />
+        <h3 className="flex-1 text-sm font-bold text-ink-strong">{group.tool}</h3>
+        <span className="text-xs tabular-nums text-ink-muted">{group.tools.length}</span>
       </summary>
-      <div className="mt-1.5">{children}</div>
+      <ul className="divide-y divide-line border-t border-line bg-well">
+        {group.tools.map(({ name, summary }) => (
+          <li key={name} className="grid gap-1 px-3 py-3 text-sm text-ink-body">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <code className="text-xs text-accent-hi">{name}</code>
+              <span className="text-xs text-ink-soft">{permission(name)}</span>
+            </div>
+            {summary}
+          </li>
+        ))}
+      </ul>
+      {group.href !== "/mcp" && (
+        <Link href={group.href} className="block px-3 py-2 text-xs text-accent-hi hover:underline">
+          Open {group.tool} ↗
+        </Link>
+      )}
     </details>
   );
 }

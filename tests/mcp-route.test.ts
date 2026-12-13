@@ -5,6 +5,7 @@ import { mcpPost as POST } from "./mcp-post";
 import { consumeRequestBudget, resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { DEFAULT_MCP_LIMITS } from "@/app/lib/mcp/http";
+import { READ_TOOLS } from "@/app/lib/mcp/action-policy";
 import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { parseSharedBuildInput } from "@/app/lib/builds/share-import";
 import { decodePlanSharePayload } from "@/app/lib/maps/share";
@@ -112,13 +113,21 @@ describe("MCP endpoint", () => {
       (tool) => tool.name
     );
     expect(names.toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
+    // The Read labels on /mcp must agree with the signed-in client listing.
+    expect(body.result.tools.filter((tool: { annotations: { readOnlyHint: boolean } }) => tool.annotations.readOnlyHint)
+      .map((tool: { name: string }) => tool.name).toSorted()).toEqual(READ_TOOLS.toSorted());
     // Signed out, the tools that need an account aren't listed.
     const signedOut = await rpc("tools/list");
     expect(signedOut.body.result.tools.map((tool: { name: string }) => tool.name).toSorted()).toEqual(
       MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted()
     );
-    // The account tools that change something; every other tool only reads.
+    for (const tool of signedOut.body.result.tools) expect(tool.annotations.readOnlyHint, tool.name).toBe(true);
+    // Include optional saves, even when the default call only reads.
     const writes = [
+      "create_raid_plan",
+      "evaluate_build",
+      "modify_build",
+      "optimize_build",
       "save_to_library",
       "delete_from_library",
       "share_link",

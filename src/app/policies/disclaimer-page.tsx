@@ -1,10 +1,10 @@
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
-import { ChevronRight } from "lucide-react";
-import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { ReferenceDocument } from "@/app/components/global/reference-document";
 
 export const DISCLAIMER_METADATA: Metadata = {
   title: "Disclaimer and use policy",
+  description: "How EFT Toolset sources its data, records anonymous usage statistics and sets out the terms of use.",
   alternates: { canonical: "/policies/disclaimer-and-use-policy" },
 };
 
@@ -20,24 +20,32 @@ const SECTIONS = [
     heading: "Third-Party API Use",
     content: (
       <>
-        Our website utilizes a third-party API,{" "}
-        <a href="https://tarkov.dev/" rel="noopener noreferrer" className="text-accent-hi underline underline-offset-2 hover:text-ink-title">
-          tarkov.dev
-        </a>
-        , to fetch information and data related to Escape from Tarkov. While we strive to provide accurate and
-        up-to-date information, we cannot guarantee the accuracy, completeness, or reliability of the data obtained from
-        this API. Users should independently verify any information before relying on it. Our AI assistant (MCP) tools
-        can also read a copy of the community{" "}
-        <a
-          href="https://escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki"
-          rel="noopener noreferrer"
-          className="text-accent-hi underline underline-offset-2 hover:text-ink-title"
-        >
-          Escape from Tarkov Wiki
-        </a>{" "}
-        on Fandom, made from the database dump the wiki publishes, whose text is written by its contributors and
-        licensed CC BY-NC-SA. We do not control or check that text, and results that quote it credit the wiki page it
-        came from.
+        <p>
+          Our website utilizes a third-party API,{" "}
+          <a
+            href="https://tarkov.dev/"
+            rel="noopener noreferrer"
+            className="text-accent-hi underline underline-offset-2 hover:text-ink-title"
+          >
+            tarkov.dev
+          </a>
+          , to fetch information and data related to Escape from Tarkov. While we strive to provide accurate and
+          up-to-date information, we cannot guarantee the accuracy, completeness, or reliability of the data obtained
+          from this API. Users should independently verify any information before relying on it.
+        </p>
+        <p>
+          Our AI assistant (MCP) tools can also read a copy of the community{" "}
+          <a
+            href="https://escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki"
+            rel="noopener noreferrer"
+            className="text-accent-hi underline underline-offset-2 hover:text-ink-title"
+          >
+            Escape from Tarkov Wiki
+          </a>{" "}
+          on Fandom, made from the database dump the wiki publishes, whose text is written by its contributors and
+          licensed CC BY-NC-SA. We do not control or check that text, and results that quote it credit the wiki page it
+          came from.
+        </p>
       </>
     ),
   },
@@ -46,19 +54,39 @@ const SECTIONS = [
     heading: "Credits",
     content: (
       <>
-        Every source we use, its licence, and how we use it are listed on our{" "}
-        <Link href="/credits" className="text-accent-hi underline underline-offset-2">
-          Credits
-        </Link>{" "}
-        page.
+        <p>
+          Every source we use, its licence, and how we use it are listed on our{" "}
+          <Link href="/credits" className="text-accent-hi underline underline-offset-2">
+            Credits
+          </Link>{" "}
+          page.
+        </p>
       </>
     ),
   },
   {
     id: "anonymous-usage-stats",
     heading: "Anonymous Usage Stats",
-    content:
-      "To learn which tools, weapons, maps and items people use, the website and our AI assistant (MCP) tools record anonymous events: what was done (such as running the optimiser or opening a map), which tool, weapon, map or item it was about, the game mode (PVP, PVE or seasonal), whether it worked, roughly how long it took, the kind of page (never its full address), and your country. We never record your name, email, account id, IP address or anything you type, and we set no tracking cookies. To count unique visitors, each event carries an ID made by scrambling your account id, or your IP address and browser when you're signed out, with a secret key that is replaced and deleted every day (and a weekly one that works the same way), so the ID can't be traced back to you. If your browser sends Global Privacy Control or Do Not Track, the website sends no events. Events are kept for three months. Page views are also counted by Cloudflare Web Analytics, which uses no cookies.",
+    content: (
+      <>
+        <p>
+          To learn which tools, weapons, maps and items people use, the website and our AI assistant (MCP) tools record
+          anonymous events: what was done (such as running the optimiser or opening a map), which tool, weapon, map or
+          item it was about, the game mode (PVP, PVE or seasonal), whether it worked, roughly how long it took, the kind
+          of page (never its full address), and your country. We never record your name, email, account id, IP address
+          or anything you type, and we set no tracking cookies.
+        </p>
+        <p>
+          To count unique visitors, each event carries an ID made by scrambling your account id, or your IP address and
+          browser when you&apos;re signed out, with a secret key that is replaced and deleted every day (and a weekly one
+          that works the same way), so the ID can&apos;t be traced back to you.
+        </p>
+        <p>
+          If your browser sends Global Privacy Control or Do Not Track, the website sends no events. Events are kept for
+          three months. Page views are also counted by Cloudflare Web Analytics, which uses no cookies.
+        </p>
+      </>
+    ),
   },
   {
     id: "no-affiliation",
@@ -106,79 +134,14 @@ const SECTIONS = [
 
 export function DisclaimerPage() {
   return (
-    <main className={PAGE_MAIN}>
-      <article className={PAGE_COLUMN}>
-        <PageHeader
-          title="Disclaimer and Use Policy"
-          intro="How EFT Toolset sources its data, how anonymous usage stats work, and the terms for using the site."
-        />
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
-          {/* Contents on phones: folded away, opening to a list of full-width rows. */}
-          <details className="group border border-line bg-panel sm:hidden">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest text-ink-low [&::-webkit-details-marker]:hidden">
-              <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-accent transition-transform group-open:rotate-90" />
-              Contents
-              <span className="ml-auto font-normal tabular-nums text-ink-dim">{SECTIONS.length} sections</span>
-            </summary>
-            <nav aria-label="Policy sections">
-              <ol className="flex flex-col border-t border-line py-1">
-                {SECTIONS.map((section, index) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="flex min-h-10 items-center gap-2.5 px-3 text-sm text-ink-soft transition-colors hover:bg-raised hover:text-ink-title"
-                    >
-                      <span className="text-3xs tabular-nums text-ink-dim">{String(index + 1).padStart(2, "0")}</span>
-                      <span>{section.heading}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </details>
-
-          {/* Contents sidebar (a row of chips from sm, a column from lg) */}
-          <nav
-            aria-label="Policy sections"
-            className="hidden border border-line bg-panel p-3 sm:block lg:sticky lg:top-6"
-          >
-            <h2 className="mb-2 text-3xs font-bold uppercase tracking-widest text-ink-low">Contents</h2>
-            <ol className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">
-              {SECTIONS.map((section, index) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="inline-flex items-baseline gap-2 border border-line-2 bg-base px-2 py-1 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title lg:flex lg:border-0 lg:bg-transparent lg:px-1 lg:py-0.5"
-                  >
-                    <span className="text-3xs tabular-nums text-ink-dim">{String(index + 1).padStart(2, "0")}</span>
-                    <span>{section.heading}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-
-          {/* Policy sections */}
-          <ol className="flex flex-col gap-4">
-            {SECTIONS.map((section, index) => (
-              <li
-                key={section.id}
-                id={section.id}
-                className="scroll-mt-20 border border-line bg-panel"
-              >
-                <header className="flex items-center gap-2.5 border-b border-line bg-raised px-4 py-2.5">
-                  <span className="text-3xs font-bold tabular-nums text-ink-dim">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h2 className={SECTION_HEADING}>{section.heading}</h2>
-                </header>
-                <p className="max-w-3xl p-4 text-sm leading-relaxed text-ink-mid">{section.content}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </article>
-    </main>
+    <ReferenceDocument
+      title="Disclaimer and use policy"
+      intro="How EFT Toolset sources its data, how anonymous usage stats work, and the terms for using the site."
+      sections={SECTIONS.map((section) => ({
+        ...section,
+        content: typeof section.content === "string" ? <p>{section.content}</p> : section.content,
+      }))}
+      related={{ href: "/credits", label: "Credits and licences" }}
+    />
   );
 }

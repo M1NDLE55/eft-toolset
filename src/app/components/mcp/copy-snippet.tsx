@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { trackUsage } from "@/app/lib/usage/track";
 import { Check, ClipboardCopy } from "lucide-react";
 import { copyText } from "@/app/lib/browser/clipboard";
@@ -9,20 +9,8 @@ import { SITE_ORIGIN } from "@/app/lib/site";
 
 const ENDPOINT_TOKEN = "{endpoint}";
 
-function subscribe() {
-  return () => undefined;
-}
-
-function useEndpoint() {
-  return useSyncExternalStore(
-    subscribe,
-    () => `${window.location.origin}${MCP_PATH}`,
-    () => `${SITE_ORIGIN}${MCP_PATH}`
-  );
-}
-
 export function CopySnippet({ template, label }: { template: string; label: string }) {
-  const endpoint = useEndpoint();
+  const endpoint = `${SITE_ORIGIN}${MCP_PATH}`;
   const text = template.replaceAll(ENDPOINT_TOKEN, endpoint);
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -30,7 +18,7 @@ export function CopySnippet({ template, label }: { template: string; label: stri
     // On phones long lines wrap (no sideways scroll), and Copy is a fixed square in the corner rather
     // than a strip as tall as the snippet.
     <div className="relative flex items-stretch border border-line bg-panel">
-      <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed text-ink-strong max-sm:pr-13 max-sm:whitespace-pre-wrap max-sm:wrap-anywhere">
+      <pre className="min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere px-3 py-2.5 font-mono text-xs leading-relaxed text-ink-strong max-sm:pr-13">
         <code>{text}</code>
       </pre>
       <button
