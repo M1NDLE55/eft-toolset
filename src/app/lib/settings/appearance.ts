@@ -94,7 +94,7 @@ export const PALETTES = [
 
 export const BACKGROUNDS = [
   { id: "solid", name: "Solid", description: "The palette's own dark background." },
-  { id: "glass", name: "Smoked glass", description: "The bright gradient and texture behind every page, with the page on a sheet of smoked glass." },
+  { id: "glass", name: "Smoked glass", description: "A softly lit, textured background behind a sheet of dark glass." },
 ] as const satisfies readonly Option[];
 
 export const COMFORTS = [

@@ -136,7 +136,7 @@ function TextureSample({ palette }: { palette: Palette }) {
     canvas.height = Math.round(112 * s);
     paintTexture(ctx, gradient, canvas.width, canvas.height, s);
   }, [gradient]);
-  return gradient ? <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden /> : null;
+  return gradient ? <canvas ref={ref} className="texture-canvas" data-painted aria-hidden /> : null;
 }
 
 /** A page in each background, in the chosen colours: a title, an intro line and two panels. */
@@ -144,7 +144,11 @@ function BackgroundPreview({ background, palette }: { background: Background; pa
   const glass = background === "glass";
   return (
     <span className="relative block aspect-[240/112] overflow-hidden bg-base">
-      {background === "glass" && <TextureSample palette={palette} />}
+      {glass && (
+        <span className="texture-sample absolute inset-0">
+          <TextureSample palette={palette} />
+        </span>
+      )}
       <span className={cn("absolute inset-x-[7%] bottom-0 top-[10%]", glass && "texture-glass-sample")}>
         <span className="absolute left-[6%] top-[9%] h-[9%] w-[34%] bg-ink-title" />
         <span className="absolute left-[6%] top-[23%] h-[5%] w-[52%] bg-ink-muted" />
@@ -346,7 +350,7 @@ export function AppearanceSetting() {
       <Group
         id="appearance-background"
         title="Background"
-        description="What sits behind the page: the palette's own dark colour, or its bright gradient and texture."
+        description="Choose a solid background or a softly lit gradient in your palette’s colours."
         columns="sm:grid-cols-2"
         error={background.error}
       >

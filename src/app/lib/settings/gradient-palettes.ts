@@ -2,6 +2,22 @@
 
 export const GRADIENT_PALETTES = [
   {
+    "id": "amber-ridge",
+    "name": "Amber ridge",
+    "effect": "flow-lines",
+    "size": 12,
+    "unit": "px",
+    "stops": [
+      "#10110f",
+      "#302f24",
+      "#73613d",
+      "#b99a60",
+      "#342c20"
+    ],
+    "collection": "textured",
+    "base": "#121312"
+  },
+  {
     "id": "indigo-hour",
     "name": "Indigo hour",
     "effect": "hatching",

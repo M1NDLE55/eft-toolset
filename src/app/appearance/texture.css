@@ -7,17 +7,38 @@
  * Scoped to html[data-background] (Settings → Appearance, src/app/lib/settings/appearance.ts).
  */
 
-:root[data-background="glass"] body {
-  background: var(--backdrop, var(--color-base)) fixed;
-}
-
-.texture-canvas {
+.texture-backdrop {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-background="glass"] .texture-backdrop,
+.texture-sample {
+  display: block;
+  background: var(--backdrop, var(--color-base));
+}
+
+/* Let two uneven pools of light through, fading the bright stops towards the edges. */
+.texture-backdrop::after,
+.texture-sample::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(5 6 8 / 0.8);
+  mask-image:
+    radial-gradient(ellipse 54% 60% at 17% 65%, transparent, black),
+    radial-gradient(ellipse 46% 54% at 85% 34%, rgb(0 0 0 / 0.18), black);
+  mask-composite: intersect;
+}
+
+.texture-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
 }
 
 :root[data-background="glass"] {
@@ -42,13 +63,6 @@
   height: fit-content;
   --sheet-pad: clamp(1rem, 2.5vw, 2rem);
   padding: var(--sheet-pad);
-  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
-  background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
-    0 40px 120px -30px rgb(0 0 0 / 0.7);
-  -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
-  backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
 
   /* Grey text straight on the glass is lifted towards white: the texture behind it is never as
      flat as a panel. Panels inside keep the palette's own greys. */
@@ -102,16 +116,6 @@
   & > .knight-glass-backdrop {
     display: block;
     inset-block: var(--knight-glass-y);
-  }
-
-  & .knight-glass-sheet {
-    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
-    background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
-      0 40px 120px -30px rgb(0 0 0 / 0.7);
-    -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
-    backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
   }
 
   & .knight-column {
@@ -177,7 +181,8 @@
 }
 
 .texture-canvas[data-painted] {
-  opacity: 1;
+  /* Blend the marks over the identical smooth gradient beneath the canvas. */
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,9 +191,41 @@
   }
 }
 
-/* The settings preview of Smoked glass. */
+/* Use the same glass for page columns, chat and the Settings sample. */
+:root[data-background="glass"] #content :is(
+    main > [class~="w-full"][class*="max-w-"],
+    main > [class~="justify-center"] > [class~="w-full"][class*="max-w-"],
+    .knight-glass-sheet
+  ),
 .texture-glass-sample {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
   background-color: color-mix(in srgb, var(--color-base) 12%, transparent);
-  -webkit-backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
-  backdrop-filter: brightness(var(--glass-through, 0.2)) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent),
+    0 28px 100px -20px rgb(0 0 0 / 0.48);
+  -webkit-backdrop-filter: blur(2px) brightness(var(--glass-through, 0.2)) saturate(1.6);
+  backdrop-filter: blur(2px) brightness(var(--glass-through, 0.2)) saturate(1.6);
+}
+
+/* On phones keep just the inner padding, with no frame around the page. */
+@media (width < 40rem) {
+  :root[data-background="glass"] #content {
+    & main:not(:has(.leaflet-container)):has(
+        > [class~="w-full"][class*="max-w-"],
+        > [class~="justify-center"] > [class~="w-full"][class*="max-w-"]
+      ),
+    & main > [class~="justify-center"]:has(> [class~="w-full"][class*="max-w-"]) {
+      padding: 0;
+    }
+
+    & main.knight-chat-shell {
+      --knight-glass-y: 0px;
+
+      & > .knight-glass-backdrop,
+      & [data-knight-scroll],
+      & .knight-composer-bar {
+        padding-inline: 0;
+      }
+    }
+  }
 }

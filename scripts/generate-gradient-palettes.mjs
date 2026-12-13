@@ -27,6 +27,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const GRADIENTS = [
+  ["amber-ridge", "Amber ridge", "flow-lines", 12, ["#10110f", "#302f24", "#73613d", "#b99a60", "#342c20"]],
   ["indigo-hour", "Indigo hour", "hatching", 11, ["#23284e", "#403c6e", "#826897", "#dca29e", "#f4c99e"]],
   ["cedar-smoke", "Cedar smoke", "flow-lines", 12, ["#1e1a17", "#3a312a", "#685c50", "#a09486", "#cec6b9"]],
   ["moon-haze", "Moon haze", "film-grain", 5, ["#3a404e", "#a19e99", "#e1d8c7", "#747883", "#222836"]],
