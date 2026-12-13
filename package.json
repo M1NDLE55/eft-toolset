@@ -70,8 +70,18 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.5"
-    }
+      "minimatch": "^11.0.10"
+    },
+    "@cf-wasm/satori": {
+      "satori": "0.33.5"
+    },
+    "miniflare": {
+      "ws": "8.23.2"
+    },
+    "@cloudflare/vite-plugin": {
+      "ws": "8.23.2"
+    },
+    "fflate@0.7.3": "0.7.5"
   },
   "type": "module"
 }
