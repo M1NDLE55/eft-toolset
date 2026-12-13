@@ -134,6 +134,11 @@ export class UserDO extends DurableObject<Env> {
     return this.store.chargeKnight(limits);
   }
 
+  // Shared quota objects have no account profile.
+  chargeSharedKnight(limits: KnightLimits) {
+    return this.store.chargeKnight(limits);
+  }
+
   refundKnight() {
     this.store.refundKnight();
   }

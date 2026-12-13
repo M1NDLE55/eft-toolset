@@ -32,8 +32,9 @@ const USER_ID = `user_dev_${USER}`;
 const weapon = "5447a9cd4bdc2dbd208b4567";
 const BUILD: BuildValue = { name: "Shared M4", weaponId: weapon, root: { itemId: weapon, slots: { mod_stock: { itemId: "stock", slots: {} } } } };
 
-function call(method: string, path: string, init: { user?: string | null; body?: unknown; origin?: string | null; cookie?: string } = {}) {
+function call(method: string, path: string, init: { ip?: string; user?: string | null; body?: unknown; origin?: string | null; cookie?: string } = {}) {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (init.ip) headers["cf-connecting-ip"] = init.ip;
   const user = init.user === undefined ? USER : init.user;
   const cookies = [user ? `eft_dev_user=${user}` : "", init.cookie ?? ""].filter(Boolean).join("; ");
   if (cookies) headers.cookie = cookies;
@@ -148,6 +149,30 @@ describe("access", () => {
     expect(response.status).toBe(503);
     expect((await state()).configured).toBe(false);
     expect(modelRequests).toHaveLength(0);
+  });
+
+  it("rejects client-supplied model settings and conversation state before billing", async () => {
+    for (const key of ["model", "messages", "tools", "apiKey", "endpoint", "max_tokens"]) {
+      expect((await chat("hello", { [key]: "unused" })).status).toBe(400);
+    }
+    expect(modelRequests).toHaveLength(0);
+    expect((await state()).quota.remainingDaily).toBe(100);
+  });
+
+  it("shares network limits across accounts and IPv6 aliases, and site limits across networks", async () => {
+    setPlatform({ durable: durable.env as never, trustedClientIpHeader: "cf-connecting-ip" });
+    vi.stubEnv("KNIGHT_NETWORK_DAILY_LIMIT", "1");
+    vi.stubEnv("KNIGHT_GLOBAL_DAILY_LIMIT", "2");
+    script = [{ text: "Ready." }, { text: "Ready." }];
+    const send = (user: string, ip: string) => call("POST", "/api/knight/chat", { user, ip, body: { message: "hello" } });
+    await events(await send("first", "2001:db8::1"));
+    const denied = await send(USER, "2001:0db8:0:0:1::2");
+    expect(denied.status).toBe(429);
+    expect(Number(denied.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect((await state()).quota.remainingDaily).toBe(100);
+    await events(await send(USER, "192.0.2.1"));
+    expect((await send("third", "192.0.2.2")).status).toBe(429);
+    expect(modelRequests).toHaveLength(2);
   });
 
   it("validates the message", async () => {

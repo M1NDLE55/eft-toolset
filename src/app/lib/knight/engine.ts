@@ -211,6 +211,7 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
     stream,
   };
   const body = JSON.stringify(payload);
+  if (new TextEncoder().encode(body).length > 192 * 1024) return failedTurn("Request exceeded context budget");
   const waits = [800, 2000];
   let last: ModelTurn = failedTurn("no response");
   for (let attempt = 0; attempt <= waits.length; attempt++) {
@@ -218,6 +219,7 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
     try {
       response = await doFetch(options.endpoint ?? OPENROUTER_URL, {
         method: "POST",
+        redirect: "error",
         headers: {
           Authorization: `Bearer ${options.apiKey}`,
           "Content-Type": "application/json",
@@ -398,6 +400,8 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       calls = parseDsml(content).map((call, index) => ({ id: `dsml_${iter}_${index}`, type: "function" as const, function: call }));
       content = stripToolText(content);
     }
+    // Bound total work as well as concurrency, including text-encoded calls.
+    calls = calls.slice(0, 10);
     if (!calls.length && holdForGuard && looksUngroundedWithoutTools(content)) {
       ungroundedRetried = true;
       forceToolNext = true;

@@ -4,6 +4,8 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { clientIp } from "@/app/lib/api/rate-limit";
 import { getGunPartLookup, getItemCatalog, releaseOperationSlot, tryAcquireOperationSlot } from "@/app/lib/api/tarkov-server";
 import type { CatalogEntry } from "@/app/lib/cache/types";
+import { userObject } from "@/app/lib/durable/access";
+import { sha256Hex } from "@/app/lib/sharing/sha256";
 import type { DurableBindings, Remote } from "@/app/lib/durable/access";
 import type { UserDO } from "@/app/lib/durable/user-do";
 import type { KnightActionRow, KnightLimits } from "@/app/lib/durable/user-store";
@@ -45,6 +47,33 @@ export function knightLimits(): KnightLimits {
     perMin: positiveNumber("KNIGHT_RATE_PER_MIN", DEFAULT_RATE_PER_MIN),
     daily: Math.floor(positiveNumber("KNIGHT_DAILY_LIMIT", DEFAULT_DAILY_LIMIT)),
   };
+}
+
+// Reserved object names outside the account namespace. Never fall back to isolate memory.
+// Keep shared charges even on provider failure so failures cannot fund unlimited retries.
+export async function chargeSharedKnight(request: Request, env: DurableBindings) {
+  const ip = clientIp(request) ?? "unknown";
+  let network = ip;
+  if (ip.includes(":")) {
+    // Normalize compressed IPv6 before grouping temporary addresses by /64.
+    try {
+      const address = new URL(`http://[${ip}]/`).hostname.slice(1, -1);
+      const [left, right] = address.split("::");
+      const head = left ? left.split(":") : [];
+      const tail = right ? right.split(":") : [];
+      network = [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail].slice(0, 4).join(":");
+    } catch {
+      network = "unknown";
+    }
+  }
+  for (const [key, perMin, daily] of [
+    [`network:${sha256Hex(network)}`, 20, positiveNumber("KNIGHT_NETWORK_DAILY_LIMIT", 200)],
+    ["global", 1200, positiveNumber("KNIGHT_GLOBAL_DAILY_LIMIT", 50000)],
+  ] as const) {
+    const charge = await userObject(env, `knight:${key}`).chargeSharedKnight({ perMin, daily: Math.floor(daily) });
+    if (!charge.allowed) return charge.quota.retryAfterSec ?? 60;
+  }
+  return 0;
 }
 
 /** Links in results point at the canonical site in production, at the dev server's own origin locally. */

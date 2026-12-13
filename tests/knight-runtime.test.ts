@@ -465,7 +465,7 @@ describe("runKnight", () => {
     expect(requests[1].messages.at(-1)).toEqual({ role: "system", content: FINAL_TURN_NUDGE });
   });
 
-  it("runs at most MAX_PARALLEL_TOOLS read-only calls at once", async () => {
+  it("caps each batch at ten calls and runs at most MAX_PARALLEL_TOOLS at once", async () => {
     let active = 0;
     let peak = 0;
     const mcp: McpCaller = async (tool, args) => {
@@ -474,7 +474,7 @@ describe("runKnight", () => {
       active--;
       return mockMcp().mcp(tool, args);
     };
-    const { fetchImpl } = mockOpenRouter([{ tool_calls: Array.from({ length: 10 }, (_, index) => ({ name: "quests", args: { action: "get", quest: `Quest ${index}` } })) }, { content: "Done." }]);
+    const { fetchImpl } = mockOpenRouter([{ tool_calls: Array.from({ length: 14 }, (_, index) => ({ name: "quests", args: { action: "get", quest: `Quest ${index}` } })) }, { content: "Done." }]);
     const result = await runKnight({ conversation: [{ role: "user", content: "quests?" }], player, mcp, apiKey: "t", fetch: fetchImpl });
     expect(result.toolCalls).toHaveLength(10);
     expect(peak).toBe(MAX_PARALLEL_TOOLS);

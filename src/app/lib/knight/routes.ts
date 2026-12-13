@@ -29,6 +29,7 @@ import { runKnight, type KnightRunResult } from "./engine.ts";
 import { normalizeMcpResult } from "./tools.ts";
 import {
   cachedAssetLookup,
+  chargeSharedKnight,
   displayId,
   DurablePendingActionStore,
   inProcessMcp,
@@ -184,6 +185,7 @@ export function postKnightChat(request: Request) {
     await limitIp(request, "web");
     const body = await readJson<Partial<KnightChatRequest>>(request, 16 * 1024);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
+    if (body && Object.keys(body).some((key) => key !== "message" && key !== "gameMode")) fail("invalid", "Unexpected chat field.");
     if (!message) fail("invalid", "Write a message for Knight.");
     if (message.length > KNIGHT_MAX_MESSAGE) fail("invalid", `Messages to Knight are at most ${KNIGHT_MAX_MESSAGE} characters.`);
     if (body.gameMode !== undefined && !isGameMode(body.gameMode)) fail("invalid", "gameMode must be regular, pve or pvp-season.");
@@ -200,6 +202,19 @@ export function postKnightChat(request: Request) {
     let charge: Awaited<ReturnType<Remote<UserDO>["chargeKnight"]>>;
     try {
       charge = await user.chargeKnight(limits);
+      if (charge.allowed) {
+        const retry = await chargeSharedKnight(request, env).catch(async (error) => {
+          await user.refundKnight();
+          throw error;
+        });
+        if (retry) {
+          await user.refundKnight();
+          await user.releaseKnightLock(lockToken);
+          return json({ error: { code: "rate_limited", message: "Knight has reached a shared usage limit.", details: { retryAfterSeconds: retry } } }, 429, {
+            "Retry-After": String(retry),
+          });
+        }
+      }
     } catch (error) {
       await user.releaseKnightLock(lockToken);
       throw error;
@@ -285,7 +300,7 @@ async function runTurn(input: TurnInput) {
       site: restored.session.links.site,
     });
     await chain;
-    if (result.error) console.error("Knight turn failed upstream", result.error.slice(0, 300));
+    if (result.error) console.error("Knight turn failed upstream");
     if (result.error && !produced && !ranTools && !result.rawReply) {
       // Nothing happened: the turn is given back and nothing is saved.
       await user.refundKnight();

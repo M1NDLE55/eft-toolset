@@ -84,6 +84,14 @@ signed-in user's Knight chat turns a minute and a UTC day. Starting a new chat d
 count, and a turn the model never answered is given back. Knight's tool calls also pay the user's
 MCP budget below.
 
+Knight also limits attempts across accounts. Each IPv4 address or IPv6 /64 gets 20 turns per
+minute and `KNIGHT_NETWORK_DAILY_LIMIT` (default 200) per UTC day. Missing trusted IPs share one
+bucket. The whole site gets 1,200 per minute and `KNIGHT_GLOBAL_DAILY_LIMIT` (default 50,000) per UTC
+day. Minute limits use refillable token buckets. Shared attempts count even on provider failure.
+Check shared-network traffic before tuning these optional vars. Use a dedicated OpenRouter key
+with a provider spending limit. A turn can require multiple model calls and retries.
+Keep WorkOS email verification and signup abuse controls enabled and monitor shared 429s.
+
 `MCP_USER_RATE_BURST` and `MCP_USER_RATE_PER_SECOND` are optional (`vars`). Upstash, `CLIENT_IP_HEADER`,
 `WARM_TARKOV_CACHE` and the Vercel variables are no longer used.
 
