@@ -33,7 +33,7 @@ import { isKnightFeedbackReason, KNIGHT_FEEDBACK_COMMENT_MAX, KNIGHT_MAX_MESSAGE
 import { buildTurnTrace } from "./feedback-snapshot.ts";
 import { knightToolLabel } from "./tool-labels.ts";
 import { resolveConfirmation } from "./confirm.ts";
-import { DEFAULT_MODEL, runKnight, type KnightRunResult } from "./engine.ts";
+import { DEFAULT_MODEL, runKnight, upstreamErrorSummary, type KnightRunResult } from "./engine.ts";
 import { normalizeMcpResult } from "./tools.ts";
 import {
   cachedAssetLookup,
@@ -310,7 +310,7 @@ async function runTurn(input: TurnInput) {
       site: restored.session.links.site,
     });
     await chain;
-    if (result.error) console.error("Knight turn failed upstream");
+    if (result.error) console.error("Knight turn failed upstream", upstreamErrorSummary(result.error));
     if (result.error && !produced && !ranTools && !result.rawReply) {
       // Nothing happened: the turn is given back and nothing is saved.
       await user.refundKnight();

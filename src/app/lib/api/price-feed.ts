@@ -472,12 +472,13 @@ async function fetchPriceFeed(origin: string, gameMode: GameMode, held: PriceFee
     "User-Agent": USER_AGENT,
   };
   try {
-    // The feed URL never redirects.
+    // The feed URL never redirects; a redirect comes back as a non-ok response and fails below.
+    // (Workers reject redirect: "error" outright.)
     const response = await fetch(priceFeedUrl(origin, gameMode), {
       headers,
       signal: controller.signal,
       cache: "no-store",
-      redirect: "error",
+      redirect: "manual",
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => undefined);
