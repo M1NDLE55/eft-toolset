@@ -59,14 +59,19 @@ export function LayerPanel({
 
   return (
     <>
+      {/* A phone's panel covers most of the map: a tap anywhere else closes it (and does nothing else). */}
+      {open && (
+        <div aria-hidden className="pointer-events-auto absolute inset-0 sm:hidden" onClick={() => setOpen(false)} />
+      )}
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={panelId}
+        title="Map layers"
         className={cn(
           overlayPanel,
-          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors hover:border-accent hover:text-ink-strong max-sm:gap-1.5 max-sm:px-2.5",
+          "flex h-10 items-center gap-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors hover:border-accent hover:text-ink-strong max-sm:min-w-10 max-sm:justify-center max-sm:gap-1.5 max-sm:px-2.5",
           focusRing,
           open ? "border-accent text-ink-strong" : "text-ink-mid"
         )}
@@ -76,7 +81,8 @@ export function LayerPanel({
         ) : (
           <Layers className="h-4 w-4" aria-hidden />
         )}
-        <span>Layers</span>
+        {/* A phone shows the icon (and count), leaving the title room to be read. */}
+        <span className="max-sm:sr-only">Layers</span>
         {enabled.size > 0 && (
           <span className="bg-accent px-1.5 py-0.5 text-3xs font-bold leading-none text-on-accent">
             {enabled.size}
@@ -94,7 +100,9 @@ export function LayerPanel({
           }}
           className={cn(
             overlayPanel,
-            "pointer-events-auto absolute inset-x-2 top-full z-10 flex max-h-[min(45dvh,32rem)] flex-col bg-base/97 sm:left-auto sm:right-3 sm:max-h-[min(70dvh,32rem)] sm:w-72"
+            // On a phone the map's top bar spans the map, so the panel takes the height under the bar,
+            // short of a strip of map at the bottom to tap to close it.
+            "pointer-events-auto absolute inset-x-2 z-10 flex flex-col bg-base/97 max-sm:top-14 max-sm:max-h-[calc(100%-(--spacing(16))-5rem)] sm:top-full sm:left-auto sm:right-3 sm:max-h-[min(70dvh,32rem)] sm:w-72"
           )}
         >
           <header className="flex items-center justify-between border-b border-line-2 pl-3">

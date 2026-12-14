@@ -23,7 +23,7 @@ async function upgradeChecks(request: Request) {
   await limitIp(request, "socket");
 }
 
-/** GET /api/plans/:id/live — members. */
+/** GET /api/plans/:id/live - members. */
 export function planLive(request: Request, planId: string) {
   return route(async () => {
     await upgradeChecks(request);
@@ -32,7 +32,7 @@ export function planLive(request: Request, planId: string) {
   });
 }
 
-/** GET /api/s/:code/live — anonymous viewers of a plan's view or copy link. */
+/** GET /api/s/:code/live - anonymous viewers of a plan's view or copy link. */
 export function shareLive(request: Request, code: string) {
   return route(async () => {
     await upgradeChecks(request);

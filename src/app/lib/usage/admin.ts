@@ -25,9 +25,23 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   return Response.json(body, { status, headers: { ...NO_STORE, ...headers } });
 }
 
+/** WorkOS user ids from a setting, comma or space separated; anything else in it is ignored. */
+export function parseAdminIds(value: string | undefined): Set<string> {
+  return new Set((value ?? "").split(/[\s,]+/).filter((id) => /^user_[A-Za-z0-9]{10,64}$/.test(id)));
+}
+
 /** The WorkOS user ids allowed to see the dashboard: STATS_ADMIN_USER_IDS, comma or space separated. */
 export function adminUserIds(env: NodeJS.ProcessEnv = process.env): Set<string> {
-  return new Set((env.STATS_ADMIN_USER_IDS ?? "").split(/[\s,]+/).filter((id) => /^user_[A-Za-z0-9]{10,64}$/.test(id)));
+  return parseAdminIds(env.STATS_ADMIN_USER_IDS);
+}
+
+/**
+ * The WorkOS user ids allowed to review Knight's response feedback: KNIGHT_FEEDBACK_ADMIN_USER_IDS.
+ * Separate from the stats admins, with no fallback to them. While it is empty, the review pages are
+ * off (404) and ratings keep no snapshot.
+ */
+export function knightFeedbackAdminIds(env: NodeJS.ProcessEnv = process.env): Set<string> {
+  return parseAdminIds(env.KNIGHT_FEEDBACK_ADMIN_USER_IDS);
 }
 
 export type AdminGate =
@@ -37,9 +51,11 @@ export type AdminGate =
   | { kind: "forbidden" }
   | { kind: "unavailable" };
 
-/** Whether the request's website session belongs to an admin. Uses the same session check as /api/account. */
-export async function adminGate(request: Request): Promise<AdminGate> {
-  const admins = adminUserIds();
+/**
+ * Whether the request's website session belongs to one of `admins` (the stats admins unless given).
+ * Uses the same session check as /api/account. Off while the list is empty.
+ */
+export async function adminGate(request: Request, admins: ReadonlySet<string> = adminUserIds()): Promise<AdminGate> {
   const config = accountConfig();
   if (admins.size === 0 || !config) return { kind: "off" };
   const session = await readSession(readCookie(request, SESSION_COOKIE), config);

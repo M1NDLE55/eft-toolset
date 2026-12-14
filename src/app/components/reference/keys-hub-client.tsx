@@ -4,6 +4,8 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { KeyRound, Map as MapIcon } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import type { KeyCount } from "@/app/lib/reference/keys";
+import { getMapConfig } from "@/app/lib/maps/maps-config";
+import { MapCardBody, mapCardClass } from "@/app/components/maps/map-card";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { plural } from "@/app/lib/seo/format";
 import { FilterSearchInput, ItemNameLink } from "./guide-primitives";
@@ -69,25 +71,28 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
     );
   }, [counts, phrase]);
 
+  // On a phone the root is `contents` and the Keys hub (src/app/keys/keys-hub.tsx) orders its parts
+  // between its own: the search and its matches straight under the title, the maps after the intro.
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 max-sm:contents">
       {/* Cross-map key finder */}
-      <div className="flex flex-col gap-3 border border-line bg-panel p-3 sm:p-4">
+      <div className="flex flex-col gap-3 border border-line bg-panel p-3 max-sm:order-2 sm:p-4">
         <FilterSearchInput
+          size="touch"
           value={query}
           onChange={setQuery}
           label="Search any Tarkov key or map"
-          placeholder={`Find any of ${totalKeys} keys or a map…`}
+          placeholder="Search keys or maps"
         />
         <p className="text-xs text-ink-muted">
-          Found a key in raid? Type its name to see which map it unlocks, check its price, or jump straight to that map&apos;s key chart.
+          Search {totalKeys} keys and keycards by name or map.
         </p>
       </div>
 
       {/* Matching keys across all maps */}
       {phrase && (
-        <section aria-labelledby="matching-keys" className="flex flex-col gap-2.5">
-          <div className="flex items-baseline justify-between gap-2">
+        <section aria-labelledby="matching-keys" className="flex flex-col gap-2.5 max-sm:order-2">
+          <div className="flex items-baseline justify-between gap-2 max-sm:items-center">
             <h2 id="matching-keys" className={SECTION_HEADING}>
               Matching keys · {matchingKeys.length}
               {matchingKeys.length === 40 && "+"}
@@ -95,7 +100,7 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-3xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline"
+              className="text-3xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline max-sm:-my-2 max-sm:min-h-10 max-sm:px-2"
             >
               Clear search
             </button>
@@ -107,17 +112,26 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
           ) : (
             <ul className="divide-y divide-raised-2 border border-line bg-panel">
               {matchingKeys.map((key) => (
-                <li key={key.name} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                // On a phone the whole row opens the key (its name's link stretches over it); the map links sit above.
+                <li
+                  key={key.name}
+                  className="relative flex flex-col gap-2 px-3 py-2.5 max-sm:has-[a:active]:bg-raised sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <KeyRound className="h-4 w-4 shrink-0 text-accent" aria-hidden />
-                    <ItemNameLink name={key.name} slug={key.slug} className="truncate text-sm font-medium text-ink-strong" />
+                    <ItemNameLink
+                      name={key.name}
+                      slug={key.slug}
+                      className="truncate text-sm font-medium text-ink-strong"
+                      linkClassName="underline-offset-2 hover:text-ink-title hover:underline max-sm:after:absolute max-sm:after:inset-0"
+                    />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="relative z-10 flex flex-wrap items-center gap-1.5 max-sm:self-start">
                     {key.maps.map((map) => (
                       <Link
                         key={map.key}
                         href={`/keys/${map.key}`}
-                        className="inline-flex items-center gap-1 border border-line-2 bg-base px-2 py-1 text-2xs font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
+                        className="inline-flex items-center gap-1 border border-line-2 bg-base px-2 py-1 text-2xs font-bold uppercase tracking-wider max-sm:min-h-9 max-sm:px-2.5 text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
                       >
                         <span>{map.name}</span>
                         {map.locks > 1 && <span className="text-ink-low">({map.locks})</span>}
@@ -132,7 +146,7 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
       )}
 
       {/* Maps directory */}
-      <section aria-labelledby="keys-by-map" className="flex flex-col gap-3">
+      <section aria-labelledby="keys-by-map" className="flex flex-col gap-3 max-sm:order-5">
         <h2 id="keys-by-map" className={SECTION_HEADING}>
           {phrase ? `Maps with matching keys · ${matchingMaps.length}` : `Pick a map · ${counts.length}`}
         </h2>
@@ -141,40 +155,31 @@ export function KeysHubClient({ counts }: { counts: KeyCount[] }) {
             No maps match &ldquo;{query.trim()}&rdquo;.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {matchingMaps.map((map) => (
-              <li
-                key={map.key}
-                className="group flex items-stretch border border-line bg-panel transition-colors hover:border-accent"
-              >
-                <Link
-                  href={`/keys/${map.key}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 p-3.5 transition-colors hover:bg-accent-deep focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center border border-accent-line bg-accent-wash text-accent-hi">
-                    <KeyRound aria-hidden className="h-4 w-4" />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink-strong group-hover:text-ink-title">
-                      {map.name}
-                    </span>
-                    <span className="text-xs text-ink-muted">
-                      {plural(map.keys, "key")}
-                      {map.locks && map.locks > map.keys ? ` · ${map.locks} locks` : ""}
-                      {map.powerLocks && map.powerLocks > 0 ? ` · ${map.powerLocks} power` : ""}
-                    </span>
-                  </span>
-                </Link>
-                <Link
-                  href={`/maps/${map.key}`}
-                  title={`Open interactive ${map.name} map`}
-                  aria-label={`Open interactive ${map.name} map`}
-                  className="flex w-11 shrink-0 items-center justify-center border-l border-line text-ink-low transition-colors hover:bg-raised hover:text-accent-hi focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-                >
-                  <MapIcon className="h-4 w-4" aria-hidden />
-                </Link>
-              </li>
-            ))}
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {matchingMaps.map((map) => {
+              const config = getMapConfig(map.key);
+              const details = (
+                <>
+                  {plural(map.keys, "key")}
+                  {map.locks && map.locks > map.keys ? ` · ${map.locks} locks` : ""}
+                  {map.powerLocks && map.powerLocks > 0 ? ` · ${map.powerLocks} power` : ""}
+                </>
+              );
+              return (
+                <li key={map.key} className="flex flex-col border border-line bg-panel">
+                  <Link href={`/keys/${map.key}`} className={mapCardClass}>
+                    {config ? <MapCardBody config={config}>{details}</MapCardBody> : <>{map.name} · {details}</>}
+                  </Link>
+                  <Link
+                    href={`/maps/${map.key}`}
+                    aria-label={`Open interactive ${map.name} map`}
+                    className="flex min-h-10 items-center gap-2 px-3 text-xs text-accent-hi hover:bg-raised focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <MapIcon className="size-4" aria-hidden /> Open map
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

@@ -3,12 +3,22 @@ import { MAX_BUILD_TREE_DEPTH, MAX_BUILD_TREE_NODES } from "./limits";
 import { effectivePrice, type TraderLimits } from "./price";
 import { planPurchase, weaponChoices, type PresetParts, type PresetPath } from "./purchase";
 import { isDetailed, type ItemLookup } from "./stats";
-import { childAt, collectItemIds } from "./tree";
+import { childAt, collectItemIds, removeMod } from "./tree";
 import { findConflicts, type BuildConflict } from "./conflicts";
 import { slotKey, treesEqual } from "./compare";
 import { installedMagazineCapacity, isMagazineSlot, sightRole } from "./sights";
 
-export type OptimizeGoal = "ergonomics" | "recoil" | "cost";
+/**
+ * balanced: recoil and ergonomics both count, with weight and price, for a build that plays
+ * well. recoil and ergonomics lead with their stat but still weigh the other, so neither trades
+ * a pile of one for a sliver of the other. cost: the cheapest build that works.
+ */
+export type OptimizeGoal = "balanced" | "ergonomics" | "recoil" | "cost";
+
+/** The kind of optic a build should aim with; "none" keeps optics off. */
+export type OpticStyle = "none" | "red_dot" | "holo" | "lpvo" | "scope";
+
+export const OPTIC_STYLES = ["none", "red_dot", "holo", "lpvo", "scope"] as const satisfies readonly OpticStyle[];
 
 export interface OptimizeTarget {
   parentPath: string[];
@@ -30,8 +40,19 @@ export interface OptimizeOptions {
    * optimiser never trades capacity for stats; null allows any size.
    */
   minMagazineCapacity?: number | null;
-  /** A slot that held a sight keeps a sight of the same kind (optic, rear, or front). Default true. */
+  /**
+   * The build must be able to aim: an optic, or the iron sights (front and rear) the weapon's
+   * factory preset aims with. Which parts provide them is free to change. Default true.
+   */
   keepSights?: boolean;
+  /**
+   * Install an optic of this kind, with the mounts it needs. Unset: marksman and sniper rifles
+   * get a magnified optic (or a red dot when nothing else fits), and a build that has an optic
+   * keeps one. "none": iron sights only.
+   */
+  optic?: OpticStyle | null;
+  /** Install a suppressor, with the adapters or muzzle devices it mounts on. */
+  suppressed?: boolean;
   limits?: TraderLimits | null;
   /** Default preset parts, free in the slots the preset installs them in. */
   preset?: PresetParts | null;
@@ -55,6 +76,9 @@ export interface OptimizeControl {
   onProgress?: (step: number) => void;
 }
 
+/** A requirement the chosen build doesn't meet: usable sights, the optic asked for, or a suppressor. */
+export type UnmetRequirement = "sights" | "optic" | "suppressor";
+
 export interface OptimizeResult {
   root: BuildNode;
   costRUB: number;
@@ -67,6 +91,8 @@ export interface OptimizeResult {
    * between runs with the same inputs, such as two versions of the optimiser.
    */
   objective: number;
+  /** What the build was asked to have and doesn't: no part from the price sources made it fit. */
+  unmet: UnmetRequirement[];
 }
 
 const REQUIRED_PENALTY = 1e7;
@@ -75,25 +101,181 @@ const CONFLICT_PENALTY = 1e6;
 const AMMO_PENALTY = 1e4;
 // Above leaving an occupied slot empty, below a part conflict.
 const SMALL_MAGAZINE_PENALTY = 5e5;
-const SIGHT_BONUS = 5e5;
+// A build that can't aim: no optic and not the iron sights the weapon needs.
+const SIGHTS_PENALTY = 5e5;
+// A requested optic or suppressor missing. Below unusable sights, so a build always aims first.
+const REQUEST_PENALTY = 5e4;
+// A marksman rifle with no optic, and with an optic but not a magnified one.
+const AUTO_OPTIC_PENALTY = 4e4;
+const AUTO_MAGNIFIED_PENALTY = 2e4;
+// Keeping a part the price sources don't sell when another part could replace it.
+const UNPRICED_PENALTY = 1e4;
 // Optics are for aiming: adding one for a point of ergonomics from its attachments is silly.
 const NEW_OPTIC_PENALTY = 10;
+// A second optic, or a second front or rear sight, adds weight and nothing to aim with.
+const SECOND_OPTIC_PENALTY = 10;
+const REDUNDANT_SIGHT_PENALTY = 2;
+// A mount, rail or adapter that holds nothing does nothing.
+const EMPTY_MOUNT_PENALTY = 1;
 const BEAM_WIDTH = 3;
 const MAX_REPAIR_ROUNDS = 12;
+const MAX_EXTRA_REPAIR_ROUNDS = 24;
 const BUDGET_STEPS = 18;
 const MAX_LAMBDA = 1e5;
+
+// Points per 1,000 RUB without a budget: enough that a part must earn its price, so a build
+// doesn't spend 180,000 RUB for 3 points of ergonomics, and small next to real stat gains.
+const PRICE_WEIGHT_UNCAPPED = 0.01;
+const PRICE_WEIGHT_BALANCED = 0.02;
+const PRICE_TIEBREAK = 1e-6;
+
+// Bits of a build's aiming and muzzle state, tracked through the search.
+const OPTIC = 1;
+const FRONT = 2;
+const REAR = 4;
+/** An optic of the requested kind. */
+const STYLED = 8;
+const SUPPRESSOR = 16;
+/** The subtree holds a part that does something (not only mounts, rails and caps). */
+const FUNCTIONAL = 32;
+const SIGHT_BITS = OPTIC | FRONT | REAR;
+
+// ---------------------------------------------------------------------------------------------
+// What parts are: optic kinds, suppressors, and mounts that only carry other parts.
+
+/** An optic's kind from its name; "special" for thermal and night-vision optics. */
+export type OpticKind = Exclude<OpticStyle, "none"> | "special";
+
+const opticKinds = new WeakMap<GunItem, OpticKind | null>();
+
+/** The kind of optic an item is, or null when it isn't one. */
+export function opticKind(item: GunItem | undefined): OpticKind | null {
+  if (!item || item.sight !== "optic") return null;
+  let kind = opticKinds.get(item);
+  if (kind === undefined) {
+    kind = classifyOptic(item.name);
+    opticKinds.set(item, kind);
+  }
+  return kind;
+}
+
+function classifyOptic(name: string): OpticKind {
+  if (/thermal|night vision|\bcamera\b|grenade launcher/i.test(name)) return "special";
+  if (/holographic|hybrid sight/i.test(name)) return "holo";
+  // 1-6x24, 1-4x, 1/6x, 1x/4x: low-power variable optics.
+  if (/(?:^|[\s(])1(?:\.\d+)?(?:-|\/|x\/)\d+(?:\.\d+)?x/i.test(name)) return "lpvo";
+  const magnifications = [...name.matchAll(/(?:^|[\s(-])(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?x/gi)].flatMap((match) =>
+    [match[1], match[2]].filter(Boolean).map(Number)
+  );
+  if (magnifications.some((power) => power > 1)) return "scope";
+  if (/riflescope|prism|\bacog\b/i.test(name)) return "scope";
+  return "red_dot";
+}
+
+/** Whether an optic is of the requested style; "scope" includes low-power variable optics. */
+export function opticMatches(item: GunItem | undefined, style: OpticStyle | "magnified") {
+  const kind = opticKind(item);
+  if (!kind || kind === "special" || style === "none") return false;
+  if (style === "magnified" || style === "scope") return kind === "scope" || kind === "lpvo";
+  return kind === style;
+}
+
+const suppressors = new WeakMap<GunItem, boolean>();
+
+/** Sound suppressors, including integrally suppressed barrels; not flash suppressors or adapters. */
+export function isSuppressor(item: GunItem | undefined) {
+  if (!item) return false;
+  let known = suppressors.get(item);
+  if (known === undefined) {
+    known =
+      /suppressor|\bsilencer\b/i.test(item.name) &&
+      !/flash suppressor|suppressor (?:adapter|mount|cap)|thread|adapter|protector/i.test(item.name);
+    suppressors.set(item, known);
+  }
+  return known;
+}
+
+// Slots for parts that hang off the gun rather than make it work.
+const ACCESSORY_SLOT = /^mod_(?:scope|tactical|mount|sight_front|sight_rear|foregrip|flashlight|muzzle|bipod|equipment|nvg)/;
+// Emptying one of these slots loses nothing the gun needs, so it needn't stay filled.
+const OPTIONAL_SLOT = /^mod_(?:scope|tactical|mount|sight_front|sight_rear|foregrip|flashlight|bipod|equipment|nvg|launcher)/;
+
+const carrierShapes = new WeakMap<GunItem, boolean>();
+
+/**
+ * Parts that only carry others: mounts, rings, rail sections and thread adapters. They have
+ * accessory slots only, no sight of their own, and no real recoil reduction.
+ */
+function carrierShape(item: GunItem | undefined) {
+  if (!isDetailed(item)) return false;
+  let known = carrierShapes.get(item);
+  if (known === undefined) {
+    known =
+      !item.sight &&
+      !item.isWeapon &&
+      item.slots.length > 0 &&
+      item.recoilModifier > -0.02 &&
+      !isSuppressor(item) &&
+      item.slots.every((slot) => ACCESSORY_SLOT.test(slot.nameId));
+    carrierShapes.set(item, known);
+  }
+  return known;
+}
+
+/** A carrier in an accessory slot: worth something only for what it holds. */
+export function isCarrier(item: GunItem | undefined, slotNameId: string) {
+  return ACCESSORY_SLOT.test(slotNameId) && carrierShape(item);
+}
+
+/** Ring caps and the like: no slots, no stats to speak of, in a mount slot. Not worth a mount. */
+function isTrim(item: GunItem, slotNameId: string) {
+  return (
+    ACCESSORY_SLOT.test(slotNameId) &&
+    !item.sight &&
+    !isSuppressor(item) &&
+    (!isDetailed(item) || item.slots.length === 0) &&
+    Math.abs(item.recoilModifier) < 0.005 &&
+    item.ergonomics <= 1
+  );
+}
+
+/** Whether a part, with what it holds, does something: not only empty mounts and caps. */
+export function partFunctional(node: BuildNode, slotNameId: string, lookup: ItemLookup): boolean {
+  const item = lookup.get(node.itemId);
+  if (!item) return true;
+  if (!isCarrier(item, slotNameId)) return !isTrim(item, slotNameId);
+  const defs = isDetailed(item) ? item.slots : [];
+  return defs.some((slot) => {
+    const child = childAt(node, slot.id);
+    return child !== undefined && partFunctional(child, slot.nameId, lookup);
+  });
+}
+
+const MARKSMAN = /\b(?:sniper|marksman|bolt-action|anti-materiel) rifle\b|\bM1A\b|\bSVT-40\b/i;
+
+/** Marksman and sniper rifles, which want a magnified optic. */
+export function isMarksmanRifle(weapon: GunItem | undefined) {
+  return Boolean(weapon && MARKSMAN.test(weapon.name) && !/special sniper/i.test(weapon.name));
+}
+
+// ---------------------------------------------------------------------------------------------
 
 interface Solved {
   node: BuildNode;
   value: number;
   cost: number;
-  /** The penalties and bonuses inside value: emptied slots, ammo, magazine size, kept sights. */
+  /** The penalties and bonuses inside value: emptied slots, ammo, magazine size, sights. */
   penalty: number;
   /** Required or previously filled slots left empty. */
   emptied: number;
+  /** Aiming, suppressor and functional bits of the subtree (see OPTIC and the rest). */
+  mask: number;
 }
 
-type Memo = Map<BuildNode | null, Map<string, Solved | null>>;
+/** The best choices for a slot or part, at most one per mask, none dominated by another. */
+type Choices = Solved[];
+
+type Memo = Map<BuildNode | null, Map<string, Choices | null>>;
 
 /** One item or slot banned by a conflict repair. */
 interface Ban {
@@ -119,15 +301,45 @@ interface PriceMode {
   owned: PresetParts | null;
 }
 
+type StyleRule = "explicit" | "auto" | "keep" | "none" | null;
+
+/** What the build must aim with and carry, worked out once per run. */
+interface Plan {
+  /** Bits the search tells apart; the rest are dropped. */
+  tracked: number;
+  requireSights: boolean;
+  /** Iron sight bits needed without an optic. */
+  irons: number;
+  /** No iron sights are known, but the gun aims through a sight part: any sight will do. */
+  anySight: boolean;
+  style: StyleRule;
+  /** For STYLED: the optic kind that counts. */
+  match: OpticStyle | "magnified" | null;
+  suppressed: boolean;
+  penalizeNewOptics: boolean;
+  /** Bits the whole build is penalised for having, so more bits isn't always better. */
+  harmful: number;
+}
+
+interface Settings {
+  goal: OptimizeGoal;
+  priceSources: PriceSources;
+  replaceExisting: boolean;
+  allowUnpriced: boolean;
+  target: OptimizeTarget | null;
+  ammoId: string | null;
+  requireMagazine: boolean;
+  blend: ScoreBlend | null;
+  minMagazineCapacity: number | null;
+  /** Points one 1,000 RUB costs, before the budget search's lambda. */
+  priceWeight: number;
+}
+
 interface Pass {
   lookup: ItemLookup;
   mode: PriceMode;
-  options: Required<Omit<OptimizeOptions, "target" | "budget" | "ammoId" | "minMagazineCapacity" | "limits" | "preset" | "blend">> & {
-    blend: ScoreBlend | null;
-    target: OptimizeTarget | null;
-    ammoId: string | null;
-    minMagazineCapacity: number | null;
-  };
+  options: Settings;
+  plan: Plan;
   lambda: number;
   restrictions: Restrictions;
   memo: Memo;
@@ -161,21 +373,38 @@ function timeSlicedPause(sliceMs = 12, everyCalls = 8) {
   };
 }
 
-function priceScore(price: number | null, goal: OptimizeGoal) {
-  const cost = (price ?? 0) / 1000;
-  return goal === "cost" ? -cost : -cost * 1e-6;
+function priceWeight(goal: OptimizeGoal, budget: number | null, blend: ScoreBlend | null) {
+  if (goal === "cost") return 1;
+  if (blend) return PRICE_TIEBREAK;
+  if (goal === "balanced") return PRICE_WEIGHT_BALANCED;
+  return budget === null ? PRICE_WEIGHT_UNCAPPED : PRICE_TIEBREAK;
 }
 
-function itemScore(item: GunItem, price: number | null, goal: OptimizeGoal, blend: ScoreBlend | null = null) {
+function priceScore(price: number | null, settings: Settings) {
+  return (-(price ?? 0) / 1000) * settings.priceWeight;
+}
+
+/** A part's stats as points for the goal, price aside. */
+function statScore(item: GunItem, settings: Settings) {
   const ergo = item.ergonomics;
   const recoil = -item.recoilModifier * 100;
-  if (blend) {
-    const weight = "weight" in item && typeof item.weight === "number" ? item.weight : 0;
-    return ergo * blend.ergonomics + recoil * blend.recoil - weight * blend.weight + priceScore(price, goal);
+  const weight = "weight" in item && typeof item.weight === "number" ? item.weight : 0;
+  const blend = settings.blend;
+  if (blend) return ergo * blend.ergonomics + recoil * blend.recoil - weight * blend.weight;
+  switch (settings.goal) {
+    case "ergonomics":
+      return ergo + recoil * 0.25 - weight;
+    case "recoil":
+      return recoil + ergo * 0.15 - weight;
+    case "balanced":
+      return recoil + ergo * 0.4 - weight * 2;
+    default:
+      return (ergo + recoil) * 1e-6;
   }
-  if (goal === "ergonomics") return ergo + recoil * 1e-3 + priceScore(price, goal);
-  if (goal === "recoil") return recoil + ergo * 1e-3 + priceScore(price, goal);
-  return (ergo + recoil) * 1e-6 + priceScore(price, goal);
+}
+
+function itemScore(item: GunItem, price: number | null, settings: Settings) {
+  return statScore(item, settings) + priceScore(price, settings);
 }
 
 // Free only where the preset installs it, so one included part isn't used for every slot it fits.
@@ -189,11 +418,87 @@ function presetChild(at: PresetPath | null, slotId: string) {
 }
 
 function emptyChoice(value: number): Solved {
-  return { node: { itemId: "", slots: {} }, value, cost: 0, penalty: value, emptied: value < 0 ? 1 : 0 };
+  return { node: { itemId: "", slots: {} }, value, cost: 0, penalty: value, emptied: value < 0 ? 1 : 0, mask: 0 };
 }
 
 function samePath(a: string[], b: string[]) {
   return a.length === b.length && a.every((part, index) => part === b[index]);
+}
+
+/** What doubling up on these sight bits costs. */
+function duplicateCost(bits: number) {
+  return (
+    (bits & OPTIC ? SECOND_OPTIC_PENALTY : 0) +
+    (bits & FRONT ? REDUNDANT_SIGHT_PENALTY : 0) +
+    (bits & REAR ? REDUNDANT_SIGHT_PENALTY : 0)
+  );
+}
+
+/**
+ * Drops choices another makes pointless: one with every bit this one has, none the whole build
+ * is penalised for (harmful), and enough more value to pay for doubling up on the extra sights
+ * should a sibling bring them too.
+ */
+function prune<T extends { mask: number; value: number }>(choices: T[], harmful: number): T[] {
+  if (choices.length <= 1) return choices;
+  const sorted = [...choices].sort((a, b) => b.value - a.value);
+  const kept: T[] = [];
+  for (const choice of sorted) {
+    const dominated = kept.some((other) => {
+      const extra = other.mask & ~choice.mask;
+      return (choice.mask & ~other.mask) === 0 && (extra & harmful) === 0 && other.value - duplicateCost(extra) >= choice.value;
+    });
+    if (!dominated) kept.push(choice);
+  }
+  return kept;
+}
+
+/** A part's choices so far: the slots filled, as one partial build per mask. */
+interface Partial {
+  value: number;
+  cost: number;
+  penalty: number;
+  emptied: number;
+  mask: number;
+  picks: [string, BuildNode][];
+}
+
+function addSlot(partials: Partial[], slotId: string, choices: Choices, keepFunctional: boolean, harmful: number): Partial[] {
+  const strip = keepFunctional ? -1 : ~FUNCTIONAL;
+  if (partials.length === 1 && choices.length === 1) {
+    const [partial] = partials;
+    const [choice] = choices;
+    const overlap = partial.mask & choice.mask & SIGHT_BITS;
+    return [
+      {
+        value: partial.value + choice.value - (overlap ? duplicateCost(overlap) : 0),
+        cost: partial.cost + choice.cost,
+        penalty: partial.penalty + choice.penalty,
+        emptied: partial.emptied + choice.emptied,
+        mask: (partial.mask | choice.mask) & strip,
+        picks: choice.node.itemId ? [...partial.picks, [slotId, choice.node]] : partial.picks,
+      },
+    ];
+  }
+  const best = new Map<number, Partial>();
+  for (const partial of partials) {
+    for (const choice of choices) {
+      const overlap = partial.mask & choice.mask & SIGHT_BITS;
+      const value = partial.value + choice.value - (overlap ? duplicateCost(overlap) : 0);
+      const mask = (partial.mask | choice.mask) & strip;
+      const previous = best.get(mask);
+      if (previous && previous.value >= value) continue;
+      best.set(mask, {
+        value,
+        cost: partial.cost + choice.cost,
+        penalty: partial.penalty + choice.penalty,
+        emptied: partial.emptied + choice.emptied,
+        mask,
+        picks: choice.node.itemId ? [...partial.picks, [slotId, choice.node]] : partial.picks,
+      });
+    }
+  }
+  return prune([...best.values()], harmful);
 }
 
 function counterparts(defs: ModSlotDef[], old: BuildNode | undefined, sameItem: boolean, lookup: ItemLookup) {
@@ -229,64 +534,97 @@ function ammoFitsItem(item: GunItem, ammoId: string | null) {
   return allowed.length === 0 || allowed.includes(ammoId);
 }
 
-function emptyPenalty(slot: ModSlotDef, occupied: boolean, pass: Pass) {
+function emptyPenalty(slot: ModSlotDef, old: BuildNode | undefined, pass: Pass) {
   if (slot.required || (pass.options.requireMagazine && isMagazineSlot(slot))) return REQUIRED_PENALTY;
-  return occupied ? KEEP_PENALTY : 0;
+  // Only a slot that held a working part must stay filled: not an empty rail or a bare adapter.
+  if (!old || OPTIONAL_SLOT.test(slot.nameId)) return 0;
+  return partFunctional(old, slot.nameId, pass.lookup) ? KEEP_PENALTY : 0;
 }
 
-/**
- * Slot-specific value on top of a part's own: keeping sights and magazine capacity. penalty is
- * the part of it that is a penalty or bonus rather than a preference. Null when it adds nothing.
- */
-function slotAdjustment(slot: ModSlotDef, itemId: string, oldRole: string | null, pass: Pass) {
-  const item = pass.lookup.get(itemId);
+/** The aiming and suppressor bits a part brings in a slot of this kind. */
+function partBits(item: GunItem, slotNameId: string, plan: Plan) {
+  if (!plan.tracked) return 0;
+  let bits = 0;
+  const role = sightRole(item, slotNameId);
+  if (role === "optic") {
+    bits |= OPTIC;
+    if (plan.match && opticMatches(item, plan.match)) bits |= STYLED;
+  } else if (role === "front") bits |= FRONT;
+  else if (role === "rear") bits |= REAR;
+  if (plan.suppressed && isSuppressor(item)) bits |= SUPPRESSOR;
+  return bits & plan.tracked;
+}
+
+/** Slot-specific value on top of a part's own: magazine capacity, and optics nobody asked for. */
+function slotAdjustment(slot: ModSlotDef, item: GunItem, pass: Pass) {
   let value = 0;
   let penalty = 0;
-  const role = sightRole(item, slot.nameId);
-  if (oldRole && role === oldRole) {
-    value += SIGHT_BONUS;
-    penalty += SIGHT_BONUS;
-  } else if (role === "optic" && pass.options.keepSights) value -= NEW_OPTIC_PENALTY;
+  if (pass.plan.penalizeNewOptics && item.sight === "optic") value -= NEW_OPTIC_PENALTY;
   const floor = pass.options.minMagazineCapacity;
-  if (floor !== null && isMagazineSlot(slot) && typeof item?.capacity === "number" && item.capacity < floor) {
+  if (floor !== null && isMagazineSlot(slot) && typeof item.capacity === "number" && item.capacity < floor) {
     value -= SMALL_MAGAZINE_PENALTY;
     penalty -= SMALL_MAGAZINE_PENALTY;
   }
-  return value ? { value, penalty } : null;
+  return { value, penalty };
 }
 
-function chooseForSlot(slot: ModSlotDef, at: PresetPath | null, old: BuildNode | undefined, pass: Pass): Solved | null {
-  const emptyValue = -emptyPenalty(slot, Boolean(old), pass);
-  if (pass.restrictions.slots.has(slot.id)) return emptyChoice(emptyValue);
-  const oldRole = pass.options.keepSights && old ? sightRole(pass.lookup.get(old.itemId), slot.nameId) : null;
-  let best: Solved | null = null;
+const NO_ADJUSTMENT = { value: 0, penalty: 0 };
+
+/**
+ * A part's choice placed in a slot: its own sight bits, the cost of doubling a sight it holds,
+ * and for a mount, no credit for its own stats unless it carries something that works.
+ */
+function place(item: GunItem, slot: ModSlotDef, choice: Solved, adjustment: { value: number; penalty: number }, pass: Pass): Solved {
+  const own = partBits(item, slot.nameId, pass.plan);
+  let value = choice.value + adjustment.value;
+  const overlap = own & choice.mask & SIGHT_BITS;
+  if (overlap) value -= duplicateCost(overlap);
+  let functional: boolean;
+  if (isCarrier(item, slot.nameId)) {
+    functional = (choice.mask & FUNCTIONAL) !== 0;
+    if (!functional) value -= Math.max(0, statScore(item, pass.options)) + EMPTY_MOUNT_PENALTY;
+  } else {
+    functional = !isTrim(item, slot.nameId) || (choice.mask & FUNCTIONAL) !== 0;
+  }
+  const mask = (choice.mask & ~FUNCTIONAL) | own | (functional ? FUNCTIONAL : 0);
+  return { ...choice, value, penalty: choice.penalty + adjustment.penalty, mask };
+}
+
+function chooseForSlot(slot: ModSlotDef, at: PresetPath | null, old: BuildNode | undefined, pass: Pass): Choices {
+  const emptyValue = -emptyPenalty(slot, old, pass);
+  const empty = emptyChoice(emptyValue);
+  if (pass.restrictions.slots.has(slot.id)) return [empty];
+  const best = new Map<number, Solved>();
   const tried = new Set<string>();
   for (const id of slot.allowedItemIds) {
     if (tried.has(id) || pass.restrictions.items.has(id)) continue;
     tried.add(id);
-    const unfixed = solveFree(id, at, old, isFree(at, id), pass);
-    if (!unfixed) continue;
-    const adjustment = slotAdjustment(slot, id, oldRole, pass);
-    const solved = adjustment
-      ? { ...unfixed, value: unfixed.value + adjustment.value, penalty: unfixed.penalty + adjustment.penalty }
-      : unfixed;
-    if (!best || solved.value > best.value) best = solved;
+    const choices = solveFree(id, at, old, isFree(at, id), pass);
+    if (!choices) continue;
+    const item = pass.lookup.get(id)!;
+    const adjustment = slotAdjustment(slot, item, pass);
+    for (const choice of choices) {
+      const placed = place(item, slot, choice, adjustment, pass);
+      const previous = best.get(placed.mask);
+      if (!previous || placed.value > previous.value) best.set(placed.mask, placed);
+    }
   }
-  if (!best || best.value <= emptyValue) return emptyChoice(emptyValue);
-  return best;
+  const bestEmpty = best.get(0);
+  if (!bestEmpty || bestEmpty.value <= emptyValue) best.set(0, empty);
+  return prune([...best.values()], pass.plan.harmful);
 }
 
 /**
  * A conflict repair bans one more item or slot than the state it starts from. That state's
- * result for a part still holds unless the part's chosen subtree uses the ban: a part that was
- * tried but not chosen only drops out, which leaves the best choice where it was.
+ * result for a part still holds unless one of the part's chosen subtrees uses the ban: a part
+ * that was tried but not chosen only drops out, which leaves the best choices where they were.
  */
-function inheritedEntry(context: BuildNode | null, key: string, pass: Pass): Solved | null | undefined {
+function inheritedEntry(context: BuildNode | null, key: string, pass: Pass): Choices | null | undefined {
   const parent = pass.parent;
   const entries = parent?.memo.get(context);
   if (!parent || !entries?.has(key)) return undefined;
   const entry = entries.get(key)!;
-  return entry && usesBan(entry.node, parent) ? undefined : entry;
+  return entry && entry.some((choice) => usesBan(choice.node, parent)) ? undefined : entry;
 }
 
 function usesBan(node: BuildNode, parent: ParentMemo): boolean {
@@ -306,7 +644,18 @@ function usesBan(node: BuildNode, parent: ParentMemo): boolean {
   return found;
 }
 
-function solveFree(itemId: string, at: PresetPath | null, old: BuildNode | undefined, owned: boolean, pass: Pass): Solved | null {
+function finish(itemId: string, partials: Partial[]): Choices {
+  return partials.map((partial) => ({
+    node: { itemId, slots: Object.fromEntries(partial.picks) },
+    value: partial.value,
+    cost: partial.cost,
+    penalty: partial.penalty,
+    emptied: partial.emptied,
+    mask: partial.mask,
+  }));
+}
+
+function solveFree(itemId: string, at: PresetPath | null, old: BuildNode | undefined, owned: boolean, pass: Pass): Choices | null {
   const context = old ?? null;
   let cache = pass.memo.get(context);
   if (!cache) {
@@ -337,28 +686,33 @@ function solveFree(itemId: string, at: PresetPath | null, old: BuildNode | undef
     return null;
   }
   pass.stack.add(itemId);
-  let value = itemScore(item, price, goal, pass.options.blend) - (pass.lambda * (price ?? 0)) / 1000;
+  let value = itemScore(item, price, pass.options) - (pass.lambda * (price ?? 0)) / 1000;
   let penalty = 0;
-  let emptied = 0;
   if (!ammoFitsItem(item, pass.options.ammoId)) {
     value -= AMMO_PENALTY;
     penalty -= AMMO_PENALTY;
   }
-  let cost = price ?? 0;
-  const slots: Record<string, BuildNode> = {};
+  // An installed part nobody sells stays only if nothing buyable can take its place.
+  if (price === null && !allowUnpriced) {
+    value -= UNPRICED_PENALTY;
+    penalty -= UNPRICED_PENALTY;
+  }
+  let partials: Partial[] = [{ value, cost: price ?? 0, penalty, emptied: 0, mask: 0, picks: [] }];
   const defs = isDetailed(item) ? item.slots : [];
   const matched = counterparts(defs, old, current, pass.lookup);
+  // Whether what it holds works only matters when the part may be a mount.
+  const keepFunctional = carrierShape(item);
   for (const slot of defs) {
-    const choice = chooseForSlot(slot, presetChild(at, slot.id), matched.get(slot.id), pass);
-    if (!choice) continue;
-    value += choice.value;
-    cost += choice.cost;
-    penalty += choice.penalty;
-    emptied += choice.emptied;
-    if (choice.node.itemId) slots[slot.id] = choice.node;
+    partials = addSlot(
+      partials,
+      slot.id,
+      chooseForSlot(slot, presetChild(at, slot.id), matched.get(slot.id), pass),
+      keepFunctional,
+      pass.plan.harmful
+    );
   }
   pass.stack.delete(itemId);
-  const solved = { node: { itemId, slots }, value, cost, penalty, emptied };
+  const solved = finish(itemId, partials);
   cache.set(key, solved);
   return solved;
 }
@@ -373,7 +727,7 @@ function slotMode(path: string[], occupied: boolean, pass: Pass): "keep" | "opti
   return pass.options.replaceExisting ? "optimize" : "keep";
 }
 
-function solveFixed(node: BuildNode, path: string[], at: PresetPath | null, pass: Pass): Solved {
+function solveFixed(node: BuildNode, path: string[], at: PresetPath | null, pass: Pass): Choices {
   const item = pass.lookup.get(node.itemId);
   const root = path.length === 0;
   const price = root
@@ -384,23 +738,16 @@ function solveFixed(node: BuildNode, path: string[], at: PresetPath | null, pass
         ? effectivePrice(item, pass.options.priceSources)
         : null;
   // The weapon's stats are the same in every build, but its price differs between price modes.
-  let value =
-    (root ? priceScore(price, pass.options.goal) : item ? itemScore(item, price, pass.options.goal, pass.options.blend) : 0) -
+  const value =
+    (root ? priceScore(price, pass.options) : item ? itemScore(item, price, pass.options) : 0) -
     (pass.lambda * (price ?? 0)) / 1000;
-  let cost = price ?? 0;
-  let penalty = 0;
-  let emptied = 0;
-  const slots: Record<string, BuildNode> = {};
+  let partials: Partial[] = [{ value, cost: price ?? 0, penalty: 0, emptied: 0, mask: 0, picks: [] }];
   const defs = isDetailed(item) ? item.slots : [];
+  const keepFunctional = carrierShape(item);
   const defined = new Set(defs.map((slot) => slot.id));
   for (const [slotId, child] of Object.entries(node.slots)) {
     if (defined.has(slotId)) continue;
-    const kept = solveFixed(child, [...path, slotId], presetChild(at, slotId), pass);
-    value += kept.value;
-    cost += kept.cost;
-    penalty += kept.penalty;
-    emptied += kept.emptied;
-    slots[slotId] = kept.node;
+    partials = addSlot(partials, slotId, solveFixed(child, [...path, slotId], presetChild(at, slotId), pass), keepFunctional, pass.plan.harmful);
   }
   for (const slot of defs) {
     const old = childAt(node, slot.id);
@@ -408,18 +755,153 @@ function solveFixed(node: BuildNode, path: string[], at: PresetPath | null, pass
     const childAtPreset = presetChild(at, slot.id);
     const mode = slotMode(childPath, Boolean(old), pass);
     if (mode === "skip") continue;
-    const choice =
-      mode === "keep" && old ? solveFixed(old, childPath, childAtPreset, pass) : chooseForSlot(slot, childAtPreset, old, pass);
-    if (!choice) continue;
-    value += choice.value;
-    cost += choice.cost;
-    penalty += choice.penalty;
-    emptied += choice.emptied;
-    if (choice.node.itemId) slots[slot.id] = choice.node;
+    let choices: Choices;
+    if (mode === "keep" && old) {
+      const kept = pass.lookup.get(old.itemId);
+      const fixed = solveFixed(old, childPath, childAtPreset, pass);
+      choices = kept ? prune(fixed.map((choice) => place(kept, slot, choice, NO_ADJUSTMENT, pass)), pass.plan.harmful) : fixed;
+    } else {
+      choices = chooseForSlot(slot, childAtPreset, old, pass);
+    }
+    partials = addSlot(partials, slot.id, choices, keepFunctional, pass.plan.harmful);
   }
-  const result = { itemId: node.itemId, slots };
-  pass.fixed.add(result);
-  return { node: result, value, cost, penalty, emptied };
+  const solved = finish(node.itemId, partials);
+  for (const choice of solved) pass.fixed.add(choice.node);
+  return solved;
+}
+
+/** The whole-build penalty for what a build with these bits lacks. */
+function requirementPenalty(mask: number, plan: Plan) {
+  return unmetRequirements(mask, plan).reduce((total, entry) => total + entry.penalty, 0);
+}
+
+function unmetRequirements(mask: number, plan: Plan): { requirement: UnmetRequirement; penalty: number }[] {
+  const unmet: { requirement: UnmetRequirement; penalty: number }[] = [];
+  if (plan.requireSights && !(mask & OPTIC)) {
+    const aims = plan.irons ? (mask & plan.irons) === plan.irons : !plan.anySight || (mask & (FRONT | REAR)) !== 0;
+    if (!aims) unmet.push({ requirement: "sights", penalty: SIGHTS_PENALTY });
+  }
+  switch (plan.style) {
+    case "explicit":
+      if (!(mask & STYLED)) unmet.push({ requirement: "optic", penalty: REQUEST_PENALTY });
+      break;
+    case "auto":
+      if (!(mask & OPTIC)) unmet.push({ requirement: "optic", penalty: AUTO_OPTIC_PENALTY });
+      else if (!(mask & STYLED)) unmet.push({ requirement: "optic", penalty: AUTO_MAGNIFIED_PENALTY });
+      break;
+    case "keep":
+      if (!(mask & OPTIC)) unmet.push({ requirement: "optic", penalty: REQUEST_PENALTY });
+      break;
+    case "none":
+      if (mask & OPTIC) unmet.push({ requirement: "optic", penalty: REQUEST_PENALTY });
+      break;
+  }
+  if (plan.suppressed && !(mask & SUPPRESSOR)) unmet.push({ requirement: "suppressor", penalty: REQUEST_PENALTY });
+  return unmet;
+}
+
+/** The best whole build: each choice's value less what it lacks. */
+function solveRoot(root: BuildNode, at: PresetPath | null, pass: Pass): Solved {
+  let best: Solved | null = null;
+  for (const choice of solveFixed(root, [], at, pass)) {
+    const lacking = requirementPenalty(choice.mask, pass.plan);
+    const total = lacking ? { ...choice, value: choice.value - lacking, penalty: choice.penalty - lacking } : choice;
+    if (!best || total.value > best.value) best = total;
+  }
+  return best!;
+}
+
+/** Sight roles of the parts in a build. */
+function sightBits(root: BuildNode, lookup: ItemLookup) {
+  let bits = 0;
+  const walk = (node: BuildNode) => {
+    const item = lookup.get(node.itemId);
+    if (!isDetailed(item)) return;
+    for (const slot of item.slots) {
+      const child = childAt(node, slot.id);
+      if (!child) continue;
+      const role = sightRole(lookup.get(child.itemId), slot.nameId);
+      bits |= role === "optic" ? OPTIC : role === "front" ? FRONT : role === "rear" ? REAR : 0;
+      walk(child);
+    }
+  };
+  walk(root);
+  return bits;
+}
+
+/** Sight roles of the parts the default preset installs. */
+function presetSightBits(weaponId: string, paths: PresetPath, lookup: ItemLookup) {
+  let bits = 0;
+  const walk = (itemId: string, at: PresetPath, depth: number) => {
+    const item = lookup.get(itemId);
+    if (!isDetailed(item) || depth > MAX_BUILD_TREE_DEPTH) return;
+    for (const slot of item.slots) {
+      const below = at.children.get(slot.id);
+      if (!below) continue;
+      for (const childId of below.items) {
+        const role = sightRole(lookup.get(childId), slot.nameId);
+        bits |= role === "optic" ? OPTIC : role === "front" ? FRONT : role === "rear" ? REAR : 0;
+        walk(childId, below, depth + 1);
+      }
+    }
+  };
+  walk(weaponId, paths, 0);
+  return bits;
+}
+
+function makePlan(root: BuildNode, weapon: GunItem, lookup: ItemLookup, options: OptimizeOptions): Plan {
+  const requireSights = options.keepSights ?? true;
+  const start = sightBits(root, lookup);
+  const factory = options.preset ? presetSightBits(root.itemId, options.preset.paths, lookup) : 0;
+  // The factory gun is known to aim; without its sights, the build as it was.
+  const reference = factory & (FRONT | REAR) ? factory : start;
+  const irons = reference & (FRONT | REAR);
+  const anySight = irons === 0 && ((start | factory) & OPTIC) !== 0;
+  let style: StyleRule = null;
+  let match: Plan["match"] = null;
+  if (options.optic === "none") style = "none";
+  else if (options.optic) {
+    style = "explicit";
+    match = options.optic;
+  } else if (requireSights && isMarksmanRifle(weapon)) {
+    style = "auto";
+    match = "magnified";
+  } else if (requireSights && start & OPTIC) style = "keep";
+  const suppressed = options.suppressed === true;
+  let tracked = 0;
+  if (requireSights) tracked |= SIGHT_BITS;
+  if (style) tracked |= OPTIC;
+  if (match) tracked |= STYLED;
+  if (suppressed) tracked |= SUPPRESSOR;
+  return {
+    tracked,
+    requireSights,
+    irons,
+    anySight,
+    style,
+    match,
+    suppressed,
+    penalizeNewOptics: requireSights && (style === null || style === "none"),
+    harmful: style === "none" ? OPTIC : 0,
+  };
+}
+
+/** Which requirements a finished build misses, read from its parts. */
+function buildUnmet(root: BuildNode, lookup: ItemLookup, plan: Plan): UnmetRequirement[] {
+  let mask = 0;
+  const walk = (node: BuildNode) => {
+    const item = lookup.get(node.itemId);
+    if (!isDetailed(item)) return;
+    for (const slot of item.slots) {
+      const child = childAt(node, slot.id);
+      if (!child) continue;
+      const part = lookup.get(child.itemId);
+      if (part) mask |= partBits(part, slot.nameId, plan);
+      walk(child);
+    }
+  };
+  walk(root);
+  return unmetRequirements(mask, plan).map((entry) => entry.requirement);
 }
 
 function repairOptions(conflict: BuildConflict, fixed: Set<BuildNode>): Ban[] {
@@ -442,6 +924,49 @@ function unrestricted(restrictions: Restrictions) {
   return restrictions.items.size === 0 && restrictions.slots.size === 0;
 }
 
+/** Slot paths (joined) of the parts a solve kept as they were. */
+function fixedPaths(root: BuildNode, fixed: Set<BuildNode>) {
+  const paths = new Set<string>();
+  const walk = (node: BuildNode, path: string[]) => {
+    if (fixed.has(node)) paths.add(path.join("/"));
+    for (const [slotId, child] of Object.entries(node.slots)) walk(child, [...path, slotId]);
+  };
+  walk(root, []);
+  return paths;
+}
+
+/** Conflicts with at least one part the optimiser chose. */
+function chosenConflicts(root: BuildNode, lookup: ItemLookup, kept: Set<string>) {
+  return findConflicts(root, lookup).filter(
+    (entry) => !kept.has(entry.source.path.join("/")) || !kept.has(entry.other.path.join("/"))
+  );
+}
+
+/**
+ * The last line against conflicts: removes the optimiser's side of each conflict left (the part
+ * in an optional slot when it can), so a returned build never holds two parts that can't coexist.
+ */
+function stripConflicts(root: BuildNode, lookup: ItemLookup, kept: Set<string>): BuildNode {
+  let current = root;
+  for (let round = 0; round < MAX_BUILD_TREE_NODES; round += 1) {
+    const conflict = chosenConflicts(current, lookup, kept)[0];
+    if (!conflict) return current;
+    const sides = [conflict.source, conflict.other].filter((side) => !kept.has(side.path.join("/")) && side.path.length > 0);
+    const removable = sides.find((side) => !requiredAt(current, side.path, lookup)) ?? sides[0];
+    if (!removable) return current;
+    current = removeMod(current, removable.path);
+  }
+  return current;
+}
+
+function requiredAt(root: BuildNode, path: string[], lookup: ItemLookup) {
+  let node: BuildNode | undefined = root;
+  for (const slotId of path.slice(0, -1)) node = node ? childAt(node, slotId) : undefined;
+  const parent = node ? lookup.get(node.itemId) : undefined;
+  const slot = isDetailed(parent) ? parent.slots.find((entry) => entry.id === path.at(-1)) : undefined;
+  return Boolean(slot && (slot.required || isMagazineSlot(slot)));
+}
+
 export async function optimizeBuild(
   root: BuildNode,
   lookup: ItemLookup,
@@ -450,7 +975,12 @@ export async function optimizeBuild(
 ): Promise<OptimizeResult> {
   const weapon = lookup.get(root.itemId);
   if (!isDetailed(weapon)) throw new Error("Weapon details are not loaded yet.");
-  const settings: Pass["options"] = {
+  const budget =
+    typeof options.budget === "number" && Number.isFinite(options.budget) && options.budget >= 0
+      ? options.budget
+      : null;
+  const blend = options.blend ?? null;
+  const settings: Settings = {
     goal: options.goal,
     priceSources: options.priceSources,
     replaceExisting: options.replaceExisting ?? true,
@@ -458,17 +988,14 @@ export async function optimizeBuild(
     target: options.target ?? null,
     ammoId: options.ammoId ?? null,
     requireMagazine: options.requireMagazine ?? true,
-    keepSights: options.keepSights ?? true,
-    blend: options.blend ?? null,
+    blend,
     minMagazineCapacity:
       options.minMagazineCapacity === undefined
         ? installedMagazineCapacity(root, lookup)
         : options.minMagazineCapacity,
+    priceWeight: priceWeight(options.goal, budget, blend),
   };
-  const budget =
-    typeof options.budget === "number" && Number.isFinite(options.budget) && options.budget >= 0
-      ? options.budget
-      : null;
+  const plan = makePlan(root, weapon, lookup, options);
   const pause = control.pause ?? timeSlicedPause();
   let evaluations = 0;
 
@@ -483,6 +1010,7 @@ export async function optimizeBuild(
       lookup,
       mode,
       options: settings,
+      plan,
       lambda,
       restrictions,
       memo: new Map(),
@@ -490,7 +1018,7 @@ export async function optimizeBuild(
       stack: new Set(),
       fixed: new Set(),
     };
-    const solved = solveFixed(root, [], mode.owned?.paths ?? null, pass);
+    const solved = solveRoot(root, mode.owned?.paths ?? null, pass);
     const conflicts = findConflicts(solved.node, lookup).filter(
       (conflict) => !pass.fixed.has(conflict.source.node) || !pass.fixed.has(conflict.other.node)
     );
@@ -514,9 +1042,9 @@ export async function optimizeBuild(
     let best = start;
     let beam = [start];
     const seen = new Set([signature(start.restrictions)]);
-    for (let round = 0; round < MAX_REPAIR_ROUNDS; round += 1) {
+    const expand = async (states: Evaluation[]) => {
       const next: Evaluation[] = [];
-      for (const state of beam) {
+      for (const state of states) {
         const conflict = state.conflicts.find((entry) => repairOptions(entry, state.fixed).length > 0);
         if (!conflict) continue;
         for (const option of repairOptions(conflict, state.fixed)) {
@@ -530,11 +1058,24 @@ export async function optimizeBuild(
           next.push(await evaluate(mode, lambda, restrictions, { memo: state.memo, ban: option }));
         }
       }
+      return next.sort((a, b) => b.rank - a.rank);
+    };
+    for (let round = 0; round < MAX_REPAIR_ROUNDS; round += 1) {
+      const next = await expand(beam);
       if (next.length === 0) break;
-      next.sort((a, b) => b.rank - a.rank);
       beam = next.slice(0, BEAM_WIDTH);
       if (beam[0].rank > best.rank) best = beam[0];
-      if (best.conflicts.length === 0 && beam.every((state) => state.rank <= best.rank)) break;
+      // Bans only take choices away, so a state's value bounds every repair of it: stop once no
+      // state in the beam can beat the best clean build.
+      if (best.conflicts.length === 0 && beam.every((state) => state.solved.value <= best.rank)) break;
+    }
+    // Still conflicted: keep repairing the best state alone, a ban at a time, until it's clean.
+    for (let round = 0; best.conflicts.length > 0 && round < MAX_EXTRA_REPAIR_ROUNDS; round += 1) {
+      const next = await expand([best]);
+      if (next.length === 0) break;
+      const cleaner = next.find((state) => state.conflicts.length < best.conflicts.length) ?? next[0];
+      if (cleaner.conflicts.length > best.conflicts.length) break;
+      best = cleaner;
     }
     return best;
   }
@@ -631,20 +1172,23 @@ export async function optimizeBuild(
   }
   const chosen = best!.evaluation;
 
-  const result = chosen.solved.node;
+  const kept = fixedPaths(chosen.solved.node, chosen.fixed);
+  const result = chosen.conflicts.length ? stripConflicts(chosen.solved.node, lookup, kept) : chosen.solved.node;
   if (collectItemIds(result).length > MAX_BUILD_TREE_NODES) {
     throw new Error("The optimised build is larger than the supported size.");
   }
   // Priced as the build is bought, which can't cost more than the mode it was solved in.
   const costRUB = planPurchase(result, lookup, options.priceSources, options).costRUB;
+  const conflicts = result === chosen.solved.node ? chosen.conflicts.length : chosenConflicts(result, lookup, kept).length;
   return {
     root: result,
     costRUB,
     withinBudget: budget === null || costRUB <= budget,
     changed: !treesEqual(root, result),
-    conflicts: chosen.conflicts.length,
+    conflicts,
     evaluations,
     objective: objective(chosen),
+    unmet: buildUnmet(result, lookup, plan),
   };
 }
 

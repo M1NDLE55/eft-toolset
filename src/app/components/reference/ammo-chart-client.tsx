@@ -1,20 +1,21 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import type { Caliber } from "@/app/lib/seo/ammo";
 import type { GameMode } from "@/components/game-mode/mode";
 import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
 import { plural } from "@/app/lib/seo/format";
 import { cn } from "@/lib/utils";
-import { AmmoRowsTable, AmmoTable, totalDamage, type AmmoRowItem, type AmmoSortKey } from "./ammo-table";
+import { AMMO_MOBILE_SORTS, AmmoRowsTable, AmmoTable, totalDamage, type AmmoRowItem, type AmmoSortKey } from "./ammo-table";
 import {
   FilterEmptyState,
   FilterPill,
   FilterResetButton,
   FilterSearchInput,
   liveModeNote,
+  nextSort,
   type SortState,
 } from "./guide-primitives";
 
@@ -39,6 +40,20 @@ const ARMOR_TIERS: { value: number; label: string; title: string }[] = [
   { value: 60, label: "Class 6", title: "Penetration 60 or higher" },
 ];
 
+/** How many rounds each calibre shows on a phone before "Show all": the best few by the chosen sort. */
+const PHONE_PREVIEW = 4;
+
+const PHONE_SORT_DESC: Record<AmmoSortKey, boolean> = {
+  penetration: true,
+  damage: true,
+  armorDamage: true,
+  fragmentation: true,
+  speed: true,
+  recoil: false,
+  price: false,
+  name: false,
+};
+
 /** This page's pills also lift their border on hover while off. */
 const pillHover = (active: boolean) => (active ? undefined : "hover:border-line-3");
 
@@ -52,6 +67,9 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
   const [highFlesh, setHighFlesh] = useState(false);
   const [view, setView] = useState<"grouped" | "compare">("grouped");
   const [compareSort, setCompareSort] = useState<SortState<AmmoSortKey>>({ key: "penetration", descending: true });
+  // Phones: one sort for every calibre's cards, in the sticky bar, instead of a sort strip per calibre.
+  const [groupedPhoneSort, setGroupedPhoneSort] = useState<SortState<AmmoSortKey>>({ key: "penetration", descending: true });
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const popular = useMemo(
     () => calibers.filter((caliber) => POPULAR_IDS.has(caliber.id)),
@@ -98,6 +116,19 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
 
   const activeCaliberObj = selectedCaliber ? calibers.find((c) => c.slug === selectedCaliber) : null;
 
+  const secondaryFilterCount = (selectedCaliber ? 1 : 0) + (minPen > 0 ? 1 : 0) + (buyableOnly ? 1 : 0) + (highFlesh ? 1 : 0);
+  const phoneSort = view === "compare" ? compareSort : groupedPhoneSort;
+
+  function sortPhones(key: AmmoSortKey) {
+    if (view === "compare") setCompareSort(nextSort(compareSort, key, PHONE_SORT_DESC));
+    else setGroupedPhoneSort(nextSort(groupedPhoneSort, key, PHONE_SORT_DESC));
+  }
+
+  function jumpToCaliber(slug: string) {
+    if (!slug) return;
+    document.getElementById(`ammo-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function clearFilters() {
     setQuery("");
     setSelectedCaliber("");
@@ -107,9 +138,9 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
   }
 
   return (
-    <div className={cn("flex flex-col gap-6 transition-opacity", switching && "opacity-50")} aria-busy={switching}>
-      {/* Search and filter toolbar */}
-      <div className="flex flex-col gap-3 border border-line bg-panel p-3 sm:p-4">
+    <div className={cn("flex flex-col gap-4 transition-opacity sm:gap-6", switching && "opacity-50")} aria-busy={switching}>
+      {/* Search and filter toolbar: on phones the secondary filters fold behind a "Filters" button */}
+      <div className="flex flex-col gap-2.5 border border-line bg-panel p-2.5 sm:gap-3 sm:p-4">
         {/* Row 1: full-width search input so placeholder never truncates */}
         <FilterSearchInput
           value={query}
@@ -119,12 +150,15 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
         />
 
         {/* Row 2: calibre selector + view toggle (stacks cleanly on mobile) */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap gap-2 sm:flex-row sm:flex-nowrap sm:items-center">
           <select
             aria-label="Filter by calibre"
             value={selectedCaliber}
             onChange={(event) => setSelectedCaliber(event.target.value)}
-            className="h-10 w-full min-w-0 border border-line-2 bg-base px-2.5 text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:flex-1"
+            className={cn(
+              "h-10 w-full min-w-0 border border-line-2 bg-base px-2.5 text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent max-sm:order-last sm:flex-1",
+              !filtersOpen && "max-sm:hidden"
+            )}
           >
             <option value="">All calibres ({calibers.length})</option>
             {calibers.map((caliber) => (
@@ -133,7 +167,7 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
               </option>
             ))}
           </select>
-          <div role="group" aria-label="View mode" className="grid shrink-0 grid-cols-2 border border-line-2 sm:flex">
+          <div role="group" aria-label="View mode" className="grid min-w-0 flex-1 grid-cols-2 border border-line-2 sm:flex sm:flex-none sm:shrink-0">
             <button
               type="button"
               aria-pressed={view === "grouped"}
@@ -157,10 +191,25 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
               Compare all
             </button>
           </div>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="ammo-more-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+            className={cn(
+              "inline-flex h-10 shrink-0 items-center gap-1.5 border px-3 text-3xs font-bold uppercase tracking-widest transition-colors sm:hidden",
+              filtersOpen || secondaryFilterCount > 0
+                ? "border-accent bg-accent-wash text-ink-title"
+                : "border-line-2 text-ink-muted"
+            )}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+            Filters{secondaryFilterCount > 0 ? ` · ${secondaryFilterCount}` : ""}
+          </button>
         </div>
 
         {/* Row 3: armor penetration tiers + buyable / flesh toggles in clean separate groups */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div id="ammo-more-filters" className={cn("flex flex-wrap items-center justify-between gap-2", !filtersOpen && "max-sm:hidden")}>
           <div className="flex flex-wrap items-center gap-1.5">
             {ARMOR_TIERS.map((tier) => (
               <FilterPill
@@ -197,7 +246,7 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
 
         {/* Popular calibres quick-filter strip */}
         {popular.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
+          <div className={cn("flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5", !filtersOpen && "max-sm:hidden")}>
             <span className="mr-1 text-3xs font-bold uppercase tracking-widest text-ink-muted">Popular</span>
             {popular.map((caliber) => {
               const active = selectedCaliber === caliber.slug;
@@ -208,7 +257,7 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
                   aria-pressed={active}
                   onClick={() => setSelectedCaliber(active ? "" : caliber.slug)}
                   className={cn(
-                    "border px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                    "border px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent max-sm:min-h-9",
                     active
                       ? "border-accent bg-accent-wash text-ink-title"
                       : "border-line bg-base text-ink-soft hover:border-accent hover:text-ink-title"
@@ -231,11 +280,11 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
           {liveModeNote(switching, current, gameMode)}
         </p>
         <div className="flex flex-wrap items-center gap-3 text-3xs uppercase tracking-widest text-ink-muted">
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 max-sm:hidden">
             <span className="inline-block size-2.5 border border-emerald-500/50 bg-emerald-950/70" aria-hidden />
             Reliable pen
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 max-sm:hidden">
             <span className="inline-block size-2.5 border border-amber-500/45 bg-amber-950/60" aria-hidden />
             Partial pen
           </span>
@@ -250,6 +299,47 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
         </div>
       </div>
 
+      {/* Phones: one sticky bar to jump between calibres and sort every list, instead of a sort strip per calibre */}
+      {flatRows.length > 0 && (
+        <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 border-b border-line bg-base/95 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-base/85 sm:hidden">
+          {view === "grouped" && filteredCalibers.length > 1 && (
+            <select
+              aria-label="Jump to calibre"
+              value=""
+              onChange={(event) => jumpToCaliber(event.target.value)}
+              className="h-9 min-w-0 flex-1 border border-line-2 bg-panel px-2 text-xs text-ink-strong focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <option value="">Calibre…</option>
+              {filteredCalibers.map((caliber) => (
+                <option key={caliber.id} value={caliber.slug}>
+                  {caliber.name} ({caliber.rounds.length})
+                </option>
+              ))}
+            </select>
+          )}
+          <div role="group" aria-label="Sort rounds" className="ml-auto flex shrink-0 items-center gap-1">
+            {AMMO_MOBILE_SORTS.map((option) => {
+              const active = phoneSort.key === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => sortPhones(option.key)}
+                  className={cn(
+                    "inline-flex h-9 items-center gap-0.5 border px-2 text-3xs font-bold uppercase tracking-wider",
+                    active ? "border-accent bg-accent-wash text-accent-hi" : "border-line-2 text-ink-muted"
+                  )}
+                >
+                  {option.label}
+                  {active && <span aria-hidden>{phoneSort.descending ? "↓" : "↑"}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Results */}
       {flatRows.length === 0 ? (
         <FilterEmptyState
@@ -258,11 +348,18 @@ export function AmmoChartClient({ gameMode, calibers }: { gameMode: GameMode; ca
           onClear={clearFilters}
         />
       ) : view === "compare" ? (
-        <AmmoRowsTable rows={flatRows} showCaliber sort={compareSort} onSortChange={setCompareSort} />
+        <AmmoRowsTable rows={flatRows} showCaliber sort={compareSort} onSortChange={setCompareSort} mobileSort={compareSort} />
       ) : (
-        <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-5 sm:gap-7">
           {filteredCalibers.map((caliber) => (
-            <AmmoTable key={caliber.id} caliber={caliber} headingLevel={3} />
+            <AmmoTable
+              key={caliber.id}
+              caliber={caliber}
+              headingLevel={3}
+              mobileSort={groupedPhoneSort}
+              // A single picked calibre shows in full; across many, each starts with its best few.
+              mobilePreview={filteredCalibers.length > 1 ? PHONE_PREVIEW : undefined}
+            />
           ))}
         </div>
       )}

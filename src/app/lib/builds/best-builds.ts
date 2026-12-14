@@ -19,7 +19,7 @@ import { isItemSlug } from "@/app/lib/item-links";
 /** Traders and the flea market: what most players buy from. */
 export const BEST_BUILD_PRICES: PriceSources = { traders: true, flea: true };
 
-export type BestBuildKind = "preset" | Exclude<OptimizeGoal, "cost">;
+export type BestBuildKind = "preset" | Extract<OptimizeGoal, "recoil" | "ergonomics">;
 
 /** Weapon classes in the order the hub lists them, matched against tarkov.dev's item categories. */
 export { WEAPON_CLASSES, type WeaponClass };

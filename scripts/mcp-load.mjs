@@ -1346,7 +1346,7 @@ function table(rows, columns) {
 
 function printReport(report) {
   const out = [];
-  out.push(`\n=== MCP load: ${report.config.scenario} — ${report.config.agents} agents × ${report.config.calls} calls on ${report.config.instances} instance(s), load ${report.load.durationS}s ===`);
+  out.push(`\n=== MCP load: ${report.config.scenario} · ${report.config.agents} agents × ${report.config.calls} calls on ${report.config.instances} instance(s), load ${report.load.durationS}s ===`);
   for (const i of report.instances ?? []) {
     out.push(`instance ${i.index} (:${i.port}): ready ${i.readyAfterS}s, first answer ${i.firstAnswerAfterS}s after spawn (first call ${i.firstCallMs} ms), ${i.calls.count} calls p50 ${i.calls.p50Ms} / p95 ${i.calls.p95Ms} ms, upstream ${round(i.upstreamBytes / 1e6, 2)} MB, feed ${round((i.cdnRequests?.feedBytes ?? 0) / 1e6, 3)} MB (${i.cdnRequests?.feedRequests ?? 0} req), RSS peak ${i.rss.peakMB} MB`);
   }

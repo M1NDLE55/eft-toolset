@@ -262,3 +262,87 @@ export function createTarkovFixtures(): Record<string, unknown> {
     },
   };
 }
+
+/**
+ * createTarkovFixtures with a small quest chain, for the quest tools and neededByYou:
+ * Debut (qa1) → Checking (qb2) → Shootout (qc3, level 15), and Patrol (qd4, USEC only, after Debut).
+ * Debut takes 2 Test Mod found in raid; Checking takes 1 Test Rifle and 3 Test Mod found in raid.
+ */
+export function createQuestFixtures(): Record<string, unknown> {
+  const all = createTarkovFixtures();
+  type Data = { data: Record<string, unknown> };
+  const tasks = (all.tasks as Data).data.tasks as Record<string, unknown>;
+  Object.assign(tasks, {
+    qa1: {
+      id: "qa1",
+      name: "qa1-name",
+      normalizedName: "debut",
+      trader: "trader",
+      minPlayerLevel: 1,
+      kappaRequired: true,
+      map: "map",
+      objectives: [
+        { id: "oa1", type: "findItem", description: "oa1-text", items: ["mod"], count: 2, foundInRaid: true, maps: ["map"] },
+        { id: "oa2", type: "giveItem", description: "oa2-text", items: ["mod"], count: 2, foundInRaid: true },
+      ],
+      neededKeys: [{ map: "map", keys: ["key"] }],
+      finishRewards: { items: [{ item: "reward", count: 1 }], traderStanding: [{ trader: "trader", standing: 0.01 }] },
+    },
+    qb2: {
+      id: "qb2",
+      name: "qb2-name",
+      normalizedName: "checking",
+      trader: "trader",
+      minPlayerLevel: 5,
+      taskRequirements: [{ task: "qa1", status: ["complete"] }],
+      objectives: [
+        { id: "ob2", type: "giveItem", description: "ob2-text", items: ["weapon"], count: 1, foundInRaid: false },
+        { id: "ob4", type: "giveItem", description: "ob4-text", items: ["mod"], count: 3, foundInRaid: true },
+      ],
+    },
+    qc3: {
+      id: "qc3",
+      name: "qc3-name",
+      normalizedName: "shootout",
+      trader: "trader",
+      minPlayerLevel: 15,
+      kappaRequired: true,
+      map: "map",
+      taskRequirements: [{ task: "qb2", status: ["complete"] }],
+      objectives: [
+        {
+          id: "oc3",
+          type: "visit",
+          description: "oc3-text",
+          maps: ["map"],
+          zones: [{ map: "map", position: { x: 10.04, y: 1, z: -20.06 }, outline: [] }],
+        },
+      ],
+    },
+    qd4: {
+      id: "qd4",
+      name: "qd4-name",
+      normalizedName: "patrol",
+      trader: "trader",
+      factionName: "USEC",
+      taskRequirements: [{ task: "qa1", status: ["complete"] }],
+      objectives: [{ id: "od4", type: "visit", description: "od4-text", maps: ["map"] }],
+    },
+  });
+  Object.assign((all.tasks_en as Data).data, {
+    "qa1-name": "Debut",
+    "qb2-name": "Checking",
+    "qc3-name": "Shootout",
+    "qd4-name": "Patrol",
+    "oa1-text": "Find Test Mod in raid",
+    "oa2-text": "Hand over Test Mod",
+    "ob2-text": "Hand over the rifle",
+    "ob4-text": "Hand over Test Mod",
+    "oc3-text": "Visit the office",
+    "od4-text": "Patrol the area",
+  });
+  const map = ((all.maps as Data).data.maps as Record<string, Record<string, unknown>>).map;
+  map.name = "factory-name";
+  Object.assign((all.maps_en as Data).data, { "factory-name": "Factory" });
+  return all;
+}

@@ -79,7 +79,7 @@ export function MarketHistoryChart({ points, live, now }: { points: readonly Mar
             setHover(null);
           }}
           className={cn(
-            "h-7 border px-2 text-3xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+            "h-10 min-w-11 border px-2 text-3xs sm:h-7 sm:min-w-0 font-bold uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-accent",
             range === entry.id ? "border-accent bg-accent-wash text-ink-title" : "border-line-2 text-ink-muted hover:text-ink"
           )}
         >
@@ -144,7 +144,16 @@ export function MarketHistoryChart({ points, live, now }: { points: readonly Mar
         </p>
         {controls}
       </div>
-      <div className="relative h-14 w-full touch-none" onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={() => setHover(null)}>
+      {/* Taller on phones, where a tap (or a sideways drag) reads a point; the read-out stays after the
+          finger lifts, and vertical drags still scroll the page. */}
+      <div
+        className="relative h-28 w-full touch-pan-y sm:h-14 sm:touch-none"
+        onPointerMove={onPointerMove}
+        onPointerDown={onPointerMove}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHover(null);
+        }}
+      >
         <svg
           viewBox="0 0 100 40"
           preserveAspectRatio="none"

@@ -417,7 +417,7 @@ function exitIcon(name: string, color: string) {
 }
 
 function extractDescription(extract: MapExtract, factionLabel: string) {
-  const parts = [`${extract.name} — ${factionLabel}`];
+  const parts = [`${extract.name} · ${factionLabel}`];
   if (extract.transferItem) {
     parts.push(`costs ${extract.transferItem.count.toLocaleString("en-US")} × ${extract.transferItem.name}`);
   }
@@ -624,7 +624,7 @@ function buildSpawnAreas(
     );
     const points = area.count === 1 ? "1 spawn point" : `${area.count} spawn points`;
     const tooltip = area.zone
-      ? `${spec.label} spawn — ${area.zone} (${points})`
+      ? `${spec.label} spawn · ${area.zone} (${points})`
       : `${spec.label} spawn (${points})`;
     bindTooltip(polygon, tooltip);
 
@@ -729,7 +729,7 @@ function buildLocks(context: DetailContext): LayerEntry {
   for (const lock of context.details.locks) {
     const title = LOCK_TYPE_LABELS[lock.lockType] ?? "Lock";
     const marker = addBadge(
-      { position: lock.position, tooltip: lock.keyName ? `${title} — ${lock.keyName}` : title },
+      { position: lock.position, tooltip: lock.keyName ? `${title} · ${lock.keyName}` : title },
       "lock"
     );
 

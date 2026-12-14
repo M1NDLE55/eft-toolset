@@ -2,18 +2,20 @@
 
 import Link from "@/app/lib/navigation/link";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
-import { ChevronRight, Crosshair, Download, FileUp, KeyRound } from "lucide-react";
+import { ArrowDown, ChevronRight, Crosshair, Download, FileUp, KeyRound } from "lucide-react";
 import { importPlans, usePlans } from "@/app/lib/maps/store";
 import { activeLibrary, useAccountView, useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { downloadPlanFile, readPlanFile } from "@/app/lib/maps/plan-file";
 import { MAX_PLANS } from "@/app/lib/maps/limits";
 import { capMessage } from "@/app/lib/storage/caps";
 import { Button } from "@/components/ui/button";
+import { accountPlans } from "@/app/lib/maps/plan-list";
 import { MapLinks } from "@/app/components/maps/map-picker";
 import { focusRing } from "@/app/components/maps/ui";
-import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { PAGE_COLUMN, PAGE_MAIN, PageHeader } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
-import { SavedDocuments } from "./saved-documents";
+import { KnightStrip } from "@/app/components/home/knight-strip";
+import { SavedDocuments, savedDocumentsId, useSavedDocumentCount } from "./saved-documents";
 
 function plural(count: number, word: string, words = `${word}s`) {
   return `${count} ${count === 1 ? word : words}`;
@@ -29,6 +31,7 @@ export function MapsHome({ children }: { children?: ReactNode }) {
   const [importing, setImporting] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const sketchCount = useSavedDocumentCount("sketch");
   const atCap = hydrated && !account ? capMessage("sketches and briefings", plans.length, MAX_PLANS) : null;
 
   function run(action: () => void, fallback: string) {
@@ -112,7 +115,7 @@ export function MapsHome({ children }: { children?: ReactNode }) {
               Interactive maps<span className="sr-only"> for Escape from Tarkov</span>
             </>
           }
-          intro="Every map with extracts, spawns, bosses, keys and loot. Open one and draw on it right away: routes, arrows and notes. Save what you draw as a sketch, or share it with a link."
+          intro="Open a map to see extracts, spawns, keys and loot. Draw and share a route, or start a briefing with your quests."
           actions={
             <>
               <input
@@ -150,7 +153,20 @@ export function MapsHome({ children }: { children?: ReactNode }) {
               </Button>
             </>
           }
-        />
+        >
+          {sketchCount ? (
+            <a
+              href={`#${savedDocumentsId("sketch")}`}
+              className={cn(
+                "inline-flex min-h-10 items-center gap-1.5 self-start text-xs font-bold uppercase tracking-widest text-accent-hi underline-offset-2 hover:underline sm:hidden",
+                focusRing
+              )}
+            >
+              Your sketches ({sketchCount})
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ) : null}
+        </PageHeader>
 
         {actionError && (
           <p role="alert" className="border border-red-900/60 bg-base px-3 py-2 text-sm text-red-200">
@@ -168,12 +184,8 @@ export function MapsHome({ children }: { children?: ReactNode }) {
           </p>
         )}
 
-        <section aria-labelledby="maps-heading" className="flex flex-col gap-3">
-          <h2 id="maps-heading" className={SECTION_HEADING}>
-            Pick a map
-          </h2>
-          <MapLinks />
-        </section>
+        <MapLinks plans={account ? accountPlans(account) : plans} />
+        <KnightStrip layout="routes" />
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Link

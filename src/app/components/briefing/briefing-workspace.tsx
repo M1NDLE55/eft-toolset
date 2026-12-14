@@ -203,10 +203,13 @@ export function BriefingWorkspace({
   const closeRaid = endRaid ?? { note: "The briefing stays saved to come back to.", onClose: () => router.push(home.href) };
   const tabClass = (selected: boolean) =>
     cn(
-      "flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition-colors",
+      // A little shorter and tighter on a phone: more of the map, and more of each quest's name.
+      "flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition-colors max-sm:h-9 max-sm:gap-1.5 max-sm:px-2.5",
       selected ? "border-accent text-ink-title" : "border-transparent text-ink-mid hover:text-ink-strong",
       focusRing
     );
+  // A tab that's an icon on a phone still gets a finger-sized target.
+  const iconTab = "max-sm:min-w-10 max-sm:justify-center";
   // On the panel (split view on a wide screen) its open tab looks selected while the map is "active".
   const onPanel = (tab: Tab) => active === tab || (split && active === "map" && tab === openPanel);
   const onTop = (tab: Tab) => active === tab;
@@ -273,13 +276,13 @@ export function BriefingWorkspace({
             aria-selected={isSelected("items")}
             onClick={() => open("items")}
             title="Keys and items to bring"
-            className={tabClass(isSelected("items"))}
+            className={cn(tabClass(isSelected("items")), iconTab)}
           >
             <Package className="h-4 w-4" aria-hidden />
             <span className="sr-only">Items</span>
           </button>
           {!readOnly && (
-            <button type="button" onClick={() => setAdding(true)} title="Add a quest" className={cn(tabClass(false), "text-accent")}>
+            <button type="button" onClick={() => setAdding(true)} title="Add a quest" className={cn(tabClass(false), iconTab, "text-accent")}>
               <Plus className="h-4 w-4" aria-hidden />
               <span className="sr-only">Add a quest</span>
             </button>
@@ -311,7 +314,7 @@ export function BriefingWorkspace({
     <QuestTrackingProvider gameMode={gameMode}>
       <div className="flex h-[calc(100dvh-var(--shell-top))] min-h-[28rem] flex-col bg-well">
         <header className="flex shrink-0 flex-col border-b border-line bg-base">
-          <div className="flex min-h-12 items-center gap-1 px-1 sm:gap-2 sm:px-2">
+          <div className="flex min-h-10 items-center gap-1 px-1 sm:min-h-12 sm:gap-2 sm:px-2">
             <Link href={home.href} className={iconButton} title={home.label}>
               <ArrowLeft className="h-4 w-4" aria-hidden />
               <span className="sr-only">{home.label}</span>
@@ -356,8 +359,10 @@ export function BriefingWorkspace({
           </div>
           <div className={cn("flex items-end gap-1 px-1 sm:px-2", split && "lg:hidden")} role="tablist" aria-label="Briefing">
             {!split && layoutToggle}
-            <button type="button" role="tab" aria-selected={active === "map"} onClick={() => open("map")} className={cn(tabClass(active === "map"), split && "lg:hidden")}>
-              <MapIcon className="h-4 w-4" aria-hidden /> Map
+            <button type="button" role="tab" aria-selected={active === "map"} onClick={() => open("map")} className={cn(tabClass(active === "map"), iconTab, split && "lg:hidden")}>
+              <MapIcon className="h-4 w-4" aria-hidden />
+              {/* The icon alone on a phone, leaving the room to the quests' names. */}
+              <span className="max-sm:sr-only">Map</span>
             </button>
             {panelTabs(onTop)}
             {sketchButton && <div className="hidden shrink-0 items-center pb-1 lg:flex">{sketchButton}</div>}

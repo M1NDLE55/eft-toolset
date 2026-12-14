@@ -1,3 +1,4 @@
+import { MapDirectory } from "@/app/components/maps/map-card";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import Link from "@/app/lib/navigation/link";
 import { ClipboardList, Map as MapIcon } from "lucide-react";
@@ -9,7 +10,9 @@ import { formatRoubles, plural } from "@/app/lib/seo/format";
 import type { FaqEntry } from "@/app/lib/seo/item";
 import { mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { FaqSection } from "@/app/components/seo/faq-section";
-import { PAGE_COLUMN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
+import { PAGE_COLUMN, SECTION_HEADING } from "@/app/components/global/page-header";
+import { AboutHeader } from "@/app/components/quests/phone-about";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MapKeysView } from "@/app/components/reference/map-keys-view";
 
@@ -52,7 +55,8 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
   const { config, keys: loaded, otherMaps, questSlugs } = data;
   const faq = keysFaq(loaded);
   return (
-    <div className={PAGE_COLUMN}>
+    // A phone folds the intro behind "About" and keeps the two buttons on one row, so the keys start near the top.
+    <div className={cn(PAGE_COLUMN, "max-sm:gap-5")}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -61,59 +65,49 @@ export function MapKeysPage({ data }: { data: MapKeysPageData }) {
         ])}
       />
       <JsonLd data={faqPage(faq)} />
-      <PageHeader
+      <AboutHeader
+        label={`About ${config.name} keys`}
         eyebrow={
           <nav aria-label="Breadcrumb">
-            <Link href="/keys" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/keys" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center">
               Keys by map
             </Link>
           </nav>
         }
         title={`${config.name} keys`}
         actions={
-          <>
+          <div className="flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">
             <Button asChild variant="outline">
-              <Link href={mapQuestsPath(config.key)}>
+              <Link href={mapQuestsPath(config.key)} aria-label={`${config.name} quests`}>
                 <ClipboardList aria-hidden />
-                {config.name} quests
+                <span className="sm:hidden">Quests</span>
+                <span className="max-sm:hidden">{config.name} quests</span>
               </Link>
             </Button>
             <Button asChild>
-              <Link href={`/maps/${config.key}`}>
+              <Link href={`/maps/${config.key}`} aria-label="Interactive map">
                 <MapIcon aria-hidden />
-                Interactive map
+                <span className="sm:hidden">Map</span>
+                <span className="max-sm:hidden">Interactive map</span>
               </Link>
             </Button>
-          </>
+          </div>
         }
-        intro={
-          <>
-            Every key that opens a lock on {config.name}, with live buy and sell prices and the quests that need it. See
-            where each locked door is on the{" "}
-            <Link href={`/maps/${config.key}`} className="text-accent-hi underline underline-offset-2">
-              interactive {config.name} map
-            </Link>
-            . <ServerModeNote rendered={loaded.gameMode} />
-          </>
-        }
-      />
+      >
+        Every key that opens a lock on {config.name}, with live buy and sell prices and the quests that need it. See
+        where each locked door is on the{" "}
+        <Link href={`/maps/${config.key}`} className="text-accent-hi underline underline-offset-2">
+          interactive {config.name} map
+        </Link>
+        . <ServerModeNote rendered={loaded.gameMode} />
+      </AboutHeader>
       <MapKeysView gameMode={loaded.gameMode} map={loaded} questSlugs={questSlugs} />
       <FaqSection id="keys-faq" title={`${config.name} key questions`} entries={faq} />
       <nav aria-label="Keys on other maps" className="flex flex-col gap-2">
         <h2 className={SECTION_HEADING}>Keys on other maps</h2>
-        <ul className="flex flex-wrap gap-1.5">
-          {otherMaps.map((map) => (
-            <li key={map.key}>
-              <Link
-                href={`/keys/${map.key}`}
-                className="inline-flex items-center gap-1.5 border border-line-2 bg-panel px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
-              >
-                <span>{map.name} keys</span>
-                <span className="text-3xs tabular-nums text-ink-dim">{map.keys}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <MapDirectory entries={otherMaps.map((map) => ({
+          key: map.key, name: map.name, href: `/keys/${map.key}`, label: plural(map.keys, "key"),
+        }))} />
       </nav>
     </div>
   );

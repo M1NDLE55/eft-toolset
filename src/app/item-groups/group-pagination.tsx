@@ -25,20 +25,21 @@ export function GroupPagination({
   onSize: (size: GroupPageSize) => void;
 }) {
   return (
-    <nav aria-label="Group pages" className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-mid">
+    // One row on a phone: the label goes, the page count shortens to "2/5".
+    <nav aria-label="Group pages" className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-mid sm:gap-3">
       <p aria-live="polite" className="tabular-nums">
         {count === 0 ? "No items" : `${start + 1}–${end} of ${count}`}
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <label className="flex items-center gap-2">
-          <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Per page</span>
+          <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted max-sm:sr-only">Per page</span>
           <select
             value={size}
             onChange={(event) => {
               const next = Number(event.target.value);
               if (isGroupPageSize(next)) onSize(next);
             }}
-            className="h-9 border border-line-2 bg-panel px-2 text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+            className="h-10 border border-line-2 bg-panel px-2 text-base sm:h-9 sm:text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           >
             {GROUP_PAGE_SIZES.map((option) => (
               <option key={option} value={option}>
@@ -52,8 +53,13 @@ export function GroupPagination({
             <Button variant="outline" size="icon" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
               <ChevronLeft />
             </Button>
-            <span className="min-w-20 text-center tabular-nums">
-              Page {page} of {pages}
+            <span className="min-w-10 text-center tabular-nums sm:min-w-20">
+              <span className="sm:hidden" aria-hidden>
+                {page}/{pages}
+              </span>
+              <span className="max-sm:sr-only">
+                Page {page} of {pages}
+              </span>
             </span>
             <Button variant="outline" size="icon" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
               <ChevronRight />

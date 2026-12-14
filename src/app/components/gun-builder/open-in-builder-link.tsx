@@ -13,7 +13,8 @@ function extractPayload(href: string) {
   return new URLSearchParams(href.slice(hashIndex + 1)).get("b");
 }
 
-function withAutoOpen(href: string) {
+/** A builder share link that opens straight into the canvas when it loads in a new tab. */
+export function withAutoOpen(href: string) {
   const hashIndex = href.indexOf("#");
   const base = hashIndex === -1 ? href : href.slice(0, hashIndex);
   const hash = hashIndex === -1 ? "" : href.slice(hashIndex);

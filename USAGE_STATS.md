@@ -72,6 +72,8 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `sketch.host` | server | sharing | map id | A sketch is created in an account (a signed-in save or copy) |
 | `briefing.host` | server | sharing | map id | A briefing is created in an account (a signed-in save, or going live from this browser) |
 | `report.file` | server | sharing | | Shared content is reported (never the reason's text) |
+| `knight.feedback_up` | server | knight | | A Knight reply is rated helpful for the first time (a flip, a note or an undo isn't counted; the rating's snapshot is kept apart, see the disclaimer page) |
+| `knight.feedback_down` | server | knight | | A Knight reply is rated unhelpful for the first time (never the reason or note) |
 | `page.view` | web | site | route pattern | Each page navigation |
 | `page.error` | web | site | route pattern, error kind | A page fails: its error screen shows, it first tries once by itself to recover, or a part of it (the map) can't load. Or (kinds `stale_build` and `chunk_reload`) a page reloads by itself: from an earlier deploy onto the current one, or to fetch a code chunk that didn't download. Once per page load per URL and kind |
 | `build.create` | web | gun-builder | weapon id, game mode | A build is created from the weapon picker |
@@ -151,7 +153,8 @@ Sign-in nudge placements (`NUDGE_PLACEMENTS` in `catalog.ts`): `plan-share` (the
 live" box in the raid plan Share dialog), `builds-list`, `plans-list` and `groups-list` (the "Saved in
 this browser · Sign in…" line on the builds, raid plans and item groups lists), `quests` (the quest
 tracker's line), `group-share` (the sign-in gate in the item group Share dialog), `settings` (the
-account section's sign-in button) and `data` (the sign-in link on `/data`). A nudge's sign-in link
+account section's sign-in button), `data` (the sign-in link on `/data`) and `knight` (the "Sign in to
+talk to Knight" button on `/knight`, Knight's sign-in gate). A nudge's sign-in link
 passes its placement as `/auth/sign-in?placement=…`; anything outside the list is ignored. Nudges show
 only to signed-out visitors, so the three nudge events come from signed-out ids; the `account.sign_in`
 that follows tells how many of those clicks became sign-ins.

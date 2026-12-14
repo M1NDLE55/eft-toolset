@@ -10,6 +10,7 @@ export const PRERENDERED_PAGES = [
   "/credits",
   "/policies/disclaimer-and-use-policy",
   "/mcp",
+  "/knight",
   "/data",
   "/gun-builder",
   "/gun-builder/compare",

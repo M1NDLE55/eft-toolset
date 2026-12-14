@@ -377,6 +377,23 @@ export async function describeBuild(
   walk(build.root, []);
   const weapon = lookup.get(build.weaponId);
   const options = ammoOptions(build.root, lookup);
+  const conflicts = findConflicts(build.root, lookup).map((conflict) => ({
+    kind: conflict.kind,
+    part: `${itemName(lookup, conflict.source.node.itemId)} (${slotLabel(build.root, lookup, conflict.source.path) || "weapon"})`,
+    with:
+      conflict.kind === "item"
+        ? `${itemName(lookup, conflict.other.node.itemId)} (${slotLabel(build.root, lookup, conflict.other.path) || "weapon"})`
+        : `the occupied ${slotLabel(build.root, lookup, conflict.other.path)} slot`,
+  }));
+  const usable = usability(build, lookup, sources, limits, factory, bought);
+  // Two parts that can't be installed together: the game won't allow the build, and its stats
+  // count both parts, so they are wrong too.
+  const problems = conflicts.length
+    ? [
+        `Conflicting parts: ${conflicts.map((conflict) => `${conflict.part} conflicts with ${conflict.with}`).join("; ")}. The game won't allow this build, and its stats count both parts; remove one of each pair.`,
+        ...usable.problems,
+      ]
+    : usable.problems;
 
   let shareLink: string | null = null;
   let shareError: string | undefined;
@@ -408,20 +425,14 @@ export async function describeBuild(
           compatibleCount: options.ids.length,
           note: "No ammo loaded, so recoil leaves out the ammo's modifier. List rounds with get_ammo_options and load one with build.ammo or set_ammo.",
         },
-    ...usability(build, lookup, sources, limits, factory, bought),
+    ...usable,
+    problems,
     missingRequiredSlots: stats.missingRequired.map((missing) => ({
       slot: missing.label,
       slotPath: [...missing.parentPath, missing.slot.id],
       optionCount: missing.slot.allowedItemIds.length,
     })),
-    conflicts: findConflicts(build.root, lookup).map((conflict) => ({
-      kind: conflict.kind,
-      part: `${itemName(lookup, conflict.source.node.itemId)} (${slotLabel(build.root, lookup, conflict.source.path) || "weapon"})`,
-      with:
-        conflict.kind === "item"
-          ? `${itemName(lookup, conflict.other.node.itemId)} (${slotLabel(build.root, lookup, conflict.other.path) || "weapon"})`
-          : `the occupied ${slotLabel(build.root, lookup, conflict.other.path)} slot`,
-    })),
+    conflicts,
     parts,
     ...requiredTasksField(
       [

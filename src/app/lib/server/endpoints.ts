@@ -10,6 +10,8 @@ import { EDGE_TTL, EDGE_TTL_HEADER } from "./edge-cache";
 import { sharingEndpoint } from "@/app/lib/sharing/server/router";
 import { GET as marketHistoryGet } from "@/app/lib/prices/history-route";
 import { MARKET_HISTORY_PATH } from "@/app/lib/prices/market-history";
+import { deleteKnight, deleteKnightFeedback, getKnight, getKnightHistory, postKnightChat, postKnightConfirm, postKnightFeedback } from "@/app/lib/knight/routes";
+import { getKnightFeedbackList, KNIGHT_FEEDBACK_ADMIN_PATH, knightFeedbackItemEndpoint } from "@/app/lib/knight/feedback-admin-routes";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -25,8 +27,14 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "/auth/callback": { GET: authCallback },
   "/auth/dev-sign-in": { GET: devSignIn },
   "/api/usage": { POST: postUsage },
+  "/api/knight": { GET: getKnight, DELETE: deleteKnight },
+  "/api/knight/history": { GET: getKnightHistory },
+  "/api/knight/chat": { POST: postKnightChat },
+  "/api/knight/confirm": { POST: postKnightConfirm },
+  "/api/knight/feedback": { POST: postKnightFeedback, DELETE: deleteKnightFeedback },
   "/api/admin/stats": { GET: getAdminStats },
   "/api/admin/stats/daily": { GET: getDailyStats },
+  [KNIGHT_FEEDBACK_ADMIN_PATH]: { GET: getKnightFeedbackList },
   "/sitemap.xml": {
     GET: async () =>
       new Response(sitemapXml(await sitemap()), {
@@ -63,6 +71,8 @@ export function endpointFor(request: Request): Handler | undefined {
   if (routes) return routes[request.method] ?? (() => methodNotAllowed(Object.keys(routes)));
   const sharing = sharingEndpoint(request);
   if (sharing) return sharing;
+  const feedback = knightFeedbackItemEndpoint(request);
+  if (feedback) return feedback;
 
   if (pathname === PROTECTED_RESOURCE_PATH || pathname.startsWith(`${PROTECTED_RESOURCE_PATH}/`)) {
     if (request.method === "GET") return protectedResourceGet;

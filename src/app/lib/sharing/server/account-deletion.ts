@@ -1,4 +1,4 @@
-import { linkObject, moderationObject, planObject, userObject, type DurableBindings } from "@/app/lib/durable/access";
+import { knightFeedbackObject, linkObject, moderationObject, planObject, userObject, type DurableBindings } from "@/app/lib/durable/access";
 import { accountConfig, workosClient } from "@/app/lib/account/server";
 import { ownerDeparting } from "./plan-service";
 
@@ -10,7 +10,8 @@ import { ownerDeparting } from "./plan-service";
  * 3. Each owned plan passes to its next member, or is deleted if it has none.
  * 4. Each shared plan drops the user; their ops lose their author, the content stays.
  * 5. The WorkOS user is deleted, as before.
- * 6. Reports about their items close, and the object is wiped.
+ * 6. Reports about their items close.
+ * 7. Their Knight ratings sent for review are deleted (by the opaque owner token), and the object is wiped.
  */
 export async function runAccountDeletion(env: DurableBindings, userId: string): Promise<"done" | "pending"> {
   const user = userObject(env, userId);
@@ -44,6 +45,10 @@ export async function runAccountDeletion(env: DurableBindings, userId: string): 
     });
     await step("reports", async () => {
       await moderationObject(env).closeCasesFor("user", userId);
+    });
+    await step("knight_feedback", async () => {
+      const ownerToken = await user.readKnightFeedbackOwnerToken();
+      if (ownerToken) await knightFeedbackObject(env).deleteForOwner(ownerToken);
     });
   } catch (error) {
     console.error(JSON.stringify({ event: "account_deletion_retry", error: String(error) }));

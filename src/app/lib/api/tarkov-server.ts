@@ -413,6 +413,7 @@ export interface RawMap {
   name?: string;
   players?: string | null;
   raidDuration?: number | null;
+  coordinateToCardinalRotation?: number | null;
   extracts?: {
     id?: string;
     name?: string | null;
@@ -3464,6 +3465,7 @@ function projectMap(
     key,
     players: raw.players ?? null,
     raidDuration: finiteNumber(raw.raidDuration),
+    coordinateToCardinalRotation: finiteNumber(raw.coordinateToCardinalRotation),
     extracts: (raw.extracts ?? []).flatMap((extract) => {
       if (!extract.position || !extract.id) return [];
       return [
@@ -3623,6 +3625,14 @@ function projectBosses(
       const counts = escort.amount.map((amount) => (isRecord(amount) ? finiteNumber(amount.count) ?? 0 : 0));
       return total + Math.max(0, ...counts);
     }, 0);
+    const escortKinds: { mob: string; name: string }[] = [];
+    for (const escort of Array.isArray(boss.escorts) ? boss.escorts : []) {
+      if (!isRecord(escort) || typeof escort.mob !== "string" || !isShortString(escort.mob)) continue;
+      if (escortKinds.some((kind) => kind.mob === escort.mob)) continue;
+      const escortMob = mobs[escort.mob];
+      const escortName = isRecord(escortMob) && typeof escortMob.name === "string" ? escortMob.name : escort.mob;
+      escortKinds.push({ mob: escort.mob, name: readableMobName(translate(escortName, translations)) });
+    }
     const spawnTime = finiteNumber(boss.spawnTime);
     return [
       {
@@ -3630,6 +3640,7 @@ function projectBosses(
         spawnChance,
         locations,
         escorts,
+        ...(escortKinds.length ? { escortKinds } : {}),
         spawnTimeSeconds: spawnTime !== null && spawnTime >= 0 ? spawnTime : null,
         trigger: typeof boss.spawnTrigger === "string" && isShortString(boss.spawnTrigger) ? boss.spawnTrigger : null,
       },

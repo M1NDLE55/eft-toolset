@@ -21,7 +21,7 @@ import {
 } from "./auth";
 import type { RequestBudget } from "@/app/lib/api/rate-limit";
 import { chargeMcpBudget, type Payer } from "./budget";
-import type { ToolContext } from "./context";
+import { MCP_TOOL_DEADLINE_MS, signalWithDeadline, type ToolContext } from "./context";
 import { createEftMcpServer } from "./server";
 import { requestCountry, requestIdentity } from "@/app/lib/usage/record";
 
@@ -39,7 +39,7 @@ export interface McpHttpLimits {
 
 export const DEFAULT_MCP_LIMITS: McpHttpLimits = {
   maxRequestBytes: 1024 * 1024,
-  toolDeadlineMs: 40_000,
+  toolDeadlineMs: MCP_TOOL_DEADLINE_MS,
   maxConcurrentToolCalls: 6,
 };
 
@@ -172,7 +172,7 @@ export async function handleMcpPost(request: Request, limits: McpHttpLimits = DE
   const requestId = crypto.randomUUID().slice(0, 8);
   const toolContext: ToolContext = {
     origin: linkOrigin(request),
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(limits.toolDeadlineMs)]),
+    signal: signalWithDeadline(request.signal, limits.toolDeadlineMs),
     requestId,
     userId: payer.kind === "user" ? payer.subject : undefined,
     client: clientName(request, message),

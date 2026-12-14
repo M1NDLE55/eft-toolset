@@ -136,7 +136,7 @@ function TextureSample({ palette }: { palette: Palette }) {
     canvas.height = Math.round(112 * s);
     paintTexture(ctx, gradient, canvas.width, canvas.height, s);
   }, [gradient]);
-  return gradient ? <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden /> : null;
+  return gradient ? <canvas ref={ref} className="texture-canvas" data-painted aria-hidden /> : null;
 }
 
 /** A page in each background, in the chosen colours: a title, an intro line and two panels. */
@@ -144,7 +144,11 @@ function BackgroundPreview({ background, palette }: { background: Background; pa
   const glass = background === "glass";
   return (
     <span className="relative block aspect-[240/112] overflow-hidden bg-base">
-      {background === "glass" && <TextureSample palette={palette} />}
+      {glass && (
+        <span className="texture-sample absolute inset-0">
+          <TextureSample palette={palette} />
+        </span>
+      )}
       <span className={cn("absolute inset-x-[7%] bottom-0 top-[10%]", glass && "texture-glass-sample")}>
         <span className="absolute left-[6%] top-[9%] h-[9%] w-[34%] bg-ink-title" />
         <span className="absolute left-[6%] top-[23%] h-[5%] w-[52%] bg-ink-muted" />
@@ -179,19 +183,20 @@ function Option({ active, onChoose, preview, name, isDefault, description }: {
       aria-checked={active}
       onClick={onChoose}
       className={cn(
-        "flex flex-col gap-3 border bg-panel p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+        // A row with a small preview on phones, so the section isn't screens long; a card from sm up.
+        "flex flex-row items-center gap-3 border bg-panel p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:flex-col sm:items-stretch sm:p-3",
         active ? "border-accent" : "border-line enabled:hover:border-line-3"
       )}
     >
-      <span className="block overflow-hidden border border-line">{preview}</span>
-      <span className="flex items-start gap-3">
+      <span className="block w-24 shrink-0 overflow-hidden border border-line sm:w-auto">{preview}</span>
+      <span className="flex min-w-0 items-start gap-3">
         <Mark active={active} />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-strong">
             {name}
             {isDefault && <span className="border border-line-2 px-1.5 py-0.5 text-4xs text-ink-muted">Default</span>}
           </span>
-          <span className="text-sm text-ink-muted">{description}</span>
+          <span className="text-xs text-ink-muted sm:text-sm">{description}</span>
         </span>
       </span>
     </button>
@@ -257,23 +262,24 @@ function PaletteTile({ active, onChoose, name, isDefault, description, swatch, g
   );
 }
 
-function Group({ id, title, description, columns, error, children }: {
+function Group({ id, title, description, columns, error, className, children }: {
   id: string;
   title: string;
   description: string;
   columns: string;
   error: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", className)}>
       <div>
         <h3 id={id} className="text-3xs font-bold uppercase tracking-widest text-ink-low">
           {title}
         </h3>
         <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
       </div>
-      <div role="radiogroup" aria-labelledby={id} className={cn("grid grid-cols-1 gap-3", columns)}>
+      <div role="radiogroup" aria-labelledby={id} className={cn("grid grid-cols-1 gap-2 sm:gap-3", columns)}>
         {children}
       </div>
       {error && (
@@ -344,7 +350,7 @@ export function AppearanceSetting() {
       <Group
         id="appearance-background"
         title="Background"
-        description="What sits behind the page: the palette's own dark colour, or its bright gradient and texture."
+        description="Choose a solid background or a softly lit gradient in your palette’s colours."
         columns="sm:grid-cols-2"
         error={background.error}
       >
@@ -367,6 +373,8 @@ export function AppearanceSetting() {
         description="How wide pages run on a big screen. Tools that fill the screen, like maps and the build editor, always use all of it."
         columns="sm:grid-cols-2"
         error={width.error}
+        // Only matters on a big screen; a phone is always full width.
+        className="hidden sm:flex"
       >
         {WIDTHS.map((option) => (
           <Option

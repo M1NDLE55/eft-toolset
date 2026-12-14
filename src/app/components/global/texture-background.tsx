@@ -21,7 +21,11 @@ export function TextureBackground() {
   const background = useBackground();
   const gradient = hydrated && background === "glass" ? paletteGradient(palette) : undefined;
   // A new canvas per gradient: a canvas handed to a worker can't be taken back.
-  return gradient ? <TextureCanvas key={gradient.id} spec={gradient} /> : null;
+  return (
+    <div aria-hidden className="texture-backdrop">
+      {gradient && <TextureCanvas key={gradient.id} spec={gradient} />}
+    </div>
+  );
 }
 
 type Painter = { worker: Worker; offscreen: OffscreenCanvas | null; stop: number };

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CloudOff, LoaderCircle, Map as MapIcon, Trash2, Users } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
+import { accountPlans } from "@/app/lib/maps/plan-list";
+import { MapThumbnail } from "./map-card";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
 import type { LibraryView } from "@/app/lib/account-sync/account-library";
@@ -23,30 +25,10 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "nu
  */
 export function AccountPlanRows({ view, kind = "sketch" }: { view: LibraryView; kind?: DocumentKind }) {
   const [filter, setFilter] = useState<"all" | "owned" | "shared">("all");
-  const known = new Set(view.cachedPlans.map((plan) => plan.planId));
-  const rows = [
-    ...view.cachedPlans,
-    // Index entries not cached yet (they download in the background).
-    ...view.plans
-      .filter((plan) => plan.status === "active" && !known.has(plan.id))
-      .map((plan) => ({
-        planId: plan.id,
-        name: plan.name ?? "Untitled raid",
-        mapKey: plan.mapKey ?? "",
-        role: plan.role,
-        relation: plan.relation,
-        kind: "synced" as const,
-        queued: 0,
-        updatedAt: plan.updatedAt ?? plan.since,
-        counts: null,
-        documentKind: null,
-        quests: 0,
-      })),
-  ]
+  const rows = accountPlans(view)
     // Not cached yet, a document's kind is unknown: it lists with the sketches until it downloads.
     .filter((plan) => (plan.documentKind ?? "sketch") === kind)
-    .filter((plan) => filter === "all" || plan.relation === filter)
-    .sort((a, b) => b.updatedAt - a.updatedAt);
+    .filter((plan) => filter === "all" || plan.relation === filter);
   const shared = view.cachedPlans.some((plan) => plan.relation === "shared") || view.plans.some((plan) => plan.relation === "shared");
 
   return (
@@ -120,8 +102,9 @@ function AccountPlanRow({ plan, kind }: { plan: LibraryView["cachedPlans"][numbe
         href={documentPath(kind, plan.planId, true)}
         onPointerEnter={() => config && prefetchMap(config, gameMode)}
         onFocus={() => config && prefetchMap(config, gameMode)}
-        className={cn("group flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3 sm:px-4", focusRing)}
+        className={cn("group relative flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3", config && "sm:min-h-20 sm:pl-32", focusRing)}
       >
+        <MapThumbnail mapKey={plan.mapKey} className="absolute left-3 top-1/2 hidden -translate-y-1/2 sm:block" />
         <span className="flex items-center gap-2 truncate text-sm font-bold text-ink-strong group-hover:text-accent-hi">
           {plan.name || (kind === "raid" ? "Untitled raid" : "Untitled sketch")}
           {badge && <span className="border border-accent-line px-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi">{badge}</span>}

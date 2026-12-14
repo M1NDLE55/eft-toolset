@@ -1,81 +1,97 @@
 "use client";
 
 import Link from "@/app/lib/navigation/link";
-import { ChevronRight, Layers } from "lucide-react";
+import { Check } from "lucide-react";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import type { MapConfig } from "@/app/lib/maps/types";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
+import { useQuestSummary } from "@/app/lib/quests/summary";
+import { plural } from "@/app/lib/seo/format";
+import { briefingStartPath } from "@/app/lib/seo/map-quests";
+import { MODE_LABEL } from "@/components/game-mode/mode";
 import { useGameMode } from "@/components/game-mode/context";
 import { cn } from "@/lib/utils";
 import { focusRing } from "./ui";
+import { MapCardBody, mapCardClass } from "./map-card";
 
-const tileClass = cn(
-  "group flex min-h-16 items-center justify-between gap-2 border border-line-2 bg-base px-3 py-2.5 text-left transition-colors hover:border-accent hover:bg-accent-deep disabled:opacity-50",
-  focusRing
-);
+const gridClass = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,12em),1fr))] gap-3 text-xs";
 
-function levelLabel(config: MapConfig) {
-  const levels = config.floors.length + 1;
-  return `${levels} ${levels === 1 ? "level" : "levels"}`;
-}
-
-function TileBody({ config }: { config: MapConfig }) {
-  return (
-    <>
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="line-clamp-2 text-xs font-bold uppercase tracking-widest text-ink group-hover:text-accent-hi">
-          {config.name}
-        </span>
-        <span className="flex items-center gap-1.5 text-3xs uppercase tracking-widest text-ink-low">
-          <Layers className="h-3 w-3" aria-hidden />
-          {levelLabel(config)}
-        </span>
-      </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" aria-hidden />
-    </>
-  );
-}
-
-const gridClass = "grid grid-cols-2 gap-2 sm:grid-cols-3";
-
-export function MapPicker({ disabled, onPick }: { disabled?: boolean; onPick: (config: MapConfig) => void }) {
+export function MapPicker({ selected, available, onPick }: {
+  selected: string | null;
+  available?: ReadonlyMap<string, number>;
+  onPick: (config: MapConfig) => void;
+}) {
   const { gameMode } = useGameMode();
   return (
     <div role="group" aria-label="Choose a map" className={gridClass}>
-      {mapConfigs.map((config) => (
-        <button
-          key={config.key}
-          type="button"
-          disabled={disabled}
-          onClick={() => onPick(config)}
-          onPointerEnter={() => prefetchMap(config, gameMode)}
-          onFocus={() => prefetchMap(config, gameMode)}
-          className={tileClass}
-        >
-          <TileBody config={config} />
-        </button>
-      ))}
+      {mapConfigs.map((config) => {
+        const active = selected === config.key;
+        const count = available?.get(config.key) ?? 0;
+        return (
+          <button
+            key={config.key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onPick(config)}
+            onPointerEnter={() => prefetchMap(config, gameMode)}
+            onFocus={() => prefetchMap(config, gameMode)}
+            className={cn(mapCardClass, "border", active ? "border-accent ring-1 ring-accent" : "border-line-2 hover:border-accent")}
+          >
+            <MapCardBody config={config}>
+              {available ? `${plural(count, "quest")} available` : plural(config.floors.length + 1, "level")}
+            </MapCardBody>
+            {active && <Check className="absolute right-2 top-2 size-5 bg-accent p-0.5 text-on-accent" aria-hidden />}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-export function MapLinks() {
-  const { gameMode } = useGameMode();
+export function MapLinks({ plans }: { plans: readonly { mapKey: string }[] }) {
+  const { summary, gameMode, progress, error, retry } = useQuestSummary();
+  const counts = new Map<string, number>();
+  for (const plan of plans) counts.set(plan.mapKey, (counts.get(plan.mapKey) ?? 0) + 1);
+
   return (
-    <ul className={cn(gridClass, "lg:grid-cols-4")}>
-      {mapConfigs.map((config) => (
-        <li key={config.key} className="contents">
-          <Link
-            href={`/maps/${config.key}`}
-            onPointerEnter={() => prefetchMap(config, gameMode)}
-            onFocus={() => prefetchMap(config, gameMode)}
-            onTouchStart={() => prefetchMap(config, gameMode)}
-            className={tileClass}
-          >
-            <TileBody config={config} />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <section aria-labelledby="maps-heading" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="maps-heading" className="text-sm font-bold uppercase tracking-widest text-ink-title">Choose a map</h2>
+        {error ? (
+          <button type="button" onClick={retry} className="text-xs text-accent-hi">Retry loading quest counts</button>
+        ) : (
+          <Link href="/quests?view=available" className={cn("text-xs text-ink-muted hover:text-accent-hi", focusRing)}>{MODE_LABEL[gameMode]} · {progress.level ? `Lvl ${progress.level}` : "All levels"} · Available quests →</Link>
+        )}
+      </div>
+      <ul className={gridClass}>
+        {mapConfigs.map((config) => {
+          const count = counts.get(config.key) ?? 0;
+          const available = summary?.byMap.get(config.key) ?? 0;
+          return (
+            <li key={config.key} className="flex flex-col border border-line bg-panel">
+              <Link
+                href={`/maps/${config.key}`}
+                onPointerEnter={() => prefetchMap(config, gameMode)}
+                onFocus={() => prefetchMap(config, gameMode)}
+                onTouchStart={() => prefetchMap(config, gameMode)}
+                className={mapCardClass}
+              >
+                <MapCardBody config={config}>
+                  {plural(config.floors.length + 1, "level")}{count > 0 && ` · ${plural(count, "saved plan")}`}
+                </MapCardBody>
+              </Link>
+              <Link
+                href={briefingStartPath(config.key)}
+                aria-label={`Brief a raid on ${config.name}${summary ? `, ${plural(available, "available quest")}` : ""}`}
+                className={cn("flex min-h-10 flex-wrap items-center justify-between gap-1 px-2 py-2 hover:bg-raised", focusRing)}
+              >
+                {summary && <span className={available ? "text-ink-strong" : "text-ink-muted"}>{plural(available, "quest")}</span>}
+                <span className="ml-auto text-accent-hi">Brief →</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

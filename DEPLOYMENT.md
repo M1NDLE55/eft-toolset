@@ -41,6 +41,12 @@ www.eft-toolset.com from Vercel. DATA_ARCHITECTURE.md ("Platform") describes wha
   allowance of rows written and queries read, then billed per million (see USAGE_STATS.md).
 - **Durable Object `USAGE_SALT`** (class `UsageSaltDO`), created by the `usage-v1` migration on the
   next deploy; one instance holds the usage-stats keys.
+- **Durable Object `KNIGHT_FEEDBACK`** (class `KnightFeedbackDO`), created by the `knight-feedback-v1`
+  migration on the next deploy; one instance (named `knight-feedback`) keeps Knight's response
+  feedback: a redacted snapshot of each rated reply and the chat before it, under an opaque owner
+  token (no user id, name, email or IP). Rows are deleted 90 days after the rating (by the object's
+  alarm), on undo, or with the account; at most 100 per account and 10,000 in all. Nothing to set up;
+  snapshots are only kept while `KNIGHT_FEEDBACK_ADMIN_USER_IDS` (below) lists a reviewer.
 - **Observability**: Workers Logs are on (`observability.enabled`); the logs are the JSON lines the
   app writes (`mcp_tool_call`, `refresher_check`, `tarkov_data_evicted`).
 
@@ -66,6 +72,8 @@ Secrets, set with `wrangler secret put <name>` (never in the config):
 | `LINK_KEYS` | Signs share and invite link codes: `1:<random string of 32+ characters>`. To rotate, append `,2:<new secret>` and keep the old one while its links should work. Without it, making links answers 503 |
 | `ADMIN_TOKEN` | Optional: 32+ characters, the bearer token for `/admin/reports` (the report queue). Without it the admin routes are off |
 | `REPORT_WEBHOOK_URL` | Optional: a URL that gets a short alert (no content, no reporter) for each new report |
+| `OPENROUTER_API_KEY` | Optional: the OpenRouter API key Knight (the chat at `/api/knight`) calls the model with. Without it Knight is off: the chat says so and `POST /api/knight/chat` answers 503 |
+| `KNIGHT_FEEDBACK_ADMIN_USER_IDS` | Optional: WorkOS user ids (`user_…`) allowed to review Knight's response feedback at `/admin/knight-feedback`, comma separated. Separate from `STATS_ADMIN_USER_IDS` (no fallback). While it is empty the review page and its API answer 404, and 👍/👎 ratings are kept on the reply only, with no snapshot |
 
 Usage stats (all optional; each part stays off until its secrets exist; see USAGE_STATS.md):
 
@@ -77,6 +85,19 @@ Usage stats (all optional; each part stays off until its secrets exist; see USAG
 | `STATS_READ_TOKEN` | A random string of 32+ characters for `GET /api/admin/stats/daily` (bearer token) |
 
 They're secrets rather than `vars` so no ids or tokens sit in the repository.
+
+`KNIGHT_RATE_PER_MIN` (default 10) and `KNIGHT_DAILY_LIMIT` (default 100) are optional (`vars`): each
+signed-in user's Knight chat turns a minute and a UTC day. Starting a new chat doesn't reset the day's
+count, and a turn the model never answered is given back. Knight's tool calls also pay the user's
+MCP budget below.
+
+Knight also limits attempts across accounts. Each IPv4 address or IPv6 /64 gets 20 turns per
+minute and `KNIGHT_NETWORK_DAILY_LIMIT` (default 200) per UTC day. Missing trusted IPs share one
+bucket. The whole site gets 1,200 per minute and `KNIGHT_GLOBAL_DAILY_LIMIT` (default 50,000) per UTC
+day. Minute limits use refillable token buckets. Shared attempts count even on provider failure.
+Check shared-network traffic before tuning these optional vars. Use a dedicated OpenRouter key
+with a provider spending limit. A turn can require multiple model calls and retries.
+Keep WorkOS email verification and signup abuse controls enabled and monitor shared 429s.
 
 `MCP_USER_RATE_BURST` and `MCP_USER_RATE_PER_SECOND` are optional (`vars`). Upstash, `CLIENT_IP_HEADER`,
 `WARM_TARKOV_CACHE` and the Vercel variables are no longer used.

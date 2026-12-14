@@ -6,6 +6,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { AMMO_HUB_DESCRIPTION, AMMO_HUB_TITLE, bestByCaliber, type Caliber } from "@/app/lib/seo/ammo";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { PAGE_COLUMN, PageHeader } from "@/app/components/global/page-header";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
 
 export const ammoHubMetadata: Metadata = {
   title: AMMO_HUB_TITLE,
@@ -50,16 +51,28 @@ export function AmmoHub({ data: { gameMode, calibers } }: { data: AmmoHubData })
     },
   ];
   return (
-    <div className={PAGE_COLUMN}>
+    <div className={`${PAGE_COLUMN} max-sm:gap-5`}>
       <JsonLd data={breadcrumbList([{ name: "EFT Toolset", path: "/" }, { name: "Ammo chart", path: "/ammo" }])} />
       <JsonLd data={faqPage(faq)} />
       <PageHeader
+        className="max-sm:gap-2"
         title="Tarkov ammo chart"
         intro={
           <>
-            Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
-            damage, velocity, recoil and live trader or flea prices.{" "}
-            <ServerModeNote rendered={gameMode} />
+            {/* Phones get one short line so the rounds start on the first screen. */}
+            <span className="sm:hidden">Every Tarkov round by penetration, damage and live price. </span>
+            <span className="max-sm:hidden">
+              Search, filter and compare every Escape from Tarkov round by penetration, armor class effectiveness,
+              damage, velocity, recoil and live trader or flea prices.{" "}
+            </span>
+            <ServerModeNote rendered={gameMode} />{" "}
+            {/* Inline at the end of the intro rather than a row of its own, so a phone's rounds still start on the first screen. */}
+            <AskKnightLink
+              prompt="What ammo should I run for my trader level?"
+              label="Ask Knight what to run"
+              variant="subtle"
+              className="align-middle sm:min-h-0"
+            />
           </>
         }
       />

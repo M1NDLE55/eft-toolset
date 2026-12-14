@@ -1,0 +1,47 @@
+import { normalizeText } from "./normalize-text";
+
+/**
+ * A quest name as names are compared: case, accents, apostrophes and punctuation are ignored, and
+ * "Pt. 1", "pt1" and "p.1" read as "part 1", so "Chemical Part 1" is "Chemical - Part 1" exactly.
+ */
+export function questNameKey(value: string) {
+  return normalizeText(value)
+    .replace(/['’‘`´]/g, "")
+    .replace(/[-–\u2014:.,;"“”!?()[\]/\\#]+/g, " ")
+    .replace(/\b(?:pt|p)\s*(?=\d)/g, "part ")
+    .replace(/\bpart(?=\d)/g, "part ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Prefer exact names, then whole words ("Part 1" before "Part 10"), then substrings.
+ * Callers resolve ties by faction or map. Normalize each candidate just once. */
+export function questNameMatches<T extends { name: string }>(quests: readonly T[], wanted: string) {
+  const exact: T[] = [];
+  const whole: T[] = [];
+  const partial: T[] = [];
+  for (const quest of quests) {
+    const name = questNameKey(quest.name);
+    if (name === wanted) exact.push(quest);
+    else if (name.includes(wanted)) {
+      if (` ${name} `.includes(` ${wanted} `)) whole.push(quest);
+      else partial.push(quest);
+    }
+  }
+  return { exact: exact.length > 0, matches: exact.length ? exact : whole.length ? whole : partial };
+}
+
+export function questStem(word: string) {
+  if (word.length > 5 && word.endsWith("ing")) return word.slice(0, -3);
+  if (word.length > 4 && word.endsWith("ed")) return word.slice(0, -2);
+  return word;
+}
+
+/** Numeric tokens must match exactly, even when the rest of the name is approximate. */
+export function matchQuestStems(given: string[], words: string[]) {
+  return given.every((token) => words.some((word) => {
+    if (word === token) return true;
+    if (/^\d+$/.test(token) || /^\d+$/.test(word)) return false;
+    return Math.min(word.length, token.length) >= 4 && (word.startsWith(token) || token.startsWith(word));
+  }));
+}

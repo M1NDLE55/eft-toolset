@@ -3,6 +3,7 @@ import type { ModerationDO } from "./moderation-do";
 import type { PlanDO } from "./plan-do";
 import type { UserDO } from "./user-do";
 import type { DataRefreshDO } from "./data-refresh-do";
+import type { KnightFeedbackDO } from "./knight-feedback-do";
 
 /**
  * How the rest of the Worker reaches per-user, per-plan and per-link state. Users are named by
@@ -18,11 +19,18 @@ export interface DurableBindings {
   MODERATION: DurableObjectNamespace<ModerationDO>;
   /** The refreshers, one per game mode (data-refresh-do.ts). */
   DATA_REFRESH: DurableObjectNamespace<DataRefreshDO>;
+  /** Knight's response feedback for review: one object for the whole site (knight-feedback-do.ts). */
+  KNIGHT_FEEDBACK: DurableObjectNamespace<KnightFeedbackDO>;
 }
 
 /** The report queue: one object for the whole site. */
 export function moderationObject(env: Pick<DurableBindings, "MODERATION">) {
   return env.MODERATION.getByName("moderation") as unknown as Remote<ModerationDO>;
+}
+
+/** Knight's response feedback: one object for the whole site. */
+export function knightFeedbackObject(env: Pick<DurableBindings, "KNIGHT_FEEDBACK">) {
+  return env.KNIGHT_FEEDBACK.getByName("knight-feedback") as unknown as Remote<KnightFeedbackDO>;
 }
 
 /**

@@ -12,10 +12,19 @@ import type { MapConfig } from "@/app/lib/maps/types";
 import { indexCatalog, type CatalogIndex } from "@/app/lib/search/item-reference";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";
+import { readAccountQuestProgress } from "@/app/lib/quests/account-progress";
+import { platform } from "@/app/lib/server/platform";
 import { fuzzyBudget } from "./item-match";
 
 // Data loaders and links shared by the tool modules. Loaders read through the tool's reader
 // so cancellation and freshness tracking apply.
+
+/** Public tools omit personalization when signed out or when accounts are unavailable. */
+export function optionalProgress(context: ToolContext, gameMode: GameMode) {
+  if (!context.userId) return null;
+  const { durable } = platform();
+  return durable ? readAccountQuestProgress(durable, context.userId, gameMode) : null;
+}
 
 export async function loadCatalogIndex(read: Read, gameMode: GameMode): Promise<CatalogIndex> {
   return indexCatalog(await read(() => getItemCatalog(gameMode)));

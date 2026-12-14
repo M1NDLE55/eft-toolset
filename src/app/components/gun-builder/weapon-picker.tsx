@@ -22,6 +22,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { MOBILE_SHEET, skipAutoFocusOnTouch, useCoarsePointer } from "./mobile-sheet";
 
 const INTENT_DELAY_MS = 120;
 
@@ -30,12 +31,15 @@ export function NewBuildDialog({ trigger }: { trigger: ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="flex h-[min(88dvh,780px)] max-w-2xl flex-col gap-3 p-4 sm:p-5">
+      <DialogContent
+        onOpenAutoFocus={skipAutoFocusOnTouch}
+        className={cn("flex h-[min(88dvh,780px)] max-w-2xl flex-col gap-2 p-3 sm:gap-3 sm:p-5", MOBILE_SHEET)}
+      >
         <DialogHeader className="pr-8 text-left">
           <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             New build
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="max-sm:text-xs">
             Pick a weapon. Start from its factory configuration or from the bare receiver.
           </DialogDescription>
         </DialogHeader>
@@ -54,6 +58,8 @@ function WeaponPicker() {
   const [creating, setCreating] = useState<string | null>(null);
   const [createError, setCreateError] = useState("");
   const intent = useRef<number | undefined>(undefined);
+  // On touch devices the keyboard would cover the weapon list straight away: wait for a tap instead.
+  const coarse = useCoarsePointer();
 
   const phrase = search.trim().toLowerCase();
   const filtered = phrase
@@ -104,7 +110,7 @@ function WeaponPicker() {
             }}
             placeholder="Search weapons"
             aria-label="Search weapons"
-            autoFocus
+            autoFocus={!coarse}
           />
         </div>
         <Input
@@ -147,27 +153,27 @@ function WeaponPicker() {
           return (
             <li
               key={gun.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-raised-2 px-3 py-2.5 first:border-t-0 sm:flex-nowrap sm:py-2"
+              className="flex items-center gap-x-2.5 border-t border-raised-2 px-2.5 py-2 first:border-t-0 sm:gap-x-3 sm:px-3"
               onPointerEnter={() => prefetch(gun, INTENT_DELAY_MS)}
               onPointerLeave={() => window.clearTimeout(intent.current)}
             >
-              <span className="flex h-10 w-16 shrink-0 items-center justify-center bg-well sm:h-12 sm:w-20">
+              <span className="flex h-9 w-14 shrink-0 items-center justify-center bg-well sm:h-12 sm:w-20">
                 {gun.gridImageLink && (
                   <Image src={gun.gridImageLink} alt="" width={80} height={48} className="h-full w-full object-contain p-0.5" />
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink-strong sm:truncate">{gun.name}</span>
+                <span className="block truncate text-sm font-semibold leading-snug text-ink-strong" title={gun.name}>{gun.name}</span>
                 <span className="block truncate text-xs text-ink-muted">{gun.shortName}</span>
               </span>
-              <span className="grid basis-full grid-cols-2 gap-2 sm:flex sm:basis-auto sm:gap-1.5">
+              <span className="flex shrink-0 gap-1.5">
                 {gun.defaultPresetId && (
                   <Button
                     size="sm"
                     disabled={Boolean(creating)}
                     onFocus={() => prefetch(gun, 0)}
                     onClick={() => create(gun, true)}
-                    className="h-10 sm:h-9 sm:min-w-24"
+                    className="h-9 px-2 max-sm:tracking-wide sm:min-w-24 sm:px-3"
                     aria-label={`Create ${gun.shortName} from factory preset`}
                   >
                     {busy && creating?.endsWith("factory") ? <LoaderCircle className="animate-spin" /> : null}
@@ -179,7 +185,7 @@ function WeaponPicker() {
                   variant="outline"
                   disabled={Boolean(creating)}
                   onClick={() => create(gun, false)}
-                  className={cn("h-10 sm:h-9 sm:min-w-24", !gun.defaultPresetId && "col-span-2")}
+                  className="h-9 px-2 max-sm:tracking-wide sm:min-w-24 sm:px-3"
                   aria-label={`Create empty ${gun.shortName} build`}
                 >
                   {busy && creating?.endsWith("empty") ? <LoaderCircle className="animate-spin" /> : null}

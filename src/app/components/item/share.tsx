@@ -29,7 +29,7 @@ export default function Share({ title }: { title: string }) {
       onClick={handleShare}
       aria-live="polite"
       aria-label={status === "idle" ? "Share this item" : undefined}
-      className="flex h-9 shrink-0 items-center gap-1.5 border border-line-2 px-2.5 text-2xs font-bold uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
+      className="flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 border sm:h-9 sm:min-w-0 border-line-2 px-2.5 text-2xs font-bold uppercase tracking-widest text-ink-soft transition-colors hover:border-accent hover:text-ink-title"
     >
       {status === "copied" ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
       <span className={status === "idle" ? "hidden sm:inline" : undefined}>

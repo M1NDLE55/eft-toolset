@@ -128,8 +128,8 @@ export function ProgressSettings({
       </section>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {[
-          ["Completed", hydrated ? `${progress.completed.length} / ${total}` : "—"],
-          ["Objectives done", hydrated ? String(progress.objectives.length) : "—"],
+          ["Completed", hydrated ? `${progress.completed.length} / ${total}` : "-"],
+          ["Objectives done", hydrated ? String(progress.objectives.length) : "-"],
         ].map(([label, value]) => (
           <div key={label} className={`${panel} flex flex-col gap-0.5 p-3`}>
             <dt className="text-3xs font-bold uppercase tracking-widest text-ink-low">{label}</dt>

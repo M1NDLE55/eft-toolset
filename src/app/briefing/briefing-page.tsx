@@ -1,12 +1,12 @@
+import { MapDirectory } from "@/app/components/maps/map-card";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { BriefingHome } from "@/app/components/briefing/briefing-home";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { JsonLd, faqPage, webApplication } from "@/app/components/seo/json-ld";
 import { BRIEFING_DESCRIPTION, BRIEFING_TITLE } from "@/app/lib/seo/site-copy";
-import Link from "@/app/lib/navigation/link";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { mapQuestsPath } from "@/app/lib/seo/map-quests";
-import { chip, heading } from "@/app/components/quests/quest-bits";
+import { heading } from "@/app/components/quests/quest-bits";
 
 export const BRIEFING_PAGE_METADATA: Metadata = {
   title: BRIEFING_TITLE,
@@ -56,15 +56,9 @@ export function BriefingPage() {
             anyone who wants to read a map's quests before picking. */}
         <nav aria-label="Quests by map" className="flex flex-col gap-2">
           <h2 className={heading}>Quests by map</h2>
-          <ul className="flex flex-wrap gap-2">
-            {mapConfigs.map((map) => (
-              <li key={map.key}>
-                <Link href={mapQuestsPath(map.key)} className={chip}>
-                  {map.name} quests
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MapDirectory entries={mapConfigs.map((map) => ({
+            key: map.key, name: map.name, href: mapQuestsPath(map.key), label: "View quests",
+          }))} />
         </nav>
         <FaqSection id="briefing-faq" title="Raid Briefing questions" entries={FAQ} />
       </BriefingHome>

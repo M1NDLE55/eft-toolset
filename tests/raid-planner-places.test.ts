@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { stripPlaceAnnotation } from "@/app/lib/maps/place-label";
 import {
   findPlace,
   isInArea,
@@ -163,6 +164,20 @@ describe("place names", () => {
   it("names the level of a nearby place off the ground floor", () => {
     expect(nearestPlace(places, { x: 181, z: 185 }, customs)).toBe("Dorm room 314 marked key (door lock, 1 m, 3rd Floor)");
     expect(nearestPlace(places, { x: -20, z: 131 }, customs)).toBe("Smugglers' Boat (pmc extract, 1 m)");
+  });
+
+  it("takes back the labels the plan tools return, with their (kind, distance) notes", () => {
+    for (const point of [{ x: 181, z: 185 }, { x: -20, z: 131 }]) {
+      const label = nearestPlace(places, point, customs)!;
+      const result = matchPlace(places, label);
+      expect(result, label).toMatchObject({ match: "exact" });
+      expect(label.startsWith("error" in result ? "" : result.place.name)).toBe(true);
+    }
+    expect(resolve("Crossroads (pmc extract)")).toBe("Crossroads (pmc extract) exact");
+    expect(resolve("Smugglers' Boat (area, 0 m)")).toBe("Smugglers' Boat (pmc extract) exact");
+    expect(stripPlaceAnnotation("Dorms (landmark, 45 m)")).toBe("Dorms");
+    expect(stripPlaceAnnotation("Old Gas Station")).toBe("Old Gas Station");
+    expect(stripPlaceAnnotation("(area, 0 m)")).toBe("(area, 0 m)");
   });
 });
 

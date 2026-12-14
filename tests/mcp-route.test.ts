@@ -5,6 +5,7 @@ import { mcpPost as POST } from "./mcp-post";
 import { consumeRequestBudget, resetRequestBudgets } from "@/app/lib/api/rate-limit";
 import { clearTarkovResourceCache } from "@/app/lib/api/tarkov-server";
 import { DEFAULT_MCP_LIMITS } from "@/app/lib/mcp/http";
+import { READ_TOOLS } from "@/app/lib/mcp/action-policy";
 import { MCP_TOOL_NAMES, SIGN_IN_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { parseSharedBuildInput } from "@/app/lib/builds/share-import";
 import { decodePlanSharePayload } from "@/app/lib/maps/share";
@@ -112,13 +113,35 @@ describe("MCP endpoint", () => {
       (tool) => tool.name
     );
     expect(names.toSorted()).toEqual(MCP_TOOL_NAMES.toSorted());
+    // The Read labels on /mcp must agree with the signed-in client listing.
+    expect(body.result.tools.filter((tool: { annotations: { readOnlyHint: boolean } }) => tool.annotations.readOnlyHint)
+      .map((tool: { name: string }) => tool.name).toSorted()).toEqual(READ_TOOLS.toSorted());
     // Signed out, the tools that need an account aren't listed.
     const signedOut = await rpc("tools/list");
     expect(signedOut.body.result.tools.map((tool: { name: string }) => tool.name).toSorted()).toEqual(
       MCP_TOOL_NAMES.filter((name) => !SIGN_IN_TOOL_NAMES.has(name)).toSorted()
     );
-    // The account tools that change something; every other tool only reads.
-    const writes = ["save_to_library", "delete_from_library", "share_link", "revoke_link", "copy_from_link", "join_raid_plan", "edit_raid_plan", "manage_raid_plan", "report_content"];
+    for (const tool of signedOut.body.result.tools) expect(tool.annotations.readOnlyHint, tool.name).toBe(true);
+    // Include optional saves, even when the default call only reads.
+    const writes = [
+      "create_raid_plan",
+      "evaluate_build",
+      "modify_build",
+      "optimize_build",
+      "save_to_library",
+      "delete_from_library",
+      "share_link",
+      "revoke_link",
+      "copy_from_link",
+      "join_raid_plan",
+      "edit_raid_plan",
+      "manage_raid_plan",
+      "report_content",
+      "set_allow_copy",
+      "duplicate_raid_plan",
+      "update_quest_progress",
+      "reset_quest_progress",
+    ];
     for (const tool of body.result.tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(!writes.includes(tool.name));
       if (!writes.includes(tool.name)) expect(tool.annotations?.idempotentHint, tool.name).toBe(!tool.name.startsWith("create_"));
@@ -738,6 +761,8 @@ describe("MCP endpoint", () => {
     expect(missingSlot.text).toContain("Slots in this build: Magazine; Receiver; Receiver / Scope (empty); Receiver / Rear sight");
 
     const ammo = await call("get_ammo_options", { build: full });
+    // The weapon's calibre and its /ammo/<calibre> page, as src/routes/ammo/$caliber.tsx serves it.
+    expect(ammo.data).toMatchObject({ caliber: "5.56x45mm NATO", ammoPageUrl: "http://localhost/ammo/5-56x45mm-nato" });
     expect(ammo.data.ammo[0]).toMatchObject({
       name: "Test SSA AP",
       caliber: "5.56x45mm NATO",
@@ -751,6 +776,7 @@ describe("MCP endpoint", () => {
     expect(loaded.data.ammo).toMatchObject({ name: "Test Ammo", fits: true });
     const weapon = await call("get_weapon", { weapon: "carbine", priceSources: { traders: false } });
     expect(weapon.data.caliber).toBe("5.56x45mm NATO");
+    expect(weapon.data.ammoPageUrl).toBe("http://localhost/ammo/5-56x45mm-nato");
     expect(weapon.data.baseStats).toMatchObject({
       priceRUB: null,
       priceNote: "Can't be bought: trader prices are turned off, and it has no flea price.",
@@ -1110,7 +1136,8 @@ describe("MCP endpoint", () => {
 
     const details = await call("get_map_details", { map: "Factory", sections: ["extracts", "locks"] });
     expect(details.data).toMatchObject({ players: "5-6", raidDurationMinutes: 20 });
-    expect(details.data.extracts[0]).toEqual({ name: "Gate", faction: "pmc", x: 1, z: 3, y: 2, level: "Ground" });
+    // availability is read from the data for extracts extract-rules.ts doesn't list; side is where on the map it is.
+    expect(details.data.extracts[0]).toEqual({ name: "Gate", faction: "pmc", availability: "always", side: "centre", x: 1, z: 3, y: 2, level: "Ground" });
     expect(details.data.locks[0]).toMatchObject({ key: "Test Key", keyUrl: "http://localhost/item/test-key" });
     expect(details.data.layers[0].options[0]).toEqual({ id: "extracts:pmc", label: "PMC", count: 2 });
 
@@ -1171,6 +1198,7 @@ describe("MCP endpoint", () => {
           { name: "Dorms", chance: 0.5 },
         ],
         escorts: 4,
+        escortNames: ["Follower bully"],
       },
     ]);
     expect(details.data.spawnZones).toContainEqual({

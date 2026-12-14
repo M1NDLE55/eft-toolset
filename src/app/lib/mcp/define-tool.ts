@@ -19,7 +19,7 @@ export type DefineTool = <Args extends z.ZodRawShape, Out extends z.ZodObject>(
 
 /**
  * Returns a function that registers a catalogued tool: its title and description come from
- * the catalog, it is read-only and idempotent unless its annotations say otherwise, and its
+ * the catalog, optional account saves count as writes when signed in, and its
  * body runs through runTool. TypeScript checks the body's result against the tool's output
  * schema, and tools/call (tool-list.ts) checks it again at runtime. Registering with the SDK too
  * keeps its capabilities and bookkeeping; tool-list.ts answers tools/list and tools/call.
@@ -39,7 +39,10 @@ export function toolDefiner(server: McpServer, context: ToolContext): DefineTool
         (read, noteSubject) => body(args, { read, noteSubject })
       );
     const info = toolInfo(name);
-    const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: true, ...config.annotations };
+    // Clients decide whether to ask for approval before they know the arguments.
+    // Signed-out listings omit both save inputs.
+    const canSave = context.userId !== undefined && ("save" in config.inputSchema || "saveTo" in config.inputSchema);
+    const annotations = { readOnlyHint: !canSave, idempotentHint: !canSave, openWorldHint: true, ...config.annotations };
     server.registerTool(
       name,
       { ...info, inputSchema, outputSchema: config.outputSchema, annotations },

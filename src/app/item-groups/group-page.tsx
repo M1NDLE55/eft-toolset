@@ -161,7 +161,7 @@ export function GroupPage() {
     <div className="flex w-full max-w-[min(56rem,var(--page-width))] min-w-0 flex-col gap-4">
       <Link
         href="/item-groups"
-        className="inline-flex w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink"
+        className="inline-flex w-fit items-center gap-1 text-2xs font-bold uppercase tracking-widest text-ink-muted hover:text-ink max-sm:-my-2 max-sm:min-h-10"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> All groups
       </Link>
@@ -187,8 +187,9 @@ export function GroupPage() {
         <ShareGroup name={group.name} />
         <ConfirmDialog
           trigger={
-            <Button variant="outline" className="text-red-300 hover:text-red-200">
-              <Trash2 /> Delete
+            // Icon only on phones, so the actions stay on one line beside each other.
+            <Button variant="outline" aria-label="Delete group" className="text-red-300 hover:text-red-200 max-sm:w-10 max-sm:px-0">
+              <Trash2 /> <span className="max-sm:hidden">Delete</span>
             </Button>
           }
           title={`Delete “${group.name}”?`}
@@ -278,7 +279,7 @@ export function GroupPage() {
                       );
                     }}
                     className={cn(
-                      "flex h-9 items-center gap-1 px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors",
+                      "flex h-10 items-center gap-1 px-2.5 text-3xs sm:h-9 font-bold uppercase tracking-widest transition-colors",
                       active ? "bg-accent-wash text-ink-title" : "text-ink-muted hover:text-ink"
                     )}
                   >
@@ -294,7 +295,8 @@ export function GroupPage() {
 
           <ul className="border border-line bg-panel">
             {pageRows.map((row) => (
-              <li key={row.name} className="flex items-center gap-3 border-t border-line px-3 py-2 first:border-t-0">
+              // On phones the whole row opens the item (the link's ::after covers it), not just its name.
+              <li key={row.name} className="relative flex items-center gap-3 border-t border-line px-3 py-2 first:border-t-0">
                 {row.image ? (
                   <Image src={row.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 bg-raised object-contain" />
                 ) : (
@@ -303,7 +305,7 @@ export function GroupPage() {
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
                   <ItemRundownLink
                     item={{ name: row.name, normalizedName: row.slug }}
-                    className="min-w-0 flex-1 truncate text-sm text-ink-strong hover:text-ink-title hover:underline"
+                    className="min-w-0 flex-1 truncate text-sm text-ink-strong hover:text-ink-title hover:underline max-sm:after:absolute max-sm:after:inset-0"
                   >
                     {row.name}
                   </ItemRundownLink>
@@ -343,7 +345,7 @@ export function GroupPage() {
                   type="button"
                   aria-label={`Remove ${row.name}`}
                   onClick={() => run(() => removeGroupItem(group.name, row.name))}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center text-ink-low transition-colors hover:text-red-300"
+                  className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center text-ink-low transition-colors hover:text-red-300"
                 >
                   <X className="h-4 w-4" />
                 </button>

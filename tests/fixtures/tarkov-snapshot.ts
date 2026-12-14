@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+import { vi } from "vitest";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { brotliCompressSync } from "node:zlib";
+import { join, resolve } from "node:path";
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov-snapshot";
 
 export const SNAPSHOT_RESOURCES = [
@@ -35,4 +37,17 @@ export async function writeTarkovSnapshot(fixtures: Record<string, unknown>, age
   await writeFile(join(dir, "manifest.json"), JSON.stringify({ version: 1, builtAt: Date.now() - ageMs, resources }));
   setTarkovSnapshotDirForTests(dir);
   return dir;
+}
+
+/** Serve bundled data in place of upstream requests. */
+export function serveBundledSnapshot() {
+  const dir = resolve("data/tarkov");
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const [gameMode, resource] = new URL(String(input)).pathname.split("/").filter(Boolean);
+    try {
+      return new Response(brotliDecompressSync(readFileSync(join(dir, gameMode, `${resource}.json.br`))), { status: 200 });
+    } catch {
+      return new Response("missing", { status: 404 });
+    }
+  });
 }

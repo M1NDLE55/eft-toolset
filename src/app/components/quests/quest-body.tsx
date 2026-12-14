@@ -6,6 +6,8 @@ import { ItemRundownQuest } from "@/app/components/item/rundown/rundown-link";
 import { chip, heading, panel } from "@/app/components/quests/quest-bits";
 import { ObjectiveChecklist, QuestCompletePanel, QuestRefLink, QuestTrackingProvider } from "@/app/components/quests/quest-tracker";
 import { WikiImageStrip } from "@/app/components/quests/wiki-images";
+import { PhoneClosedDetails } from "@/app/components/quests/phone-details";
+import { cn } from "@/lib/utils";
 import { WikiCredit, WikiSections } from "@/app/components/wiki/wiki-text";
 import { ANY_MAP, mapLabels, questName, requirementLabel } from "@/app/lib/quests/display";
 import { moneyLabel } from "@/app/lib/quests/shopping-list";
@@ -33,18 +35,19 @@ interface SectionProps {
   aside?: ReactNode;
   /** Fold it away under its heading, starting open or closed (a Disclosure). */
   fold?: "open" | "closed";
+  className?: string;
 }
 
-function Section({ id, title, level, children, aside, fold }: SectionProps) {
+function Section({ id, title, level, children, aside, fold, className }: SectionProps) {
   if (fold) {
     return (
-      <Disclosure id={id} title={title} level={level} aside={aside} open={fold === "open"}>
+      <Disclosure id={id} title={title} level={level} aside={aside} open={fold === "open"} className={className}>
         {children}
       </Disclosure>
     );
   }
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
+    <section aria-labelledby={id} className={cn("flex flex-col gap-2", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <Heading level={level} id={id} className={heading}>
           {title}
@@ -56,11 +59,24 @@ function Section({ id, title, level, children, aside, fold }: SectionProps) {
   );
 }
 
-/** A section that folds away under its heading; its content stays in the page while closed. */
-function Disclosure({ id, title, level, open, aside, children }: Omit<SectionProps, "fold"> & { open?: boolean }) {
-  return (
-    <details open={open} className="group flex flex-col">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+/**
+ * A section that folds away under its heading; its content stays in the page while closed.
+ * `phoneClosed` starts it open but closes it on a phone, once the page has loaded.
+ */
+function Disclosure({
+  id,
+  title,
+  level,
+  open,
+  aside,
+  children,
+  className,
+  phoneClosed,
+}: Omit<SectionProps, "fold"> & { open?: boolean; phoneClosed?: boolean }) {
+  const classes = cn("group flex flex-col", className);
+  const body = (
+    <>
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-accent max-sm:min-h-10 [&::-webkit-details-marker]:hidden">
         <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         <Heading level={level} id={id} className={heading}>
           {title}
@@ -68,6 +84,13 @@ function Disclosure({ id, title, level, open, aside, children }: Omit<SectionPro
         {aside && <span className="ml-auto">{aside}</span>}
       </summary>
       <div className="mt-2 flex flex-col gap-2">{children}</div>
+    </>
+  );
+  return phoneClosed ? (
+    <PhoneClosedDetails className={classes}>{body}</PhoneClosedDetails>
+  ) : (
+    <details open={open} className={classes}>
+      {body}
     </details>
   );
 }
@@ -308,7 +331,7 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
   return (
     <>
       {!briefing && (
-        <Disclosure id={id("summary")} title="Quest summary" level={level} open>
+        <Disclosure id={id("summary")} title="Quest summary" level={level} phoneClosed>
           <div className={`${panel} flex flex-col gap-2 p-4 text-sm leading-relaxed text-ink`}>
             {summary.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -320,7 +343,8 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
       <ItemRundownQuest quest={{ name: quest.name, trader: quest.trader, faction: quest.faction }}>
         <QuestTrackingProvider gameMode={detail.gameMode}>
           {/* A raid briefing marks its quests complete when the raid ends (src/app/components/briefing/end-raid.tsx). */}
-          {!briefing && <QuestCompletePanel quest={self} names={detail.quests} />}
+          {/* On a phone the quest page puts the objectives, then this, straight under its header (the CSS orders). */}
+          {!briefing && <QuestCompletePanel quest={self} names={detail.quests} className="max-sm:-order-1" />}
           {!briefing && buildPage && (
             <Link
               href={buildPage}
@@ -345,6 +369,7 @@ export function QuestBody({ detail, wiki, buildPage, level = 2, idPrefix = "", l
             title="Objectives"
             level={level}
             fold={fold}
+            className={briefing ? undefined : "max-sm:-order-2"}
             aside={
               briefing &&
               buildPage && (

@@ -22,6 +22,13 @@ export function liveModeNote(
 }
 
 const SEARCH_SIZES = {
+  // Keep the phone input at 16px to avoid Safari zoom, with a full-height clear target.
+  touch: {
+    icon: "left-3 h-4 w-4",
+    input: "h-10 pl-9 pr-11 text-base sm:pr-8 sm:text-sm max-sm:[&::-webkit-search-cancel-button]:appearance-none",
+    clear: "right-0 flex size-10 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:right-2 sm:size-auto sm:p-1",
+    x: "h-4 w-4 sm:h-3.5 sm:w-3.5",
+  },
   md: { icon: "left-3 h-4 w-4", input: "h-10 pl-9 pr-8 text-sm", clear: "right-2 p-1", x: "h-3.5 w-3.5" },
   sm: { icon: "left-2.5 h-3.5 w-3.5", input: "h-8 pl-8 pr-7 text-xs", clear: "right-1.5 p-0.5", x: "h-3 w-3" },
 };
@@ -55,6 +62,7 @@ export function FilterSearchInput({
       <Search aria-hidden className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink-dim", sizes.icon)} />
       <input
         type="search"
+        enterKeyHint="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
@@ -71,7 +79,7 @@ export function FilterSearchInput({
           aria-label={clearLabel}
           className={cn("absolute top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink", sizes.clear)}
         >
-          <X className={sizes.x} />
+          <X className={sizes.x} aria-hidden />
         </button>
       )}
     </label>
@@ -197,9 +205,13 @@ export function SortHeader<K extends string>({
 /** The sort strip above a table's stacked mobile cards. */
 export function MobileSortBar<K extends string>({
   options,
+  label,
+  size = "sm",
   sort,
   onSort,
 }: {
+  label: string;
+  size?: "sm" | "touch";
   options: { key: K; label: string }[];
   sort: SortState<K>;
   onSort: (key: K) => void;
@@ -207,21 +219,23 @@ export function MobileSortBar<K extends string>({
   return (
     <div className="flex items-center justify-between gap-2 border-b border-line bg-raised px-3 py-1.5">
       <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Sort</span>
-      <div className="flex items-center gap-1">
+      <div role="group" aria-label={label} className="flex items-center gap-1">
         {options.map((option) => {
           const active = sort.key === option.key;
           return (
             <button
               key={option.key}
               type="button"
+              aria-pressed={active}
               onClick={() => onSort(option.key)}
               className={cn(
-                "inline-flex h-7 items-center gap-0.5 border px-2 text-3xs font-bold uppercase tracking-wider",
+                "inline-flex items-center gap-0.5 border font-bold uppercase tracking-wider",
+                size === "touch" ? "min-h-10 px-2.5 text-2xs" : "h-7 px-2 text-3xs",
                 active ? "border-accent bg-accent-wash text-accent-hi" : "border-line-2 text-ink-muted"
               )}
             >
               {option.label}
-              {active && <SortArrow descending={sort.descending} className="h-2.5 w-2.5" />}
+              {active && <SortArrow descending={sort.descending} className={size === "touch" ? "size-3" : "size-2.5"} />}
             </button>
           );
         })}

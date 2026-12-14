@@ -268,7 +268,7 @@ function DisplayNameField() {
         Display name, shown to people on plans you share. Your email is never shown.
       </label>
       <div className="flex gap-2">
-        <Input id="display-name" value={current} maxLength={32} onChange={(event) => setValue(event.target.value)} className="max-w-xs" />
+        <Input id="display-name" value={current} maxLength={32} onChange={(event) => setValue(event.target.value)} className="max-w-xs text-base sm:text-sm" />
         <Button type="submit" variant="outline" disabled={current.trim().length < 2 || current === view.displayName}>
           Save
         </Button>

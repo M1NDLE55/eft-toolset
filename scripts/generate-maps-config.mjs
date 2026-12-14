@@ -133,7 +133,7 @@ for (const entry of source) {
 
   const name = DISPLAY_NAMES[interactive.key];
   if (!name) {
-    console.warn(`Skipping unknown map "${interactive.key}" — add a display name.`);
+    console.warn(`Skipping unknown map "${interactive.key}". Add a display name.`);
     continue;
   }
 
@@ -147,7 +147,7 @@ for (const entry of source) {
       : "svg";
 
   if (strategy === "svg" && !interactive.svgPath) {
-    console.warn(`Skipping "${interactive.key}" — no usable tile or svg imagery.`);
+    console.warn(`Skipping "${interactive.key}" (no usable tile or svg imagery).`);
     continue;
   }
 

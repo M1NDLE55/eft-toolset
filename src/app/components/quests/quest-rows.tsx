@@ -37,12 +37,23 @@ function QuestRow({
   ].filter(Boolean);
   const reason = status?.state === "locked" ? lockedReason(status, nameOf) : "";
   return (
-    <li className="flex items-center gap-3 px-2 py-2 sm:px-3">
-      <CompleteToggle name={name} completed={status?.state === "completed"} disabled={disabled} onToggle={() => onToggle(quest)} />
+    // On a phone the whole row opens the quest (its name's link stretches over it); the tick and
+    // the build link sit above that.
+    <li className="relative flex items-center gap-3 px-2 py-2 max-sm:has-[a:active]:bg-raised sm:px-3">
+      <CompleteToggle
+        name={name}
+        completed={status?.state === "completed"}
+        disabled={disabled}
+        onToggle={() => onToggle(quest)}
+        className="relative z-10"
+      />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {quest.slug ? (
-            <Link href={`/quests/${quest.slug}`} className="min-w-0 text-sm font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline">
+            <Link
+              href={`/quests/${quest.slug}`}
+              className="min-w-0 text-sm font-semibold text-ink-strong underline-offset-2 hover:text-ink-title hover:underline max-sm:after:absolute max-sm:after:inset-0"
+            >
               {name}
             </Link>
           ) : (
@@ -52,7 +63,7 @@ function QuestRow({
           {hasGunsmithBuild && quest.slug && (
             <Link
               href={`/gun-builder/gunsmith/${quest.slug}`}
-              className="inline-flex shrink-0 items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-accent hover:text-accent-hi"
+              className="relative z-10 inline-flex shrink-0 items-center gap-1 border border-line-2 bg-base px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-ink-soft transition-colors hover:border-accent hover:text-accent-hi"
               title={`Open ${name} build in Gun Builder`}
             >
               <Wrench className="h-2.5 w-2.5" aria-hidden />
@@ -63,7 +74,8 @@ function QuestRow({
         {meta.length > 0 && <p className="mt-0.5 text-xs text-ink-low">{meta.join(" · ")}</p>}
         {reason && <p className="mt-0.5 line-clamp-2 text-2xs text-ink-dim">Needs: {reason}</p>}
       </div>
-      {status && <StatePill state={status.state} />}
+      {/* Most rows are available: on a phone only the other states get a pill, leaving the name room. */}
+      {status && <StatePill state={status.state} className={status.state === "available" ? "max-sm:hidden" : undefined} />}
     </li>
   );
 }

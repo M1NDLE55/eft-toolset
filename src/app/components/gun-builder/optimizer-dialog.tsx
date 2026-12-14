@@ -242,20 +242,24 @@ export function OptimizerDialog({
       <DialogTrigger asChild>
         <Button variant="outline" disabled={disabled} aria-label="Optimise build">
           <Sparkles />
-          <span className="max-lg:sr-only">Optimise</span>
+          <span className="sm:max-lg:sr-only">Optimise</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[min(90dvh,820px)] max-w-2xl flex-col gap-0 p-0">
-        <DialogHeader className="border-b border-line p-4 pr-10 text-left sm:p-5 sm:pr-12">
+      <DialogContent className="flex max-h-[min(90dvh,820px)] max-w-2xl flex-col gap-0 p-0 max-sm:w-[calc(100%-1rem)]">
+        <DialogHeader className="border-b border-line p-3 pr-12 text-left sm:p-5 sm:pr-12">
           <DialogTitle className="text-base font-black uppercase tracking-widest text-ink-title">
             Optimise build
           </DialogTitle>
           <DialogDescription>
-            Searches every compatible part for this weapon. Occupied and required slots stay filled, the magazine keeps its capacity, and sights are replaced only with sights of the same kind. Preview the result before applying.
+            {/* Phones get the gist; the full rules would push the options below the fold. */}
+            <span className="sm:hidden">Finds the best compatible parts. Preview before applying.</span>
+            <span className="max-sm:sr-only">
+              Searches every compatible part for this weapon. Occupied and required slots stay filled, the magazine keeps its capacity, and sights are replaced only with sights of the same kind. Preview the result before applying.
+            </span>
           </DialogDescription>
         </DialogHeader>
 
-        <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
+        <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3 sm:gap-4 sm:p-5">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-3xs font-bold uppercase tracking-widest text-ink-muted">Optimise for</legend>
             <div role="radiogroup" aria-label="Optimise for" className="grid grid-cols-3 border border-line-2">
@@ -300,7 +304,7 @@ export function OptimizerDialog({
             </div>
             <p className="text-xs text-ink-dim">
               {budget !== null && goal !== "cost" ? `${formatRub(budget)} · ` : ""}
-              Current build {formatRub(currentCost)}
+              Current build <span className="whitespace-nowrap tabular-nums">{formatRub(currentCost)}</span>
             </p>
           </div>
 
@@ -363,7 +367,7 @@ export function OptimizerDialog({
                       {phase.truncated && <li>This weapon has too many compatible parts; some were not considered.</li>}
                     </ul>
                   )}
-                  <StatDeltaTable rows={phase.deltas} leftLabel="Current" rightLabel="Optimised" />
+                  <StatDeltaTable rows={phase.deltas} leftLabel="Current" rightLabel="Optimised" rightShort="New" />
                   <h3 className="text-3xs font-bold uppercase tracking-widest text-ink-muted">
                     {phase.changes.length} change{phase.changes.length === 1 ? "" : "s"}
                   </h3>
@@ -374,7 +378,7 @@ export function OptimizerDialog({
           )}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-line p-4 sm:flex-row sm:justify-end sm:p-5">
+        <div className="flex flex-col-reverse gap-2 border-t border-line p-3 sm:flex-row sm:justify-end sm:p-5">
           {running ? (
             <Button variant="outline" onClick={reset}>
               Cancel

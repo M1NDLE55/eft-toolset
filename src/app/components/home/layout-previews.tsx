@@ -69,38 +69,30 @@ function Route() {
   );
 }
 
+function KnightLine() {
+  return (
+    <span className="flex items-center gap-2 border-l-2 border-accent bg-panel p-1">
+      <Label>Knight</Label>
+      <Line className="flex-1" />
+    </span>
+  );
+}
+
 function Bento() {
   return (
     <>
       <SearchBar />
-      <span className="grid flex-1 grid-cols-[1.25fr_1fr] grid-rows-[1fr_1fr_auto] gap-1">
-        <Tile label="Items">
-          <Rows count={3} />
+      <span className="grid flex-1 grid-cols-[1.65fr_1fr] gap-1">
+        <Tile label="Knight" className="border-l-accent">
+          <Line className="w-3/4" />
+          <Line className="w-full" />
         </Tile>
-        <Tile label="Plan" className="row-span-2">
-          <Route />
-          <Line className="w-2/3" />
-        </Tile>
-        <Tile label="Build">
-          <span className="flex items-center gap-1.5">
-            <span className="h-3 w-7 shrink-0 bg-line-2" />
-            <span className="flex flex-1 flex-col gap-1">
-              <Line className="w-full bg-accent/70" />
-              <Line className="w-2/3 bg-accent/70" />
-            </span>
-          </span>
-        </Tile>
-        <Tile label="Groups" className="col-span-2">
-          <span className="grid grid-cols-3 gap-1">
-            {[0, 1, 2].map((index) => (
-              <span key={index} className="flex flex-col gap-1 border border-line p-1">
-                <Line className="w-1/2" />
-                <Line className="h-1.5 w-3/4 bg-line-3" />
-              </span>
-            ))}
-          </span>
-        </Tile>
+        <Tile label="Quests"><Line className="w-2/3 bg-accent/70" /></Tile>
+        <Tile label="Recent items" className="col-span-2"><Rows count={2} /></Tile>
+        <Tile label="Plan"><Line /></Tile>
+        <Tile label="Build"><Line /></Tile>
       </span>
+      <ToolRow />
     </>
   );
 }
@@ -109,20 +101,15 @@ function SearchFirst() {
   return (
     <span className="flex flex-1 flex-col items-center justify-center gap-2">
       <span className="h-4 w-24 bg-ink-strong" />
-      <Line className="w-32" />
       <SearchBar className="h-5 w-4/5 border-accent" />
       <span className="flex gap-1">
         {[0, 1, 2, 3].map((index) => (
           <span key={index} className={cn(tile, "h-2.5 w-8")} />
         ))}
       </span>
-      <span className="grid w-full grid-cols-2 gap-1">
-        {[0, 1, 2, 3].map((index) => (
-          <span key={index} className={cn(tile, "flex h-5 items-center gap-1 px-1")}>
-            <span className="h-2.5 w-2.5 border border-accent" />
-            <Line className="flex-1" />
-          </span>
-        ))}
+      <span className="flex w-4/5 flex-col gap-1">
+        <KnightLine />
+        <ToolRow />
       </span>
     </span>
   );
@@ -132,24 +119,19 @@ function Market() {
   return (
     <>
       <SearchBar />
+      <Tile label="Watchlists"><Line /></Tile>
       <span className="grid flex-1 grid-cols-3 gap-1">
         <Tile label="Risers">
-          <Rows count={5} tone="up" />
+          <Rows count={4} tone="up" />
         </Tile>
         <Tile label="Fallers">
-          <Rows count={5} tone="down" />
+          <Rows count={4} tone="down" />
         </Tile>
         <Tile label="Per slot">
-          <Rows count={5} />
+          <Rows count={4} />
         </Tile>
       </span>
-      <Tile label="Groups">
-        <span className="grid grid-cols-3 gap-1">
-          {[0, 1, 2].map((index) => (
-            <Line key={index} className="h-1.5 bg-line-3" />
-          ))}
-        </span>
-      </Tile>
+      <KnightLine />
       <ToolRow />
     </>
   );
@@ -162,19 +144,19 @@ function Maps() {
         <span className="h-2.5 w-24 bg-ink-title" />
         <SearchBar className="w-1/3" />
       </span>
-      <span className="grid flex-1 grid-cols-[2fr_1fr] gap-1">
-        <span className="grid grid-cols-4 grid-rows-3 gap-1">
-          {Array.from({ length: 12 }, (_, index) => (
-            <span key={index} className={cn(tile, "flex flex-col justify-between p-1", index === 0 && "border-accent")}>
-              <Line className="w-3/4 bg-line-3" />
-              <Line className={cn("w-1/2", index === 0 && "bg-accent")} />
-            </span>
-          ))}
-        </span>
-        <Tile label="Plan">
-          <Route />
-        </Tile>
+      <span className="flex h-7 items-center gap-2 overflow-hidden border border-line px-1">
+        <span className="w-10"><Route /></span>
+        <Label>Continue plan</Label>
       </span>
+      <span className="grid flex-1 grid-cols-4 grid-rows-3 gap-1">
+        {Array.from({ length: 12 }, (_, index) => (
+          <span key={index} className={cn(tile, "flex flex-col justify-end gap-1 bg-raised p-1")}>
+            <Line className="w-3/4 bg-line-3" />
+            <Line className="w-1/2 bg-accent/60" />
+          </span>
+        ))}
+      </span>
+      <KnightLine />
       <ToolRow />
     </>
   );

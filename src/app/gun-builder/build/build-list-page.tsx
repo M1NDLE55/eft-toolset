@@ -278,7 +278,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
               </th>
               <td colSpan={3} className="hidden sm:table-cell" />
               <td className="px-3 py-3 text-right text-base font-black tabular-nums text-ink-title">
-                {noSources ? "—" : formatRub(list.totalRUB)}
+                {noSources ? "-" : formatRub(list.totalRUB)}
               </td>
             </tr>
           </tfoot>

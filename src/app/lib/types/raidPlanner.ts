@@ -83,6 +83,8 @@ export interface MapBoss {
   locations: { zone: string; name: string; chance: number }[];
   /** Largest escort group that can come with the boss. */
   escorts: number;
+  /** Who the escorts are (tarkov.dev mob id and readable name), when the boss has any. */
+  escortKinds?: { mob: string; name: string }[];
   /** Seconds into the raid when the boss spawns, or null for the raid start. */
   spawnTimeSeconds: number | null;
   /** The game's trigger id when the spawn waits for an event, such as a switch. */
@@ -91,6 +93,12 @@ export interface MapBoss {
 
 export interface MapDetails {
   key: string;
+  /**
+   * tarkov.dev's rotation from game coordinates to compass directions, in degrees: 180 means game -z
+   * is north and game -x is east. Absent in older cached data; compass.ts falls back to the map's
+   * display rotation.
+   */
+  coordinateToCardinalRotation?: number | null;
   players: string | null;
   raidDuration: number | null;
   extracts: MapExtract[];

@@ -20,6 +20,7 @@ export const RETURN_PATH_PREFIXES = [
   "/keys",
   "/flea-market",
   "/mcp",
+  "/knight",
   "/credits",
   "/policies",
 ] as const;

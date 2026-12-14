@@ -11,6 +11,7 @@ import {
   raidQuestIds,
   withRaidQuests,
 } from "@/app/lib/maps/plan-kind";
+import { accountPlans } from "@/app/lib/maps/plan-list";
 import { withSketchMarks } from "@/app/lib/briefing/sketch-source";
 import { legacyRedirect } from "@/app/lib/server/legacy-redirects";
 import { objectiveLocations } from "@/app/lib/api/tarkov-server";
@@ -38,6 +39,21 @@ function plan(overrides: Partial<RaidPlan> = {}): RaidPlan {
 }
 
 describe("sketches and briefings", () => {
+  it("lists shared and cached plans once, newest first, while account data downloads", () => {
+    const shared = {
+      kind: "plan", id: "shared", version: 1, relation: "shared", role: "viewer", status: "active",
+      name: "Shared", mapKey: "woods", updatedAt: null, rev: null, since: 3,
+    } as const;
+    const rows = accountPlans({
+      cachedPlans: [{
+        planId: "local", name: "Saved", mapKey: "customs", role: "owner", relation: "owned", kind: "synced",
+        queued: 0, updatedAt: 2, counts: null, documentKind: "raid", quests: 1,
+      }],
+      plans: [shared, { ...shared, id: "local" }, { ...shared, id: "pending", status: "pending" }],
+    });
+    expect(rows.map((row) => [row.planId, row.documentKind])).toEqual([["shared", null], ["local", "raid"]]);
+  });
+
   it("tells them apart by the raid layer, and keeps quests in order with the map's layers", () => {
     const sketch = plan();
     expect(documentKind(sketch)).toBe("sketch");

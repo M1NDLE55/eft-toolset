@@ -3,6 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import { Copy, Download, Map as MapIcon, Trash2 } from "lucide-react";
 import type { RaidPlan } from "@/app/lib/maps/types";
+import { MapThumbnail } from "./map-card";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { formatDistance, routeLength } from "@/app/lib/maps/route-distance";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
@@ -63,8 +64,9 @@ export function DocumentRow({
         onPointerEnter={() => config && prefetchMap(config, gameMode)}
         onFocus={() => config && prefetchMap(config, gameMode)}
         onTouchStart={() => config && prefetchMap(config, gameMode)}
-        className={cn("group flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3 sm:px-4", focusRing)}
+        className={cn("group relative flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3", config && "sm:min-h-20 sm:pl-32", focusRing)}
       >
+        <MapThumbnail mapKey={plan.mapKey} className="absolute left-3 top-1/2 hidden -translate-y-1/2 sm:block" />
         <span className="truncate text-sm font-bold text-ink-strong group-hover:text-accent-hi">
           {plan.name || untitled}
         </span>

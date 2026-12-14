@@ -1,11 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
 import type { BucketLimit, RequestBudget } from "@/app/lib/api/rate-limit-store";
+import type { KnightCardStatus, KnightDisplayMessage, KnightFeedbackRating } from "@/app/lib/knight/api-types";
 import type { FeedMessage, LibraryRecord, Mutation, MutationResult, Origin, Role } from "@/app/lib/sharing/types";
 import { USER_LIMITS, type UserRate } from "./limits";
 import { outcome, outcomeAsync, type Outcome } from "./outcome";
 import { drainOutbox } from "./outbox";
 import type { Sql } from "./sql";
-import { UserStore, type LinkRow, type LinkSnapshot, type PlanSummary } from "./user-store";
+import {
+  UserStore,
+  type KnightActionRow,
+  type KnightActionStatus,
+  type KnightLimits,
+  type KnightThreadData,
+  type LinkRow,
+  type LinkSnapshot,
+  type PlanSummary,
+} from "./user-store";
 
 /** The header the Worker sets on a change-feed upgrade: the device the socket belongs to. */
 export const DEVICE_HEADER = "X-EFT-Device";
@@ -113,6 +123,108 @@ export class UserDO extends DurableObject<Env> {
     this.store.refund(rate, cost);
   }
 
+  // Knight (the chat agent): quota, the turn lock, the thread, its message log and staged actions
+
+  knightQuota(limits: KnightLimits) {
+    return this.store.knightQuota(limits);
+  }
+
+  chargeKnight(limits: KnightLimits) {
+    this.ensure();
+    return this.store.chargeKnight(limits);
+  }
+
+  // Shared quota objects have no account profile.
+  chargeSharedKnight(limits: KnightLimits) {
+    return this.store.chargeKnight(limits);
+  }
+
+  refundKnight() {
+    this.store.refundKnight();
+  }
+
+  acquireKnightLock(ttlMs?: number) {
+    this.ensure();
+    return this.store.acquireKnightLock(ttlMs);
+  }
+
+  releaseKnightLock(lockToken: string) {
+    this.store.releaseKnightLock(lockToken);
+  }
+
+  knightThread() {
+    return this.store.knightThread();
+  }
+
+  saveKnightThread(data: KnightThreadData, lockToken?: string) {
+    this.ensure();
+    return this.store.saveKnightThread(data, lockToken);
+  }
+
+  clearKnight() {
+    this.store.clearKnight();
+  }
+
+  knightMessagesSince(sinceMs: number) {
+    return this.store.knightMessagesSince(sinceMs);
+  }
+
+  knightPreviousDay(beforeMs: number, tzOffsetMin: number) {
+    return this.store.knightPreviousDay(beforeMs, tzOffsetMin);
+  }
+
+  async knightAppendMessages(messages: KnightDisplayMessage[], lockToken?: string, trace?: { messageId: string; json: string }) {
+    this.ensure();
+    const saved = this.store.knightAppendMessages(messages, lockToken, trace);
+    // A trace is deleted after a day by the alarm.
+    if (saved && trace) await this.schedule();
+    return saved;
+  }
+
+  // Knight response feedback: the owner token, the rating on a reply and the snapshot sent for review
+
+  knightFeedbackOwnerToken() {
+    this.ensure();
+    return this.store.knightFeedbackOwnerToken();
+  }
+
+  readKnightFeedbackOwnerToken() {
+    return this.store.readKnightFeedbackOwnerToken();
+  }
+
+  knightMessageFeedback(messageId: string) {
+    return this.store.knightMessageFeedback(messageId);
+  }
+
+  knightSetMessageFeedback(messageId: string, rating: KnightFeedbackRating | null) {
+    return this.store.knightSetMessageFeedback(messageId, rating);
+  }
+
+  knightFeedbackSnapshot(messageId: string) {
+    return this.store.knightFeedbackSnapshot(messageId);
+  }
+
+  knightUpdateCardStatus(actionId: string, status: KnightCardStatus, resolutionSummary?: string) {
+    return this.store.knightUpdateCardStatus(actionId, status, resolutionSummary);
+  }
+
+  knightActionPut(row: KnightActionRow) {
+    this.ensure();
+    this.store.knightActionPut(row);
+  }
+
+  knightActionGet(actionId: string) {
+    return this.store.knightActionGet(actionId);
+  }
+
+  knightActionSettle(actionId: string, status: Exclude<KnightActionStatus, "pending">, owner: string) {
+    return this.store.knightActionSettle(actionId, status, owner);
+  }
+
+  knightActionList(owner: string) {
+    return this.store.knightActionList(owner);
+  }
+
   // Profile and snapshot
 
   profile() {
@@ -149,6 +261,12 @@ export class UserDO extends DurableObject<Env> {
   record(kind: LibraryRecord["kind"], id: string) {
     this.ensure();
     return this.store.record(kind, id);
+  }
+
+  /** Synced settings whose key starts with `prefix` (tombstones included): one game mode's quest progress, say. */
+  settingsWithPrefix(prefix: string) {
+    this.ensure();
+    return this.store.settingsWithPrefix(prefix);
   }
 
   async applyMutations(mutations: Mutation[], origin: Origin = "created"): Promise<Outcome<MutationResult[]>> {

@@ -17,7 +17,8 @@ const SITE_LINKS: FooterLink[] = [
   { text: "Disclaimer and use policy", href: "/policies/disclaimer-and-use-policy" },
 ];
 
-const LIST = "flex flex-col gap-1.5 text-xs text-ink-muted";
+// Links are 32px tall to tap on phones, packed edge to edge; from sm they're plain text lines apart.
+const LIST = "flex flex-col text-xs text-ink-muted sm:gap-1.5";
 
 const SECTIONS: { title: string; links: FooterLink[]; className?: string; listClassName?: string }[] = [
   { title: "Tools", links: appLinks.map((link) => ({ text: link.title, href: link.href })) },
@@ -26,12 +27,12 @@ const SECTIONS: { title: string; links: FooterLink[]; className?: string; listCl
     title: "Maps",
     links: mapConfigs.map((map) => ({ text: map.name, href: `/maps/${map.key}` })),
     className: "col-span-2 md:col-span-1",
-    listClassName: "grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-ink-muted sm:grid-cols-3 md:grid-cols-2",
+    listClassName: "grid grid-cols-2 gap-x-4 text-xs sm:gap-y-1.5 text-ink-muted sm:grid-cols-3 md:grid-cols-2",
   },
   { title: "Site", links: SITE_LINKS },
 ];
 
-const linkClass = "hover:text-ink focus-visible:outline-2 focus-visible:outline-accent";
+const linkClass = "inline-flex min-h-8 items-center hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:inline sm:min-h-0";
 
 /** Site-wide footer: a quiet site map, so every page links to every tool, guide and map. */
 export function SiteFooter() {

@@ -49,7 +49,7 @@ export function GunsmithHub({ tasks }: { tasks: GunsmithTaskSummary[] }) {
       <PageHeader
         eyebrow={
           <nav aria-label="Breadcrumb">
-            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/gun-builder" className="hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">
               Gun builder
             </Link>
           </nav>

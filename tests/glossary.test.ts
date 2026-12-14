@@ -162,6 +162,22 @@ describe("lookupTerm", () => {
     expect(lookupTerm("ps I love you").match).not.toBe("mentions");
   });
 
+  it("resolves multi-word names to their own entry, not the shorter name inside them", () => {
+    expect(only("Shadow of Tagilla").entry.term).toBe("Shadow of Tagilla");
+    expect(only("Tagilla").entry.term).toBe("Tagilla");
+    expect(only("GZ 21+").entry.term).toBe("Ground Zero 21+");
+
+    // Plain "karma" could mean either system, so both come back.
+    const karma = lookupTerm("karma");
+    expect(karma.match).toBe("exact");
+    expect(karma.entries.map((entry) => entry.term).toSorted()).toEqual(["PMC karma", "Scav karma"]);
+
+    // Inside a message, the longest name wins too.
+    const message = lookupTerm("is the shadow of tagilla or vengeful killa worse than the cultist priest?");
+    expect(message.match).toBe("mentions");
+    expect(message.entries.map((entry) => entry.term)).toEqual(["Shadow of Tagilla", "Vengeful Killa", "Cultist Priest"]);
+  });
+
   it("suggests close names when nothing matches", () => {
     const result = lookupTerm("Big Rad House");
     expect(result.match).toBe("none");

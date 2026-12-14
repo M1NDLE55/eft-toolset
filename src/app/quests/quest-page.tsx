@@ -16,6 +16,14 @@ import { QUEST_HUB_NAME, questDescription, questFaq, questTitle } from "@/app/li
 import type { QuestWiki } from "@/app/lib/wiki/quest-wiki";
 import { QUEST_OG_ALT } from "@/app/lib/seo/quest-og";
 import { PAGE_COLUMN, PageHeader, PageMedia } from "@/app/components/global/page-header";
+import { cn } from "@/lib/utils";
+import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
+
+/** Breadcrumb links: a comfortable height to tap on a phone. */
+const CRUMB = "hover:text-accent-hi hover:underline underline-offset-2 max-sm:inline-flex max-sm:min-h-10 max-sm:items-center";
+
+/** The map, quests and keys links: a strip that scrolls sideways on a phone, wrapping from sm up. */
+const STRIP_CHIP = cn(chip, "shrink-0 whitespace-nowrap max-sm:py-2.5");
 
 /** What the quest page renders, read on the server for the visitor's game mode (quest-page.server.ts). */
 export interface QuestPageData {
@@ -70,7 +78,8 @@ export function QuestPage({ data }: { data: QuestPageData }) {
   const meta = questMetaParts(detail);
 
   return (
-    <div className={PAGE_COLUMN}>
+    // On a phone the header, then the objectives and the complete box (QuestBody's), come first.
+    <div className={cn(PAGE_COLUMN, "max-sm:gap-6")}>
       <JsonLd
         data={breadcrumbList([
           { name: "EFT Toolset", path: "/" },
@@ -82,16 +91,13 @@ export function QuestPage({ data }: { data: QuestPageData }) {
       <PageHeader
         eyebrow={
           <nav aria-label="Breadcrumb">
-            <Link href="/quests" className="hover:text-accent-hi hover:underline underline-offset-2">
+            <Link href="/quests" className={CRUMB}>
               {QUEST_HUB_NAME}
             </Link>
             {quest.trader && (
               <>
                 {" / "}
-                <Link
-                  href={`/quests?view=chains&trader=${encodeURIComponent(quest.trader)}`}
-                  className="hover:text-accent-hi hover:underline underline-offset-2"
-                >
+                <Link href={`/quests?view=chains&trader=${encodeURIComponent(quest.trader)}`} className={CRUMB}>
                   {quest.trader}
                 </Link>
               </>
@@ -99,30 +105,36 @@ export function QuestPage({ data }: { data: QuestPageData }) {
           </nav>
         }
         title={name}
+        className="max-sm:-order-3"
         actions={
-          (buildPage || (pages.length > 0 && !otherMode)) && (
-            <>
-              {buildPage && (
-                <Button asChild>
-                  <Link href={buildPage}>
-                    <Wrench aria-hidden />
-                    Gunsmith build
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              )}
-              {/* Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other mode has. */}
-              {pages.length > 0 && !otherMode && (
-                <Button asChild variant={buildPage ? "outline" : "default"}>
-                  <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
-                    <Radar aria-hidden />
-                    Plan a raid with this quest
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </Button>
-              )}
-            </>
-          )
+          <>
+            {/* First beside the title, last on a phone so the quest's own buttons stay on top. */}
+            <AskKnightLink
+              prompt={`Walk me through the quest ${name}. What do I need to bring and do?`}
+              send
+              label="Ask Knight about this quest"
+              className="max-sm:order-last"
+            />
+            {buildPage && (
+              <Button asChild>
+                <Link href={buildPage}>
+                  <Wrench aria-hidden />
+                  Gunsmith build
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )}
+            {/* Into Raid Briefing with this quest picked, on its own map. Not for a quest only the other mode has. */}
+            {pages.length > 0 && !otherMode && (
+              <Button asChild variant={buildPage ? "outline" : "default"}>
+                <Link href={briefingStartPath(pages[0][0], quest.id)} rel="nofollow">
+                  <Radar aria-hidden />
+                  Plan a raid with this quest
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )}
+          </>
         }
         media={
           quest.image && (
@@ -138,7 +150,7 @@ export function QuestPage({ data }: { data: QuestPageData }) {
               {detail.wikiLink && (
                 <>
                   {" · "}
-                  <a href={detail.wikiLink} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-0.5 text-accent-hi underline-offset-2 hover:underline">
+                  <a href={detail.wikiLink} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-0.5 text-accent-hi underline-offset-2 hover:underline max-sm:-my-2.5 max-sm:py-2.5">
                     Wiki <ExternalLink aria-hidden className="h-3 w-3" />
                   </a>
                 </>
@@ -156,22 +168,25 @@ export function QuestPage({ data }: { data: QuestPageData }) {
                 Only in {MODE_LABEL[detail.gameMode]}: this quest isn&apos;t in {MODE_LABEL[gameMode]}, so this page shows {MODE_LABEL[detail.gameMode]} data.{" "}
               </strong>
             )}
-            Objectives, items and rewards come from tarkov.dev; tick objectives off as you go. <ServerModeNote rendered={gameMode} prices={detail.gameMode} />
+            {/* Left out on a phone, so the objectives start near the top of the screen. */}
+            <span className="max-sm:hidden">
+              Objectives, items and rewards come from tarkov.dev; tick objectives off as you go. <ServerModeNote rendered={gameMode} prices={detail.gameMode} />
+            </span>
           </>
         }
       >
         {pages.length > 0 && (
-          <nav aria-label="Maps" className="flex flex-wrap gap-1.5">
+          <nav aria-label="Maps" className="flex gap-1.5 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:scrollbar-none sm:flex-wrap">
             {pages.map(([page, mapName]) => (
               <span key={page} className="contents">
-                <Link href={`/maps/${page}`} className={chip}>
+                <Link href={`/maps/${page}`} className={STRIP_CHIP}>
                   {mapName} map
                 </Link>
-                <Link href={mapQuestsPath(page)} className={chip}>
+                <Link href={mapQuestsPath(page)} className={STRIP_CHIP}>
                   {mapName} quests
                 </Link>
                 {withKeys.has(page) && (
-                  <Link href={`/keys/${page}`} className={chip}>
+                  <Link href={`/keys/${page}`} className={STRIP_CHIP}>
                     {mapName} keys
                   </Link>
                 )}

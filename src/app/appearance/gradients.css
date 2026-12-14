@@ -6,6 +6,41 @@
  * gradient behind every page) and --glass-through (how much of it the glass lets through).
  */
 
+/* Amber ridge */
+:root[data-palette="amber-ridge"] {
+  --color-well: #0c0c0b;
+  --color-base: #121312;
+  --color-panel: #191a18;
+  --color-raised: #20211f;
+  --color-raised-2: #272826;
+  --color-line: #2a2a29;
+  --color-line-2: #373836;
+  --color-line-3: #4a4b49;
+  --color-ink-faint: #5f5a52;
+  --color-ink-dim: #6e6a62;
+  --color-ink-low: #7f7b74;
+  --color-ink-muted: #928f88;
+  --color-ink-mid: #a19e98;
+  --color-ink-soft: #b1ada8;
+  --color-ink-body: #bfbcb6;
+  --color-ink: #d2cfca;
+  --color-ink-strong: #e3e1dd;
+  --color-ink-bright: #f2f0ec;
+  --color-ink-title: #f5daa9;
+  --color-accent: #b99a60;
+  --color-accent-hi: #d4b375;
+  --color-accent-gold: #e5c382;
+  --color-accent-dim: #907747;
+  --color-accent-muted: #66522d;
+  --color-accent-line: #423929;
+  --color-accent-line-2: #514633;
+  --color-accent-wash: #282217;
+  --color-accent-deep: #1e1a14;
+  --color-on-accent: #131413;
+  --backdrop: linear-gradient(to bottom, #10110f 0%, #302f24 25%, #73613d 50%, #b99a60 75%, #342c20 100%);
+  --glass-through: 0.292;
+}
+
 /* Indigo hour */
 :root[data-palette="indigo-hour"] {
   --color-well: #090b18;

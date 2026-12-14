@@ -73,7 +73,8 @@ export function MapWorkspace({ mapKey, withGuide = false, hasKeys = false }: { m
   }
 
   const actionClass = cn(
-    "flex h-10 shrink-0 items-center gap-1.5 border-l border-line-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors sm:h-9",
+    // A phone shows the icon alone, so the map's name has room.
+    "flex h-10 shrink-0 items-center gap-1.5 border-l border-line-2 px-3 text-3xs font-bold uppercase tracking-widest transition-colors max-sm:w-10 max-sm:justify-center max-sm:px-0 sm:h-9",
     focusRing
   );
 
@@ -130,8 +131,10 @@ export function MapWorkspace({ mapKey, withGuide = false, hasKeys = false }: { m
               className={cn(actionClass, marked ? "text-accent hover:bg-line hover:text-accent-hi" : "text-ink-faint")}
             >
               <Save className="h-4 w-4" aria-hidden />
-              {saving ? "Saving…" : "Save"}
-              <span className="sr-only"> as a sketch</span>
+              <span className="max-sm:sr-only">
+                {saving ? "Saving…" : "Save"}
+                <span className="sr-only"> as a sketch</span>
+              </span>
             </button>
           </>
         }

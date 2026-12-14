@@ -15,6 +15,9 @@ import { SECTION_HEADING } from "@/app/components/global/page-header";
 
 type TableTab = "all" | "perSlot" | "price" | "keys";
 
+/** Rows each table shows on a phone until "Show all" is pressed; from sm every row shows. */
+const PHONE_ROWS = 10;
+
 function HighlightTable({
   id,
   title,
@@ -32,6 +35,8 @@ function HighlightTable({
   aside?: React.ReactNode;
   hidden?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const clipped = !expanded && rows.length > PHONE_ROWS;
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-2.5", hidden && "hidden")}>
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -70,12 +75,14 @@ function HighlightTable({
             </thead>
             <tbody className="divide-y divide-raised-2">
               {rows.map((row, index) => (
-                <tr key={row.normalizedName} className="hover:bg-accent-deep">
+                // Past the first rows, hidden on phones only (CSS, so the server-rendered table is the same everywhere).
+                <tr key={row.normalizedName} className={cn("hover:bg-accent-deep", clipped && index >= PHONE_ROWS && "max-sm:hidden")}>
                   <td className="py-2 pl-2.5 pr-1">
                     <ItemRundownLink item={row} className="group flex min-w-0 items-center gap-2.5 text-ink hover:text-ink-title">
                       <span
                         className={cn(
-                          "w-5 shrink-0 text-right text-3xs tabular-nums",
+                          // The rank gives its width to the name on phones.
+                          "hidden w-5 shrink-0 text-right text-3xs tabular-nums sm:block",
                           index < 3 ? "font-bold text-accent-hi" : "text-ink-faint"
                         )}
                       >
@@ -123,6 +130,15 @@ function HighlightTable({
               ))}
             </tbody>
           </table>
+          {clipped && (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="flex min-h-11 w-full items-center justify-center border-t border-line text-3xs font-bold uppercase tracking-widest text-accent-hi hover:bg-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:hidden"
+            >
+              Show all {rows.length}
+            </button>
+          )}
         </div>
       )}
     </section>
@@ -181,7 +197,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
               aria-selected={tab === entry.id}
               onClick={() => setTab(entry.id)}
               className={cn(
-                "h-8 whitespace-nowrap px-2.5 text-3xs font-bold uppercase tracking-widest transition-colors",
+                "h-10 whitespace-nowrap px-2.5 text-3xs sm:h-8 font-bold uppercase tracking-widest transition-colors",
                 tab === entry.id ? "bg-accent-hi text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
               )}
             >
@@ -198,6 +214,8 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
             clearLabel="Clear filter"
             size="sm"
             className="block min-w-44 flex-1 sm:max-w-xs"
+            // 16px on phones so iOS doesn't zoom into it.
+            inputClassName="h-10 text-base sm:h-8 sm:text-xs"
           />
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{note}</span>
         </div>
@@ -229,7 +247,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
         aside={
           <Link
             href="/keys"
-            className="inline-flex shrink-0 items-center gap-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2"
+            className="inline-flex shrink-0 items-center gap-1.5 text-3xs font-bold uppercase tracking-widest text-accent-hi hover:underline underline-offset-2 max-sm:min-h-10"
           >
             <KeyRound className="h-3.5 w-3.5" aria-hidden />
             Browse keys by map
