@@ -30,6 +30,10 @@ export const USER_RATES = {
   acceptsAndCopies: { burst: 20, refillPerSecond: 60 / 3600 },
   imports: { burst: 300, refillPerSecond: 300 / 86_400 },
   reports: { burst: 5, refillPerSecond: 10 / 3600 },
+  /** New Knight ratings (each sends a snapshot for review). Undo and flips are never charged. */
+  knightFeedback: { burst: 10, refillPerSecond: 30 / 3600 },
+  /** Changes to a rating's reason or note: generous, only against a loop. */
+  knightFeedbackNotes: { burst: 20, refillPerSecond: 120 / 3600 },
 } as const satisfies Record<string, BucketLimit>;
 
 export type UserRate = keyof typeof USER_RATES;

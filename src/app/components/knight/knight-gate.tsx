@@ -67,9 +67,14 @@ export function KnightGate({ queuedPrompt, autoSend = false }: { queuedPrompt?: 
       </div>
 
       <div className="flex flex-col items-center justify-between gap-3 border-t border-line bg-well/60 p-4 sm:flex-row sm:px-6">
-        <p className="flex items-center gap-2 text-xs text-ink-mid">
-          <MessageSquare className="size-4 text-accent-hi" aria-hidden /> Free to chat with your account
-        </p>
+        <div className="flex flex-col gap-1 max-sm:items-center">
+          <p className="flex items-center gap-2 text-xs text-ink-mid">
+            <MessageSquare className="size-4 text-accent-hi" aria-hidden /> Free to chat with your account
+          </p>
+          <a href="/policies/disclaimer-and-use-policy#knight-feedback" className="text-3xs text-ink-faint underline underline-offset-2 hover:text-ink-body">
+            How Knight handles your chats
+          </a>
+        </div>
         <Button asChild className="max-sm:w-full max-sm:whitespace-normal">
           <a href={signInHref("knight", returnPath)} onClick={nudge.onClick}>
             <LogIn aria-hidden /> Sign in to talk to Knight

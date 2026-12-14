@@ -18,6 +18,7 @@ export { LinkDO } from "@/app/lib/durable/link-do";
 export { ModerationDO } from "@/app/lib/durable/moderation-do";
 export { UsageSaltDO } from "@/app/lib/usage/salt-do";
 export { DataRefreshDO } from "@/app/lib/durable/data-refresh-do";
+export { KnightFeedbackDO } from "@/app/lib/durable/knight-feedback-do";
 
 installWorkerPlatform(env);
 

@@ -51,10 +51,18 @@ import {
   type UserRate,
 } from "./limits";
 import { DomainError, forbidden, invalid, limitError, migrate, notFound, type Migration, type Sql } from "./sql";
-import type { KnightCardStatus, KnightDisplayMessage, KnightHistoryResponse, KnightPublicCard, KnightQuota } from "@/app/lib/knight/api-types";
+import type { KnightCardStatus, KnightDisplayMessage, KnightFeedbackRating, KnightHistoryResponse, KnightPublicCard, KnightQuota } from "@/app/lib/knight/api-types";
 import { KNIGHT_ACTION_TTL_MS } from "@/app/lib/knight/api-types";
 import type { PendingStatus as KnightActionStatus } from "@/app/lib/knight/confirm";
 import { sanitizeVisuals } from "@/app/lib/knight/visuals";
+import {
+  buildFeedbackSnapshot,
+  feedbackSession,
+  KNIGHT_SNAPSHOT_MAX_MESSAGES,
+  KNIGHT_TRACE_MAX_BYTES,
+  KNIGHT_TRACE_RETENTION_MS,
+  type SnapshotMessage,
+} from "@/app/lib/knight/feedback-snapshot";
 
 /**
  * One user's account data, keyed by their WorkOS user id. It runs inside the user's Durable Object
@@ -283,6 +291,16 @@ export const USER_MIGRATIONS: readonly Migration[] = [
     // Knight's replies can carry cards for the page (items, builds, maps, quests): kept as JSON.
     version: 5,
     statements: ["ALTER TABLE knight_messages ADD COLUMN visuals TEXT"],
+  },
+  {
+    // Knight response feedback: the player's rating on a reply, and each turn's technical trace
+    // (tools, timings, model and provider), kept a day for a rating's snapshot.
+    version: 6,
+    statements: [
+      "ALTER TABLE knight_messages ADD COLUMN feedback TEXT",
+      "CREATE TABLE IF NOT EXISTS knight_traces (message_id TEXT PRIMARY KEY, trace TEXT NOT NULL, created_at INTEGER NOT NULL)",
+      "CREATE INDEX IF NOT EXISTS idx_knight_traces_created ON knight_traces(created_at)",
+    ],
   },
 ];
 
@@ -535,7 +553,19 @@ function knightActionFromRow(row: KnightActionSqlRow): KnightActionRow {
   };
 }
 
-type KnightMessageSqlRow = { id: string; role: string; content: string; cards: string | null; tools_used: string | null; visuals: string | null; created_at: number };
+type KnightMessageSqlRow = {
+  id: string;
+  role: string;
+  content: string;
+  cards: string | null;
+  tools_used: string | null;
+  visuals: string | null;
+  feedback?: string | null;
+  created_at: number;
+};
+const KNIGHT_MESSAGE_COLUMNS = "id, role, content, cards, tools_used, visuals, feedback, created_at";
+/** The meta key of the opaque token that names this account's feedback rows in KnightFeedbackDO. */
+const FEEDBACK_OWNER_TOKEN_KEY = "knight_feedback_owner_token";
 
 function parseJsonArray<T>(text: string | null): T[] | undefined {
   if (!text) return undefined;
@@ -560,6 +590,7 @@ function knightMessageFromRow(row: KnightMessageSqlRow): KnightDisplayMessage {
     ...(cards?.length ? { cards } : {}),
     ...(toolsUsed?.length ? { toolsUsed } : {}),
     ...(visuals.length ? { visuals } : {}),
+    ...(row.feedback === "up" || row.feedback === "down" ? { feedback: row.feedback } : {}),
   };
 }
 
@@ -1541,7 +1572,7 @@ export class UserStore {
     return this.nextDue();
   }
 
-  /** The earliest time the alarm has work: the outbox, a pending reservation, a tombstone or dead link expiring. */
+  /** The earliest time the alarm has work: the outbox, a pending reservation, a tombstone, dead link or Knight turn trace expiring. */
   nextDue(): number | null {
     const times = [
       this.sql.exec<{ t: number | null }>("SELECT MIN(next_at) AS t FROM outbox").one().t,
@@ -1551,6 +1582,7 @@ export class UserStore {
       this.sql.exec<{ t: number | null }>("SELECT MIN(deleted_at) + ? AS t FROM settings WHERE deleted_at IS NOT NULL", RETENTION_MS).one().t,
       this.sql.exec<{ t: number | null }>("SELECT MIN(at) + ? AS t FROM mutations", RETENTION_MS).one().t,
       this.sql.exec<{ t: number | null }>("SELECT MIN(COALESCE(revoked_at, expires_at)) + ? AS t FROM links WHERE revoked_at IS NOT NULL OR expires_at IS NOT NULL", RETENTION_MS).one().t,
+      this.sql.exec<{ t: number | null }>("SELECT MIN(created_at) + ? AS t FROM knight_traces", KNIGHT_TRACE_RETENTION_MS).one().t,
     ].filter((time): time is number => typeof time === "number");
     return times.length > 0 ? Math.min(...times) : null;
   }
@@ -1581,6 +1613,7 @@ export class UserStore {
       this.sql.exec("DELETE FROM knight_thread");
       this.sql.exec("DELETE FROM knight_actions");
       this.sql.exec("DELETE FROM knight_messages");
+      this.sql.exec("DELETE FROM knight_traces");
     });
     return codes;
   }
@@ -1698,24 +1731,31 @@ export class UserStore {
     });
   }
 
-  /** New chat: the thread, its log and its staged actions go; today's usage stays, so it can't reset the daily limit. */
+  /**
+   * New chat: the thread, its log, its traces and its staged actions go; today's usage stays, so it
+   * can't reset the daily limit, and so does the feedback owner token, so ratings already sent can
+   * still be deleted with the account.
+   */
   clearKnight() {
     this.transaction(() => {
       this.sql.exec("DELETE FROM knight_thread");
       this.sql.exec("DELETE FROM knight_actions");
       this.sql.exec("DELETE FROM knight_messages");
+      this.sql.exec("DELETE FROM knight_traces");
     });
   }
 
-  /** Log messages older than the retention go. */
+  /** Log messages older than the retention go, and turn traces older than a day. */
   private pruneKnightMessages() {
-    this.sql.exec("DELETE FROM knight_messages WHERE created_at < ?", this.now() - KNIGHT_MESSAGE_RETENTION_MS);
+    const now = this.now();
+    this.sql.exec("DELETE FROM knight_messages WHERE created_at < ?", now - KNIGHT_MESSAGE_RETENTION_MS);
+    this.sql.exec("DELETE FROM knight_traces WHERE created_at <= ?", now - KNIGHT_TRACE_RETENTION_MS);
   }
 
   private knightMessagesBetween(fromMs: number, beforeMs: number): KnightDisplayMessage[] {
     return this.sql
       .exec<KnightMessageSqlRow>(
-        "SELECT id, role, content, cards, tools_used, visuals, created_at FROM knight_messages WHERE created_at >= ? AND created_at < ? ORDER BY created_at ASC, rowid ASC",
+        `SELECT ${KNIGHT_MESSAGE_COLUMNS} FROM knight_messages WHERE created_at >= ? AND created_at < ? ORDER BY created_at ASC, rowid ASC`,
         fromMs,
         beforeMs
       )
@@ -1748,11 +1788,21 @@ export class UserStore {
 
   /**
    * Adds messages to the log (a message already there by id is left as it is). With a lock token,
-   * only while that lock is still held, as saveKnightThread.
+   * only while that lock is still held, as saveKnightThread. A reply's turn trace (JSON, at most
+   * KNIGHT_TRACE_MAX_BYTES; a larger one is left out) is saved with it, under the same lock.
    */
-  knightAppendMessages(messages: readonly KnightDisplayMessage[], lockToken?: string): boolean {
+  knightAppendMessages(messages: readonly KnightDisplayMessage[], lockToken?: string, trace?: { messageId: string; json: string }): boolean {
     return this.atomically(() => {
       if (!this.holdsKnightLock(lockToken)) return false;
+      if (trace && typeof trace.json === "string" && byteLength(trace.json) <= KNIGHT_TRACE_MAX_BYTES && messages.some((message) => message.id === trace.messageId && message.role === "assistant")) {
+        const reply = messages.find((message) => message.id === trace.messageId)!;
+        this.sql.exec(
+          "INSERT INTO knight_traces (message_id, trace, created_at) VALUES (?, ?, ?) ON CONFLICT(message_id) DO NOTHING",
+          trace.messageId,
+          trace.json,
+          Math.trunc(reply.createdAt)
+        );
+      }
       this.pruneKnightMessages();
       for (const message of messages) {
         // At most MAX_VISUALS_PER_MESSAGE cards in MAX_VISUALS_BYTES, each checked field by field.
@@ -1770,6 +1820,77 @@ export class UserStore {
       }
       return true;
     });
+  }
+
+  // Knight response feedback
+
+  /**
+   * The opaque token that names this account's rows in KnightFeedbackDO, made on first use. It
+   * survives a new chat and the deletion of the library content, so account deletion can still
+   * find the rows; only wipe() removes it.
+   */
+  knightFeedbackOwnerToken(): string {
+    const existing = this.readKnightFeedbackOwnerToken();
+    if (existing) return existing;
+    const token = crypto.randomUUID();
+    this.sql.exec("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING", FEEDBACK_OWNER_TOKEN_KEY, token);
+    return this.readKnightFeedbackOwnerToken()!;
+  }
+
+  /** The owner token if one was ever made (account deletion reads it without making one). */
+  readKnightFeedbackOwnerToken(): string | null {
+    return this.sql.exec<{ value: string }>("SELECT value FROM meta WHERE key = ?", FEEDBACK_OWNER_TOKEN_KEY).toArray()[0]?.value ?? null;
+  }
+
+  /** A log message's role and the player's rating of it, or null when it isn't in the log. */
+  knightMessageFeedback(messageId: string): { role: KnightDisplayMessage["role"]; feedback: KnightFeedbackRating | null; createdAt: number } | null {
+    const row = this.sql.exec<{ role: string; feedback: string | null; created_at: number }>("SELECT role, feedback, created_at FROM knight_messages WHERE id = ?", messageId).toArray()[0];
+    if (!row) return null;
+    return {
+      role: row.role as KnightDisplayMessage["role"],
+      feedback: row.feedback === "up" || row.feedback === "down" ? row.feedback : null,
+      createdAt: row.created_at,
+    };
+  }
+
+  /** Sets or clears the rating on a reply in the log; false when there is no such reply. */
+  knightSetMessageFeedback(messageId: string, rating: KnightFeedbackRating | null): boolean {
+    if (rating !== null && rating !== "up" && rating !== "down") throw invalid("rating must be up or down.");
+    return this.sql.exec("UPDATE knight_messages SET feedback = ? WHERE id = ? AND role = 'assistant' RETURNING id", rating, messageId).toArray().length > 0;
+  }
+
+  /**
+   * The frozen snapshot a rating of this reply sends for review: the reply and its chat session
+   * before it (never anything after), redacted and within the size cap, with the turn traces still
+   * under a day old. Null when the message isn't a reply in the log.
+   */
+  knightFeedbackSnapshot(messageId: string, ratedAt = this.now()): { snapshot: string; hasTrace: boolean; messageCreatedAt: number } | null {
+    const rated = this.sql.exec<KnightMessageSqlRow & { rowid: number }>(`SELECT rowid, ${KNIGHT_MESSAGE_COLUMNS} FROM knight_messages WHERE id = ?`, messageId).toArray()[0];
+    if (!rated || rated.role !== "assistant") return null;
+    const earlier = this.sql
+      .exec<KnightMessageSqlRow>(
+        `SELECT ${KNIGHT_MESSAGE_COLUMNS} FROM knight_messages WHERE created_at < ? OR (created_at = ? AND rowid < ?) ORDER BY created_at DESC, rowid DESC LIMIT ?`,
+        rated.created_at,
+        rated.created_at,
+        rated.rowid,
+        KNIGHT_SNAPSHOT_MAX_MESSAGES
+      )
+      .toArray();
+    const toMessage = (row: KnightMessageSqlRow): SnapshotMessage => {
+      const { feedback: _feedback, ...message } = knightMessageFromRow(row);
+      return message;
+    };
+    const session = feedbackSession(toMessage(rated), earlier.map(toMessage));
+    // Only traces under a day old, even if the prune hasn't run yet.
+    const freshSince = this.now() - KNIGHT_TRACE_RETENTION_MS;
+    const traces = new Map<string, string>();
+    for (const message of session) {
+      if (message.role !== "assistant") continue;
+      const row = this.sql.exec<{ trace: string }>("SELECT trace FROM knight_traces WHERE message_id = ? AND created_at > ?", message.id, freshSince).toArray()[0];
+      if (row) traces.set(message.id, row.trace);
+    }
+    const built = buildFeedbackSnapshot(session, traces, ratedAt);
+    return { snapshot: built.json, hasTrace: built.hasTrace, messageCreatedAt: rated.created_at };
   }
 
   /** Marks a still-pending card in the log with how it was resolved; false when no pending card had that id. */

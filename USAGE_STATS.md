@@ -72,6 +72,8 @@ The source of truth is `USAGE_EVENTS` in `src/app/lib/usage/catalog.ts`.
 | `sketch.host` | server | sharing | map id | A sketch is created in an account (a signed-in save or copy) |
 | `briefing.host` | server | sharing | map id | A briefing is created in an account (a signed-in save, or going live from this browser) |
 | `report.file` | server | sharing | | Shared content is reported (never the reason's text) |
+| `knight.feedback_up` | server | knight | | A Knight reply is rated helpful for the first time (a flip, a note or an undo isn't counted; the rating's snapshot is kept apart, see the disclaimer page) |
+| `knight.feedback_down` | server | knight | | A Knight reply is rated unhelpful for the first time (never the reason or note) |
 | `page.view` | web | site | route pattern | Each page navigation |
 | `page.error` | web | site | route pattern, error kind | A page fails: its error screen shows, it first tries once by itself to recover, or a part of it (the map) can't load. Or (kinds `stale_build` and `chunk_reload`) a page reloads by itself: from an earlier deploy onto the current one, or to fetch a code chunk that didn't download. Once per page load per URL and kind |
 | `build.create` | web | gun-builder | weapon id, game mode | A build is created from the weapon picker |

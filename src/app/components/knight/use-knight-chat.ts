@@ -8,6 +8,9 @@ import type {
   KnightConfirmRequest,
   KnightConfirmResponse,
   KnightDisplayMessage,
+  KnightFeedbackRating,
+  KnightFeedbackReason,
+  KnightFeedbackRequest,
   KnightHistoryResponse,
   KnightPublicCard,
   KnightQuota,
@@ -50,6 +53,25 @@ export interface KnightCardUpdate {
 }
 
 export type KnightPlayerSummary = KnightStateResponse["playerSummary"];
+
+/** How a rating call went: saved, refused because the reply is gone (unsaved or cleared), or failed. */
+export type KnightFeedbackOutcome = "ok" | "gone" | "error";
+
+/** Whether a reply can be rated: Knight's saved replies only, not a partial kept after a dropped stream. */
+export function isRateable(message: KnightDisplayMessage) {
+  return message.role === "assistant" && message.id.startsWith("a_");
+}
+
+async function feedbackErrorMessage(response: Response) {
+  try {
+    const body = (await response.json()) as { error?: { message?: unknown } | string };
+    const message = typeof body.error === "string" ? body.error : body.error?.message;
+    if (typeof message === "string" && message) return message;
+  } catch {
+    // Not JSON: the status says enough.
+  }
+  return response.status === 429 ? "Too many ratings at once. Try again in a little while." : `Feedback couldn't be saved (HTTP ${response.status}).`;
+}
 
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json" };
 
@@ -134,6 +156,9 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
   const [hasEarlier, setHasEarlier] = useState(false);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [earlierFailed, setEarlierFailed] = useState(false);
+  // Replies being rated right now, and replies the server says can't be rated (gone from the log).
+  const [feedbackBusy, setFeedbackBusy] = useState<Record<string, boolean>>({});
+  const [feedbackGone, setFeedbackGone] = useState<Record<string, boolean>>({});
   const abortRef = useRef<AbortController | null>(null);
   // Mirrors of the state the earlier-messages load reads, so rapid scroll events can't double-fire it.
   const messagesRef = useRef<KnightDisplayMessage[]>([]);
@@ -379,6 +404,81 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     }
   };
 
+  const setFeedback = (messageId: string, feedback: KnightFeedbackRating | undefined) =>
+    setMessages((current) =>
+      current.map((entry) => {
+        if (entry.id !== messageId) return entry;
+        const next = { ...entry };
+        if (feedback) next.feedback = feedback;
+        else delete next.feedback;
+        return next;
+      })
+    );
+
+  /** One call to the feedback route, with the reply's controls marked busy and errors shown. */
+  const feedbackCall = async (messageId: string, init: RequestInit, onSuccess: () => void, onFailure: () => void): Promise<KnightFeedbackOutcome> => {
+    setFeedbackBusy((current) => ({ ...current, [messageId]: true }));
+    try {
+      const response = await fetch("/api/knight/feedback", { ...init, headers: JSON_HEADERS, cache: "no-store" });
+      if (response.status === 401) {
+        onFailure();
+        setLoad({ status: "unauthorized" });
+        return "error";
+      }
+      if (response.status === 404) {
+        onFailure();
+        setFeedbackGone((current) => ({ ...current, [messageId]: true }));
+        return "gone";
+      }
+      if (!response.ok) {
+        onFailure();
+        setNotice({ kind: "error", title: "Feedback not sent", message: await feedbackErrorMessage(response) });
+        return "error";
+      }
+      onSuccess();
+      return "ok";
+    } catch (reason) {
+      onFailure();
+      setNotice({
+        kind: "error",
+        title: "Feedback not sent",
+        message: reason instanceof Error && reason.message ? `Couldn't reach Knight: ${reason.message}` : "Couldn't reach Knight.",
+      });
+      return "error";
+    } finally {
+      setFeedbackBusy((current) => {
+        const next = { ...current };
+        delete next[messageId];
+        return next;
+      });
+    }
+  };
+
+  /**
+   * Rates a saved reply. The rating it already has, clicked again, is an undo; the other one flips it.
+   * Shown at once, and put back if the server refuses.
+   */
+  const rate = async (messageId: string, rating: KnightFeedbackRating): Promise<KnightFeedbackOutcome> => {
+    const message = messagesRef.current.find((entry) => entry.id === messageId);
+    if (!message || !isRateable(message) || feedbackBusy[messageId] || feedbackGone[messageId]) return "error";
+    const previous = message.feedback;
+    if (previous === rating) {
+      setFeedback(messageId, undefined);
+      return feedbackCall(messageId, { method: "DELETE", body: JSON.stringify({ messageId }) }, () => undefined, () => setFeedback(messageId, previous));
+    }
+    setFeedback(messageId, rating);
+    const body: KnightFeedbackRequest = { messageId, rating };
+    return feedbackCall(messageId, { method: "POST", body: JSON.stringify(body) }, () => undefined, () => setFeedback(messageId, previous));
+  };
+
+  /** A thumbs-down's reason and note. Undefined leaves one as it is. */
+  const saveFeedbackNote = async (messageId: string, note: { reason?: KnightFeedbackReason | null; comment?: string | null }): Promise<KnightFeedbackOutcome> => {
+    const message = messagesRef.current.find((entry) => entry.id === messageId);
+    if (!message || message.feedback !== "down" || feedbackBusy[messageId] || feedbackGone[messageId]) return "error";
+    const body: KnightFeedbackRequest = { messageId, rating: "down", ...note };
+    return feedbackCall(messageId, { method: "POST", body: JSON.stringify(body) }, () => undefined, () => undefined);
+  };
+
   /** Loads the day of messages before the oldest one shown, and puts it above. */
   const loadEarlier = async () => {
     const guard = earlierRef.current;
@@ -454,6 +554,10 @@ export function useKnightChat({ enabled, gameMode }: { enabled: boolean; gameMod
     send,
     stop,
     confirm,
+    feedbackBusy,
+    feedbackGone,
+    rate,
+    saveFeedbackNote,
   };
 }
 

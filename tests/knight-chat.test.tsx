@@ -519,4 +519,108 @@ describe("/knight chat", () => {
     await act(async () => scroller().dispatchEvent(new Event("scroll", { bubbles: true })));
     expect(fetchMock.mock.calls.filter(([url]) => String(url).startsWith("/api/knight/history"))).toHaveLength(1);
   });
+  describe("rating replies", () => {
+    const ACK = "eft-toolset:knight-feedback-acknowledged";
+    const saved = (overrides: Record<string, unknown> = {}) => ({ id: "a_1", role: "assistant" as const, content: "About 1.2M.", createdAt: Date.now(), toolsUsed: ["get_item"], ...overrides });
+    const thumb = (name: "Helpful" | "Unhelpful") => host.querySelector(`button[aria-label^="${name} reply"]`) as HTMLButtonElement | null;
+
+    beforeEach(() => {
+      window.localStorage.removeItem(ACK);
+    });
+
+    it("shows thumbs on saved replies only, with the notice until this browser first rates", async () => {
+      const posts: unknown[] = [];
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        if (isStateUrl(url) && !init?.method) {
+          return json(
+            state({
+              messages: [
+                { id: "u_1", role: "user", content: "LEDX price?", createdAt: Date.now() - 2000 },
+                { id: "m_old", role: "assistant", content: "Legacy reply.", createdAt: Date.now() - 1500 },
+                saved(),
+              ],
+            })
+          );
+        }
+        if (url === "/api/knight/feedback" && init?.method === "POST") {
+          posts.push(JSON.parse(String(init.body)));
+          return json({ saved: true, rating: "up", snapshotStored: true, created: true });
+        }
+        if (url === "/api/knight/feedback" && init?.method === "DELETE") {
+          posts.push({ undo: JSON.parse(String(init.body)) });
+          return json({ deleted: true });
+        }
+        throw new Error(`Unexpected ${url}`);
+      });
+      await mount();
+      await waitFor(() => Boolean(thumb("Helpful")));
+      expect(host.querySelectorAll('button[aria-label^="Helpful reply"]')).toHaveLength(1);
+      expect(host.textContent).toContain("Rating shares this chat session (up to 8h)");
+      const policy = [...host.querySelectorAll("a")].find((link) => link.textContent === "Policy");
+      expect(policy?.getAttribute("href")).toBe("/policies/disclaimer-and-use-policy#knight-feedback");
+
+      await act(async () => thumb("Helpful")!.click());
+      await waitFor(() => thumb("Helpful")!.getAttribute("aria-pressed") === "true");
+      expect(posts).toEqual([{ messageId: "a_1", rating: "up" }]);
+      expect(window.localStorage.getItem(ACK)).toBe("1");
+      expect(host.textContent).not.toContain("Rating shares this chat session");
+      expect(host.textContent).toContain("Shared this reply and the chat before it (up to 8h)");
+
+      // The active thumb again is an undo.
+      await act(async () => thumb("Helpful")!.click());
+      await waitFor(() => thumb("Helpful")!.getAttribute("aria-pressed") === "false");
+      expect(posts.at(-1)).toEqual({ undo: { messageId: "a_1" } });
+      expect(host.textContent).not.toContain("Shared this reply");
+    });
+
+    it("opens the reason strip on a thumbs-down, focusing the reasons, and saves a reason and a note", async () => {
+      window.localStorage.setItem(ACK, "1");
+      const posts: Record<string, unknown>[] = [];
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        if (isStateUrl(url) && !init?.method) return json(state({ messages: [saved()] }));
+        if (url === "/api/knight/feedback" && init?.method === "POST") {
+          posts.push(JSON.parse(String(init.body)));
+          return json({ saved: true, rating: "down", snapshotStored: true, created: posts.length === 1 });
+        }
+        throw new Error(`Unexpected ${url}`);
+      });
+      await mount();
+      await waitFor(() => Boolean(thumb("Unhelpful")));
+      expect(host.textContent).not.toContain("Rating shares this chat session");
+      await act(async () => thumb("Unhelpful")!.click());
+      await waitFor(() => host.textContent?.includes("What was off?") ?? false);
+      expect(host.textContent).toContain("Shared · Undo");
+      const group = host.querySelector('[role="group"][aria-label="What was off with this reply"]');
+      expect(document.activeElement).toBe(group);
+      expect(host.querySelector("textarea#knight-feedback-note-a_1")).toBeNull();
+
+      await act(async () => button("Wrong stats/prices")!.click());
+      await waitFor(() => posts.length === 2);
+      expect(posts[1]).toEqual({ messageId: "a_1", rating: "down", reason: "wrong_stats" });
+      await act(async () => button("Add a note")!.click());
+      const note = host.querySelector("textarea#knight-feedback-note-a_1") as HTMLTextAreaElement;
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+      act(() => {
+        setter?.call(note, "  The flea price is off.  ");
+        note.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await act(async () => button("Save note")!.click());
+      await waitFor(() => posts.length === 3);
+      expect(posts[2]).toEqual({ messageId: "a_1", rating: "down", reason: "wrong_stats", comment: "The flea price is off." });
+      await waitFor(() => host.textContent?.includes("Note saved") ?? false);
+    });
+
+    it("quietly hides the thumbs for a reply the server no longer has", async () => {
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        if (isStateUrl(url) && !init?.method) return json(state({ messages: [saved()] }));
+        if (url === "/api/knight/feedback") return json({ error: { code: "not_found", message: "That reply isn't in your chat any more." } }, 404);
+        throw new Error(`Unexpected ${url}`);
+      });
+      await mount();
+      await waitFor(() => Boolean(thumb("Helpful")));
+      await act(async () => thumb("Helpful")!.click());
+      await waitFor(() => thumb("Helpful") === null);
+      expect(host.textContent).not.toContain("Feedback not sent");
+    });
+  });
 });

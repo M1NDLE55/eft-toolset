@@ -438,6 +438,7 @@ function KnightChatView({ ask }: { ask: KnightAsk | null }) {
                 streaming={chat.streaming}
                 forceDayDividers={freshDay}
                 onDecide={(actionId, decision) => void chat.confirm(actionId, decision)}
+                feedback={{ busy: chat.feedbackBusy, gone: chat.feedbackGone, onRate: chat.rate, onSaveNote: chat.saveFeedbackNote }}
               />
             </div>
           )}

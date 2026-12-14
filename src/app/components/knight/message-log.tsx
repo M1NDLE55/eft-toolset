@@ -6,8 +6,9 @@ import type { KnightDisplayMessage, KnightPublicCard } from "@/app/lib/knight/ap
 import { KnightMarkdown } from "@/app/lib/knight/markdown";
 import { cn } from "@/lib/utils";
 import { ConfirmationCardView } from "./confirmation-card";
+import { KnightReplyFooter, useFeedbackAcknowledged, type KnightFeedbackHandlers } from "./feedback-controls";
 import { KnightAvatar } from "./knight-header";
-import { currentCard, type KnightCardUpdate, type KnightStreaming } from "./use-knight-chat";
+import { currentCard, isRateable, type KnightCardUpdate, type KnightStreaming } from "./use-knight-chat";
 import { KnightVisuals } from "./visuals";
 
 const tagClass = "flex items-center gap-2 text-3xs font-bold uppercase tracking-widest";
@@ -82,8 +83,19 @@ function Cards({ cards, pending, updates, busy, onDecide }: CardProps & { cards:
   );
 }
 
-function KnightRow({ message, cards }: { message: KnightDisplayMessage; cards: CardProps }) {
+function KnightRow({
+  message,
+  cards,
+  feedback,
+  latest,
+}: {
+  message: KnightDisplayMessage;
+  cards: CardProps;
+  feedback: KnightFeedbackHandlers | undefined;
+  latest: boolean;
+}) {
   const tools = message.toolsUsed ?? [];
+  const rateable = feedback !== undefined && isRateable(message);
   return (
     <li className="flex flex-col gap-1.5">
       <div className={tagClass}>
@@ -100,10 +112,20 @@ function KnightRow({ message, cards }: { message: KnightDisplayMessage; cards: C
       )}
       <KnightVisuals visuals={message.visuals} createdAt={message.createdAt} />
       <Cards cards={message.cards ?? []} {...cards} />
-      {tools.length > 0 && (
-        <p className="hidden text-3xs uppercase tracking-widest text-ink-faint sm:block">
-          Intel from · <span className="normal-case tracking-normal text-ink-dim">{[...new Set(tools.map(toolName))].join(", ")}</span>
-        </p>
+      {rateable ? (
+        <KnightReplyFooter
+          messageId={message.id}
+          feedback={message.feedback}
+          tools={tools.length > 0 ? [...new Set(tools.map(toolName))].join(", ") : null}
+          latest={latest}
+          handlers={feedback}
+        />
+      ) : (
+        tools.length > 0 && (
+          <p className="hidden text-3xs uppercase tracking-widest text-ink-faint sm:block">
+            Intel from · <span className="normal-case tracking-normal text-ink-dim">{[...new Set(tools.map(toolName))].join(", ")}</span>
+          </p>
+        )
       )}
     </li>
   );
@@ -178,6 +200,7 @@ export function KnightMessageLog({
   streaming,
   forceDayDividers = false,
   onDecide,
+  feedback,
 }: {
   messages: KnightDisplayMessage[];
   pendingCards: KnightPublicCard[];
@@ -187,7 +210,13 @@ export function KnightMessageLog({
   /** Show day dividers even when the messages span only one day (e.g. yesterday preloaded above a fresh Today view). */
   forceDayDividers?: boolean;
   onDecide: (actionId: string, decision: "accept" | "deny") => void;
+  /** Rating replies (👍 / 👎); without it, no rating controls show. */
+  feedback?: Omit<KnightFeedbackHandlers, "acknowledged" | "acknowledge">;
 }) {
+  const [acknowledged, acknowledge] = useFeedbackAcknowledged();
+  const handlers: KnightFeedbackHandlers | undefined = feedback ? { ...feedback, acknowledged, acknowledge } : undefined;
+  // The pre-click notice sits on the newest saved reply, and only while nothing is streaming.
+  const latestRateable = streaming ? undefined : messages.findLast((message) => isRateable(message) && !feedback?.gone[message.id])?.id;
   const pending = new Map(pendingCards.map((card) => [card.actionId, card]));
   const cards: CardProps = { pending, updates: cardUpdates, busy: busyCards, onDecide };
   // Cards waiting on the player that no message shows (a reply saved without them): kept at the end so
@@ -208,7 +237,7 @@ export function KnightMessageLog({
           ) : message.role === "system" ? (
             <SystemRow message={message} cards={cards} />
           ) : (
-            <KnightRow message={message} cards={cards} />
+            <KnightRow message={message} cards={cards} feedback={handlers} latest={message.id === latestRateable} />
           )}
         </Fragment>
       ))}

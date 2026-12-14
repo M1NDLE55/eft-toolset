@@ -18,7 +18,7 @@ import { readAccountQuestProgress } from "@/app/lib/quests/account-progress";
 import { SITE_ORIGIN } from "@/app/lib/site";
 import { requestCountry, requestIdentity } from "@/app/lib/usage/record";
 import type { GameMode } from "@/components/game-mode/mode";
-import type { KnightCardStatus, KnightPublicCard } from "./api-types.ts";
+import { KNIGHT_IDLE_RESET_MS, type KnightCardStatus, type KnightPublicCard } from "./api-types.ts";
 import type { McpCaller, PendingAction, PendingActionStore, PendingStatus } from "./confirm.ts";
 import type { ChatMessage, PlayerContext, PlayerMode } from "./prompt.ts";
 import { createSession, type BuildConstraints, type KnightSession } from "./tools.ts";
@@ -276,7 +276,7 @@ export interface StoredKnight {
  * After this long without a turn, the next one starts the model's context afresh: no earlier
  * messages, link placeholders or trusted links. The page's log is kept as it is.
  */
-export const KNIGHT_IDLE_RESET_MS = 8 * 60 * 60 * 1000;
+export { KNIGHT_IDLE_RESET_MS };
 
 /** The model's context is kept to this many messages and bytes. */
 export const CONTEXT_MAX_MESSAGES = 20;

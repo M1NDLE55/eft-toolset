@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { BucketLimit, RequestBudget } from "@/app/lib/api/rate-limit-store";
-import type { KnightCardStatus, KnightDisplayMessage } from "@/app/lib/knight/api-types";
+import type { KnightCardStatus, KnightDisplayMessage, KnightFeedbackRating } from "@/app/lib/knight/api-types";
 import type { FeedMessage, LibraryRecord, Mutation, MutationResult, Origin, Role } from "@/app/lib/sharing/types";
 import { USER_LIMITS, type UserRate } from "./limits";
 import { outcome, outcomeAsync, type Outcome } from "./outcome";
@@ -173,9 +173,35 @@ export class UserDO extends DurableObject<Env> {
     return this.store.knightPreviousDay(beforeMs, tzOffsetMin);
   }
 
-  knightAppendMessages(messages: KnightDisplayMessage[], lockToken?: string) {
+  async knightAppendMessages(messages: KnightDisplayMessage[], lockToken?: string, trace?: { messageId: string; json: string }) {
     this.ensure();
-    return this.store.knightAppendMessages(messages, lockToken);
+    const saved = this.store.knightAppendMessages(messages, lockToken, trace);
+    // A trace is deleted after a day by the alarm.
+    if (saved && trace) await this.schedule();
+    return saved;
+  }
+
+  // Knight response feedback: the owner token, the rating on a reply and the snapshot sent for review
+
+  knightFeedbackOwnerToken() {
+    this.ensure();
+    return this.store.knightFeedbackOwnerToken();
+  }
+
+  readKnightFeedbackOwnerToken() {
+    return this.store.readKnightFeedbackOwnerToken();
+  }
+
+  knightMessageFeedback(messageId: string) {
+    return this.store.knightMessageFeedback(messageId);
+  }
+
+  knightSetMessageFeedback(messageId: string, rating: KnightFeedbackRating | null) {
+    return this.store.knightSetMessageFeedback(messageId, rating);
+  }
+
+  knightFeedbackSnapshot(messageId: string) {
+    return this.store.knightFeedbackSnapshot(messageId);
   }
 
   knightUpdateCardStatus(actionId: string, status: KnightCardStatus, resolutionSummary?: string) {

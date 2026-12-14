@@ -41,6 +41,12 @@ www.eft-toolset.com from Vercel. DATA_ARCHITECTURE.md ("Platform") describes wha
   allowance of rows written and queries read, then billed per million (see USAGE_STATS.md).
 - **Durable Object `USAGE_SALT`** (class `UsageSaltDO`), created by the `usage-v1` migration on the
   next deploy; one instance holds the usage-stats keys.
+- **Durable Object `KNIGHT_FEEDBACK`** (class `KnightFeedbackDO`), created by the `knight-feedback-v1`
+  migration on the next deploy; one instance (named `knight-feedback`) keeps Knight's response
+  feedback: a redacted snapshot of each rated reply and the chat before it, under an opaque owner
+  token (no user id, name, email or IP). Rows are deleted 90 days after the rating (by the object's
+  alarm), on undo, or with the account; at most 100 per account and 10,000 in all. Nothing to set up;
+  snapshots are only kept while `KNIGHT_FEEDBACK_ADMIN_USER_IDS` (below) lists a reviewer.
 - **Observability**: Workers Logs are on (`observability.enabled`); the logs are the JSON lines the
   app writes (`mcp_tool_call`, `refresher_check`, `tarkov_data_evicted`).
 
@@ -67,6 +73,7 @@ Secrets, set with `wrangler secret put <name>` (never in the config):
 | `ADMIN_TOKEN` | Optional: 32+ characters, the bearer token for `/admin/reports` (the report queue). Without it the admin routes are off |
 | `REPORT_WEBHOOK_URL` | Optional: a URL that gets a short alert (no content, no reporter) for each new report |
 | `OPENROUTER_API_KEY` | Optional: the OpenRouter API key Knight (the chat at `/api/knight`) calls the model with. Without it Knight is off: the chat says so and `POST /api/knight/chat` answers 503 |
+| `KNIGHT_FEEDBACK_ADMIN_USER_IDS` | Optional: WorkOS user ids (`user_…`) allowed to review Knight's response feedback at `/admin/knight-feedback`, comma separated. Separate from `STATS_ADMIN_USER_IDS` (no fallback). While it is empty the review page and its API answer 404, and 👍/👎 ratings are kept on the reply only, with no snapshot |
 
 Usage stats (all optional; each part stays off until its secrets exist; see USAGE_STATS.md):
 

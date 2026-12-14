@@ -51,7 +51,10 @@
       { "name": "USAGE_SALT", "class_name": "UsageSaltDO" },
       // One per game mode: the only caller of tarkov.dev for prices and the shared datasets, and the
       // live price push (src/app/lib/durable/data-refresh-do.ts).
-      { "name": "DATA_REFRESH", "class_name": "DataRefreshDO" }
+      { "name": "DATA_REFRESH", "class_name": "DataRefreshDO" },
+      // One instance: Knight's response feedback (thumbs up and down) kept for review
+      // (src/app/lib/durable/knight-feedback-do.ts).
+      { "name": "KNIGHT_FEEDBACK", "class_name": "KnightFeedbackDO" }
     ]
   },
   "migrations": [
@@ -61,7 +64,9 @@
     // Usage stats: the rotating salt behind the anonymous usage ids.
     { "tag": "usage-v1", "new_sqlite_classes": ["UsageSaltDO"] },
     // On-demand tarkov.dev refreshes and the live price push.
-    { "tag": "refresh-v1", "new_sqlite_classes": ["DataRefreshDO"] }
+    { "tag": "refresh-v1", "new_sqlite_classes": ["DataRefreshDO"] },
+    // Knight's response feedback.
+    { "tag": "knight-feedback-v1", "new_sqlite_classes": ["KnightFeedbackDO"] }
   ],
   "ratelimits": [
     {

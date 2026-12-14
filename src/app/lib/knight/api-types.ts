@@ -2,6 +2,8 @@ import type { GameMode } from "@/components/game-mode/mode";
 
 export const KNIGHT_MAX_MESSAGE = 2000;
 export const KNIGHT_ACTION_TTL_MS = 30 * 60_000;
+/** After this long without a turn, the model starts from a fresh context (and a feedback snapshot stops there). */
+export const KNIGHT_IDLE_RESET_MS = 8 * 60 * 60 * 1000;
 
 export interface KnightQuota {
   dailyLimit: number;
@@ -211,6 +213,8 @@ export interface KnightDisplayMessage {
   cards?: KnightPublicCard[];
   toolsUsed?: string[];
   visuals?: KnightVisual[];
+  /** The player's rating of a saved reply, if they gave one. */
+  feedback?: KnightFeedbackRating;
 }
 
 export interface KnightStateResponse extends KnightHistoryResponse {
@@ -268,4 +272,47 @@ export interface KnightConfirmResponse {
 export interface KnightClearResponse {
   cleared: true;
   quota: KnightQuota;
+}
+
+// ---------- response feedback (thumbs up / down) ----------
+
+export type KnightFeedbackRating = "up" | "down";
+
+/** Why a reply was unhelpful: a closed list, so nothing typed lands here. */
+export const KNIGHT_FEEDBACK_REASONS = ["wrong_stats", "wrong_quest_map", "did_not_follow", "broken_card_link", "other"] as const;
+export type KnightFeedbackReason = (typeof KNIGHT_FEEDBACK_REASONS)[number];
+
+export const KNIGHT_FEEDBACK_REASON_LABELS: Record<KnightFeedbackReason, string> = {
+  wrong_stats: "Wrong stats/prices",
+  wrong_quest_map: "Wrong quest/map info",
+  did_not_follow: "Didn't do what I asked",
+  broken_card_link: "Broken link/card",
+  other: "Other",
+};
+
+/** An optional note on a rating, at most this many characters. */
+export const KNIGHT_FEEDBACK_COMMENT_MAX = 500;
+
+export function isKnightFeedbackReason(value: unknown): value is KnightFeedbackReason {
+  return typeof value === "string" && (KNIGHT_FEEDBACK_REASONS as readonly string[]).includes(value);
+}
+
+export interface KnightFeedbackRequest {
+  messageId: string;
+  rating: KnightFeedbackRating;
+  reason?: KnightFeedbackReason | null;
+  comment?: string | null;
+}
+
+export interface KnightFeedbackResponse {
+  saved: true;
+  rating: KnightFeedbackRating;
+  /** Whether a snapshot was kept for review (off while no reviewer is set up). */
+  snapshotStored: boolean;
+  /** True the first time this reply was rated, false for a flip or a note. */
+  created: boolean;
+}
+
+export interface KnightFeedbackDeleteResponse {
+  deleted: true;
 }

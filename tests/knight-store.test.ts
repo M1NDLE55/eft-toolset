@@ -80,9 +80,9 @@ describe("migration 4", () => {
       JSON.stringify(display),
       NOON - HOUR
     );
-    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(5);
+    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(6);
     const user = new UserStore(db.sql, db.transaction, testClock(NOON).now);
-    expect(user.migrate()).toBe(5);
+    expect(user.migrate()).toBe(6);
     const page = user.knightMessagesSince(0);
     expect(page.hasEarlier).toBe(false);
     expect(page.messages).toEqual([
@@ -100,10 +100,10 @@ describe("migration 4", () => {
     const db = sqlite();
     migrate(db.sql, USER_MIGRATIONS.filter((migration) => migration.version <= 3), db.transaction);
     db.sql.exec("INSERT INTO knight_thread (id, messages, display, links, flags, lock_until, updated_at) VALUES (1, '[]', 'not json', '{}', '{}', NULL, 1)");
-    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(5);
+    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(6);
     expect(db.sql.exec("SELECT COUNT(*) AS n FROM knight_messages").toArray()).toEqual([{ n: 0 }]);
     const fresh = sqlite();
-    expect(migrate(fresh.sql, USER_MIGRATIONS, fresh.transaction)).toBe(5);
+    expect(migrate(fresh.sql, USER_MIGRATIONS, fresh.transaction)).toBe(6);
   });
 });
 
@@ -112,9 +112,10 @@ describe("migration 5", () => {
     const db = sqlite();
     expect(migrate(db.sql, USER_MIGRATIONS.filter((migration) => migration.version <= 4), db.transaction)).toBe(4);
     db.sql.exec("INSERT INTO knight_messages (id, role, content, cards, tools_used, created_at) VALUES ('a1', 'assistant', 'Old reply.', NULL, '[\"get_item\"]', ?)", NOON);
-    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(5);
+    expect(migrate(db.sql, USER_MIGRATIONS, db.transaction)).toBe(6);
     const columns = db.sql.exec<{ name: string }>("PRAGMA table_info(knight_messages)").toArray().map((row) => row.name);
-    expect(columns).toEqual(["id", "role", "content", "cards", "tools_used", "created_at", "visuals"]);
+    expect(columns).toEqual(["id", "role", "content", "cards", "tools_used", "created_at", "visuals", "feedback"]);
+    expect(db.sql.exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'knight_traces'").toArray()).toHaveLength(1);
     const user = new UserStore(db.sql, db.transaction, testClock(NOON).now);
     expect(user.knightMessagesSince(0).messages).toEqual([{ id: "a1", role: "assistant", content: "Old reply.", createdAt: NOON, toolsUsed: ["get_item"] }]);
   });
@@ -465,17 +466,32 @@ describe("Knight staged actions", () => {
 });
 
 describe("account deletion", () => {
-  it("deleteLibraryContent clears every Knight table", () => {
+  it("clearKnight and deleteLibraryContent clear Knight tables while keeping the feedback owner token", () => {
     const { user } = setup();
-    user.chargeKnight(LIMITS);
-    user.saveKnightThread({ messages: [], links: {}, flags: {} });
-    user.knightActionPut(action());
-    user.knightAppendMessages([message("u1", NOON)]);
-    user.deleteLibraryContent();
+    const token = user.knightFeedbackOwnerToken();
+    const seed = () => {
+      user.chargeKnight(LIMITS);
+      user.saveKnightThread({ messages: [], links: {}, flags: {} });
+      user.knightActionPut(action());
+      user.knightAppendMessages([message("u1", NOON), message("a1", NOON + 1, { role: "assistant" })], undefined, { messageId: "a1", json: '{"toolCalls":[]}' });
+    };
     const count = (table: string) => user["sql"].exec<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`).one().n;
+
+    seed();
+    user.clearKnight();
+    expect(count("knight_thread")).toBe(0);
+    expect(count("knight_actions")).toBe(0);
+    expect(count("knight_messages")).toBe(0);
+    expect(count("knight_traces")).toBe(0);
+    expect(user.readKnightFeedbackOwnerToken()).toBe(token);
+
+    seed();
+    user.deleteLibraryContent();
     expect(count("knight_usage")).toBe(0);
     expect(count("knight_thread")).toBe(0);
     expect(count("knight_actions")).toBe(0);
     expect(count("knight_messages")).toBe(0);
+    expect(count("knight_traces")).toBe(0);
+    expect(user.readKnightFeedbackOwnerToken()).toBe(token);
   });
 });

@@ -4,7 +4,7 @@ import { ReferenceDocument } from "@/app/components/global/reference-document";
 
 export const DISCLAIMER_METADATA: Metadata = {
   title: "Disclaimer and use policy",
-  description: "How EFT Toolset sources its data, records anonymous usage statistics and sets out the terms of use.",
+  description: "How EFT Toolset sources its data, records anonymous usage statistics, handles Knight chats and feedback, and sets out the terms of use.",
   alternates: { canonical: "/policies/disclaimer-and-use-policy" },
 };
 
@@ -73,8 +73,8 @@ const SECTIONS = [
           To learn which tools, weapons, maps and items people use, the website and our AI assistant (MCP) tools record
           anonymous events: what was done (such as running the optimiser or opening a map), which tool, weapon, map or
           item it was about, the game mode (PVP, PVE or seasonal), whether it worked, roughly how long it took, the kind
-          of page (never its full address), and your country. We never record your name, email, account id, IP address
-          or anything you type, and we set no tracking cookies.
+          of page (never its full address), and your country. Usage events never record your name, email, account id,
+          IP address or anything you type, and we set no tracking cookies.
         </p>
         <p>
           To count unique visitors, each event carries an ID made by scrambling your account id, or your IP address and
@@ -84,6 +84,36 @@ const SECTIONS = [
         <p>
           If your browser sends Global Privacy Control or Do Not Track, the website sends no events. Events are kept for
           three months. Page views are also counted by Cloudflare Web Analytics, which uses no cookies.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "knight-feedback",
+    heading: "Knight and Response Feedback",
+    content: (
+      <>
+        <p>
+          Knight, our AI assistant, sends your messages and the parts of your account&apos;s game state it needs (game
+          mode, level, faction, quests and the saved items a question refers to) through OpenRouter to its pinned
+          model hosts, Cohere and Wafer, to write its replies.
+        </p>
+        <p>
+          Your Knight chat log is stored in your account for up to 365 days, or until you start a new chat or delete
+          your account. Technical traces of each reply (which tools ran, how long they took, and the model and
+          provider used) are kept for 24 hours.
+        </p>
+        <p>
+          When you click thumbs up or thumbs down on a reply, we keep a frozen snapshot of that reply and the
+          conversation session before it (up to the 8-hour context window), with the reply&apos;s technical trace and
+          any reason or note you add, so we can look into problems and improve Knight.
+        </p>
+        <p>
+          Snapshots are stored without your name, email, IP address or account id, and share links, invites and other
+          players&apos; names are removed, but anything you typed in the chat may still identify you, so please
+          don&apos;t share personal information with Knight. Snapshots are kept for 90 days. They stay if you start a
+          new chat (after which the rating can&apos;t be undone), and are deleted when you undo your rating or delete
+          your account.
         </p>
       </>
     ),
@@ -136,7 +166,7 @@ export function DisclaimerPage() {
   return (
     <ReferenceDocument
       title="Disclaimer and use policy"
-      intro="How EFT Toolset sources its data, how anonymous usage stats work, and the terms for using the site."
+      intro="How EFT Toolset sources its data, how anonymous usage stats work, how Knight chats and feedback are handled, and the terms for using the site."
       sections={SECTIONS.map((section) => ({
         ...section,
         content: typeof section.content === "string" ? <p>{section.content}</p> : section.content,

@@ -55,6 +55,9 @@ export const USAGE_EVENTS = {
   "sketch.host": { feature: "sharing", source: "server", subject: "map" },
   "briefing.host": { feature: "sharing", source: "server", subject: "map" },
   "report.file": { feature: "sharing", source: "server" },
+  // Knight: a reply rated helpful or unhelpful for the first time (a flip, a note or an undo isn't counted).
+  "knight.feedback_up": { feature: "knight", source: "server" },
+  "knight.feedback_down": { feature: "knight", source: "server" },
 
   // Website actions, sent by the browser as a beacon.
   "page.view": { feature: "site", source: "web", route: true },
@@ -173,7 +176,7 @@ export interface UsageSubject {
  * or share link reaches the stats. tests/usage-stats.test.ts checks this against routeTree.gen.ts.
  */
 export const USAGE_ROUTES = [
-  "/", "/admin/stats", "/ammo", "/ammo/$caliber", "/credits", "/data", "/flea-market/pve", "/flea-market/seasonal",
+  "/", "/admin/knight-feedback", "/admin/stats", "/ammo", "/ammo/$caliber", "/credits", "/data", "/flea-market/pve", "/flea-market/seasonal",
   "/gun-builder", "/gun-builder/$build", "/gun-builder/$build/list", "/gun-builder/best",
   "/gun-builder/best/$weapon", "/gun-builder/compare", "/gun-builder/gunsmith", "/gun-builder/gunsmith/$task",
   "/gun-builder/share/$slug", "/item", "/item/$itemName", "/item-groups", "/item-groups/$group", "/join", "/keys",

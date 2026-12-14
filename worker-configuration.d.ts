@@ -23,11 +23,12 @@ interface __BaseEnv_Env {
 	MODERATION: DurableObjectNamespace<import("./src/server").ModerationDO>;
 	USAGE_SALT: DurableObjectNamespace<import("./src/server").UsageSaltDO>;
 	DATA_REFRESH: DurableObjectNamespace<import("./src/server").DataRefreshDO>;
+	KNIGHT_FEEDBACK: DurableObjectNamespace<import("./src/server").KnightFeedbackDO>;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
 		mainModule: typeof import("./src/server");
-		durableNamespaces: "UserDO" | "PlanDO" | "LinkDO" | "ModerationDO" | "UsageSaltDO" | "DataRefreshDO";
+		durableNamespaces: "UserDO" | "PlanDO" | "LinkDO" | "ModerationDO" | "UsageSaltDO" | "DataRefreshDO" | "KnightFeedbackDO";
 	}
 	interface Env extends __BaseEnv_Env {}
 }

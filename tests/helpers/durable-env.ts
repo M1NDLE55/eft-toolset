@@ -4,6 +4,7 @@ import { PlanDO } from "@/app/lib/durable/plan-do";
 import { LinkDO } from "@/app/lib/durable/link-do";
 import { ModerationDO } from "@/app/lib/durable/moderation-do";
 import { DataRefreshDO } from "@/app/lib/durable/data-refresh-do";
+import { KnightFeedbackDO } from "@/app/lib/durable/knight-feedback-do";
 import type { DurableBindings } from "@/app/lib/durable/access";
 
 /**
@@ -173,6 +174,7 @@ export function durableEnv() {
   const LINK = new Namespace(LinkDO as unknown as Ctor<LinkDO>, get);
   const MODERATION = new Namespace(ModerationDO as unknown as Ctor<ModerationDO>, get);
   const DATA_REFRESH = new Namespace(DataRefreshDO as unknown as Ctor<DataRefreshDO>, get);
+  const KNIGHT_FEEDBACK = new Namespace(KnightFeedbackDO as unknown as Ctor<KnightFeedbackDO>, get);
   /** The TARKOV_DATA KV namespace, in memory, with every put recorded. */
   const kv = { values: new Map<string, string>(), puts: [] as string[] };
   const TARKOV_DATA = {
@@ -184,7 +186,7 @@ export function durableEnv() {
       kv.values.set(key, value);
     },
   };
-  Object.assign(env, { USER, PLAN, LINK, MODERATION, DATA_REFRESH, TARKOV_DATA });
+  Object.assign(env, { USER, PLAN, LINK, MODERATION, DATA_REFRESH, KNIGHT_FEEDBACK, TARKOV_DATA });
   return {
     env: env as unknown as DurableBindings,
     USER,
@@ -192,12 +194,13 @@ export function durableEnv() {
     LINK,
     MODERATION,
     DATA_REFRESH,
+    KNIGHT_FEEDBACK,
     kv,
     /** Runs every due alarm until none are left (or a round limit). */
     async runAlarms(now = Date.now()) {
       for (let round = 0; round < 10; round += 1) {
         let ran = false;
-        for (const namespace of [USER, PLAN, LINK, MODERATION, DATA_REFRESH] as Namespace<object>[]) {
+        for (const namespace of [USER, PLAN, LINK, MODERATION, DATA_REFRESH, KNIGHT_FEEDBACK] as Namespace<object>[]) {
           for (const { object, state } of namespace.objects.values()) {
             if (state.alarm !== null && state.alarm <= now && "alarm" in object) {
               state.alarm = null;
