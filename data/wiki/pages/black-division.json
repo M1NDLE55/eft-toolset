@@ -1,8 +1,8 @@
 {
   "title": "Black Division",
   "url": "https://escapefromtarkov.fandom.com/wiki/Black_Division",
-  "revisionId": 368420,
-  "lastEdited": "2026-11-21T01:07:49Z",
+  "revisionId": 369952,
+  "lastEdited": "2026-12-07T12:25:57Z",
   "kind": "character",
   "categories": [
     "Factions"
@@ -22,12 +22,12 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "Seasonal change: roaming Black Division operatives on Ground Zero (Level 21+), Shoreline, Streets of Tarkov and Woods have the following health:\nHead: 60, Thorax: 150, Stomach: 120, Arms: 100 each, Legs: 110 each, Total: 750\n- Killing Black Division operatives as a Scav does not carry any penalties towards your Scav karma.\n- Black Division operatives have different health values than PMCs and Scavs.\n| Stats |\n| Head: 40; Thorax: 170; Stomach: 140; Arms: 110 each; Legs: 110 each; Total: 790 |\n- Instead of the typical 4 single slot pockets, they have 3x (2x3 slot) and 2x (1x3 slot) pockets, bringing their total space to 24 slots."
+      "text": "- Killing Black Division operatives as a Scav does not carry any penalties towards your Scav karma.\n- Black Division operatives have different health values than PMCs and Scavs.\n| Stats |\n| Head: 40; Thorax: 170; Stomach: 140; Arms: 110 each; Legs: 110 each; Total: 790 |\n- Instead of the typical 4 single slot pockets, they have 3x (2x3 slot) and 2x (1x3 slot) pockets, bringing their total space to 24 slots."
     },
     {
       "heading": "Location",
       "level": 2,
-      "text": "The Black Division can be found on Icebreaker and Terminal.\nSeasonal change: Black Division operatives appear on Ground Zero (Level 21+), Shoreline, Streets of Tarkov and Woods, while also permanently occupying The Lab."
+      "text": "The Black Division can be found on Icebreaker and Terminal."
     },
     {
       "heading": "Behavior",

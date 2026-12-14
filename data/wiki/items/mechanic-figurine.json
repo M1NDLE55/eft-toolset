@@ -1,15 +1,15 @@
 {
   "title": "Mechanic figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Mechanic_figurine",
-  "revisionId": 343722,
-  "lastEdited": "2026-05-10T11:36:25Z",
+  "revisionId": 370437,
+  "lastEdited": "2026-12-12T15:26:31Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- On top of a cabinet in the power station office\n\n- In a bunkhouse next to the \"Path to River\" extraction"
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "- On the yellow vehicle next to the servers below the \"1986\" lettering\n\n- On the first floor of the office area, on a wooden shelf next to the fire barrel\n\n- On the first floor of the office area, in a fallen over cabinet next to the breach room\n\n- On the first floor of the office area, on a metal shelf\n\n- On the second floor of the office area, at the wooden benches\n\n- On the second floor of the office area, on top of a locker\n\n- On the second floor of the office area, in a fallen over locker\n\n- In the big office on the third floor of the office area, on the wall shelf above the turned on screen\n\n- On the second floor of the laboratory, in a cabinet\n\n- In gate 2 on a metal shelf\n\n- In the medical tent\n\n- Under a bench next to the fire barrel in the outside area, Customs transit side\n\n- On a bench in the outside area, Customs transit side"
     },
     {
       "heading": "Trivia",

@@ -1,8 +1,8 @@
 {
   "title": "Interceptor OTV body armor (Woodland)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Interceptor_OTV_body_armor_(Woodland)",
-  "revisionId": 348642,
-  "lastEdited": "2026-07-30T22:21:05Z",
+  "revisionId": 370489,
+  "lastEdited": "2026-12-12T19:54:21Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "132",
     "penalties": "-2% movement speed, -1% turn speed, +0% Ergonomics",
     "node": "68a89942431252e29a02dbf6",

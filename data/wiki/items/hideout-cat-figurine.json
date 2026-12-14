@@ -1,15 +1,15 @@
 {
   "title": "Hideout Cat figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hideout_Cat_figurine",
-  "revisionId": 344114,
-  "lastEdited": "2026-05-19T20:16:48Z",
+  "revisionId": 370258,
+  "lastEdited": "2026-12-10T09:24:48Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- On a shelf in the office behind the reception desk of the TerraGroup security post building\n\n- In the kitchen next to the marked room at Chekannaya 13\n\n- On the floor in the bedroom of Zmeisky 5 apartment 20"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- In a broken wooden crate next to the IDEA store entrance"
     },
     {
       "heading": "Trivia",

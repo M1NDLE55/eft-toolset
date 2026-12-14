@@ -1,8 +1,8 @@
 {
   "title": "Ammunition case",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ammunition_case",
-  "revisionId": 364106,
-  "lastEdited": "2026-10-13T00:39:12Z",
+  "revisionId": 369863,
+  "lastEdited": "2026-12-06T17:54:59Z",
   "kind": "item",
   "categories": [
     "Containers & cases"
@@ -41,7 +41,7 @@
     {
       "heading": "Quest rewards",
       "level": 2,
-      "text": "- 1 can be obtained as a quest reward from Big Customer\n- 1 can be obtained as a quest reward from Broadcast - Part 1\n- 2 can be obtained as a quest reward from The Good Times - Part 2\n- 1 can be obtained as a quest reward from The Higher They Fly\n- 1 can be obtained as a quest reward from Needle in a Haystack"
+      "text": "- 1 can be obtained as a quest reward from Big Customer\n- 1 can be obtained as a quest reward from Broadcast - Part 1\n- 1 can be obtained as a quest reward from The Higher They Fly\n- 1 can be obtained as a quest reward from Needle in a Haystack\n- 2 can be obtained as a quest reward from The Good Times - Part 2"
     }
   ]
 }

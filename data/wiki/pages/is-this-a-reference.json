@@ -1,8 +1,8 @@
 {
   "title": "Is This a Reference?",
   "url": "https://escapefromtarkov.fandom.com/wiki/Is_This_a_Reference%3F",
-  "revisionId": 368390,
-  "lastEdited": "2026-11-20T22:16:38Z",
+  "revisionId": 369879,
+  "lastEdited": "2026-12-06T18:42:47Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,6 +11,7 @@
   "infobox": {
     "given by": "Fence",
     "location": "Customs, Factory, Ground Zero, Lighthouse, Reserve, Shoreline, Streets of Tarkov, Woods",
+    "PMC level": "25",
     "previous": "See requirements",
     "leads to": "Can't Drink Away Skill"
   },
@@ -28,7 +29,7 @@
     {
       "heading": "Requirements",
       "level": 2,
-      "text": "- Must be level 25 to start this quest.\n- Scav karma of at least +1"
+      "text": "- Scav karma of at least +1"
     },
     {
       "heading": "Objectives",

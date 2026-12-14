@@ -1,15 +1,15 @@
 {
   "title": "USEC operative figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/USEC_operative_figurine",
-  "revisionId": 343704,
-  "lastEdited": "2026-05-10T10:53:59Z",
+  "revisionId": 370253,
+  "lastEdited": "2026-12-10T09:16:28Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Rogues"
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "- On an ironing board in the red brick house with the stables at the northeastern village\n\n- In the bunker under the mountain at the stool in the hallway\n\n- On the floor in the bunkhouse at the USEC checkpoint"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- In the back of a Yotota truck near water treatment building 2\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- In a locker in the warehouse at the freight yard in the north"
     }
   ]
 }

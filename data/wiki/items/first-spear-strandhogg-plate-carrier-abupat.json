@@ -1,8 +1,8 @@
 {
   "title": "First Spear Strandhogg plate carrier (ABUPAT)",
   "url": "https://escapefromtarkov.fandom.com/wiki/First_Spear_Strandhogg_plate_carrier_(ABUPAT)",
-  "revisionId": 348641,
-  "lastEdited": "2026-07-30T22:20:58Z",
+  "revisionId": 370491,
+  "lastEdited": "2026-12-12T19:54:30Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "108",
     "penalties": "-1% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

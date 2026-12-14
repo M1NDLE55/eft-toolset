@@ -1,15 +1,15 @@
 {
   "title": "Prapor figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Prapor_figurine",
-  "revisionId": 343724,
-  "lastEdited": "2026-05-10T11:36:43Z",
+  "revisionId": 370412,
+  "lastEdited": "2026-12-11T23:17:55Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- On the first floor of the southern checkpoint tower in a desk\n\n- On a cabinet in the hallway in the center of the underground bunker\n\n- On top of a control panel in the room leading to the D-2 extraction"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On the wall shelf in dorm room 114 of the two story dorms\n\n- On the floor in the guard desk of the three story dorms\n\n- On the table in dorm room 203 of the three story dorms\n\n- In the desk in dorm room 220 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- On the metal shelf in the company director's room on the second floor of the boiler building\n\n- In the office with the breachable door inside the Tarcone director's office\n\n- On a shelf in the old gas station\n\n- In the basement of warehouse 4\n\n- In a desk inside the crane yard security post building"
     },
     {
       "heading": "Trivia",

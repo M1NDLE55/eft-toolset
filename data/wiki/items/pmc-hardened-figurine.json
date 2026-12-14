@@ -1,15 +1,15 @@
 {
   "title": "PMC Hardened figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/PMC_Hardened_figurine",
-  "revisionId": 363677,
-  "lastEdited": "2026-10-07T21:59:04Z",
+  "revisionId": 369801,
+  "lastEdited": "2026-12-06T14:41:50Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.3 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

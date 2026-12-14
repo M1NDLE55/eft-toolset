@@ -1,8 +1,8 @@
 {
   "title": "The Lab",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Lab",
-  "revisionId": 362685,
-  "lastEdited": "2026-09-29T23:41:44Z",
+  "revisionId": 369930,
+  "lastEdited": "2026-12-07T12:14:24Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -58,11 +58,6 @@
       "heading": "Usable Keys",
       "level": 2,
       "text": "| Key Name | Used in Quest |\n| Keycard with a blue marking | yes |\n| TerraGroup Labs arsenal storage room key | |\n| TerraGroup Labs keycard (Black) | yes |\n| TerraGroup Labs keycard (Blue) | |\n| TerraGroup Labs keycard (Green) | |\n| TerraGroup Labs keycard (Red) | |\n| TerraGroup Labs keycard (Violet) | |\n| TerraGroup Labs keycard (Yellow) | |\n| TerraGroup Labs manager's office room key | yes |\n| TerraGroup Labs residential unit keycard | |\n| TerraGroup Labs weapon testing area key | yes |"
-    },
-    {
-      "heading": "Bosses",
-      "level": 2,
-      "text": "Seasonal change: Scav Raiders are replaced by Black Division."
     },
     {
       "heading": "Extractions",

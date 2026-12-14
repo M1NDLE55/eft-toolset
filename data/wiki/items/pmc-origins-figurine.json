@@ -1,15 +1,15 @@
 {
   "title": "PMC Origins figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/PMC_Origins_figurine",
-  "revisionId": 363711,
-  "lastEdited": "2026-10-07T22:39:46Z",
+  "revisionId": 369804,
+  "lastEdited": "2026-12-06T14:42:03Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.3 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

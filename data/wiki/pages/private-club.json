@@ -1,8 +1,8 @@
 {
   "title": "Private Club",
   "url": "https://escapefromtarkov.fandom.com/wiki/Private_Club",
-  "revisionId": 366082,
-  "lastEdited": "2026-10-28T01:32:31Z",
+  "revisionId": 369771,
+  "lastEdited": "2026-12-06T13:48:40Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -39,7 +39,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Skier's wallet | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n\nIn this quest you have to find Skier's wallet on Customs. It can be found in a room on the second floor of Warehouse 17. There are multiple spawns throughout the room."
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Skier's wallet | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n\nIn this quest you have to find Skier's wallet on Customs. It can be found in a room on the second floor of warehouse 17. There are multiple spawns throughout the room."
     }
   ],
   "images": [

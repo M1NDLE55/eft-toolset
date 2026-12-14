@@ -1,8 +1,8 @@
 {
   "title": "Against the Conscience - Part 2",
   "url": "https://escapefromtarkov.fandom.com/wiki/Against_the_Conscience_-_Part_2",
-  "revisionId": 368589,
-  "lastEdited": "2026-11-24T11:05:40Z",
+  "revisionId": 369948,
+  "lastEdited": "2026-12-07T12:24:37Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Eliminate 100 enemies in any game mode in Arena\nSeasonal change: Ref instead asks seasonal characters to eliminate 20 PMC operatives in Escape from Tarkov."
+      "text": "- Eliminate 100 enemies in any game mode in Arena"
     },
     {
       "heading": "Rewards",

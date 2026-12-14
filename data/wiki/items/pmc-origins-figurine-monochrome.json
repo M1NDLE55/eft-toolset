@@ -1,15 +1,15 @@
 {
   "title": "PMC Origins figurine (Monochrome)",
   "url": "https://escapefromtarkov.fandom.com/wiki/PMC_Origins_figurine_(Monochrome)",
-  "revisionId": 363678,
-  "lastEdited": "2026-10-07T22:00:38Z",
+  "revisionId": 369803,
+  "lastEdited": "2026-12-06T14:41:59Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.3 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

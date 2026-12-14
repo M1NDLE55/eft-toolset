@@ -1,15 +1,15 @@
 {
   "title": "Tagilla figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Tagilla_figurine",
-  "revisionId": 343717,
-  "lastEdited": "2026-05-10T11:00:19Z",
+  "revisionId": 370274,
+  "lastEdited": "2026-12-10T09:44:23Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Safe\n- Sport bag\n- Dead Scav\n- Plastic suitcase\n- Common fund stash\n- Ground cache\n- Buried barrel cache"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "- On the first floor of the office area, on a wooden shelf next to the fire barrel\n\n- On the first floor of the office area, in a fallen over cabinet next to the breach room\n\n- In the breach room on the first floor of the office area in the fallen over shelf\n\n- On the second floor of the office area, in a fallen over locker\n\n- On the second floor of the office area, on the floor next to lockers\n\n- In the big office on the third floor of the office area, on the wall shelf above the turned on screen\n\n- On the second floor of the laboratory, in a cabinet\n\n- In the medical tent\n\n- On a wall shelf in the cabin next to the \"Courtyard Gate\" extraction\n\n- Under a bench next to the fire barrel in the outside area, Customs transit side\n\n- On a bench in the outside area, Customs transit side"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "Postponed Reward",
   "url": "https://escapefromtarkov.fandom.com/wiki/Postponed_Reward",
-  "revisionId": 368591,
-  "lastEdited": "2026-11-24T11:06:00Z",
+  "revisionId": 369951,
+  "lastEdited": "2026-12-07T12:25:21Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -26,17 +26,17 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "Seasonal change: the quest requires 5 Lega Medals.\n- Hand over a Lega Medal to Ref"
+      "text": "- Hand over a Lega Medal to Ref"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "Seasonal change: the quest awards a barter for the Secure container Theta at Ref LL3, instead of the container directly.\n- Ref Rep +0.01\n- 1× Secure container Theta\n- Unlocks Parquet Hideout floor style\n\"All right, you've earned your reward. But you better know I'm not gonna take any more of your bullshit. You start digging again, you'll end up like that old champion.\""
+      "text": "- Ref Rep +0.01\n- 1× Secure container Theta\n- Unlocks Parquet Hideout floor style\n\"All right, you've earned your reward. But you better know I'm not gonna take any more of your bullshit. You start digging again, you'll end up like that old champion.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "Seasonal change: the quest requires 5 Lega Medals.\n| Item name | Amount | Requirement | Find in raid |\n| Lega Medal | 1 | Handover item | No |"
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Lega Medal | 1 | Handover item | No |"
     }
   ]
 }

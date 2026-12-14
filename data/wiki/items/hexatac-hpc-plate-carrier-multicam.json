@@ -1,8 +1,8 @@
 {
   "title": "Hexatac HPC Plate Carrier (MultiCam)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hexatac_HPC_Plate_Carrier_(MultiCam)",
-  "revisionId": 348517,
-  "lastEdited": "2026-07-30T21:51:34Z",
+  "revisionId": 370495,
+  "lastEdited": "2026-12-12T19:54:48Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -15,9 +15,7 @@
     "grid": "3x3",
     "trader": "Ref LL4, after unlocking it in Arena BattlePass Season 0",
     "armor": "0 (No integrated inserts)",
-    "default plates": "2x",
-    "default plates armor class": "5",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "penalties": "+0% movement speed, -1% turn speed, +0% Ergonomics",
     "node": "67ab2eecfe82855dcc0f2af6",
     "ID": "item_equipment_armor_hexatac_arena_bp_01"

@@ -1,8 +1,8 @@
 {
   "title": "Pest Control",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pest_Control",
-  "revisionId": 368306,
-  "lastEdited": "2026-11-20T20:09:53Z",
+  "revisionId": 370294,
+  "lastEdited": "2026-12-10T10:26:36Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -40,7 +40,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest you have to kill 10 Scavs around of the black and white pawn barrack buildings. Getting tagged and cursed on purpose can help with getting Scavs in the quest area."
+      "text": "In this quest you have to kill 10 Scavs around the main barracks on Reserve."
     }
   ],
   "images": [

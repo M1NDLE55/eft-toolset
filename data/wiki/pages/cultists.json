@@ -1,8 +1,8 @@
 {
   "title": "Cultists",
   "url": "https://escapefromtarkov.fandom.com/wiki/Cultists",
-  "revisionId": 368921,
-  "lastEdited": "2026-11-28T20:39:53Z",
+  "revisionId": 370349,
+  "lastEdited": "2026-12-11T13:51:38Z",
   "kind": "character",
   "categories": [
     "Factions"
@@ -26,7 +26,7 @@
       "text": "Cultists are a faction in Escape from Tarkov."
     },
     {
-      "heading": "Biography",
+      "heading": "Background",
       "level": 2,
       "text": "Little is known about the Witnesses of the Arrival, the hooded figures conducting rituals and gathering in marked rooms at night. Their goals and beliefs remain a mystery even after years of activity in Tarkov."
     },
@@ -78,7 +78,7 @@
     {
       "heading": "Priest Equipment",
       "level": 2,
-      "text": "Note that the primary weapons can have numerous mod variations and those shown below are examples.\n\nWeapons:\n| Icon | Weapon | Ammunition | Mods |\n| AS VAL MOD.4 9x39 special assault rifle | AS VAL MOD.4 9x39 special assault rifle | 9x39mm SP-6 gs, 9x39mm PAB-9 gs | |\n| SIG MPX 9x19 submachine gun | SIG MPX 9x19 submachine gun | 9x19mm QuakeMaker | 2x |\n| Aklys Defense Velociraptor .300 Blackout assault rifle | Aklys Defense Velociraptor .300 Blackout assault rifle | .300 Blackout AP | - |\n| Kalashnikov AKS-74UB 5.45x39 assault rifle | Kalashnikov AKS-74UB 5.45x39 assault rifle | 5.45x39mm PPBS gs Igolnik | - |\n| PP-91-01 Kedr-B 9x18PM submachine gun | PP-91-01 Kedr-B 9x18PM submachine gun | 9x18mm PM SP8 gzh | - |\n| CMMG Mk47 Mutant 7.62x39 assault rifle | CMMG Mk47 Mutant 7.62x39 assault rifle | 7.62x39mm BP gzh | AR-15 DLG Tactical DLG-123 pistol grip; AKMS 7.62x39 aluminium 30-round magazine; AR-15 DoubleStar ACE SOCOM Gen.4 stock; Gemtech ONE Direct Thread Mount adapter; Gemtech ONE multi-caliber sound suppressor |\n| HK MP5 9x19 submachine gun (Navy 3 Round Burst) | HK MP5 9x19 submachine gun | 9x19mm AP 6.3, 9x19mm PBP gzh | HK MP5 B&T TL-99 aluminum handguard; AAC Illusion 9 9x19 sound suppressor; HK MP5 Navy Style 3-lug suppressor adapter; HK MP5 9x19 X Products X-5 50-round drum magazine |\n| TDI KRISS Vector Gen.2 .45 ACP submachine gun | TDI KRISS Vector Gen.2 .45 ACP submachine gun | .45 ACP AP, .45 ACP Match FMJ | Glock .45 ACP KRISS G30 MagEx 30-round magazine; SilencerCo Omega 45k Direct Thread Mount adapter with SilencerCo Omega 45k .45 ACP sound suppressor; BCM GUNFIGHTER MOD 3 vertical foregrip; KRISS Vector non-folding stock adapter with KRISS Vector Pistol Sling adapter |\n| Serdyukov SR-1MP Gyurza 9x21 pistol | Serdyukov SR-1MP Gyurza 9x21 pistol | 9x21mm BT gzh | SR-1MP 9x21 sound suppressor; SR-1MP sound suppressor mount; SR-1MP quad rail mount |\n| Lebedev PL-15 9x19 pistol | Lebedev PL-15 9x19 pistol | 9x19mm AP 6.3 | PL-15 9x19 112mm threaded barrel; PL-15 9x19 sound suppressor |\n| Magnum Research Desert Eagle L5 .50 AE pistol | Magnum Research Desert Eagle L5 .50 AE pistol | .50 AE FMJ | |\n| Cultist knife | Cultist knife |\n| F-1 hand grenade | F-1 hand grenade |\n\nItems:\nThe Cultist priest can spawn with any key or keycard in his pockets.\n| Item |\n| Secure Flash drive |\n| SAS drive |"
+      "text": "Note that the primary weapons can have numerous mod variations and those shown below are examples.\n\nWeapons:\n| Icon | Weapon | Ammunition | Mods |\n| AS VAL MOD.4 9x39 special assault rifle | AS VAL MOD.4 9x39 special assault rifle | 9x39mm SP-6 gs, 9x39mm PAB-9 gs | |\n| SIG MPX 9x19 submachine gun | SIG MPX 9x19 submachine gun | 9x19mm QuakeMaker | 2x |\n| Aklys Defense Velociraptor .300 Blackout assault rifle | Aklys Defense Velociraptor .300 Blackout assault rifle | .300 Blackout AP | - |\n| Kalashnikov AKS-74UB 5.45x39 assault rifle | Kalashnikov AKS-74UB 5.45x39 assault rifle | 5.45x39mm PPBS gs Igolnik | - |\n| PP-91-01 Kedr-B 9x18PM submachine gun | PP-91-01 Kedr-B 9x18PM submachine gun | 9x18mm PM SP8 gzh | - |\n| CMMG Mk47 Mutant 7.62x39 assault rifle | CMMG Mk47 Mutant 7.62x39 assault rifle | 7.62x39mm BP gzh | AR-15 DLG Tactical DLG-123 pistol grip; AKMS 7.62x39 aluminium 30-round magazine; AR-15 DoubleStar ACE SOCOM Gen.4 stock; Gemtech ONE Direct Thread Mount adapter; Gemtech ONE multi-caliber sound suppressor |\n| HK MP5 9x19 submachine gun (Navy 3 Round Burst) | HK MP5 9x19 submachine gun | 9x19mm AP 6.3, 9x19mm PBP gzh | HK MP5 B&T TL-99 aluminum handguard; AAC Illusion 9 9x19 sound suppressor; HK MP5 Navy Style 3-lug suppressor adapter; HK MP5 9x19 X Products X-5 50-round drum magazine |\n| TDI KRISS Vector Gen.2 .45 ACP submachine gun | TDI KRISS Vector Gen.2 .45 ACP submachine gun | .45 ACP AP, .45 ACP Match FMJ | Glock .45 ACP KRISS G30 MagEx 30-round magazine; SilencerCo Omega 45k Direct Thread Mount adapter with SilencerCo Omega 45k .45 ACP sound suppressor; BCM GUNFIGHTER MOD 3 vertical foregrip; KRISS Vector non-folding stock adapter with KRISS Vector Pistol Sling adapter |\n| Serdyukov SR-1MP Gyurza 9x21 pistol | Serdyukov SR-1MP Gyurza 9x21 pistol | 9x21mm BT gzh | SR-1MP 9x21 sound suppressor; SR-1MP sound suppressor mount; SR-1MP quad rail mount |\n| Lebedev PL-15 9x19 pistol | Lebedev PL-15 9x19 pistol | 9x19mm AP 6.3 | PL-15 9x19 112mm threaded barrel; PL-15 9x19 sound suppressor |\n| Magnum Research Desert Eagle L5 .50 AE pistol | Magnum Research Desert Eagle L5 .50 AE pistol | .50 AE FMJ | |\n| Cultist knife | Cultist knife |\n| F-1 hand grenade | F-1 hand grenade |\n\nItems:\nThe Cultist priest can spawn with almost any info item, key or keycard in his pockets.\n| Item |\n| Cultist figurine |\n| SJ9 TGLabs combat stimulant injector |"
     },
     {
       "heading": "Warrior Equipment",

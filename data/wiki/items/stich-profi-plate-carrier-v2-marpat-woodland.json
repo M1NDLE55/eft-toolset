@@ -1,8 +1,8 @@
 {
   "title": "Stich Profi Plate Carrier V2 (MARPAT Woodland)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Stich_Profi_Plate_Carrier_V2_(MARPAT_Woodland)",
-  "revisionId": 347400,
-  "lastEdited": "2026-06-27T12:20:16Z",
+  "revisionId": 370473,
+  "lastEdited": "2026-12-12T19:21:55Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "108",
     "penalties": "-4% movement speed, -2% turn speed, -2% Ergonomics",
     "BlocksArmor": "Yes",

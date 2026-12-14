@@ -1,15 +1,15 @@
 {
   "title": "Ragman figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ragman_figurine",
-  "revisionId": 343725,
-  "lastEdited": "2026-05-10T11:36:50Z",
+  "revisionId": 370260,
+  "lastEdited": "2026-12-10T09:27:25Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- On a flower bed at the Brutal store\n\n- On one of the L-shaped flower beds in front of the Goshan store\n\n- In a bunkhouse at the power station\n\n- In a bunkhouse next to the \"Path to River\" extraction"
     },
     {
       "heading": "Trivia",

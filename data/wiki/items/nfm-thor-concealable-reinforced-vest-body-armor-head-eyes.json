@@ -1,8 +1,8 @@
 {
   "title": "NFM THOR Concealable Reinforced Vest body armor (Head Eyes)",
   "url": "https://escapefromtarkov.fandom.com/wiki/NFM_THOR_Concealable_Reinforced_Vest_body_armor_(Head_Eyes)",
-  "revisionId": 348431,
-  "lastEdited": "2026-07-30T20:16:24Z",
+  "revisionId": 370493,
+  "lastEdited": "2026-12-12T19:54:42Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "70",
     "penalties": "+0% movement speed, -1% turn speed, +0% Ergonomics",
     "node": "68a89146212dbbeead0d5636",

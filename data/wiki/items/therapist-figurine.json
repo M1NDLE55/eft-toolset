@@ -1,15 +1,15 @@
 {
   "title": "Therapist figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Therapist_figurine",
-  "revisionId": 355933,
-  "lastEdited": "2026-08-25T11:03:54Z",
+  "revisionId": 370435,
+  "lastEdited": "2026-12-12T15:23:16Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Sanitar"
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "- On the second floor of the admin building, on a sofa in the management office with the safe\n\n- In the weather station tower\n\n- In a bus next to the construction site along the southern main road"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- On the big shelves in the third floor (labeled 5) office area of the Tarbank building\n\n- On the floor next to the coat rack in the room behind the reception desk of the Capital Insight building\n\n- On the floor in the kitchen behind the reception desk of the Capital Insight building\n\n- On the floor in the Kyshperski office forest wallpaper glass room inside the Fusion building\n\n- On a chair floor in the Kyshperski office forest wallpaper glass room inside the Fusion building\n\n- On top of a cabinet in office no. 4 on the second floor of the TerraGroup main building"
     },
     {
       "heading": "Trivia",

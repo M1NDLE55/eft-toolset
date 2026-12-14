@@ -1,15 +1,15 @@
 {
   "title": "Fence figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Fence_figurine",
-  "revisionId": 343719,
-  "lastEdited": "2026-05-10T11:36:00Z",
+  "revisionId": 370235,
+  "lastEdited": "2026-12-10T09:15:33Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- In the bathroom sink of Concordia apartment 8\n\n- In the locked office on the second floor of the financial institution building\n\n- On a shelf in the music room inside the Zmeisky 6 building"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On the desk in dorm room 205 of the two story dorms\n\n- On a shelf in dorm room 208 of the two story dorms\n\n- On the shelf in dorm room 303 of the three story dorms"
     },
     {
       "heading": "Trivia",

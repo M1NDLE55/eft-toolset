@@ -1,8 +1,8 @@
 {
   "title": "Urban Medicine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Urban_Medicine",
-  "revisionId": 366010,
-  "lastEdited": "2026-10-28T00:00:40Z",
+  "revisionId": 370420,
+  "lastEdited": "2026-12-12T14:50:23Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Locate the chemical laboratory on Streets of Tarkov\n- Obtain the container with drug samples\n- Hand over the container"
+      "text": "- Locate the chemical laboratory on Streets of Tarkov\n- Obtain the container with drug samples\n- Hand over the container\n- Eliminate 10 Scavs on Streets of Tarkov"
     },
     {
       "heading": "Rewards",

@@ -1,8 +1,8 @@
 {
   "title": "WARTECH TV-115 plate carrier (Black)",
   "url": "https://escapefromtarkov.fandom.com/wiki/WARTECH_TV-115_plate_carrier_(Black)",
-  "revisionId": 348720,
-  "lastEdited": "2026-07-30T22:35:58Z",
+  "revisionId": 370485,
+  "lastEdited": "2026-12-12T19:54:09Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Thorax, Back",
-    "default plates": "2x",
-    "default plates armor class": "3",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "52",
     "penalties": "-1% movement speed, -1% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

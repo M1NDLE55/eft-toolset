@@ -1,8 +1,8 @@
 {
   "title": "To the Light - Someone Called?",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Someone_Called%3F",
-  "revisionId": 368562,
-  "lastEdited": "2026-11-24T10:44:33Z",
+  "revisionId": 369454,
+  "lastEdited": "2026-12-05T12:00:16Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,12 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"Lightkeeper contacted me again. And for this task, he specifically requested the same person who handled the previous job. Meaning you. Our little trick worked, but that doesn't make the whole situation any clearer.I can only assume that, for some reason, Lightkeeper wants to keep all these jobs secret even from his own people. Could he be looking for a mole among them? Either way, this is our only chance to establish a working relationship, so all we can do is carry out the tasks and avoid asking unnecessary questions. Now, the instructions. Lightkeeper wants you to go to the intersection in the Customs area, discreetly install a camera in the little shop, and then send an RSP signal at the road crossing toward the coast. And yes, the entire area around it needs to be cleared of any potential observers beforehand. Once you've sent the signal, get out of there. Whoever comes to the rendezvous point mustn't see you.\""
+      "text": "\"Lightkeeper contacted me again. And for this task, he specifically requested the same person who handled the previous job. Meaning you. Our little trick worked, but that doesn't make the whole situation any clearer. I can only assume that, for some reason, Lightkeeper wants to keep all these jobs secret even from his own people. Could he be looking for a mole among them? Either way, this is our only chance to establish a working relationship, so all we can do is carry out the tasks and avoid asking unnecessary questions. Now, the instructions. Lightkeeper wants you to go to the intersection in the Customs area, discreetly install a camera in the little shop, and then send an RSP signal at the road crossing toward the coast. And yes, the entire area around it needs to be cleared of any potential observers beforehand. Once you've sent the signal, get out of there. Whoever comes to the rendezvous point mustn't see you.\""
+    },
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- This quest gets automatically added to the quest list upon completing To the Light - False Call."
     },
     {
       "heading": "Objectives",
@@ -37,7 +42,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "Returning to the game menu completes the objective."
+      "text": "Exit the raid by extracting or dying."
     }
   ]
 }

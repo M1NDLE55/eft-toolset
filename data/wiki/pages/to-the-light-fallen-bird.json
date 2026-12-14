@@ -1,8 +1,8 @@
 {
   "title": "To the Light - Fallen Bird",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Fallen_Bird",
-  "revisionId": 368564,
-  "lastEdited": "2026-11-24T10:44:47Z",
+  "revisionId": 369455,
+  "lastEdited": "2026-12-05T12:00:21Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,12 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"It's nice when you hypotheses are confirmed in practice! Half an hour after you sent the signal, UNTAR soldiers showed up at the rendezvous point. They quickly realized the call was a fake, but Lightkeeper had already learned everything he wanted to know. With this new task, everything falls into place. Something among Lightkeeper's people or his allies has been secretly working with Peacekeeper, and not Lightkeeper is ready to act. We need to plant several signal jammers. The only catch is the Lightkeeper wants everything done quickly, in a single run. Otherwise the effect will be too weak, and we wont get any more jobs from the lighthouse. Start at the weather station in the cliffs at the nature reserve. Install the second jammer in the guard shack at the sawmill. From there, head toward Customs and leave the jammer on the second floor of the construction site by the road, then make your way to the coast. The last jammer goes in the archives of the health resort's administrative building. As soon as you're done, come back to me. We can't keep Lightkeeper waiting.\""
+      "text": "\"It's nice when your hypotheses are confirmed in practice! Half an hour after you sent the signal, UNTAR soldiers showed up at the rendezvous point. They quickly realized the call was a fake, but Lightkeeper had already learned everything he wanted to know. With this new task, everything falls into place. Someone among Lightkeeper's people or his allies has been secretly working with Peacekeeper, and now Lightkeeper is ready to act. We need to plant several signal jammers. The only catch is that Lightkeeper wants everything done quickly, in a single run. Otherwise, the effect will be too weak, and we won't get any more jobs from the lighthouse. Start at the weather station in the cliffs at the nature reserve. Install the second jammer in the guard shack at the sawmill. From there, head toward Customs and leave the jammer on the second floor of the construction site by the road, then make your way to the coast. The last jammer goes in the archives of the health resort's administrative building. As soon as you're done, come back to me. We can't keep Lightkeeper waiting.\""
+    },
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- This quest gets automatically added to the quest list upon completing To the Light - Clip Their Wings."
     },
     {
       "heading": "Objectives",
@@ -32,12 +37,12 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- 500,000 Roubles\n  - 525,000 Roubles with Intelligence Center Level 1\n  - 575,000 Roubles with Intelligence Center Level 2\n- 1× FN SCAR-H 7.62x51 assault rifle (FDE)\n- 3× FN SCAR-H 7.62x51 20-round magazine (FDE)\n- 4× 7.62x51mm M62 Tracer ammo pack (20 pcs)\n\"Lightkeeper's package made it to me. Though it's more of a symbolic message than an actual shipment ... He clearly wants Peacekeeper to know who's behind the disruption of his deals. Peacekeeper will most likely start looking for whoever's responsible soon, and he may turn to you for help. All you need to do is deliver a message from Lightkeeper.\""
+      "text": "- +10,000 EXP\n- 500,000 Roubles\n  - 525,000 Roubles with Intelligence Center Level 1\n  - 575,000 Roubles with Intelligence Center Level 2\n- 1× FN SCAR-H 7.62x51 assault rifle (FDE)\n- 3× FN SCAR-H 7.62x51 20-round magazine (FDE)\n- 4× 7.62x51mm M62 Tracer ammo pack (20 pcs)\n\"Truth be told, I can't even imagine how Lightkeeper got such detailed information about Peacekeeper's operations. But what you just did is enough to disrupt several major deals the UN officer had in the works. It'll take him a while to recover from a hit like that. As soon as I detected your jamming zones, I contacted Lightkeeper. Now I'm waiting for some kind of package from him. So don't disappear on me, alright?\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "This task will automatically be accepted once the previous task To the Light - Clip Their Wings has been completed. All that needs to be done is complete the task once you leave the raid."
+      "text": "Exit the raid by extracting or dying."
     }
   ]
 }
