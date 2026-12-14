@@ -1,8 +1,8 @@
 {
   "title": "Rys-T assault helmet (Black)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Rys-T_assault_helmet_(Black)",
-  "revisionId": 368670,
-  "lastEdited": "2026-11-24T13:22:32Z",
+  "revisionId": 369935,
+  "lastEdited": "2026-12-07T12:17:19Z",
   "kind": "item",
   "categories": [
     "Headwear"
@@ -33,7 +33,7 @@
     {
       "heading": "Quest rewards",
       "level": 2,
-      "text": "- 1 can be obtained as a quest reward from Long Line\n- 1 can be obtained as a quest reward from Escort\nSeasonal change: 2 can be obtained as a quest reward from Fresh Stock."
+      "text": "- 1 can be obtained as a quest reward from Long Line\n- 1 can be obtained as a quest reward from Escort"
     }
   ]
 }

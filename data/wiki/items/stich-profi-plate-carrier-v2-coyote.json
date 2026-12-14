@@ -1,8 +1,8 @@
 {
   "title": "Stich Profi Plate Carrier V2 (Coyote)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Stich_Profi_Plate_Carrier_V2_(Coyote)",
-  "revisionId": 348462,
-  "lastEdited": "2026-07-30T20:26:27Z",
+  "revisionId": 370488,
+  "lastEdited": "2026-12-12T19:54:19Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "108",
     "penalties": "-4% movement speed, -2% turn speed, -2% Ergonomics",
     "BlocksArmor": "Yes",

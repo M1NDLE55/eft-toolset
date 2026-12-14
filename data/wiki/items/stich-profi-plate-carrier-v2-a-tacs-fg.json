@@ -1,8 +1,8 @@
 {
   "title": "Stich Profi Plate Carrier V2 (A-TACS FG)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Stich_Profi_Plate_Carrier_V2_(A-TACS_FG)",
-  "revisionId": 348706,
-  "lastEdited": "2026-07-30T22:34:20Z",
+  "revisionId": 370483,
+  "lastEdited": "2026-12-12T19:54:01Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "108",
     "penalties": "-4% movement speed, -2% turn speed, -2% Ergonomics",
     "BlocksArmor": "Yes",

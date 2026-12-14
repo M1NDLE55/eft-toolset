@@ -1,15 +1,15 @@
 {
   "title": "Ref figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ref_figurine",
-  "revisionId": 355942,
-  "lastEdited": "2026-08-25T11:51:44Z",
+  "revisionId": 370463,
+  "lastEdited": "2026-12-12T18:55:49Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- On the floor in the Chekannaya 15 apartment"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- On top of a staircase shelf in the cafe in front of the TerraGroup main building\n\n- In a box on the floor in the room behind the reception desk of the Capital Insight building\n\n- On the small shelf in the third floor (labeled 5) office area of the Tarbank building\n\n- On the floor in the corner next to the big shelves in the third floor (labeled 5) office area of the Tarbank building\n\n- In the underground parking utility room on the ground"
     },
     {
       "heading": "Trivia",

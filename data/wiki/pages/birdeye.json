@@ -1,8 +1,8 @@
 {
   "title": "Birdeye",
   "url": "https://escapefromtarkov.fandom.com/wiki/Birdeye",
-  "revisionId": 367874,
-  "lastEdited": "2026-11-12T09:46:00Z",
+  "revisionId": 370427,
+  "lastEdited": "2026-12-12T15:08:18Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -59,7 +59,7 @@
     {
       "heading": "Lighthouse",
       "level": 4,
-      "text": "At the water treatment plant in the north, and at the blue chalet."
+      "text": "At the blue (northern) chalet."
     },
     {
       "heading": "Behavior",
@@ -90,11 +90,6 @@
       "heading": "Lighthouse Blue chalet",
       "level": 4,
       "text": "Try to push into the chalet and wait in the first floor sauna room for them to push you. Use the rocks on the east side in order to safely enter the building."
-    },
-    {
-      "heading": "Lighthouse Water treatment plant",
-      "level": 4,
-      "text": "They can spawn in many locations in the area, but most of the time luring them into buildings will keep you safe from cross fire."
     },
     {
       "heading": "Equipment",

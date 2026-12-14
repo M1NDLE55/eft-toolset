@@ -1,8 +1,8 @@
 {
   "title": "The Ticket",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Ticket",
-  "revisionId": 369117,
-  "lastEdited": "2026-11-28T23:09:33Z",
+  "revisionId": 370387,
+  "lastEdited": "2026-12-11T22:19:04Z",
   "kind": "quest",
   "categories": [
     "Story chapters",
@@ -31,7 +31,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Obtain Intelligence Center level 1\n- Talk to Mr. Kerman\n- Wait for Mr. Kerman to reach out\n- Talk to Prapor\n- Talk to Mr. Kerman\nIf the Armored case was given to Prapor in Falling Skies\n- Locate the camp of Prapor's people on Lighthouse\n- Find any clues about Prapor's people's intentions\n- Talk to Mr. Kerman\n- Talk to Lightkeeper\n- Gain access to Lightkeeper\n- Stay on good terms with Lightkeeper\n- Obtain 3 TerraGroup \"Blue Folders\" materials\n- Bring the found items to Lightkeeper\n- Launch a yellow signal flare in front of ULTRA's main entrance on Interchange\n- Eliminate any 15 targets in one raid on Interchange\n- Talk to Lightkeeper\nOnce you have the case\n- Unlock the armored case\n- Obtain the \"Ticket\"\n- Ask Mechanic for help\n- Obtain the Experimental signal jammer\n  - (Optional) Gain access to The Lab\n  - (Optional) Obtain the TerraGroup Labs access keycard\n- Use the Experimental signal jammer to unlock the case\n- Read the instructions from the armored case\n- Contact Mr. Kerman"
+      "text": "- Obtain Intelligence Center level 1\n- Talk to Mr. Kerman\n- Wait for Mr. Kerman to reach out\n- Talk to Prapor\n- Talk to Mr. Kerman\nIf the Armored case was given to Prapor in Falling Skies\n- Locate the camp of Prapor's people on Lighthouse\n- Find any clues about Prapor's people's intentions\n- Talk to Mr. Kerman\n- Talk to Lightkeeper\n- Gain access to Lightkeeper\n- Stay on good terms with Lightkeeper\n- Obtain 3 TerraGroup \"Blue Folders\" materials\n- Bring the found items to Lightkeeper\n- Launch a yellow signal flare in front of ULTRA's main entrance on Interchange\n- Eliminate any 15 targets in one raid on Interchange\n- Talk to Lightkeeper\nOnce you have the case\n- Unlock the armored case\n- Obtain the \"Ticket\"\n- Reach Loyalty Level 2 with Mechanic\n- Ask Mechanic for help\n- Obtain the Experimental signal jammer\n  - (Optional) Gain access to The Lab\n  - (Optional) Obtain the TerraGroup Labs access keycard\n- Use the Experimental signal jammer to unlock the case\n- Read the instructions from the armored case\n- Contact Mr. Kerman"
     },
     {
       "heading": "If you accept Mr. Kerman's offer",

@@ -1,8 +1,8 @@
 {
   "title": "The Cleaner",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Cleaner",
-  "revisionId": 367469,
-  "lastEdited": "2026-11-03T14:46:51Z",
+  "revisionId": 369880,
+  "lastEdited": "2026-12-06T19:40:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -34,11 +34,6 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +28,000 EXP\n- Peacekeeper Rep +0.75\n- 1,900 Euros\n  - 1,995 Euros with Intelligence Center Level 1\n  - 2,185 Euros with Intelligence Center Level 2\n- 4× Power supply unit\n- Unlocks purchase of 7.62x51mm M80 at Peacekeeper LL4\n\"Excellent work! Now my partners will be able to operate on these locations much more easily.\""
-    },
-    {
-      "heading": "Guide",
-      "level": 2,
-      "text": "Scav Raiders may sometimes be found in the command area of the underground tunnel system at the start of a raid, and additional ones may appear after the \"D-2\" extraction power switch has been activated. The arrival of the train may also spawn them at the train yard. Additionally, pulling the \"Bunker hermetic door\" extraction lever may spawn them at the train yard."
     }
   ]
 }

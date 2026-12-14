@@ -1,15 +1,15 @@
 {
   "title": "Politician Mutkevich figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Politician_Mutkevich_figurine",
-  "revisionId": 343707,
-  "lastEdited": "2026-05-10T10:56:02Z",
+  "revisionId": 370332,
+  "lastEdited": "2026-12-10T18:56:38Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Kollontay"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- On floor of the Tarbank building\n\n- On the small shelf in the third floor (labeled 5) office area of the Tarbank building\n\n- In the microwave in the kitchen behind the reception desk of the Capital Insight building"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- On a shelf in the office behind the reception desk of the TerraGroup security post building\n\n- On a desk in the back office of the vet clinic"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "ANA Tactical M1 plate carrier (EMR)",
   "url": "https://escapefromtarkov.fandom.com/wiki/ANA_Tactical_M1_plate_carrier_(EMR)",
-  "revisionId": 362049,
-  "lastEdited": "2026-09-24T18:52:17Z",
+  "revisionId": 370479,
+  "lastEdited": "2026-12-12T19:53:49Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "104",
     "penalties": "-2% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

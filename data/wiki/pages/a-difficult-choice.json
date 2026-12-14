@@ -1,8 +1,8 @@
 {
   "title": "A Difficult Choice",
   "url": "https://escapefromtarkov.fandom.com/wiki/A_Difficult_Choice",
-  "revisionId": 365169,
-  "lastEdited": "2026-10-27T23:46:07Z",
+  "revisionId": 369442,
+  "lastEdited": "2026-12-05T11:20:41Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -35,7 +35,7 @@
       "text": "- +65,000 EXP\n- 1× T H I C C item case\n\"Thank you. I knew you would understand how important Sanitar and his... medication are right now. He has already shown a great interest in keycards and stimulants and sent the first batch of goods. Here, this is your share.\""
     },
     {
-      "heading": "Failure Penalty",
+      "heading": "Failure Dialogue",
       "level": 2,
       "text": "\"It is a pity that you listened to this Jaeger instead of the voice of reason. Sanitar with his knowledge and medicines could've helped us in many ways. He wasn't a saint, but surely everyone has a chance to atone for their sins, but you have took away that chance. I am very displeased with you.\""
     },

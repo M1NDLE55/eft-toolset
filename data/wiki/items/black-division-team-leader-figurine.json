@@ -1,15 +1,15 @@
 {
   "title": "Black Division Team Leader figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Black_Division_Team_Leader_figurine",
-  "revisionId": 369223,
-  "lastEdited": "2026-11-30T15:36:06Z",
+  "revisionId": 370369,
+  "lastEdited": "2026-12-11T14:16:26Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- In the room filled with green wooden crates on the southern end of second floor in the black pawn barrack building\n\n- On a cabinet in the underground bunker control room\n\n- In the room leading to the D-2 extraction"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- On a shelf in the first bunkhouse at the \"Southern Road\" extraction\n\n- On the floor in the last bunkhouse at the \"Southern Road\" extraction\n\n- On a shelf in the left hand upstairs office of water treatment plant building no. 1\n\n- On a bed in the sleeping quarters of water treatment plant building no. 1\n\n- On the stairs to the top floor of the black (southern) chalet\n\n- On a metal rack in the technical building at the lighthouse peninsula territory"
     }
   ]
 }

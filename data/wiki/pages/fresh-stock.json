@@ -1,8 +1,8 @@
 {
   "title": "Fresh Stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/Fresh_Stock",
-  "revisionId": 368321,
-  "lastEdited": "2026-11-20T20:36:52Z",
+  "revisionId": 370502,
+  "lastEdited": "2026-12-12T21:07:29Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,12 +37,12 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "Seasonal change: the quest awards 2× Rys-T assault helmet (Black) instead of the barter.\n- +25,000 EXP\n- 300,000 Roubles\n  - 315,000 Roubles with Intelligence Center Level 1\n  - 345,000 Roubles with Intelligence Center Level 2\n- Unlocks barter for Rys-T assault helmet (Black) at Ragman LL1\n\"Lemme take a look… With a bit of work, this could even pass as brand new! My guys have restored gear in worse condition than this. I never doubted you, brother, your share is already here. Come pick it up whenever it suits you, yeah?\""
+      "text": "- +25,000 EXP\n- 300,000 Roubles\n  - 315,000 Roubles with Intelligence Center Level 1\n  - 345,000 Roubles with Intelligence Center Level 2\n- Unlocks barter for Rys-T assault helmet (Black) at Ragman LL1\n\"Lemme take a look… With a bit of work, this could even pass as brand new! My guys have restored gear in worse condition than this. I never doubted you, brother, your share is already here. Come pick it up whenever it suits you, yeah?\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| Ferro Concepts FCPC V5 Plate Carrier (Black Division); or; Spiritus Systems LV-119 Plate Carrier (Black Division V2); or; Spiritus Systems LV-119 Plate Carrier (MultiCam Black) | Ferro Concepts FCPC V5 Plate Carrier (Black Division); or; Spiritus Systems LV-119 Plate Carrier (Black Division V2); or; Spiritus Systems LV-119 Plate Carrier (MultiCam Black) | 5 | Handover item | Yes |"
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| Ferro Concepts FCPC V5 Plate Carrier (Black Division); or; First Spear Siege-R Optimized M.A.S.S. Plate Carrier (Black Division); or; Spiritus Systems LV-119 Plate Carrier (Black Division V1); or; Spiritus Systems LV-119 Plate Carrier (Black Division V2) | Ferro Concepts FCPC V5 Plate Carrier (Black Division); or; First Spear Siege-R Optimized M.A.S.S. Plate Carrier (Black Division); or; Spiritus Systems LV-119 Plate Carrier (Black Division V1); or; Spiritus Systems LV-119 Plate Carrier (Black Division V2) | 5 | Handover item | Yes |"
     }
   ]
 }

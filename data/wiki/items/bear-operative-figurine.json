@@ -1,15 +1,15 @@
 {
   "title": "BEAR operative figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/BEAR_operative_figurine",
-  "revisionId": 343700,
-  "lastEdited": "2026-05-10T10:51:50Z",
+  "revisionId": 370449,
+  "lastEdited": "2026-12-12T18:35:12Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On a wall shelf in garage #11 of the the garage complex\n\n- On a metal shelf behind the offices on the second floor of the red Paradigm warehouse\n\n- On the desk in dorm room 205 of the two story dorms\n\n- On the shelf in dorm room 208 of the two story dorms\n\n- On the bed in dorm room 204 of the three story dorms\n\n- In the desk in dorm room 305 of the three story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- In the bunkhouse next to the \"Gate Near Medblock\" Scav extraction.\n\n- On the first floor in the middle living quarters of the Scav base (ZB-1013 extraction) building\n\n- On the first floor in the southern living quarters of the Scav base (ZB-1013 extraction) building\n\n- On a shelf in the old gas station\n\n- In the poker room on the second floor of warehouse 17, on the table with the TV"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- On top of wooden crates in the helicopter at the parade ground\n\n- In the white bishop building on the first floor in the commander's office next to the west entrance\n\n- On a cabinet in the underground bunker control room\n\n- On top of a control panel in the room leading to the D-2 extraction\n\n- On a desk in the room leading to the D-2 extraction"
     },
     {
       "heading": "Trivia",

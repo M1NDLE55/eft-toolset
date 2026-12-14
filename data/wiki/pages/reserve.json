@@ -1,8 +1,8 @@
 {
   "title": "Reserve",
   "url": "https://escapefromtarkov.fandom.com/wiki/Reserve",
-  "revisionId": 362703,
-  "lastEdited": "2026-09-29T23:57:16Z",
+  "revisionId": 370446,
+  "lastEdited": "2026-12-12T18:27:33Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -44,7 +44,7 @@
     {
       "heading": "Boss",
       "level": 2,
-      "text": "| Name | Location | Notable equipment | Followers |\n| Glukhar | At the storage buildings marked with \"K\"; At the repair building marked with white knight; At the barracks marked with black bishop and black pawn; In the underground storage warehouse marked with \"Д\" | ASh-12 12.7x55 assault rifle | 6 heavily armed and armored guards |"
+      "text": "| Name | Location | Notable equipment | Followers |\n| Glukhar | At the storage buildings marked with \"K\"; At the repair building marked with white knight; At the barracks marked with black bishop and black pawn; In the underground storage warehouse marked with \"Д\"; At the radar station building marked with white queen | ASh-12 12.7x55 assault rifle | 6 heavily armed and armored guards |"
     },
     {
       "heading": "Extractions",

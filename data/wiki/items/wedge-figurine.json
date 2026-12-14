@@ -1,15 +1,15 @@
 {
   "title": "Wedge figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Wedge_figurine",
-  "revisionId": 367975,
-  "lastEdited": "2026-11-14T20:30:59Z",
+  "revisionId": 370292,
+  "lastEdited": "2026-12-10T10:10:16Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "- On the second floor of the admin building, on the floor in the western storage room with the safe"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- In the abandoned mountain cabin east of water treatment plant building #3.\n- In the hidden drug lab\n\n- In the bunkhouse outside the southeast gate of the water treatment plant"
     }
   ]
 }

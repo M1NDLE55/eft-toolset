@@ -1,8 +1,8 @@
 {
   "title": "Secure container Theta",
   "url": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Theta",
-  "revisionId": 366969,
-  "lastEdited": "2026-11-01T20:58:42Z",
+  "revisionId": 369943,
+  "lastEdited": "2026-12-07T12:22:53Z",
   "kind": "item",
   "categories": [
     "Secure containers"
@@ -21,12 +21,12 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Can only fit:\n  - Document case\n  - Dogtag case\n  - Gingy keychain\n  - Injector case\n  - Key tool\n  - Keycard holder case\n  - S I C C organizational pouch\n  - Simple wallet\n  - WZ Wallet\n  - Loot\n  - Provisions\n  - Meds\n  - Keys, Keycards & Maps\n  - Weapon mods (Besides magazines, special scopes and some mounts)\n  - Armor plates\n  - Currency\n  - Armbands\n  - Earpieces\n  - Vanity Face cover\n  - Vanity Headwear\n  - Vanity Eyewear\n  - Melee weapons\n  - Special equipment (Besides repair kits)"
+      "text": "- Can only fit:\n  - Document case\n  - Dogtag case\n  - Gingy keychain\n  - Injector case\n  - Key tool\n  - Keycard holder case\n  - S I C C organizational pouch\n  - Simple wallet\n  - WZ Wallet\n  - Loot\n  - Provisions\n  - Meds\n  - Keys, Keycards & Maps\n  - Weapon mods (Besides magazines, special scopes and some mounts)\n  - Armor plates\n  - Currency\n  - Armbands\n  - Earpieces\n  - Vanity Face cover\n  - Vanity Headwear\n  - Vanity Eyewear\n  - Melee weapons\n  - Special equipment"
     },
     {
       "heading": "Quest rewards",
       "level": 2,
-      "text": "- 1 can be obtained as a quest reward from Between Two Fires or Decisions, Decisions or Postponed Reward (Questline starts with Easy Money - Part 1, requires Escape from Tarkov: Arena)\nSeasonal change: the quests do not award the container directly and instead unlock a barter for it at Ref LL3."
+      "text": "- 1 can be obtained as a quest reward from Between Two Fires or Decisions, Decisions or Postponed Reward (Questline starts with Easy Money - Part 1, requires Escape from Tarkov: Arena)"
     }
   ]
 }

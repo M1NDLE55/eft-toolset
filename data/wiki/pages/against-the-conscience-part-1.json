@@ -1,8 +1,8 @@
 {
   "title": "Against the Conscience - Part 1",
   "url": "https://escapefromtarkov.fandom.com/wiki/Against_the_Conscience_-_Part_1",
-  "revisionId": 368588,
-  "lastEdited": "2026-11-24T11:05:15Z",
+  "revisionId": 369947,
+  "lastEdited": "2026-12-07T12:24:31Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -24,11 +24,6 @@
       "heading": "Dialogue",
       "level": 2,
       "text": "\"Hello. I hear you're working for Ref now. I've been keeping tabs on you for a while. I used to know a man who got tangled up just like you. He was Ref's previous champion for a while and then all of a sudden he disappeared. And I know for sure this had nothing to do with Kaban and Kollontay. If you don't want to vanish the same way this guy did, look for the last champion's apartment. I believe there's something of interest left there. The champion used to hang out with the smugglers in Dorms on Customs. Maybe you'll find some clues on how to get into the apartment.\""
-    },
-    {
-      "heading": "Requirements",
-      "level": 2,
-      "text": "Seasonal change: this quest follows directly after Create a Distraction - Part 1 without completing Hold the Lead."
     },
     {
       "heading": "Objectives",

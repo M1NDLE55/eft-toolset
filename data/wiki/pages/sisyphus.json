@@ -1,8 +1,8 @@
 {
   "title": "Sisyphus",
   "url": "https://escapefromtarkov.fandom.com/wiki/Sisyphus",
-  "revisionId": 368268,
-  "lastEdited": "2026-11-20T17:15:32Z",
+  "revisionId": 370099,
+  "lastEdited": "2026-12-07T15:45:33Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid | Notes |\n| Case with goods for the smugglers 1 | Case with goods for the smugglers #1 | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n| Case with goods for the smugglers 2 | Case with goods for the smugglers #2 | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |"
+      "text": "| The cases currently doen't spawn, making it impossible to complete this quest. |\n| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid | Notes |\n| Case with goods for the smugglers 1 | Case with goods for the smugglers #1 | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n| Case with goods for the smugglers 2 | Case with goods for the smugglers #2 | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |"
     },
     {
       "heading": "First case",

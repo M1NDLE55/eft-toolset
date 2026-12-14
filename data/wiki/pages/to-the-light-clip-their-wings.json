@@ -1,8 +1,8 @@
 {
   "title": "To the Light - Clip Their Wings",
   "url": "https://escapefromtarkov.fandom.com/wiki/To_the_Light_-_Clip_Their_Wings",
-  "revisionId": 368563,
-  "lastEdited": "2026-11-24T10:44:41Z",
+  "revisionId": 370347,
+  "lastEdited": "2026-12-11T01:16:49Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -23,7 +23,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"It's nice when you hypotheses are confirmed in practice! Half an hour after you sent the signal, UNTAR soldiers showed up at the rendezvous point. They quickly realized the call was a fake, but Lightkeeper had already learned everything he wanted to know. With this new task, everything falls into place. Something among Lightkeeper's people or his allies has been secretly working with Peacekeeper, and not Lightkeeper is ready to act. We need to plant several signal jammers. The only catch is the Lightkeeper wants everything done quickly, in a single run. Otherwise the effect will be too weak, and we wont get any more jobs from the lighthouse. Start at the weather station in the cliffs at the nature reserve. Install the second jammer in the guard shack at the sawmill. From there, head toward Customs and leave the jammer on the second floor of the construction site by the road, then make your way to the coast. The last jammer goes in the archives of the health resort's administrative building. As soon as you're done, come back to me. We can't keep Lightkeeper waiting.\""
+      "text": "\"It's nice when your hypotheses are confirmed in practice! Half an hour after you sent the signal, UNTAR soldiers showed up at the rendezvous point. They quickly realized the call was a fake, but Lightkeeper had already learned everything he wanted to know. With this new task, everything falls into place. Someone among Lightkeeper's people or his allies has been secretly working with Peacekeeper, and now Lightkeeper is ready to act. We need to plant several signal jammers. The only catch is that Lightkeeper wants everything done quickly, in a single run. Otherwise, the effect will be too weak, and we won't get any more jobs from the lighthouse. Start at the weather station in the cliffs at the nature reserve. Install the second jammer in the guard shack at the sawmill. From there, head toward Customs and leave the jammer on the second floor of the construction site by the road, then make your way to the coast. The last jammer goes in the archives of the health resort's administrative building. As soon as you're done, come back to me. We can't keep Lightkeeper waiting.\""
     },
     {
       "heading": "Objectives",
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +45,000 EXP\n\"Truth be told, I can't even imagine how Lightkeeper got such detailed information about Peacekeeper's operations. But what you just did is enough to disrupt several major deals the UN officer had in the works. It'll take him a while to recover from a hit like that. As soon as I detected your jamming\nzones, I contacted Lightkeeper. Now I'm waiting for some kind of package from him. So don't disappear on me, alright?\""
+      "text": "- +45,000 EXP\n\"Truth be told, I can't even imagine how Lightkeeper got such detailed information about Peacekeeper's operations. But what you just did is enough to disrupt several major deals the UN officer had in the works. It'll take him a while to recover from a hit like that. As soon as I detected your jamming zones, I contacted Lightkeeper. Now I'm waiting for some kind of package from him. So don't disappear on me, alright?\""
     },
     {
       "heading": "Guide",

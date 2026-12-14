@@ -1,8 +1,8 @@
 {
   "title": "Arena Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Changelog",
-  "revisionId": 369226,
-  "lastEdited": "2026-11-30T16:14:23Z",
+  "revisionId": 370326,
+  "lastEdited": "2026-12-10T12:09:11Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -14,6 +14,86 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the main game, see Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov: Arena.\n\nIt entered the Closed Beta state on December 17, 2023 and the current game version is ."
+    },
+    {
+      "heading": "0.6.3.0.49246 (10 December 2026)",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Matchmaking",
+      "level": 3,
+      "text": "We've prepared a new matchmaking system for unranked modes to make sure opponents are more closely matched to your skill level. During the first week after the patch, it will collect match data. We'll enable it approximately one week later."
+    },
+    {
+      "heading": "Incomplete Matches in CheckPoint and Last Hero",
+      "level": 4,
+      "text": "If matchmaking takes too long, the match will start with bots filling the empty slots, distributed equally between both teams.\n\n- Player matchmaking continues during the match. When a player is found, they immediately take the place of a bot.\n- Backfilling is only available during the first few minutes of a match. In CheckPoint, it stops earlier if the teams have scored a combined total of 500 points.\n- A player replaces a bot on whichever team needs them more to maintain balance."
+    },
+    {
+      "heading": "Bots",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Dedicated AI Developed for Arena",
+      "level": 4,
+      "text": "Bots use presets created and used by real players.\n\n- Bots only appear in CheckPoint and Last Hero.\n- Killing bots counts towards K/D, tasks, Tactical Map tokens, and BattlePass progression."
+    },
+    {
+      "heading": "Audio",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Audio Engine",
+      "level": 4,
+      "text": "We've improved the audio based on your feedback: enemy footsteps are now easier to hear, while gunfire is quieter.\n- Obstacles muffle footsteps less, making it easier to hear approaching enemies.\n- Reworked occlusion on all maps: sounds behind obstacles now fade more gradually.\n- Adjusted how elevation affects sound propagation.\n- Gunshots, weapon mechanism sounds, and bullet impacts on surfaces are now quieter.\n- Gunshot volume transitions more smoothly from medium to long distances.\n- Ambient sounds transition more smoothly when moving between indoor and outdoor areas.\n- Fixed an issue that could cause other players' gunshots to sound as if they were coming from the wrong direction and distance after firing in first-person view.\n- Other players' movement sounds are no longer cut off after jumping and landing."
+    },
+    {
+      "heading": "Events and Servers",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Special Events",
+      "level": 4,
+      "text": "We've reworked the game mode system, allowing special events to be launched much faster than before. The first event using the new system will go live next week."
+    },
+    {
+      "heading": "Server Optimization",
+      "level": 3,
+      "text": "We've migrated our servers to Linux and optimized the server-side performance, including animations. Matches now require fewer resources and are less prone to load spikes, so servers should run more smoothly."
+    },
+    {
+      "heading": "Other Changes",
+      "level": 3,
+      "text": "- Removing a case from the stash now requires confirmation to prevent accidental deletion.\n- Lega Medals can now be stacked up to 20, and GP Coins up to 500."
+    },
+    {
+      "heading": "Fixes",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Gear",
+      "level": 4,
+      "text": "- Fixed gear clipping issues.\n\nThe following combinations can no longer be equipped together:\n- Faceless masks and Team Wendy \"EXFIL Ballistic\" (Coyote Brown) helmets with HighCom \"Striker ULACH IIIA\" helmets (Winter Mesh);\n- Atlant Armour \"Titan Aramid\" helmets (Digital Flora) and CQCM masks;\n- MTEK \"STRIKE Ballistic\" helmets (Carbon) and CQCM masks;\n- OPSMEN \"Earmor M32\" active headsets (White) and Skull masks.\n\nThe following combinations can now be equipped together:\n- Atlant Armour \"Titan Aramid\" helmets (Digital Flora) and Spear glasses;\n- Atlant Armour \"Titan Aramid\" helmets (Digital Flora) and any headsets;\n- DevTac Ronin helmets and Peltor \"TEP-300\" active earplugs (Coyote Brown);\n- Galvion \"Caiman Hybrid\" ballistic mandibles (MultiCam Alpine) and Spear glasses;\n- DevTac \"Ronin Respirator\" ballistic helmets (LABS Security) and MSA \"Millennium Riot Control\" gas masks.\n- Fixed the armor class display on the aramid inserts of Stich Profi \"Stich Defense mod.2\" (Sweep) and (A-Tacs FG) plate carrier covers.\n- Player armbands are now visible on character models in the preset selection screen."
+    },
+    {
+      "heading": "Tasks and Rewards",
+      "level": 4,
+      "text": "- Ref's questline achievements \"First Blood\", \"The Time to Live and the Time to Die\", and \"Legend of the Arena\" no longer disappear after a profile wipe.\n- \"Assault Rifle\" tokens are now awarded for kills with the Howa Type 20 5.56x45 on the \"Customs\" and \"Factory\" tactical maps.\n- Game mode icons in the task widget now fit properly, even when more than three modes are displayed."
+    },
+    {
+      "heading": "Other",
+      "level": 4,
+      "text": "- Unavailable weapon mods are no longer displayed on the weapon modding screen.\n- Character arms are no longer displayed incorrectly when gear is changed upon spawning in special game modes.\n- In BlastGang, returning an item to the store can no longer be triggered twice by double-clicking.\n- Minor UI adjustments and other small fixes."
+    },
+    {
+      "heading": "0.6.2.6.49102 (3 December 2026)",
+      "level": 2,
+      "text": "- Technical update"
     },
     {
       "heading": "0.6.2.6.48985 (30 November 2026)",

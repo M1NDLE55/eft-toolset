@@ -1,8 +1,8 @@
 {
   "title": "Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Changelog",
-  "revisionId": 368881,
-  "lastEdited": "2026-11-27T15:00:33Z",
+  "revisionId": 370191,
+  "lastEdited": "2026-12-09T10:50:19Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -21,6 +21,26 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the Arena, see Arena Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov. It's not complete, and it has to be noted that the developer Battlestate Games intentionally doesn't announce every change to keep surprises for the players.\n\nThe game released on November 15, 2025 and the current game version is ."
+    },
+    {
+      "heading": "1.3.5.1.48982 (9 December 2026)",
+      "level": 2,
+      "text": "- Technical update"
+    },
+    {
+      "heading": "1.3.5.1.48982 (7 December 2026)",
+      "level": 2,
+      "text": "- Technical update\n- On updated servers, raid time may be reduced to 10 minutes. PvP Season mode is no longer available.\n- We are aware that some players have not received their rewards for reaching new League ranks, and we are working on a fix."
+    },
+    {
+      "heading": "1.3.5.1.48982 (4 December 2026)",
+      "level": 2,
+      "text": "- Added new loot spawns for Tarko figurines. They can now be found in new spots and loot containers across locations, as well as by looting Scavs and Bosses."
+    },
+    {
+      "heading": "1.3.5.1.48982 (2 December 2026)",
+      "level": 2,
+      "text": "- Technical update"
     },
     {
       "heading": "1.3.5.1.48982 (27 November 2026)",

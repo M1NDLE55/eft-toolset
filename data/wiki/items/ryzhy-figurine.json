@@ -1,15 +1,15 @@
 {
   "title": "Ryzhy figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ryzhy_figurine",
-  "revisionId": 343708,
-  "lastEdited": "2026-05-10T10:56:28Z",
+  "revisionId": 370318,
+  "lastEdited": "2026-12-10T11:10:33Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Glukhar"
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "- In the barn in the backyard of the green house at the northeastern village\n\n- In the bunker under the mountain at the stool in the hallway"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- In the hidden drug lab\n\n- On a shelf in the left hand upstairs office of water treatment plant building #1\n\n- In a blue van next to water treatment plant building #3.\n\n- In the abandoned mountain cabin east of water treatment plant building #3."
     },
     {
       "heading": "Trivia",

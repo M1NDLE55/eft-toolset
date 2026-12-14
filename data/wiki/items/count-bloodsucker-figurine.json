@@ -1,15 +1,15 @@
 {
   "title": "Count Bloodsucker figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Count_Bloodsucker_figurine",
-  "revisionId": 333918,
-  "lastEdited": "2026-02-07T23:47:54Z",
+  "revisionId": 369821,
+  "lastEdited": "2026-12-06T14:43:10Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

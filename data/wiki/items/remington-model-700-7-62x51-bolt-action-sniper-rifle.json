@@ -1,8 +1,8 @@
 {
   "title": "Remington Model 700 7.62x51 bolt-action sniper rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/Remington_Model_700_7.62x51_bolt-action_sniper_rifle",
-  "revisionId": 368422,
-  "lastEdited": "2026-11-21T06:34:29Z",
+  "revisionId": 370324,
+  "lastEdited": "2026-12-10T11:38:30Z",
   "kind": "weapon",
   "categories": [
     "Bolt-action rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "4.06 kg",
     "grid": "5x1",
-    "trader": "Peacekeeper LL2: Standard, Jaeger LL3: ARCH variant, Jaeger LL3: AICS variant, after completing his task The Huntsman Path - Controller, Jaeger LL4: PRO variant, after completing his task The Tarkov Shooter - Part 6",
+    "trader": "Peacekeeper LL2: Standard, Jaeger LL3: ARCH variant, Jaeger LL3: AICS variant, after completing his task The Huntsman Path - Controller, Jaeger LL4: PRO variant, after completing his task The Tarkov Shooter - Part 6, Jaeger LL4: MRS variant, after completing his task The Huntsman Path - Control",
     "fire modes": "Single",
     "sightrange": "100",
     "ergonomics": "32",
@@ -32,11 +32,6 @@
       "heading": "Notes",
       "level": 2,
       "text": "- If you have a magazine in the gun, you can reload bullets straight into the gun without removing the magazine."
-    },
-    {
-      "heading": "Quest rewards",
-      "level": 2,
-      "text": "- 1 can be obtained as a quest reward from Fishing Place (variant AAC SD)"
     },
     {
       "heading": "Weapon variants",

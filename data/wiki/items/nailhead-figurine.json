@@ -1,15 +1,15 @@
 {
   "title": "Nailhead figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Nailhead_figurine",
-  "revisionId": 333921,
-  "lastEdited": "2026-02-07T23:48:20Z",
+  "revisionId": 369793,
+  "lastEdited": "2026-12-06T14:41:09Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

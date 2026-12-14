@@ -1,15 +1,15 @@
 {
   "title": "Walking Tank figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Walking_Tank_figurine",
-  "revisionId": 343703,
-  "lastEdited": "2026-05-10T10:53:34Z",
+  "revisionId": 370410,
+  "lastEdited": "2026-12-11T23:16:38Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- Inside the northern train depot guard barrack on the desk\n\n- On a cabinet in the underground bunker control room\n\n- In the white bishop building on the first floor in the commander's office next to the west entrance"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- On an armchair in the cinema of the black (southern) chalet\n\n- In the hidden drug lab"
     },
     {
       "heading": "Trivia",

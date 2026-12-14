@@ -1,8 +1,8 @@
 {
   "title": "Lighthouse",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lighthouse",
-  "revisionId": 367830,
-  "lastEdited": "2026-11-10T15:41:34Z",
+  "revisionId": 370428,
+  "lastEdited": "2026-12-12T15:09:22Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -50,7 +50,7 @@
     {
       "heading": "Bosses",
       "level": 2,
-      "text": "| Name | Location | Notable equipment | Followers |\n| Partisan | Has to be expected everywhere | Partisan's bag; AK skeletonized stock (Customized); Red Rebel ice pick | None |\n| Knight | At the water treatment plant in the north, and at the blue chalet. | Death Knight mask; Crye Precision CPC plate carrier (Goons Edition) | Big Pipe, Birdeye |\n| Big Pipe | At the water treatment plant in the north, and at the blue chalet. | Milkor M32A1 MSGL 40mm grenade launcher; Big Pipe's smoking pipe; Big Pipe's bandana; S&S Precision PlateFrame plate carrier (Goons Edition) | Knight, Birdeye |\n| Birdeye | At the water treatment plant in the north, and at the blue chalet. | Mystery Ranch NICE COMM 3 BVS frame system (Coyote); LBT-1961A Load Bearing Chest Rig (Goons Edition) | Knight, Big Pipe |\n| Zryachiy | At the peninsula territory. | TheAKGuy AK-50 .50 BMG anti-materiel rifle; Zryachiy's balaclava; Zryachiy's balaclava (folded); Azimut SS \"Khamelion\" chest harness (Olive) | 2 Cultist guards |"
+      "text": "| Name | Location | Notable equipment | Followers |\n| Partisan | Has to be expected everywhere | Partisan's bag; AK skeletonized stock (Customized); Red Rebel ice pick | None |\n| Knight | At the blue (northern) chalet. | Death Knight mask; Crye Precision CPC plate carrier (Goons Edition) | Big Pipe, Birdeye |\n| Big Pipe | At the blue (northern) chalet. | Milkor M32A1 MSGL 40mm grenade launcher; Big Pipe's smoking pipe; Big Pipe's bandana; S&S Precision PlateFrame plate carrier (Goons Edition) | Knight, Birdeye |\n| Birdeye | At the blue (northern) chalet. | Mystery Ranch NICE COMM 3 BVS frame system (Coyote); LBT-1961A Load Bearing Chest Rig (Goons Edition) | Knight, Big Pipe |\n| Zryachiy | At the peninsula territory. | TheAKGuy AK-50 .50 BMG anti-materiel rifle; Zryachiy's balaclava; Zryachiy's balaclava (folded); Azimut SS \"Khamelion\" chest harness (Olive) | 2 Cultist guards |"
     },
     {
       "heading": "Extractions",

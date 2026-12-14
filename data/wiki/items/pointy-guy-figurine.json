@@ -1,15 +1,15 @@
 {
   "title": "Pointy guy figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pointy_guy_figurine",
-  "revisionId": 333919,
-  "lastEdited": "2026-02-07T23:48:08Z",
+  "revisionId": 369787,
+  "lastEdited": "2026-12-06T14:34:34Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
