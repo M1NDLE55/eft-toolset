@@ -39,7 +39,9 @@ export const Route = createRootRoute({
         { rel: "stylesheet", href: interFont },
         { rel: "stylesheet", href: globalStyles },
         ...site.links,
-        { rel: "icon", href: "/favicon.ico", sizes: "64x64", type: "image/x-icon" },
+        // ?v= so browsers that kept the old blurry icon fetch the new one.
+        { rel: "icon", href: "/favicon.ico?v=2", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       ],
     };
   },
