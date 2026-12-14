@@ -1,8 +1,8 @@
 {
   "title": "The Huntsman Path - Sadist",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Huntsman_Path_-_Sadist",
-  "revisionId": 368290,
-  "lastEdited": "2026-11-20T19:54:00Z",
+  "revisionId": 369443,
+  "lastEdited": "2026-12-05T11:20:46Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
       "text": "- +65,000 EXP\n- +4 Covert Movement skill levels\n- Jaeger Rep +1.5\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 100 GP coins\n  - 105 GP coins with Intelligence Center Level 1\n  - 115 GP coins with Intelligence Center Level 2\n- 1× Trijicon REAP-IR thermal scope\n\"You did the right thing. Even if others say that Sanitar did good deeds, he brought much more evil. Don't believe those people's lies. I've seen people like Sanitar before: once they go crazy, there's no turning back. You can only shoot them like rabid dogs.\""
     },
     {
-      "heading": "Failure Penalty",
+      "heading": "Failure Dialogue",
       "level": 2,
       "text": "\"So you believed that woman? You do realise that she's just deceiving you for her own benefit? Do you think that because Sanitar treats some people, he can't kill others? You've completely gone insane with that war or yours, can't distinguish black from white. Get out of my sight, I want to be alone.\""
     },

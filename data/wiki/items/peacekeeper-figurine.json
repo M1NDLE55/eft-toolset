@@ -1,15 +1,15 @@
 {
   "title": "Peacekeeper figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peacekeeper_figurine",
-  "revisionId": 343723,
-  "lastEdited": "2026-05-10T11:36:35Z",
+  "revisionId": 370469,
+  "lastEdited": "2026-12-12T19:04:04Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,22 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "- In a bus next to the construction site along the southern main road\n\n- In the smugglers' base\n\n- In the back of a yellow van at the smugglers' base\n\n- At the entrance of the chairman's house in the abandoned village"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- At the bottom of the OLI escalators, in a broken wooden crate"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- On the stairs to the top floor of the black (southern) chalet\n\n- In the bunkhouse outside the southeast gate of the water treatment plant\n\n- On a bed in the sleeping quarters of water treatment plant building no. 1\n\n- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- In the hidden drug lab\n\n- On the ground next to a forklift in the warehouse at the freight yard in the north"
     },
     {
       "heading": "Trivia",

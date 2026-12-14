@@ -1,15 +1,15 @@
 {
   "title": "Reshala figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Reshala_figurine",
-  "revisionId": 343716,
-  "lastEdited": "2026-05-10T11:00:17Z",
+  "revisionId": 370286,
+  "lastEdited": "2026-12-10T10:04:25Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Safe\n- Sport bag\n- Dead Scav\n- Plastic suitcase\n- Common fund stash\n- Ground cache\n- Buried barrel cache"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Reshala"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On the shelf in dorm room 201 of the two story dorms\n\n- On the table with the TV in dorm room 203 of the three story dorms\n\n- On the bed in dorm room 204 of the three story dorms\n\n- In the cabinet in dorm room 214 of the three story dorms\n\n- In the desk in dorm room 220 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- On the 4th floor of the of the southern industrial plant building scaffolding in the far corner\n\n- On the floor in the poker room on the second floor of warehouse 17\n\n- On a shelf in the archive room on the second floor of the laboratory building\n\n- On the 4th floor of the of the southern industrial plant building scaffolding in the far corner\n\n- On a pillar in warehouse 7"
     }
   ]
 }

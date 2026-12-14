@@ -1,8 +1,8 @@
 {
   "title": "FORT Gladiator-S plate carrier (Gray)",
   "url": "https://escapefromtarkov.fandom.com/wiki/FORT_Gladiator-S_plate_carrier_(Gray)",
-  "revisionId": 348713,
-  "lastEdited": "2026-07-30T22:35:09Z",
+  "revisionId": 370482,
+  "lastEdited": "2026-12-12T19:53:59Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Stomach, Thorax, Back, Sides, Throat, Back neck",
-    "default plates": "2x",
-    "default plates armor class": "5",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "235",
     "penalties": "-3% movement speed, -2% turn speed, -2% Ergonomics",
     "node": "69d3708c8d8009073d0a9df4",

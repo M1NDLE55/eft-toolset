@@ -1,15 +1,15 @@
 {
   "title": "Killa figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Killa_figurine",
-  "revisionId": 343713,
-  "lastEdited": "2026-05-10T10:59:28Z",
+  "revisionId": 370433,
+  "lastEdited": "2026-12-12T15:21:42Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Safe\n- Sport bag\n- Dead Scav\n- Plastic suitcase\n- Common fund stash\n- Ground cache\n- Buried barrel cache"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Killa"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- On top of a metal shelf in the \"The National\" store\n\n- On the floor in the \"Generic\" store\n\n- On one of the L-shaped flower beds in front of the Goshan store"
     }
   ]
 }

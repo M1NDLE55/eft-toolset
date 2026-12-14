@@ -1,8 +1,8 @@
 {
   "title": "A Wedge Between Us",
   "url": "https://escapefromtarkov.fandom.com/wiki/A_Wedge_Between_Us",
-  "revisionId": 368346,
-  "lastEdited": "2026-11-20T20:53:33Z",
+  "revisionId": 370508,
+  "lastEdited": "2026-12-12T21:17:07Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -42,7 +42,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Spiritus Systems LV-119 Plate Carrier (MultiCam Black) | 1 | Handover item | No | Can be found on The Wedge |"
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Spiritus Systems LV-119 Plate Carrier (MultiCam Black) | 1 | Handover item | No |\nIn this quest you have to kill 4 members of The Wedge's squad and hand over his plate carrier."
     }
   ]
 }

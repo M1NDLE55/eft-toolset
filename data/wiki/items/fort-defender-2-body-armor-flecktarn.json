@@ -1,8 +1,8 @@
 {
   "title": "FORT Defender-2 body armor (Flecktarn)",
   "url": "https://escapefromtarkov.fandom.com/wiki/FORT_Defender-2_body_armor_(Flecktarn)",
-  "revisionId": 354682,
-  "lastEdited": "2026-08-15T20:52:02Z",
+  "revisionId": 370480,
+  "lastEdited": "2026-12-12T19:53:52Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Stomach, Thorax, Back, Sides, Throat, Groin",
-    "default plates": "2x",
-    "default plates armor class": "5",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "210",
     "penalties": "-1% movement speed, -4% turn speed, -1% Ergonomics",
     "node": "69b11935f3783ec37c03a105",

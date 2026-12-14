@@ -1,8 +1,8 @@
 {
   "title": "Aseptic bandage",
   "url": "https://escapefromtarkov.fandom.com/wiki/Aseptic_bandage",
-  "revisionId": 358736,
-  "lastEdited": "2026-09-10T23:01:02Z",
+  "revisionId": 370352,
+  "lastEdited": "2026-12-11T13:56:23Z",
   "kind": "item",
   "categories": [
     "Injury treatment"
@@ -16,8 +16,6 @@
     "trader": "Therapist LL1",
     "effect": "Removes:",
     "use time": "2s",
-    "loot xp": "10",
-    "exam xp": "10",
     "node": "544fb25a4bdc2dfb738b4567",
     "id": "bandage"
   },

@@ -1,15 +1,15 @@
 {
   "title": "Den figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Den_figurine",
-  "revisionId": 343705,
-  "lastEdited": "2026-05-10T10:54:39Z",
+  "revisionId": 370451,
+  "lastEdited": "2026-12-12T18:37:25Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Safe\n- Sport bag\n- Dead Scav\n- Plastic suitcase\n- Common fund stash\n- Ground cache\n- Buried barrel cache"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- On the floor behind the counter in the cafe in front of the TerraGroup main building\n\n- On top of a cabinet in office no. 4 on the second floor of the TerraGroup main building\n\n- In a cabinet drawer in the Kyshperski office forest wallpaper glass room inside the Fusion building\n\n- On the small shelf in the third floor (labeled 5) office area of the Tarbank building\n\n- On the big shelves in the third floor (labeled 5) office area of the Tarbank building"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- Under a train in the train depot\n\n- In the white knight building on the third floor in the room at the end of the hallway\n\n- In the white bishop building on the first floor in the commander's office next to the west entrance\n\n- Iin the hallway in the center of the underground bunker\n\n- On a cabinet in the underground bunker control room\n\n- On top of a control panel in the room leading to the D-2 extraction"
     },
     {
       "heading": "Trivia",

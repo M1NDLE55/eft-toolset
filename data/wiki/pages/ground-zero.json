@@ -1,8 +1,8 @@
 {
   "title": "Ground Zero",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ground_Zero",
-  "revisionId": 367945,
-  "lastEdited": "2026-11-13T13:24:50Z",
+  "revisionId": 369936,
+  "lastEdited": "2026-12-07T12:17:41Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -40,11 +40,6 @@
       "heading": "Usable Keys",
       "level": 2,
       "text": "| Key Name | Used in Quest |\n| TerraGroup science office key | yes |\n| Underground parking utility room key | |\n| Unity Credit Bank cash register key | |"
-    },
-    {
-      "heading": "Bosses",
-      "level": 2,
-      "text": "Seasonal change: Black Division operatives roam through the level 21+ version of the location. They do not have a fixed spawn location and have to be expected everywhere."
     },
     {
       "heading": "Extractions",

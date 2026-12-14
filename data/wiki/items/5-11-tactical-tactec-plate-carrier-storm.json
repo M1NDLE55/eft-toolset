@@ -1,8 +1,8 @@
 {
   "title": "5.11 Tactical TacTec plate carrier (Storm)",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.11_Tactical_TacTec_plate_carrier_(Storm)",
-  "revisionId": 348522,
-  "lastEdited": "2026-07-30T21:52:10Z",
+  "revisionId": 370499,
+  "lastEdited": "2026-12-12T19:55:02Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Thorax, Back",
-    "default plates": "2x",
-    "default plates armor class": "5",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "80",
     "penalties": "-1% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

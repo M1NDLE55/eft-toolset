@@ -1,8 +1,8 @@
 {
   "title": "First Spear Strandhogg plate carrier (MultiCam Black)",
   "url": "https://escapefromtarkov.fandom.com/wiki/First_Spear_Strandhogg_plate_carrier_(MultiCam_Black)",
-  "revisionId": 349307,
-  "lastEdited": "2026-08-03T23:15:26Z",
+  "revisionId": 370484,
+  "lastEdited": "2026-12-12T19:54:05Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "108",
     "penalties": "-1% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

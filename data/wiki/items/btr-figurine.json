@@ -1,15 +1,15 @@
 {
   "title": "BTR figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/BTR_figurine",
-  "revisionId": 343718,
-  "lastEdited": "2026-05-10T11:35:56Z",
+  "revisionId": 370468,
+  "lastEdited": "2026-12-12T19:02:08Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,22 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- Common fund stash\n- On Kaban"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- On a shelf in the Concordia apartment 63 drug room"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- On the top floor of the black (southern) chalet\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- In the hidden drug lab\n\n- In the abandoned mountain cabin east of water treatment plant building #3."
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "- In the Scav house (Scav extraction)\n\n- On a metal table in the EMERCOM camp\n\n- On a green metal table in the EMERCOM camp\n\n- In the bunker under the mountain at the stool in the hallway\n\n- In the barn in the backyard of the green house at the northeastern village\n\n- On the floor in the eastern house at the northeastern village"
     },
     {
       "heading": "Trivia",

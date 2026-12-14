@@ -1,8 +1,8 @@
 {
   "title": "Secure container Beta",
   "url": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Beta",
-  "revisionId": 363475,
-  "lastEdited": "2026-10-06T22:21:35Z",
+  "revisionId": 369423,
+  "lastEdited": "2026-12-04T13:26:34Z",
   "kind": "item",
   "categories": [
     "Secure containers"
@@ -21,7 +21,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Players with the \"Prepare for Escape\" game edition start with this container.\n  - If the container is left in the pouch slot upon upgrading to a game version that comes with a bigger one, it will be removed and replaced.\n- Can only fit:\n  - Document case\n  - Dogtag case\n  - Gingy keychain\n  - Injector case\n  - Key tool\n  - Keycard holder case\n  - S I C C organizational pouch\n  - Simple wallet\n  - WZ Wallet\n  - Loot\n  - Provisions\n  - Meds\n  - Keys, Keycards & Maps\n  - Weapon mods (Besides magazines, special scopes and some mounts)\n  - Armor plates\n  - Currency\n  - Armbands\n  - Earpieces\n  - Vanity Face cover\n  - Vanity Headwear\n  - Vanity Eyewear\n  - Melee weapons\n  - Special equipment (Besides repair kits)"
+      "text": "- Players with the \"Prepare for Escape\" game edition start with this container.\n  - If the container is left in the pouch slot upon upgrading to a game version that comes with a bigger one, it will be removed and replaced.\n- Can only fit:\n  - Document case\n  - Dogtag case\n  - Gingy keychain\n  - Injector case\n  - Key tool\n  - Keycard holder case\n  - S I C C organizational pouch\n  - Simple wallet\n  - WZ Wallet\n  - Loot\n  - Provisions\n  - Meds\n  - Keys, Keycards & Maps\n  - Weapon mods (Besides magazines, special scopes and some mounts)\n  - Armor plates\n  - Currency\n  - Armbands\n  - Earpieces\n  - Vanity Face cover\n  - Vanity Headwear\n  - Vanity Eyewear\n  - Melee weapons\n  - Special equipment"
     }
   ]
 }

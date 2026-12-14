@@ -1,8 +1,8 @@
 {
   "title": "Crye Precision AVS plate carrier (MultiCam)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Crye_Precision_AVS_plate_carrier_(MultiCam)",
-  "revisionId": 348521,
-  "lastEdited": "2026-07-30T21:52:02Z",
+  "revisionId": 370498,
+  "lastEdited": "2026-12-12T19:54:58Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Stomach, Thorax, Back, Groin",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "112",
     "penalties": "-2% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

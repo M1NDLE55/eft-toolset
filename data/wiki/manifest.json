@@ -3,30 +3,30 @@
   "source": {
     "url": "https://s3.amazonaws.com/wikia_xml_dumps/e/es/escapefromtarkov_gamepedia_pages_current.xml.7z",
     "file": "escapefromtarkov_gamepedia_pages_current.xml.7z",
-    "bytes": 3864659,
-    "sha256": "aa0cfb4d0de2f9e44ef1eec769a4a594f212a756ab4d43076a4bcf8d914dddfd",
-    "lastModified": "Tue, 01 Dec 2026 20:06:59 GMT"
+    "bytes": 3880055,
+    "sha256": "c3dae7a91739046442d238580ff342eadc62d71cc14e7dac8d049974c8a6ad18",
+    "lastModified": "Sat, 12 Dec 2026 21:33:08 GMT"
   },
-  "snapshotDate": "2026-12-01T19:23:52Z",
+  "snapshotDate": "2026-12-12T21:17:07Z",
   "builtWith": "node scripts/build-wiki-snapshot.mjs",
-  "pages": 1039,
+  "pages": 1017,
   "kinds": {
-    "character": 28,
-    "container": 62,
+    "character": 29,
+    "container": 61,
     "game": 41,
     "key": 242,
     "location": 24,
-    "quest": 570,
+    "quest": 548,
     "skill": 60,
     "trader": 12
   },
-  "redirects": 512,
-  "leftOut": 6573,
-  "pageBytes": 4911124,
-  "itemPages": 4576,
-  "itemIds": 4527,
-  "itemPageBytes": 3311270,
-  "questPagesWithImages": 306,
-  "questImages": 1988,
-  "imageFiles": 1651
+  "redirects": 511,
+  "leftOut": 6600,
+  "pageBytes": 4836956,
+  "itemPages": 4566,
+  "itemIds": 4517,
+  "itemPageBytes": 3324734,
+  "questPagesWithImages": 294,
+  "questImages": 1910,
+  "imageFiles": 1599
 }

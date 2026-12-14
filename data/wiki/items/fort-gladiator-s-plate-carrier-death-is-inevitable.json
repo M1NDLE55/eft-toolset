@@ -1,8 +1,8 @@
 {
   "title": "FORT Gladiator-S plate carrier (Death is Inevitable)",
   "url": "https://escapefromtarkov.fandom.com/wiki/FORT_Gladiator-S_plate_carrier_(Death_is_Inevitable)",
-  "revisionId": 348721,
-  "lastEdited": "2026-07-30T22:36:04Z",
+  "revisionId": 370486,
+  "lastEdited": "2026-12-12T19:54:12Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Stomach, Thorax, Back, Sides, Throat, Back neck, Shoulders, Groin",
-    "default plates": "2x",
-    "default plates armor class": "5",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "330",
     "penalties": "-7% movement speed, -3.5% turn speed, -5% Ergonomics",
     "BlocksArmor": "Yes",

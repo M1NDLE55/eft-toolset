@@ -1,8 +1,8 @@
 {
   "title": "ANA Tactical M2 plate carrier (A-TACS iX)",
   "url": "https://escapefromtarkov.fandom.com/wiki/ANA_Tactical_M2_plate_carrier_(A-TACS_iX)",
-  "revisionId": 362052,
-  "lastEdited": "2026-09-24T18:58:06Z",
+  "revisionId": 370477,
+  "lastEdited": "2026-12-12T19:53:25Z",
   "kind": "item",
   "categories": [
     "Chest rigs"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "3",
     "armor coverage": "Thorax, Stomach, Back, Sides",
-    "default plates": "2x",
-    "default plates armor class": "4",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "96",
     "penalties": "-2% movement speed, +0% turn speed, +0% Ergonomics",
     "BlocksArmor": "Yes",

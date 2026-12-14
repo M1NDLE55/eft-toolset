@@ -1,8 +1,8 @@
 {
   "title": "Surprise Gift",
   "url": "https://escapefromtarkov.fandom.com/wiki/Surprise_Gift",
-  "revisionId": 369356,
-  "lastEdited": "2026-12-01T10:49:41Z",
+  "revisionId": 370345,
+  "lastEdited": "2026-12-11T00:57:55Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,6 +11,7 @@
   "infobox": {
     "given by": "Lightkeeper",
     "location": "Customs",
+    "PMC level": "35",
     "previous": "Accept Between Two Fires",
     "leads to": "Postponed Reward",
     "related": "Between Two Fires, Decisions, Decisions"

@@ -1,15 +1,15 @@
 {
   "title": "Ded Moroz figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ded_Moroz_figurine",
-  "revisionId": 366461,
-  "lastEdited": "2026-10-30T12:24:23Z",
+  "revisionId": 370232,
+  "lastEdited": "2026-12-10T09:15:25Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,7 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
     }
   ]
 }

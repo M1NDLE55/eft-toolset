@@ -1,15 +1,15 @@
 {
   "title": "Cultist figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Cultist_figurine",
-  "revisionId": 343715,
-  "lastEdited": "2026-05-10T10:59:54Z",
+  "revisionId": 370461,
+  "lastEdited": "2026-12-12T18:50:11Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,27 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag\n- On Cultists"
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "- In the bunker under the mountain in a toilet\n\n- In the toilet in the backyard of the green house at the northeastern village\n\n- On the ground next to water bottles inside the tent in the southern part of the USEC camp\n\n- In cabin #2 at the sawmill\n\n- On the ground behind the wooden cabin in the forest south of the USEC checkpoint"
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "- On the second floor of the admin building, on a sofa in the management office with the safe\n\n- In the back of a yellow van at the smugglers' base"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On a shelf in the archive room on the second floor of the laboratory building\n\n- On the floor in the bunkhouse at the bus depot\n\n- In the cabinet in dorm room 214 of the two story dorms\n\n- On the table in dorm room 203 of the three story dorms\n\n- On the floor next to the door in dorm room 205 of the three story dorms\n\n- In the desk in dorm room 220 of the three story dorms\n\n- On the shelf in dorm room 303 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms"
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "- On the third floor of the office area, in the locked room.\n\n- In the breach room on the first floor of the office area in the fallen over shelf\n\n- On the yellow vehicle next to gate 1"
     }
   ]
 }

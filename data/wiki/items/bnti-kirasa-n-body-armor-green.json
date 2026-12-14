@@ -1,8 +1,8 @@
 {
   "title": "BNTI Kirasa-N body armor (Green)",
   "url": "https://escapefromtarkov.fandom.com/wiki/BNTI_Kirasa-N_body_armor_(Green)",
-  "revisionId": 348519,
-  "lastEdited": "2026-07-30T21:51:48Z",
+  "revisionId": 370494,
+  "lastEdited": "2026-12-12T19:54:45Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,9 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Stomach, Thorax, Back, Sides, Throat, Back neck",
-    "default plates": "2x",
-    "default plates armor class": "3",
-    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "None",
     "durability": "150",
     "penalties": "+0% movement speed, +0% turn speed, -1% Ergonomics",
     "node": "67ab2f28dafe3b22670c9116",

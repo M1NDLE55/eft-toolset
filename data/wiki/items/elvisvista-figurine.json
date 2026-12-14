@@ -1,15 +1,15 @@
 {
   "title": "Elvisvista figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Elvisvista_figurine",
-  "revisionId": 344112,
-  "lastEdited": "2026-05-19T19:29:03Z",
+  "revisionId": 370282,
+  "lastEdited": "2026-12-10T09:55:28Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,22 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "- On a metal shelf on the first floor of the \"Aspect\" company building"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- In a tin on a table inside the tent at the EMERCOM checkpoint\n\n- On the floor in the cafe in front of the TerraGroup main building\n\n- On top of a cabinet in office no. 4 on the second floor of the TerraGroup main building\n\n- On the floor next to a fallen over filing cabinet in office no. 4 on the second floor of the TerraGroup main building\n\n- On the small shelf in the third floor (labeled 5) office area of the Tarbank building\n\n- In the microwave in the kitchen behind the reception desk of the Capital Insight building"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On the floor next to the door in dorm room 205 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- On a shelf in dorm room 208 of the two story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- On the first floor in the southern living quarters of the Scav base (ZB-1013 extraction) building\n\n- In the bunkhouse next to the \"Gate Near Medblock\" Scav extraction\n\n- On a metal shelf in the office on the third floor of the northern industrial plant building\n\n- On a metal shelf behind the offices on the second floor of the red Paradigm warehouse\n\n- In a cabinet in the back left room of the new gas station"
     }
   ]
 }

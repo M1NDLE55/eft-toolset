@@ -1,15 +1,15 @@
 {
   "title": "Duck figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Duck_figurine",
-  "revisionId": 357773,
-  "lastEdited": "2026-09-08T11:47:34Z",
+  "revisionId": 369813,
+  "lastEdited": "2026-12-06T14:42:43Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",

@@ -1,8 +1,8 @@
 {
   "title": "Blue Force Gear PLATEminus V2 body armor (Coyote Brown)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Blue_Force_Gear_PLATEminus_V2_body_armor_(Coyote_Brown)",
-  "revisionId": 361889,
-  "lastEdited": "2026-09-24T15:02:02Z",
+  "revisionId": 370476,
+  "lastEdited": "2026-12-12T19:46:30Z",
   "kind": "item",
   "categories": [
     "Armor vests"
@@ -17,6 +17,7 @@
     "material": "Aramid",
     "armor": "2",
     "armor coverage": "Thorax, Back, Sides",
+    "default plates": "None",
     "durability": "68",
     "penalties": "+0% movement speed, +0% turn speed, +0% Ergonomics",
     "node": "6a7d896ea38adecfcb0c6cbd",

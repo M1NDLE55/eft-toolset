@@ -1,15 +1,15 @@
 {
   "title": "Black Division Operator figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Black_Division_Operator_figurine",
-  "revisionId": 367973,
-  "lastEdited": "2026-11-14T20:29:55Z",
+  "revisionId": 370465,
+  "lastEdited": "2026-12-12T18:58:54Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- Under a train in the train depot\n\n- On top of a control panel in the room leading to the D-2 extraction"
     }
   ]
 }

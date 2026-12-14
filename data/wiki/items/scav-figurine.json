@@ -1,15 +1,15 @@
 {
   "title": "Scav figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Scav_figurine",
-  "revisionId": 343712,
-  "lastEdited": "2026-05-10T10:58:21Z",
+  "revisionId": 370458,
+  "lastEdited": "2026-12-12T18:45:55Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,42 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "- In the hidden drug lab"
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "- In the underground parking utility room"
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "- On the second floor of the admin building, on a sofa in the management office with the safe"
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "- On a desk in the underground bunker control room\n\n- In the room leading to the D-2 extraction"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On a shelf in dorm room 201 of the two story dorms\n\n- On a desk in dorm room 205 of the two story dorms\n\n- On a shelf in dorm room 208 of the two story dorms\n\n- On the bed in dorm room 204 of the three story dorms\n\n- In the cabinet in dorm room 214 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- In the desk in dorm room 305 of the three story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- In the bunkhouse next to the \"Gate Near Medblock\" Scav extraction"
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "- In the overgrown house south of the church in the dilapidated village\n\n- Below the ironing board in the red brick house with the stables at the northeastern village\n\n- On a table next to a green shipping container in the EMERCOM camp\n\n- Behind a broken crate in the ZB-014 bunker\n\n- On a desk in the northwest building of the train depot"
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "- In the medical tent\n\n- On the first floor of the office area, on a metal shelf\n\n- On the first floor of the office area, in a shelf near the fire barrel\n\n- On the first floor of the office area, in a fallen over shelf\n\n- On the second floor of the office area, in a fallen over locker\n\n- On the second floor of the office area, on top of a locker\n\n- On the second floor of the laboratory, in a cabinet\n\n- On the second floor of the laboratory, on the floor\n\n- On a bench in the outside area, Customs transit side"
     },
     {
       "heading": "Trivia",

@@ -1,15 +1,15 @@
 {
   "title": "Skier figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Skier_figurine",
-  "revisionId": 343727,
-  "lastEdited": "2026-05-10T11:37:07Z",
+  "revisionId": 370250,
+  "lastEdited": "2026-12-10T09:16:18Z",
   "kind": "item",
   "categories": [
-    "Valuables"
+    "Tarko figurines"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Valuable",
+    "type": "Tarko figurine",
     "weight": "0.2 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
@@ -20,7 +20,17 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "- Sport bag\n- Plastic suitcase"
+      "text": "- Dead Scav\n- Plastic suitcase\n- Sport bag"
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "- On a metal shelf in the office on the third floor of the northern industrial plant building\n\n- In the office with the breachable door inside the Tarcone director's office\n\n- On the first floor in the middle living quarters of the Scav base (ZB-1013 extraction) building\n\n- On a wall shelf in dorm room 114 of the two story dorms\n\n- On a wall shelf in the marked room of the three story dorms"
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "- In the bunkhouses next to the \"Path to River\" extraction\n\n- On top of a cabinet in the power station office"
     },
     {
       "heading": "Trivia",
