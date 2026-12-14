@@ -215,10 +215,11 @@ export async function webpToPng(webp: Uint8Array) {
 
 async function fetchImage(url: string, fetcher: typeof fetch) {
   try {
-    // No redirects: only assets.tarkov.dev is fetched, and a redirect could lead anywhere.
+    // No redirects: only assets.tarkov.dev is fetched, and a redirect could lead anywhere. A redirect
+    // comes back as a non-ok response and is dropped (Workers reject redirect: "error" outright).
     const response = await fetcher(url, {
       signal: AbortSignal.timeout(ICON_TIMEOUT_MS),
-      redirect: "error",
+      redirect: "manual",
       // Kept in the data centre's cache, so each icon is fetched from tarkov.dev rarely.
       cf: { cacheTtl: ICON_REVALIDATE_SECONDS, cacheEverything: true },
     } as RequestInit);

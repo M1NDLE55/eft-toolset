@@ -219,7 +219,9 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
     try {
       response = await doFetch(options.endpoint ?? OPENROUTER_URL, {
         method: "POST",
-        redirect: "error",
+        // Workers reject redirect: "error" (the fetch throws before sending), so take any redirect
+        // as the response itself: a 3xx isn't ok, so it fails the turn like any other bad status.
+        redirect: "manual",
         headers: {
           Authorization: `Bearer ${options.apiKey}`,
           "Content-Type": "application/json",
@@ -230,7 +232,7 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
         signal: options.signal,
       });
     } catch (error) {
-      last = { ...last, error: error instanceof Error ? error.message : String(error) };
+      last = { ...last, error: `fetch failed: ${error instanceof Error ? error.message : String(error)}` };
       if (options.signal?.aborted) return last;
       if (attempt < waits.length) await sleep(waits[attempt]);
       continue;
@@ -244,6 +246,19 @@ async function callModel(options: KnightRunOptions, messages: ChatMessage[], too
     await sleep(waits[attempt]);
   }
   return last;
+}
+
+/**
+ * A run's error for the Worker log: the upstream HTTP status (null when the request never got an
+ * answer) and a short message, with anything that looks like an API key or bearer token removed.
+ */
+export function upstreamErrorSummary(error: string): { status: number | null; message: string } {
+  const status = /^HTTP (\d{3})\b/.exec(error);
+  const message = error
+    .replace(/sk-[A-Za-z0-9_-]{8,}/g, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .slice(0, 300);
+  return { status: status ? Number(status[1]) : null, message };
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -30,6 +30,7 @@ import {
   type McpCaller,
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
+import { upstreamErrorSummary } from "@/app/lib/knight/engine";
 import { bossChancesForModel, isBusy } from "@/app/lib/knight/tools";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
 import { encodeSharePayload } from "@/app/lib/share-codec";
@@ -511,6 +512,25 @@ describe("runKnight", () => {
     const result = await runKnight({ conversation: [{ role: "user", content: "hi" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: fetchImpl });
     expect(result.error).toContain("401");
     expect(result.reply).toContain("Birdeye's lost the radio");
+  });
+
+  it("never asks fetch for redirect: \"error\" (Workers throw on it), and fails a redirect without following it", async () => {
+    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.redirect === "error") throw new TypeError("Invalid redirect value");
+      return new Response(null, { status: 302, headers: { location: "https://elsewhere.example/" } });
+    });
+    const result = await runKnight({ conversation: [{ role: "user", content: "hi" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: fetchImpl as unknown as typeof fetch });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
+    expect(result.error).toMatch(/^HTTP 302\b/);
+  });
+
+  it("summarises an upstream error for the log with its status and without secrets", () => {
+    expect(upstreamErrorSummary('HTTP 402: {"message":"Insufficient credits"}')).toEqual({ status: 402, message: 'HTTP 402: {"message":"Insufficient credits"}' });
+    const thrown = upstreamErrorSummary("fetch failed: bad header Bearer sk-or-v1-abcdef0123456789 and sk-or-v1-abcdef0123456789");
+    expect(thrown.status).toBeNull();
+    expect(thrown.message).not.toContain("abcdef0123456789");
+    expect(upstreamErrorSummary("x".repeat(1000)).message).toHaveLength(300);
   });
 });
 
