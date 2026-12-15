@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { EndRaidButton, type EndRaid } from "./end-raid";
 import { ItemsPanel } from "./items-panel";
 import { PANEL_WIDTH_VAR, PanelResizer } from "./panel-resizer";
-import { QuestMarkers, questColor, type QuestTicks } from "./quest-markers";
+import { QuestMarkers, questColor, type QuestPulse, type QuestTicks } from "./quest-markers";
 import { QuestPanel } from "./quest-panel";
 import { QuestPicker } from "./quest-picker";
 import { QuestTabs } from "./quest-tabs";
@@ -91,9 +91,7 @@ export function BriefingWorkspace({
   const spots = useRaidSpots(plan.id);
   const [active, setActive] = useState<Tab>("map");
   const [panelTab, setPanelTab] = useState<Exclude<Tab, "map"> | null>(null);
-  const [focusKey, setFocusKey] = useState(0);
-  const [focus, setFocus] = useState<string | null>(null);
-  const [pulse, setPulse] = useState<{ objectiveId: string; key: number } | null>(null);
+  const [pulse, setPulse] = useState<QuestPulse | null>(null);
   const [adding, setAdding] = useState(false);
   const [sketching, setSketching] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -139,10 +137,7 @@ export function BriefingWorkspace({
 
   function open(tab: Tab) {
     setActive(tab);
-    if (tab !== "map") {
-      setPanelTab(tab);
-      setFocus(tab.startsWith("quest:") ? tab.slice(6) : null);
-    }
+    if (tab !== "map") setPanelTab(tab);
   }
 
   function apply(next: RaidPlan) {
@@ -162,7 +157,6 @@ export function BriefingWorkspace({
   function removeQuest(id: string) {
     setQuests(questIds.filter((entry) => entry !== id));
     if (active === `quest:${id}`) setActive("map");
-    if (focus === id) setFocus(null);
   }
 
   /** The quest was just ticked complete in its tab: its tab goes to the end, and the next quest not done opens. */
@@ -184,14 +178,13 @@ export function BriefingWorkspace({
   const locator: ObjectiveLocator = {
     places: (objective) => objective.locations.filter((location) => mapPageKey(location.map) === config.key).length,
     locate: (objective) => {
-      setPulse((current) => ({ objectiveId: objective.id, key: (current?.key ?? 0) + 1 }));
+      setPulse({ objectiveId: objective.id });
       setActive("map");
     },
   };
 
   function showOnMap(id: string) {
-    setFocus(id);
-    setFocusKey((value) => value + 1);
+    setPulse({ questId: id });
     setActive("map");
   }
 
@@ -388,7 +381,7 @@ export function BriefingWorkspace({
               embedded
               className="h-full min-h-0"
               overlay={(map) => (
-                <QuestMarkers map={map} details={details} colorOf={colorOf} mapKey={config.key} focus={focus} focusKey={focusKey} ticks={ticks} pulse={pulse} />
+                <QuestMarkers map={map} details={details} colorOf={colorOf} mapKey={config.key} ticks={ticks} pulse={pulse} />
               )}
             />
           </div>
