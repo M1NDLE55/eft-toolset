@@ -215,7 +215,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
             size="sm"
             className="block min-w-44 flex-1 sm:max-w-xs"
             // 16px on phones so iOS doesn't zoom into it.
-            inputClassName="h-10 text-base sm:h-8 sm:text-xs"
+            inputClassName="h-10 text-md sm:h-8 sm:text-xs"
           />
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{note}</span>
         </div>

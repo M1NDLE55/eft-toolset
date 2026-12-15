@@ -468,7 +468,7 @@ export function BriefingWorkspace({
             </DialogHeader>
             <label className="grid gap-1.5">
               <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">Name</span>
-              <Input value={renaming ?? ""} maxLength={MAX_PLAN_NAME_LENGTH} onChange={(event) => setRenaming(event.target.value)} className="max-sm:text-base" />
+              <Input value={renaming ?? ""} maxLength={MAX_PLAN_NAME_LENGTH} onChange={(event) => setRenaming(event.target.value)} className="max-sm:text-md" />
             </label>
             {deleteError && (
               <p role="alert" className="text-sm text-red-300">

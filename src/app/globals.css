@@ -88,6 +88,12 @@
   --text-xs: calc(0.75rem * var(--content-zoom, 1) * var(--text-comfort, 1));
   --text-sm: calc(0.875rem * var(--content-zoom, 1) * var(--text-comfort, 1));
   --text-base: calc(1rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  /*
+   * The 16px size, for writing in class names. `text-base` can't be: --color-base above takes it, so
+   * text-base is a colour (near-black, the page background) and sets no size.
+   */
+  --text-md: calc(1rem * var(--content-zoom, 1) * var(--text-comfort, 1));
+  --text-md--line-height: calc(1.5 / 1);
   --text-lg: calc(1.125rem * var(--content-zoom, 1) * var(--text-comfort, 1));
   --text-xl: calc(1.25rem * var(--content-zoom, 1) * var(--text-comfort, 1));
   --text-2xl: calc(1.5rem * var(--content-zoom, 1) * var(--text-comfort, 1));

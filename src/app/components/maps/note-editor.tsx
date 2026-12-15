@@ -94,7 +94,7 @@ export function NoteEditor({ note, onChange, onDelete, onDiscard, onClose }: Not
             onClose();
           }
         }}
-        className="max-sm:text-base"
+        className="max-sm:text-md"
       />
       {!isText && (
         <textarea
@@ -104,7 +104,7 @@ export function NoteEditor({ note, onChange, onDelete, onDiscard, onClose }: Not
           placeholder="Details, callouts, reminders…"
           rows={3}
           onChange={(event) => setBody(event.target.value)}
-          className="w-full resize-none border border-input bg-transparent px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:text-sm"
+          className="w-full resize-none border border-input bg-transparent px-3 py-2 text-md placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:text-sm"
         />
       )}
 

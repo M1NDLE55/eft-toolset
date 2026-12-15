@@ -10,7 +10,7 @@ import { STATE_LABEL } from "./quest-bits";
 
 // 16px text on phones, so iOS Safari doesn't zoom into a field on focus.
 const field =
-  "h-10 w-full min-w-0 border border-line-2 bg-panel px-2 text-base text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:text-sm";
+  "h-10 w-full min-w-0 border border-line-2 bg-panel px-2 text-md text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent sm:text-sm";
 
 export function Toggle({
   pressed,

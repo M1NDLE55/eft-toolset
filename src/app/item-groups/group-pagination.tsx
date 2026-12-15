@@ -39,7 +39,7 @@ export function GroupPagination({
               const next = Number(event.target.value);
               if (isGroupPageSize(next)) onSize(next);
             }}
-            className="h-10 border border-line-2 bg-panel px-2 text-base sm:h-9 sm:text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+            className="h-10 border border-line-2 bg-panel px-2 text-md sm:h-9 sm:text-sm text-ink-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           >
             {GROUP_PAGE_SIZES.map((option) => (
               <option key={option} value={option}>

@@ -499,7 +499,7 @@ export function PlanEditor({
               maxLength={MAX_PLAN_NAME_LENGTH}
               aria-label={`${noun[0].toUpperCase()}${noun.slice(1)} name`}
               onChange={(event) => setRenameValue(event.target.value)}
-              className="max-sm:text-base"
+              className="max-sm:text-md"
             />
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setRenameOpen(false)}>
