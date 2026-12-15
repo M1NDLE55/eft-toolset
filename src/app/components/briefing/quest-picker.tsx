@@ -96,7 +96,7 @@ export function QuestPicker({
           onChange={(event) => setText(event.target.value)}
           placeholder="Search quests, traders or items"
           aria-label="Search quests"
-          className="pl-9 max-sm:text-base"
+          className="pl-9 max-sm:text-md"
         />
       </div>
       {statuses && quests.length > 0 && progress.completed.length === 0 && (

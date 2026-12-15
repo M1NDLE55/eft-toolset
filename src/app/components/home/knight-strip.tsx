@@ -64,7 +64,7 @@ export function KnightStrip({ layout = "bento" }: { layout?: keyof typeof prompt
             autoComplete="off"
             placeholder="Message Knight…"
             onChange={(event) => setValue(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent px-3 text-base text-ink-strong outline-none placeholder:text-ink-low sm:text-sm"
+            className="min-w-0 flex-1 bg-transparent px-3 text-md text-ink-strong outline-none placeholder:text-ink-low sm:text-sm"
           />
           <button type="submit" aria-label={value.trim() ? "Send to Knight" : "Open Knight chat"} className={cn("grid size-10 place-items-center text-accent-hi hover:bg-accent-wash", focus)}>
             <Send className="size-4" aria-hidden />

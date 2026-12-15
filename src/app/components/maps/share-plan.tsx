@@ -134,7 +134,7 @@ export function SharePlan({ plan, noun = "sketch" }: { plan: RaidPlan; noun?: st
             aria-label="Share link"
             placeholder={current?.error ? "Link unavailable" : "Generating link…"}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-w-0 font-mono text-xs max-sm:text-base"
+            className="min-w-0 font-mono text-xs max-sm:text-md"
           />
           <Button onClick={handleCopy} disabled={!url} className="shrink-0" aria-live="polite">
             {!url && !current?.error ? (

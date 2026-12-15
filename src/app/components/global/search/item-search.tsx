@@ -147,7 +147,7 @@ export function ItemSearch({
           // Room on the right for the clear button and spinner; while empty on a phone only the
           // placeholder is there (the / hint is hidden), so it gets the width.
           className={cn(
-            "h-12 w-full border border-line-2 bg-panel pl-10 text-base text-ink-strong placeholder:text-ink-dim transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            "h-12 w-full border border-line-2 bg-panel pl-10 text-md text-ink-strong placeholder:text-ink-dim transition-colors focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden",
             search ? "pr-20" : "pr-3 sm:pr-20"
           )}
         />

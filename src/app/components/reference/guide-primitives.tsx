@@ -25,7 +25,7 @@ const SEARCH_SIZES = {
   // Keep the phone input at 16px to avoid Safari zoom, with a full-height clear target.
   touch: {
     icon: "left-3 h-4 w-4",
-    input: "h-10 pl-9 pr-11 text-base sm:pr-8 sm:text-sm max-sm:[&::-webkit-search-cancel-button]:appearance-none",
+    input: "h-10 pl-9 pr-11 text-md sm:pr-8 sm:text-sm max-sm:[&::-webkit-search-cancel-button]:appearance-none",
     clear: "right-0 flex size-10 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:right-2 sm:size-auto sm:p-1",
     x: "h-4 w-4 sm:h-3.5 sm:w-3.5",
   },
