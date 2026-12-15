@@ -264,6 +264,15 @@ describe("Knight visual cards", () => {
     expect(link(weapon, "ammo")?.href).toBe(`${SITE}/ammo/5-45x39mm`);
   });
 
+  it("lists every quest without an empty map for a route-free briefing", () => {
+    const names = ["Supply Plans", "Gratitude", "Small Things, Big Help", "Introduction"];
+    render([{ ...CUSTOMS, mapKey: "woods", mapName: "Woods", route: [], pins: [], routeDistance: 0, quests: names.map((name) => ({ id: name, name })) }]);
+    const map = card("map");
+    expect(map.querySelector("[data-map-mode]")).toBeNull();
+    for (const name of names) expect(map.textContent).toContain(name);
+    expect(link(map, "Open Raid Briefing")?.href).toBe(CUSTOMS.shareUrl);
+  });
+
   it("draws a tile map from a few static tiles with the route, pins and briefing badges", () => {
     render([CUSTOMS]);
     const map = card("map");

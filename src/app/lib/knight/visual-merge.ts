@@ -17,6 +17,13 @@ const isPrimaryVisual = (visual: KnightVisual) => isPlanCard(visual) || visual.k
 
 const isPlainMap = (visual: KnightVisual): visual is KnightVisualMap => visual.kind === "map" && !isPlanCard(visual);
 
+// Quest and shopping lookups supply the briefing text, in either tool order.
+export const isBriefingLookup = (visual: KnightVisual) =>
+  visual.kind === "quest" || visual.kind === "item" || visual.kind === "item_list";
+
+const isBriefing = (visual: KnightVisual) =>
+  visual.kind === "map" && (visual.planKind === "raid" || !!visual.quests?.length);
+
 const sameMap = (left: KnightVisualMap, right: KnightVisualMap) =>
   left.mapKey.toLowerCase() === right.mapKey.toLowerCase() || left.mapName.toLowerCase() === right.mapName.toLowerCase();
 
@@ -30,7 +37,11 @@ const utf8Bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(va
  */
 export function addVisual(turn: readonly KnightVisual[], visual: KnightVisual): KnightVisual[] | null {
   if (isPlainMap(visual) && turn.some((entry) => isPlanCard(entry) && sameMap(entry, visual))) return null;
-  const next = turn.filter((entry) => !(isPlanCard(visual) && isPlainMap(entry) && sameMap(entry, visual)));
+  if (isBriefingLookup(visual) && turn.some(isBriefing)) return null;
+  const next = turn.filter((entry) => {
+    if (isBriefingLookup(entry) && isBriefing(visual)) return false;
+    return !(isPlanCard(visual) && isPlainMap(entry) && sameMap(entry, visual));
+  });
   const key = JSON.stringify(visual);
   if (next.some((entry) => JSON.stringify(entry) === key)) return null;
   const primary = isPrimaryVisual(visual);

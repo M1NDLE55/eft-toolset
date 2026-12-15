@@ -235,6 +235,7 @@ describe("read and additive tools run at once", () => {
     const result = await executeKnightTool(session, "raid_plan", { action: "create", map: "customs", openQuests: true, save: true });
     expect(calls.map((call) => call.tool)).toEqual(["list_quests", "create_raid_plan"]);
     expect(calls[0].args).toMatchObject({ map: "customs", state: "available", limit: 12 });
+    expect(calls[1].args).not.toHaveProperty("auto");
     expect(calls[1].args.quests).toEqual(Array.from({ length: 12 }, (_, index) => `q${index}`));
     const body = json(result.content);
     expect(body.url).toBe("{{plan_link_1}}");
@@ -1362,7 +1363,7 @@ describe("one map card a turn", () => {
   it("drops a plain card for a map that already has a plan card, but keeps other maps", () => {
     const session = createSession({ gameMode: "regular", mcp: async () => ({}), site: SITE });
     const plan: KnightVisual = { kind: "map", mapKey: "customs", mapName: "Customs", planKind: "sketch", route: [{ x: 1, z: 2 }], pins: [] };
-    expect(commitVisual(session, plan)).not.toBeNull();
+    expect(commitVisual(session, { ...plan, planKind: "sketch" } as KnightVisual)).not.toBeNull();
     expect(commitVisual(session, { kind: "map", mapKey: "customs", mapName: "Customs", pins: [] })).toBeNull();
     expect(commitVisual(session, { kind: "map", mapKey: "woods", mapName: "Woods", pins: [] })).not.toBeNull();
     expect(session.visuals.map((visual) => (visual.kind === "map" ? visual.mapKey : ""))).toEqual(["customs", "woods"]);
@@ -1470,12 +1471,26 @@ describe("build_gun: a filtered weapon list is an ambiguity to explain (m1)", ()
   });
 });
 
-describe("raid_plan: a quest-only briefing is routed (M2)", () => {
-  it("asks create_raid_plan for an auto route when quests come without a route", async () => {
+describe("raid_plan: optional briefing routes", () => {
+  it("keeps all four Woods quests without inventing a route", async () => {
     const { mcp, of } = overrideMcp({});
     const session = createSession({ gameMode: "regular", mcp });
-    await executeKnightTool(session, "raid_plan", { action: "create", map: "Customs", quests: ["Background Check", "The Extortionist", "Golden Swag"], save: true });
-    expect(of("create_raid_plan")[0].args).toMatchObject({ map: "Customs", quests: ["Background Check", "The Extortionist", "Golden Swag"], auto: {}, save: true });
+    const quests = ["Supply Plans", "Gratitude", "Small Things, Big Help", "Introduction"];
+    const briefing = { action: "create", map: "Woods", quests };
+    for (const options of [{}, { bothSides: false, avoid: [], startPlace: " " }, { autoRoute: false, startSide: "east", route: ["Sawmill"] }]) {
+      await executeKnightTool(session, "raid_plan", { ...briefing, ...options });
+      const args = of("create_raid_plan").at(-1)!.args;
+      expect(args).toMatchObject({ map: "Woods", quests });
+      expect(args).not.toHaveProperty("auto");
+      expect(args).not.toHaveProperty("route");
+    }
+  });
+
+  it("honors explicit auto routes, route options and manual stops", async () => {
+    const { mcp, of } = overrideMcp({});
+    const session = createSession({ gameMode: "regular", mcp });
+    await executeKnightTool(session, "raid_plan", { action: "create", map: "Customs", quests: ["Golden Swag"], autoRoute: true });
+    expect(of("create_raid_plan")[0].args.auto).toEqual({});
     // Run fields still shape the route.
     await executeKnightTool(session, "raid_plan", { action: "create", map: "Customs", quests: ["Golden Swag"], bothSides: true });
     expect(of("create_raid_plan")[1].args.auto).toEqual({ bothSides: true });
@@ -1496,7 +1511,7 @@ describe("cards: what the turn made is never crowded out (M3)", () => {
     const session = createSession({ gameMode: "regular", mcp: async () => ({}), site: SITE });
     for (const name of ["A", "B", "C"]) expect(commitVisual(session, quest(name))).not.toBeNull();
     expect(commitVisual(session, quest("D"))).toBeNull();
-    expect(commitVisual(session, plan)).not.toBeNull();
+    expect(commitVisual(session, { ...plan, planKind: "sketch" } as KnightVisual)).not.toBeNull();
     expect(session.visuals.map((visual) => (visual.kind === "quest" ? visual.name : visual.kind))).toEqual(["B", "C", "map"]);
     expect(commitVisual(session, build)).not.toBeNull();
     expect(session.visuals.map((visual) => (visual.kind === "quest" ? visual.name : visual.kind))).toEqual(["C", "map", "build"]);
@@ -1513,9 +1528,9 @@ describe("cards: what the turn made is never crowded out (M3)", () => {
     expect(session.visuals[0]).toEqual(quest("Earlier turn"));
   });
 
-  it("runKnight: three quest lookups then a saved briefing keep the briefing's card, streamed and saved alike", async () => {
+  it("runKnight: a briefing replaces quest lookups and suppresses later ones, streamed and saved alike", async () => {
     const { session, mcp: rich } = await richSetup();
-    // Each quest lookup gets its own card.
+    // Give each lookup a distinct name so deduplication cannot hide it.
     const mcp: McpCaller = async (tool, args: any) => {
       const raw: any = await rich(tool, args);
       if (tool !== "get_quest") return raw;
@@ -1528,14 +1543,18 @@ describe("cards: what the turn made is never crowded out (M3)", () => {
           { name: "quests", args: { action: "get", quest: "Debut" } },
           { name: "quests", args: { action: "get", quest: "Background Check" } },
           { name: "quests", args: { action: "get", quest: "Golden Swag" } },
+          { name: "get_item", args: { item: "LEDX" } },
         ],
       },
       { tool_calls: [{ name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"], save: true } }] },
+      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
+      { tool_calls: [{ name: "price_items", args: { items: [{ item: "Bolts", count: 3 }] } }] },
       { content: "Briefing saved." },
     ]);
     const streamed: KnightVisual[] = [];
     const result = await runKnight({ conversation: [{ role: "user", content: "Briefing for three quests" }], player, mcp, apiKey: "t", fetch: fetchImpl, session, onVisual: (visual: KnightVisual) => streamed.push(visual) });
-    expect(result.visuals.map((visual) => visual.kind)).toEqual(["quest", "quest", "map"]);
+    expect(streamed).toEqual(result.visuals);
+    expect(result.visuals.map((visual) => visual.kind)).toEqual(["map"]);
     expect(result.visuals.at(-1)).toMatchObject({ kind: "map", planKind: "raid" });
     expect(streamed.reduce<KnightVisual[]>((turn, visual) => mergeVisual(turn, visual), [])).toEqual(result.visuals);
   });

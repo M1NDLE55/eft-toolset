@@ -66,29 +66,6 @@ function PinMark({ kind, x, y, r, active }: { kind: KnightVisualMapPin["kind"]; 
 }
 
 export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
-  const [active, setActive] = useState<number | null>(null);
-  const config = useMemo(() => findConfig(visual.mapKey, visual.mapName), [visual.mapKey, visual.mapName]);
-  const tiles = useMemo(() => (config ? staticTileLayer(config) : null), [config]);
-  const projection = config ?? IDENTITY;
-
-  const route = (visual.route ?? []).filter((point) => Number.isFinite(point.x) && Number.isFinite(point.z)).map((point) => projectToWorld(point, projection));
-  const pins = (visual.pins ?? [])
-    .filter((pin) => Number.isFinite(pin.x) && Number.isFinite(pin.z))
-    .map((pin) => ({ pin, at: projectToWorld(pin, projection) }));
-
-  const view: WorldRect = tiles ? tiles.view : config ? pad(worldBounds(config), 0.03) : fitPoints([...route, ...pins.map((entry) => entry.at)]);
-  const unit = Math.max(view.width, view.height) / 100;
-  const pinRadius = unit * 1.15;
-  const ratio = view.width / view.height;
-  const gridStep = Math.max(view.width, view.height) / 14;
-  const gridLines = {
-    x: Array.from({ length: Math.ceil(view.width / gridStep) + 1 }, (_, i) => view.x + i * gridStep),
-    y: Array.from({ length: Math.ceil(view.height / gridStep) + 1 }, (_, i) => view.y + i * gridStep),
-  };
-  const bounds = config && !tiles ? worldBounds(config) : null;
-
-  const activePin = active !== null ? pins[active]?.pin : undefined;
-  const kinds = [...new Set(pins.map((entry) => entry.pin.kind))];
   const briefing = visual.planKind === "raid" || Boolean(visual.quests?.length);
   const primaryHref = visual.shareUrl ?? visual.url;
   const hasFooter = Boolean(visual.bosses?.length || visual.quests?.length || visual.extractCount || visual.routeDistance || (visual.shareUrl && visual.url));
@@ -101,7 +78,7 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
       actions={
         primaryHref ? (
           <OutLink href={primaryHref} className={headerLinkClass} arrow={false}>
-            {visual.shareUrl && briefing ? "Open Raid Briefing →" : visual.shareUrl ? "Open Plan →" : "Open Map →"}
+            {briefing ? "Open Raid Briefing →" : visual.shareUrl ? "Open Plan →" : "Open Map →"}
           </OutLink>
         ) : undefined
       }
@@ -144,6 +121,37 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
         )
       }
     >
+      {(!briefing || !!visual.route?.length || !!visual.pins?.length) && <MapPreview visual={visual} />}
+    </VisualCard>
+  );
+}
+
+function MapPreview({ visual }: { visual: KnightVisualMap }) {
+  const [active, setActive] = useState<number | null>(null);
+  const config = useMemo(() => findConfig(visual.mapKey, visual.mapName), [visual.mapKey, visual.mapName]);
+  const tiles = useMemo(() => (config ? staticTileLayer(config) : null), [config]);
+  const projection = config ?? IDENTITY;
+
+  const route = (visual.route ?? []).filter((point) => Number.isFinite(point.x) && Number.isFinite(point.z)).map((point) => projectToWorld(point, projection));
+  const pins = (visual.pins ?? [])
+    .filter((pin) => Number.isFinite(pin.x) && Number.isFinite(pin.z))
+    .map((pin) => ({ pin, at: projectToWorld(pin, projection) }));
+
+  const view: WorldRect = tiles ? tiles.view : config ? pad(worldBounds(config), 0.03) : fitPoints([...route, ...pins.map((entry) => entry.at)]);
+  const unit = Math.max(view.width, view.height) / 100;
+  const pinRadius = unit * 1.15;
+  const ratio = view.width / view.height;
+  const gridStep = Math.max(view.width, view.height) / 14;
+  const gridLines = {
+    x: Array.from({ length: Math.ceil(view.width / gridStep) + 1 }, (_, i) => view.x + i * gridStep),
+    y: Array.from({ length: Math.ceil(view.height / gridStep) + 1 }, (_, i) => view.y + i * gridStep),
+  };
+  const bounds = config && !tiles ? worldBounds(config) : null;
+
+  const activePin = active !== null ? pins[active]?.pin : undefined;
+  const kinds = [...new Set(pins.map((entry) => entry.pin.kind))];
+  return (
+    <>
       <div
         className="relative mx-auto w-full overflow-hidden border-b border-line/60 bg-well"
         style={{ aspectRatio: `${view.width} / ${view.height}`, maxWidth: `${Math.round(MAX_MAP_HEIGHT * ratio)}px` }}
@@ -286,6 +294,6 @@ export function MapMiniCard({ visual }: { visual: KnightVisualMap }) {
           </>
         )}
       </div>
-    </VisualCard>
+    </>
   );
 }
