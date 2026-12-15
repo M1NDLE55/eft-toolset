@@ -87,12 +87,13 @@ export const KNIGHT_TOOLS = [
     level: int(),
     faction: oneOf(["USEC", "BEAR"]),
   }, ["action"]),
-  fn("raid_plan", "create: a map plan; quests/openQuests make a Raid Briefing; loot, startSide, avoid etc. auto-route spawn to extract; save keeps it. read, edit (live ops), duplicate, manage (rename, delete, members). plan: name, id or link.", {
+  fn("raid_plan", "create: quests/openQuests make a briefing. autoRoute or run options add routing. plan: name, id or link.", {
     action: oneOf(["create", "read", "edit", "duplicate", "manage"]),
     map: str(),
     name: str(),
     quests: strs(),
-    openQuests: bool("create: add the player's open quests on this map (up to 12)."),
+    openQuests: bool("Open map quests (max 12)."),
+    autoRoute: bool("false disables all routing."),
     route: strs("Place names in order."),
     loot: strs("stash, highValue, quick, safe..."),
     startSide: oneOf(SIDES),
@@ -1249,11 +1250,9 @@ function editOp(op: any): Record<string, unknown> {
 /** A plan link with the plan stored inside it (an unsaved plan): nothing to edit live. */
 const isPayloadPlanLink = (value: string) => /#p=|\/(?:raid-planner|maps)\/share\//.test(value);
 
-const AUTO_KEYS = ["loot", "startSide", "startPlace", "endPlace", "avoid", "bothSides", "maxDistanceMeters"] as const;
-
 /** create_raid_plan's auto block, when the model asked for any part of an auto route. */
 function autoRun(a: any): Record<string, unknown> | undefined {
-  if (!AUTO_KEYS.some((key) => a[key] !== undefined && a[key] !== null && !(Array.isArray(a[key]) && !a[key].length))) return undefined;
+  if (a.autoRoute === false) return undefined;
   const auto: Record<string, unknown> = {};
   const loot = list(a.loot).slice(0, 20);
   const avoid = list(a.avoid).slice(0, 20);
@@ -1263,7 +1262,7 @@ function autoRun(a: any): Record<string, unknown> | undefined {
   for (const key of ["startPlace", "endPlace"] as const) if (text(a[key])) auto[key] = text(a[key])!.slice(0, 200);
   if (typeof a.maxDistanceMeters === "number" && a.maxDistanceMeters > 0) auto.maxDistanceMeters = Math.min(20_000, a.maxDistanceMeters);
   if (a.bothSides === true) auto.bothSides = true;
-  return auto;
+  return a.autoRoute === true || Object.keys(auto).length ? auto : undefined;
 }
 
 /** Note pins for create_raid_plan: at a place or coordinates, the text as the title (and body when long). */
@@ -1337,10 +1336,9 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       }
       const args: Record<string, unknown> = { map, gameMode, save: a.save === true };
       if (text(a.name)) args.name = text(a.name);
-      if (route.length) args.route = route;
+      if (a.autoRoute !== false && route.length) args.route = route;
       if (questNames.length) args.quests = questNames;
-      // A briefing of quests with no route of its own still gets one: spawn, objectives, extract.
-      const auto = autoRun(a) ?? (questNames.length && !route.length ? {} : undefined);
+      const auto = autoRun(a);
       if (auto) args.auto = auto;
       const layers = list(a.layers);
       if (layers.length) args.layers = layers;

@@ -7,6 +7,7 @@ import type { McpCaller, PendingActionStore } from "./confirm.ts";
 import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
 import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
+import { isBriefingLookup } from "./visual-merge.ts";
 import { sanitizeVisuals } from "./visuals.ts";
 
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -371,7 +372,21 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   const turnMessages: ChatMessage[] = [];
   const toolCalls: KnightToolCall[] = [];
   const metrics: KnightMetrics = { latencyMs: 0, ttftMs: null, promptTokens: 0, cachedTokens: 0, completionTokens: 0, costUsd: 0, llmCalls: 0, providers: [] };
-  const emitter = options.onDelta ? new DeltaEmitter(session.links, options.onDelta) : null;
+  // A later briefing can replace lookups. Hold those cards and any following
+  // cards in order until the answer starts, so discarded cards never flash.
+  const deferred = new Set<KnightVisual>();
+  const flushVisuals = () => {
+    if (!deferred.size) return;
+    for (const card of session.visuals.slice(visualsBefore)) {
+      if (deferred.has(card)) options.onVisual?.(card);
+    }
+    deferred.clear();
+  };
+  const emitText = (chunk: string) => {
+    flushVisuals();
+    options.onDelta?.(chunk);
+  };
+  const emitter = options.onDelta ? new DeltaEmitter(session.links, emitText) : null;
   const maxIter = Math.max(1, options.maxIter ?? DEFAULT_MAX_ITER);
   let raw = "";
   let error: string | undefined;
@@ -423,7 +438,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       continue;
     }
     if (!calls.length || last) {
-      if (held.length && options.onDelta) for (const chunk of held) options.onDelta(chunk);
+      if (held.length && options.onDelta) for (const chunk of held) emitText(chunk);
       raw = content;
       break;
     }
@@ -434,7 +449,9 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     const flushCards = () => {
       while (committed < calls.length && cards[committed] !== undefined) {
         const added = commitVisual(session, cards[committed++] ?? undefined, visualsBefore);
-        if (added) options.onVisual?.(added);
+        if (!added) continue;
+        if (deferred.size || isBriefingLookup(added)) deferred.add(added);
+        else options.onVisual?.(added);
       }
     };
     const runOne = async (callMessage: ToolCallMessage, index: number) => {
@@ -454,6 +471,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     turnMessages.push(...await mapPool(calls, parallel ? MAX_PARALLEL_TOOLS : 1, runOne));
   }
 
+  flushVisuals();
   const finalized = finalizeReply(raw, session);
   const reply = finalized.reply || FALLBACK_REPLY;
   metrics.latencyMs = Date.now() - started;
