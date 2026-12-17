@@ -10,6 +10,7 @@ import { Header } from "@/app/components/global/header";
 import { SettingsDialog } from "@/app/components/settings/settings-dialog";
 import { SiteFooter } from "@/app/components/global/site-footer";
 import { ServiceWorker } from "@/app/components/global/service-worker";
+import { BuildUpdateNotice } from "@/app/components/global/build-update-notice";
 import { SyncStatus } from "@/app/components/account/sync-status";
 import { LivePricesPaused } from "@/app/components/global/live-prices-paused";
 import { LibraryMigration } from "@/app/components/account/library-migration";
@@ -78,7 +79,10 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ServiceWorker />
         <AppearanceSync />
         <SyncStatus />
-        <LivePricesPaused />
+        <div className="pointer-events-none fixed bottom-3 left-3 z-1100 flex max-w-[calc(100vw-1.5rem)] flex-col items-start gap-2">
+          <BuildUpdateNotice />
+          <LivePricesPaused />
+        </div>
         <LibraryMigration />
         <SettingsSync />
         <SignedInNotice />

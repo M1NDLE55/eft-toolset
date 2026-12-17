@@ -22,6 +22,8 @@ export interface PriceUpdate {
   stale: boolean;
   /** How long this socket stays live (from 30 minutes when it opened); then the refresher closes it. */
   liveForMs: number;
+  /** The deploy the refresher runs (EFT_BUILD_ID), so an open tab notices a newer one (build-update.ts). */
+  build?: string;
 }
 
 /** The close code the refresher uses when a socket's time has run out. */
@@ -45,6 +47,8 @@ export function parsePriceUpdate(text: unknown): PriceUpdate | null {
   if (!time(message.publishedAt) || !time(message.confirmedAt)) return null;
   const liveForMs = message.liveForMs;
   if (typeof liveForMs !== "number" || !Number.isFinite(liveForMs) || liveForMs < 0 || liveForMs > 24 * 60 * 60_000) return null;
+  // Optional metadata: ignore malformed or oversized values instead of dropping a valid price update.
+  const build = typeof message.build === "string" && message.build.length > 0 && message.build.length <= 64 ? message.build : undefined;
   return {
     type: "prices",
     version: version as number | null,
@@ -53,5 +57,6 @@ export function parsePriceUpdate(text: unknown): PriceUpdate | null {
     checking: message.checking,
     stale: message.stale,
     liveForMs,
+    ...(build ? { build } : {}),
   };
 }

@@ -1,13 +1,16 @@
 import { useLocation, useMatches, useRouter as useTanStackRouter, type AnyRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { shouldSkipPreload, upgradeNavigationIfStale } from "@/app/lib/build-update";
 
-/** Navigates to a full path with its query and hash, inside the app. */
+/** Navigates to a full path with its query and hash, inside the app; to another page, a page load once a newer build is live. */
 export function navigateTo(router: AnyRouter, href: string, options: { replace?: boolean; resetScroll?: boolean } = {}) {
+  if (upgradeNavigationIfStale(href, { replace: options.replace })) return Promise.resolve();
   return router.navigate({ href, ...options } as Parameters<AnyRouter["navigate"]>[0]);
 }
 
-/** Loads a path's route data ahead of a navigation. */
+/** Loads a path's route data ahead of a navigation (not once a newer build is live: the navigation will be a page load). */
 export function preloadPath(router: AnyRouter, href: string) {
+  if (shouldSkipPreload(href)) return Promise.resolve();
   return router.preloadRoute({ href } as Parameters<AnyRouter["preloadRoute"]>[0]);
 }
 

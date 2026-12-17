@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { GAME_MODE_COOKIE, isGameMode, type GameMode } from "@/components/game-mode/mode";
 import { useGameMode } from "@/components/game-mode/context";
 import { pageErrorKind } from "@/app/lib/usage/page-error";
+import { noteServerBuild } from "@/app/lib/build-update";
 import { parsePriceUpdate, PRICE_SOCKET_EXPIRED, PRICE_SOCKET_PATH, type PriceUpdate } from "./live-protocol";
 
 // Live prices in the browser. A page that shows prices opens the game mode's price socket (one per
@@ -123,6 +124,7 @@ function setUpdating(next: boolean) {
 }
 
 function receive(channel: Channel, update: PriceUpdate) {
+  if (update.build) noteServerBuild(update.build);
   channel.latest = update;
   if (channel.renewing) {
     // The first word on a socket that starts a live period: the period ends when the refresher says.

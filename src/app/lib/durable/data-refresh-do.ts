@@ -474,6 +474,7 @@ export class DataRefreshDO extends DurableObject<Env> {
   private update(checking: boolean, expiresAt: number): PriceUpdate {
     const { version, lastModified, confirmedAt, stale } = this.priceState;
     const publishedAt = httpTime(lastModified);
+    const build = import.meta.env.EFT_BUILD_ID;
     return {
       type: "prices",
       version,
@@ -482,6 +483,7 @@ export class DataRefreshDO extends DurableObject<Env> {
       checking,
       stale,
       liveForMs: Math.max(0, expiresAt - Date.now()),
+      ...(build ? { build } : {}),
     };
   }
 

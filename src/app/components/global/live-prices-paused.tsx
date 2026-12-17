@@ -55,42 +55,38 @@ export function LivePricesPaused() {
 
   if (dismissed) {
     return (
-      <div className="pointer-events-none fixed bottom-3 left-3 z-1100">
-        <button
-          type="button"
-          onClick={resume}
-          className="pointer-events-auto flex items-center gap-2 border border-line-2 bg-panel px-3 py-2 text-xs text-ink-body shadow-lg hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <PauseCircle className="h-3.5 w-3.5 text-accent" aria-hidden />
-          {age ? `Prices from ${age}` : "Live prices paused"}
-          <span className="font-bold text-accent-hi">Resume</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={resume}
+        className="pointer-events-auto flex items-center gap-2 border border-line-2 bg-panel px-3 py-2 text-xs text-ink-body shadow-lg hover:text-ink-title focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <PauseCircle className="h-3.5 w-3.5 text-accent" aria-hidden />
+        {age ? `Prices from ${age}` : "Live prices paused"}
+        <span className="font-bold text-accent-hi">Resume</span>
+      </button>
     );
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-3 left-3 z-1100 max-w-[calc(100vw-1.5rem)]">
-      <div role="status" className="pointer-events-auto flex max-w-sm items-start gap-3 border border-line-2 bg-panel p-3 text-xs text-ink-body shadow-lg">
-        <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-        <div className="flex min-w-0 flex-col gap-2">
-          <p>
-            Live prices paused because the page has been idle.
-            {age && <span className="text-ink-muted"> Prices shown are from {age}.</span>}
-          </p>
-          <button
-            type="button"
-            onClick={resume}
-            className="self-start border border-accent-muted bg-accent-wash px-2.5 py-1 font-bold text-accent-gold hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            Continue live prices
-          </button>
-        </div>
-        <button type="button" title="Dismiss" onClick={() => setDismissed(true)} className="text-ink-muted hover:text-ink-strong">
-          <X className="h-4 w-4" aria-hidden />
-          <span className="sr-only">Dismiss</span>
+    <div role="status" className="pointer-events-auto flex max-w-sm items-start gap-3 border border-line-2 bg-panel p-3 text-xs text-ink-body shadow-lg">
+      <PauseCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+      <div className="flex min-w-0 flex-col gap-2">
+        <p>
+          Live prices paused because the page has been idle.
+          {age && <span className="text-ink-muted"> Prices shown are from {age}.</span>}
+        </p>
+        <button
+          type="button"
+          onClick={resume}
+          className="self-start border border-accent-muted bg-accent-wash px-2.5 py-1 font-bold text-accent-gold hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Continue live prices
         </button>
       </div>
+      <button type="button" title="Dismiss" onClick={() => setDismissed(true)} className="text-ink-muted hover:text-ink-strong">
+        <X className="h-4 w-4" aria-hidden />
+        <span className="sr-only">Dismiss</span>
+      </button>
     </div>
   );
 }
