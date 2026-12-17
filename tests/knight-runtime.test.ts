@@ -31,7 +31,8 @@ import {
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
 import { upstreamErrorSummary } from "@/app/lib/knight/engine";
-import { bossChancesForModel, isBusy } from "@/app/lib/knight/tools";
+import { BRIEFING_FORMAT, bossChancesForModel, GOONS_NOTE, isBusy, PENDING_NOTE } from "@/app/lib/knight/tools";
+import { MODE_NOT_SET } from "@/app/lib/knight/prompt";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
 import { encodeSharePayload } from "@/app/lib/share-codec";
 
@@ -108,6 +109,7 @@ describe("confirmation gate", () => {
       const staged = body.overwrite ?? body;
       expect(staged.status).toBe("pending_confirmation");
       expect(staged.changed).toBe(false);
+      expect(body.confirmNote).toBe(PENDING_NOTE);
       expect(staged.actionId).toMatch(/^act_/);
       expect(staged.card.title).toBeTruthy();
       expect(staged.card).not.toHaveProperty("args");
@@ -330,6 +332,32 @@ describe("argument repair and slimming", () => {
     expect(saved.url).toBe("{{plan_link_2}}");
     expect(finalizeReply(`Saved. [Customs](${saved.url})`, session).reply).toBe(`Saved. [Customs](${SITE}/briefing/p/${PLAN_ID})`);
   });
+
+  it("sends the briefing format with a briefing, and the relay rule with an auto route, only then", async () => {
+    const { session } = setup();
+    const briefing = json((await executeKnightTool(session, "raid_plan", { action: "create", map: "customs", quests: ["Debut"], autoRoute: false })).content);
+    expect(briefing.replyFormat).toEqual(BRIEFING_FORMAT);
+    expect(briefing).not.toHaveProperty("relay");
+    const sketch = json((await executeKnightTool(session, "raid_plan", { action: "create", map: "customs", route: ["Dorms"] })).content);
+    expect(sketch).not.toHaveProperty("replyFormat");
+  });
+
+  it("adds what the data can't say about the Goons to their boss lookups, and nowhere else", async () => {
+    const { session } = setup();
+    for (const boss of ["Goons", "Knight", "Big Pipe", "birdeye"]) {
+      expect(json((await executeKnightTool(session, "map_details", { boss })).content).note).toBe(GOONS_NOTE);
+    }
+    expect(json((await executeKnightTool(session, "map_details", { boss: "Killa" })).content)).not.toHaveProperty("note");
+  });
+
+  it("continues the last build when build_gun names no weapon", async () => {
+    const { session, names } = setup();
+    await executeKnightTool(session, "build_gun", { weapon: "M4A1" });
+    const result = await executeKnightTool(session, "build_gun", { changes: [{ action: "set_ammo", item: "M855A1" }] });
+    expect(result.status).toBe("ok");
+    expect(names()).toContain("modify_build");
+    expect(json((await executeKnightTool(setup().session, "build_gun", {})).content).error.message).toMatch(/needs weapon/);
+  });
 });
 
 describe("finalizeReply", () => {
@@ -379,6 +407,9 @@ describe("finalizeReply", () => {
 });
 
 it("keeps the per-request prompt and tool schemas within budget", () => {
+  // Every model call sends all of KNIGHT_STATIC (prompt, security lines and tool guide) and the
+  // schemas. Rules for one tool's result go in that result, not here (see prompt.ts).
+  expect(wordCount(KNIGHT_STATIC)).toBeLessThanOrEqual(700);
   expect(wordCount(KNIGHT_PROMPT)).toBeLessThanOrEqual(460);
   expect(estimateTokens(KNIGHT_TOOLS)).toBeLessThanOrEqual(2850);
 });
@@ -444,6 +475,11 @@ describe("runKnight", () => {
     await runKnight({ conversation: [{ role: "user", content: "hi" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: b.fetchImpl });
     expect(a.requests[0].messages[0]).toEqual(b.requests[0].messages[0]);
     expect(JSON.stringify(a.requests[0].tools)).toBe(JSON.stringify(b.requests[0].tools));
+    // No mode: the per-player block asks for it and tools are off; with one, neither.
+    expect(a.requests[0].messages[1].content).toContain(MODE_NOT_SET);
+    expect(a.requests[0].tool_choice).toBe("none");
+    expect(b.requests[0].messages[1].content).not.toContain(MODE_NOT_SET);
+    expect(b.requests[0].tool_choice).toBe("auto");
   });
 
   it("forces a text turn at maxIter with tool_choice none and the tools kept", async () => {

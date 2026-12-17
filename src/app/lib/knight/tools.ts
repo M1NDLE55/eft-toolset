@@ -31,7 +31,7 @@ const OPTICS = ["none", "red_dot", "holo", "lpvo", "scope"] as const;
 const SIDES = ["north", "south", "east", "west"] as const;
 
 export const KNIGHT_TOOLS = [
-  fn("get_item", "One item: flea/trader prices, best sell, flea fee, per slot, 48h change, quest and hideout needs (FIR counts), neededByYou, wikiNotes (other uses: transit fares, story).", {
+  fn("get_item", "One item: flea/trader prices, best sell, flea fee, per slot, 48h change, quest and hideout needs (FIR counts), neededByYou, wikiNotes (other uses).", {
     item: str("As the player wrote it."),
     include: { type: "array", items: oneOf(["barters", "crafts"]) },
   }, ["item"]),
@@ -39,7 +39,7 @@ export const KNIGHT_TOOLS = [
     items: { type: "array", items: { type: "object", properties: { item: str(), count: int() }, required: ["item", "count"], additionalProperties: false } },
   }, ["items"]),
   fn("build_gun", "Builds, prices and loads buyable ammo on a gun (or changes a saved build); returns stats, parts, problems, withinBudget, link. saveName saves it new; overwriteBuildId replaces a saved build (needs the player's confirmation).", {
-    weapon: str(),
+    weapon: str("Omit to edit the last build."),
     goal: oneOf(["balanced", "recoil", "ergonomics", "cost"]),
     budgetRUB: intOrNull("Total cap, e.g. 300000; null if none."),
     traderLevel: intOrNull("All traders' LL 1-4; null: any."),
@@ -52,8 +52,8 @@ export const KNIGHT_TOOLS = [
     changes: { type: "array", items: { type: "object", properties: { action: oneOf(["install", "remove", "set_ammo"]), slot: str("Slot or suppressor, red dot, holo, scope (no item needed)."), item: str() }, required: ["action"], additionalProperties: false }, description: "Edit base instead of optimising." },
     saveName: str(),
     overwriteBuildId: str("Saved build name or id."),
-  }, ["weapon"]),
-  fn("weapon_and_ammo", "weapon: stats, caliber, slots. ammo: rounds that fit, with prices and the ammo page. slot: parts for a slot or kind (red dot, suppressor...), mounts handled. compare: two weapons' defaults.", {
+  }),
+  fn("weapon_and_ammo", "weapon: stats, caliber, slots. ammo: rounds that fit, priced, with the ammo page. slot: parts for a slot or kind (red dot, suppressor...), mounts handled. compare: two weapons' defaults.", {
     action: oneOf(["weapon", "ammo", "slot", "compare"]),
     weapon: str(),
     base: str("slot: build link or saved build."),
@@ -63,7 +63,7 @@ export const KNIGHT_TOOLS = [
     traderLevel: intOrNull("Trader LL cap; null if none."),
     flea: bool("false: traders only."),
   }, ["action", "weapon"]),
-  fn("map_details", "A map's compass, extracts (availability, side), transits, bosses (chance, escorts), hazards, switches, stashes. boss: that boss only; bossElsewhere names its real maps. No map: list maps.", {
+  fn("map_details", "Compass, extracts (availability, side), transits, bosses (chance, escorts), hazards, switches, stashes. boss: that boss only; bossElsewhere names its real maps. No map: list maps.", {
     map: str(),
     boss: str(),
     sections: { type: "array", items: oneOf(["extracts", "transits", "bosses", "areas", "hazards", "switches", "locks", "spawns", "lootContainers"]) },
@@ -71,13 +71,14 @@ export const KNIGHT_TOOLS = [
   }),
   fn("lookup_term", "Jargon, nicknames, callouts and bosses (FIR, Big Red, Goons) mapped to items, maps and places.", { terms: strs() }, ["terms"]),
   fn("wiki_page", "Community EFT Wiki snapshot: quest guides, boss behaviour, mechanics. Unknown titles return candidates.", { page: str(), sections: strs("Headings to read.") }, ["page"]),
-  fn("quests", "list: find quests (query, trader, map, state). get: one quest's objectives, items, rewards, state. progress: level, faction, completed, available, itemsNeeded.", {
+  fn("quests", "list: find quests (query, trader, map, state, kappa). get: one quest's objectives, items, rewards, state. progress: level, faction, completed, available, itemsNeeded.", {
     action: oneOf(["list", "get", "progress"]),
     quest: str(),
     query: str(),
     trader: str(),
     map: str(),
     state: oneOf(["available", "locked", "completed", "failed"]),
+    kappa: bool(),
     itemsNeeded: bool(),
   }, ["action"]),
   fn("update_quests", "Change the player's quest progress. complete and tick run (tick finds the objective itself: no lookup first); uncomplete, untick, lowering level, faction change and reset need their confirmation.", {
@@ -343,6 +344,12 @@ function shapeString(text: string, links: LinkBook, maxString: number): string |
   return value.length > maxString ? `${value.slice(0, maxString)}…` : value;
 }
 
+/** Boss names that mean the Goons, Knight's own squad. */
+const GOONS = /\b(?:goons?|knight|big ?pipe|bird ?eye)\b/i;
+
+/** What the data can't say about the Goons. */
+export const GOONS_NOTE = "Goons: give every map's chance. There is no live position and the rotation is disputed. On Icebreaker, Knight spawns alone with two Rogue guards.";
+
 /** A 0–1 chance as a percentage: "60%", or "2.4%" under ten. */
 function percentText(chance: number) {
   const value = chance * 100;
@@ -405,14 +412,17 @@ function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTool
     return { content: JSON.stringify(body), status: "ok", mcpTools, raw: outcome.data };
   }
   const message = rewriteDevOrigins(outcome.text, session.links.site).slice(0, 1200);
-  if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "Ask the player which one (list the options), or pick the obvious one and say so." }), status: "ambiguous", mcpTools };
+  if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "List the options and ask which, unless the player's words already pick one: then use it and say so." }), status: "ambiguous", mcpTools };
   const status = outcome.errorCode === "invalid_input" ? "arg_error" : "error";
   return { content: JSON.stringify({ error: message, ...(status === "error" ? { code: outcome.errorCode } : {}) }), status, mcpTools };
 }
 
+/** How to word a staged change, said where the model reads it rather than in the prompt. */
+export const PENDING_NOTE = "Not done yet: the player accepts or declines the card. Summarize it in one line; never retry it or say it ran.";
+
 function stagedResult(staged: Extract<Call, { staged: true }>[], mcpTools: string[], extra: Record<string, unknown> = {}): ToolResult {
   const pending = staged.map((entry) => entry.pending);
-  const body = pending.length === 1 ? { ...extra, ...pending[0] } : { ...extra, status: "pending_confirmation", changed: false, actions: pending };
+  const body = { ...(pending.length === 1 ? { ...extra, ...pending[0] } : { ...extra, status: "pending_confirmation", changed: false, actions: pending }), confirmNote: PENDING_NOTE };
   return { content: JSON.stringify(body), status: "pending_confirmation", mcpTools, pending };
 }
 
@@ -740,7 +750,7 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       else if (boss) args.sections = ["bosses"];
       const outcome = await read(session, "get_map_details", args);
       // The model reads percentages; the card reads the raw chances.
-      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 });
+      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 }, boss && GOONS.test(boss) ? { note: GOONS_NOTE } : {});
       return outcome.ok ? { ...result, raw: outcome.data } : result;
     }
 
@@ -999,7 +1009,7 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
   const data = { ...result.data, problems, ...(typeof result.data?.withinBudget === "boolean" ? {} : typeof extra.overBudgetRUB === "number" ? { withinBudget: extra.overBudgetRUB === 0 } : {}) };
   const shaped = fromOutcome(session, { ...result, data }, mcpTools, {}, extra);
   if (!staged.length) return shaped;
-  const body = { ...JSON.parse(shaped.content), overwrite: staged[0].pending };
+  const body = { ...JSON.parse(shaped.content), overwrite: staged[0].pending, confirmNote: PENDING_NOTE };
   return { content: JSON.stringify(body), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
 }
 
@@ -1037,7 +1047,7 @@ async function saveLastBuild(session: KnightSession, link: string, a: any): Prom
   const extra: Record<string, unknown> = { usedLastBuild: true, ...(session.lastBuildWeapon ? { weapon: session.lastBuildWeapon } : {}), shareLink: link, note: "Saved the last build as it is; nothing was rebuilt." };
   const staged = await saveBuild(session, link, a, { action: "fill_required" }, priceSources({ flea: kept?.flea, traderLevel: kept?.traderLevel }), mcpTools, extra);
   const body = shapeForModel(extra, session.links) as Record<string, unknown>;
-  if (staged.length) return { content: JSON.stringify({ ...body, overwrite: staged[0].pending }), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
+  if (staged.length) return { content: JSON.stringify({ ...body, overwrite: staged[0].pending, confirmNote: PENDING_NOTE }), status: "pending_confirmation", mcpTools, pending: staged.map((entry) => entry.pending) };
   const failed = (!!extra.saved && typeof extra.saved === "object" && "error" in extra.saved) || (!!extra.overwrite && typeof extra.overwrite === "object");
   return { content: JSON.stringify(body), status: failed ? "error" : "ok", mcpTools };
 }
@@ -1311,6 +1321,18 @@ const extractForModel = (extract: any) =>
 const coverageText = (coverage: any) => (typeof coverage?.summary === "string" ? coverage.summary : coverage);
 
 /** An auto route as the model sees it: direction, why, the extract, legs with bearings, and what was left out. */
+/** The reply format for a quest briefing, sent with the briefing rather than on every turn. */
+export const BRIEFING_FORMAT = [
+  "Briefing reply: override the usual wit and link rules; use only these four parts.",
+  'One short opening line with map, quest count and "no route" if applicable.',
+  '**Bring:** one bullet per required item or key with quantity and quest name. Only what to pack for these quests. Say "Nothing required" only if verified.',
+  "**Objectives:** one bullet per quest in request order. Name (trader), action, location, in-raid pickups and required handover or extraction. Flag missing quests or uncertain requirements.",
+  "Immediately after the last objective, put the briefing link on its own line. No recap, quip or individual quest links.",
+];
+
+/** What to pass on from an auto route. */
+export const AUTO_RELAY = "Relay direction (bearings), the extract and its availability, spawnAxis and sideNote as given. Never reorder the stops.";
+
 function autoForModel(auto: any): Record<string, unknown> {
   const waypoints = Array.isArray(auto?.waypoints) ? auto.waypoints.map((point: any) => ({ step: point?.step, label: point?.label, ...(point?.level ? { level: point.level } : {}), ...(point?.note ? { note: point.note } : {}) })) : undefined;
   const alternate = auto?.alternateRoute;
@@ -1376,8 +1398,10 @@ async function raidPlan(session: KnightSession, a: any, repairs: string[]): Prom
       const raw = result.ok ? result.data : undefined;
       if (result.ok && result.data?.auto) {
         extra.auto = autoForModel(result.data.auto);
+        extra.relay = AUTO_RELAY;
         result.data = { ...result.data, auto: undefined };
       }
+      if (result.ok && questNames.length) extra.replyFormat = BRIEFING_FORMAT;
       // A saved plan's own page is the link to give (as the {{plan_link_N}} the guide tells the
       // model to paste); the payload link is a frozen copy of it.
       const key = result.ok && result.data?.planId ? (typeof result.data.planUrl === "string" ? "planUrl" : typeof result.data.url === "string" ? "url" : null) : null;
