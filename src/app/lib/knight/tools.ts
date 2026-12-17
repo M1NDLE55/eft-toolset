@@ -644,6 +644,23 @@ export async function executeKnightTool(session: KnightSession, name: string, ra
   }
 }
 
+/** Match kinds trusted for an item lookup the model didn't ask for: exact names, or every word found. */
+const TRUSTED_ITEM_MATCHES = new Set([undefined, "id", "slug", "name", "shortName", "search"]);
+
+/** Whether get_item's data is a confident match (not a typo guess or a fuzzy one). */
+export function isTrustedItemMatch(data: unknown): boolean {
+  return !!data && typeof data === "object" && TRUSTED_ITEM_MATCHES.has((data as { matchedBy?: string }).matchedBy);
+}
+
+/** Unmatched glossary terms checked against the item catalog, per lookup_term call. */
+const MAX_TERM_ITEM_CHECKS = 3;
+
+/** The item a term names, when it confidently names one. */
+async function itemNamed(session: KnightSession, term: string): Promise<{ term: string; item: string } | null> {
+  const result = await read(session, "get_item", { item: term, include: [], gameMode: session.gameMode });
+  return result.ok && isTrustedItemMatch(result.data) && typeof result.data?.name === "string" ? { term, item: result.data.name } : null;
+}
+
 async function runTool(session: KnightSession, name: string, a: any, repairs: string[]): Promise<ToolResult> {
   const gameMode = session.gameMode;
   switch (name) {
@@ -730,7 +747,14 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
     case "lookup_term": {
       const terms = list(a.terms).length ? list(a.terms) : list(a.term);
       if (!terms.length) return argError("lookup_term needs terms.");
-      return readResult(session, "lookup_term", { terms });
+      const result = await read(session, "lookup_term", { terms });
+      // A term the glossary lacks may be an item (often one newer than the model): say which.
+      const unmatched: string[] = result.ok && Array.isArray(result.data?.results)
+        ? result.data.results.filter((entry: any) => entry?.match === "none" && typeof entry.input === "string").map((entry: any) => entry.input).slice(0, MAX_TERM_ITEM_CHECKS)
+        : [];
+      const items = (await Promise.all(unmatched.map((term) => itemNamed(session, term)))).filter((entry): entry is { term: string; item: string } => entry !== null);
+      if (!items.length) return fromOutcome(session, result, ["lookup_term"]);
+      return fromOutcome(session, result, ["lookup_term", "get_item"], {}, { items, itemNote: "These terms are items: call get_item for prices and uses." });
     }
 
     case "wiki_page": {

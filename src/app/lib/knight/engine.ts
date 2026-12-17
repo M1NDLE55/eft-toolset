@@ -6,7 +6,7 @@ import type { KnightVisual } from "./api-types.ts";
 import type { McpCaller, PendingActionStore } from "./confirm.ts";
 import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, wordCount, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
-import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
+import { commitVisual, createSession, executeKnightTool, isTrustedItemMatch, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
 import { isBriefingLookup } from "./visual-merge.ts";
 import { sanitizeVisuals } from "./visuals.ts";
 
@@ -526,9 +526,6 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   };
 }
 
-/** Match kinds trusted for a lookup the model didn't ask for: exact names, or every word found. */
-const RECOVERY_MATCHES = new Set([undefined, "id", "slug", "name", "shortName", "search"]);
-
 /**
  * get_item on a short message the model refused, as if the model had called it: the call, its result
  * and its card, or null when the message isn't an item (or only matches by typo).
@@ -538,8 +535,7 @@ async function recoverItemLookup(session: KnightSession, item: string, iter: num
   const args = { item };
   const result = await executeKnightTool(session, "get_item", args, { deferVisual: true });
   if (result.status !== "ok" || result.repaired?.some((repair) => repair.startsWith("not found"))) return null;
-  const raw = result.raw as { matchedBy?: string } | undefined;
-  if (!raw || !RECOVERY_MATCHES.has(raw.matchedBy)) return null;
+  if (!isTrustedItemMatch(result.raw)) return null;
   const id = `recover_${iter}`;
   const call: ChatMessage = { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: "get_item", arguments: JSON.stringify(args) } }] };
   const content = result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content;

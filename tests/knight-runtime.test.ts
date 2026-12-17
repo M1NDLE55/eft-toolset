@@ -477,6 +477,29 @@ describe("runKnight", () => {
     expect(result.reply).toBe("Sudak-Tudak: 41,000 RUB.");
   });
 
+  it("tells the model which unmatched lookup_term terms are items", async () => {
+    const tools: string[] = [];
+    const mcp: McpCaller = async (tool, args) => {
+      tools.push(tool);
+      const data =
+        tool === "lookup_term"
+          ? { results: [{ input: "sudak-tudak", match: "none", entries: [] }, { input: "flibbertigibbet", match: "none", entries: [] }, { input: "FIR", match: "exact", entries: [{ term: "Found in Raid" }] }] }
+          : args.item === "sudak-tudak"
+            ? { name: "Sudak-Tudak marine repair kit" }
+            : args.item === "flibbertigibbet"
+              ? { name: "Flare", matchedBy: "fuzzy" }
+              : null;
+      return data ? { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data } : { content: [{ type: "text", text: "No item matches." }], isError: true };
+    };
+    const session = createSession({ gameMode: "regular", mcp, store: new MemoryPendingActionStore(), owner: "user_1" });
+    const result = await executeKnightTool(session, "lookup_term", { terms: ["sudak-tudak", "flibbertigibbet", "FIR"] });
+    const body = json(result.content);
+    // Only confident matches count: a fuzzy guess at gibberish is no item.
+    expect(body.items).toEqual([{ term: "sudak-tudak", item: "Sudak-Tudak marine repair kit" }]);
+    expect(body.itemNote).toMatch(/call get_item/);
+    expect(tools.filter((tool) => tool === "get_item")).toHaveLength(2);
+  });
+
   it("keeps a refusal of a long message, or of a name that isn't an item", async () => {
     const long = mockMcp();
     const refusal = "Not Tarkov. Tarkov questions, I'm here.";
