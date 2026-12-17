@@ -345,9 +345,9 @@ describe("argument repair and slimming", () => {
   it("adds what the data can't say about the Goons to their boss lookups, and nowhere else", async () => {
     const { session } = setup();
     for (const boss of ["Goons", "Knight", "Big Pipe", "birdeye"]) {
-      expect(json((await executeKnightTool(session, "map_details", { boss })).content).note).toBe(GOONS_NOTE);
+      expect(json((await executeKnightTool(session, "map_details", { boss })).content).goonsNote).toBe(GOONS_NOTE);
     }
-    expect(json((await executeKnightTool(session, "map_details", { boss: "Killa" })).content)).not.toHaveProperty("note");
+    expect(json((await executeKnightTool(session, "map_details", { boss: "Killa" })).content)).not.toHaveProperty("goonsNote");
   });
 
   it("continues the last build when build_gun names no weapon", async () => {

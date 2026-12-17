@@ -750,7 +750,7 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       else if (boss) args.sections = ["bosses"];
       const outcome = await read(session, "get_map_details", args);
       // The model reads percentages; the card reads the raw chances.
-      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 }, boss && GOONS.test(boss) ? { note: GOONS_NOTE } : {});
+      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 }, boss && GOONS.test(boss) ? { goonsNote: GOONS_NOTE } : {});
       return outcome.ok ? { ...result, raw: outcome.data } : result;
     }
 
