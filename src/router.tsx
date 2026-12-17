@@ -1,6 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { NotFoundPage, RouteErrorPage } from "@/app/components/global/route-status";
+import { observeFetchBuilds } from "@/app/lib/build-update";
 import { handOverChunkErrors } from "@/app/lib/stale-build";
 import { guardTranslatedDom } from "@/app/lib/browser/translated-dom";
 
@@ -9,6 +10,7 @@ import { guardTranslatedDom } from "@/app/lib/browser/translated-dom";
 if (typeof window !== "undefined") {
   handOverChunkErrors();
   guardTranslatedDom();
+  if (import.meta.env.PROD) observeFetchBuilds();
 }
 
 /** Query strings are kept as plain strings, as URLSearchParams reads them; nothing is JSON-encoded. */

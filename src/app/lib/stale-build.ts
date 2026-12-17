@@ -43,7 +43,7 @@ function assetPath(url: string): string | null {
 }
 
 /** The status the site answers for the file, or null when no answer came. */
-async function probe(path: string): Promise<number | null> {
+export async function probeAsset(path: string): Promise<number | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
@@ -76,7 +76,7 @@ export async function isStaleBuild(error: unknown): Promise<boolean> {
   if (pageErrorKind(error) !== "chunk_load") return false;
   const path = probePath(error);
   if (path === null) return false;
-  const status = await probe(path);
+  const status = await probeAsset(path);
   return status === 404 || status === 410;
 }
 
@@ -106,10 +106,25 @@ export async function untilSiteAnswers(error: unknown, limitMs = SITE_WAIT_MS): 
   if (path === null) return;
   const deadline = Date.now() + limitMs;
   for (let step = 0; ; step += 1) {
-    if ((await probe(path)) !== null) return;
+    if ((await probeAsset(path)) !== null) return;
     const left = deadline - Date.now();
     if (left <= 0) return;
     await pause(Math.min(left, SITE_WAIT_STEPS_MS[Math.min(step, SITE_WAIT_STEPS_MS.length - 1)]));
+  }
+}
+
+/** Whether this build has already used its one automatic reload in this tab. */
+export function hasClaimedStaleBuildReload(build: string): boolean {
+  const key = RELOAD_KEY + build;
+  try {
+    if (sessionStorage.getItem(key) !== null) return true;
+  } catch {
+    // No storage: fall back to window.name.
+  }
+  try {
+    return window.name === key;
+  } catch {
+    return false;
   }
 }
 
@@ -118,7 +133,7 @@ export async function untilSiteAnswers(error: unknown, limitMs = SITE_WAIT_MS): 
  * lives in sessionStorage, or in window.name (kept across a reload in the same tab) when storage is
  * blocked; with neither, no mark could be read back, so it never reloads.
  */
-function claimReload(build: string): boolean {
+export function claimStaleBuildReload(build: string): boolean {
   const key = RELOAD_KEY + build;
   try {
     if (sessionStorage.getItem(key) !== null) return false;
@@ -150,13 +165,36 @@ function withTimeout(promise: Promise<unknown>, ms: number) {
   return Promise.race([promise.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, ms))]);
 }
 
+/** The build name embedded in the service worker's page cache key (vite.config.ts, serviceWorkerBuild). */
+function buildCacheSuffix(entry: string | null): string | null {
+  if (!entry) return null;
+  const name = entry.replace(/^.*\//, "").replace(/\.js$/, "");
+  return name || null;
+}
+
 /**
- * Loads the page afresh from the network. The service worker is let go first: it answers a page it
- * can't fetch within a few seconds from its cache, which could be the old version again. The reload
- * then goes straight to the site, and the new page registers the current worker. Its kept pages
- * are dropped too, and a reload never comes from the back/forward cache.
+ * Drops only this old build's kept page caches (eft-pages-*-<build>) without unregistering the
+ * service worker or disturbing a newer deploy's caches used by other tabs. Because sw.js uses
+ * networkFirst and falls back only to its own PAGE_CACHE, clearing this build's cache ensures the
+ * next load comes from the network (or a newer worker's cache).
  */
-async function reloadFromNetwork() {
+export async function clearObsoletePageCaches(entry: string | null = pageBuild()) {
+  const suffix = buildCacheSuffix(entry);
+  if (!suffix || typeof caches === "undefined") return;
+  const release = (async () => {
+    const keys = await caches.keys();
+    const match = (key: string) =>
+      key.startsWith(PAGE_CACHE_PREFIX) && key.replace(/^eft-pages-[^-]+-/, "").split("+").includes(suffix);
+    await Promise.all(keys.filter(match).map((key) => caches.delete(key)));
+  })();
+  await withTimeout(release, RELEASE_TIMEOUT_MS);
+}
+
+/**
+ * Releases the service worker and drops its kept page caches so the following load goes straight to
+ * the network instead of answering with an old build's HTML. Used for emergency chunk-load recovery.
+ */
+async function releasePageCaches() {
   const release = (async () => {
     const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
     await Promise.all(registrations.map((registration) => registration.unregister()));
@@ -165,6 +203,16 @@ async function reloadFromNetwork() {
     await Promise.all(keys.filter((key) => key.startsWith(PAGE_CACHE_PREFIX)).map((key) => caches.delete(key)));
   })();
   await withTimeout(release, RELEASE_TIMEOUT_MS);
+}
+
+/**
+ * Loads the page afresh from the network. The service worker is let go first: it answers a page it
+ * can't fetch within a few seconds from its cache, which could be the old version again. The reload
+ * then goes straight to the site, and the new page registers the current worker. Its kept pages
+ * are dropped too, and a reload never comes from the back/forward cache.
+ */
+async function reloadFromNetwork() {
+  await releasePageCaches();
   window.location.reload();
 }
 
@@ -213,7 +261,7 @@ export function recoverFromStaleBuild(error: unknown, onReload: () => void): Pro
   const check = (async (): Promise<StaleBuildRecovery> => {
     if (!(await isStaleBuild(error))) return "none";
     const build = pageBuild() ?? failedChunkUrl(error) ?? "unknown";
-    if (!claimReload(build)) return "gone";
+    if (!claimStaleBuildReload(build)) return "gone";
     onReload();
     void reloadFromNetwork();
     return "reloading";
