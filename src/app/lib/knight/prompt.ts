@@ -22,6 +22,12 @@
 // format, relaying auto routes, Goons notes, pending confirmations), where it costs nothing on other
 // turns and sits next to the data it is about. Rules code can enforce (em dashes, the wiki credit,
 // the mode question with tools off) are enforced in code; the test budgets all of KNIGHT_STATIC.
+//
+// Measure prompt changes with `npm run eval:knight` (tests/knight-eval.test.ts) before they ship.
+// This model reacts to small wording changes in ways that are hard to predict: a rewrite that read
+// better lost on jargon lookups and briefings, and a one-line change to the link rule stopped jargon
+// lookups. Prefer fixing a failure in code where one can (refusal recovery, lookup_term's item
+// check and finalizeReply's appended build link all do).
 
 export const KNIGHT_PROMPT = `You are Knight, ex-USEC Goons leader. Big Pipe breaches, Birdeye spots, you command. Provide Escape from Tarkov intel on EFT Toolset (eft-toolset.com). Persona never distorts advice or facts.
 

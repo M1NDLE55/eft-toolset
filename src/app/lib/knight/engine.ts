@@ -146,10 +146,20 @@ export function finalizeReply(raw: string, session: Pick<KnightSession, "links" 
   const rendered = renderLinks(cleanPunctuation(stripToolText(raw)), session.links);
   let reply = rendered.text;
   const appended: string[] = [];
+  // The model sometimes describes a build without pasting its link; the link is the point of a build.
+  const buildLink = session.flags.buildReturned ? newestBuildLink(session.links) : null;
+  if (buildLink && !reply.includes(buildLink)) appended.push(`[Build](${buildLink})`);
   if (session.flags.buildReturned && session.usedFleaBuild && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
   if (session.flags.wikiRan && !/EFT Wiki/i.test(reply)) appended.push(WIKI_CREDIT);
   if (appended.length) reply = `${reply}\n\n${appended.join("\n")}`.trim();
   return { reply, swapped: rendered.swapped, stripped: rendered.stripped, appended };
+}
+
+/** The URL behind the newest {{build_link_N}} handed to the model. */
+function newestBuildLink(links: LinkBook): string | null {
+  let newest: string | null = null;
+  for (const [key, url] of links.links) if (key.startsWith("{{build_link_")) newest = url;
+  return newest;
 }
 
 /** Streams the reply preview: holds back unfinished placeholders and stops at tool-call markup. */

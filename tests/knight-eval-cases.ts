@@ -120,10 +120,10 @@ export const EVAL_CASES: EvalCase[] = [
   },
   {
     id: "build",
-    about: "A build request builds and links it",
+    about: "A build request builds and links it (a bare URL is fine: the page labels it)",
     message: "Build me a budget AK-74N for low recoil, 150k max",
     tools: { all: ["build_gun"] },
-    reply: { must: [/\]\(https?:\/\//] },
+    reply: { must: [/https:\/\/\S*\/gun-builder\/share\//] },
   },
   {
     id: "briefing",
