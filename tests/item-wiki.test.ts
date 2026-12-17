@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { readItemWiki } from "@/app/lib/wiki/item-wiki";
+import { readItemWiki, readItemWikiUses } from "@/app/lib/wiki/item-wiki";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
 
@@ -21,6 +21,14 @@ describe("an item's wiki page on the item page", () => {
       expect.arrayContaining(["Customs", "Interchange", "Reserve", "Shoreline", "Woods"])
     );
     expect(wiki!.notes.map((section) => section.heading)).toEqual(expect.arrayContaining(["Notes", "Quest rewards"]));
+  });
+
+  it("gives get_item the page's Notes lines as plain text, without list markers", async () => {
+    const uses = await readItemWikiUses(SALEWA);
+    expect(uses).toMatchObject({ title: "Salewa first aid kit", snapshotDate: "2026-09-29T15:33:26Z" });
+    expect(uses!.lines.length).toBeGreaterThan(0);
+    for (const line of uses!.lines) expect(line).not.toMatch(/^[-*\s]/);
+    expect(await readItemWikiUses("0123456789abcdef01234567")).toBeNull();
   });
 
   it("returns nothing for an item without a page, or an id that isn't one", async () => {
