@@ -40,6 +40,8 @@ export interface KnightRunOptions {
   reasoningEffort?: "none" | "low" | "medium" | "high";
   maxIter?: number;
   maxTokens?: number;
+  /** The static system message in place of KNIGHT_STATIC: for prompt evals only (tests/knight-eval.test.ts). */
+  staticPrompt?: string;
   /** Stream tokens; onDelta implies it. */
   stream?: boolean;
   /** A preview of the reply as it streams (placeholders filled in); result.reply is the final text. */
@@ -144,10 +146,20 @@ export function finalizeReply(raw: string, session: Pick<KnightSession, "links" 
   const rendered = renderLinks(cleanPunctuation(stripToolText(raw)), session.links);
   let reply = rendered.text;
   const appended: string[] = [];
+  // The model sometimes describes a build without pasting its link; the link is the point of a build.
+  const buildLink = session.flags.buildReturned ? newestBuildLink(session.links) : null;
+  if (buildLink && !reply.includes(buildLink)) appended.push(`[Build](${buildLink})`);
   if (session.flags.buildReturned && session.usedFleaBuild && !/\b24\s*-?\s*h(?:our)?\b/i.test(reply)) appended.push(BUILD_COST_NOTE);
   if (session.flags.wikiRan && !/EFT Wiki/i.test(reply)) appended.push(WIKI_CREDIT);
   if (appended.length) reply = `${reply}\n\n${appended.join("\n")}`.trim();
   return { reply, swapped: rendered.swapped, stripped: rendered.stripped, appended };
+}
+
+/** The URL behind the newest {{build_link_N}} handed to the model. */
+function newestBuildLink(links: LinkBook): string | null {
+  let newest: string | null = null;
+  for (const [key, url] of links.links) if (key.startsWith("{{build_link_")) newest = url;
+  return newest;
 }
 
 /** Streams the reply preview: holds back unfinished placeholders and stops at tool-call markup. */
@@ -361,7 +373,7 @@ export function looksUngroundedWithoutTools(text: string): boolean {
  * its training) and refused instead of looking it up.
  */
 export function looksLikeNoIntelReply(text: string): boolean {
-  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
+  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|(?:can'?t|cannot) work with|not something I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
 }
 
 /** Messages longer than this are questions, not a bare item name. */
@@ -416,7 +428,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
 
   for (let iter = 1; iter <= maxIter; iter++) {
     const last = iter === maxIter;
-    const messages = buildMessages(options.player, [...conversation, ...turnMessages]);
+    const messages = buildMessages(options.player, [...conversation, ...turnMessages], options.staticPrompt);
     if (last && turnMessages.length) messages.push({ role: "system", content: FINAL_TURN_NUDGE });
     const forceTool = !last && forceToolNext;
     forceToolNext = false;

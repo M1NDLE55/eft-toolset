@@ -85,6 +85,9 @@ function setup() {
 
 const json = (text: string) => JSON.parse(text);
 
+/** The URL behind a session's newest build placeholder. */
+const newestBuild = (session: { links: { links: Map<string, string> } }) => [...session.links.links].filter(([key]) => key.startsWith("{{build_link_")).at(-1)![1];
+
 describe("confirmation gate", () => {
   const destructive: { label: string; tool: string; args: Record<string, unknown>; mcpTool: string }[] = [
     { label: "delete a saved build", tool: "library", args: { action: "delete", name: "Starter AK-74N" }, mcpTool: "delete_from_library" },
@@ -395,9 +398,17 @@ describe("finalizeReply", () => {
     session.usedFleaBuild = true;
     session.flags.wikiRan = true;
     const missing = finalizeReply("Done.", session);
-    expect(missing.reply).toBe(`Done.\n\n${BUILD_COST_NOTE}\n${WIKI_CREDIT}`);
-    const present = finalizeReply("Costs are 24h flea averages, per the EFT Wiki.", session);
+    expect(missing.reply).toBe(`Done.\n\n[Build](${newestBuild(session)})\n${BUILD_COST_NOTE}\n${WIKI_CREDIT}`);
+    const present = finalizeReply("[Build]({{build_link_1}}). Costs are 24h flea averages, per the EFT Wiki.", session);
     expect(present.appended).toEqual([]);
+  });
+
+  it("appends the newest build link when a build ran and the reply left it out", () => {
+    const session = sessionWithLinks();
+    expect(finalizeReply("Built.", session).appended).toEqual([]);
+    session.flags.buildReturned = true;
+    expect(finalizeReply("Built.", session).reply).toBe(`Built.\n\n[Build](${newestBuild(session)})`);
+    expect(finalizeReply("Built. [AK]({{build_link_1}})", session).appended).toEqual([]);
   });
 
   it("drops leaked tool-call markup", () => {
@@ -1246,7 +1257,7 @@ describe("build_gun: player-level defaults, ammo and follow-up edits", () => {
     expect(body.note).toContain("Flea off: the player is level 10");
     expect(body.note).toContain("Traders capped at LL1 for level 10.");
     expect(session.usedFleaBuild).toBe(false);
-    expect(finalizeReply("Built.", session).reply).toBe("Built.");
+    expect(finalizeReply("Built.", session).reply).toBe(`Built.\n\n[Build](${newestBuild(session)})`);
   });
 
   it("keeps what the model sent, and only defaults what it left out when usePlayerLevel is true", async () => {
@@ -1259,7 +1270,7 @@ describe("build_gun: player-level defaults, ammo and follow-up edits", () => {
     await executeKnightTool(flea, "build_gun", { weapon: "M4A1", flea: true, traderLevel: 3, usePlayerLevel: true });
     expect(of("optimize_build")[1].args.priceSources).toEqual({ maxTraderLevel: 3 });
     expect(flea.usedFleaBuild).toBe(true);
-    expect(finalizeReply("Built.", flea).reply).toBe(`Built.\n\n${BUILD_COST_NOTE}`);
+    expect(finalizeReply("Built.", flea).reply).toBe(`Built.\n\n[Build](${newestBuild(flea)})\n${BUILD_COST_NOTE}`);
   });
 
   it("builds uncapped with a note when usePlayerLevel is true and no level is saved", async () => {

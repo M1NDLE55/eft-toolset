@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "bench:optimizer": "OPTIMIZER_BENCH=1 vitest run tests/optimizer-benchmark.test.ts",
+    "eval:knight": "KNIGHT_EVAL=1 vitest run tests/knight-eval.test.ts",
     "preview": "vite preview",
     "typecheck": "npm run cf-typegen && tsc --noEmit",
     "cf-typegen": "wrangler types --strict-vars false && node scripts/format-worker-types.mjs"
