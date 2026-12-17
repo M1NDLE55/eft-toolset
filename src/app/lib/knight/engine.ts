@@ -426,7 +426,8 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
     const held: string[] = [];
     const stepEmitter = holdForGuard && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
-    const choice: "auto" | "none" | "required" = last ? "none" : forceTool ? "required" : "auto";
+    // No mode, no tools: the only reply is the mode question (PLAYER_CONTEXT says so).
+    const choice: "auto" | "none" | "required" = last || !options.player.mode ? "none" : forceTool ? "required" : "auto";
     let turn = await callModel(options, messages, choice, stepEmitter);
     if (turn.error && choice === "required" && /HTTP 400/i.test(turn.error)) {
       // Fallback if an upstream provider doesn't support tool_choice="required".
