@@ -404,6 +404,16 @@ async function readResult(session: KnightSession, tool: string, args: Record<str
   return fromOutcome(session, await read(session, tool, args), [tool], shape);
 }
 
+/** Rewrites raw MCP tool names in error/redirect notes to the slim Knight tool names the model actually has. */
+function rewriteMcpToolNames(text: string): string {
+  return text
+    .replace(/\buse get_weapon for a gun, or search_items and get_item for a part\b/g, 'use weapon_and_ammo (action "weapon") for a gun, or get_item for a part')
+    .replace(/\buse get_ammo_options, or search_items and get_item\b/g, 'use weapon_and_ammo (action "ammo") or get_item')
+    .replace(/\buse search_items and get_item\b/g, "use get_item")
+    .replace(/\bupdate_quest_progress set_faction\b/g, "update_quests set_faction")
+    .replace(/\bTry search_items with fewer or different words\./g, "Try get_item with a shorter name, or if it isn't an item try lookup_term, quests, map_details, or wiki_page.");
+}
+
 function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTools: string[], shape: ShapeOptions = {}, extra: Record<string, unknown> = {}): ToolResult {
   if ("staged" in outcome && outcome.staged) return stagedResult([outcome], mcpTools);
   if (outcome.ok) {
@@ -411,10 +421,10 @@ function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTool
     const body = outcome.data && typeof outcome.data === "object" && !Array.isArray(outcome.data) ? { ...notes, ...(shapeForModel(outcome.data, session.links, shape) as object) } : outcome.data ?? outcome.text;
     return { content: JSON.stringify(body), status: "ok", mcpTools, raw: outcome.data };
   }
-  const message = rewriteDevOrigins(outcome.text, session.links.site).slice(0, 1200);
-  if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "List the options and ask which, unless the player's words already pick one: then use it and say so." }), status: "ambiguous", mcpTools };
+  const message = rewriteMcpToolNames(rewriteDevOrigins(outcome.text, session.links.site)).slice(0, 1200);
+  if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "Multiple matches: list the options and ask which." }), status: "ambiguous", mcpTools };
   const status = outcome.errorCode === "invalid_input" ? "arg_error" : "error";
-  return { content: JSON.stringify({ error: message, ...(status === "error" ? { code: outcome.errorCode } : {}) }), status, mcpTools };
+  return { content: JSON.stringify({ error: message, ...(status === "error" ? { code: outcome.errorCode } : {}), ...extra }), status, mcpTools };
 }
 
 /** How to word a staged change, said where the model reads it rather than in the prompt. */
@@ -671,6 +681,22 @@ async function itemNamed(session: KnightSession, term: string): Promise<{ term: 
   return result.ok && isTrustedItemMatch(result.data) && typeof result.data?.name === "string" ? { term, item: result.data.name } : null;
 }
 
+/** Boss not on queried map: bossElsewhere already holds every real map and spawn chance. */
+export const BOSS_ELSEWHERE_NOTE = "Boss does not spawn on this map; bossElsewhere already lists all real maps and spawn chances (no extra lookup needed).";
+
+/** Whether a lookup_term result matched at least one real glossary entry. */
+export function hasGlossaryMatch(data: unknown): boolean {
+  const results = (data as { results?: Array<{ match?: string; entries?: unknown[] }> } | null)?.results;
+  return Array.isArray(results) && results.some((entry) => entry && entry.match !== "none" && Array.isArray(entry.entries) && entry.entries.length > 0);
+}
+
+/** Whether a wiki_page result is a direct page/redirect/alias hit (not a loose search fallback). */
+export function isTrustedWikiMatch(data: unknown): boolean {
+  if (!data || typeof data !== "object") return false;
+  const record = data as { found?: unknown; matchedBy?: unknown };
+  return record.found === true && record.matchedBy !== "search";
+}
+
 async function runTool(session: KnightSession, name: string, a: any, repairs: string[]): Promise<ToolResult> {
   const gameMode = session.gameMode;
   switch (name) {
@@ -683,9 +709,15 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       if (guess) {
         repairs.push(`not found "${item}" -> ${guess}`);
         result = await read(session, "get_item", { item: guess, include, gameMode });
-        if (result.ok) return fromOutcome(session, result, ["get_item"], {}, { note: `No item is called "${item}"; showing ${guess}. Say what was assumed.` });
+        if (result.ok) {
+          const dropGlobal = result.data?.neededByYou?.progressKnown === true ? (["needed", "tasks"] as const) : [];
+          return fromOutcome(session, result, ["get_item"], { drop: dropGlobal }, { note: `No item is called "${item}"; showing ${guess}. Say what was assumed.` });
+        }
       }
-      return fromOutcome(session, result, ["get_item"]);
+      // When personal quest progress is known, drop global needed/tasks so the model never confuses
+      // completed quests in `needed` with what the signed-in player still needs in `neededByYou`.
+      const dropGlobal = result.ok && result.data?.neededByYou?.progressKnown === true ? (["needed", "tasks"] as const) : [];
+      return fromOutcome(session, result, ["get_item"], { drop: dropGlobal });
     }
 
     case "price_items": {
@@ -719,7 +751,8 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
         if (changed) result = await read(session, "get_item_prices", { items, gameMode });
       }
       const unmatched = result.ok && Array.isArray(result.data?.unmatched) && result.data.unmatched.length > 0;
-      return fromOutcome(session, result, ["get_item_prices"], {}, {
+      const dropGlobal = result.ok && Array.isArray(result.data?.rows) && result.data.rows.some((row: any) => row?.neededByYou?.progressKnown === true) ? (["needed", "usedInTasks"] as const) : [];
+      return fromOutcome(session, result, ["get_item_prices"], { drop: dropGlobal }, {
         ...(assumed.length ? { note: `Assumed ${assumed.join("; ")}. Tell the player.` } : {}),
         ...(unmatched ? { hint: "Some names didn't match: ask the player, or retry with a candidate's full name." } : {}),
       });
@@ -749,8 +782,13 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       if (sections.length) args.sections = sections;
       else if (boss) args.sections = ["bosses"];
       const outcome = await read(session, "get_map_details", args);
+      const bossElsewhere = outcome.ok && boss && Array.isArray(outcome.data?.bosses) && outcome.data.bosses.length === 0 && Array.isArray(outcome.data?.bossElsewhere) && outcome.data.bossElsewhere.length > 0;
+      const mapExtra: Record<string, unknown> = {
+        ...(boss && GOONS.test(boss) ? { goonsNote: GOONS_NOTE } : {}),
+        ...(bossElsewhere ? { bossNote: BOSS_ELSEWHERE_NOTE } : {}),
+      };
       // The model reads percentages; the card reads the raw chances.
-      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 }, boss && GOONS.test(boss) ? { goonsNote: GOONS_NOTE } : {});
+      const result = fromOutcome(session, outcome.ok ? { ...outcome, data: bossChancesForModel(outcome.data) } : outcome, ["get_map_details"], { maxArray: 30 }, mapExtra);
       return outcome.ok ? { ...result, raw: outcome.data } : result;
     }
 
@@ -763,8 +801,9 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
         ? result.data.results.filter((entry: any) => entry?.match === "none" && typeof entry.input === "string").map((entry: any) => entry.input).slice(0, MAX_TERM_ITEM_CHECKS)
         : [];
       const items = (await Promise.all(unmatched.map((term) => itemNamed(session, term)))).filter((entry): entry is { term: string; item: string } => entry !== null);
-      if (!items.length) return fromOutcome(session, result, ["lookup_term"]);
-      return fromOutcome(session, result, ["lookup_term", "get_item"], {}, { items, itemNote: "These terms are items: call get_item for prices and uses." });
+      if (items.length) return fromOutcome(session, result, ["lookup_term", "get_item"], {}, { items, itemNote: "These terms are items: call get_item for prices and uses." });
+      const allMissed = result.ok && unmatched.length > 0 && !hasGlossaryMatch(result.data);
+      return fromOutcome(session, result, ["lookup_term"], {}, allMissed ? { hint: "Not in the glossary or item catalog. If it's a mechanic, lore, quest, or map, try wiki_page, quests, or map_details." } : {});
     }
 
     case "wiki_page": {
@@ -772,8 +811,9 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       if (!page) return argError("wiki_page needs page.");
       const sections = list(a.sections);
       const result = await read(session, "get_wiki_page", { page, ...(sections.length ? { sections } : {}) });
-      if (result.ok) session.flags.wikiRan = true;
-      return fromOutcome(session, result, ["get_wiki_page"], { maxString: 5000 });
+      if (result.ok && result.data?.found !== false) session.flags.wikiRan = true;
+      const data = result.ok && typeof result.data?.note === "string" ? { ...result.data, note: rewriteMcpToolNames(result.data.note) } : result.data;
+      return fromOutcome(session, result.ok ? { ...result, data } : result, ["get_wiki_page"], { maxString: 5000 });
     }
 
     case "quests":
