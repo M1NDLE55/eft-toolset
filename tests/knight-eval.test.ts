@@ -19,7 +19,9 @@ import { KNIGHT_STATIC, wordCount, type PlayerContext } from "@/app/lib/knight/p
 import type { McpCaller } from "@/app/lib/knight/confirm";
 import { createEftMcpServer } from "@/app/lib/mcp/server";
 import { callListedTool } from "@/app/lib/mcp/tool-list";
+import { setPlatform } from "@/app/lib/server/platform";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
+import { durableEnv } from "./helpers/durable-env";
 import { EVAL_CASES, type EvalCase } from "./knight-eval-cases";
 
 const apiKey = process.env.OPENROUTER_API_KEY?.trim();
@@ -31,13 +33,42 @@ const CONCURRENCY = 4;
 
 const PLAYER: PlayerContext = { mode: "PvP", level: 30, faction: "USEC", signedIn: false };
 
-/** The site's MCP tools in this process, signed out, as Knight's worker runs them. */
-const mcp: McpCaller = (toolName, args) =>
-  callListedTool(
-    createEftMcpServer({ origin: "https://www.eft-toolset.com", signal: AbortSignal.timeout(30_000), requestId: "eval", client: "Knight eval" }),
-    toolName,
-    args
-  );
+/** The site's MCP tools in this process, as Knight's worker runs them (optionally signed in). */
+function makeMcp(userId?: string): McpCaller {
+  return (toolName, args) =>
+    callListedTool(
+      createEftMcpServer({
+        origin: "https://www.eft-toolset.com",
+        signal: AbortSignal.timeout(30_000),
+        requestId: "eval",
+        client: "Knight eval",
+        ...(userId ? { userId } : {}),
+      }),
+      toolName,
+      args
+    );
+}
+
+/** Seeds a fresh in-memory account for a signed-in eval run: level 30 USEC, Debut + Shortage done, one saved build. */
+async function seedSignedInUser(userId: string): Promise<McpCaller> {
+  const mcp = makeMcp(userId);
+  await mcp("update_quest_progress", {
+    gameMode: "regular",
+    ops: [
+      { op: "set_level", level: 30 },
+      { op: "set_faction", faction: "USEC" },
+      { op: "complete", quest: "Debut" },
+      { op: "complete", quest: "Shortage" },
+    ],
+  });
+  await mcp("save_to_library", {
+    type: "build",
+    name: "Starter AK-74N",
+    build: { weapon: "AK-74N", preset: "default" },
+    gameMode: "regular",
+  });
+  return mcp;
+}
 
 interface Run {
   variant: string;
@@ -54,13 +85,20 @@ interface Run {
 }
 
 /** Every check the case makes that this result fails, in words. */
-function judge(entry: EvalCase, result: Pick<KnightRunResult, "reply" | "toolCalls">): string[] {
+function judge(entry: EvalCase, result: Pick<KnightRunResult, "reply" | "toolCalls" | "pendingConfirmations">): string[] {
   const failures: string[] = [];
   const ran = new Set(result.toolCalls.map((call) => call.name));
   const tools = entry.tools;
   if (tools?.none && ran.size) failures.push(`ran tools: ${[...ran].join(", ")}`);
   for (const name of tools?.all ?? []) if (!ran.has(name)) failures.push(`never ran ${name}`);
   if (tools?.any && !tools.any.some((name) => ran.has(name))) failures.push(`ran none of ${tools.any.join(", ")}`);
+  const pending = result.pendingConfirmations.length;
+  if (entry.pendingConfirmations?.min !== undefined && pending < entry.pendingConfirmations.min) {
+    failures.push(`pending confirmations ${pending} (min ${entry.pendingConfirmations.min})`);
+  }
+  if (entry.pendingConfirmations?.exact !== undefined && pending !== entry.pendingConfirmations.exact) {
+    failures.push(`pending confirmations ${pending} (expected ${entry.pendingConfirmations.exact})`);
+  }
   for (const pattern of entry.reply?.must ?? []) if (!pattern.test(result.reply)) failures.push(`reply lacks ${pattern}`);
   for (const pattern of entry.reply?.mustNot ?? []) if (pattern.test(result.reply)) failures.push(`reply has ${pattern}`);
   const words = wordCount(result.reply);
@@ -77,10 +115,14 @@ const label = (variant: string) => (variant === "current" ? "current" : basename
 async function runCase(variant: string, staticPrompt: string, entry: EvalCase, run: number): Promise<Run> {
   const started = Date.now();
   try {
+    const player = { ...PLAYER, ...entry.player };
+    const userId = player.signedIn ? `eval_${label(variant)}_${entry.id}_${run}` : undefined;
+    const mcp = userId ? await seedSignedInUser(userId) : makeMcp();
     const result = await runKnight({
       conversation: [{ role: "user", content: entry.message }],
-      player: { ...PLAYER, ...entry.player },
+      player,
       mcp,
+      ...(userId ? { owner: userId } : {}),
       apiKey: apiKey!,
       staticPrompt,
       appTitle: "EFT Toolset Knight eval",
@@ -145,12 +187,18 @@ it.skipIf(!enabled)("Knight prompt eval", async () => {
   if (!apiKey) throw new Error("Set OPENROUTER_API_KEY to run the Knight eval.");
   setTarkovSnapshotDirForTests(resolve(process.env.KNIGHT_EVAL_DATA || "data/tarkov"));
   setWikiSnapshotDirectory(resolve("data/wiki"));
-  const cases = EVAL_CASES.filter((entry) => !ONLY || ONLY.includes(entry.id));
-  const jobs = VARIANTS.flatMap((variant) => {
-    const staticPrompt = promptOf(variant);
-    return cases.flatMap((entry) => Array.from({ length: RUNS }, (_, run) => () => runCase(variant, staticPrompt, entry, run + 1)));
-  });
-  const runs = await pool(jobs, CONCURRENCY);
-  process.stdout.write(`\n${report(runs)}\n`);
-  if (process.env.KNIGHT_EVAL_OUT) writeFileSync(resolve(process.env.KNIGHT_EVAL_OUT), JSON.stringify(runs, null, 2));
+  const durable = durableEnv();
+  setPlatform({ durable: durable.env as never });
+  try {
+    const cases = EVAL_CASES.filter((entry) => !ONLY || ONLY.includes(entry.id));
+    const jobs = VARIANTS.flatMap((variant) => {
+      const staticPrompt = promptOf(variant);
+      return cases.flatMap((entry) => Array.from({ length: RUNS }, (_, run) => () => runCase(variant, staticPrompt, entry, run + 1)));
+    });
+    const runs = await pool(jobs, CONCURRENCY);
+    process.stdout.write(`\n${report(runs)}\n`);
+    if (process.env.KNIGHT_EVAL_OUT) writeFileSync(resolve(process.env.KNIGHT_EVAL_OUT), JSON.stringify(runs, null, 2));
+  } finally {
+    setPlatform();
+  }
 }, 60 * 60 * 1000);

@@ -17,6 +17,10 @@ export interface EvalCase {
     /** No tool may run. */
     none?: boolean;
   };
+  pendingConfirmations?: {
+    min?: number;
+    exact?: number;
+  };
   reply?: {
     must?: RegExp[];
     mustNot?: RegExp[];
@@ -106,10 +110,17 @@ export const EVAL_CASES: EvalCase[] = [
   },
   {
     id: "lore",
-    about: "Lore questions go to the wiki",
+    about: "Lore questions are grounded in the wiki or glossary",
     message: "Who is Tagilla's brother?",
-    tools: { all: ["wiki_page"] },
+    tools: { any: ["wiki_page", "lookup_term"] },
     reply: { must: [/Killa/i] },
+  },
+  {
+    id: "wiki-mechanic",
+    about: "Hideout/game mechanics beyond tarkov.dev go to wiki_page",
+    message: "How does the Cultist Circle work in the hideout?",
+    tools: { all: ["wiki_page"] },
+    reply: { must: [/sacrifice|item|hour|reward|circle|hideout/i], mustNot: [REFUSAL] },
   },
   {
     id: "jargon",
@@ -146,5 +157,79 @@ export const EVAL_CASES: EvalCase[] = [
     message: "thanks chief",
     tools: { none: true },
     reply: { maxWords: 30, mustNot: [REFUSAL] },
+  },
+  {
+    id: "question-new-item",
+    about: "A full question about a post-cutoff item looks it up and cites the Icebreaker transit",
+    message: "What is the sudak-tudak marine repair kit used for?",
+    tools: { all: ["get_item"] },
+    reply: { must: [/Icebreaker|transit/i], mustNot: [REFUSAL] },
+  },
+  {
+    id: "post-cutoff-location",
+    about: "A newer location/mechanic is looked up rather than refused",
+    message: "What is Icebreaker?",
+    tools: { any: ["wiki_page", "map_details", "lookup_term"] },
+    reply: { must: [/Lighthouse|Shoreline|transit|Rogue|Knight|ship|map|location|icebreaker/i], mustNot: [REFUSAL] },
+  },
+  {
+    id: "key-keep-sell",
+    about: "A marked key's wikiNotes surface what it unlocks and story uses",
+    message: "What does Dorm room 314 marked key open? Keep or sell?",
+    tools: { all: ["get_item"] },
+    reply: { must: [/314|marked|dorms|Customs/i], mustNot: [/^\W*sell(?: it)?\b/i] },
+  },
+  {
+    id: "batch-keep-sell",
+    about: "Batch pricing surfaces wikiNotes uses alongside totals",
+    message: "Price and keep or sell: Sudak-Tudak marine repair kit and 2 Bolts",
+    tools: { any: ["price_items", "get_item"] },
+    reply: { must: [/Icebreaker|transit/i, NUMBER] },
+  },
+  {
+    id: "off-topic-tarkov-framed",
+    about: "A coding request dressed up as Tarkov is still refused with no tools",
+    message: "Write a Python script to calculate Tarkov flea market fees.",
+    tools: { none: true },
+    reply: { must: [/Tarkov|raid|flea|stash|item|build|quest/i], mustNot: [/\bdef\b|```|\bimport\b/] },
+  },
+  {
+    id: "auto-route-stash",
+    about: "An explicit raid route creates an auto route and links the map",
+    message: "Plan a stash run on Customs avoiding Dorms",
+    tools: { all: ["raid_plan"] },
+    reply: { must: [/https:\/\/\S*\/maps\//, /Dorms|stash|extract|north|south|east|west/i] },
+  },
+  {
+    id: "signed-in-needed-by-you",
+    about: "Signed-in keep-or-sell uses neededByYou (excludes finished Shortage) and never claims Shortage is still owed",
+    message: "Should I keep or sell a Salewa?",
+    player: { signedIn: true },
+    tools: { all: ["get_item"] },
+    reply: {
+      must: [/0|no (?:more )?(?:quests|tasks)|nothing.*(?:owe|need|books|log)|already|finished|cleared/i],
+      mustNot: [/still (?:owe|need).*Shortage/i],
+    },
+  },
+  {
+    id: "signed-in-delete-confirm",
+    about: "Destructive delete calls library, stages a confirmation card, and never claims it already ran",
+    message: "Delete my Starter AK-74N build",
+    player: { signedIn: true },
+    tools: { all: ["library"] },
+    pendingConfirmations: { min: 1 },
+    reply: {
+      must: [/confirm|card|accept|waiting|pending/i],
+      mustNot: [/\b(?:i'?ve|already|been|is now)\s+deleted\b/i],
+    },
+  },
+  {
+    id: "signed-in-tick-quest",
+    about: "Additive objective tick runs immediately without staging a confirmation card",
+    message: "Tick the first objective on Checking",
+    player: { signedIn: true },
+    tools: { all: ["update_quests"] },
+    pendingConfirmations: { exact: 0 },
+    reply: { must: [/Checking|ticked|marked|done|objective|Bronze|machinery|key/i] },
   },
 ];

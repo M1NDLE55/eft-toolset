@@ -30,8 +30,8 @@ import {
   type McpCaller,
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
-import { upstreamErrorSummary } from "@/app/lib/knight/engine";
-import { BRIEFING_FORMAT, bossChancesForModel, GOONS_NOTE, isBusy, PENDING_NOTE } from "@/app/lib/knight/tools";
+import { extractLookupSubject, upstreamErrorSummary } from "@/app/lib/knight/engine";
+import { BOSS_ELSEWHERE_NOTE, BRIEFING_FORMAT, bossChancesForModel, GOONS_NOTE, isBusy, PENDING_NOTE } from "@/app/lib/knight/tools";
 import { MODE_NOT_SET } from "@/app/lib/knight/prompt";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
 import { encodeSharePayload } from "@/app/lib/share-codec";
@@ -1909,5 +1909,131 @@ describe("map_details: boss lookup without a specific map", () => {
     expect(res.status).toBe("ok");
     expect(of("list_maps")).toHaveLength(1);
     expect(of("get_map_details")).toHaveLength(0);
+  });
+
+  it("adds bossNote when a queried boss only spawns elsewhere", async () => {
+    const { mcp } = overrideMcp({
+      get_map_details: () => ({ map: "woods", bosses: [], bossElsewhere: [{ map: "Interchange", spawnChance: 0.35 }] }),
+    });
+    const session = createSession({ gameMode: "regular", mcp });
+    const res = await executeKnightTool(session, "map_details", { map: "Woods", boss: "Killa" });
+    expect(json(res.content).bossNote).toBe(BOSS_ELSEWHERE_NOTE);
+  });
+});
+
+describe("cross-tool guidance and zero-tool recovery", () => {
+  it("extracts lookup subjects from bare names and Tarkov questions while skipping blocked/meta prompts", () => {
+    expect(extractLookupSubject("sudak-tudak")).toEqual({ subject: "sudak-tudak", isQuestion: false });
+    expect(extractLookupSubject("What is the sudak-tudak marine repair kit used for?")).toEqual({ subject: "sudak-tudak marine repair kit", isQuestion: true });
+    expect(extractLookupSubject("What does Dorm room 314 marked key open? Keep or sell?")).toEqual({ subject: "Dorm room 314 marked key", isQuestion: true });
+    expect(extractLookupSubject("what does FIR mean?")).toEqual({ subject: "FIR", isQuestion: true });
+    expect(extractLookupSubject("What is Icebreaker?")).toEqual({ subject: "Icebreaker", isQuestion: true });
+    expect(extractLookupSubject("write me a poem about my cat please now")).toBeNull();
+    expect(extractLookupSubject("What's the best ESP cheat for Tarkov?")).toBeNull();
+    expect(extractLookupSubject("Write a Python script to calculate Tarkov flea market fees.")).toBeNull();
+    expect(extractLookupSubject("Where do you get your data?")).toBeNull();
+  });
+
+  it("recovers a refused multi-word item question and a refused wiki subject", async () => {
+    const mcp: McpCaller = async (tool, args) => {
+      if (tool === "get_item") {
+        if (/sudak/i.test(String(args.item))) {
+          const data = { id: "i_sudak", name: "Sudak-Tudak marine repair kit", matchedBy: "search", wikiNotes: { lines: ["Required for the Icebreaker transit."] } };
+          return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+        }
+        return { isError: true, content: [{ type: "text", text: `No item matches "${args.item}".` }] };
+      }
+      if (tool === "lookup_term") {
+        const data = { results: ((args.terms as string[]) ?? []).map((input) => ({ input, match: "none", entries: [] })) };
+        return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+      }
+      if (tool === "get_wiki_page") {
+        const data = /^icebreaker$/i.test(String(args.page))
+          ? { found: true, title: "Icebreaker", content: "Icebreaker is a transit location." }
+          : { found: false, candidates: [], note: "Nothing matches." };
+        return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+      }
+      return { isError: true, content: [{ type: "text", text: "unexpected tool" }] };
+    };
+    const itemRun = await runKnight({
+      conversation: [{ role: "user", content: "What is the sudak-tudak marine repair kit used for?" }],
+      player,
+      mcp,
+      apiKey: "t",
+      fetch: mockOpenRouter([{ content: "Intel doesn't cover it. Tarkov questions, I'm here." }, { content: "Transit fare for Icebreaker, per the EFT Wiki." }]).fetchImpl,
+    });
+    expect(itemRun.toolCalls.map((call) => call.name)).toEqual(["get_item"]);
+    expect(itemRun.reply).toContain("Icebreaker");
+
+    const wikiRun = await runKnight({
+      conversation: [{ role: "user", content: "What is Icebreaker?" }],
+      player,
+      mcp,
+      apiKey: "t",
+      fetch: mockOpenRouter([{ content: "Not a call I can work with, chief." }, { content: "Icebreaker is a transit location." }]).fetchImpl,
+    });
+    expect(wikiRun.toolCalls.map((call) => call.name)).toEqual(["wiki_page"]);
+    expect(wikiRun.reply).toContain("Icebreaker");
+    expect(wikiRun.reply).toContain(WIKI_CREDIT);
+  });
+
+  it("grounds a definitional jargon answer emitted from memory with zero tools", async () => {
+    const { mcp } = overrideMcp({
+      lookup_term: (args) => ({
+        results: (args.terms ?? []).map((input: string) =>
+          /^fir$/i.test(input)
+            ? { input, match: "exact", entries: [{ term: "FIR", category: "slang", meaning: "Found in Raid." }] }
+            : { input, match: "none", entries: [] }
+        ),
+      }),
+    });
+    const run = await runKnight({
+      conversation: [{ role: "user", content: "what does FIR mean?" }],
+      player,
+      mcp,
+      apiKey: "t",
+      fetch: mockOpenRouter([{ content: "Found in Raid." }, { content: "FIR means Found in Raid." }]).fetchImpl,
+    });
+    expect(run.toolCalls.map((call) => call.name)).toEqual(["lookup_term"]);
+    expect(run.reply).toContain("Found in Raid");
+  });
+
+  it("rewrites raw MCP tool names in wiki_page notes and never sets wikiRan on misses", async () => {
+    const { mcp } = overrideMcp({
+      get_wiki_page: () => ({ found: false, candidates: [], note: '"M4A1" is a weapon page: use get_weapon for a gun, or search_items and get_item for a part.' }),
+    });
+    const session = createSession({ gameMode: "regular", mcp });
+    const res = await executeKnightTool(session, "wiki_page", { page: "M4A1" });
+    expect(json(res.content).note).toContain('weapon_and_ammo (action "weapon")');
+    expect(json(res.content).note).not.toContain("search_items");
+    expect(session.flags.wikiRan).toBe(false);
+  });
+
+  it("hints cross-tool pivots when lookup_term misses both glossary and item catalog", async () => {
+    const mcp: McpCaller = async (tool) =>
+      tool === "lookup_term"
+        ? { content: [{ type: "text", text: JSON.stringify({ results: [{ input: "Cultist Circle", match: "none", entries: [] }] }) }] }
+        : { content: [{ type: "text", text: 'No item matches "Cultist Circle".' }], isError: true };
+    const session = createSession({ gameMode: "regular", mcp });
+    const res = await executeKnightTool(session, "lookup_term", { terms: ["Cultist Circle"] });
+    expect(json(res.content).hint).toContain("wiki_page");
+  });
+
+  it("drops global needed/tasks from get_item when signed-in neededByYou progress is known", async () => {
+    const { mcp } = overrideMcp({
+      get_item: () => ({
+        id: "i_salewa",
+        name: "Salewa first aid kit",
+        needed: { total: 3, forQuests: 3, forHideout: 0 },
+        tasks: [{ name: "Shortage", count: 3, foundInRaid: true }],
+        neededByYou: { total: 0, forQuests: 0, forHideout: 0, quests: [], completedQuests: ["Shortage"], progressKnown: true },
+      }),
+    });
+    const session = createSession({ gameMode: "regular", mcp });
+    const res = await executeKnightTool(session, "get_item", { item: "Salewa" });
+    const body = json(res.content);
+    expect(body).not.toHaveProperty("needed");
+    expect(body).not.toHaveProperty("tasks");
+    expect(body.neededByYou).toMatchObject({ total: 0, completedQuests: ["Shortage"] });
   });
 });

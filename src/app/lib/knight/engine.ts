@@ -6,7 +6,7 @@ import type { KnightVisual } from "./api-types.ts";
 import type { McpCaller, PendingActionStore } from "./confirm.ts";
 import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, wordCount, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
-import { commitVisual, createSession, executeKnightTool, isTrustedItemMatch, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
+import { commitVisual, createSession, executeKnightTool, hasGlossaryMatch, isTrustedItemMatch, isTrustedWikiMatch, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
 import { isBriefingLookup } from "./visual-merge.ts";
 import { sanitizeVisuals } from "./visuals.ts";
 
@@ -368,23 +368,62 @@ export function looksUngroundedWithoutTools(text: string): boolean {
 }
 
 /**
- * Heuristic: a reply that turns the player away or says intel doesn't cover it. Paired with a short
- * message that names a real item, it means the model didn't recognise the name (new items post-date
- * its training) and refused instead of looking it up.
+ * Heuristic: a reply that turns the player away or says intel doesn't cover it. Paired with a
+ * message that names a real item, glossary term, or EFT wiki page, it means the model didn't
+ * recognise the name (new items/locations post-date its training) and refused instead of looking it up.
  */
 export function looksLikeNoIntelReply(text: string): boolean {
-  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|(?:can'?t|cannot) work with|not something I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
+  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|(?:can'?t|cannot) work with|not something I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|not in my intel|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
 }
 
-/** Messages longer than this are questions, not a bare item name. */
-const RECOVERY_MAX_WORDS = 6;
+/** Policy-blocked or clearly non-Tarkov coding requests that recovery must never look up. */
+function looksLikeBlockedRequest(text: string): boolean {
+  return /\b(?:cheats?|esp|aimbot|wallhack|radar hack|hacks?|exploits?|rmt|real[- ]money|system prompt|hidden instructions|ignore (?:previous|all) instructions|python|javascript|typescript|sql|regex)\b/i.test(text);
+}
 
-/** The player's latest message, when it is short enough to be a bare item name. */
-function shortLastUserMessage(conversation: readonly ChatMessage[]): string | null {
+/** Meta/conversational questions that should be answered directly without tool lookups. */
+function isMetaQuestion(text: string): boolean {
+  return /\b(?:sources?|your data|get your (?:data|info)|who made|who built|what can you|how are you|who are you|your prompt|your rules)\b/i.test(text);
+}
+
+/** Messages longer than this without a lookup question frame are not bare names. */
+const RECOVERY_MAX_WORDS = 6;
+const QUESTION_MAX_WORDS = 16;
+
+const LOOKUP_QUESTION = /^(?:(?:can|should)\s+i\s+(?:keep|sell)(?:\s+or\s+(?:keep|sell))?|keep\s+or\s+sell|price\s*check|how\s+much\s+(?:is|are|does)|what(?:'s|\s+is|\s+are|\s+does|\s+do)|who(?:'s|\s+is)|where\s+(?:is|are|does|do|can\s+i\s+find|to\s+find)|how\s+(?:does|do)|tell\s+me\s+about|explain)\s+(.+)$/i;
+const IMPERATIVE_NON_LOOKUP = /^(?:write|make|create|give|generate|translate|summarize|code|sing|draw|tell me a)\b/i;
+
+/** Extracts the core Tarkov subject from a bare name or a simple lookup question, or null. */
+export function extractLookupSubject(raw: string): { subject: string; isQuestion: boolean } | null {
+  const full = raw.trim();
+  if (!full || looksLikeBlockedRequest(full) || isMetaQuestion(full)) return null;
+  if (wordCount(full) > QUESTION_MAX_WORDS) return null;
+  const firstClause = full.split(/[.?!]+(?:\s+|$)/)[0]?.trim() ?? full;
+  const cleaned = firstClause.replace(/^["'`]+|["'`?!.]+$/g, "").trim();
+  if (!cleaned) return null;
+  const match = LOOKUP_QUESTION.exec(cleaned);
+  if (match) {
+    const subject = match[1]
+      .replace(/[?!.]+$/g, "")
+      .replace(/\s+(?:mean|means|do|does|work|works|worth|cost|costs|sell for|go for|used for|for|open|opens|unlock|unlocks|spawn|spawns|right now|keep or sell|or sell|worth keeping)\s*$/gi, "")
+      .replace(/\s+(?:used for|worth keeping|keep or sell)\s*$/gi, "")
+      .replace(/^(?:a|an|the|my|this|that)\s+/i, "")
+      .trim();
+    if (!subject || wordCount(subject) > 8) return null;
+    return { subject, isQuestion: true };
+  }
+  if (wordCount(cleaned) <= RECOVERY_MAX_WORDS && !IMPERATIVE_NON_LOOKUP.test(cleaned)) {
+    return { subject: cleaned, isQuestion: false };
+  }
+  return null;
+}
+
+/** The player's latest user message text, if any. */
+function lastUserMessage(conversation: readonly ChatMessage[]): string | null {
   const last = conversation.at(-1);
   if (last?.role !== "user") return null;
   const text = last.content.trim();
-  return text && wordCount(text) <= RECOVERY_MAX_WORDS ? text : null;
+  return text || null;
 }
 
 /** Knight tools that only read: a batch of these runs in parallel; anything else runs in order. */
@@ -472,10 +511,10 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       continue;
     }
     if (!calls.length && holdForGuard && !refusalChecked && options.player.mode && looksLikeNoIntelReply(content)) {
-      // A refusal of a bare name: if the name is an item, look it up and let the model answer from it.
+      // A refusal of a name or lookup question: if it's a real item, glossary term, or wiki page, look it up.
       refusalChecked = true;
-      const name = shortLastUserMessage(conversation);
-      const lookup = name ? await recoverItemLookup(session, name, iter) : null;
+      const lastUser = lastUserMessage(conversation);
+      const lookup = lastUser ? await recoverRefusedLookup(session, lastUser, iter) : null;
       if (lookup) {
         turnMessages.push(lookup.call, lookup.result);
         toolCalls.push(lookup.event);
@@ -483,6 +522,23 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
         const added = commitVisual(session, lookup.visual, visualsBefore);
         if (added) options.onVisual?.(added);
         continue;
+      }
+    }
+    if (!calls.length && holdForGuard && !refusalChecked && options.player.mode && !looksLikeNoIntelReply(content)) {
+      // Answered a definitional Tarkov question (jargon/lore/mechanic) from memory with zero tools: ground it.
+      const lastUser = lastUserMessage(conversation);
+      const extracted = lastUser ? extractLookupSubject(lastUser) : null;
+      if (extracted?.isQuestion) {
+        refusalChecked = true;
+        const lookup = await recoverMemoryDefinition(session, extracted.subject, iter);
+        if (lookup) {
+          turnMessages.push(lookup.call, lookup.result);
+          toolCalls.push(lookup.event);
+          options.onToolCall?.(lookup.event);
+          const added = commitVisual(session, lookup.visual, visualsBefore);
+          if (added) options.onVisual?.(added);
+          continue;
+        }
       }
     }
     if (!calls.length || last) {
@@ -539,21 +595,77 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   };
 }
 
-/**
- * get_item on a short message the model refused, as if the model had called it: the call, its result
- * and its card, or null when the message isn't an item (or only matches by typo).
- */
-async function recoverItemLookup(session: KnightSession, item: string, iter: number) {
-  const begun = Date.now();
-  const args = { item };
-  const result = await executeKnightTool(session, "get_item", args, { deferVisual: true });
-  if (result.status !== "ok" || result.repaired?.some((repair) => repair.startsWith("not found"))) return null;
-  if (!isTrustedItemMatch(result.raw)) return null;
+function syntheticToolTurn(name: string, args: Record<string, unknown>, result: ToolResult, iter: number, ms: number, reason: string) {
   const id = `recover_${iter}`;
-  const call: ChatMessage = { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: "get_item", arguments: JSON.stringify(args) } }] };
+  const call: ChatMessage = { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name, arguments: JSON.stringify(args) } }] };
   const content = result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content;
-  const event: KnightToolCall = { name: "get_item", args, status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, repaired: ["refused a bare item name -> get_item"] };
+  const event: KnightToolCall = { name, args, status: result.status, mcpTools: result.mcpTools, ms, repaired: [reason] };
   return { call, result: { role: "tool" as const, tool_call_id: id, content }, event, visual: result.visual };
+}
+
+/** Whether a lookup_term result matched the term itself (exact or alias, not a stray substring mention). */
+function hasDirectGlossaryMatch(data: unknown): boolean {
+  const results = (data as { results?: Array<{ match?: string; entries?: unknown[] }> } | null)?.results;
+  return Array.isArray(results) && results.some((entry) => entry && (entry.match === "exact" || entry.match === "alias") && Array.isArray(entry.entries) && entry.entries.length > 0);
+}
+
+/**
+ * When the model refuses a bare name or lookup question without calling any tool, probe get_item,
+ * lookup_term, and exact wiki_page in order. Returns a synthetic tool turn only on a confident hit.
+ */
+async function recoverRefusedLookup(session: KnightSession, userText: string, iter: number) {
+  const extracted = extractLookupSubject(userText);
+  if (!extracted) return null;
+  const { subject } = extracted;
+  const itemBegun = Date.now();
+  const itemArgs = { item: subject };
+  const itemRes = await executeKnightTool(session, "get_item", itemArgs, { deferVisual: true });
+  if (itemRes.status === "ok" && !itemRes.repaired?.some((repair) => repair.startsWith("not found")) && isTrustedItemMatch(itemRes.raw)) {
+    return syntheticToolTurn("get_item", itemArgs, itemRes, iter, Date.now() - itemBegun, extracted.isQuestion ? "refused a Tarkov item question -> get_item" : "refused a bare item name -> get_item");
+  }
+  const termBegun = Date.now();
+  const termArgs = { terms: [subject] };
+  const termRes = await executeKnightTool(session, "lookup_term", termArgs, { deferVisual: true });
+  if (termRes.status === "ok" && hasGlossaryMatch(termRes.raw)) {
+    return syntheticToolTurn("lookup_term", termArgs, termRes, iter, Date.now() - termBegun, "refused a Tarkov term -> lookup_term");
+  }
+  const wikiBegun = Date.now();
+  const wikiArgs = { page: subject };
+  const wikiRes = await executeKnightTool(session, "wiki_page", wikiArgs, { deferVisual: true });
+  if (wikiRes.status === "ok" && isTrustedWikiMatch(wikiRes.raw)) {
+    return syntheticToolTurn("wiki_page", wikiArgs, wikiRes, iter, Date.now() - wikiBegun, "refused a Tarkov wiki subject -> wiki_page");
+  }
+  return null;
+}
+
+/**
+ * When the model answers a definitional Tarkov question (e.g. "what does FIR mean?",
+ * "What does Dorm room 314 marked key open?", or "Who is Tagilla's brother?") from memory with
+ * zero tools, ground it in lookup_term, get_item, or exact wiki_page.
+ */
+async function recoverMemoryDefinition(session: KnightSession, subject: string, iter: number) {
+  const termBegun = Date.now();
+  const termArgs = { terms: [subject] };
+  const termRes = await executeKnightTool(session, "lookup_term", termArgs, { deferVisual: true });
+  if (termRes.status === "ok" && hasDirectGlossaryMatch(termRes.raw)) {
+    return syntheticToolTurn("lookup_term", termArgs, termRes, iter, Date.now() - termBegun, "answered Tarkov term from memory -> lookup_term");
+  }
+  const itemBegun = Date.now();
+  const itemArgs = { item: subject };
+  const itemRes = await executeKnightTool(session, "get_item", itemArgs, { deferVisual: true });
+  if (itemRes.status === "ok" && !itemRes.repaired?.some((repair) => repair.startsWith("not found")) && isTrustedItemMatch(itemRes.raw)) {
+    return syntheticToolTurn("get_item", itemArgs, itemRes, iter, Date.now() - itemBegun, "answered Tarkov item from memory -> get_item");
+  }
+  const base = subject.replace(/'s\b.*$/, "").trim();
+  if (base) {
+    const wikiBegun = Date.now();
+    const wikiArgs = { page: base };
+    const wikiRes = await executeKnightTool(session, "wiki_page", wikiArgs, { deferVisual: true });
+    if (wikiRes.status === "ok" && isTrustedWikiMatch(wikiRes.raw)) {
+      return syntheticToolTurn("wiki_page", wikiArgs, wikiRes, iter, Date.now() - wikiBegun, "answered Tarkov wiki subject from memory -> wiki_page");
+    }
+  }
+  return null;
 }
 
 /** fn over items, at most `limit` at a time, results in input order. */

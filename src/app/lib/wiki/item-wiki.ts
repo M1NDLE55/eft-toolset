@@ -55,6 +55,8 @@ export function infoboxFact(raw: string | undefined): string | null {
 
 /** Sections that say what an item is for beyond tasks and the hideout: transit fares, story chapters, and so on. */
 const USE_HEADINGS = new Set(["notes", "usage"]);
+/** Story-chapter, transit, and unlock uses that wiki editors list under Quests (not modeled in tarkov.dev tasks). */
+const QUEST_NON_TASK_USE = /\b(?:story chapter|transit|extract(?:ion)?)\b/i;
 const MAX_USE_LINES = 12;
 const MAX_USE_LINE_CHARS = 300;
 
@@ -67,21 +69,34 @@ export interface ItemWikiUses {
   lines: string[];
 }
 
+function cleanWikiLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/^\s*[-*]\s*/, "").trim())
+    .filter(Boolean)
+    .map((line) => (line.length > MAX_USE_LINE_CHARS ? `${line.slice(0, MAX_USE_LINE_CHARS - 1).trimEnd()}…` : line));
+}
+
 /**
- * The Notes and Usage lines of an item's wiki page, or null when there is none, it has neither
- * section, or it can't be read. These hold uses tarkov.dev doesn't model, such as an item that is
- * the fare for a transit, so keep-or-sell advice doesn't rest on task and hideout counts alone.
+ * The key unlock summary (infobox usage), Notes/Usage lines, and non-task story/transit lines
+ * of an item's wiki page, or null when there are none or the page can't be read. These hold uses
+ * tarkov.dev doesn't model, such as transit fares, story chapters, and what a key unlocks, so
+ * keep-or-sell advice doesn't rest on task and hideout counts alone.
  */
 export async function readItemWikiUses(id: string): Promise<ItemWikiUses | null> {
   try {
     const page = await findItemWikiPage(id);
     if (!page) return null;
-    const lines = page.sections
-      .filter((section) => USE_HEADINGS.has(section.heading.trim().toLowerCase()))
-      .flatMap((section) => section.text.split("\n"))
-      .map((line) => line.replace(/^\s*[-*]\s*/, "").trim())
-      .filter(Boolean)
-      .map((line) => (line.length > MAX_USE_LINE_CHARS ? `${line.slice(0, MAX_USE_LINE_CHARS - 1).trimEnd()}…` : line));
+    const usage = infoboxFact(page.infobox?.usage);
+    const lines = [
+      ...(usage ? [usage] : []),
+      ...page.sections.flatMap((section) => {
+        const heading = section.heading.trim().toLowerCase();
+        if (USE_HEADINGS.has(heading)) return cleanWikiLines(section.text);
+        if (heading === "quests") return cleanWikiLines(section.text).filter((line) => QUEST_NON_TASK_USE.test(line));
+        return [];
+      }),
+    ];
     const unique = [...new Set(lines)].slice(0, MAX_USE_LINES);
     if (unique.length === 0) return null;
     return { title: page.title, url: page.url, lastEdited: page.lastEdited, snapshotDate: await wikiSnapshotDate(), lines: unique };
