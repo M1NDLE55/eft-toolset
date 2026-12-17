@@ -41,7 +41,7 @@ export const MCP_TOOL_GROUPS = [
         title: "Get item",
         summary: "Prices, best place to sell, value per slot, and every task, hideout upgrade, barter, and craft that uses an item.",
         description:
-          "Everything the item page shows for one item: trader and flea prices, the best place to sell after the flea listing fee, value per slot, flea eligibility, the 48-hour price change, and what needs it: task and hideout totals with found-in-raid counts, those tasks and upgrades, and counts of the barters and crafts that use it (list those with include). Ambiguous names return the candidates.",
+          "Everything the item page shows for one item: trader and flea prices, the best place to sell after the flea listing fee, value per slot, flea eligibility, the 48-hour price change, and what needs it: task and hideout totals with found-in-raid counts, those tasks and upgrades, and counts of the barters and crafts that use it (list those with include), and its EFT Wiki notes on other uses such as transit fares. Ambiguous names return the candidates.",
       },
     ],
   },

@@ -53,6 +53,44 @@ export function infoboxFact(raw: string | undefined): string | null {
   return value && value.length <= 300 && !/:\s*(,|$)/.test(value) ? value : null;
 }
 
+/** Sections that say what an item is for beyond tasks and the hideout: transit fares, story chapters, and so on. */
+const USE_HEADINGS = new Set(["notes", "usage"]);
+const MAX_USE_LINES = 12;
+const MAX_USE_LINE_CHARS = 300;
+
+/** What an item's wiki page says it is for, as one line per note. */
+export interface ItemWikiUses {
+  title: string;
+  url: string;
+  lastEdited: string;
+  snapshotDate: string;
+  lines: string[];
+}
+
+/**
+ * The Notes and Usage lines of an item's wiki page, or null when there is none, it has neither
+ * section, or it can't be read. These hold uses tarkov.dev doesn't model, such as an item that is
+ * the fare for a transit, so keep-or-sell advice doesn't rest on task and hideout counts alone.
+ */
+export async function readItemWikiUses(id: string): Promise<ItemWikiUses | null> {
+  try {
+    const page = await findItemWikiPage(id);
+    if (!page) return null;
+    const lines = page.sections
+      .filter((section) => USE_HEADINGS.has(section.heading.trim().toLowerCase()))
+      .flatMap((section) => section.text.split("\n"))
+      .map((line) => line.replace(/^\s*[-*]\s*/, "").trim())
+      .filter(Boolean)
+      .map((line) => (line.length > MAX_USE_LINE_CHARS ? `${line.slice(0, MAX_USE_LINE_CHARS - 1).trimEnd()}…` : line));
+    const unique = [...new Set(lines)].slice(0, MAX_USE_LINES);
+    if (unique.length === 0) return null;
+    return { title: page.title, url: page.url, lastEdited: page.lastEdited, snapshotDate: await wikiSnapshotDate(), lines: unique };
+  } catch (error) {
+    console.warn("Item wiki notes could not be read:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 /** The item's wiki page shaped for the item page, or null when there is none or it can't be read. */
 export async function readItemWiki(id: string): Promise<ItemWiki | null> {
   try {

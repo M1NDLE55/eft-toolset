@@ -31,11 +31,11 @@ const OPTICS = ["none", "red_dot", "holo", "lpvo", "scope"] as const;
 const SIDES = ["north", "south", "east", "west"] as const;
 
 export const KNIGHT_TOOLS = [
-  fn("get_item", "One item: flea/trader prices, best sell, flea fee, per slot, 48h change, quest and hideout needs (FIR counts), neededByYou.", {
+  fn("get_item", "One item: flea/trader prices, best sell, flea fee, per slot, 48h change, quest and hideout needs (FIR counts), neededByYou, wikiNotes (other uses: transit fares, story).", {
     item: str("As the player wrote it."),
     include: { type: "array", items: oneOf(["barters", "crafts"]) },
   }, ["item"]),
-  fn("price_items", "Several items with counts: per row and overall totalRUB (sell) and buyTotalRUB (cost), neededByYou. Quote totals; never add or multiply.", {
+  fn("price_items", "Several items with counts: per row and overall totalRUB (sell) and buyTotalRUB (cost), neededByYou, wikiNotes. Quote totals; never add or multiply.", {
     items: { type: "array", items: { type: "object", properties: { item: str(), count: int() }, required: ["item", "count"], additionalProperties: false } },
   }, ["items"]),
   fn("build_gun", "Builds, prices and loads buyable ammo on a gun (or changes a saved build); returns stats, parts, problems, withinBudget, link. saveName saves it new; overwriteBuildId replaces a saved build (needs the player's confirmation).", {

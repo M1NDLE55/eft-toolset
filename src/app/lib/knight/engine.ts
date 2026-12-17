@@ -5,7 +5,7 @@ import type { ConfirmationCard } from "../mcp/action-policy.ts";
 import type { KnightVisual } from "./api-types.ts";
 import type { McpCaller, PendingActionStore } from "./confirm.ts";
 import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
-import { buildMessages, gameModeOf, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
+import { buildMessages, gameModeOf, wordCount, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
 import { commitVisual, createSession, executeKnightTool, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
 import { isBriefingLookup } from "./visual-merge.ts";
 import { sanitizeVisuals } from "./visuals.ts";
@@ -355,6 +355,26 @@ export function looksUngroundedWithoutTools(text: string): boolean {
   );
 }
 
+/**
+ * Heuristic: a reply that turns the player away or says intel doesn't cover it. Paired with a short
+ * message that names a real item, it means the model didn't recognise the name (new items post-date
+ * its training) and refused instead of looking it up.
+ */
+export function looksLikeNoIntelReply(text: string): boolean {
+  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
+}
+
+/** Messages longer than this are questions, not a bare item name. */
+const RECOVERY_MAX_WORDS = 6;
+
+/** The player's latest message, when it is short enough to be a bare item name. */
+function shortLastUserMessage(conversation: readonly ChatMessage[]): string | null {
+  const last = conversation.at(-1);
+  if (last?.role !== "user") return null;
+  const text = last.content.trim();
+  return text && wordCount(text) <= RECOVERY_MAX_WORDS ? text : null;
+}
+
 /** Knight tools that only read: a batch of these runs in parallel; anything else runs in order. */
 const READ_ONLY_TOOLS = new Set(["get_item", "price_items", "weapon_and_ammo", "map_details", "lookup_term", "wiki_page", "quests", "data_status"]);
 
@@ -391,6 +411,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   let raw = "";
   let error: string | undefined;
   let ungroundedRetried = false;
+  let refusalChecked = false;
   let forceToolNext = false;
 
   for (let iter = 1; iter <= maxIter; iter++) {
@@ -436,6 +457,20 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       ungroundedRetried = true;
       forceToolNext = true;
       continue;
+    }
+    if (!calls.length && holdForGuard && !refusalChecked && options.player.mode && looksLikeNoIntelReply(content)) {
+      // A refusal of a bare name: if the name is an item, look it up and let the model answer from it.
+      refusalChecked = true;
+      const name = shortLastUserMessage(conversation);
+      const lookup = name ? await recoverItemLookup(session, name, iter) : null;
+      if (lookup) {
+        turnMessages.push(lookup.call, lookup.result);
+        toolCalls.push(lookup.event);
+        options.onToolCall?.(lookup.event);
+        const added = commitVisual(session, lookup.visual, visualsBefore);
+        if (added) options.onVisual?.(added);
+        continue;
+      }
     }
     if (!calls.length || last) {
       if (held.length && options.onDelta) for (const chunk of held) emitText(chunk);
@@ -489,6 +524,27 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     finalize: { swapped: finalized.swapped, stripped: finalized.stripped, appended: finalized.appended },
     ...(error ? { error } : {}),
   };
+}
+
+/** Match kinds trusted for a lookup the model didn't ask for: exact names, or every word found. */
+const RECOVERY_MATCHES = new Set([undefined, "id", "slug", "name", "shortName", "search"]);
+
+/**
+ * get_item on a short message the model refused, as if the model had called it: the call, its result
+ * and its card, or null when the message isn't an item (or only matches by typo).
+ */
+async function recoverItemLookup(session: KnightSession, item: string, iter: number) {
+  const begun = Date.now();
+  const args = { item };
+  const result = await executeKnightTool(session, "get_item", args, { deferVisual: true });
+  if (result.status !== "ok" || result.repaired?.some((repair) => repair.startsWith("not found"))) return null;
+  const raw = result.raw as { matchedBy?: string } | undefined;
+  if (!raw || !RECOVERY_MATCHES.has(raw.matchedBy)) return null;
+  const id = `recover_${iter}`;
+  const call: ChatMessage = { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: "get_item", arguments: JSON.stringify(args) } }] };
+  const content = result.content.length > TOOL_RESULT_CAP ? `${result.content.slice(0, TOOL_RESULT_CAP)}…(truncated)` : result.content;
+  const event: KnightToolCall = { name: "get_item", args, status: result.status, mcpTools: result.mcpTools, ms: Date.now() - begun, repaired: ["refused a bare item name -> get_item"] };
+  return { call, result: { role: "tool" as const, tool_call_id: id, content }, event, visual: result.visual };
 }
 
 /** fn over items, at most `limit` at a time, results in input order. */

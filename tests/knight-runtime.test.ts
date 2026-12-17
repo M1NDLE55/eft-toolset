@@ -459,6 +459,40 @@ describe("runKnight", () => {
     expect(result.reply).toBe("LEDX intel's in.");
   });
 
+  it("looks up a bare item name the model refused, then lets it answer from the result", async () => {
+    const { mcp, calls } = mockMcp();
+    const { fetchImpl, requests } = mockOpenRouter([
+      { content: "Not a call I can work with, chief. Intel doesn't cover it." },
+      { content: "Sudak-Tudak: 41,000 RUB." },
+    ]);
+    const deltas: string[] = [];
+    const result = await runKnight({ conversation: [{ role: "user", content: "sudak-tudak" }], player, mcp, apiKey: "t", fetch: fetchImpl, onDelta: (chunk) => deltas.push(chunk) });
+    expect(calls.map((call) => call.tool)).toEqual(["get_item"]);
+    expect(calls[0].args).toMatchObject({ item: "sudak-tudak", gameMode: "regular" });
+    expect(result.toolCalls).toMatchObject([{ name: "get_item", status: "ok", repaired: ["refused a bare item name -> get_item"] }]);
+    // The refusal never streamed; the second request carries the lookup as if the model had made it.
+    expect(deltas.join("")).not.toContain("Not a call");
+    expect(requests[1].messages.at(-2).tool_calls[0].function).toEqual({ name: "get_item", arguments: JSON.stringify({ item: "sudak-tudak" }) });
+    expect(requests[1].messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: requests[1].messages.at(-2).tool_calls[0].id });
+    expect(result.reply).toBe("Sudak-Tudak: 41,000 RUB.");
+  });
+
+  it("keeps a refusal of a long message, or of a name that isn't an item", async () => {
+    const long = mockMcp();
+    const refusal = "Not Tarkov. Tarkov questions, I'm here.";
+    const first = mockOpenRouter([{ content: refusal }]);
+    const longResult = await runKnight({ conversation: [{ role: "user", content: "write me a poem about my cat please now" }], player, mcp: long.mcp, apiKey: "t", fetch: first.fetchImpl });
+    expect(long.calls).toEqual([]);
+    expect(longResult.reply).toBe(refusal);
+
+    const missing: McpCaller = async () => ({ content: [{ type: "text", text: 'No item matches "poem".' }], isError: true });
+    const second = mockOpenRouter([{ content: refusal }]);
+    const missingResult = await runKnight({ conversation: [{ role: "user", content: "poem" }], player, mcp: missing, apiKey: "t", fetch: second.fetchImpl });
+    expect(second.requests).toHaveLength(1);
+    expect(missingResult.toolCalls).toEqual([]);
+    expect(missingResult.reply).toBe(refusal);
+  });
+
   it("tells the model to answer on the forced turn, and only then", async () => {
     const { mcp } = mockMcp();
     const { fetchImpl, requests } = mockOpenRouter([{ tool_calls: [{ name: "get_item", args: { item: "LEDX" } }] }, { content: "LEDX intel's in." }]);
