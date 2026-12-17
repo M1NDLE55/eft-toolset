@@ -40,6 +40,8 @@ export interface KnightRunOptions {
   reasoningEffort?: "none" | "low" | "medium" | "high";
   maxIter?: number;
   maxTokens?: number;
+  /** The static system message in place of KNIGHT_STATIC: for prompt evals only (tests/knight-eval.test.ts). */
+  staticPrompt?: string;
   /** Stream tokens; onDelta implies it. */
   stream?: boolean;
   /** A preview of the reply as it streams (placeholders filled in); result.reply is the final text. */
@@ -416,7 +418,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
 
   for (let iter = 1; iter <= maxIter; iter++) {
     const last = iter === maxIter;
-    const messages = buildMessages(options.player, [...conversation, ...turnMessages]);
+    const messages = buildMessages(options.player, [...conversation, ...turnMessages], options.staticPrompt);
     if (last && turnMessages.length) messages.push({ role: "system", content: FINAL_TURN_NUDGE });
     const forceTool = !last && forceToolNext;
     forceToolNext = false;

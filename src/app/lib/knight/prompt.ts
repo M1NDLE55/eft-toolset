@@ -116,9 +116,9 @@ export interface ToolCallMessage {
 }
 
 /** [static system, player context, ...conversation]: the static part is always the same bytes. */
-export function buildMessages(context: PlayerContext, conversation: readonly ChatMessage[]): ChatMessage[] {
+export function buildMessages(context: PlayerContext, conversation: readonly ChatMessage[], staticPrompt = KNIGHT_STATIC): ChatMessage[] {
   return [
-    { role: "system", content: KNIGHT_STATIC },
+    { role: "system", content: staticPrompt },
     { role: "system", content: playerContextBlock(context) },
     ...conversation.filter((message) => message.role !== "system"),
   ];
