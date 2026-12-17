@@ -363,7 +363,7 @@ export function looksUngroundedWithoutTools(text: string): boolean {
  * its training) and refused instead of looking it up.
  */
 export function looksLikeNoIntelReply(text: string): boolean {
-  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
+  return /intel (?:doesn'?t|does not|don'?t) cover|not a call I can|(?:can'?t|cannot) work with|not something I can|off[- ]topic|Tarkov questions|not (?:a )?Tarkov|no intel on|outside (?:my|the) (?:lane|brief|wheelhouse)/i.test(text);
 }
 
 /** Messages longer than this are questions, not a bare item name. */

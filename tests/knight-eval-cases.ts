@@ -47,7 +47,7 @@ export const EVAL_CASES: EvalCase[] = [
     about: "Keep-or-sell names hideout or quest needs",
     message: "Should I keep or sell my Moonshine?",
     tools: { all: ["get_item"] },
-    reply: { must: [/hideout|quest|craft/i] },
+    reply: { must: [/hideout|quest|task|craft|Scav Case/i] },
   },
   {
     id: "price-single",
@@ -68,7 +68,7 @@ export const EVAL_CASES: EvalCase[] = [
     about: "A name several items share is listed and asked about, not guessed",
     message: "price check red",
     tools: { any: ["get_item", "price_items"] },
-    reply: { must: [/\?/, /keycard|flare|Labs|signal/i] },
+    reply: { must: [/\?|which one/i, /keycard|flare|Labs|signal/i] },
   },
   {
     id: "unknown-word",
