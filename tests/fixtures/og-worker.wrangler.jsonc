@@ -1,0 +1,6 @@
+// The Worker for tests/og-workerd.test.ts. Its compatibility date is set by the test, from wrangler.jsonc.
+{
+  "name": "og-worker-test",
+  "main": "og-worker.ts",
+  "compatibility_flags": ["nodejs_compat"]
+}
