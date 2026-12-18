@@ -126,6 +126,56 @@ describe("optimiser", () => {
     expect(computeStats(result.root, data, BOTH).ergonomics).toBe(40 + 6 + 8);
   });
 
+  it("repairs a clash between two long families of parts without emptying a required slot", async () => {
+    // Like the Hera CQR grip/buttstock and AR-15 stocks: every strong grip clashes with every strong
+    // stock, so swapping one part at a time only finds another clash. A clean build needs the whole
+    // family on one side replaced.
+    const grips = Array.from({ length: 45 }, (_, index) => `g${index}`);
+    const stocks = Array.from({ length: 45 }, (_, index) => `s${index}`);
+    const data = lookup(
+      gun([slot("grip", [...grips, "gripOK"], { required: true }), slot("stock", [...stocks, "stockOK"], { required: true })]),
+      ...grips.map((id) => item(id, { ergonomics: 30, conflictingItemIds: stocks })),
+      ...stocks.map((id) => item(id, { ergonomics: 20 })),
+      item("gripOK", { ergonomics: 0 }),
+      item("stockOK", { ergonomics: 1 })
+    );
+    const result = await optimize(bare, data, {});
+    expect(findConflicts(result.root, data)).toEqual([]);
+    expect(result.conflicts).toBe(0);
+    expect(computeStats(result.root, data, BOTH).missingRequired).toEqual([]);
+    // The best clean build: a strong grip with the stock that fits it (30 + 1 beats 0 + 20).
+    expect(grips).toContain(result.root.slots.grip.itemId);
+    expect(result.root.slots.stock.itemId).toBe("stockOK");
+  });
+
+  it("refills a required slot with a part that fits when the search can't clear every clash", async () => {
+    // Five clashes like the one above: more than the search clears, so the last line against
+    // conflicts has to fix the rest. It swaps in a part that fits rather than empty a required slot.
+    const pairs = Array.from({ length: 5 }, (_, pair) => ({
+      grips: Array.from({ length: 45 }, (_, index) => `g${pair}-${index}`),
+      stocks: Array.from({ length: 45 }, (_, index) => `s${pair}-${index}`),
+    }));
+    const data = lookup(
+      gun(
+        pairs.flatMap(({ grips, stocks }, pair) => [
+          slot(`grip${pair}`, [...grips, `gripOK${pair}`], { required: true }),
+          slot(`stock${pair}`, [...stocks, `stockOK${pair}`], { required: true }),
+        ])
+      ),
+      ...pairs.flatMap(({ grips, stocks }, pair) => [
+        ...grips.map((id) => item(id, { ergonomics: 30, conflictingItemIds: stocks })),
+        ...stocks.map((id) => item(id, { ergonomics: 20 })),
+        item(`gripOK${pair}`, { ergonomics: 0 }),
+        item(`stockOK${pair}`, { ergonomics: 1 }),
+      ])
+    );
+    const result = await optimize(bare, data, {});
+    expect(findConflicts(result.root, data)).toEqual([]);
+    expect(result.conflicts).toBe(0);
+    expect(computeStats(result.root, data, BOTH).missingRequired).toEqual([]);
+    expect(Object.keys(result.root.slots)).toHaveLength(10);
+  });
+
   it("respects parts that block slots elsewhere on the weapon", async () => {
     const data = lookup(
       gun([slot("top", ["bigScope", "dot"]), slot("rear", ["sight"])]),

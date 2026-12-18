@@ -112,7 +112,7 @@ function expectPlayable(build: BuildResult) {
   expect(build.remainingConflicts ?? 0).toBe(0);
   expect(build.missingRequiredSlots).toEqual([]);
   expect(build.magazine).not.toBeNull();
-  expect(build.problems.filter((problem) => /No usable sights|Conflicting parts|No magazine/.test(problem))).toEqual([]);
+  expect(build.problems.filter((problem) => /No usable sights|Conflicting parts|No magazine|Required slots\? empty/.test(problem))).toEqual([]);
   expect(emptyHolders(build)).toEqual([]);
   // One front sight and one rear sight at most: a second adds weight and nothing to aim with.
   expect(build.sights.filter((sight) => sight.kind === "front sight").length).toBeLessThanOrEqual(1);
@@ -203,6 +203,30 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(result.isError, result.text).toBe(false);
     expect(result.data.weapon.name).toBe("Colt M4A1 5.56x45 assault rifle");
     expect(result.data.warnings).toContain('"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).');
+    expectPlayable(result.data);
+  });
+
+  // The Hera Arms CQR grip/buttstock conflicts with most AR-15 stocks, and the other grip/buttstock
+  // with the rest: repairing one part at a time once ran out of rounds, and the build came back
+  // with its pistol grip slot empty and no problem reported.
+  it.each(
+    [
+      ["Colt M4A1 5.56x45 assault rifle", "regular"],
+      ["Colt M4A1 5.56x45 assault rifle", "pve"],
+      ["ADAR 2-15 5.56x45 carbine", "regular"],
+      ["ADAR 2-15 5.56x45 carbine", "pve"],
+      ["Colt M16A1 5.56x45 assault rifle", "regular"],
+      ["Colt M16A1 5.56x45 assault rifle", "pve"],
+      ["Colt M16A2 5.56x45 assault rifle", "regular"],
+      ["Colt M16A2 5.56x45 assault rifle", "pve"],
+      ["Lone Star TX-15 DML 5.56x45 carbine", "regular"],
+      ["Radian Weapons Model 1 FA 5.56x45 assault rifle", "regular"],
+    ].flatMap(([weapon, gameMode]) => [undefined, "red_dot"].map((optic) => [weapon, gameMode, optic] as const))
+  )("builds a balanced %s (%s, optic %s) with every required slot filled", TIMEOUT, async (weapon, gameMode, optic) => {
+    const build = await optimize({ build: { weapon, preset: "default" }, goal: "balanced", gameMode, ...(optic ? { optic } : {}) });
+    expect(build.weapon.name).toBe(weapon);
+    expectPlayable(build);
+    expect(build.parts.some((part) => part.slot === "Pistol Grip")).toBe(true);
   });
 
   it("lists only the buyable \"AK\"s for other goals, and says the list is filtered (m1)", TIMEOUT, async () => {

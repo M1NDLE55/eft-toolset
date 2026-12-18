@@ -388,12 +388,20 @@ export async function describeBuild(
   const usable = usability(build, lookup, sources, limits, factory, bought);
   // Two parts that can't be installed together: the game won't allow the build, and its stats
   // count both parts, so they are wrong too.
-  const problems = conflicts.length
-    ? [
-        `Conflicting parts: ${conflicts.map((conflict) => `${conflict.part} conflicts with ${conflict.with}`).join("; ")}. The game won't allow this build, and its stats count both parts; remove one of each pair.`,
-        ...usable.problems,
-      ]
-    : usable.problems;
+  const problems = [
+    ...(conflicts.length
+      ? [
+          `Conflicting parts: ${conflicts.map((conflict) => `${conflict.part} conflicts with ${conflict.with}`).join("; ")}. The game won't allow this build, and its stats count both parts; remove one of each pair.`,
+        ]
+      : []),
+    // A required slot left empty: the game won't allow the build either.
+    ...(stats.missingRequired.length
+      ? [
+          `Required ${stats.missingRequired.length === 1 ? "slot" : "slots"} empty: ${stats.missingRequired.map((missing) => `${missing.label} (slotPath ${JSON.stringify([...missing.parentPath, missing.slot.id])})`).join("; ")}. The game won't allow the build without ${stats.missingRequired.length === 1 ? "it" : "them"}; fill ${stats.missingRequired.length === 1 ? "it" : "them"} with modify_build's fill_required, or install a part (get_slot_options lists what fits).`,
+        ]
+      : []),
+    ...usable.problems,
+  ];
 
   let shareLink: string | null = null;
   let shareError: string | undefined;

@@ -544,6 +544,9 @@ describe("MCP endpoint", () => {
     expect(removed.data.missingRequiredSlots).toEqual([
       { slot: "Scope", slotPath: ["slot"], optionCount: 1 },
     ]);
+    expect(removed.data.problems).toContain(
+      `Required slot empty: Scope (slotPath ["slot"]). The game won't allow the build without it; fill it with modify_build's fill_required, or install a part (get_slot_options lists what fits).`
+    );
 
     const filled = await call("modify_build", {
       build: { shareLink: removed.data.shareLink },
