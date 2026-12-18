@@ -57,7 +57,15 @@ export interface ResolvedBuild {
   warnings: string[];
 }
 
-class AmbiguousReferenceError extends InputError {}
+class AmbiguousReferenceError extends InputError {
+  constructor(
+    message: string,
+    /** The names the reference matched equally well. */
+    readonly candidates: readonly string[]
+  ) {
+    super(message);
+  }
+}
 
 export function asCatalog(items: readonly { id: string; name: string; shortName: string | null }[]): CatalogItem[] {
   return items.map((item) => ({
@@ -98,7 +106,8 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   const match = matchItemReference(candidateIndex(candidates), reference, { budget });
   if (match.status === "ambiguous") {
     throw new AmbiguousReferenceError(
-      `"${reference}" matches several ${plural}: ${match.candidates.join("; ")}. Use a full name or id.`
+      `"${reference}" matches several ${plural}: ${match.candidates.join("; ")}. Use a full name or id.`,
+      match.candidates
     );
   }
   if (match.status === "none") {
@@ -116,12 +125,41 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   return picked;
 }
 
+/**
+ * The weapon a model number names without its variant letters: the only weapon whose short name is
+ * the number plus a suffix of one letter, or a letter and one more character. "M4" is the M4A1, as
+ * players say (the M45A1 pistol starts with "M4" too, but as another number). Nothing when two
+ * weapons fit ("MP7": MP7A1 and MP7A2), when another weapon is a variant of the one that fits, or
+ * when the reference doesn't end in a digit, so a fragment of a name ("sa", "mk") is no model.
+ */
+function weaponByModel<T extends { name: string; shortName: string | null }>(guns: readonly T[], reference: string) {
+  const word = normalizeText(reference);
+  if (!/^\S*\p{L}\S*\d$/u.test(word)) return null;
+  const models = guns.filter((gun) => {
+    const short = normalizeText(gun.shortName ?? "");
+    return short.startsWith(word) && /^\p{L}[\p{L}\p{N}]?$/u.test(short.slice(word.length));
+  });
+  if (models.length !== 1) return null;
+  const [model] = models;
+  const short = normalizeText(model.shortName!);
+  return guns.some((gun) => gun !== model && normalizeText(gun.name).includes(short)) ? null : model;
+}
+
 export function resolveWeapon(
   source: Pick<BuildSource, "guns" | "lookup" | "budget">,
   reference: string,
   notes?: string[]
 ): BuildItemData {
-  const gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget);
+  let gun: BuildSource["guns"][number];
+  try {
+    gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget);
+  } catch (error) {
+    const model = error instanceof AmbiguousReferenceError ? weaponByModel(source.guns, reference) : null;
+    if (!model) throw error;
+    const others = (error as AmbiguousReferenceError).candidates.filter((name) => name !== model.name);
+    notes?.push(`"${reference.trim()}" also starts ${others.join(", ")}; read it as ${model.name} (${model.shortName}).`);
+    gun = model;
+  }
   const item = source.lookup.get(gun.id);
   if (!isDetailed(item)) throw new InputError(`Weapon data for ${gun.name} is unavailable.`);
   return item;
@@ -501,7 +539,8 @@ function findPresetId(weapon: BuildItemData, wanted: string) {
   const partial = presets.filter((preset) => normalizeText(preset.name).includes(needle));
   if (partial.length > 1) {
     throw new AmbiguousReferenceError(
-      `"${wanted}" matches several ${weapon.name} presets: ${listPresets(weapon, partial)}. Use the preset's full name, the part after the weapon name, or "default".`
+      `"${wanted}" matches several ${weapon.name} presets: ${listPresets(weapon, partial)}. Use the preset's full name, the part after the weapon name, or "default".`,
+      partial.map((preset) => preset.name)
     );
   }
   return partial[0]?.id;

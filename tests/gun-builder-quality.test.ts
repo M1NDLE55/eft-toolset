@@ -193,6 +193,18 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expectBuyable(build);
   });
 
+  it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
+    const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
+      build: { weapon: "M4", preset: "default" },
+      goal: "balanced",
+      gameMode: "pve",
+      optic: "red_dot",
+    });
+    expect(result.isError, result.text).toBe(false);
+    expect(result.data.weapon.name).toBe("Colt M4A1 5.56x45 assault rifle");
+    expect(result.data.warnings).toContain('"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).');
+  });
+
   it("lists only the buyable \"AK\"s for other goals, and says the list is filtered (m1)", TIMEOUT, async () => {
     const result = await callTool("optimize_build", { build: { weapon: "AK" }, goal: "balanced", priceSources: { flea: false, maxTraderLevel: 1 } });
     expect(result.isError).toBe(true);
