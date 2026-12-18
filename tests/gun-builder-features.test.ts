@@ -8,7 +8,7 @@ import { computeStats } from "@/app/lib/builds/stats";
 import { collectItemIds } from "@/app/lib/builds/tree";
 import { checkSights, installedMagazineCapacity } from "@/app/lib/builds/sights";
 import { effectivePrice, withTraderLimits } from "@/app/lib/builds/price";
-import { resolveBuild, resolveSlotPath, type BuildSource } from "@/app/lib/builds/resolve";
+import { resolveBuild, resolveSlotPath, resolveWeapon, type BuildSource } from "@/app/lib/builds/resolve";
 import { extractSharePayload, parseSharedBuildInput } from "@/app/lib/builds/share-import";
 import { encodeBuildSharePayload } from "@/app/lib/builds/share";
 import { encodeSharePayload } from "@/app/lib/share-codec";
@@ -794,6 +794,21 @@ describe("gun-builder name resolution", () => {
     const build = await resolveBuild(source, { weapon: "M4A1", parts });
     expect(build.warnings).toHaveLength(21);
     expect(build.warnings[20]).toBe("And 10 more warnings like these.");
+  });
+
+  it("reads a weapon's name without its model suffix as that model (\"M4\" is the M4A1), and says so", () => {
+    const guns = [
+      { id: "gun", name: "Colt M4A1 5.56x45 assault rifle", shortName: "M4A1" },
+      { id: "m45", name: "Colt M45A1 .45 ACP pistol", shortName: "M45A1" },
+      { id: "mp7a1", name: "HK MP7A1 4.6x30 submachine gun", shortName: "MP7A1" },
+      { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
+    ] as unknown as BuildSource["guns"];
+    const notes: string[] = [];
+    // "M4" starts both Colts' names; only the M4A1 is "M4" plus a model suffix.
+    expect(resolveWeapon({ ...source, guns }, "M4", notes).id).toBe("gun");
+    expect(notes).toEqual(['"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).']);
+    // Two models of the same weapon stay a question.
+    expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
   });
 
   it("tolerates a typo in a weapon name and says what it assumed", async () => {

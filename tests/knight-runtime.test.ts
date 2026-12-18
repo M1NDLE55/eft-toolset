@@ -507,15 +507,17 @@ describe("runKnight", () => {
   });
 
   it("looks up a bare item name the model refused, then lets it answer from the result", async () => {
-    const { mcp, calls } = mockMcp();
+    const { mcp, calls } = overrideMcp({ get_item_prices: (args) => ({ rows: [{ inputs: args.items, name: "Sudak-Tudak marine repair kit" }] }) });
     const { fetchImpl, requests } = mockOpenRouter([
       { content: "Not a call I can work with, chief. Intel doesn't cover it." },
       { content: "Sudak-Tudak: 41,000 RUB." },
     ]);
     const deltas: string[] = [];
     const result = await runKnight({ conversation: [{ role: "user", content: "sudak-tudak" }], player, mcp, apiKey: "t", fetch: fetchImpl, onDelta: (chunk) => deltas.push(chunk) });
-    expect(calls.map((call) => call.tool)).toEqual(["get_item"]);
-    expect(calls[0].args).toMatchObject({ item: "sudak-tudak", gameMode: "regular" });
+    // A check that it is an item comes first, so a name that isn't one fails no get_item.
+    expect(calls.map((call) => call.tool)).toEqual(["get_item_prices", "get_item"]);
+    expect(calls[0].args).toEqual({ items: ["sudak-tudak"], gameMode: "regular" });
+    expect(calls[1].args).toMatchObject({ item: "sudak-tudak", gameMode: "regular" });
     expect(result.toolCalls).toMatchObject([{ name: "get_item", status: "ok", repaired: ["refused a bare item name -> get_item"] }]);
     // The refusal never streamed; the second request carries the lookup as if the model had made it.
     expect(deltas.join("")).not.toContain("Not a call");
@@ -531,12 +533,14 @@ describe("runKnight", () => {
       const data =
         tool === "lookup_term"
           ? { results: [{ input: "sudak-tudak", match: "none", entries: [] }, { input: "flibbertigibbet", match: "none", entries: [] }, { input: "FIR", match: "exact", entries: [{ term: "Found in Raid" }] }] }
-          : args.item === "sudak-tudak"
-            ? { name: "Sudak-Tudak marine repair kit" }
-            : args.item === "flibbertigibbet"
-              ? { name: "Flare", matchedBy: "fuzzy" }
-              : null;
-      return data ? { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data } : { content: [{ type: "text", text: "No item matches." }], isError: true };
+          : {
+              rows: [
+                { inputs: ["sudak-tudak"], name: "Sudak-Tudak marine repair kit" },
+                { inputs: ["flibbertigibbet"], name: "Flare" },
+              ],
+              fuzzyMatches: [{ input: "flibbertigibbet", matched: "Flare", matchedBy: "fuzzy" }],
+            };
+      return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
     };
     const session = createSession({ gameMode: "regular", mcp, store: new MemoryPendingActionStore(), owner: "user_1" });
     const result = await executeKnightTool(session, "lookup_term", { terms: ["sudak-tudak", "flibbertigibbet", "FIR"] });
@@ -544,7 +548,9 @@ describe("runKnight", () => {
     // Only confident matches count: a fuzzy guess at gibberish is no item.
     expect(body.items).toEqual([{ term: "sudak-tudak", item: "Sudak-Tudak marine repair kit" }]);
     expect(body.itemNote).toMatch(/call get_item/);
-    expect(tools.filter((tool) => tool === "get_item")).toHaveLength(2);
+    // One get_item_prices call checks every unmatched term (FIR matched the glossary), and lists names
+    // that are no item as unmatched instead of failing a get_item for each.
+    expect(tools).toEqual(["lookup_term", "get_item_prices"]);
   });
 
   it("keeps a refusal of a long message, or of a name that isn't an item", async () => {
@@ -1936,6 +1942,10 @@ describe("cross-tool guidance and zero-tool recovery", () => {
 
   it("recovers a refused multi-word item question and a refused wiki subject", async () => {
     const mcp: McpCaller = async (tool, args) => {
+      if (tool === "get_item_prices") {
+        const data = { rows: (args.items as string[]).filter((item) => /sudak/i.test(item)).map((item) => ({ inputs: [item], name: "Sudak-Tudak marine repair kit" })) };
+        return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
+      }
       if (tool === "get_item") {
         if (/sudak/i.test(String(args.item))) {
           const data = { id: "i_sudak", name: "Sudak-Tudak marine repair kit", matchedBy: "search", wikiNotes: { lines: ["Required for the Icebreaker transit."] } };

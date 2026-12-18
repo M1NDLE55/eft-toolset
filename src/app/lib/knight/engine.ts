@@ -6,7 +6,7 @@ import type { KnightVisual } from "./api-types.ts";
 import type { McpCaller, PendingActionStore } from "./confirm.ts";
 import { ANY_PLACEHOLDER, SITE, renderLinks, type LinkBook } from "./links.ts";
 import { buildMessages, gameModeOf, wordCount, type ChatMessage, type PlayerContext, type ToolCallMessage } from "./prompt.ts";
-import { commitVisual, createSession, executeKnightTool, hasGlossaryMatch, isTrustedItemMatch, isTrustedWikiMatch, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
+import { commitVisual, createSession, executeKnightTool, hasGlossaryMatch, isTrustedItemMatch, isTrustedWikiMatch, itemsNamed, KNIGHT_TOOLS, type KnightSession, type ToolResult } from "./tools.ts";
 import { isBriefingLookup } from "./visual-merge.ts";
 import { sanitizeVisuals } from "./visuals.ts";
 
@@ -610,6 +610,20 @@ function hasDirectGlossaryMatch(data: unknown): boolean {
 }
 
 /**
+ * get_item for a subject a recovery is probing, run only once a check finds that the subject names
+ * an item: get_item fails on a name that isn't one, which would log a failed tool call although the
+ * recovery just moves on. Null unless get_item confidently found it.
+ */
+async function itemLookup(session: KnightSession, subject: string) {
+  const begun = Date.now();
+  if (!(await itemsNamed(session, [subject])).length) return null;
+  const args = { item: subject };
+  const result = await executeKnightTool(session, "get_item", args, { deferVisual: true });
+  if (result.status !== "ok" || result.repaired?.some((repair) => repair.startsWith("not found")) || !isTrustedItemMatch(result.raw)) return null;
+  return { args, result, ms: Date.now() - begun };
+}
+
+/**
  * When the model refuses a bare name or lookup question without calling any tool, probe get_item,
  * lookup_term, and exact wiki_page in order. Returns a synthetic tool turn only on a confident hit.
  */
@@ -617,11 +631,9 @@ async function recoverRefusedLookup(session: KnightSession, userText: string, it
   const extracted = extractLookupSubject(userText);
   if (!extracted) return null;
   const { subject } = extracted;
-  const itemBegun = Date.now();
-  const itemArgs = { item: subject };
-  const itemRes = await executeKnightTool(session, "get_item", itemArgs, { deferVisual: true });
-  if (itemRes.status === "ok" && !itemRes.repaired?.some((repair) => repair.startsWith("not found")) && isTrustedItemMatch(itemRes.raw)) {
-    return syntheticToolTurn("get_item", itemArgs, itemRes, iter, Date.now() - itemBegun, extracted.isQuestion ? "refused a Tarkov item question -> get_item" : "refused a bare item name -> get_item");
+  const item = await itemLookup(session, subject);
+  if (item) {
+    return syntheticToolTurn("get_item", item.args, item.result, iter, item.ms, extracted.isQuestion ? "refused a Tarkov item question -> get_item" : "refused a bare item name -> get_item");
   }
   const termBegun = Date.now();
   const termArgs = { terms: [subject] };
@@ -650,11 +662,9 @@ async function recoverMemoryDefinition(session: KnightSession, subject: string, 
   if (termRes.status === "ok" && hasDirectGlossaryMatch(termRes.raw)) {
     return syntheticToolTurn("lookup_term", termArgs, termRes, iter, Date.now() - termBegun, "answered Tarkov term from memory -> lookup_term");
   }
-  const itemBegun = Date.now();
-  const itemArgs = { item: subject };
-  const itemRes = await executeKnightTool(session, "get_item", itemArgs, { deferVisual: true });
-  if (itemRes.status === "ok" && !itemRes.repaired?.some((repair) => repair.startsWith("not found")) && isTrustedItemMatch(itemRes.raw)) {
-    return syntheticToolTurn("get_item", itemArgs, itemRes, iter, Date.now() - itemBegun, "answered Tarkov item from memory -> get_item");
+  const item = await itemLookup(session, subject);
+  if (item) {
+    return syntheticToolTurn("get_item", item.args, item.result, iter, item.ms, "answered Tarkov item from memory -> get_item");
   }
   const base = subject.replace(/'s\b.*$/, "").trim();
   if (base) {
