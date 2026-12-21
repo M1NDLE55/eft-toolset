@@ -73,7 +73,7 @@ export interface KnightToolCall {
 
 export interface KnightMetrics {
   latencyMs: number;
-  /** Run start to the first visible token of the reply (non-streaming: the whole run). */
+  /** Run start to the first token the player sees (non-streaming: the whole run). */
   ttftMs: number | null;
   promptTokens: number;
   cachedTokens: number;
@@ -204,12 +204,11 @@ interface ModelTurn {
   toolCalls: ToolCallMessage[];
   usage: any;
   provider: string | null;
-  firstTokenAt: number | null;
   error?: string;
 }
 
 function failedTurn(error: string, usage: unknown = null, provider: string | null = null): ModelTurn {
-  return { content: "", toolCalls: [], usage, provider, firstTokenAt: null, error };
+  return { content: "", toolCalls: [], usage, provider, error };
 }
 
 async function callModel(options: KnightRunOptions, messages: ChatMessage[], toolChoice: "auto" | "none" | "required", emitter: DeltaEmitter | null): Promise<ModelTurn> {
@@ -297,7 +296,6 @@ async function readJson(response: Response): Promise<ModelTurn> {
     toolCalls: (message.tool_calls ?? []).map((call: any, index: number) => ({ id: call.id ?? `call_${index}`, type: "function" as const, function: { name: call.function?.name ?? "", arguments: call.function?.arguments ?? "{}" } })),
     usage: body.usage ?? null,
     provider: body.provider ?? null,
-    firstTokenAt: null,
   };
 }
 
@@ -309,7 +307,6 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
   let content = "";
   let usage: any = null;
   let provider: string | null = null;
-  let firstTokenAt: number | null = null;
   let error: string | undefined;
   const calls = new Map<number, ToolCallMessage>();
   const handle = (data: string) => {
@@ -325,7 +322,6 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
     if (chunk.usage) usage = chunk.usage;
     const delta = chunk.choices?.[0]?.delta ?? {};
     if (typeof delta.content === "string" && delta.content) {
-      if (firstTokenAt === null && delta.content.trim()) firstTokenAt = Date.now();
       content += delta.content;
       emitter?.push(delta.content);
     }
@@ -351,7 +347,7 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
   }
   if (pending.trim().startsWith("data:")) handle(pending.trim().slice(5).trim());
   const toolCalls = [...calls.entries()].sort(([left], [right]) => left - right).map(([, call]) => ({ ...call, function: { ...call.function, arguments: call.function.arguments || "{}" } }));
-  return { content, toolCalls, usage, provider, firstTokenAt, ...(error ? { error } : {}) };
+  return { content, toolCalls, usage, provider, ...(error ? { error } : {}) };
 }
 
 // ---------- the loop ----------
@@ -360,8 +356,10 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
 const UNGROUNDED_TOOL_NUDGE =
   "Stop: you wrote Tarkov prices, stats, or trader levels from memory without calling a tool. Call the matching tool right now before answering.";
 
-/** A quest briefing request ("brief me", "briefing"), not "debrief" or "a brief summary". */
-export const BRIEFING_REQUEST = /\bbrief(?:\s+me|ing)\b/i;
+/** A quest briefing request ("brief me", "brief us", "brief my squad", "briefing"), not "debrief" or "a brief summary". */
+export const BRIEFING_REQUEST = /\bbrief(?:\s+(?:me|us|my\s+\w+)|ings?)\b/i;
+/** "No briefing", "don't brief me", "without a briefing": the player turned one down. */
+const BRIEFING_DECLINED = /\b(?:no|not|don'?t|do not|without|skip)\b(?:\s+\w+){0,3}?\s+brief/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer
@@ -469,6 +467,8 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     deferred.clear();
   };
   const emitText = (chunk: string) => {
+    // Time to first token is the first text the player sees, not text a guard held and threw away.
+    if (metrics.ttftMs === null && chunk.trim()) metrics.ttftMs = Date.now() - started;
     flushVisuals();
     options.onDelta?.(chunk);
   };
@@ -480,7 +480,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   let refusalChecked = false;
   let nudgeNext: string | null = null;
   const lastUser = lastUserMessage(conversation);
-  const briefingAsked = !!options.player.mode && !!lastUser && BRIEFING_REQUEST.test(lastUser);
+  const briefingAsked = !!options.player.mode && !!lastUser && BRIEFING_REQUEST.test(lastUser) && !BRIEFING_DECLINED.test(lastUser);
   let briefingNudged = false;
 
   for (let iter = 1; iter <= maxIter; iter++) {
@@ -494,10 +494,16 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     // Before any tool has run this turn, hold deltas briefly so an ungrounded memory reply can be
     // discarded and retried with tool_choice="required" without flashing hallucinated stats.
     const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
-    // A briefing request whose quests were looked up: hold the answer until raid_plan has run, so a
-    // briefing written without it can be discarded and retried.
+    // A briefing request whose quests were found: hold the answer until raid_plan has run, so a
+    // briefing written without it can be discarded and retried. Only while the retry can still call
+    // a tool (the last iteration can't), and never after a failed lookup (the reply may be a question) or a progress read (not a quest).
     const holdForBriefing =
-      !last && !forceTool && briefingAsked && !briefingNudged && toolCalls.some((call) => call.name === "quests") && !toolCalls.some((call) => call.name === "raid_plan");
+      iter < maxIter - 1 &&
+      !forceTool &&
+      briefingAsked &&
+      !briefingNudged &&
+      toolCalls.some((call) => call.name === "quests" && call.status === "ok" && call.mcpTools.some((tool) => tool === "get_quest" || tool === "list_quests")) &&
+      !toolCalls.some((call) => call.name === "raid_plan");
     const held: string[] = [];
     const stepEmitter = (holdForGuard || holdForBriefing) && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
     // No mode, no tools: the only reply is the mode question (PLAYER_CONTEXT says so).
@@ -516,7 +522,6 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       metrics.cachedTokens += turn.usage.prompt_tokens_details?.cached_tokens ?? 0;
       metrics.costUsd += typeof turn.usage.cost === "number" ? turn.usage.cost : 0;
     }
-    if (turn.firstTokenAt !== null && metrics.ttftMs === null) metrics.ttftMs = turn.firstTokenAt - started;
     if (turn.error) {
       error = turn.error;
       break;

@@ -441,6 +441,22 @@ function mockOpenRouter(replies: Reply[]) {
   return { fetchImpl, requests };
 }
 
+/** mockOpenRouter, streamed: each reply as SSE deltas (text in two halves, then tool calls), after a short wait. */
+function mockOpenRouterStream(replies: Reply[], waitMs = 15) {
+  const requests: any[] = [];
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    requests.push(JSON.parse(String(init.body)));
+    const next = replies[Math.min(requests.length - 1, replies.length - 1)];
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    const text = next.content ?? "";
+    const deltas: unknown[] = text ? [{ content: text.slice(0, Math.ceil(text.length / 2)) }, { content: text.slice(Math.ceil(text.length / 2)) }] : [];
+    (next.tool_calls ?? []).forEach((call, index) => deltas.push({ tool_calls: [{ index, id: `c${requests.length}_${index}`, function: { name: call.name, arguments: JSON.stringify(call.args) } }] }));
+    const body = [...deltas.map((delta) => `data: ${JSON.stringify({ provider: "Cohere", choices: [{ delta }] })}\n\n`), `data: ${JSON.stringify({ choices: [{ delta: {} }], usage: { prompt_tokens: 100, completion_tokens: 9, cost: 0.00001 } })}\n\n`, "data: [DONE]\n\n"].join("");
+    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+  }) as unknown as typeof fetch;
+  return { fetchImpl, requests };
+}
+
 const player = { mode: "PvP" as const, level: 22, faction: "USEC", signedIn: true };
 
 describe("runKnight", () => {
@@ -526,38 +542,77 @@ describe("runKnight", () => {
     expect(result.reply).toBe("Sudak-Tudak: 41,000 RUB.");
   });
 
-  it("sends a briefing written without raid_plan back for raid_plan, and never streams it", async () => {
+  it("sends a briefing written without raid_plan back for raid_plan, never streams it, and times the first token from what the player sees", async () => {
     const { mcp, calls } = mockMcp();
-    const { fetchImpl, requests } = mockOpenRouter([
+    const { fetchImpl, requests } = mockOpenRouterStream([
       { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
       { content: "Debut: kill 5 Scavs. No keys." },
       { tool_calls: [{ name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"], autoRoute: false } }] },
       { content: "**Bring:** nothing.\n**Objectives:** Debut." },
     ]);
-    const deltas: string[] = [];
-    const result = await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut on Customs" }], player, mcp, apiKey: "t", fetch: fetchImpl, onDelta: (chunk) => deltas.push(chunk) });
+    const deltas: { text: string; at: number }[] = [];
+    const started = Date.now();
+    const result = await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut on Customs" }], player, mcp, apiKey: "t", fetch: fetchImpl, onDelta: (text) => deltas.push({ text, at: Date.now() - started }) });
     expect(result.toolCalls.map((call) => call.name)).toEqual(["quests", "raid_plan"]);
     expect(calls.map((call) => call.tool)).toEqual(["get_quest", "create_raid_plan"]);
     expect(requests.map((request) => request.tool_choice)).toEqual(["auto", "auto", "required", "auto"]);
     expect(requests[2].messages.at(-1)).toEqual({ role: "system", content: BRIEFING_TOOL_NUDGE });
-    // The discarded briefing is neither streamed nor kept in the history the model sees next.
-    expect(deltas.join("")).not.toContain("kill 5 Scavs");
+    // The discarded briefing is neither streamed nor kept in the history the model sees next; the real one streams.
+    const streamed = deltas.map((delta) => delta.text).join("");
+    expect(streamed).not.toContain("kill 5 Scavs");
+    expect(streamed).toContain("**Objectives:** Debut.");
     expect(JSON.stringify(requests[3].messages)).not.toContain("kill 5 Scavs");
     expect(result.reply).toContain("**Objectives:**");
+    // First token: the real briefing (fourth call), not the discarded text (second call).
+    expect(result.metrics.ttftMs).toBeGreaterThanOrEqual(deltas[0].at - 5);
+    expect(result.metrics.ttftMs).toBeGreaterThanOrEqual(55);
   });
 
-  it("leaves a briefing alone when raid_plan ran, and other briefing-worded asks that never looked a quest up", async () => {
-    const ran = mockOpenRouter([
-      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }, { name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"] } }] },
-      { content: "**Bring:** nothing." },
-    ]);
-    await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut on Customs" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: ran.fetchImpl });
-    expect(ran.requests).toHaveLength(2);
-    const extracts = mockOpenRouter([{ tool_calls: [{ name: "map_details", args: { map: "Woods" } }] }, { content: "Woods extracts: Outskirts." }]);
-    await runKnight({ conversation: [{ role: "user", content: "Brief me on Woods extracts" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: extracts.fetchImpl });
-    expect(extracts.requests).toHaveLength(2);
-    expect(["brief me", "Briefing for Debut", "BRIEF ME"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
+  it("leaves briefings alone when raid_plan ran, the player declined one, the quest wasn't found, no quest was looked up, or no tool call can follow", async () => {
+    const briefing = (quests: string) => [{ tool_calls: [{ name: "quests", args: { action: "get", quest: quests } }] }, { content: "Debut: kill 5 Scavs." }];
+    const cases: { message: string; replies: Reply[]; mcp?: McpCaller; maxIter?: number }[] = [
+      { message: "Brief me for Debut on Customs", replies: [{ tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }, { name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"] } }] }, { content: "**Bring:** nothing." }] },
+      { message: "Don't give me a briefing, just tell me Debut's objectives", replies: briefing("Debut") },
+      { message: "Brief me for Dbeut", replies: briefing("Dbeut"), mcp: overrideMcp({ get_quest: () => { throw new Error("No quest matches Dbeut"); } }).mcp },
+      { message: "Brief me on Woods extracts", replies: [{ tool_calls: [{ name: "map_details", args: { map: "Woods" } }] }, { content: "Woods extracts: Outskirts." }] },
+      // maxIter 3: the answer comes on the second call, and the third can't call tools, so a retry couldn't help.
+      { message: "Brief me for Debut on Customs", replies: briefing("Debut"), maxIter: 3 },
+      { message: "Brief me on my quest progress", replies: [{ tool_calls: [{ name: "quests", args: { action: "progress" } }] }, { content: "Level 22, 14 quests done." }] },
+    ];
+    for (const entry of cases) {
+      const { fetchImpl, requests } = mockOpenRouterStream(entry.replies, 0);
+      const deltas: string[] = [];
+      await runKnight({ conversation: [{ role: "user", content: entry.message }], player, mcp: entry.mcp ?? mockMcp().mcp, apiKey: "t", fetch: fetchImpl, onDelta: (text) => deltas.push(text), ...(entry.maxIter ? { maxIter: entry.maxIter } : {}) });
+      expect(requests, entry.message).toHaveLength(2);
+      expect(deltas.join(""), entry.message).not.toBe("");
+    }
+    expect(["brief me", "Briefing for Debut", "BRIEF ME", "brief us for Debut", "brief my squad", "briefings for Debut and Checking"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
     expect(["debrief me", "a brief summary of Killa", "debriefing"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
+  });
+
+  it("retries a briefing at most once per turn, and never without a game mode", async () => {
+    const twice = mockOpenRouterStream([
+      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
+      { content: "Debut: kill 5 Scavs." },
+      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
+      { content: "Debut again: kill 5 Scavs." },
+    ], 0);
+    const result = await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: twice.fetchImpl, onDelta: () => {} });
+    expect(twice.requests.map((request) => request.tool_choice)).toEqual(["auto", "auto", "required", "auto"]);
+    expect(result.reply).toContain("Debut again");
+    const noMode = mockOpenRouterStream([{ content: "PvP, PvE or Seasonal PvP?" }], 0);
+    await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut" }], player: { mode: null }, mcp: mockMcp().mcp, apiKey: "t", fetch: noMode.fetchImpl, onDelta: () => {} });
+    expect(noMode.requests.map((request) => request.tool_choice)).toEqual(["none"]);
+  });
+
+  it("sends the reasoning effort asked for and counts reasoning tokens", async () => {
+    const { fetchImpl, requests } = mockOpenRouter([
+      { tool_calls: [{ name: "get_item", args: { item: "LEDX" } }], usage: { prompt_tokens: 100, completion_tokens: 60, completion_tokens_details: { reasoning_tokens: 40 } } },
+      { content: "LEDX intel's in.", usage: { prompt_tokens: 100, completion_tokens: 30, completion_tokens_details: { reasoning_tokens: 12 } } },
+    ]);
+    const result = await runKnight({ conversation: [{ role: "user", content: "LEDX?" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: fetchImpl, reasoningEffort: "low" });
+    expect(requests.every((request) => request.reasoning.effort === "low")).toBe(true);
+    expect(result.metrics).toMatchObject({ completionTokens: 90, reasoningTokens: 52 });
   });
 
   it("tells the model which unmatched lookup_term terms are items", async () => {
