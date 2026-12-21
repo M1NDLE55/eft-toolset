@@ -73,7 +73,7 @@ export interface KnightToolCall {
 
 export interface KnightMetrics {
   latencyMs: number;
-  /** Run start to the first token the player sees (non-streaming: the whole run). */
+  /** Run start to the first token the player sees (with no onDelta, nothing is seen early: the whole run). */
   ttftMs: number | null;
   promptTokens: number;
   cachedTokens: number;
@@ -358,8 +358,11 @@ const UNGROUNDED_TOOL_NUDGE =
 
 /** A quest briefing request ("brief me", "brief us", "brief my squad", "briefing"), not "debrief" or "a brief summary". */
 export const BRIEFING_REQUEST = /\bbrief(?:\s+(?:me|us|my\s+\w+)|ings?)\b/i;
-/** "No briefing", "don't brief me", "without a briefing": the player turned one down. */
-const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\b(?:\s+\w+){0,3}?\s+brief/i;
+/**
+ * "No briefing", "don't give me a briefing", "skip the briefing": the player turned one down. Only
+ * filler words may sit between, so "a no route briefing" or "skip the route and brief me" still asks.
+ */
+const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to)\s+){0,4}brief/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer

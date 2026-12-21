@@ -593,6 +593,19 @@ describe("runKnight", () => {
     expect(["debrief me", "a brief summary of Killa", "debriefing"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
   });
 
+  it("still retries a briefing that asks for no route", async () => {
+    for (const message of ["Give me a no route briefing for Debut on Customs", "Without a route brief me for Debut", "Skip the route and brief me for Debut"]) {
+      const { fetchImpl, requests } = mockOpenRouterStream([
+        { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
+        { content: "Debut: kill 5 Scavs." },
+        { tool_calls: [{ name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"], autoRoute: false } }] },
+        { content: "**Bring:** nothing." },
+      ], 0);
+      await runKnight({ conversation: [{ role: "user", content: message }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: fetchImpl, onDelta: () => {} });
+      expect(requests.map((request) => request.tool_choice), message).toEqual(["auto", "auto", "required", "auto"]);
+    }
+  });
+
   it("retries a briefing at most once per turn, and never without a game mode", async () => {
     const twice = mockOpenRouterStream([
       { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
