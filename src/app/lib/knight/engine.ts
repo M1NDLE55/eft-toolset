@@ -501,13 +501,14 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     // A briefing request whose quest was fetched by name (a list can come back empty and still be
     // ok, so it proves nothing): hold the answer until raid_plan has run, so a
     // briefing written without it can be discarded and retried. Only while the retry can still call
-    // a tool (the last iteration can't), and never after a failed lookup (the reply may be a question).
+    // a tool (the last iteration can't), and never after any failed or ambiguous quest lookup (the reply may be a question about it).
     const holdForBriefing =
       iter < maxIter - 1 &&
       !forceTool &&
       briefingAsked &&
       !briefingNudged &&
       toolCalls.some((call) => call.name === "quests" && call.status === "ok" && call.mcpTools.includes("get_quest")) &&
+      !toolCalls.some((call) => call.name === "quests" && call.status !== "ok") &&
       !toolCalls.some((call) => call.name === "raid_plan");
     const held: string[] = [];
     const stepEmitter = (holdForGuard || holdForBriefing) && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
