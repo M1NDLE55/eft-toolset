@@ -580,6 +580,12 @@ describe("runKnight", () => {
       { message: "Brief me on my quest progress", replies: [{ tool_calls: [{ name: "quests", args: { action: "progress" } }] }, { content: "Level 22, 14 quests done." }] },
       { message: "Don’t give me a briefing, just tell me Debut’s objectives", replies: briefing("Debut") },
       { message: "Skip the raid briefing, just tell me Debut's objectives", replies: briefing("Debut") },
+      { message: "I don’t need another briefing, just tell me Debut’s rewards", replies: briefing("Debut") },
+      { message: "No more briefings, just Debut’s objectives", replies: briefing("Debut") },
+      // A passing mention of a briefing is not a request for one.
+      { message: "My previous briefing missed Debut’s rewards. What are they?", replies: [{ tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] }, { content: "Debut pays 80,000 RUB." }] },
+      // Every lookup succeeded but the reply asks something: a clarification stands.
+      { message: "Brief me for Debut and Dbeut on Customs", replies: [{ tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] }, { content: "Did you mean Debut twice, or another quest?" }] },
       // One quest found by name, the other searched for and not found: the reply asks which, so it stands.
       {
         message: "Brief me for Debut and Dbeut",
@@ -603,8 +609,8 @@ describe("runKnight", () => {
       expect(requests, entry.message).toHaveLength(2);
       expect(deltas.join(""), entry.message).not.toBe("");
     }
-    expect(["brief me", "Briefing for Debut", "BRIEF ME", "brief us for Debut", "brief my squad", "briefings for Debut and Checking"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
-    expect(["debrief me", "a brief summary of Killa", "debriefing"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
+    expect(["brief me", "Briefing for Debut", "BRIEF ME", "brief us for Debut", "brief my squad", "briefings for Debut and Checking", "I want a raid briefing for Debut", "Give me a no route briefing for Debut"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
+    expect(["debrief me", "a brief summary of Killa", "debriefing", "My previous briefing missed Debut's rewards"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
   });
 
   it("still retries a briefing that asks for no route", async () => {

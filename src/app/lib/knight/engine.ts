@@ -356,14 +356,18 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
 const UNGROUNDED_TOOL_NUDGE =
   "Stop: you wrote Tarkov prices, stats, or trader levels from memory without calling a tool. Call the matching tool right now before answering.";
 
-/** A quest briefing request ("brief me", "brief us", "brief my squad", "briefing"), not "debrief" or "a brief summary". */
-export const BRIEFING_REQUEST = /\bbrief(?:\s+(?:me|us|my\s+\w+)|ings?)\b/i;
 /**
- * "No briefing", "don't give me a briefing", "skip the raid briefing": the player turned one down.
+ * A quest briefing request: "brief me/us/my squad", "briefing for/on ...", "give me a (raid) briefing".
+ * Not a passing mention ("my last briefing missed..."), "debrief" or "a brief summary".
+ */
+export const BRIEFING_REQUEST =
+  /\bbrief\s+(?:me|us|my\s+\w+)\b|\bbriefings?\s+(?:for|on)\b|\b(?:give|send|get|make|want|need|run|prep|prepare)\s+(?:me\s+|us\s+)?(?:a\s+|an\s+|the\s+|my\s+|another\s+)?(?:\w+\s+)?briefings?\b/i;
+/**
+ * "No briefing", "don't need another briefing", "skip the raid briefing": the player turned one down.
  * Only filler words and words naming the briefing may sit between, so "a no route briefing" or
  * "skip the route and brief me" still asks for one.
  */
-const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to|my|this|that|raid|quest|quests|full|whole)\s+){0,4}brief/i;
+const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to|my|this|that|raid|quest|quests|full|whole|another|more)\s+){0,4}brief/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer
@@ -546,7 +550,8 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       nudgeNext = UNGROUNDED_TOOL_NUDGE;
       continue;
     }
-    if (!calls.length && holdForBriefing) {
+    // A reply that asks something (which quest? which map?) is a clarification, never a briefing to redo.
+    if (!calls.length && holdForBriefing && !content.includes("?")) {
       briefingNudged = true;
       nudgeNext = BRIEFING_TOOL_NUDGE;
       continue;
