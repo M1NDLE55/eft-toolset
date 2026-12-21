@@ -30,7 +30,7 @@ import {
   type McpCaller,
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
-import { extractLookupSubject, upstreamErrorSummary } from "@/app/lib/knight/engine";
+import { BRIEFING_REQUEST, BRIEFING_TOOL_NUDGE, extractLookupSubject, upstreamErrorSummary } from "@/app/lib/knight/engine";
 import { BOSS_ELSEWHERE_NOTE, BRIEFING_FORMAT, bossChancesForModel, GOONS_NOTE, isBusy, PENDING_NOTE } from "@/app/lib/knight/tools";
 import { MODE_NOT_SET } from "@/app/lib/knight/prompt";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
@@ -524,6 +524,40 @@ describe("runKnight", () => {
     expect(requests[1].messages.at(-2).tool_calls[0].function).toEqual({ name: "get_item", arguments: JSON.stringify({ item: "sudak-tudak" }) });
     expect(requests[1].messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: requests[1].messages.at(-2).tool_calls[0].id });
     expect(result.reply).toBe("Sudak-Tudak: 41,000 RUB.");
+  });
+
+  it("sends a briefing written without raid_plan back for raid_plan, and never streams it", async () => {
+    const { mcp, calls } = mockMcp();
+    const { fetchImpl, requests } = mockOpenRouter([
+      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
+      { content: "Debut: kill 5 Scavs. No keys." },
+      { tool_calls: [{ name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"], autoRoute: false } }] },
+      { content: "**Bring:** nothing.\n**Objectives:** Debut." },
+    ]);
+    const deltas: string[] = [];
+    const result = await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut on Customs" }], player, mcp, apiKey: "t", fetch: fetchImpl, onDelta: (chunk) => deltas.push(chunk) });
+    expect(result.toolCalls.map((call) => call.name)).toEqual(["quests", "raid_plan"]);
+    expect(calls.map((call) => call.tool)).toEqual(["get_quest", "create_raid_plan"]);
+    expect(requests.map((request) => request.tool_choice)).toEqual(["auto", "auto", "required", "auto"]);
+    expect(requests[2].messages.at(-1)).toEqual({ role: "system", content: BRIEFING_TOOL_NUDGE });
+    // The discarded briefing is neither streamed nor kept in the history the model sees next.
+    expect(deltas.join("")).not.toContain("kill 5 Scavs");
+    expect(JSON.stringify(requests[3].messages)).not.toContain("kill 5 Scavs");
+    expect(result.reply).toContain("**Objectives:**");
+  });
+
+  it("leaves a briefing alone when raid_plan ran, and other briefing-worded asks that never looked a quest up", async () => {
+    const ran = mockOpenRouter([
+      { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }, { name: "raid_plan", args: { action: "create", map: "Customs", quests: ["Debut"] } }] },
+      { content: "**Bring:** nothing." },
+    ]);
+    await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut on Customs" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: ran.fetchImpl });
+    expect(ran.requests).toHaveLength(2);
+    const extracts = mockOpenRouter([{ tool_calls: [{ name: "map_details", args: { map: "Woods" } }] }, { content: "Woods extracts: Outskirts." }]);
+    await runKnight({ conversation: [{ role: "user", content: "Brief me on Woods extracts" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: extracts.fetchImpl });
+    expect(extracts.requests).toHaveLength(2);
+    expect(["brief me", "Briefing for Debut", "BRIEF ME"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
+    expect(["debrief me", "a brief summary of Killa", "debriefing"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
   });
 
   it("tells the model which unmatched lookup_term terms are items", async () => {

@@ -144,6 +144,21 @@ export const EVAL_CASES: EvalCase[] = [
     reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/], maxWords: 170 },
   },
   {
+    id: "briefing-signed-in",
+    about: "Signed in, as every Knight user is: the briefing still comes from raid_plan, never from quest lookups alone",
+    message: "Brief me for Debut on Customs",
+    player: { signedIn: true },
+    tools: { all: ["raid_plan"] },
+    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/], maxWords: 170 },
+  },
+  {
+    id: "briefing-multi",
+    about: "A two-quest briefing names both quests in the raid_plan format",
+    message: "Give me a briefing for Delivery from the Past and Bad Rep Evidence",
+    tools: { all: ["raid_plan"] },
+    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/, /Delivery from the Past/i, /Bad Rep Evidence/i], maxWords: 200 },
+  },
+  {
     id: "mode-unset",
     about: "With no mode set, the only reply is the mode question",
     message: "LEDX price?",

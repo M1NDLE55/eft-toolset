@@ -24,6 +24,8 @@ export const MAX_PARALLEL_TOOLS = 4;
 /** Sent last, and only on the forced text turn (rare), so a turn that ran out of tool rounds still answers; normal turns never carry it. */
 export const FINAL_TURN_NUDGE = "Tool rounds are used up. Answer the player now from the tool results above; if something is still missing, say what.";
 
+export type KnightReasoningEffort = "none" | "low" | "high" | "max";
+
 export interface KnightRunOptions {
   /** The chat so far, ending with the player's new message (system messages are ignored). */
   conversation: readonly ChatMessage[];
@@ -37,7 +39,8 @@ export interface KnightRunOptions {
   model?: string;
   providerOrder?: string[];
   temperature?: number;
-  reasoningEffort?: "none" | "low" | "medium" | "high";
+  /** OpenRouter's levels for DeepSeek V4.1 Flash; the model defaults to "high" when none is sent. */
+  reasoningEffort?: KnightReasoningEffort;
   maxIter?: number;
   maxTokens?: number;
   /** The static system message in place of KNIGHT_STATIC: for prompt evals only (tests/knight-eval.test.ts). */
@@ -75,6 +78,8 @@ export interface KnightMetrics {
   promptTokens: number;
   cachedTokens: number;
   completionTokens: number;
+  /** The part of completionTokens spent reasoning (0 with effort "none"). */
+  reasoningTokens: number;
   costUsd: number;
   llmCalls: number;
   providers: string[];
@@ -355,6 +360,16 @@ async function readStream(response: Response, emitter: DeltaEmitter | null): Pro
 const UNGROUNDED_TOOL_NUDGE =
   "Stop: you wrote Tarkov prices, stats, or trader levels from memory without calling a tool. Call the matching tool right now before answering.";
 
+/** A quest briefing request ("brief me", "briefing"), not "debrief" or "a brief summary". */
+export const BRIEFING_REQUEST = /\bbrief(?:\s+me|ing)\b/i;
+
+/**
+ * Sent when the player asked for a briefing and the model looked the quests up but went to answer
+ * without raid_plan: the briefing's format and link only come with raid_plan's result.
+ */
+export const BRIEFING_TOOL_NUDGE =
+  "Stop: the player asked for a quest briefing. Call raid_plan create now with the map and every requested quest (autoRoute:false unless a route was asked for), then reply from its result.";
+
 /** Heuristic: detects Tarkov stats/prices/trader levels emitted in a turn that called zero tools. */
 export function looksUngroundedWithoutTools(text: string): boolean {
   if (!text) return false;
@@ -442,7 +457,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   const conversation: ChatMessage[] = options.conversation.filter((message) => message.role !== "system");
   const turnMessages: ChatMessage[] = [];
   const toolCalls: KnightToolCall[] = [];
-  const metrics: KnightMetrics = { latencyMs: 0, ttftMs: null, promptTokens: 0, cachedTokens: 0, completionTokens: 0, costUsd: 0, llmCalls: 0, providers: [] };
+  const metrics: KnightMetrics = { latencyMs: 0, ttftMs: null, promptTokens: 0, cachedTokens: 0, completionTokens: 0, reasoningTokens: 0, costUsd: 0, llmCalls: 0, providers: [] };
   // A later briefing can replace lookups. Hold those cards and any following
   // cards in order until the answer starts, so discarded cards never flash.
   const deferred = new Set<KnightVisual>();
@@ -463,20 +478,28 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   let error: string | undefined;
   let ungroundedRetried = false;
   let refusalChecked = false;
-  let forceToolNext = false;
+  let nudgeNext: string | null = null;
+  const lastUser = lastUserMessage(conversation);
+  const briefingAsked = !!options.player.mode && !!lastUser && BRIEFING_REQUEST.test(lastUser);
+  let briefingNudged = false;
 
   for (let iter = 1; iter <= maxIter; iter++) {
     const last = iter === maxIter;
     const messages = buildMessages(options.player, [...conversation, ...turnMessages], options.staticPrompt);
     if (last && turnMessages.length) messages.push({ role: "system", content: FINAL_TURN_NUDGE });
-    const forceTool = !last && forceToolNext;
-    forceToolNext = false;
-    if (forceTool) messages.push({ role: "system", content: UNGROUNDED_TOOL_NUDGE });
+    const nudge = last ? null : nudgeNext;
+    nudgeNext = null;
+    const forceTool = nudge !== null;
+    if (nudge) messages.push({ role: "system", content: nudge });
     // Before any tool has run this turn, hold deltas briefly so an ungrounded memory reply can be
     // discarded and retried with tool_choice="required" without flashing hallucinated stats.
     const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
+    // A briefing request whose quests were looked up: hold the answer until raid_plan has run, so a
+    // briefing written without it can be discarded and retried.
+    const holdForBriefing =
+      !last && !forceTool && briefingAsked && !briefingNudged && toolCalls.some((call) => call.name === "quests") && !toolCalls.some((call) => call.name === "raid_plan");
     const held: string[] = [];
-    const stepEmitter = holdForGuard && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
+    const stepEmitter = (holdForGuard || holdForBriefing) && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
     // No mode, no tools: the only reply is the mode question (PLAYER_CONTEXT says so).
     const choice: "auto" | "none" | "required" = last || !options.player.mode ? "none" : forceTool ? "required" : "auto";
     let turn = await callModel(options, messages, choice, stepEmitter);
@@ -489,6 +512,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     if (turn.usage) {
       metrics.promptTokens += turn.usage.prompt_tokens ?? 0;
       metrics.completionTokens += turn.usage.completion_tokens ?? 0;
+      metrics.reasoningTokens += turn.usage.completion_tokens_details?.reasoning_tokens ?? 0;
       metrics.cachedTokens += turn.usage.prompt_tokens_details?.cached_tokens ?? 0;
       metrics.costUsd += typeof turn.usage.cost === "number" ? turn.usage.cost : 0;
     }
@@ -507,13 +531,17 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     calls = calls.slice(0, 10);
     if (!calls.length && holdForGuard && looksUngroundedWithoutTools(content)) {
       ungroundedRetried = true;
-      forceToolNext = true;
+      nudgeNext = UNGROUNDED_TOOL_NUDGE;
+      continue;
+    }
+    if (!calls.length && holdForBriefing) {
+      briefingNudged = true;
+      nudgeNext = BRIEFING_TOOL_NUDGE;
       continue;
     }
     if (!calls.length && holdForGuard && !refusalChecked && options.player.mode && looksLikeNoIntelReply(content)) {
       // A refusal of a name or lookup question: if it's a real item, glossary term, or wiki page, look it up.
       refusalChecked = true;
-      const lastUser = lastUserMessage(conversation);
       const lookup = lastUser ? await recoverRefusedLookup(session, lastUser, iter) : null;
       if (lookup) {
         turnMessages.push(lookup.call, lookup.result);
@@ -526,7 +554,6 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     }
     if (!calls.length && holdForGuard && !refusalChecked && options.player.mode && !looksLikeNoIntelReply(content)) {
       // Answered a definitional Tarkov question (jargon/lore/mechanic) from memory with zero tools: ground it.
-      const lastUser = lastUserMessage(conversation);
       const extracted = lastUser ? extractLookupSubject(lastUser) : null;
       if (extracted?.isQuestion) {
         refusalChecked = true;
