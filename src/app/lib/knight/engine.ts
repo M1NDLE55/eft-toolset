@@ -357,17 +357,17 @@ const UNGROUNDED_TOOL_NUDGE =
   "Stop: you wrote Tarkov prices, stats, or trader levels from memory without calling a tool. Call the matching tool right now before answering.";
 
 /**
- * A quest briefing request: "brief me/us/my squad", "briefing for/on ...", "give me a (raid) briefing".
- * Not a passing mention ("my last briefing missed..."), "debrief" or "a brief summary".
+ * A message that is only a quest briefing request: it starts with one ("brief me/us/my squad ...",
+ * "briefing for/on ...", "give me a (raid) briefing ...") and says nothing else. Anything more (a
+ * question, a second clause, "just ...", a "no"/"don't"/"skip") is not matched, so declines, passing
+ * mentions and mixed requests never qualify: the guard then leaves the reply alone, as before it.
  */
-export const BRIEFING_REQUEST =
-  /\bbrief\s+(?:me|us|my\s+\w+)\b|\bbriefings?\s+(?:for|on)\b|\b(?:give|send|get|make|want|need|run|prep|prepare)\s+(?:me\s+|us\s+)?(?:a\s+|an\s+|the\s+|my\s+|another\s+)?(?:\w+\s+)?briefings?\b/i;
-/**
- * "No briefing", "don't need another briefing", "skip the raid briefing": the player turned one down.
- * Only filler words and words naming the briefing may sit between, so "a no route briefing" or
- * "skip the route and brief me" still asks for one.
- */
-const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to|my|this|that|raid|quest|quests|full|whole|another|more)\s+){0,4}brief/i;
+const BRIEFING_REQUEST =
+  /^\s*(?:please\s+)?(?:brief\s+(?:me|us|my\s+\w+)|briefings?\s+(?:for|on)|(?:give|send|get|make|run|prep|prepare)\s+(?:me\s+|us\s+)?(?:a\s+|an\s+|the\s+|my\s+)?(?:\w+\s+)?briefings?)\b/i;
+const NOT_ONLY_A_REQUEST = /[?,;:]|\b(?:just|tell|what|which|how|why|when|where|also|instead|but|not|don['’]?t|do|no|skip|without|except|rather|list)\b/i;
+export const isBriefingRequest = (text: string) => BRIEFING_REQUEST.test(text) && !NOT_ONLY_A_REQUEST.test(text);
+/** A reply that asks or checks something (which quest, a typo, nothing found): a clarification, never a briefing to redo. */
+export const CLARIFYING_REPLY = /\?|\b(?:confirm|typo|did you mean|which (?:one|quest|map)|clarify|not found|no quest|(?:couldn|can)['’]?t find|unknown)\b/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer
@@ -488,7 +488,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
   let refusalChecked = false;
   let nudgeNext: string | null = null;
   const lastUser = lastUserMessage(conversation);
-  const briefingAsked = !!options.player.mode && !!lastUser && BRIEFING_REQUEST.test(lastUser) && !BRIEFING_DECLINED.test(lastUser);
+  const briefingAsked = !!options.player.mode && !!lastUser && isBriefingRequest(lastUser);
   let briefingNudged = false;
 
   for (let iter = 1; iter <= maxIter; iter++) {
@@ -550,8 +550,7 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
       nudgeNext = UNGROUNDED_TOOL_NUDGE;
       continue;
     }
-    // A reply that asks something (which quest? which map?) is a clarification, never a briefing to redo.
-    if (!calls.length && holdForBriefing && !content.includes("?")) {
+    if (!calls.length && holdForBriefing && !CLARIFYING_REPLY.test(content)) {
       briefingNudged = true;
       nudgeNext = BRIEFING_TOOL_NUDGE;
       continue;

@@ -30,7 +30,7 @@ import {
   type McpCaller,
 } from "@/app/lib/knight";
 import type { KnightVisual } from "@/app/lib/knight/api-types";
-import { BRIEFING_REQUEST, BRIEFING_TOOL_NUDGE, extractLookupSubject, upstreamErrorSummary } from "@/app/lib/knight/engine";
+import { BRIEFING_TOOL_NUDGE, CLARIFYING_REPLY, isBriefingRequest, extractLookupSubject, upstreamErrorSummary } from "@/app/lib/knight/engine";
 import { BOSS_ELSEWHERE_NOTE, BRIEFING_FORMAT, bossChancesForModel, GOONS_NOTE, isBusy, PENDING_NOTE } from "@/app/lib/knight/tools";
 import { MODE_NOT_SET } from "@/app/lib/knight/prompt";
 import { PLAN_COLORS } from "@/app/lib/maps/types";
@@ -609,12 +609,25 @@ describe("runKnight", () => {
       expect(requests, entry.message).toHaveLength(2);
       expect(deltas.join(""), entry.message).not.toBe("");
     }
-    expect(["brief me", "Briefing for Debut", "BRIEF ME", "brief us for Debut", "brief my squad", "briefings for Debut and Checking", "I want a raid briefing for Debut", "Give me a no route briefing for Debut"].every((text) => BRIEFING_REQUEST.test(text))).toBe(true);
-    expect(["debrief me", "a brief summary of Killa", "debriefing", "My previous briefing missed Debut's rewards"].some((text) => BRIEFING_REQUEST.test(text))).toBe(false);
+    expect(["brief me", "Briefing for Debut", "BRIEF ME", "Please brief us for Debut", "brief my squad", "briefings for Debut and Checking", "Give me a raid briefing for Debut.", "Brief me for Delivery from the Past and Bad Rep Evidence"].every(isBriefingRequest)).toBe(true);
+    expect(
+      [
+        "debrief me",
+        "a brief summary of Killa",
+        "My previous briefing for Debut missed the rewards. What are they?",
+        "Don't prepare a briefing for Debut, just list the objectives",
+        "I don't want a detailed briefing for Debut",
+        "Brief me on Customs extracts, and tell me Debut's rewards",
+        "Brief me for Debut but skip the rewards",
+        "No briefing please",
+      ].some(isBriefingRequest)
+    ).toBe(false);
+    expect(["Which quest did you mean?", "Please confirm whether Dbeut is a typo or a second quest.", "No quest called Dbeut."].every((text) => CLARIFYING_REPLY.test(text))).toBe(true);
+    expect(CLARIFYING_REPLY.test("**Debut, Customs.** Kill 5 Scavs. No keys, nothing to bring.")).toBe(false);
   });
 
-  it("still retries a briefing that asks for no route", async () => {
-    for (const message of ["Give me a no route briefing for Debut on Customs", "Without a route brief me for Debut", "Skip the route and brief me for Debut"]) {
+  it("retries plain briefing requests, and lets a declarative clarification stand", async () => {
+    for (const message of ["Give me a raid briefing for Debut.", "Briefing for Debut on Customs", "Please brief us for Debut"]) {
       const { fetchImpl, requests } = mockOpenRouterStream([
         { tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] },
         { content: "Debut: kill 5 Scavs." },
@@ -624,6 +637,9 @@ describe("runKnight", () => {
       await runKnight({ conversation: [{ role: "user", content: message }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: fetchImpl, onDelta: () => {} });
       expect(requests.map((request) => request.tool_choice), message).toEqual(["auto", "auto", "required", "auto"]);
     }
+    const confirm = mockOpenRouterStream([{ tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }] }, { content: "Please confirm whether Dbeut is a typo or a second quest." }], 0);
+    await runKnight({ conversation: [{ role: "user", content: "Brief me for Debut and Dbeut on Customs" }], player, mcp: mockMcp().mcp, apiKey: "t", fetch: confirm.fetchImpl, onDelta: () => {} });
+    expect(confirm.requests).toHaveLength(2);
   });
 
   it("retries a briefing at most once per turn, and never without a game mode", async () => {
