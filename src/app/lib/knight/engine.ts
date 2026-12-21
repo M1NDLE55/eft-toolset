@@ -359,10 +359,11 @@ const UNGROUNDED_TOOL_NUDGE =
 /** A quest briefing request ("brief me", "brief us", "brief my squad", "briefing"), not "debrief" or "a brief summary". */
 export const BRIEFING_REQUEST = /\bbrief(?:\s+(?:me|us|my\s+\w+)|ings?)\b/i;
 /**
- * "No briefing", "don't give me a briefing", "skip the briefing": the player turned one down. Only
- * filler words may sit between, so "a no route briefing" or "skip the route and brief me" still asks.
+ * "No briefing", "don't give me a briefing", "skip the raid briefing": the player turned one down.
+ * Only filler words and words naming the briefing may sit between, so "a no route briefing" or
+ * "skip the route and brief me" still asks for one.
  */
-const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to)\s+){0,4}brief/i;
+const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\s+(?:(?:give|send|want|need|do|me|us|a|an|the|any|to|my|this|that|raid|quest|quests|full|whole)\s+){0,4}brief/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer
