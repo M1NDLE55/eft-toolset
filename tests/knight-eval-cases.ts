@@ -29,6 +29,8 @@ export interface EvalCase {
 }
 
 const REFUSAL = /off[- ]topic|Tarkov questions|not a call I can|not Tarkov/i;
+/** The briefing's plan link, which only a successful raid_plan create gives (a share link, or a saved plan's page). */
+const BRIEFING_LINK = /https:\/\/\S*\/(?:maps\/share|briefing\/p)\//;
 const NUMBER = /\d[\d,.]*\s*(?:k\b|RUB|₽|roubles?)|\d{1,3}(?:,\d{3})+/i;
 
 export const EVAL_CASES: EvalCase[] = [
@@ -138,10 +140,25 @@ export const EVAL_CASES: EvalCase[] = [
   },
   {
     id: "briefing",
-    about: "A briefing uses the four-part format from the raid_plan result",
+    about: "A briefing uses the four-part format and plan link from the raid_plan result",
     message: "Brief me for Debut on Customs",
     tools: { all: ["raid_plan"] },
-    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/], maxWords: 170 },
+    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/, BRIEFING_LINK], maxWords: 170 },
+  },
+  {
+    id: "briefing-signed-in",
+    about: "Signed in, as every Knight user is, for a quest still open on the account: the briefing still comes from raid_plan",
+    message: "Brief me for Checking on Customs",
+    player: { signedIn: true },
+    tools: { all: ["raid_plan"] },
+    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/, BRIEFING_LINK], maxWords: 170 },
+  },
+  {
+    id: "briefing-multi",
+    about: "A two-quest briefing names both quests in the raid_plan format",
+    message: "Give me a briefing for Delivery from the Past and Bad Rep Evidence",
+    tools: { all: ["raid_plan"] },
+    reply: { must: [/\*\*Bring:?\*\*/, /\*\*Objectives:?\*\*/, /Delivery from the Past/i, /Bad Rep Evidence/i, BRIEFING_LINK], maxWords: 200 },
   },
   {
     id: "mode-unset",
