@@ -578,6 +578,9 @@ describe("runKnight", () => {
       // maxIter 3: the answer comes on the second call, and the third can't call tools, so a retry couldn't help.
       { message: "Brief me for Debut on Customs", replies: briefing("Debut"), maxIter: 3 },
       { message: "Brief me on my quest progress", replies: [{ tool_calls: [{ name: "quests", args: { action: "progress" } }] }, { content: "Level 22, 14 quests done." }] },
+      { message: "Don’t give me a briefing, just tell me Debut’s objectives", replies: briefing("Debut") },
+      // A search that finds nothing is still ok: only a quest fetched by name counts.
+      { message: "Brief me for Dbeut", replies: [{ tool_calls: [{ name: "quests", args: { action: "list", query: "Dbeut" } }] }, { content: "No quest called Dbeut. Which one?" }], mcp: overrideMcp({ list_quests: () => ({ quests: [], total: 0 }) }).mcp },
     ];
     for (const entry of cases) {
       const { fetchImpl, requests } = mockOpenRouterStream(entry.replies, 0);

@@ -359,7 +359,7 @@ const UNGROUNDED_TOOL_NUDGE =
 /** A quest briefing request ("brief me", "brief us", "brief my squad", "briefing"), not "debrief" or "a brief summary". */
 export const BRIEFING_REQUEST = /\bbrief(?:\s+(?:me|us|my\s+\w+)|ings?)\b/i;
 /** "No briefing", "don't brief me", "without a briefing": the player turned one down. */
-const BRIEFING_DECLINED = /\b(?:no|not|don'?t|do not|without|skip)\b(?:\s+\w+){0,3}?\s+brief/i;
+const BRIEFING_DECLINED = /\b(?:no|not|don['’]?t|do not|without|skip)\b(?:\s+\w+){0,3}?\s+brief/i;
 
 /**
  * Sent when the player asked for a briefing and the model looked the quests up but went to answer
@@ -494,15 +494,16 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     // Before any tool has run this turn, hold deltas briefly so an ungrounded memory reply can be
     // discarded and retried with tool_choice="required" without flashing hallucinated stats.
     const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
-    // A briefing request whose quests were found: hold the answer until raid_plan has run, so a
+    // A briefing request whose quest was fetched by name (a list can come back empty and still be
+    // ok, so it proves nothing): hold the answer until raid_plan has run, so a
     // briefing written without it can be discarded and retried. Only while the retry can still call
-    // a tool (the last iteration can't), and never after a failed lookup (the reply may be a question) or a progress read (not a quest).
+    // a tool (the last iteration can't), and never after a failed lookup (the reply may be a question).
     const holdForBriefing =
       iter < maxIter - 1 &&
       !forceTool &&
       briefingAsked &&
       !briefingNudged &&
-      toolCalls.some((call) => call.name === "quests" && call.status === "ok" && call.mcpTools.some((tool) => tool === "get_quest" || tool === "list_quests")) &&
+      toolCalls.some((call) => call.name === "quests" && call.status === "ok" && call.mcpTools.includes("get_quest")) &&
       !toolCalls.some((call) => call.name === "raid_plan");
     const held: string[] = [];
     const stepEmitter = (holdForGuard || holdForBriefing) && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
