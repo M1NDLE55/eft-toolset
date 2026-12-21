@@ -580,6 +580,12 @@ describe("runKnight", () => {
       { message: "Brief me on my quest progress", replies: [{ tool_calls: [{ name: "quests", args: { action: "progress" } }] }, { content: "Level 22, 14 quests done." }] },
       { message: "Don’t give me a briefing, just tell me Debut’s objectives", replies: briefing("Debut") },
       { message: "Skip the raid briefing, just tell me Debut's objectives", replies: briefing("Debut") },
+      // One quest found by name, the other searched for and not found: the reply asks which, so it stands.
+      {
+        message: "Brief me for Debut and Dbeut",
+        replies: [{ tool_calls: [{ name: "quests", args: { action: "get", quest: "Debut" } }, { name: "quests", args: { action: "list", query: "Dbeut" } }] }, { content: "Debut found. Which quest is Dbeut?" }],
+        mcp: overrideMcp({ list_quests: () => ({ quests: [], total: 0 }) }).mcp,
+      },
       // One of two quests not found: the reply asks which, so it stands.
       {
         message: "Brief me for Debut and Dbeut",

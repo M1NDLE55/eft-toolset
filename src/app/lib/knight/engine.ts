@@ -498,17 +498,18 @@ export async function runKnight(options: KnightRunOptions): Promise<KnightRunRes
     // Before any tool has run this turn, hold deltas briefly so an ungrounded memory reply can be
     // discarded and retried with tool_choice="required" without flashing hallucinated stats.
     const holdForGuard = !last && !ungroundedRetried && !forceTool && toolCalls.length === 0;
-    // A briefing request whose quest was fetched by name (a list can come back empty and still be
-    // ok, so it proves nothing): hold the answer until raid_plan has run, so a
-    // briefing written without it can be discarded and retried. Only while the retry can still call
-    // a tool (the last iteration can't), and never after any failed or ambiguous quest lookup (the reply may be a question about it).
+    // A briefing request where every quest lookup found its quest by name: hold the answer until
+    // raid_plan has run, so a briefing written without it can be discarded and retried. Any failed,
+    // ambiguous or list lookup (a list can come back empty and still be ok) leaves the reply alone, as
+    // it may ask which quest was meant. Only while the retry can still call a tool (the last can't).
+    const questLookups = toolCalls.filter((call) => call.name === "quests");
     const holdForBriefing =
       iter < maxIter - 1 &&
       !forceTool &&
       briefingAsked &&
       !briefingNudged &&
-      toolCalls.some((call) => call.name === "quests" && call.status === "ok" && call.mcpTools.includes("get_quest")) &&
-      !toolCalls.some((call) => call.name === "quests" && call.status !== "ok") &&
+      questLookups.length > 0 &&
+      questLookups.every((call) => call.status === "ok" && call.mcpTools.includes("get_quest")) &&
       !toolCalls.some((call) => call.name === "raid_plan");
     const held: string[] = [];
     const stepEmitter = (holdForGuard || holdForBriefing) && options.onDelta ? new DeltaEmitter(session.links, (chunk) => held.push(chunk)) : emitter;
