@@ -35,6 +35,9 @@ interface BaseMap {
   map: L.Map;
   tiles?: L.TileLayer;
   svg?: SVGSVGElement;
+  /** What it was made for: a change of either makes a new map and removes this one. */
+  config: MapConfig;
+  zoomPosition: L.ControlPosition;
 }
 
 interface LayerCache {
@@ -52,7 +55,11 @@ export function MapCanvas({
   zoomPosition = "bottomright",
   children,
 }: MapCanvasProps) {
-  const [base, setBase] = useState<BaseMap | null>(null);
+  const [made, setMade] = useState<BaseMap | null>(null);
+  // The map is made in the container's ref, and a new config (or zoom position) removes it there
+  // before the new one reaches this state: in that commit the state still holds the removed map,
+  // which has no panes left, so anything added to it throws. Until the new map arrives there is none.
+  const base = made && made.config === config && made.zoomPosition === zoomPosition ? made : null;
   const [baseReady, setBaseReady] = useState(false);
   const [baseError, setBaseError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
@@ -78,7 +85,7 @@ export function MapCanvas({
       map.fitBounds(bounds, { paddingTopLeft: [16, 56], paddingBottomRight: [16, 16] });
 
       let cancelled = false;
-      const next: BaseMap = { map };
+      const next: BaseMap = { map, config, zoomPosition };
       if (config.strategy === "tile" && config.tilePath) {
         next.tiles = createMapTileLayer(config, config.tilePath, { keepBuffer: 4 }).addTo(map);
         watchTiles(next.tiles, () => setBaseReady(true), () => setBaseError("The map tiles could not be loaded."));
@@ -103,13 +110,13 @@ export function MapCanvas({
       const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => map.invalidateSize({ pan: false }));
       resize?.observe(container);
 
-      setBase(next);
+      setMade(next);
       return () => {
         cancelled = true;
         resize?.disconnect();
         layerCache.current = null;
         map.remove();
-        setBase(null);
+        setMade(null);
         setBaseReady(false);
         setBaseError("");
       };
