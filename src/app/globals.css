@@ -49,6 +49,9 @@
   --color-accent-deep: #15130f;
   --color-on-accent: #000;
 
+  /* UN blue, for the UNTAR Control countdown (src/app/components/home/untar-countdown.tsx). */
+  --color-untar: #5b9bd5;
+
   /* shadcn/ui names, mapped onto the tokens above. */
   --color-background: var(--color-base);
   --color-foreground: var(--color-ink);
@@ -1000,5 +1003,31 @@ body:has(.knight-chat-shell) > footer {
 @media (max-width: 639px) {
   .knight-chat-shell {
     --content-zoom: 0.94;
+  }
+}
+
+/* The UNTAR Control countdown's checkpoint (src/app/components/home/untar-countdown.tsx). */
+.untar-road {
+  background: repeating-linear-gradient(90deg, var(--color-line-3) 0 14px, transparent 14px 28px);
+}
+.untar-barrier {
+  background: repeating-linear-gradient(115deg, var(--color-ink-bright) 0 8px, var(--color-untar) 8px 16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .untar-truck {
+    animation: untar-rumble 0.45s steps(2, jump-none) infinite alternate;
+  }
+  .untar-lamp {
+    animation: untar-blink 1.4s ease-in-out infinite;
+  }
+}
+@keyframes untar-rumble {
+  to {
+    transform: translateY(-1px);
+  }
+}
+@keyframes untar-blink {
+  50% {
+    opacity: 0.25;
   }
 }

@@ -21,6 +21,7 @@ import {
 import { GroupsPanel, MarketBoardPanels } from "@/app/components/item/market-panels";
 import { MapLinks } from "@/app/components/maps/map-picker";
 import { KnightStrip } from "./knight-strip";
+import { UntarCountdown } from "./untar-countdown";
 
 function HomeSearch({ autoFocus = false, placeholder = "Search any item" }: { autoFocus?: boolean; placeholder?: string }) {
   const router = useRouter();
@@ -138,6 +139,7 @@ export function HomeScreen() {
     <main className="flex flex-1 flex-col items-center px-4 pb-12">
       <h1 className="sr-only">EFT Toolset: Escape from Tarkov flea market prices, interactive maps and gun builder</h1>
       <div className="flex w-full max-w-(--page-width) flex-col gap-4 pt-6">
+        <UntarCountdown />
         <Layout />
         <ToolLinks />
         <div className="flex w-full justify-end">
