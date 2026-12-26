@@ -27,3 +27,24 @@ export const BRIEFING_DESCRIPTION =
 export function mapPageTitle(mapName: string) {
   return `Tarkov ${mapName} Map: Extracts, Spawns & Keys`;
 }
+
+/** A map with no drawing yet: what its page does have. */
+export function undrawnMapTitle(mapName: string) {
+  return `Tarkov ${mapName}: Bosses, Players & Raid Time`;
+}
+
+export function undrawnMapDescription(
+  mapName: string,
+  details: { players: string | null; raidDuration: number | null },
+  bosses: readonly string[]
+) {
+  const facts = [
+    details.players ? `${details.players} players` : null,
+    details.raidDuration ? `${details.raidDuration}-minute raids` : null,
+  ].filter(Boolean);
+  return (
+    `${mapName} in Escape from Tarkov${facts.length ? `: ${facts.join(" and ")}` : ""}.` +
+    (bosses.length ? ` Bosses: ${bosses.slice(0, 3).join(", ")}.` : "") +
+    " No drawn map yet, so its extracts and spawns aren't shown."
+  );
+}

@@ -636,6 +636,15 @@ describe("Tarkov JSON adapter", () => {
     expect(readableMobName("Reshala")).toBe("Reshala");
     expect(readableMobName("AF")).toBe("AF");
     expect(readableMobName("Infected Tagilla")).toBe("Infected Tagilla");
+    // Season 2's mobs, until tarkov.dev translates them: only the untranslated text is replaced.
+    expect(readableMobName("bossPovadyr")).toBe("Povodyr");
+    expect(readableMobName("bossPovadyr Guard")).toBe("Povodyr Guard");
+    expect(readableMobName("bossPovadyrPhantom Guard")).toBe("Povodyr Phantom Guard");
+    expect(readableMobName("untarPatrolman")).toBe("UNTAR Patrolman");
+    expect(readableMobName("untarQRF")).toBe("UNTAR QRF");
+    expect(readableMobName("untarSecurity")).toBe("UNTAR Security");
+    expect(readableMobName("untarSniper")).toBe("UNTAR Sniper");
+    expect(readableMobName("Povadyr")).toBe("Povadyr");
   });
 
   it("ranks flea movers and sell value per slot for the market board", async () => {

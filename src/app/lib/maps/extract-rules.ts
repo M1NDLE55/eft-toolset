@@ -5,6 +5,8 @@ import { nameWords } from "@/app/lib/search/name-match";
 // known ones are curated here by map key and the extract's English name (as tarkov.dev spells it;
 // tests check every name against the bundled data). Anything else is read from its data: an item
 // to hand over, a switch named after it, or "(Flare)" / "(Co-op)" / "V-Ex" in its name.
+// Season 2 (December 2026) renamed some extracts; a rule follows its extract by tarkov.dev's id and
+// position, so the old name is noted beside the new one.
 
 export type Availability = "always" | "chance" | "conditional";
 export type Requirement = "flare" | "key" | "paid" | "power" | "coop" | "item" | "no_backpack" | "paracord" | "transit";
@@ -33,7 +35,8 @@ const key = (note: string): ExtractRule => ({ availability: "conditional", requi
 /** Curated PMC and shared extracts, by map key and extract name. */
 export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   customs: {
-    Crossroads: always,
+    // Was Crossroads.
+    "UN Checkpoint": always,
     "Trailer Park": always,
     "ZB-1011": always,
     "RUAF Roadblock": chance,
@@ -47,8 +50,9 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   },
   woods: {
     Outskirts: always,
-    "UN Roadblock": always,
-    "Northern UN Roadblock": always,
+    // Were UN Roadblock and Northern UN Roadblock.
+    "UN Roadblock South": always,
+    "UN Roadblock North": always,
     "ZB-014": key("Needs the ZB-014 key."),
     "Power Line Passage (Flare)": flare,
     "Friendship Bridge (Co-Op)": coop,
@@ -57,7 +61,8 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   },
   shoreline: {
     Tunnel: always,
-    "Road to Customs": always,
+    // Was Road to Customs.
+    "UN Checkpoint": always,
     "Pier Boat": chance,
     "Road to North V-Ex": paid,
     "Mountain Bunker": item("Hand over the code-word note."),
@@ -74,7 +79,8 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "Exit to Woods": item("Hand over the minefield map."),
   },
   interchange: {
-    "Emercom Checkpoint": always,
+    // Was Emercom Checkpoint.
+    "UN Checkpoint": always,
     "Railway Exfil": always,
     "Power Station V-Ex": paid,
     "Saferoom Exfil": { availability: "conditional", requires: ["power", "key"], note: "Power on and the saferoom unlocked." },

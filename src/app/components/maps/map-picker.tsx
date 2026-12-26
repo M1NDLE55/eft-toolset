@@ -3,6 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import { Check } from "lucide-react";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 import type { MapConfig } from "@/app/lib/maps/types";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
 import { useQuestSummary } from "@/app/lib/quests/summary";
@@ -91,6 +92,15 @@ export function MapLinks({ plans }: { plans: readonly { mapKey: string }[] }) {
             </li>
           );
         })}
+        {/* Maps with raid data but no drawing yet: their page lists the data, and there's nothing to brief on. */}
+        {undrawnMaps.map((map) => (
+          <li key={map.key} className="flex flex-col border border-line bg-panel">
+            <Link href={`/maps/${map.key}`} className={mapCardClass}>
+              <span className="text-sm font-bold text-ink-strong">{map.name}</span>
+              <span className="text-2xs text-ink-muted">No drawn map yet · bosses &amp; raid details</span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );

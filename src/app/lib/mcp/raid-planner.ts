@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { getQuestDetail, getQuestList, TarkovUpstreamError } from "@/app/lib/api/tarkov-server";
 import { planRun, type RunPlan, type RunQuestTarget, type RunResult } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { findUndrawnMap, undrawnMaps } from "@/app/lib/maps/undrawn";
 import { getFloorStack } from "@/app/lib/maps/floors";
 import { getLayerGroups } from "@/app/lib/maps/layer-options";
 import { describePlanProblem } from "@/app/lib/maps/plan-validation";
@@ -502,12 +503,15 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
     "list_maps",
     { inputSchema: {}, outputSchema: listMapsOutput, annotations: { openWorldHint: false } },
     async () => ({
-      maps: mapConfigs.map((config) => ({
-        key: config.key,
-        name: config.name,
-        levels: getFloorStack(config).map((floor) => floor.name),
-        url: `${context.origin}/maps/${config.key}`,
-      })),
+      maps: [
+        ...mapConfigs.map((config) => ({
+          key: config.key,
+          name: config.name,
+          levels: getFloorStack(config).map((floor) => floor.name),
+          url: `${context.origin}/maps/${config.key}`,
+        })),
+        ...undrawnMaps.map((map) => ({ key: map.key, name: map.name, levels: [], url: `${context.origin}/maps/${map.key}`, drawnMap: false })),
+      ],
     })
   );
 
@@ -547,7 +551,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
       },
     },
     async (query, { read, noteSubject }) => {
-      noteSubject({ kind: "map", id: resolveMap(query.map).key });
+      noteSubject({ kind: "map", id: findUndrawnMap(query.map)?.key ?? resolveMap(query.map).key });
       return describeMap(context, read, query);
     }
   );

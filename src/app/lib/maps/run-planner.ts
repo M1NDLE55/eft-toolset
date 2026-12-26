@@ -394,7 +394,7 @@ function endLabel(context: Context, point: GamePoint) {
   return near ? near.landmark.name : sideOf(context.details, point, context.config);
 }
 
-/** Landmark names near a spawn end, for side notes: "Big Red / Crossroads". */
+/** Landmark names near a spawn end, for side notes: "Big Red / UN Checkpoint". */
 function endDescription(context: Pick<Context, "axes" | "landmarks">, side: Side) {
   const end = context.axes?.ends.find((entry) => entry.side === side);
   if (!end) return side;

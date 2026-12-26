@@ -15,6 +15,7 @@ import { extractAvailability } from "@/app/lib/maps/extract-rules";
 import { lootClusters, resolveLootTypes } from "@/app/lib/maps/loot-classes";
 import { mapCompass, stashSummary } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { findUndrawnMap, undrawnMaps, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapBoss, MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";
@@ -79,8 +80,20 @@ const BOSS_ALIASES: Record<string, readonly string[]> = {
   kollontay: ["Kolontay"],
 };
 
+/** Other spellings of a word of a boss's name: tarkov.dev's ids spell Povodyr "Povadyr". */
+const BOSS_SPELLINGS: Record<string, string> = {
+  povadyr: "povodyr",
+};
+
 function bossKey(value: string) {
-  return normalizeText(value).replace(/['’]/g, "").replace(/^the\s+/, "").replace(/\s+/g, " ").trim();
+  return normalizeText(value)
+    .replace(/['’]/g, "")
+    .replace(/^the\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .map((word) => BOSS_SPELLINGS[word] ?? word)
+    .join(" ");
 }
 
 /** A spawn row's named escorts: ["Big Pipe", "Birdeye"] for the Goons' Knight, none for Icebreaker's. */
@@ -131,11 +144,12 @@ function bossRows(details: MapDetails | null | undefined): MapBoss[] {
   return (details?.bosses ?? []).filter((boss) => !isAiPmc(boss));
 }
 
-/** The maps get_map_details can read: every drawn map and the variants that share one's layout. */
+/** The maps get_map_details can read: every drawn map, the variants that share one's layout, and maps with no drawing yet. */
 function mapSources() {
   return [
     ...mapConfigs.map((config) => ({ key: config.key, name: config.name, page: config.key })),
     ...MAP_VARIANTS.map((variant) => ({ key: variant.key, name: variant.name, page: variant.base })),
+    ...undrawnMaps.map((map) => ({ key: map.key, name: map.name, page: map.key })),
   ];
 }
 
@@ -293,8 +307,11 @@ function spawnTime(boss: MapBoss, raidMinutes: number | null) {
   return seconds < limit ? seconds : null;
 }
 
-/** Boss spawns, merging identical entries, with coordinates for the locations the map has spawn points for. */
-function describeBosses(config: MapConfig, details: MapDetails, only?: string) {
+/**
+ * Boss spawns, merging identical entries, with coordinates for the locations the map has spawn points
+ * for. A map with no drawing (config null) has no levels or place names to give, so its locations are left out.
+ */
+function describeBosses(config: MapConfig | null, details: MapDetails, only?: string) {
   // A zone's boss spawn points place its bosses best; its other spawn points stand in otherwise.
   const zonePoints = new Map<string, GamePoint[]>();
   const bossPoints = new Map<string, GamePoint[]>();
@@ -310,12 +327,12 @@ function describeBosses(config: MapConfig, details: MapDetails, only?: string) {
     return {
       name: boss.name,
       spawnChance: boss.spawnChance,
-      locations: boss.locations.map((location) => {
+      locations: (config ? boss.locations : []).map((location) => {
         const points = bossPoints.get(location.zone) ?? zonePoints.get(location.zone);
         return {
           name: zoneLabel(location.zone, location.name),
           chance: location.chance,
-          ...(points ? { ...roughPosition(config, centreOf(points)), level: levelsOf(config, points) } : {}),
+          ...(points && config ? { ...roughPosition(config, centreOf(points)), level: levelsOf(config, points) } : {}),
         };
       }),
       ...(boss.escorts ? { escorts: boss.escorts } : {}),
@@ -353,6 +370,61 @@ function bossesByZone(details: MapDetails) {
   return byZone;
 }
 
+type BossSearch = { bossElsewhere?: Awaited<ReturnType<typeof bossElsewhere>>; mapBosses?: { name: string; spawnChance: number }[]; note: string };
+
+/** With a boss asked for: where else it spawns, or where it does when it isn't on this map, and the bosses that are. */
+async function searchBoss(
+  context: ToolContext,
+  read: Read,
+  gameMode: GameMode,
+  details: MapDetails,
+  name: string,
+  dataKey: string,
+  bossQuery: string,
+  found: boolean
+): Promise<BossSearch> {
+  // A boss that doesn't spawn here: where it does, from the data, so nobody guesses from memory.
+  if (!found) {
+    const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, dataKey);
+    const names = [...new Set(elsewhere.map((row) => row.bossName))];
+    const label = names.length === 1 ? names[0] : bossQuery;
+    // The bosses that do spawn here, with their real chances, so the answer needn't guess them.
+    // One entry per boss, at its best chance, as bossElsewhere gives them.
+    const mapBosses: { name: string; spawnChance: number }[] = [];
+    for (const row of bossRows(details)) {
+      const existing = mapBosses.find((entry) => entry.name === row.name);
+      if (existing) existing.spawnChance = Math.max(existing.spawnChance, row.spawnChance);
+      else mapBosses.push({ name: row.name, spawnChance: row.spawnChance });
+    }
+    const here = mapBosses.length
+      ? ` Bosses on ${name}: ${mapBosses.map((row) => `${row.name} ${percent(row.spawnChance)}`).join(", ")} (mapBosses; quote only these).`
+      : ` No bosses spawn on ${name}.`;
+    return {
+      bossElsewhere: elsewhere,
+      mapBosses: mapBosses.slice(0, MAX_BOSSES),
+      note:
+        (elsewhere.length
+          ? `${label} does not spawn on ${name}. Found on: ${elsewhere
+              .map((row) => `${row.mapName} (${names.length > 1 ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`)
+              .join(", ")}.`
+          : `No boss named "${bossQuery}" spawns on ${name} or any other map in ${gameMode} mode.`) + here,
+    };
+  }
+  // Found by an escort's name or an alias: say whose group it is.
+  const names = [...new Set(bossRows(details).filter((boss) => rowMatches(boss, bossQuery)).map((row) => row.name))];
+  const matched = names.some((bossName) => bossKey(bossName) === bossKey(bossQuery)) ? "" : `"${bossQuery}" matched ${names.join(", ")} on ${name}. `;
+  // The other maps too, at this mode's chances, so "where do the Goons spawn" takes one call.
+  const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, dataKey);
+  return {
+    bossElsewhere: elsewhere,
+    note:
+      matched +
+      (elsewhere.length
+        ? `Also on: ${elsewhere.map((row) => `${row.mapName} (${names.length > 1 || row.bossName !== names[0] ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`).join(", ")}.`
+        : `No other map has ${names.join(", ")} in ${gameMode} mode.`),
+  };
+}
+
 export async function describeMap(
   context: ToolContext,
   read: Read,
@@ -369,6 +441,8 @@ export async function describeMap(
     gameMode,
   }: MapQuery
 ) {
+  const undrawn = findUndrawnMap(map);
+  if (undrawn) return describeUndrawnMap(context, read, undrawn, { sections, boss, gameMode });
   const { config, dataKey, name, variant } = resolveMapData(map);
   const loaded = await read(() => getMapDetails(gameMode, dataKey));
   if (!loaded) throw new InputError(`tarkov.dev has no data for ${name} in ${gameMode} mode.`);
@@ -382,48 +456,7 @@ export async function describeMap(
   const bossQuery = boss?.trim() || undefined;
   if (bossQuery) wanted.add("bosses");
   const bosses = wanted.has("bosses") ? describeBosses(config, details, bossQuery) : undefined;
-  // A boss that doesn't spawn here: where it does, from the data, so nobody guesses from memory.
-  let bossSearch: { bossElsewhere?: Awaited<ReturnType<typeof bossElsewhere>>; mapBosses?: { name: string; spawnChance: number }[]; note: string } | null = null;
-  if (bossQuery && bosses && bosses.length === 0) {
-    const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, dataKey);
-    const names = [...new Set(elsewhere.map((row) => row.bossName))];
-    const label = names.length === 1 ? names[0] : bossQuery;
-    // The bosses that do spawn here, with their real chances, so the answer needn't guess them.
-    // One entry per boss, at its best chance, as bossElsewhere gives them.
-    const mapBosses: { name: string; spawnChance: number }[] = [];
-    for (const row of bossRows(details)) {
-      const existing = mapBosses.find((entry) => entry.name === row.name);
-      if (existing) existing.spawnChance = Math.max(existing.spawnChance, row.spawnChance);
-      else mapBosses.push({ name: row.name, spawnChance: row.spawnChance });
-    }
-    const here = mapBosses.length
-      ? ` Bosses on ${name}: ${mapBosses.map((row) => `${row.name} ${percent(row.spawnChance)}`).join(", ")} (mapBosses; quote only these).`
-      : ` No bosses spawn on ${name}.`;
-    bossSearch = {
-      bossElsewhere: elsewhere,
-      mapBosses: mapBosses.slice(0, MAX_BOSSES),
-      note:
-        (elsewhere.length
-          ? `${label} does not spawn on ${name}. Found on: ${elsewhere
-              .map((row) => `${row.mapName} (${names.length > 1 ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`)
-              .join(", ")}.`
-          : `No boss named "${bossQuery}" spawns on ${name} or any other map in ${gameMode} mode.`) + here,
-    };
-  } else if (bossQuery && bosses?.length) {
-    // Found by an escort's name or an alias: say whose group it is.
-    const names = [...new Set(bosses.map((row) => row.name))];
-    const matched = names.some((bossName) => bossKey(bossName) === bossKey(bossQuery)) ? "" : `"${bossQuery}" matched ${names.join(", ")} on ${name}. `;
-    // The other maps too, at this mode's chances, so "where do the Goons spawn" takes one call.
-    const elsewhere = await bossElsewhere(context, read, gameMode, bossQuery, dataKey);
-    bossSearch = {
-      bossElsewhere: elsewhere,
-      note:
-        matched +
-        (elsewhere.length
-          ? `Also on: ${elsewhere.map((row) => `${row.mapName} (${names.length > 1 || row.bossName !== names[0] ? `${row.bossName} ` : ""}${percent(row.spawnChance)})`).join(", ")}.`
-          : `No other map has ${names.join(", ")} in ${gameMode} mode.`),
-    };
-  }
+  const bossSearch = bosses && bossQuery ? await searchBoss(context, read, gameMode, details, name, dataKey, bossQuery, bosses.length > 0) : null;
 
   const listed = (["spawns", "locks", "lootContainers"] as const).filter((section) => wanted.has(section));
   const rowsPerSection = Math.floor(MAX_LISTED_ROWS / Math.max(1, listed.length));
@@ -557,6 +590,46 @@ export async function describeMap(
           ...(lootContainerTypes.length ? { lootClusters: filteredClusters(details, lootContainerTypes) } : {}),
         }
       : {}),
+  };
+}
+
+/**
+ * A map with raid data but no drawing yet (End of the Line): its facts and bosses, and nothing that
+ * needs a position on a map. tarkov.dev has no extracts, locks or loot for it, and its zone ids are
+ * no place names, so none are made up.
+ */
+async function describeUndrawnMap(
+  context: ToolContext,
+  read: Read,
+  map: UndrawnMap,
+  { sections, boss, gameMode }: Pick<MapQuery, "sections" | "boss" | "gameMode">
+) {
+  const details = await read(() => getMapDetails(gameMode, map.key));
+  if (!details) throw new InputError(`tarkov.dev has no data for ${map.name} in ${gameMode} mode.`);
+  const bossQuery = boss?.trim() || undefined;
+  const wantsBosses = Boolean(bossQuery) || (sections ?? DEFAULT_SECTIONS).includes("bosses");
+  const bosses = wantsBosses ? describeBosses(null, details, bossQuery) : undefined;
+  const bossSearch = bosses && bossQuery ? await searchBoss(context, read, gameMode, details, map.name, map.key, bossQuery, bosses.length > 0) : null;
+  const accessKeys = (details.accessKeys ?? []).map((key) => ({
+    name: key.name,
+    url: key.normalizedName ? `${context.origin}/item/${key.normalizedName}` : null,
+  }));
+  const drawnNote = `${map.name} has no drawn map yet: tarkov.dev lists its raid details and bosses, but no map drawing, extracts, transits, locks or loot, and no names for its spawn zones. Plans can't be drawn on it.`;
+  return {
+    gameMode,
+    key: map.key,
+    name: map.name,
+    url: `${context.origin}/maps/${map.key}`,
+    drawnMap: false,
+    players: details.players,
+    raidDurationMinutes: details.raidDuration,
+    levels: [],
+    layers: [],
+    ...(accessKeys.length ? { accessKeys } : {}),
+    ...(details.wiki ? { wiki: details.wiki } : {}),
+    ...(bosses ? { bosses } : {}),
+    ...(bossSearch ?? {}),
+    note: bossSearch ? `${bossSearch.note} ${drawnNote}` : drawnNote,
   };
 }
 

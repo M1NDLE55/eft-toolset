@@ -4,8 +4,8 @@ import type { GamePoint, MapConfig } from "./types";
 
 // Compass directions on a map. tarkov.dev gives each map coordinateToCardinalRotation, the turn
 // from game coordinates to the compass: north = x·sin(r) + z·cos(r), east = x·cos(r) − z·sin(r).
-// On Customs (180) game −z is north and −x is east, so Crossroads is east and ZB-1011 west, as the
-// in-game compass has it. The map is drawn with config.coordinateRotation the same way, so the two
+// On Customs (180) game −z is north and −x is east, so UN Checkpoint (Crossroads before Season 2)
+// is east and ZB-1011 west, as the in-game compass has it. The map is drawn with config.coordinateRotation the same way, so the two
 // differ only where the drawn map isn't north-up (Reserve).
 
 const BEARINGS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;

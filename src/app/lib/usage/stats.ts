@@ -1,4 +1,5 @@
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 import { getItemCatalog } from "@/app/lib/api/tarkov-server";
 import { featureLabel, UNSEEN_PAGE_ERROR_KINDS, USAGE_DATASET } from "./catalog";
 import { accountTotals } from "./accounts";
@@ -82,7 +83,7 @@ interface Names {
 }
 
 async function names(): Promise<Names> {
-  const maps = new Map(mapConfigs.map((config) => [config.key, config.name]));
+  const maps = new Map([...mapConfigs, ...undrawnMaps].map((map) => [map.key, map.name]));
   let items = new Map<string, string>();
   try {
     items = new Map((await getItemCatalog("regular")).map(([id, name]) => [id, name]));

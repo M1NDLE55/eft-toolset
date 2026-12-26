@@ -85,6 +85,21 @@ function briefingFixtures() {
     { mob: "sectantPriest", spawnChance: 0.08, spawnLocations: [{ name: "BotZone", chance: 1 }], escorts: [one("sectantWarrior", 3)] },
   ]);
   maps.maps.gz21 = plainMap("ground-zero-21", [{ mob: "sectantPriest", spawnChance: 0.02, spawnLocations: [{ name: "ZoneSandbox", chance: 1 }] }]);
+  // Season 2's End of the Line as tarkov.dev first published it: raid data and bosses, no drawing,
+  // extracts or place names, and its mobs untranslated.
+  maps.maps.endOfTheLine = plainMap(
+    "end-of-the-line",
+    [
+      { mob: "bossPovadyr", spawnChance: 1, spawnLocations: [{ name: "BotZoneUpper", chance: 1 }], escorts: [one("followerPovadyr", 2), one("followerPovadyrPhantom", 5)], spawnTime: 3 },
+      { mob: "followerPovadyr", spawnChance: 1, spawnLocations: [{ name: "BotZoneEol_spawn2", chance: 1 }], escorts: [one("followerPovadyr", 2)], spawnTime: 9999 },
+    ],
+    {
+      players: "4-8",
+      accessKeys: ["weapon"],
+      wiki: "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
+      spawns: [bossSpawn("BotZoneUpper", 10, 5, 20), bossSpawn("BotZoneEol_spawn2", -40, 2, 60)],
+    }
+  );
   Object.assign(maps.mobs, {
     bossKilla: { id: "bossKilla", name: "Killa" },
     bossKnight: { id: "bossKnight", name: "Knight" },
@@ -97,6 +112,9 @@ function briefingFixtures() {
     pmcBEAR: { id: "pmcBEAR", name: "BEAR" },
     sectantPriest: { id: "sectantPriest", name: "sectantPriest" },
     sectantWarrior: { id: "sectantWarrior", name: "sectantWarrior" },
+    bossPovadyr: { id: "bossPovadyr", name: "bossPovadyr" },
+    followerPovadyr: { id: "followerPovadyr", name: "followerPovadyr" },
+    followerPovadyrPhantom: { id: "followerPovadyrPhantom", name: "followerPovadyrPhantom" },
   });
   Object.assign(fixtures.maps_en.data, {
     ZoneTagilla: "Tagilla",
@@ -110,6 +128,10 @@ function briefingFixtures() {
     bossKillaAgro: "Vengeful Killa",
     sectantPriest: "Cultist Priest",
     sectantWarrior: "Cultist Warrior",
+    BotZoneUpper: "Upper",
+    BotZoneEol_spawn2: "Eol_spawn2",
+    followerPovadyr: "bossPovadyr Guard",
+    followerPovadyrPhantom: "bossPovadyrPhantom Guard",
   });
   return fixtures;
 }
@@ -430,5 +452,73 @@ describe("get_map_details boss filter", () => {
     expect(bossMatches("Knight", "Birdeye", [])).toBe(false);
     expect(bossMatches("Knight", "Goons", [])).toBe(false);
     expect(bossMatches("Knight", "Goons", ["Big Pipe", "Birdeye"])).toBe(true);
+  });
+});
+
+describe("a map with no drawing yet", () => {
+  it("gives End of the Line's raid details and bosses by name, with no places or levels", async () => {
+    const knight = await agent("knight");
+    type Row = { name: string; spawnChance: number; locations: unknown[]; escorts?: number; escortNames?: string[]; spawnTimeSeconds?: number };
+    const map = await knight.call<{
+      key: string; name: string; url: string; drawnMap: boolean; players: string; raidDurationMinutes: number; levels: string[]; layers: unknown[];
+      accessKeys: { name: string; url: string | null }[]; wiki: string; bosses: Row[]; note: string; extracts?: unknown; spawnZones?: unknown;
+    }>("get_map_details", { map: "End of the Line" });
+    expect(map).toMatchObject({
+      key: "end-of-the-line",
+      name: "End of the Line",
+      url: "http://localhost/maps/end-of-the-line",
+      drawnMap: false,
+      players: "4-8",
+      raidDurationMinutes: 40,
+      levels: [],
+      layers: [],
+      accessKeys: [{ name: "Test Rifle", url: "http://localhost/item/test-rifle" }],
+      wiki: "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
+    });
+    expect(map.extracts).toBeUndefined();
+    expect(map.spawnZones).toBeUndefined();
+    expect(map.note).toMatch(/no drawn map yet/);
+    // Readable names stand in for the untranslated ids; zone ids are no place names, so none are given.
+    expect(map.bosses).toEqual([
+      expect.objectContaining({ name: "Povodyr", spawnChance: 1, locations: [], escorts: 7, escortNames: ["Povodyr Guard", "Povodyr Phantom Guard"], spawnTimeSeconds: 3 }),
+      expect.objectContaining({ name: "Povodyr Guard", locations: [], escorts: 2 }),
+    ]);
+    // 9999 s is a placeholder, not a spawn time.
+    expect(map.bosses[1].spawnTimeSeconds).toBeUndefined();
+
+    for (const reference of ["end-of-the-line", "end of line", "EOL"]) {
+      expect((await knight.call<{ key: string }>("get_map_details", { map: reference })).key, reference).toBe("end-of-the-line");
+    }
+  });
+
+  it("finds Povodyr from another map by either spelling, and lists the map", async () => {
+    const knight = await agent("knight");
+    for (const boss of ["Povodyr", "povadyr"]) {
+      const customs = await knight.call<{ bossElsewhere: { map: string; url: string; bossName: string }[] }>("get_map_details", { map: "customs", boss });
+      expect(customs.bossElsewhere, boss).toEqual(
+        expect.arrayContaining([expect.objectContaining({ map: "end-of-the-line", url: "http://localhost/maps/end-of-the-line", bossName: "Povodyr" })])
+      );
+    }
+    const here = await knight.call<{ bosses: { name: string }[]; note: string }>("get_map_details", { map: "end of the line", boss: "Povadyr" });
+    expect(here.bosses.map((row) => row.name)).toContain("Povodyr");
+    expect(here.note).toMatch(/no drawn map yet/);
+
+    const { maps } = await knight.call<{ maps: { key: string; levels: string[]; drawnMap?: boolean }[] }>("list_maps");
+    expect(maps.find((map) => map.key === "end-of-the-line")).toEqual({ key: "end-of-the-line", name: "End of the Line", levels: [], url: "http://localhost/maps/end-of-the-line", drawnMap: false });
+    expect(maps.find((map) => map.key === "customs")?.drawnMap).toBeUndefined();
+  });
+
+  it("says plainly that a plan can't be drawn on it", async () => {
+    const knight = await agent("knight");
+    const refused = await knight.fail("create_raid_plan", { map: "End of the Line", route: [{ x: 0, z: 0 }, { x: 10, z: 10 }] });
+    expect(refused.message).toMatch(/End of the Line has no drawn map yet/);
+    expect(refused.error?.code).toBe("invalid_input");
+  });
+
+  it("matches the boss's two spellings", () => {
+    expect(bossMatches("Povodyr", "Povadyr")).toBe(true);
+    expect(bossMatches("Povodyr", "povodyr")).toBe(true);
+    expect(bossMatches("Povodyr Guard", "Povadyr")).toBe(true);
+    expect(bossMatches("Killa", "Povadyr")).toBe(false);
   });
 });
