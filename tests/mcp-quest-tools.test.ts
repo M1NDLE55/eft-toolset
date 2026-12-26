@@ -357,6 +357,7 @@ describe("quest references in progress and raid briefings", () => {
     ["bk2", "The Bunker - Part 2"],
     ["st", "Stick to It"],
     ["sw", "Stick in the Wheel"],
+    ["p226", "Gunsmith - P226R"],
   ].map(([id, name]) => ({ id, name, slug: id, trader: "Skier", maps: [], faction: null, requires: [] }));
   const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
@@ -373,6 +374,14 @@ describe("quest references in progress and raid briefings", () => {
     { input: "Shortage quest", id: "sh", approximate: true },
     { input: "the Bunker quest", id: "bk", approximate: true },
     { input: "the Stick to It quest", id: "st", approximate: true },
+    // A part number is only ever a part number: "P226R" is a pistol, not "Part 226R".
+    { input: "Gunsmith - P226R", id: "p226", approximate: false },
+    { input: "Gunsmith P226R", id: "p226", approximate: false },
+    { input: "P226R", id: "p226", approximate: true },
+    { input: "Gunsmith P226", id: "p226", approximate: true },
+    { input: "Gunsmith Part 2", id: "g2", approximate: true },
+    { input: "Gunsmith Pt 2", id: "g2", approximate: true },
+    { input: "Chemical P2", id: "c2", approximate: false },
   ])("resolves $input to $id in both tools", ({ input, id, approximate }) => {
     expect(resolveQuest(list, input)?.id).toBe(id);
     const result = matchQuest(rows, input);
@@ -387,6 +396,11 @@ describe("quest references in progress and raid briefings", () => {
   it("refuses to guess which part the player meant", () => {
     expect(() => resolveQuest(list, "Chemical")).toThrow(/Several quests/);
     expect(matchQuest(rows, "Chemical")).toMatch(/matches several quests/);
+  });
+
+  it("refuses a part number no quest has", () => {
+    expect(resolveQuest(list, "Gunsmith Part 22")).toBeNull();
+    expect(matchQuest(rows, "Gunsmith Part 22")).toMatch(/No quest matches/);
   });
 
   it("still refuses a name that filler words leave ambiguous", () => {
