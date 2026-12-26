@@ -40,6 +40,7 @@ import {
   chargeSharedKnight,
   displayId,
   DurablePendingActionStore,
+  fleaUnlockLevel,
   inProcessMcp,
   knightApiKey,
   knightLimits,
@@ -278,9 +279,9 @@ async function runTurn(input: TurnInput) {
   try {
     const mcp = inProcessMcp(request, userId);
     const store = new DurablePendingActionStore(user, userId);
-    const [stored, player] = await Promise.all([user.knightThread(), readPlayer(env, userId, gameMode)]);
+    const [stored, player, fleaLevel] = await Promise.all([user.knightThread(), readPlayer(env, userId, gameMode), fleaUnlockLevel(gameMode)]);
     // After KNIGHT_IDLE_RESET_MS without a turn, the model starts from a fresh context; the log stays.
-    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId, site: knightOrigin(request), assets: cachedAssetLookup(), player: player.summary });
+    const restored = restoreSession(stored as Partial<StoredKnight> | null, { gameMode, mcp, store, owner: userId, site: knightOrigin(request), assets: cachedAssetLookup(), player: player.summary, fleaUnlockLevel: fleaLevel });
     // The cost and wiki notes belong to the reply of the turn that used those tools.
     restored.session.flags = { buildReturned: false, wikiRan: false };
     restored.session.usedFleaBuild = false;

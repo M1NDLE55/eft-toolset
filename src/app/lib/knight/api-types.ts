@@ -57,6 +57,8 @@ export interface KnightVisualItem {
   fleaPriceRUB?: number | null;
   fleaNetRUB?: number | null;
   fleaFeeRUB?: number | null;
+  /** A flea that trades in another currency: its lowest listing there, shown apart from trader roubles. */
+  fleaForeign?: { amount: number; currency: "EUR" | "USD" };
   bestTraderName?: string | null;
   bestTraderRUB?: number | null;
   bestSellSource?: string | null;

@@ -17,8 +17,10 @@ import { USER_AGENT } from "./user-agent";
  * and reads use the items file. The refresher then finds no body under the new format's KV key and
  * fetches the items file afresh, without validators, so a 304 can't keep older rows current.
  * 3: seasonal flea prices from before the current season are left out (seasonal-market.ts).
+ * 4: the rows carry the currencies the mode's flea trades in (fleaCurrencies), and flea fields that
+ *    can't be from that market are left out (flea-currency.ts).
  */
-export const PRICE_FEED_FORMAT = 3;
+export const PRICE_FEED_FORMAT = 4;
 /** From an origin that doesn't predict tarkov.dev's next change (PRICE_FEED_ORIGIN), a copy is current this long. */
 export const FEED_FRESH_MS = 60_000;
 /** An instance asks the refresher at most this often when it predicts, and for a newer version (`p`) at most this often. */
@@ -33,6 +35,9 @@ const MAX_FEED_ITEMS = 100_000;
 const MAX_FEED_TRADERS = 1_000;
 const MAX_OFFER_FIELDS = 4_000;
 const MAX_ID_LENGTH = 64;
+const MAX_CURRENCIES = 8;
+const CURRENCY_CODE = /^[A-Z]{3}$/;
+const isCurrencyCode = (value: unknown) => typeof value === "string" && (CURRENCY_CODE.test(value) || value === "?");
 // As for tarkov.dev: after a failed refresh the feed isn't asked again for 10 seconds, doubling to
 // 10 minutes, with jitter, or for as long as a Retry-After asks (up to an hour). Reads meanwhile use
 // the items file, at once and without a request.
@@ -118,6 +123,8 @@ type FeedRow = [
 export interface PriceFeedRows {
   traders: string[];
   items: FeedRow[];
+  /** The items file's fleaMarket.allowedCurrencies, which says what the rows' flea prices are in (flea-currency.ts). */
+  fleaCurrencies: string[];
 }
 
 export interface PriceFeedWire extends PriceFeedHeader, PriceFeedRows {
@@ -126,12 +133,16 @@ export interface PriceFeedWire extends PriceFeedHeader, PriceFeedRows {
 
 export interface PriceFeed extends PriceFeedHeader {
   prices: ReadonlyMap<string, ItemPrices>;
+  fleaCurrencies: string[];
 }
 
 const PRICE_FIELDS = ["lastLowPrice", "avg24hPrice", "low24hPrice", "high24hPrice", "lastOfferCount", "changeLast48hPercent"] as const;
 
-/** The feed's rows for every item with an id, priced or not, so readers can tell which items exist. */
-export function projectPriceRows(items: Iterable<PricedItem>): PriceFeedRows {
+/**
+ * The feed's rows for every item with an id, priced or not, so readers can tell which items exist,
+ * with the currencies the file's flea market trades in (its fleaMarket.allowedCurrencies).
+ */
+export function projectPriceRows(items: Iterable<PricedItem>, allowedCurrencies?: unknown): PriceFeedRows {
   const traders: string[] = [];
   const traderIndex = new Map<string, number>();
   const indexOf = (trader: string) => {
@@ -161,13 +172,17 @@ export function projectPriceRows(items: Iterable<PricedItem>): PriceFeedRows {
       buy,
     ]);
   }
-  return { traders, items: rows };
+  const fleaCurrencies = Array.isArray(allowedCurrencies)
+    ? allowedCurrencies.filter((currency): currency is string => typeof currency === "string" && CURRENCY_CODE.test(currency)).slice(0, MAX_CURRENCIES)
+    : [];
+  // A list this can't carry whole would read as another currency: it says nothing then.
+  return { traders, items: rows, fleaCurrencies: Array.isArray(allowedCurrencies) && fleaCurrencies.length !== allowedCurrencies.length ? ["?"] : fleaCurrencies };
 }
 
 /** The feed in a response, checked strictly; null when anything about it is off. */
 export function parsePriceFeed(value: unknown, gameMode: GameMode): PriceFeed | null {
   if (!isRecord(value) || value.format !== PRICE_FEED_FORMAT || value.gameMode !== gameMode) return null;
-  const { version, nextCheckAt, fetchedAt, source, stale, etag, lastModified, traders, items } = value;
+  const { version, nextCheckAt, fetchedAt, source, stale, etag, lastModified, traders, items, fleaCurrencies } = value;
   if (!isPriceVersion(version)) return null;
   if (nextCheckAt !== null && (typeof nextCheckAt !== "number" || !Number.isFinite(nextCheckAt))) return null;
   if (typeof fetchedAt !== "number" || !Number.isFinite(fetchedAt) || fetchedAt <= 0) return null;
@@ -175,6 +190,7 @@ export function parsePriceFeed(value: unknown, gameMode: GameMode): PriceFeed | 
   if (!nullableText(etag, 200) || !nullableText(lastModified, 100)) return null;
   if (!Array.isArray(traders) || traders.length > MAX_FEED_TRADERS || !traders.every(isId)) return null;
   if (!Array.isArray(items) || items.length > MAX_FEED_ITEMS) return null;
+  if (!Array.isArray(fleaCurrencies) || fleaCurrencies.length > MAX_CURRENCIES || !fleaCurrencies.every(isCurrencyCode)) return null;
   const traderAt = (index: unknown) =>
     Number.isInteger(index) && (index as number) >= 0 && (index as number) < traders.length ? (traders[index as number] as string) : null;
   const prices = new Map<string, ItemPrices>();
@@ -229,6 +245,7 @@ export function parsePriceFeed(value: unknown, gameMode: GameMode): PriceFeed | 
     etag: (etag as string | null) ?? null,
     lastModified: (lastModified as string | null) ?? null,
     prices,
+    fleaCurrencies: fleaCurrencies as string[],
   };
 }
 

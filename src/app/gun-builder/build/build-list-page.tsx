@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MovedOrMissing } from "@/app/components/account/moved-or-missing";
 import { PriceSourcesControl } from "@/app/components/gun-builder/stats-panel";
-import { formatRub, modeLabel, shownPrice, taskHint } from "@/app/components/gun-builder/format";
+import { formatFlea, formatRub, modeLabel, shownPrice, taskHint } from "@/app/components/gun-builder/format";
+import { Rubles } from "@/app/lib/currency";
 import { PriceSource } from "@/app/components/gun-builder/price-source";
 import { useDocumentTitle } from "@/app/components/gun-builder/use-document-title";
 import { cn } from "@/lib/utils";
@@ -81,6 +82,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
   const list = buildShoppingList(build.root, items, priceSources, includeWeapon, pricing);
   const weaponName = items.get(build.weaponId)?.name ?? byId.get(build.weaponId)?.name ?? null;
   const noSources = !priceSources.traders && !priceSources.flea;
+  const foreignFlea = list.rows.find((row) => row.fleaForeign)?.fleaForeign;
 
   async function copy() {
     try {
@@ -218,7 +220,7 @@ function ShoppingList({ build }: { build: GunBuild }) {
                                 Trader {formatRub(row.traderPriceRUB)}
                                 {row.traderName ? ` · ${traderLabel(row.traderName, row.traderLevel)}` : ""}
                               </span>
-                              <span className={cn(row.source === "flea" && "text-accent-hi")}>Flea {formatRub(row.fleaPriceRUB)}</span>
+                              <span className={cn(row.source === "flea" && "text-accent-hi")}>Flea {formatFlea(row)}</span>
                             </span>
                             {row.isWeapon && (
                               <span className="hidden text-3xs font-bold uppercase tracking-widest text-accent sm:block">
@@ -254,7 +256,10 @@ function ShoppingList({ build }: { build: GunBuild }) {
                           row.source === "flea" ? "font-bold text-ink-title" : "text-ink-muted"
                         )}
                       >
-                        {formatRub(row.fleaPriceRUB)}
+                        {formatFlea(row)}
+                        {row.fleaForeign && row.fleaPriceRUB !== null && (
+                          <span className="block text-3xs font-normal text-ink-dim">≈ {formatRub(row.fleaPriceRUB)}</span>
+                        )}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         <span className="block font-black text-ink-title">{formatRub(row.subtotalRUB)}</span>
@@ -290,13 +295,15 @@ function ShoppingList({ build }: { build: GunBuild }) {
           <ItemRundownLink item={ammo} prefetch={false} className="min-w-0 truncate font-semibold text-ink-strong hover:text-ink-title hover:underline">
             {ammo.name}
           </ItemRundownLink>
-          <span className="tabular-nums text-ink">{formatRub(ammoPrice?.price ?? null)} per round</span>
+          <span className="tabular-nums text-ink">{ammoPrice ? ammoPrice.text : formatRub(null)} per round</span>
           {ammoPrice && <PriceSource shown={ammoPrice} className="text-xs" />}
           <span className="text-xs text-ink-dim">Not included in the total</span>
         </p>
       )}
       <p className="text-xs text-ink-dim">
         Best uses the cheaper of your selected sources. Prices refresh every 15 minutes.
+        {foreignFlea &&
+          ` Flea prices are in ${foreignFlea.currency === "EUR" ? "euros" : "dollars"}, counted at ${Rubles.format(foreignFlea.rubPerUnit)} each, what this mode's traders sell them for.`}
       </p>
     </div>
   );

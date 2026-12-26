@@ -1,5 +1,6 @@
 import { Package } from "lucide-react";
 import type { KnightVisualItem, KnightVisualItemList, KnightVisualItemListRow } from "@/app/lib/knight/api-types";
+import { formatMoney } from "@/app/lib/currency";
 import { cn } from "@/lib/utils";
 import { ChangePill, OutLink, Pill, SnapshotTag, Thumb, VisualCard, eyebrowClass, has, headerLinkClass, nameLinkClass, rub } from "./shared";
 
@@ -83,6 +84,11 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
       actions={<SnapshotTag date={snapshot} />}
       footer={
         <>
+          {visual.fleaForeign && (
+            <span className="text-ink-muted" title="This mode's flea trades in another currency, so it isn't compared with trader roubles">
+              Flea list <strong className="font-semibold tabular-nums text-ink-strong">{formatMoney(visual.fleaForeign.amount, visual.fleaForeign.currency)}</strong>
+            </span>
+          )}
           {has(visual.fleaPriceRUB) && (
             <span className="hidden text-ink-muted sm:inline">
               Flea list <strong className="font-semibold tabular-nums text-ink-strong">{rub(visual.fleaPriceRUB)}</strong>
@@ -106,7 +112,7 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
       <SellComparison visual={visual} />
       {bestSell && (
         <p className="text-ink-muted">
-          Best sell: <strong className="font-semibold text-ink-title">{bestSell}</strong>
+          {visual.fleaForeign ? "Best trader sell" : "Best sell"}: <strong className="font-semibold text-ink-title">{bestSell}</strong>
         </p>
       )}
       {visual.neededQuests && visual.neededQuests.length > 0 && (

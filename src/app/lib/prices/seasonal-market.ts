@@ -27,7 +27,8 @@ export interface FleaScanFields {
   lastScan?: string | null;
 }
 
-const SCAN_FIELDS = ["lastLowPrice", "avg24hPrice", "low24hPrice", "high24hPrice", "lastOfferCount", "changeLast48hPercent", "changeLast48h"] as const;
+/** Every flea field of an item, all from one scan. */
+export const FLEA_SCAN_FIELDS = ["lastLowPrice", "avg24hPrice", "low24hPrice", "high24hPrice", "lastOfferCount", "changeLast48hPercent", "changeLast48h"] as const;
 
 /** Whether an item's flea prices are from the current market: always outside seasonal PVP. */
 export function isCurrentFleaScan(gameMode: GameMode, lastScan: string | null | undefined, opensAt = CURRENT_SEASON.marketOpenedAt) {
@@ -46,8 +47,8 @@ export function dropPastSeasonFleaPrices(gameMode: GameMode, items: Iterable<Fle
   if (gameMode !== "pvp-season") return 0;
   let dropped = 0;
   for (const item of items) {
-    if (isCurrentFleaScan(gameMode, item.lastScan, opensAt) || !SCAN_FIELDS.some((field) => item[field] != null)) continue;
-    for (const field of SCAN_FIELDS) if (field in item) item[field] = null;
+    if (isCurrentFleaScan(gameMode, item.lastScan, opensAt) || !FLEA_SCAN_FIELDS.some((field) => item[field] != null)) continue;
+    for (const field of FLEA_SCAN_FIELDS) if (field in item) item[field] = null;
     dropped += 1;
   }
   return dropped;

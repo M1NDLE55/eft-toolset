@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import { moneyLabel } from "@/app/lib/quests/shopping-list";
 import type { PricedQuestItem, QuestDetail } from "@/app/lib/quests/types";
 import { ItemImage, ItemLink } from "./items-needed-view";
@@ -10,7 +10,9 @@ export function Price({ item }: { item: PricedQuestItem | undefined }) {
   if (!item?.buy) return <span className="text-3xs text-ink-low">Loot only</span>;
   return (
     <span className="flex flex-col items-end">
-      <span className="tabular-nums text-ink-strong">{Rubles.format(item.buy.price)}</span>
+      <span className="tabular-nums text-ink-strong" title={item.buy.foreign ? `About ${Rubles.format(item.buy.price)} at the traders' rate` : undefined}>
+        {item.buy.foreign ? formatMoney(item.buy.foreign.amount, item.buy.foreign.currency) : Rubles.format(item.buy.price)}
+      </span>
       <span className="text-3xs text-ink-low">{item.buy.vendor === "Flea Market" ? "Flea" : item.buy.vendor}</span>
     </span>
   );

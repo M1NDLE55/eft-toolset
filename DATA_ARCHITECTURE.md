@@ -819,10 +819,10 @@ prices. The two parts travel apart:
 
 - **Prices** come from the price feed: every item's `lastLowPrice`, `avg24hPrice`, `low24hPrice`,
   `high24hPrice`, `lastOfferCount`, `changeLast48hPercent`, `updated`, and its trader buy and sell
-  offers (`src/app/lib/api/price-feed.ts`), about 0.72 MB of JSON per mode. The
+  offers, plus the currencies the mode's flea market trades in (`src/app/lib/api/price-feed.ts`), about 0.72 MB of JSON per mode. The
   [refresher](#refresher) builds it when tarkov.dev publishes a new items file, as a new feed
   version: it projects the file to rows and drops it (`fetchPriceRows` in `tarkov-server.ts`), keeps
-  the feed in memory, and writes it to KV (`price-feed:3:<mode>`) for cold isolates. An unchanged file
+  the feed in memory, and writes it to KV (`price-feed:4:<mode>`) for cold isolates. An unchanged file
   (a 304) writes nothing. A new feed format moves the KV key, so after a deploy that changes what the
   rows hold, the refresher finds no body and fetches the items file afresh, without validators.
 - **Static data** comes from the items copy the isolate already has, the deployment snapshot or a
@@ -860,6 +860,36 @@ in (from tarkov.dev, for the feed too, or from the deployment snapshot), a seaso
 Trader prices stay. So the feed, the market history and every page and tool agree, and each item's
 flea prices come back with its first scan of the new market. While no seasonal item has a flea price,
 the seasonal price tables say so and show trader prices. PVP and PVE are untouched.
+
+**Flea markets that don't trade in roubles.** The items file names the currencies each mode's flea
+market accepts (`fleaMarket.allowedCurrencies`): none for PVP and PVE, which trade in roubles, and
+euros only for Season 2's seasonal market. Its flea prices carry no currency of their own, so a mode's
+flea prices are read in the one currency its market lists (`src/app/lib/prices/flea-currency.ts`);
+trader offers are always roubles (`priceRUB`). The feed carries the list (`fleaCurrencies`), so the
+currency follows the data, not the mode: a later season that trades in roubles again needs no change.
+In a mode whose flea isn't in roubles:
+
+- **No sale verdict.** Flea prices are kept out of the sell offers, so the best sell price is the
+  best trader's. A sale on the flea is paid in that currency, and the data has no rate a player can
+  sell it back to traders at, so pages and tools show the flea price beside the trader prices in its
+  own currency (`foreignFlea` on items, `fleaSale` in MCP results) without calling either better. The
+  flea listing fee is left out too: the game charges it in roubles from a conversion the data lacks.
+- **Buy costs in roubles** (the flea buy offer, the gun builder's and ammo pages' flea prices, barter
+  inputs) are converted at the mode's own rate: the cheapest rouble price any of the mode's traders
+  sells the currency item (euros or dollars) for, read from the same items data. Converted figures
+  carry the price in the currency and the rate beside them. With no trader selling the currency, flea
+  buy prices aren't turned into roubles at all.
+- **Fields that can't be the market's own** are blanked where the items file comes in, beside the
+  season check above: a 24-hour low with no 24-hour high, or above either it or the 24-hour average
+  (Season 2's first scans carried PVP's rouble low there), and a listing count with no lowest listing.
+  A list of currencies that can't be read (several, or one this code doesn't know) blanks every flea
+  field. Each rule lifts by itself once tarkov.dev's figures agree.
+- **Fee rates and the flea level** come from the same `fleaMarket` block (`sellOfferFeeRate`,
+  `sellRequirementFeeRate`, `minPlayerLevel`) for every mode.
+
+Browser caches holding item prices (`QueryDefinition` versions in `src/app/lib/cache/fetcher.ts`, the
+gun builder's `GUN_CACHE_VERSION`) were moved on with these fields, so no copy from before shows euro
+figures as roubles.
 
 The feed lists every item tarkov.dev has, so items the static copy lacks mean a game patch: the
 isolate then loads the items file once, in the background, and the item index follows it.
@@ -984,7 +1014,8 @@ so it costs no extra requests to tarkov.dev except the daily check on a quiet da
 - **What is recorded.** The first new items file published in each hour (by its `Last-Modified`):
   one row per item with any price, holding the lowest flea listing, the 24-hour average, the number
   of listings and the best trader sell price, in the refresher's SQLite (`market_history`, keyed by
-  item and hour). Later files in the same hour aren't recorded, so a busy mode gets one recording an
+  item and hour), with the currency the flea prices are in (`currency`; recordings from before it
+  was stored are roubles). Later files in the same hour aren't recorded, so a busy mode gets one recording an
   hour and a quiet one at least one a day.
 - **How long.** Recordings older than 30 days are deleted, at most once a day, when a recording is
   added.
@@ -992,9 +1023,12 @@ so it costs no extra requests to tarkov.dev except the daily check on a quiet da
   (`marketHistory` over RPC) and answers the item's recordings, oldest first. It is kept at the edge
   for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss.
 - **On the item page.** The "Price history" card draws the lowest flea listing (the best trader sell
-  for items never listed) over the last day, week or month, ending at the page's live price. The
+  for items never listed) over the last day, week or month, ending at the page's live price. Only
+  recordings in the mode's current flea currency are drawn as flea prices (`marketPointsIn`), so
+  rouble and euro listings never share a line. The
   per-device history (`src/app/lib/price-history.ts`, IndexedDB) still records what this browser saw,
-  for the "since your last visit" badges on the home page and item groups.
+  for the "since your last visit" badges on the home page and item groups; seasonal PVP's moved to a
+  new key when its flea changed to euros, so those badges never compare across currencies.
 
 Each game mode is recorded separately, by its own refresher. tarkov.dev also publishes a per-item
 history (`/{mode}/prices/{id}`), which this doesn't use.

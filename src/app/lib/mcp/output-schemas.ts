@@ -51,10 +51,14 @@ const neededByYou = object({
   progressKnown: bool,
   note: text,
 }).optional();
+const fleaCurrency = z.enum(["EUR", "USD"]);
 const priceReasons = {
   noSellReason: text.optional(),
   noBuyReason: text.optional(),
   flea,
+  fleaSale: object({ currency: fleaCurrency, lowestListing: maybeNum, avg24h: maybeNum, note: text })
+    .optional()
+    .describe("Modes whose flea trades in another currency: flea prices in it, kept out of bestSell and sellTo."),
   sizeNote: text.optional(),
 };
 const offer = object({
@@ -72,6 +76,10 @@ const offer = object({
     .optional()
     .describe("The task that unlocks the offer."),
   preset: text.optional().describe("The trader sells the weapon only as this preset, which priceRUB is for."),
+  currency: fleaCurrency.optional().describe("A flea offer in another currency: price and avg24h are in it."),
+  price: num.optional(),
+  avg24h: maybeNum.optional(),
+  rubPerUnit: num.optional().describe("Roubles the mode's traders sell one unit of currency for; priceRUB uses it."),
 });
 const cheapestBuy = offer
   .nullable()

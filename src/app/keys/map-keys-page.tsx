@@ -6,7 +6,7 @@ import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import { ServerModeNote } from "@/components/game-mode/server-mode-note";
 import type { GameMode } from "@/components/game-mode/mode";
 import type { KeyCount, MapKeys } from "@/app/lib/reference/keys";
-import { formatRoubles, plural } from "@/app/lib/seo/format";
+import { formatAmount, formatRoubles, plural } from "@/app/lib/seo/format";
 import type { FaqEntry } from "@/app/lib/seo/item";
 import { mapQuestsPath } from "@/app/lib/seo/map-quests";
 import { FaqSection } from "@/app/components/seo/faq-section";
@@ -30,7 +30,7 @@ export function keysFaq(map: MapKeys): FaqEntry[] {
     const top = priced[0];
     entries.push({
       question: `What is the most expensive ${map.name} key?`,
-      answer: `${top.name}, at about ${formatRoubles(top.buyPrice!)} to buy${top.buySource ? ` from ${top.buySource === "Flea Market" ? "the flea market" : top.buySource}` : ""}.`,
+      answer: `${top.name}, at about ${top.buyForeign ? formatAmount(top.buyForeign.amount, top.buyForeign.currency) : formatRoubles(top.buyPrice!)} to buy${top.buySource ? ` from ${top.buySource === "Flea Market" ? "the flea market" : top.buySource}` : ""}.`,
     });
   }
   entries.push({

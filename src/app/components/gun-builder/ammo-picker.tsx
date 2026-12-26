@@ -118,7 +118,7 @@ export function AmmoPanel({
                     Dmg <b className="font-bold text-ink">{formatDamage(ammo)}</b>
                   </span>
                   {ammo.recoilModifier !== 0 && <span>Recoil {formatRecoilModifier(ammo.recoilModifier)}</span>}
-                  <span className="text-ink">{price === null ? "No price" : `${formatRub(price)}/round`}</span>
+                  <span className="text-ink">{price === null || !shown ? "No price" : `${shown.text}/round`}</span>
                   {shown && <PriceSource shown={shown} />}
                 </span>
               )}
@@ -365,7 +365,7 @@ function AmmoPickerBody({
                     <span>Armor {ammo.armorDamage}</span>
                     {ammo.recoilModifier !== 0 && <span>{formatRecoilModifier(ammo.recoilModifier)}</span>}
                     <span className={price === null ? "text-ink-dim" : "text-ink"}>
-                      {price === null ? "No price" : formatRub(price)}
+                      {price === null ? "No price" : shown.text}
                     </span>
                     <PriceSource shown={shown} />
                   </span>
@@ -384,7 +384,7 @@ function AmmoPickerBody({
                   {formatRecoilModifier(ammo.recoilModifier)}
                 </span>
                 <span className="hidden flex-col items-end text-xs tabular-nums sm:flex">
-                  <span className="text-ink">{formatRub(price)}</span>
+                  <span className="text-ink">{shown.text}</span>
                   <PriceSource shown={shown} className="max-w-full text-3xs" lockClassName="h-2.5 w-2.5" />
                 </span>
                 {current ? <Check className="h-4 w-4 text-accent" /> : <span />}

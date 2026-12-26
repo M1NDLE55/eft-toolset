@@ -3,11 +3,10 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
-import type { AmmoRound, Caliber } from "@/app/lib/seo/ammo";
+import { roundPriceText, type AmmoRound, type Caliber } from "@/app/lib/seo/ammo";
 import type { BestBuildWeapon } from "@/app/lib/builds/best-builds";
 import type { GameMode } from "@/components/game-mode/mode";
 import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
-import { Rubles } from "@/app/lib/currency";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
 import { AskKnightLink } from "@/app/components/knight/ask-knight-link";
@@ -110,7 +109,7 @@ export function CaliberView({
             <HighlightCard
               label="Best buyable pen"
               round={bestBuyable}
-              detail={`Pen ${bestBuyable.penetration} · ${Rubles.format(bestBuyable.price!)} (${ammoSourceText(bestBuyable)})`}
+              detail={`Pen ${bestBuyable.penetration} · ${roundPriceText(bestBuyable)} (${ammoSourceText(bestBuyable)})`}
             />
           )}
           {topDamage && (
@@ -124,7 +123,7 @@ export function CaliberView({
             <HighlightCard
               label="Cheapest round"
               round={cheapest}
-              detail={`${Rubles.format(cheapest.price!)} (${ammoSourceText(cheapest)}) · Pen ${cheapest.penetration}`}
+              detail={`${roundPriceText(cheapest)} (${ammoSourceText(cheapest)}) · Pen ${cheapest.penetration}`}
             />
           )}
         </div>

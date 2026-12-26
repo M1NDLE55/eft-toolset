@@ -1,4 +1,5 @@
 import { caliberId, formatCaliber } from "@/app/lib/builds/caliber";
+import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 import type {
   AmmoItemData,
   BarterOffer,
@@ -55,6 +56,8 @@ async function shareLinkFor(context: ToolContext, build: Omit<ResolvedBuild, "wa
 interface OfferedItem {
   traderPriceRUB: number | null;
   fleaPriceRUB: number | null;
+  /** fleaPriceRUB's price in the currency of a flea that doesn't trade in roubles, and the rate. */
+  fleaForeign?: ForeignFleaPrice;
   barterPriceRUB?: number | null;
   traderName?: string | null;
   traderLevel?: number | null;
@@ -139,6 +142,7 @@ function offerColumns(item: OfferedItem, sources: PriceSources, limits: TraderLi
     trader: trader.label,
     ...unlockOf(trader.offer),
     fleaPriceRUB: item.fleaPriceRUB,
+    ...(item.fleaForeign ? { fleaForeign: item.fleaForeign } : {}),
     ...(barter ? { barter: projectBarterOffer(barter) } : {}),
   };
 }
@@ -151,6 +155,7 @@ type Purchase = {
   /** What the barter takes. */
   barter?: string[];
   taskUnlock?: TaskUnlock;
+  fleaForeign?: ForeignFleaPrice;
 };
 
 function chosenOffer(item: OfferedItem, choice: PriceChoice | null, limits: TraderLimits | null) {
@@ -165,7 +170,9 @@ function purchase(
   choice = priceChoice(item, sources, limits)
 ): Purchase {
   if (!choice) return { priceRUB: null, priceNote: priceNote(item, sources, limits) };
-  if (choice.source === "flea") return { priceRUB: choice.priceRUB, source: choice.source };
+  if (choice.source === "flea") {
+    return { priceRUB: choice.priceRUB, source: choice.source, ...(item.fleaForeign ? { fleaForeign: item.fleaForeign } : {}) };
+  }
   if (choice.source === "trader") {
     const label = choice.offer ? offerLabel(choice.offer) : traderOffer(item, limits).label;
     return { priceRUB: choice.priceRUB, source: choice.source, trader: label, ...unlockOf(chosenOffer(item, choice, limits)) };

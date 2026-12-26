@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import type { CachedVendorPrice, ComposedItem } from "@/app/lib/cache/types";
-import { FLEA_MARKET, bestBuy, bestSell, fleaBuyBasis, sellSourceLabel } from "@/app/lib/item-price";
+import { CURRENCY_NAME, FLEA_MARKET, bestBuy, bestSell, fleaBuyBasis, fleaCurrency, offerPriceText, sellSourceLabel } from "@/app/lib/item-price";
 import type { ItemNeeds } from "@/app/lib/item-needs";
 import type { MarketHistoryState } from "@/app/lib/prices/use-market-history";
 import type { ItemWiki } from "@/app/lib/wiki/item-wiki";
@@ -11,7 +11,7 @@ import type { ItemCardId } from "@/app/lib/item-views/views";
 import { cn } from "@/lib/utils";
 import { BartersUsing, CraftsUsing, HideoutUses, UsedInTasks, WaysToGet } from "./item-relations";
 import { MarketHistoryChart, type LiveMarketPrice } from "./price-trend";
-import { marketSeries } from "@/app/lib/prices/market-history";
+import { marketPointsIn, marketSeries } from "@/app/lib/prices/market-history";
 
 export interface CardContext {
   item: ComposedItem;
@@ -50,7 +50,19 @@ function StatValue({ value, hint, tone }: { value: string; hint?: string; tone?:
   );
 }
 
-function PriceList({ offers, best, fleaNote }: { offers: CachedVendorPrice[]; best: CachedVendorPrice | undefined; fleaNote?: string }) {
+function PriceList({
+  offers,
+  best,
+  fleaNote,
+}: {
+  /**
+   * A flea offer may carry its price in another currency (offerPriceText), with priceRUB its cost at
+   * the mode's trader rate; a priceRUB of 0 means no rouble figure (a sale, which has no rate).
+   */
+  offers: CachedVendorPrice[];
+  best: CachedVendorPrice | undefined;
+  fleaNote?: string;
+}) {
   return (
     <ul className="-mx-3 -my-1">
       {offers.map((offer, index) => (
@@ -81,7 +93,10 @@ function PriceList({ offers, best, fleaNote }: { offers: CachedVendorPrice[]; be
               </span>
             )}
           </span>
-          <span className="shrink-0 tabular-nums">{Rubles.format(offer.priceRUB)}</span>
+          <span className="shrink-0 text-right tabular-nums">
+            {offerPriceText(offer)}
+            {offer.currency && offer.priceRUB > 0 && <span className="block text-xs text-ink-low">≈ {Rubles.format(offer.priceRUB)}</span>}
+          </span>
         </li>
       ))}
     </ul>
@@ -145,6 +160,17 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
     stat: true,
     render: ({ item }) => {
       const best = bestSell(item);
+      // A flea in another currency isn't weighed against traders: the best trader, with the flea beside it.
+      const flea = item.foreignFlea;
+      if (flea) {
+        const listing = flea.lowestListing !== null ? `flea ${formatMoney(flea.lowestListing, flea.currency)}` : null;
+        return (
+          <StatValue
+            value={best ? Rubles.format(best.price) : listing ? formatMoney(flea.lowestListing!, flea.currency) : "-"}
+            hint={best ? [`Best trader: ${best.vendor}`, listing].filter(Boolean).join(" · ") : listing ? "Lowest flea listing" : "Cannot be sold"}
+          />
+        );
+      }
       return (
         <StatValue
           value={best ? Rubles.format(best.price) : "-"}
@@ -161,7 +187,7 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
       return (
         <StatValue
           value={best && !item.weapon ? Rubles.format(best.price / slots) : "-"}
-          hint={item.weapon ? "Depends on attachments" : plural(slots, "slot")}
+          hint={item.weapon ? "Depends on attachments" : `${plural(slots, "slot")}${item.foreignFlea && best ? ", trader price" : ""}`}
         />
       );
     },
@@ -176,7 +202,9 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
           hint={
             item.fleaBanned
               ? "Banned from flea"
-              : item.fleaMarketFee !== null
+              : item.foreignFlea
+                ? `Not known for listings in ${item.foreignFlea.currency}`
+                : item.fleaMarketFee !== null
                 ? flea
                   ? `Lists at ${Rubles.format(flea.priceRUB)}`
                   : undefined
@@ -200,9 +228,22 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
     },
   },
   "sell-to": {
-    empty: ({ item }) => item.sellFor.length === 0,
+    empty: ({ item }) => item.sellFor.length === 0 && item.foreignFlea?.lowestListing == null,
     render: ({ item }) => {
       const best = bestSell(item);
+      const flea = item.foreignFlea;
+      if (flea) {
+        // Trader roubles and flea euros side by side, with no "Best" between them.
+        return (
+          <div className="flex flex-col gap-2">
+            {sellOffers(item).length > 0 && <PriceList offers={sellOffers(item)} best={undefined} />}
+            {flea.lowestListing !== null && (
+              <PriceList offers={[{ vendor: { name: FLEA_MARKET }, priceRUB: 0, price: flea.lowestListing, currency: flea.currency }]} best={undefined} fleaNote="lowest listing" />
+            )}
+            <p className="text-xs text-ink-muted">Flea prices are in {CURRENCY_NAME[flea.currency]} and aren&apos;t compared with trader prices.</p>
+          </div>
+        );
+      }
       return (
         <PriceList
           offers={sellOffers(item)}
@@ -215,16 +256,29 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
   "buy-from": {
     empty: ({ item }) => item.buyFor.length === 0,
     render: ({ item }) => {
-      return <PriceList offers={buyOffers(item)} best={bestBuy(item) ?? undefined} fleaNote={fleaBuyBasis(item)} />;
+      const list = <PriceList offers={buyOffers(item)} best={bestBuy(item) ?? undefined} fleaNote={fleaBuyBasis(item)} />;
+      const flea = item.foreignFlea;
+      if (!flea) return list;
+      return (
+        <div className="flex flex-col gap-2">
+          {list}
+          <p className="text-xs text-ink-muted">
+            {flea.rubPerUnit !== null
+              ? `The flea price in roubles uses what this mode's traders sell ${flea.currency === "EUR" ? "a euro" : "a dollar"} for (${Rubles.format(flea.rubPerUnit)}).`
+              : `No trader here sells ${flea.currency === "EUR" ? "euros" : "dollars"}, so the flea price isn't compared with trader prices.`}
+          </p>
+        </div>
+      );
     },
   },
   "price-history": {
     emptyText: "Appears once this item's prices have been recorded for a few hours.",
     // Shown from the second recording on: the first alone is only today's price.
-    empty: ({ market }) => !market.loading && (market.points === null || marketSeries(market.points).points.length < 2),
-    render: ({ market, live, now }) =>
+    empty: ({ item, market }) =>
+      !market.loading && (market.points === null || marketSeries(marketPointsIn(market.points, fleaCurrency(item))).points.length < 2),
+    render: ({ item, market, live, now }) =>
       market.points ? (
-        <MarketHistoryChart points={market.points} live={live} now={now} />
+        <MarketHistoryChart points={market.points} currency={fleaCurrency(item)} live={live} now={now} />
       ) : (
         <div className="h-24 animate-pulse bg-raised" aria-label="Loading price history" />
       ),
@@ -234,11 +288,15 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
     render: ({ item }) => {
       const info = item.info;
       const rows: [string, ReactNode][] = [];
+      // The flea figures are in the mode's flea currency; the base price is the handbook's roubles.
+      const flea = (amount: number) => formatMoney(amount, fleaCurrency(item));
       if (item.fleaBanned) rows.push(["Flea market", "Banned"]);
-      if (info?.lastLowPrice != null && !item.fleaBanned) rows.push(["Lowest listing", Rubles.format(info.lastLowPrice)]);
-      if (info?.avg24hPrice) rows.push(["24h average", Rubles.format(info.avg24hPrice)]);
+      if (info?.lastLowPrice != null && !item.fleaBanned) rows.push(["Lowest listing", flea(info.lastLowPrice)]);
+      if (info?.avg24hPrice) rows.push(["24h average", flea(info.avg24hPrice)]);
       if (info?.low24hPrice && info.high24hPrice) {
-        rows.push(["24h range", `${Rubles.format(info.low24hPrice)} – ${Rubles.format(info.high24hPrice)}`]);
+        rows.push(["24h range", `${flea(info.low24hPrice)} – ${flea(info.high24hPrice)}`]);
+      } else if (item.foreignFlea && info?.high24hPrice) {
+        rows.push(["24h high", flea(info.high24hPrice)]);
       }
       if (info?.lastOfferCount != null && !item.fleaBanned) rows.push(["Listings", info.lastOfferCount.toLocaleString("en-US")]);
       if (item.fleaMinLevel) rows.push(["Flea level", `Level ${item.fleaMinLevel}`]);
