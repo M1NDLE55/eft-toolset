@@ -101,6 +101,10 @@ export interface MapDetails {
   coordinateToCardinalRotation?: number | null;
   players: string | null;
   raidDuration: number | null;
+  /** The map's page on the community wiki. Absent in older cached data. */
+  wiki?: string | null;
+  /** Keys needed to enter the map, such as End of the Line's Tunnel map. Absent in older cached data. */
+  accessKeys?: { name: string; normalizedName: string | null }[];
   extracts: MapExtract[];
   transits: MapTransit[];
   spawns: MapSpawn[];

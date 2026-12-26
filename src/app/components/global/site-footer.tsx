@@ -1,6 +1,7 @@
 import Link from "@/app/lib/navigation/link";
 import { appLinks, guideLinks } from "@/app/lib/links";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 import { SettingsLink } from "@/app/components/settings/settings-dialog";
 import { settingsPath } from "@/app/lib/settings/settings-path";
 import type { SettingsSectionId } from "@/app/lib/settings/settings-dialog";
@@ -25,7 +26,7 @@ const SECTIONS: { title: string; links: FooterLink[]; className?: string; listCl
   { title: "Guides", links: guideLinks },
   {
     title: "Maps",
-    links: mapConfigs.map((map) => ({ text: map.name, href: `/maps/${map.key}` })),
+    links: [...mapConfigs, ...undrawnMaps].map((map) => ({ text: map.name, href: `/maps/${map.key}` })),
     className: "col-span-2 md:col-span-1",
     listClassName: "grid grid-cols-2 gap-x-4 text-xs sm:gap-y-1.5 text-ink-muted sm:grid-cols-3 md:grid-cols-2",
   },

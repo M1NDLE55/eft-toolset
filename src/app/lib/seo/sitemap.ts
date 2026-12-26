@@ -1,4 +1,5 @@
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 import { getItemPageIndex, getQuestList, itemsPublishedAt } from "@/app/lib/api/tarkov-server";
 import { requireForRender } from "@/app/lib/api/server-render";
 import { SITE_ORIGIN as ORIGIN } from "@/app/lib/site";
@@ -73,7 +74,7 @@ export default async function sitemap(): Promise<SitemapEntry[]> {
     { path: "/knight", priority: 0.5, changeFrequency: "monthly" },
     { path: "/credits", priority: 0.2, changeFrequency: "yearly" },
     { path: "/policies/disclaimer-and-use-policy", priority: 0.2, changeFrequency: "yearly" },
-    ...mapConfigs.map((map): Route => ({ path: `/maps/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
+    ...[...mapConfigs, ...undrawnMaps].map((map): Route => ({ path: `/maps/${map.key}`, priority: 0.7, changeFrequency: "monthly" })),
     ...questMaps.map((map): Route => ({ path: mapQuestsPath(map), priority: 0.7, changeFrequency: "weekly", lastModified: questsUpdated })),
     ...caliberSlugs.map((slug): Route => ({ path: `/ammo/${slug}`, changeFrequency: "weekly", priority: 0.7, lastModified: prices })),
     ...keyMaps.map((map): Route => ({ path: `/keys/${map}`, changeFrequency: "weekly", priority: 0.6, lastModified: prices })),

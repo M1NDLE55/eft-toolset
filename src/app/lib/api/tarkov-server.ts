@@ -34,6 +34,7 @@ import type { TaskIndex, TaskNode } from "@/app/lib/builds/quests";
 import { chainAfter, chainBefore, questGraph } from "@/app/lib/quests/graph";
 import { mapPageKey } from "@/app/lib/quests/maps";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { readableMobName } from "@/app/lib/maps/mob-names";
 import { infoboxFact } from "@/app/lib/wiki/item-wiki";
 import { findItemWikiPage } from "@/app/lib/wiki/snapshot";
 import {
@@ -417,6 +418,9 @@ export interface RawMap {
   players?: string | null;
   raidDuration?: number | null;
   coordinateToCardinalRotation?: number | null;
+  wiki?: string | null;
+  /** Item ids of the keys needed to enter the map. */
+  accessKeys?: unknown;
   extracts?: {
     id?: string;
     name?: string | null;
@@ -3486,6 +3490,12 @@ function projectMap(
     players: raw.players ?? null,
     raidDuration: finiteNumber(raw.raidDuration),
     coordinateToCardinalRotation: finiteNumber(raw.coordinateToCardinalRotation),
+    wiki: safeHttpsUrl(raw.wiki),
+    accessKeys: (Array.isArray(raw.accessKeys) ? raw.accessKeys : []).flatMap((id: unknown) => {
+      if (typeof id !== "string" || !isShortString(id)) return [];
+      const name = itemNames.get(id);
+      return name ? [{ name, normalizedName: itemById.get(id)?.normalizedName ?? null }] : [];
+    }),
     extracts: (raw.extracts ?? []).flatMap((extract) => {
       if (!extract.position || !extract.id) return [];
       return [
@@ -3606,15 +3616,7 @@ function projectTransferItem(
 
 const MAX_BOSS_LOCATIONS = 20;
 
-/**
- * A mob name tarkov.dev left untranslated, such as "infectedScreamer", as words: "Infected
- * screamer". Translated names are kept as they are.
- */
-export function readableMobName(name: string) {
-  if (!/^[a-z]+(?:[A-Z][a-z]+)+$/.test(name)) return name;
-  const words = name.replace(/([A-Z])/g, " $1").toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
+export { readableMobName };
 
 /** Boss spawns with translated names; entries in an unexpected shape are skipped. */
 function projectBosses(

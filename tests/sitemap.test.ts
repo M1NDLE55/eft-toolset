@@ -86,6 +86,8 @@ describe("sitemap", () => {
       "/credits",
       "/maps",
       "/maps/customs",
+      // No drawn map yet, but a page of its raid details and bosses.
+      "/maps/end-of-the-line",
       "/briefing",
       "/briefing/map/customs",
       "/briefing/map/factory",
@@ -102,6 +104,7 @@ describe("sitemap", () => {
     expect(urls).not.toContain("/quests/zone-pve-zone");
     // A map without quests has no quest page listed.
     expect(urls).not.toContain("/briefing/map/woods");
+    expect(urls).not.toContain("/briefing/map/end-of-the-line");
     // Near-duplicates and pages kept out of search aren't listed.
     expect(urls).not.toContain("/item/colt-m4a1-556x45-assault-rifle-default");
     expect(urls).not.toContain("/item/9x18mm-pm-ppe-gzh-ammo-pack-50-pcs");

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ComposedItem } from "@/app/lib/cache/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { itemLabel, itemPageDescription, itemPageTitle, itemSummary } from "@/app/lib/seo/item";
-import { buildMapGuide, mapDescription, mapFaq, mapIntro } from "@/app/lib/seo/map";
+import { buildMapGuide, isNamedBoss, mapDescription, mapFaq, mapIntro } from "@/app/lib/seo/map";
+import { undrawnMapDescription } from "@/app/lib/seo/site-copy";
 import { formatRoubles, plural } from "@/app/lib/seo/format";
 
 function item(overrides: Partial<ComposedItem> = {}): ComposedItem {
@@ -214,6 +215,28 @@ describe("map SEO copy", () => {
     expect(mapDescription("The Lab", raidersOnly, raiderGuide)).toContain("Scav extracts, spawns, keys");
     expect(mapFaq("The Lab", raidersOnly, raiderGuide).map((entry) => entry.question)).not.toContain(
       "Which bosses spawn on The Lab?"
+    );
+  });
+
+  it("doesn't headline Santa Claus or a guard group as a map's boss", () => {
+    const boss = (name: string, spawnChance: number) => ({ name, spawnChance, locations: [], escorts: 0, spawnTimeSeconds: null, trigger: null });
+    // The holiday gift-giver is listed at 100% on most maps.
+    const withSanta: MapDetails = { ...details, bosses: [boss("Santa Claus", 1), boss("Reshala", 0.38)] };
+    const guide = buildMapGuide(withSanta);
+    expect(guide.bosses.map((entry) => entry.name)).toEqual(["Reshala", "Santa Claus"]);
+    expect(mapDescription("Customs", withSanta, guide)).toContain(", Reshala spawns,");
+    expect(mapFaq("Customs", withSanta, guide)[1].answer).toMatch(/^Reshala \(38% spawn chance\)\. /);
+    expect(isNamedBoss({ name: "Povodyr" })).toBe(true);
+    expect(isNamedBoss({ name: "Povodyr Guard" })).toBe(false);
+    expect(isNamedBoss({ name: "Reshala" })).toBe(true);
+  });
+
+  it("describes a map with no drawing by what its data has", () => {
+    expect(undrawnMapDescription("End of the Line", { players: "4-8", raidDuration: 40 }, ["Povodyr"])).toBe(
+      "End of the Line in Escape from Tarkov: 4-8 players and 40-minute raids. Bosses: Povodyr. No drawn map yet, so its extracts and spawns aren't shown."
+    );
+    expect(undrawnMapDescription("End of the Line", { players: null, raidDuration: null }, [])).toBe(
+      "End of the Line in Escape from Tarkov. No drawn map yet, so its extracts and spawns aren't shown."
     );
   });
 

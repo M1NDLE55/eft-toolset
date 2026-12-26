@@ -434,7 +434,9 @@ export const compareBuildsOutput = result({
   warnings,
 });
 
-export const listMapsOutput = result({ maps: list(object({ key: text, name: text, levels: list(text), url: text })) });
+export const listMapsOutput = result({
+  maps: list(object({ key: text, name: text, levels: list(text), url: text, drawnMap: bool.optional().describe("false: raid details and bosses only.") })),
+});
 
 export const getMapDetailsOutput = result({
   gameMode,
@@ -444,6 +446,9 @@ export const getMapDetailsOutput = result({
   players: maybeText,
   raidDurationMinutes: maybeNum,
   levels: list(text),
+  drawnMap: bool.optional().describe("false: no drawn map yet, so no extracts, levels or places, and no plans."),
+  accessKeys: list(object({ name: text, url: maybeText })).optional().describe("Keys needed to enter the map."),
+  wiki: text.optional(),
   compass: object({
     northOffsetDeg: num.describe("Degrees clockwise from the top of the drawn map to true north."),
     spawnAxis: maybeText.describe('The line PMCs spawn along, e.g. "east-west".'),

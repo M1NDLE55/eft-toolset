@@ -9,6 +9,7 @@ import { spawnZoneName } from "./spawn-areas";
 
 export { spawnZoneName };
 import { mapConfigs } from "./maps-config";
+import { findUndrawnMap, undrawnMapMessage } from "./undrawn";
 import { decodePlanSharePayload, type DecodedSharedPlan } from "./share";
 import { PLAN_COLORS, type GamePoint, type MapConfig, type RaidPlan } from "./types";
 
@@ -105,6 +106,8 @@ export function resolveMap(reference: string): MapConfig {
   const needle = normalizeText(reference).replace(/^the\s+/, "");
   const alias = MAP_ALIASES[needle];
   if (alias) return mapConfigs.find((config) => config.key === alias)!;
+  const undrawn = findUndrawnMap(reference);
+  if (undrawn) throw new InputError(undrawnMapMessage(undrawn));
   const exact = mapConfigs.find(
     (config) =>
       config.key === reference.trim() ||

@@ -4,6 +4,7 @@ import { FaqSection } from "@/app/components/seo/faq-section";
 import { JsonLd, faqPage, webApplication } from "@/app/components/seo/json-ld";
 import { MAPS_DESCRIPTION, MAPS_TITLE } from "@/app/lib/seo/site-copy";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 
 export const MAPS_PAGE_METADATA: Metadata = {
   title: MAPS_TITLE,
@@ -14,7 +15,11 @@ export const MAPS_PAGE_METADATA: Metadata = {
 const FAQ = [
   {
     question: "Which Tarkov maps are included?",
-    answer: `All of them: ${mapConfigs.map((map) => map.name).join(", ")}.`,
+    answer:
+      `All of them: ${mapConfigs.map((map) => map.name).join(", ")}.` +
+      undrawnMaps
+        .map((map) => ` ${map.name} has no drawn map yet, so its page lists its raid details and bosses instead.`)
+        .join(""),
   },
   {
     question: "Does the map show extracts and boss spawns?",

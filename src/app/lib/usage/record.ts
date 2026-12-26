@@ -1,4 +1,5 @@
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { undrawnMaps } from "@/app/lib/maps/undrawn";
 import { MCP_TOOL_NAMES } from "@/app/lib/mcp/catalog";
 import { platform } from "@/app/lib/server/platform";
 import { clientIp } from "@/app/lib/api/rate-limit";
@@ -25,7 +26,7 @@ export interface UsageDataPoint {
 }
 
 const TARKOV_ID = /^[0-9a-f]{24}$/;
-const MAP_KEYS = new Set(mapConfigs.map((config) => config.key));
+const MAP_KEYS = new Set([...mapConfigs, ...undrawnMaps].map((map) => map.key));
 const TOOL_NAMES = new Set<string>(MCP_TOOL_NAMES);
 /** ISO 3166 alpha-2, plus Cloudflare's T1 for Tor; XX (unknown) and anything else is left out. */
 const COUNTRY = /^(?:[A-Z]{2}|T1)$/;

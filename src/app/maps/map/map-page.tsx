@@ -5,16 +5,25 @@ import { MapWorkspace } from "@/app/components/maps/map-workspace";
 import { MapGuide, MapGuideStrip } from "@/app/components/maps/map-guide";
 import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import { mapFaq, type MapGuide as Guide, type MapGuideFacts } from "@/app/lib/seo/map";
+import { UndrawnMapPage, type UndrawnMapPageData } from "./undrawn-map-page";
 
 /** A map page: the interactive map, then its written guide (read on the server, PVP data). */
-export interface MapPageData {
+export type MapPageData = DrawnMapPageData | UndrawnMapPageData;
+
+interface DrawnMapPageData {
+  kind: "drawn";
   mapKey: string;
   facts: MapGuideFacts;
   guide: Guide;
   metadata: Metadata;
 }
 
-export function MapPage({ data: { mapKey, facts, guide } }: { data: MapPageData }) {
+export function MapPage({ data }: { data: MapPageData }) {
+  if (data.kind === "undrawn") return <UndrawnMapPage data={data} />;
+  return <DrawnMapPage data={data} />;
+}
+
+function DrawnMapPage({ data: { mapKey, facts, guide } }: { data: DrawnMapPageData }) {
   const config = getMapConfig(mapKey)!;
   if (config.svgPath) preload(config.svgPath, { as: "fetch", crossOrigin: "anonymous" });
   const faq = mapFaq(config.name, facts, guide);
