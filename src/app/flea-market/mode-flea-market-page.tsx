@@ -19,6 +19,8 @@ interface ModePage {
   title: string;
   description: string;
   intro: string;
+  /** In place of intro while the mode has no flea prices (a season's first hours): no "live" claim. */
+  introWithoutFlea?: string;
   faq: { question: string; answer: string }[];
 }
 
@@ -54,6 +56,7 @@ export const FLEA_MARKET_PAGES: Record<FleaMarketMode, ModePage> = {
     description:
       "Live Escape from Tarkov seasonal PVP flea market prices: the most valuable loot per slot on the season's market, the most expensive items and keys, and a price checker for every item with trader prices and quest uses.",
     intro: "Live flea market prices for Escape from Tarkov's seasonal PVP, the character that starts from zero each season.",
+    introWithoutFlea: "Flea market and trader prices for Escape from Tarkov's seasonal PVP, the character that starts from zero each season.",
     faq: [
       {
         question: "Are seasonal flea market prices different from regular PVP?",
@@ -112,7 +115,7 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
         actions={<UseModeButton mode={mode} />}
         intro={
           <>
-            {page.intro} Search any item below to check its {page.name} flea and trader prices, best place to sell after
+            {(highlights?.fleaPriced === false && page.introWithoutFlea) || page.intro} Search any item below to check its {page.name} flea and trader prices, best place to sell after
             fees, and every task, hideout upgrade, barter and craft that needs it.
           </>
         }
