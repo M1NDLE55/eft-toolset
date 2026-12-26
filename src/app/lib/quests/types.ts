@@ -1,3 +1,4 @@
+import type { ForeignCurrency } from "@/app/lib/prices/flea-currency";
 import type { GameMode } from "@/components/game-mode/mode";
 
 export const FACTIONS = ["USEC", "BEAR"] as const;
@@ -95,8 +96,11 @@ export interface QuestList {
 }
 
 export interface PricedQuestItem extends QuestItem {
-  /** The cheapest way to buy it: a trader's offer or the flea market's 24-hour average. */
-  buy: { price: number; vendor: string } | null;
+  /**
+   * The cheapest way to buy it: a trader's offer or the flea market's 24-hour average, in roubles.
+   * A flea price in another currency has it in `foreign`, and price is it at the mode's trader rate.
+   */
+  buy: { price: number; vendor: string; foreign?: { amount: number; currency: ForeignCurrency } } | null;
   /** The best sell price, after the flea fee. */
   sell: { price: number; vendor: string } | null;
 }

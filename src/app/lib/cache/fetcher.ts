@@ -2,8 +2,10 @@ import type { GameMode } from "@/components/game-mode/context";
 import { apiFetch } from "@/app/lib/api/transport";
 import { TARKOV_OPERATIONS } from "@/app/lib/api/operations";
 import type { QueryDefinition } from "@/app/lib/api/queryClient";
+import { isForeignCurrency } from "@/app/lib/prices/flea-currency";
 import type {
   CachedItem,
+  ForeignFlea,
   CachedItemInfo,
   CachedKeyInfo,
   CachedVendorPrice,
@@ -79,7 +81,8 @@ function expandCatalogEntry([id, name, shortName, image, normalizedName]: Catalo
 
 export const groupItemsQuery: QueryDefinition<GroupVariables, CachedItem[]> = {
   id: "group-items",
-  version: 3,
+  // 4: a flea that trades in another currency is in foreignFlea, not in sellFor.
+  version: 4,
   staleTime: 10 * MINUTE,
   maxAge: DAY,
   persist: true,
@@ -110,7 +113,8 @@ export const groupItemsQuery: QueryDefinition<GroupVariables, CachedItem[]> = {
 
 export const itemDetailQuery: QueryDefinition<DetailVariables, ComposedItem | null> = {
   id: "item-detail",
-  version: 7,
+  // 8: a flea that trades in another currency is in foreignFlea, not in sellFor.
+  version: 8,
   staleTime: 5 * MINUTE,
   maxAge: DAY,
   persist: true,
@@ -125,7 +129,8 @@ export const itemDetailQuery: QueryDefinition<DetailVariables, ComposedItem | nu
 
 export const marketBoardQuery: QueryDefinition<ModeVariables, MarketBoard> = {
   id: "market-board",
-  version: 1,
+  // 2: foreignFlea, for a flea that trades in another currency.
+  version: 2,
   staleTime: 10 * MINUTE,
   maxAge: DAY,
   persist: true,
@@ -225,7 +230,8 @@ function isCachedItem(value: unknown): value is CachedItem {
     ) &&
     (item.changeLast48hPercent === null ||
       (typeof item.changeLast48hPercent === "number" &&
-        Number.isFinite(item.changeLast48hPercent)))
+        Number.isFinite(item.changeLast48hPercent))) &&
+    (item.foreignFlea === undefined || isForeignFlea(item.foreignFlea))
   );
 }
 
@@ -345,8 +351,16 @@ function isVendorPrice(value: unknown) {
     price.vendor.name.length <= 500 &&
     (price.minTraderLevel === undefined || (typeof price.minTraderLevel === "number" && Number.isFinite(price.minTraderLevel))) &&
     (price.taskUnlock === undefined || isOfferUnlock(price.taskUnlock)) &&
-    (price.preset === undefined || (typeof price.preset === "string" && price.preset.length <= 500))
+    (price.preset === undefined || (typeof price.preset === "string" && price.preset.length <= 500)) &&
+    (price.currency === undefined || (isForeignCurrency(price.currency) && typeof price.price === "number" && Number.isFinite(price.price)))
   );
+}
+
+function isForeignFlea(value: unknown): value is ForeignFlea {
+  if (!value || typeof value !== "object") return false;
+  const flea = value as Partial<Record<keyof ForeignFlea, unknown>>;
+  const nullableNumber = (field: unknown) => field === null || (typeof field === "number" && Number.isFinite(field));
+  return isForeignCurrency(flea.currency) && nullableNumber(flea.lowestListing) && nullableNumber(flea.avg24h) && nullableNumber(flea.rubPerUnit);
 }
 
 function isContainedItems(value: unknown) {

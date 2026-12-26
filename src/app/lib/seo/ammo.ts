@@ -2,7 +2,9 @@ import type { AmmoItemData } from "@/app/lib/types/gunBuilder";
 import { caliberId, formatCaliber } from "@/app/lib/builds/caliber";
 import { isItemSlug } from "@/app/lib/item-links";
 import type { FaqEntry } from "./item";
-import { formatRoubles } from "./format";
+import { formatAmount, formatRoubles } from "./format";
+import { formatMoney } from "@/app/lib/currency";
+import type { ForeignCurrency } from "@/app/lib/prices/flea-currency";
 
 export const AMMO_HUB_TITLE = "Tarkov Ammo Chart: Penetration, Damage & Prices for Every Round";
 export const AMMO_HUB_DESCRIPTION =
@@ -22,10 +24,18 @@ export interface AmmoRound {
   speed: number | null;
   recoil: number;
   accuracy: number;
-  /** Cheapest way to buy it, or null when it's loot only. */
+  /** Cheapest way to buy it, in roubles, or null when it's loot only. */
   price: number | null;
   source: string | null;
   traderLevel: number | null;
+  /** A flea price in another currency: what the round costs in it; price is it at the mode's trader rate. */
+  foreign?: { amount: number; currency: ForeignCurrency };
+}
+
+/** A round's price as tables show it: a flea price in its own currency, else roubles. */
+export function roundPriceText(round: Pick<AmmoRound, "price" | "foreign">) {
+  if (round.price === null) return null;
+  return round.foreign ? formatMoney(round.foreign.amount, round.foreign.currency) : formatMoney(round.price);
 }
 
 export interface Caliber {
@@ -39,13 +49,17 @@ export function caliberSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function cheapest(ammo: AmmoItemData): { price: number | null; source: string | null; traderLevel: number | null } {
-  const offers = [
-    ammo.traderPriceRUB
-      ? { price: ammo.traderPriceRUB, source: ammo.traderName ?? "Trader", traderLevel: ammo.traderLevel ?? null }
-      : null,
-    ammo.fleaPriceRUB && !ammo.fleaBanned ? { price: ammo.fleaPriceRUB, source: "Flea", traderLevel: null } : null,
-  ].filter((offer): offer is { price: number; source: string; traderLevel: number | null } => offer !== null);
+type Cheapest = Pick<AmmoRound, "price" | "source" | "traderLevel" | "foreign">;
+type Offer = Cheapest & { price: number };
+
+// The flea's rouble price is at the mode's trader rate when the flea trades in another currency.
+function cheapest(ammo: AmmoItemData): Cheapest {
+  const offers: Offer[] = [];
+  if (ammo.traderPriceRUB) offers.push({ price: ammo.traderPriceRUB, source: ammo.traderName ?? "Trader", traderLevel: ammo.traderLevel ?? null });
+  if (ammo.fleaPriceRUB && !ammo.fleaBanned) {
+    const foreign = ammo.fleaForeign ? { foreign: { amount: ammo.fleaForeign.amount, currency: ammo.fleaForeign.currency } } : {};
+    offers.push({ price: ammo.fleaPriceRUB, source: "Flea", traderLevel: null, ...foreign });
+  }
   if (offers.length === 0) return { price: null, source: null, traderLevel: null };
   return offers.reduce((best, offer) => (offer.price < best.price ? offer : best));
 }
@@ -115,7 +129,7 @@ export function caliberFaq(caliber: Caliber): FaqEntry[] {
   if (cheapestRound) {
     entries.push({
       question: `What is the cheapest ${caliber.name} ammo?`,
-      answer: `${cheapestRound.name}, at about ${formatRoubles(cheapestRound.price!)} a round from ${cheapestRound.source === "Flea" ? "the flea market" : cheapestRound.source}. It has ${cheapestRound.penetration} penetration and ${damageText(cheapestRound)}.`,
+      answer: `${cheapestRound.name}, at about ${cheapestRound.foreign ? formatAmount(cheapestRound.foreign.amount, cheapestRound.foreign.currency) : formatRoubles(cheapestRound.price!)} a round from ${cheapestRound.source === "Flea" ? "the flea market" : cheapestRound.source}. It has ${cheapestRound.penetration} penetration and ${damageText(cheapestRound)}.`,
     });
   }
   entries.push({

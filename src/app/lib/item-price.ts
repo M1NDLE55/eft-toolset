@@ -1,4 +1,6 @@
 import type { CachedItem, CachedVendorPrice } from "@/app/lib/cache/types";
+import { formatMoney } from "@/app/lib/currency";
+import type { FleaCurrency } from "@/app/lib/prices/flea-currency";
 
 export const FLEA_MARKET = "Flea Market";
 
@@ -22,6 +24,11 @@ export interface BestSell {
   flea: boolean;
 }
 
+/**
+ * The best sell price in roubles: the flea after its fee, or the best trader. In a mode whose flea
+ * trades in another currency the flea isn't in sellFor, so this is the best trader only, and pages
+ * show the flea price beside it without a verdict (see fleaCurrency).
+ */
 export function bestSell(item: Pick<CachedItem, "sellFor" | "fleaMarketFee">): BestSell | null {
   let best: BestSell | null = null;
   for (const offer of item.sellFor) {
@@ -50,20 +57,46 @@ export interface FleaPrices {
   lowestListing: number;
   /** The 24-hour average, or null when tarkov.dev has none (or it equals the lowest listing). */
   avg24h: number | null;
+  /** What both are in: the currency the mode's flea market trades in. */
+  currency: FleaCurrency;
+}
+
+/** What an item's flea prices (and its info's flea figures) are in. */
+export function fleaCurrency(item: Pick<CachedItem, "foreignFlea">): FleaCurrency {
+  return item.foreignFlea?.currency ?? "RUB";
 }
 
 /**
  * An item's flea prices. The cached item's flea sell offer is the lowest current listing and its
  * flea buy offer is the 24-hour average, falling back to the lowest listing when there is no average.
+ * In a mode whose flea trades in another currency they come from foreignFlea, in that currency.
  */
-export function fleaPrices(item: Pick<CachedItem, "buyFor" | "sellFor">): FleaPrices | null {
+export function fleaPrices(item: Pick<CachedItem, "buyFor" | "sellFor" | "foreignFlea">): FleaPrices | null {
+  const foreign = item.foreignFlea;
+  if (foreign) {
+    if (foreign.lowestListing === null) return null;
+    const average = foreign.avg24h;
+    return { lowestListing: foreign.lowestListing, avg24h: average !== null && average !== foreign.lowestListing ? average : null, currency: foreign.currency };
+  }
   const listing = item.sellFor.find((offer) => offer.vendor.name === FLEA_MARKET)?.priceRUB;
   if (listing === undefined) return null;
   const buy = item.buyFor.find((offer) => offer.vendor.name === FLEA_MARKET)?.priceRUB;
-  return { lowestListing: listing, avg24h: buy !== undefined && buy !== listing ? buy : null };
+  return { lowestListing: listing, avg24h: buy !== undefined && buy !== listing ? buy : null, currency: "RUB" };
 }
 
 /** What an item's flea buy price is: its 24-hour average, or the lowest listing without one. */
-export function fleaBuyBasis(item: Pick<CachedItem, "buyFor" | "sellFor">) {
+export function fleaBuyBasis(item: Pick<CachedItem, "buyFor" | "sellFor" | "foreignFlea">) {
   return fleaPrices(item)?.avg24h != null ? "24h avg" : "lowest listing";
 }
+
+/** An offer's price as pages show it: a flea offer in another currency in that currency, else roubles. */
+export function offerPriceText(offer: Pick<CachedVendorPrice, "priceRUB" | "price" | "currency">) {
+  return offer.currency && offer.price !== undefined ? formatMoney(offer.price, offer.currency) : formatMoney(offer.priceRUB);
+}
+
+/** Said where a flea price in another currency stands beside trader prices instead of being compared with them. */
+export function foreignFleaNote(currency: Exclude<FleaCurrency, "RUB">) {
+  return `This mode's flea market trades in ${CURRENCY_NAME[currency]}, so flea prices aren't compared with trader prices in roubles.`;
+}
+
+export const CURRENCY_NAME: Record<FleaCurrency, string> = { RUB: "roubles", EUR: "euros", USD: "dollars" };

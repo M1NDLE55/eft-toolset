@@ -2,7 +2,7 @@
 // in the user's Durable Object, and the chat session saved there between requests.
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { clientIp } from "@/app/lib/api/rate-limit";
-import { getGunPartLookup, getItemCatalog, releaseOperationSlot, tryAcquireOperationSlot } from "@/app/lib/api/tarkov-server";
+import { getFleaUnlockLevel, getGunPartLookup, getItemCatalog, releaseOperationSlot, tryAcquireOperationSlot } from "@/app/lib/api/tarkov-server";
 import type { CatalogEntry } from "@/app/lib/cache/types";
 import { userObject } from "@/app/lib/durable/access";
 import { sha256Hex } from "@/app/lib/sharing/sha256";
@@ -129,6 +129,11 @@ const imageIndexes = new Map<GameMode, ImageIndex>();
 const nameKey = (value: string) => value.trim().toLowerCase();
 
 /** Item pictures by id and by name (full or short), rebuilt only when the catalog itself changes. */
+/** The level the mode's flea market opens at, from its data; null when it can't be read. */
+export function fleaUnlockLevel(gameMode: GameMode): Promise<number | null> {
+  return getFleaUnlockLevel(gameMode).catch(() => null);
+}
+
 async function imageIndex(gameMode: GameMode): Promise<ImageIndex> {
   const catalog = await getItemCatalog(gameMode);
   const cached = imageIndexes.get(gameMode);
@@ -339,12 +344,14 @@ export function restoreSession(
     now?: number;
     /** From readPlayer: build_gun defaults flea and trader levels from these. */
     player?: Pick<PlayerSummary, "level" | "faction">;
+    /** The level the mode's flea opens at (fleaUnlockLevel). */
+    fleaUnlockLevel?: number | null;
   }
 ): { session: KnightSession; messages: ChatMessage[]; idleReset: boolean } {
-  const { now, player, ...sessionOptions } = options;
+  const { now, player, fleaUnlockLevel, ...sessionOptions } = options;
   const idleReset = isIdle(saved, now);
   const stored = idleReset ? null : saved;
-  const session = createSession({ ...sessionOptions, site: options.site ?? SITE_ORIGIN, playerLevel: player?.level ?? null, playerFaction: player?.faction ?? null });
+  const session = createSession({ ...sessionOptions, site: options.site ?? SITE_ORIGIN, playerLevel: player?.level ?? null, playerFaction: player?.faction ?? null, fleaUnlockLevel: fleaUnlockLevel ?? null });
   const latestBuild = session.links.restore(stored?.links?.placeholders, stored?.links?.trusted);
   session.flags = { buildReturned: stored?.flags?.buildReturned === true, wikiRan: stored?.flags?.wikiRan === true };
   // The last build, so "make it suppressed" next turn edits it: as saved, else the newest build link handed out.

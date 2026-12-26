@@ -23,8 +23,15 @@ function idb() {
   return store;
 }
 
+/**
+ * Seasonal PVP's flea trades in euros since Season 2, and its best sell prices are trader roubles
+ * only since then (item-price.ts bestSell): points kept before can be flea prices, so they are left
+ * behind under the old key rather than set against today's.
+ */
+const KEY_PREFIX: Record<GameMode, string> = { regular: "regular", pve: "pve", "pvp-season": "pvp-season@2" };
+
 function key(gameMode: GameMode, name: string) {
-  return `${gameMode}:${name}`;
+  return `${KEY_PREFIX[gameMode]}:${name}`;
 }
 
 function notify() {

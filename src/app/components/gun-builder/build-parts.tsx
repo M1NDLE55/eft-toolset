@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import type { DescribedBuild } from "@/app/lib/builds/best-builds";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import { ItemNameLink } from "@/app/components/reference/guide-primitives";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,12 @@ function sourceBadge(part: BuildPart): { label: string; className: string } {
 }
 
 const LOOT_ONLY = /^loot\s*only$/i;
+
+/** Where flea parts are priced in another currency: the rate the rouble total counts them at. */
+function foreignRate(build: DescribedBuild) {
+  const foreign = build.parts.find((part) => part.fleaForeign)?.fleaForeign;
+  return foreign ? `Flea parts at ${Rubles.format(foreign.rubPerUnit)} per ${foreign.currency === "EUR" ? "euro" : "dollar"}` : null;
+}
 
 /** "LL2 (Barter); LL3" reads as "LL2 (Barter), LL3". */
 function cleanLevel(level: string) {
@@ -147,7 +153,11 @@ export function BuildPartsSection({
                   <td className="py-2 pr-3 pl-1 text-right align-top sm:px-3">
                     {!part.withWeapon && (
                       <span className="block whitespace-nowrap tabular-nums font-medium text-ink-strong">
-                        {part.priceRUB === null ? "-" : Rubles.format(part.priceRUB)}
+                        {part.priceRUB === null
+                          ? "-"
+                          : part.fleaForeign
+                            ? formatMoney(part.fleaForeign.amount, part.fleaForeign.currency)
+                            : Rubles.format(part.priceRUB)}
                       </span>
                     )}
                     <span
@@ -172,6 +182,7 @@ export function BuildPartsSection({
                 </th>
                 <td className="py-2 pr-3 pl-1 text-right font-semibold whitespace-nowrap tabular-nums text-ink-title sm:px-3">
                   {Rubles.format(build.costRUB)}
+                  {foreignRate(build) && <span className="block text-3xs font-normal text-ink-muted">{foreignRate(build)}</span>}
                 </td>
               </tr>
             </tfoot>

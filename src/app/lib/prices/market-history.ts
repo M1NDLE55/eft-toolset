@@ -1,4 +1,5 @@
 import type { PriceFeedRows } from "@/app/lib/api/price-feed";
+import { fleaCurrencyOf, type FleaCurrency } from "./flea-currency";
 
 // Market history: every item's prices, recorded by the refresher (data-refresh-do.ts) at most once an
 // hour from the price checks visitors' requests already cause, and at least once a day by its alarm,
@@ -28,8 +29,13 @@ export interface MarketPoint {
   avg24h: number | null;
   /** How many flea listings there were. */
   offers: number | null;
-  /** The best trader sell price. */
+  /** The best trader sell price, in roubles. */
   trader: number | null;
+  /**
+   * What low and avg24h are in. Recordings from before it was kept have none: they were read as
+   * roubles, which held for PVP and PVE but not for seasonal PVP's euro market (see marketPointsIn).
+   */
+  currency?: FleaCurrency;
 }
 
 /** GET /api/prices/history's answer. */
@@ -45,6 +51,11 @@ export type MarketRow = [string, number | null, number | null, number | null, nu
 /** The hour bucket a publish time falls in. */
 export function marketBucket(ms: number): number {
   return Math.floor(ms / MARKET_HISTORY_BUCKET_MS);
+}
+
+/** What a recording's flea prices are in: the currency the feed's rows say the mode's flea trades in. */
+export function marketCurrency(rows: Pick<PriceFeedRows, "fleaCurrencies">): FleaCurrency | null {
+  return fleaCurrencyOf(rows.fleaCurrencies);
 }
 
 /** What a recording keeps from the feed's rows: items with any price, flea or trader. */
@@ -70,7 +81,21 @@ export function isMarketItemId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 }
 
-/** The line a chart draws: the lowest flea listing, or for items never listed on the flea, the best trader sell. */
+/**
+ * The points as they read in a flea market trading in `currency` (the item's own, now): flea prices
+ * recorded in another currency, or before currencies were recorded (read as roubles), are left out,
+ * so one series never mixes roubles with euros. Trader prices are roubles throughout and stay.
+ */
+export function marketPointsIn(points: readonly MarketPoint[], currency: FleaCurrency): MarketPoint[] {
+  return points.map((point) =>
+    (point.currency ?? "RUB") === currency ? point : { ...point, low: null, avg24h: null, offers: null, currency }
+  );
+}
+
+/**
+ * The line a chart draws: the lowest flea listing, or for items never listed on the flea, the best
+ * trader sell. Pass points already in one currency (marketPointsIn).
+ */
 export function marketSeries(points: readonly MarketPoint[]): { basis: "flea" | "trader"; points: { t: number; p: number }[] } {
   const flea = points.flatMap((point) => (point.low !== null ? [{ t: point.t, p: point.low }] : []));
   if (flea.length > 0) return { basis: "flea", points: flea };

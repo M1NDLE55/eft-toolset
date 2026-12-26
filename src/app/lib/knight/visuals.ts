@@ -129,6 +129,7 @@ const SANITIZERS: Record<KnightVisual["kind"], Sanitizer> = {
       fleaPriceRUB: numOrNull(value.fleaPriceRUB),
       fleaNetRUB: numOrNull(value.fleaNetRUB),
       fleaFeeRUB: numOrNull(value.fleaFeeRUB),
+      fleaForeign: foreignPrice(value.fleaForeign),
       bestTraderName: strOrNull(value.bestTraderName, 60),
       bestTraderRUB: numOrNull(value.bestTraderRUB),
       bestSellSource: strOrNull(value.bestSellSource, 60),
@@ -408,6 +409,14 @@ function neededCounts(data: Obj): { neededTotal?: number; neededFir?: number } {
   return { neededTotal: num(source.total), neededFir: num(source.foundInRaid) };
 }
 
+/** A flea price in another currency, as get_item's fleaSale or a stored visual gives it. */
+function foreignPrice(value: unknown): KnightVisualItem["fleaForeign"] {
+  if (!isObj(value)) return undefined;
+  const amount = num(value.amount ?? value.lowestListing);
+  const currency = value.currency === "EUR" || value.currency === "USD" ? value.currency : undefined;
+  return amount !== undefined && currency ? { amount, currency } : undefined;
+}
+
 async function itemVisual(data: Obj, session: VisualSession): Promise<KnightVisual | null> {
   const name = text(data.name);
   if (!name) return null;
@@ -429,6 +438,7 @@ async function itemVisual(data: Obj, session: VisualSession): Promise<KnightVisu
     fleaPriceRUB: fleaPrice,
     fleaFeeRUB: fee,
     fleaNetRUB: fleaPrice !== null && fee !== null ? fleaPrice - fee : null,
+    ...(foreignPrice(data.fleaSale) ? { fleaForeign: foreignPrice(data.fleaSale) } : {}),
     bestTraderName: text(trader?.vendor) ?? null,
     bestTraderRUB: num(trader?.priceRUB) ?? null,
     bestSellSource: text(bestSell?.vendor) ?? null,

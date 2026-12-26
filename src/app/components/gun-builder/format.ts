@@ -1,5 +1,6 @@
 import { isGameMode, MODE_LABEL } from "@/components/game-mode/mode";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
+import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 import { priceChoice, sourceLabel, traderLabel, traderQuote, type SourceLabel } from "@/app/lib/builds/price";
 import type { PriceSources, TraderOffer } from "@/app/lib/types/gunBuilder";
 
@@ -53,6 +54,7 @@ export function taskHint(task: string | null | undefined) {
 interface Sold {
   traderPriceRUB: number | null;
   fleaPriceRUB: number | null;
+  fleaForeign?: ForeignFleaPrice;
   traderName?: string | null;
   traderLevel?: number | null;
   traderTask?: string | null;
@@ -60,9 +62,17 @@ interface Sold {
 }
 
 export interface ShownPrice {
+  /** In roubles: a flea price in another currency at the mode's trader rate, so prices sort and add up. */
   price: number | null;
+  /** The price as shown: a flea price in another currency in that currency, else roubles. */
+  text: string;
   source: SourceLabel | null;
   traderNote: string | undefined;
+}
+
+/** A flea price as the gun builder shows it: in the flea's own currency when that isn't roubles. */
+export function formatFlea(item: { fleaPriceRUB: number | null; fleaForeign?: ForeignFleaPrice }) {
+  return item.fleaForeign && item.fleaPriceRUB !== null ? formatMoney(item.fleaForeign.amount, item.fleaForeign.currency) : formatRub(item.fleaPriceRUB);
 }
 
 export function shownPrice(item: Sold, sources: PriceSources): ShownPrice {
@@ -70,6 +80,7 @@ export function shownPrice(item: Sold, sources: PriceSources): ShownPrice {
   const quote = choice?.source === "flea" && sources.traders ? traderQuote(item, null) : null;
   return {
     price: choice?.priceRUB ?? null,
+    text: choice?.source === "flea" ? formatFlea(item) : formatRub(choice?.priceRUB ?? null),
     source: sourceLabel(choice, item),
     traderNote: quote
       ? `${quote.trader ? traderLabel(quote.trader, quote.level) : "A trader"} sells it for ${formatRub(quote.priceRUB)}${quote.task ? ` after the task ${quote.task}` : ""}`

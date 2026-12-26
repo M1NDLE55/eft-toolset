@@ -1,3 +1,5 @@
+import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
+
 export interface ModSlotDef {
   id: string;
   name: string;
@@ -33,6 +35,7 @@ export interface BarterInput {
   count: number;
   traderOffers?: TraderOffer[];
   fleaPriceRUB?: number | null;
+  fleaForeign?: ForeignFleaPrice;
 }
 
 /** A trader barter that gives the item, priced at what its inputs cost. */
@@ -54,6 +57,11 @@ export type SightKind = "optic" | "iron" | "front";
 
 export interface ItemExtras {
   normalizedName?: string;
+  /**
+   * Set when the mode's flea market trades in another currency: the flea price in it. fleaPriceRUB is
+   * then that price at the mode's trader rate, so costs and comparisons stay in roubles.
+   */
+  fleaForeign?: ForeignFleaPrice;
   traderName?: string | null;
   traderLevel?: number | null;
   /** Every trader offer, cheapest first; traderPriceRUB and traderName describe the cheapest. */
@@ -113,6 +121,7 @@ export interface AmmoItemData {
   accuracyModifier: number;
   traderPriceRUB: number | null;
   fleaPriceRUB: number | null;
+  fleaForeign?: ForeignFleaPrice;
   traderName: string | null;
   traderLevel: number | null;
   traderOffers?: TraderOffer[];

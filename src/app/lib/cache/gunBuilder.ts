@@ -17,10 +17,13 @@ import { ensureQuery, type QueryDefinition } from "@/app/lib/api/queryClient";
 import { reconstructPresetTree } from "@/app/lib/builds/presets";
 import { presetParts, type PurchaseContext } from "@/app/lib/builds/purchase";
 import { isDetailed } from "@/app/lib/builds/stats";
+import { isForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 
 // 5: build items and ammo carry magazine capacity, sight kinds, trader offers with loyalty levels,
 // and the flea ban (with no flea price when banned).
-const GUN_CACHE_VERSION = 6;
+// 7: a flea that trades in another currency has its price in it (fleaForeign), and fleaPriceRUB is
+// that price at the mode's trader rate.
+const GUN_CACHE_VERSION = 7;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const FRESH_MS = 15 * MINUTE;
@@ -581,8 +584,9 @@ function validTraderName(value: unknown) {
 }
 
 /** The trader offers and the cheapest offer's task, which only some items carry. */
-function validOfferExtras(item: { traderOffers?: unknown; traderTask?: unknown }) {
+function validOfferExtras(item: { traderOffers?: unknown; traderTask?: unknown; fleaForeign?: unknown }) {
   return (
+    (item.fleaForeign === undefined || isForeignFleaPrice(item.fleaForeign)) &&
     (item.traderOffers === undefined ||
       (Array.isArray(item.traderOffers) && item.traderOffers.length <= 100 && item.traderOffers.every(isTraderOffer))) &&
     (item.traderTask === undefined || item.traderTask === null || validString(item.traderTask, 500, true))

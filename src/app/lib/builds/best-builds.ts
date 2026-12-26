@@ -1,3 +1,4 @@
+import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 import { getGunList, getGunPartLookup, getItemFacets, getPreset } from "@/app/lib/api/tarkov-server";
 import { sharedAcrossRequests } from "@/app/lib/server/platform";
 import { WEAPON_CLASSES, type WeaponClass } from "./weapon-classes";
@@ -44,6 +45,8 @@ export interface BestBuildPart {
   withWeapon: boolean;
   priceRUB: number | null;
   source: PriceSource | null;
+  /** Bought on a flea that trades in another currency: the price in it (priceRUB is it at the mode's trader rate). */
+  fleaForeign?: ForeignFleaPrice;
   traderName: string | null;
   /** The loyalty level the trader offer needs, when known. */
   traderLevel?: number | null;
@@ -118,6 +121,7 @@ function partsOf(root: BuildNode, lookup: PartLookup, shopping: ReturnType<typeo
         withWeapon: Boolean(row && row.count === 0 && row.withWeapon > 0),
         priceRUB: row?.unitPriceRUB ?? null,
         source: row?.source ?? null,
+        ...(row?.source === "flea" && row.fleaForeign ? { fleaForeign: row.fleaForeign } : {}),
         traderName: row?.traderName ?? null,
         traderLevel: row?.traderLevel ?? null,
       });

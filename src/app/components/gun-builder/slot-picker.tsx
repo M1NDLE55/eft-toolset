@@ -339,7 +339,7 @@ function PickerBody({
                       <span>{formatErgo(item.ergonomics)} ergo</span>
                       <span>{formatRecoilModifier(item.recoilModifier)}</span>
                       <span>{formatWeight(item.weight)}</span>
-                      <span className="text-ink">{formatRub(price)}</span>
+                      <span className="text-ink">{shown.text}</span>
                       <PriceSource shown={shown} />
                     </span>
                   )}
@@ -353,7 +353,7 @@ function PickerBody({
                   </span>
                   <span className="w-16 text-right text-ink-muted">{formatWeight(item.weight)}</span>
                   <span className="flex w-24 flex-col items-end">
-                    <span className="text-ink">{formatRub(price)}</span>
+                    <span className="text-ink">{shown.text}</span>
                     <PriceSource shown={shown} className="flex max-w-24 text-3xs" lockClassName="h-2.5 w-2.5" />
                   </span>
                 </span>

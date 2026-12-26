@@ -1,4 +1,5 @@
 import type { BarterOffer, TaskUnlock } from "@/app/lib/types/gunBuilder";
+import type { ForeignCurrency } from "@/app/lib/prices/flea-currency";
 
 export interface CachedVendorPrice {
   vendor: { name: string };
@@ -9,6 +10,25 @@ export interface CachedVendorPrice {
   taskUnlock?: TaskUnlock;
   /** Weapon buy offers: the preset the trader sells, which the price is for. */
   preset?: string;
+  /**
+   * Flea buy offers in a mode whose flea trades in another currency: the price in it (currency).
+   * priceRUB is then that price at the mode's trader rate (ForeignFlea.rubPerUnit).
+   */
+  price?: number;
+  currency?: ForeignCurrency;
+}
+
+/**
+ * An item's flea prices in a mode whose flea market trades in another currency than roubles. They
+ * are kept out of sellFor (never compared with trader roubles); buyFor's flea offer is the same
+ * buy price in roubles at the mode's trader rate, when there is one.
+ */
+export interface ForeignFlea {
+  currency: ForeignCurrency;
+  lowestListing: number | null;
+  avg24h: number | null;
+  /** Roubles the mode's traders sell one unit of the currency for; null when none does. */
+  rubPerUnit: number | null;
 }
 
 export interface CachedContainedItem {
@@ -41,6 +61,8 @@ export interface CachedItem {
   fleaBanned?: boolean;
   /** Player level needed to trade this item on the flea market. */
   fleaMinLevel?: number | null;
+  /** Set in a mode whose flea market doesn't trade in roubles (its info prices are in this currency too). */
+  foreignFlea?: ForeignFlea;
   /**
    * Set for weapons. width and height above are the stripped weapon's; this is the size of
    * the weapon's default build, which tarkov.dev's flea price is for.
@@ -66,6 +88,8 @@ export interface MarketBoard {
   risers: MarketRow[];
   fallers: MarketRow[];
   perSlot: MarketRow[];
+  /** Set when the mode's flea trades in another currency: perSlot is then trader prices only, and there are no movers. */
+  foreignFlea?: ForeignCurrency;
 }
 
 export interface CatalogItem {

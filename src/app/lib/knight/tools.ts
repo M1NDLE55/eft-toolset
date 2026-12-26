@@ -155,6 +155,8 @@ export interface KnightSession {
   /** The player's level and faction from their quest progress: build_gun's flea and trader defaults. */
   playerLevel?: number | null;
   playerFaction?: string | null;
+  /** The level the mode's flea market opens at, from its data; null falls back to FLEA_LEVEL. */
+  fleaUnlockLevel?: number | null;
   /** The last build build_gun returned (the real link), so "make it suppressed" edits it. */
   lastBuildLink?: string;
   /** That build's weapon, when known: changes for another weapon start fresh instead. */
@@ -183,6 +185,7 @@ export interface SessionOptions {
   assets?: KnightAssetLookup;
   playerLevel?: number | null;
   playerFaction?: string | null;
+  fleaUnlockLevel?: number | null;
   lastBuildLink?: string;
   usedFleaBuild?: boolean;
 }
@@ -200,6 +203,7 @@ export function createSession(options: SessionOptions): KnightSession {
     ...(options.assets ? { assets: options.assets } : {}),
     playerLevel: options.playerLevel ?? null,
     playerFaction: options.playerFaction ?? null,
+    fleaUnlockLevel: options.fleaUnlockLevel ?? null,
     ...(options.lastBuildLink ? { lastBuildLink: options.lastBuildLink } : {}),
     usedFleaBuild: options.usedFleaBuild === true,
   };
@@ -860,7 +864,7 @@ const GOALS: Record<string, string> = {
   lowest_recoil: "recoil", best_ergonomics: "ergonomics", highest_ergonomics: "ergonomics", cheapest: "cost",
 };
 
-/** Flea unlocks at level 15; most traders' LL2 at about 14. */
+/** Flea unlocks at level 15 unless the mode's data says otherwise (session.fleaUnlockLevel); most traders' LL2 at about 14. */
 const FLEA_LEVEL = 15;
 
 /** The trader loyalty level a player of this level can usually count on: LL2 from 14, LL3 from 26, LL4 from 36. */
@@ -942,9 +946,10 @@ async function buildGun(session: KnightSession, a: any, repairs: string[]): Prom
     if (level === null) {
       notes.push("No player level saved. Used flea and all traders. Name a trader LL (e.g. LL2) to cap it.");
     } else {
-      if (flea === undefined && level < FLEA_LEVEL) {
+      const fleaLevel = session.fleaUnlockLevel ?? FLEA_LEVEL;
+      if (flea === undefined && level < fleaLevel) {
         flea = false;
-        notes.push(`Flea off: the player is level ${level} (flea unlocks at ${FLEA_LEVEL}).`);
+        notes.push(`Flea off: the player is level ${level} (flea unlocks at ${fleaLevel}).`);
       }
       if (traderLevel === undefined) {
         traderLevel = defaultTraderLevel(level);

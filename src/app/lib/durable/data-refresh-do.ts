@@ -13,15 +13,32 @@ import {
 } from "@/app/lib/api/refresh-schedule";
 import { fetchPriceRows, fetchSharedDataset, isSharedResource, SHARED_REFRESH_MS, type SharedResource } from "@/app/lib/api/tarkov-server";
 import { PRICE_SOCKET_EXPIRED, type PriceUpdate } from "@/app/lib/prices/live-protocol";
+import { isForeignCurrency } from "@/app/lib/prices/flea-currency";
+import { migrate, type Migration } from "./sql";
 import {
   isMarketItemId,
   marketBucket,
+  marketCurrency,
   marketRows,
   MARKET_HISTORY_BUCKET_MS,
   MARKET_HISTORY_FLOOR_MS,
   MARKET_HISTORY_WINDOW_MS,
   type MarketPoint,
 } from "@/app/lib/prices/market-history";
+
+const MIGRATIONS: readonly Migration[] = [
+  {
+    version: 1,
+    statements: [
+      "CREATE TABLE IF NOT EXISTS market_history (item TEXT NOT NULL, bucket INTEGER NOT NULL, low INTEGER, avg24h INTEGER, offers INTEGER, trader INTEGER, PRIMARY KEY (item, bucket)) WITHOUT ROWID",
+    ],
+  },
+  {
+    // What each recording's flea prices are in (market-history.ts); null on older recordings.
+    version: 2,
+    statements: ["ALTER TABLE market_history ADD COLUMN currency TEXT"],
+  },
+];
 
 /** Open price sockets one refresher takes; past it, pages keep the prices they have. */
 export const PRICE_SOCKET_LIMIT = 10_000;
@@ -132,9 +149,7 @@ export class DataRefreshDO extends DurableObject<Env> {
     super(ctx, env);
     const sql = ctx.storage.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS refresher_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
-    sql.exec(
-      "CREATE TABLE IF NOT EXISTS market_history (item TEXT NOT NULL, bucket INTEGER NOT NULL, low INTEGER, avg24h INTEGER, offers INTEGER, trader INTEGER, PRIMARY KEY (item, bucket)) WITHOUT ROWID"
-    );
+    migrate(sql, MIGRATIONS, (work) => ctx.storage.transactionSync(work));
     for (const row of sql.exec<{ key: string; value: string }>("SELECT key, value FROM refresher_state").toArray()) {
       const value = JSON.parse(row.value) as unknown;
       if (row.key === "mode" && isGameMode(value)) this.gameMode = value;
@@ -189,13 +204,20 @@ export class DataRefreshDO extends DurableObject<Env> {
     if (!isMarketItemId(itemId)) return [];
     const since = marketBucket(Date.now() - MARKET_HISTORY_WINDOW_MS);
     return this.ctx.storage.sql
-      .exec<{ bucket: number; low: number | null; avg24h: number | null; offers: number | null; trader: number | null }>(
-        "SELECT bucket, low, avg24h, offers, trader FROM market_history WHERE item = ? AND bucket >= ? ORDER BY bucket",
+      .exec<{ bucket: number; low: number | null; avg24h: number | null; offers: number | null; trader: number | null; currency: string | null }>(
+        "SELECT bucket, low, avg24h, offers, trader, currency FROM market_history WHERE item = ? AND bucket >= ? ORDER BY bucket",
         itemId,
         since
       )
       .toArray()
-      .map((row) => ({ t: row.bucket * MARKET_HISTORY_BUCKET_MS, low: row.low, avg24h: row.avg24h, offers: row.offers, trader: row.trader }));
+      .map((row) => ({
+        t: row.bucket * MARKET_HISTORY_BUCKET_MS,
+        low: row.low,
+        avg24h: row.avg24h,
+        offers: row.offers,
+        trader: row.trader,
+        ...(row.currency === "RUB" || isForeignCurrency(row.currency) ? { currency: row.currency } : {}),
+      }));
   }
 
   /** A page's price socket (GET /api/prices/live?mode=…, upgraded by the Worker). */
@@ -348,9 +370,20 @@ export class DataRefreshDO extends DurableObject<Env> {
     try {
       const sql = this.ctx.storage.sql;
       const entries = marketRows(rows);
+      // Unknown currencies have no flea prices (flea-currency.ts), so null records trader prices only.
+      const currency = marketCurrency(rows);
       this.ctx.storage.transactionSync(() => {
         for (const [item, low, avg24h, offers, trader] of entries) {
-          sql.exec("INSERT OR REPLACE INTO market_history (item, bucket, low, avg24h, offers, trader) VALUES (?, ?, ?, ?, ?, ?)", item, bucket, low, avg24h, offers, trader);
+          sql.exec(
+            "INSERT OR REPLACE INTO market_history (item, bucket, low, avg24h, offers, trader, currency) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            item,
+            bucket,
+            low,
+            avg24h,
+            offers,
+            trader,
+            currency
+          );
         }
         let prunedAt = this.market.prunedAt;
         if (now - prunedAt >= PRUNE_INTERVAL_MS) {
