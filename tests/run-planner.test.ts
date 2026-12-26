@@ -87,16 +87,16 @@ describe("compass", () => {
     expect(customs.coordinateToCardinalRotation).toBe(180);
     expect(northOffsetDeg(customs)).toBe(0);
     const centre = { x: 150, z: -20 };
-    // East: Big Red and Crossroads. West: ZB-1011. North: Trailer Park and Old Gas. South: Dorms V-Ex.
+    // East: Big Red and UN Checkpoint (Crossroads before Season 2). West: ZB-1011. North: Trailer Park and Old Gas. South: Dorms V-Ex.
     expect(bearing(customs, centre, { x: -215, z: -119 })).toMatch(/^(E|NE)$/);
-    expect(bearing(customs, centre, extract(customs, "Crossroads"))).toBe("E");
+    expect(bearing(customs, centre, extract(customs, "UN Checkpoint"))).toBe("E");
     expect(bearing(customs, centre, extract(customs, "ZB-1011"))).toBe("W");
     expect(bearing(customs, { x: -316, z: 0 }, extract(customs, "Trailer Park"))).toBe("N");
     expect(bearing(customs, { x: 310, z: 0 }, extract(customs, "Old Gas Station"))).toBe("N");
     expect(bearing(customs, { x: 181, z: 0 }, extract(customs, "Dorms V-Ex"))).toBe("S");
-    expect(toCardinal(customs, extract(customs, "Crossroads")).east).toBeGreaterThan(toCardinal(customs, extract(customs, "ZB-1011")).east);
+    expect(toCardinal(customs, extract(customs, "UN Checkpoint")).east).toBeGreaterThan(toCardinal(customs, extract(customs, "ZB-1011")).east);
     expect(sideOf(customs, extract(customs, "ZB-1011"))).toMatch(/west/);
-    expect(sideOf(customs, extract(customs, "Crossroads"))).toMatch(/east/);
+    expect(sideOf(customs, extract(customs, "UN Checkpoint"))).toMatch(/east/);
   });
 
   it("finds Customs' PMC spawns running east–west", async () => {
@@ -144,12 +144,14 @@ describe("loot classes", () => {
 });
 
 describe("extract rules", () => {
-  it("names only extracts the bundled data has", async () => {
+  it("names only extracts the bundled data has, in every game mode", async () => {
     const missing: string[] = [];
-    for (const [key, rules] of Object.entries(EXTRACT_RULES)) {
-      const details = await map(key);
-      const names = new Set(details.extracts.filter((entry) => entry.faction !== "scav").map((entry) => entry.name));
-      for (const name of Object.keys(rules)) if (!names.has(name)) missing.push(`${key}: ${name}`);
+    for (const gameMode of ["regular", "pve", "pvp-season"] as const) {
+      for (const [key, rules] of Object.entries(EXTRACT_RULES)) {
+        const details = await getMapDetails(gameMode, key);
+        const names = new Set((details?.extracts ?? []).filter((entry) => entry.faction !== "scav").map((entry) => entry.name));
+        for (const name of Object.keys(rules)) if (!names.has(name)) missing.push(`${gameMode} ${key}: ${name}`);
+      }
     }
     expect(missing).toEqual([]);
   });
@@ -157,7 +159,7 @@ describe("extract rules", () => {
   it("classifies Customs' extracts", async () => {
     const customs = await map("customs");
     const rule = (name: string) => extractAvailability("customs", customs.extracts.find((entry) => entry.name === name && entry.faction !== "scav")!, customs);
-    for (const name of ["ZB-1011", "Crossroads", "Trailer Park"]) expect(rule(name).availability, name).toBe("always");
+    for (const name of ["ZB-1011", "UN Checkpoint", "Trailer Park"]) expect(rule(name).availability, name).toBe("always");
     expect(rule("RUAF Roadblock").availability).toBe("chance");
     expect(rule("Old Gas Station")).toMatchObject({ availability: "conditional", requires: ["flare"] });
     expect(rule("Dorms V-Ex")).toMatchObject({ availability: "conditional", requires: ["paid"] });
@@ -214,7 +216,7 @@ describe("planRun", () => {
     expect(run.primary.direction).toBe("east → west");
     expect(run.primary.extract).toMatchObject({ name: "ZB-1011", availability: "always" });
     expect(run.reverse!.direction).toBe("west → east");
-    expect(["Crossroads", "Trailer Park"]).toContain(run.reverse!.extract.name);
+    expect(["UN Checkpoint", "Trailer Park"]).toContain(run.reverse!.extract.name);
     expect(run.reverse!.extract.availability).toBe("always");
     expect(worstBacktrack(run.reverse!)).toBeLessThan(150);
   });
