@@ -94,6 +94,7 @@ import {
 import { devTimeScale, refresher } from "./refresher";
 import { clearMapLookupCache, deriveMapLookup, forgetDerivedMapLookup, loadMapLookup, type MapCopies, type MapLookup } from "./map-lookup";
 import { readSnapshot } from "./tarkov-snapshot";
+import { dropPastSeasonFleaPrices } from "@/app/lib/prices/seasonal-market";
 import { isRecord, isShortString, MAX_OBJECTIVE_NODES, validateResourceData } from "./tarkov-validate";
 import { hasValidationStamp, validationStampOf } from "./validation-stamp";
 import { USER_AGENT } from "./user-agent";
@@ -275,6 +276,8 @@ export interface RawItem {
   handbookCategories?: string[] | null;
   /** When tarkov.dev last updated the item's data (its prices, mostly), as an ISO time. */
   updated?: string | null;
+  /** When tarkov.dev last scanned the item's flea listings, as an ISO time (see seasonal-market.ts). */
+  lastScan?: string | null;
   buyFromTrader?: RawTraderOffer[] | null;
   sellToTrader?: RawTraderOffer[] | null;
   conflictingItems?: string[] | null;
@@ -1053,6 +1056,8 @@ export interface PriceHighlights {
   byPerSlot: PriceHighlight[];
   byPrice: PriceHighlight[];
   keys: PriceHighlight[];
+  /** Whether any item has a flea price: none, at a season's start, until tarkov.dev scans the new market. */
+  fleaPriced: boolean;
 }
 
 const HIGHLIGHT_EXCLUDED_TYPES = new Set(["preset", "gun"]);
@@ -1096,6 +1101,9 @@ export async function getPriceHighlights(gameMode: GameMode, limit = 30): Promis
     byPerSlot: top(all.filter((row) => !row.key), (row) => row.perSlot),
     byPrice: top(all, (row) => row.price),
     keys: top(all.filter((row) => row.key), (row) => row.price),
+    fleaPriced: memo(`${gameMode}/flea-priced`, [itemContext], () =>
+      itemContext.items.some((item) => finiteNumber(item.lastLowPrice) !== null || finiteNumber(item.avg24hPrice) !== null)
+    ),
   };
 }
 
@@ -2479,6 +2487,7 @@ function seedFromSnapshot(gameMode: GameMode, resource: Resource, entry: Resourc
       const value = copy.value;
       // The build checked it, unless it was built by other checks than this build's.
       if (!isRecord(value) || !("data" in value) || (!copy.validated && !validateResourceData(resource, value.data))) return;
+      dropPastSeasonPrices(gameMode, resource, value);
       entry.value = value as unknown as UpstreamEnvelope<unknown>;
       entry.fetchedAt = copy.fetchedAt;
       entry.etag = copy.etag;
@@ -2890,6 +2899,7 @@ async function fetchResource(
     if (!isRecord(json) || !("data" in json) || !validateResourceData(resource, json.data)) {
       throw new TarkovUpstreamError(`Tarkov.dev returned invalid ${resource} data.`, undefined, undefined, true);
     }
+    dropPastSeasonPrices(gameMode, resource, json);
     return {
       notModified: false,
       value: json as unknown as UpstreamEnvelope<unknown>,
@@ -2912,6 +2922,16 @@ async function fetchResource(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * The one place the items file comes in, from tarkov.dev (for the price feed too) or the deployment
+ * snapshot: seasonal flea prices from before the current season are blanked here, so the feed, the
+ * market history and every read agree (seasonal-market.ts).
+ */
+function dropPastSeasonPrices(gameMode: GameMode, resource: Resource, value: Record<string, unknown>) {
+  if (resource !== "items" || !isRecord(value.data) || !isRecord(value.data.items)) return;
+  dropPastSeasonFleaPrices(gameMode, Object.values(value.data.items) as RawItem[]);
 }
 
 function httpDate(value: string | null): number | null {

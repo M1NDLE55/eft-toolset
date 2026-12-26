@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptedSockets, durableEnv } from "./helpers/durable-env";
-import { PRICE_FEED_FORMAT, clearPriceFeedCache } from "@/app/lib/api/price-feed";
+import { PRICE_FEED_FORMAT, clearPriceFeedCache, projectPriceRows, type PricedItem } from "@/app/lib/api/price-feed";
 import { priceFeedStoreKey, type DataRefresher } from "@/app/lib/api/refresher";
 import { DEFAULT_SCHEDULE_CONFIG } from "@/app/lib/api/refresh-schedule";
 import { setPlatform } from "@/app/lib/server/platform";
@@ -220,6 +220,25 @@ describe("the refresher's price checks", () => {
     expect(itemsChecks().map((check) => check.conditional)).toEqual([false, false]);
     expect(answer.version).toBeGreaterThan(first.version!);
     expect(answer.body).toBeDefined();
+  });
+
+  it("rebuild a feed an earlier deploy wrote in an older format rather than keep serving it on a 304", async () => {
+    // Format 2 kept seasonal flea prices from the season before; this deploy's rows leave them out.
+    fixtures.items.data.items.weapon.lastScan = "2026-12-07T11:58:05.000Z";
+    await rm(snapshotDir, { recursive: true, force: true });
+    snapshotDir = await writeTarkovSnapshot(fixtures, 26 * HOUR, { mode: "pvp-season" });
+    const first = await service("pvp-season").prices("pvp-season", null);
+    const written = JSON.parse(first.body!).data;
+    const olderFormat = { ...written, format: 2, ...projectPriceRows(Object.values((createTarkovFixtures() as Fixtures).items.data.items) as PricedItem[]) };
+    durable.kv.values.clear();
+    durable.kv.values.set(priceFeedStoreKey("pvp-season", 2), JSON.stringify({ data: olderFormat }));
+    durable.DATA_REFRESH.restart("pvp-season");
+    newIsolate();
+
+    const [rifle] = (await read(() => getGroupItems("pvp-season", ["Test Rifle"]))).data;
+    expect(rifle.sellFor.filter((offer) => offer.vendor.name === "Flea Market")).toEqual([]);
+    expect(rifle.sellFor).toContainEqual(expect.objectContaining({ priceRUB: 20_000 }));
+    expect(itemsChecks("pvp-season").map((check) => check.conditional)).toEqual([false, false]);
   });
 
   it("take turns between the modes, so one isolate never holds two items files at once", async () => {

@@ -12,8 +12,13 @@ import { USER_AGENT } from "./user-agent";
 // whole items file for prices; a cold isolate starts from the copy in KV. Locally, PRICE_FEED_ORIGIN
 // can name an origin serving the `price.feed` GET instead. See DATA_ARCHITECTURE.md ("Price feed").
 
-/** Bumped when the wire format changes; a copy in another format is refused, and reads use the items file. */
-export const PRICE_FEED_FORMAT = 2;
+/**
+ * Bumped when the wire format, or what the rows hold, changes; a copy in another format is refused,
+ * and reads use the items file. The refresher then finds no body under the new format's KV key and
+ * fetches the items file afresh, without validators, so a 304 can't keep older rows current.
+ * 3: seasonal flea prices from before the current season are left out (seasonal-market.ts).
+ */
+export const PRICE_FEED_FORMAT = 3;
 /** From an origin that doesn't predict tarkov.dev's next change (PRICE_FEED_ORIGIN), a copy is current this long. */
 export const FEED_FRESH_MS = 60_000;
 /** An instance asks the refresher at most this often when it predicts, and for a newer version (`p`) at most this often. */

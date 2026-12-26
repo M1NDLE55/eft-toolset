@@ -22,17 +22,21 @@ export const SNAPSHOT_RESOURCES = [
 ];
 
 /**
- * Writes a deployment snapshot of the fixtures for the regular mode, fetched `ageMs` ago, as
+ * Writes a deployment snapshot of the fixtures for one mode (regular unless `mode` says), fetched `ageMs` ago, as
  * scripts/build-tarkov-snapshot.mjs does, and points the adapter at it. Returns its directory.
  * `validated`: the validation stamp the build recorded on each copy, if any.
  */
-export async function writeTarkovSnapshot(fixtures: Record<string, unknown>, ageMs: number, { validated }: { validated?: string } = {}) {
+export async function writeTarkovSnapshot(
+  fixtures: Record<string, unknown>,
+  ageMs: number,
+  { validated, mode = "regular" }: { validated?: string; mode?: string } = {}
+) {
   const dir = await mkdtemp(join(tmpdir(), "tarkov-snapshot-"));
-  await mkdir(join(dir, "regular"));
+  await mkdir(join(dir, mode));
   const resources: Record<string, unknown> = {};
   for (const resource of SNAPSHOT_RESOURCES) {
-    await writeFile(join(dir, "regular", `${resource}.json.br`), brotliCompressSync(JSON.stringify(fixtures[resource])));
-    resources[`regular/${resource}`] = { fetchedAt: Date.now() - ageMs, etag: `"${resource}-1"`, validated };
+    await writeFile(join(dir, mode, `${resource}.json.br`), brotliCompressSync(JSON.stringify(fixtures[resource])));
+    resources[`${mode}/${resource}`] = { fetchedAt: Date.now() - ageMs, etag: `"${resource}-1"`, validated };
   }
   await writeFile(join(dir, "manifest.json"), JSON.stringify({ version: 1, builtAt: Date.now() - ageMs, resources }));
   setTarkovSnapshotDirForTests(dir);

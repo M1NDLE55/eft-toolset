@@ -822,8 +822,9 @@ prices. The two parts travel apart:
   offers (`src/app/lib/api/price-feed.ts`), about 0.72 MB of JSON per mode. The
   [refresher](#refresher) builds it when tarkov.dev publishes a new items file, as a new feed
   version: it projects the file to rows and drops it (`fetchPriceRows` in `tarkov-server.ts`), keeps
-  the feed in memory, and writes it to KV (`price-feed:2:<mode>`) for cold isolates. An unchanged file
-  (a 304) writes nothing.
+  the feed in memory, and writes it to KV (`price-feed:3:<mode>`) for cold isolates. An unchanged file
+  (a 304) writes nothing. A new feed format moves the KV key, so after a deploy that changes what the
+  rows hold, the refresher finds no body and fetches the items file afresh, without validators.
 - **Static data** comes from the items copy the isolate already has, the deployment snapshot or a
   newer copy, which is not refreshed for its prices. `loadItems` lays the feed's prices over it,
   once per pair of copies (about 10 ms and 3 MB), so every projection (MCP tools, pages,
@@ -848,6 +849,17 @@ revalidation with json.tarkov.dev, or the deployment snapshot), with the feed's 
 it if they are newer. A read never fails while any copy exists. A feed of the same version keeps the
 isolate's copy and only notes when it was confirmed, so projections and cached tool results built
 from it stay valid until tarkov.dev publishes new prices.
+
+**Seasonal flea prices from the season before.** Seasonal PVP's flea market starts empty each
+season, but tarkov.dev keeps publishing every item's last flea prices until it scans the new market,
+and `updated` moves with every publish. Only `lastScan` tells them apart. Where the items file comes
+in (from tarkov.dev, for the feed too, or from the deployment snapshot), a seasonal item whose
+`lastScan` is missing or before the current season opened (`CURRENT_SEASON` in
+`src/app/lib/prices/seasonal-market.ts`, moved by hand each season) has its flea fields blanked:
+`lastLowPrice`, `avg24hPrice`, `low24hPrice`, `high24hPrice`, `lastOfferCount` and the 48-hour change.
+Trader prices stay. So the feed, the market history and every page and tool agree, and each item's
+flea prices come back with its first scan of the new market. While no seasonal item has a flea price,
+the seasonal price tables say so and show trader prices. PVP and PVE are untouched.
 
 The feed lists every item tarkov.dev has, so items the static copy lacks mean a game patch: the
 isolate then loads the items file once, in the background, and the item index follows it.

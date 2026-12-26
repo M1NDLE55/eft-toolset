@@ -12,6 +12,7 @@ import { Rubles } from "@/app/lib/currency";
 import { cn } from "@/lib/utils";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
+import { SEASON_FLEA_PENDING } from "@/app/lib/prices/seasonal-market";
 
 type TableTab = "all" | "perSlot" | "price" | "keys";
 
@@ -26,6 +27,7 @@ function HighlightTable({
   primary,
   aside,
   hidden = false,
+  filtered,
 }: {
   id: string;
   title: string;
@@ -34,6 +36,8 @@ function HighlightTable({
   primary: "perSlot" | "price";
   aside?: React.ReactNode;
   hidden?: boolean;
+  /** Whether the visitor's filter is narrowing the rows. */
+  filtered: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const clipped = !expanded && rows.length > PHONE_ROWS;
@@ -50,7 +54,7 @@ function HighlightTable({
       </div>
       {rows.length === 0 ? (
         <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
-          No items in this table match your filter.
+          {filtered ? "No items in this table match your filter." : "No prices to show yet."}
         </p>
       ) : (
         <div className="overflow-x-auto border border-line bg-panel">
@@ -145,21 +149,39 @@ function HighlightTable({
   );
 }
 
+/**
+ * Seasonal PVP's flea market starts empty each season: until tarkov.dev scans it, the tables hold
+ * trader prices only and say so, rather than claim live flea prices (seasonal-market.ts).
+ */
+function fleaPending(gameMode: GameMode, highlights: PriceHighlights) {
+  return gameMode === "pvp-season" && highlights.fleaPriced === false;
+}
+
 /** Server-rendered price tables for the cookie's game mode, refreshed when the visitor switches mode. */
 export function PriceHighlightTables({ gameMode, highlights }: { gameMode: GameMode; highlights: PriceHighlights }) {
   const { switching, current } = useServerModeSync(gameMode);
+  const pending = fleaPending(gameMode, highlights);
   return (
     <Tables
       highlights={highlights}
       busy={switching}
-      note={liveModeNote(switching, current, gameMode)}
+      note={liveModeNote(switching, current, gameMode, pending ? { noun: "trader prices", live: false } : {})}
+      notice={pending ? SEASON_FLEA_PENDING : undefined}
     />
   );
 }
 
 /** Price tables for one game mode, whatever mode the visitor has selected. */
 export function FixedModePriceTables({ gameMode, highlights }: { gameMode: GameMode; highlights: PriceHighlights }) {
-  return <Tables highlights={highlights} busy={false} note={`Live ${MODE_LABEL[gameMode]} prices`} />;
+  const pending = fleaPending(gameMode, highlights);
+  return (
+    <Tables
+      highlights={highlights}
+      busy={false}
+      note={pending ? `${MODE_LABEL[gameMode]} trader prices` : `Live ${MODE_LABEL[gameMode]} prices`}
+      notice={pending ? SEASON_FLEA_PENDING : undefined}
+    />
+  );
 }
 
 const TABS: { id: TableTab; label: string }[] = [
@@ -169,7 +191,7 @@ const TABS: { id: TableTab; label: string }[] = [
   { id: "keys", label: "Valuable keys" },
 ];
 
-function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy: boolean; note: string }) {
+function Tables({ highlights, busy, note, notice }: { highlights: PriceHighlights; busy: boolean; note: string; notice?: string }) {
   const [tab, setTab] = useState<TableTab>("all");
   const [filter, setFilter] = useState("");
   const deferredFilter = useDeferredValue(filter);
@@ -219,6 +241,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
           />
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{note}</span>
         </div>
+        {notice && <p className="text-xs text-ink-muted">{notice} Until then, these tables show trader prices.</p>}
       </div>
 
       <HighlightTable
@@ -227,6 +250,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
         description="What to fill your backpack with: the best sell price divided by the inventory slots the item takes."
         rows={matches.byPerSlot}
         primary="perSlot"
+        filtered={phrase !== ""}
         hidden={tab !== "all" && tab !== "perSlot"}
       />
       <HighlightTable
@@ -235,6 +259,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
         description="The highest-priced items on the flea market and at traders right now."
         rows={matches.byPrice}
         primary="price"
+        filtered={phrase !== ""}
         hidden={tab !== "all" && tab !== "price"}
       />
       <HighlightTable
@@ -243,6 +268,7 @@ function Tables({ highlights, busy, note }: { highlights: PriceHighlights; busy:
         description="Keys ranked by what they sell for. Open any key to see its price and what quests need it."
         rows={matches.keys}
         primary="price"
+        filtered={phrase !== ""}
         hidden={tab !== "all" && tab !== "keys"}
         aside={
           <Link
