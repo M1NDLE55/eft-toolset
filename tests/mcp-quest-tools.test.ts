@@ -338,6 +338,11 @@ describe("through the MCP route", () => {
     expect(all.quests.every((quest) => quest.state === undefined)).toBe(true);
     expect((await anonymous.fail("update_quest_progress", { ops: [{ op: "complete", quest: "Debut" }] })).error?.code).toBe("forbidden");
   });
+
+  it("finds a quest named with the words around it, as Knight writes them", async () => {
+    const anonymous = await agent();
+    expect(await anonymous.call("get_quest", { quest: "the Debut quest" })).toMatchObject({ name: "Debut" });
+  });
 });
 
 describe("quest references in progress and raid briefings", () => {
@@ -345,6 +350,13 @@ describe("quest references in progress and raid briefings", () => {
     ...Array.from({ length: 4 }, (_, i) => [`c${i + 1}`, `Chemical - Part ${i + 1}`]),
     ...Array.from({ length: 13 }, (_, i) => [`g${i + 1}`, `Gunsmith Master - Part ${i + 1}`]),
     ["bc", "Background Check"],
+    ["sks", "Gunsmith - OP-SKS"],
+    ["sh", "Shortage"],
+    ["fs", "Fuel Shortage"],
+    ["bk", "The Bunker"],
+    ["bk2", "The Bunker - Part 2"],
+    ["st", "Stick to It"],
+    ["sw", "Stick in the Wheel"],
   ].map(([id, name]) => ({ id, name, slug: id, trader: "Skier", maps: [], faction: null, requires: [] }));
   const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
@@ -356,6 +368,11 @@ describe("quest references in progress and raid briefings", () => {
     { input: "Gunsmith Part 12", id: "g12", approximate: true },
     { input: "Master Part 1", id: "g1", approximate: true },
     { input: "Checking", id: "bc", approximate: true },
+    // Filler words around a name, as Knight writes them.
+    ...["Gunsmith OP-SKS quest", "the Gunsmith - OP-SKS quest", "Gunsmith SKS task"].map((input) => ({ input, id: "sks", approximate: true })),
+    { input: "Shortage quest", id: "sh", approximate: true },
+    { input: "the Bunker quest", id: "bk", approximate: true },
+    { input: "the Stick to It quest", id: "st", approximate: true },
   ])("resolves $input to $id in both tools", ({ input, id, approximate }) => {
     expect(resolveQuest(list, input)?.id).toBe(id);
     const result = matchQuest(rows, input);
@@ -370,5 +387,10 @@ describe("quest references in progress and raid briefings", () => {
   it("refuses to guess which part the player meant", () => {
     expect(() => resolveQuest(list, "Chemical")).toThrow(/Several quests/);
     expect(matchQuest(rows, "Chemical")).toMatch(/matches several quests/);
+  });
+
+  it("still refuses a name that filler words leave ambiguous", () => {
+    expect(() => resolveQuest(list, "Chemical quest")).toThrow(/Several quests match "Chemical quest": Chemical - Part 1;/);
+    expect(matchQuest(rows, "Chemical quest")).toMatch(/matches several quests/);
   });
 });
