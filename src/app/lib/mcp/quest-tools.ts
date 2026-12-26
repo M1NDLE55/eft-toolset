@@ -57,7 +57,8 @@ function progressStem(word: string) {
 /**
  * A quest in the list by id, slug, page URL or name: an exact name first (several quests share one,
  * like a quest's USEC and BEAR versions: the user's faction picks, else the first), then a name
- * containing the text when only one does. null when nothing matches.
+ * containing the text when only one does; then the same without a "quest", "task" or "mission" at
+ * either end, then without a leading "the" too ("the Shortage quest"). null when nothing matches.
  */
 export function resolveQuest(list: QuestList, reference: string, faction: QuestProgress["faction"] = null): QuestSummary | null {
   const graph = questGraph(list.quests);
@@ -71,13 +72,33 @@ export function resolveQuest(list: QuestList, reference: string, faction: QuestP
   if (!wanted) return null;
   const byFaction = (group: QuestSummary[]) =>
     group.find((quest) => faction && quest.faction === faction) ?? group.find((quest) => !quest.faction) ?? group[0];
+  const found = questByName(list, wanted, trimmed, byFaction) ?? questByStems(list, wanted, byFaction);
+  if (found) return found;
+  // Only when the name as given matches nothing: the same without the words around it ("the Shortage
+  // quest"), so a name that resolved before resolves the same way. Word stems only once "the" is gone
+  // too, or "the Stick to It quest" would be Stick in the Wheel.
+  const noNoun = wanted.replace(/^(?:quest|task|mission) /, "").replace(/ (?:quest|task|mission)$/, "");
+  const bare = noNoun.replace(/^(?:the|a|an) /, "");
+  if (!bare || bare === wanted) return null;
+  return (noNoun !== wanted ? questByName(list, noNoun, trimmed, byFaction) : null) ?? questByName(list, bare, trimmed, byFaction) ?? questByStems(list, bare, byFaction);
+}
+
+type ByFaction = (group: QuestSummary[]) => QuestSummary;
+
+/** The quest a name key (questNameKey) names, or is the only name to contain; throws when several do. */
+function questByName(list: QuestList, wanted: string, reference: string, byFaction: ByFaction): QuestSummary | null {
   const { exact, matches: partial } = questNameMatches(list.quests, wanted);
   if (exact) return byFaction(partial);
   if (partial.length === 1) return partial[0];
   if (partial.length > 1) {
     const candidates = [...new Set(partial.map((quest) => quest.name))].slice(0, MAX_CANDIDATES);
-    throw new InputError(`Several quests match "${trimmed}": ${candidates.join("; ")}. Give the full name or id.`, { candidates });
+    throw new InputError(`Several quests match "${reference}": ${candidates.join("; ")}. Give the full name or id.`, { candidates });
   }
+  return null;
+}
+
+/** The one quest name with a word for every word of the key, by stem ("Checking" is Background Check). */
+function questByStems(list: QuestList, wanted: string, byFaction: ByFaction): QuestSummary | null {
   const given = wanted.split(" ").filter((word) => word.length > 2 || /^\d+$/.test(word)).map(progressStem);
   if (!given.length) return null;
   const matches = list.quests.filter((quest) => matchQuestStems(given, questNameKey(quest.name).split(" ").map(progressStem)));
