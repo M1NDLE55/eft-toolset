@@ -18,11 +18,15 @@ const WEAPONS: [name: string, shortName: string][] = [
   ["HK MP7A1 4.6x30 submachine gun", "MP7A1"],
   ["HK MP7A2 4.6x30 submachine gun", "MP7A2"],
   ["HK UMP .45 ACP submachine gun", "UMP 45"],
+  ["Makarov PM 9x18PM pistol", "PM"],
+  ["Makarov PM (t) 9x18PM pistol", "PM (t)"],
   ["Glock 17 9x19 pistol", "Glock 17"],
   ["Glock 18C 9x19 machine pistol", "Glock 18C"],
   ["Glock 19X 9x19 pistol", "Glock 19X"],
   ["TDI KRISS Vector Gen.2 .45 ACP submachine gun", "Vector .45ACP"],
   ["TDI KRISS Vector Gen.2 9x19 submachine gun", "Vector 9x19"],
+  ["IWI UZI PRO SMG 9x19 submachine gun", "UZI PRO SMG"],
+  ["IWI UZI PRO Pistol 9x19 submachine gun", "UZI PRO Pistol"],
   ["Desert Tech MDR 5.56x45 assault rifle", "MDR"],
   ["Desert Tech MDR 7.62x51 assault rifle", "MDR"],
   ["FN SCAR-H 7.62x51 assault rifle", "Mk 17"],
@@ -61,6 +65,7 @@ const weapons: CatalogItem[] = WEAPONS.map(([name, shortName]) => ({ id: name, n
 function read(reference: string) {
   const match = matchWeapon(weapons, reference);
   if (!match) return null;
+  if (match.status === "none") return { near: match.near.map((weapon) => weapon.shortName) };
   return match.status === "found" ? match.weapon.name : match.weapons.map((weapon) => weapon.name);
 }
 
@@ -94,7 +99,14 @@ describe("weapon references", () => {
     ["2-15", "ADAR 2-15 5.56x45 carbine"],
     // Players' names for them.
     ["G17", "Glock 17 9x19 pistol"],
+    ["Makarov", "Makarov PM 9x18PM pistol"],
+    ["Makarov PM", "Makarov PM 9x18PM pistol"],
     ["AKSU", "Kalashnikov AKS-74U 5.45x39 assault rifle"],
+    ["Vector SMG 45", "TDI KRISS Vector Gen.2 .45 ACP submachine gun"],
+    ["UZI PRO SMG", "IWI UZI PRO SMG 9x19 submachine gun"],
+    ["IWI UZI PRO SMG", "IWI UZI PRO SMG 9x19 submachine gun"],
+    ["UZI Pistol", "IWI UZI PRO Pistol 9x19 submachine gun"],
+    ["SR-25 DMR", "Knight's Armament Company SR-25 7.62x51 marksman rifle"],
     ["FN FAL", "DS Arms SA58 7.62x51 assault rifle"],
     ["FN FAL rifle", "DS Arms SA58 7.62x51 assault rifle"],
     ["Mosin Nagant sniper", "Mosin 7.62x54R bolt-action rifle (Sniper)"],
@@ -112,6 +124,14 @@ describe("weapon references", () => {
     // A calibre and class describe every such weapon, whichever ranks first.
     ["9x19 pistol", ["Glock 17 9x19 pistol", "Glock 19X 9x19 pistol", "Glock 18C 9x19 machine pistol"]],
     ["7.62x51 rifle", ["HK 417A2 7.62x51 battle rifle", "FN SCAR-H 7.62x51 assault rifle", "DS Arms SA58 7.62x51 assault rifle", "FN SCAR-H X-17 7.62x51 assault rifle", "Desert Tech MDR 7.62x51 assault rifle", "Knight's Armament Company SR-25 7.62x51 marksman rifle"]],
+    // In players' words too, though one weapon has "SMG" in its name and another "Pistol".
+    ...["9x19 submachine gun", "9x19 SMG", "9x19 SMGs"].map((reference): [string, string[]] => [
+      reference,
+      ["HK MP5K 9x19 submachine gun", "IWI UZI PRO SMG 9x19 submachine gun", "IWI UZI PRO Pistol 9x19 submachine gun", "TDI KRISS Vector Gen.2 9x19 submachine gun", "HK MP5 9x19 submachine gun (Navy 3 Round Burst)"],
+    ]),
+
+    // A maker isn't a model, so neither is the plain name of what it asks for.
+    ["SIG rifle", ["SIG MCX-SPEAR 6.8x51 assault rifle", "SIG MCX .300 Blackout assault rifle"]],
     // Neither is the plain one: the ver.10 is the "Saiga-12K", and the other MP-43 is the "Sawed-off".
     ["Saiga 12", ["Saiga-12K 12ga automatic shotgun", "Saiga-12K ver.10 12ga semi-automatic shotgun"]],
     ["MP-43", ["MP-43-1C 12ga double-barrel shotgun", "MP-43 12ga sawed-off double-barrel shotgun"]],
@@ -119,12 +139,19 @@ describe("weapon references", () => {
     expect(read(reference)).toEqual(names);
   });
 
-  it.each(["", "rifle", "9x19", "the rifle", "9x19 suppressor", "pistol grip", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "AK-47", "M249"])(
+  it.each(["", "rifle", "9x19", "the rifle", "9x19 suppressor", "pistol grip", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "CMMG SMG", "AK-47", "M249"])(
     "doesn't read %j as a weapon",
     (reference) => {
       expect(read(reference)).toBeNull();
     }
   );
+
+  it("says no weapon is of a calibre and class, rather than taking one of another", () => {
+    expect(read("6.8x51 SMG")).toEqual({ near: ["SPEAR 6.8"] });
+    expect(read(".338 pistol")).toBeNull();
+    // The class word alone, not the Type 20 or any maker's "Arms".
+    expect(read("AR-type")).toBeNull();
+  });
 
   // Words that are also properties of every object threw a TypeError as nicknames.
   it.each(["constructor", "__proto__", "HK constructor", "toString valueOf"])("reads %j as nobody's nickname", (reference) => {
@@ -143,6 +170,10 @@ describe("weapons a broad name starts", () => {
     // Not every MP with a 7.62 or 9 mm calibre.
     expect(starting("MP 7")).toEqual(["MP7A1", "MP7A2"]);
     expect(starting("MP 9")).toEqual([]);
+    // Its name says pistol, but it is an SMG.
+    expect(starting("9x19 pistols")).toEqual(starting("9x19 pistol"));
+    expect(starting("9x19 pistol")).not.toContain("UZI PRO Pistol");
+    expect(starting("UZI PRO")).toEqual(["UZI PRO SMG", "UZI PRO Pistol"]);
     expect(starting("M 16")).toEqual(["M16A1", "M16A2"]);
   });
 });
@@ -166,18 +197,24 @@ describe("weapons among other items", () => {
     entry("Zulu Nylon Gear M4 Reduced Signature Chest Rig (Ranger Green)", "M4 RSCR"),
     entry("Wiley X SPEAR ballistic goggles (Black)", "Goggles"),
     entry("OPSMEN Earmor M32 headset", "M32"),
+    entry("9x18mm PM PS gs PPO", "PS PPO"),
   ]);
   const match = (reference: string) => matchItemReference(index, reference, { typesOf: (item) => types[item.name] });
 
   it("prefers the weapon to a part that has its name for a short name", () => {
     expect(match("UMP")).toMatchObject({ status: "found", item: { name: "HK UMP .45 ACP submachine gun" } });
     expect(match("M4")).toMatchObject({ status: "found", item: { name: "Colt M4A1 5.56x45 assault rifle" } });
+    expect(match("Makarov")).toMatchObject({ status: "found", item: { name: "Makarov PM 9x18PM pistol" } });
     expect(match("Kriss Vector")).toMatchObject({ status: "ambiguous", candidates: ["TDI KRISS Vector Gen.2 9x19 submachine gun", "TDI KRISS Vector Gen.2 .45 ACP submachine gun"] });
   });
 
   it("keeps other kinds of item that go by the name", () => {
     expect(match("M32")).toMatchObject({ status: "found", item: { name: "OPSMEN Earmor M32 headset" }, matchedBy: "shortName" });
     expect(match("Spear")).toEqual({ status: "ambiguous", candidates: ["SIG MCX-SPEAR 6.8x51 assault rifle", "Wiley X SPEAR ballistic goggles (Black)"] });
+  });
+
+  it("offers the weapons of a calibre when none is of the class", () => {
+    expect(match("6.8x51 SMG")).toEqual({ status: "none", suggestions: ["SIG MCX-SPEAR 6.8x51 assault rifle"] });
   });
 
   it("says what it assumed, and nothing when the reference is the short name spaced differently", () => {
