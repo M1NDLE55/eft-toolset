@@ -49,7 +49,9 @@ function parseLevels(input: PriceInput, lookup: PartLookup) {
     const key = name.trim().toLowerCase();
     if (!known.has(key)) {
       throw new InputError(
-        `traderLevels has an unknown trader "${name}". Traders: ${[...known.values()].sort().join(", ")}.`
+        `traderLevels has an unknown trader "${name}". Traders: ${[...known.values()].sort().join(", ")}.`,
+        undefined,
+        { reason: "not_found", offered: known.size }
       );
     }
     levels[key] = level;

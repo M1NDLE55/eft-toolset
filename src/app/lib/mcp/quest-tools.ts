@@ -256,13 +256,16 @@ export function questToolHandlers(context: ToolContext) {
       let traderName: string | undefined;
       if (trader) {
         traderName = list.traders.find((name) => normalizeText(name) === normalizeText(trader));
-        if (!traderName) throw new InputError(`Unknown trader "${trader}". Quest givers: ${list.traders.join(", ")}.`);
+        if (!traderName) throw new InputError(`Unknown trader "${trader}". Quest givers: ${list.traders.join(", ")}.`, undefined, { reason: "not_found", offered: list.traders.length });
       }
       let mapKey: string | undefined;
       if (map) {
         const wanted = normalizeText(map);
         const found = Object.values(list.maps).find((entry) => normalizeText(entry.key) === wanted || normalizeText(entry.name) === wanted || (entry.page !== null && normalizeText(entry.page) === wanted));
-        if (!found) throw new InputError(`Unknown map "${map}". Maps with quests: ${[...new Set(Object.values(list.maps).map((entry) => entry.name))].join(", ")}.`);
+        if (!found) {
+          const names = [...new Set(Object.values(list.maps).map((entry) => entry.name))];
+          throw new InputError(`Unknown map "${map}". Maps with quests: ${names.join(", ")}.`, undefined, { reason: "not_found", offered: names.length });
+        }
         mapKey = found.page ?? found.key;
       }
       const states = account ? questStates(graph, account.progress) : undefined;

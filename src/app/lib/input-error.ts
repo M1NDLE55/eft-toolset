@@ -5,7 +5,7 @@
 export interface InputRejection {
   /** Nothing matched, or several matches were equally likely. */
   reason: "not_found" | "ambiguous";
-  /** How many names the error offers back: the candidates, or the "Did you mean" suggestions. */
+  /** How many names the error offers back: the candidates, the "Did you mean" suggestions, or what it lists to pick from. */
   offered: number;
 }
 

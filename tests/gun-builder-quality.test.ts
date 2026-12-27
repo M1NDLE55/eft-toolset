@@ -206,6 +206,30 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(result.data.weapon.name).toMatch(/^HK MP7A[12] /);
   });
 
+  it("logs why each kind of name was refused and how many names the error lists, never the name", TIMEOUT, async () => {
+    const M4 = "Colt M4A1 5.56x45 assault rifle";
+    const refusal = async (tool: string, args: Record<string, unknown>) => {
+      vi.mocked(console.info).mockClear();
+      const { isError, text } = await callTool(tool, args);
+      expect(isError, text).toBe(true);
+      const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).findLast((entry) => entry.includes('"mcp_tool_call"'))!;
+      expect(line).not.toContain("zzzz");
+      return { text, rejection: (JSON.parse(line) as { rejection: { reason: string; offered: number } }).rejection };
+    };
+    // Narrowed to the buyable weapons, it is still an ambiguous name.
+    const weapon = await refusal("optimize_build", { build: { weapon: "MP7" }, goal: "ergonomics" });
+    expect(weapon.text).toMatch(/Only these 2 weapons matching "MP7"/);
+    expect(weapon.rejection).toEqual({ reason: "ambiguous", offered: 2 });
+    // The parts listed as examples count, not the matcher's own suggestions.
+    const part = await refusal("modify_build", { build: { weapon: M4 }, changes: [{ action: "install", slotPath: ["mod_pistol_grip"], item: "zzzz" }] });
+    expect(part.rejection).toEqual({ reason: "not_found", offered: /Examples: (.*?)(; …)?\.(\n|$)/.exec(part.text)![1].split("; ").length });
+    expect((await refusal("evaluate_build", { build: { weapon: M4, preset: "zzzz" } })).rejection).toMatchObject({ reason: "not_found", offered: expect.any(Number) });
+    expect((await refusal("get_slot_options", { build: { weapon: M4 }, slotPath: ["zzzz"] })).rejection.offered).toBeGreaterThan(0);
+    expect((await refusal("list_quests", { trader: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
+    expect((await refusal("list_quests", { map: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
+    expect((await refusal("search_items", { category: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
+  });
+
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
     const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
       build: { weapon: "M4", preset: "default" },
