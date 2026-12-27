@@ -167,7 +167,13 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     return { status: "ambiguous", candidates: unspaced.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
 
-  const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
+  const numbers = numbersIn(normalized);
+  const search = searchCatalog(index.items, withRoundCalibre(index, normalized), {
+    fuzzy: true,
+    limit: SEARCH_POOL,
+    budget: options.budget,
+    ...(numbers.length ? { filter: (item) => !cutsNumber(textOf(item), numbers) } : {}),
+  });
   if (search.matches.length === 0) {
     const contained = containedNameMatch(index, value);
     if (contained) return contained;
@@ -394,6 +400,60 @@ function namedAsWritten(index: CatalogIndex, word: string, holders: readonly Cat
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** The most words read for model numbers and calibres: longer references are no names. */
+const MAX_NUMBERS = 8;
+
+/** The words of a longer reference that end in a number. One word alone may be the start of a name. */
+function numbersIn(normalized: string) {
+  const words = normalized.split(" ");
+  return words.length > 1 ? words.filter((word) => /\d$/.test(word)).slice(0, MAX_NUMBERS) : [];
+}
+
+/**
+ * True when a model number is only in the text as part of another: "M4 sight" isn't the M45A1's, nor
+ * "G3 mount" the G36's or "M4 mount" the CompM4's.
+ */
+function cutsNumber(text: string, numbers: readonly string[]) {
+  return numbers.some((number) => {
+    let at = text.indexOf(number);
+    if (at === -1) return false;
+    const startsWithLetter = /^\p{L}/u.test(number);
+    for (; at !== -1; at = text.indexOf(number, at + 1)) {
+      const isWhole = !/\d/.test(text[at + number.length] ?? "") && !(startsWithLetter && /\p{L}/u.test(text[at - 1] ?? ""));
+      if (isWhole) return false;
+    }
+    return true;
+  });
+}
+
+const DOTLESS_CALIBRES = new Map(["12.7", "4.6", "5.45", "5.56", "5.7", "5.8", "6.8", "7.62", "9.3"].map((bore) => [bore.replace(".", ""), bore]));
+
+/**
+ * A reference with its calibre as rounds have it, for the search: "5.56mm M855" is the 5.56x45mm one,
+ * "9mm PS" no 7.62x39mm PS, and "12ga slug" a 12/70. Only where that finds a round, and
+ * nothing has the words as they are ("30mm mount").
+ */
+function withRoundCalibre(index: CatalogIndex, normalized: string) {
+  const words = normalized.split(" ");
+  if (words.length < 2 || words.length > MAX_NUMBERS) return normalized;
+  const at = words.findIndex((word) => /^\d+(\.\d+)?(mm|ga)$/.test(word) || DOTLESS_CALIBRES.has(word));
+  if (at === -1) return normalized;
+  const bore = words[at].replace(/(mm|ga)$/, "");
+  const calibre = words[at].endsWith("ga") ? `${bore}/70` : `${DOTLESS_CALIBRES.get(bore) ?? bore}x`;
+  const others = words.filter((_, other) => other !== at);
+  const areWhole = others.map(wholeWordTest);
+  const hasWhole = (text: string) => areWhole.every((test) => test(text));
+  const has = (text: string) => others.every((word) => text.includes(word));
+  const isCalibre = wholeWordTest(words[at]);
+  const texts = index.items.map(textOf);
+  const asWritten = texts.filter(isCalibre);
+  // Rounds' names start with it. "9mm magazine" fits too many parts to take one.
+  const rounds = texts.filter((text) => text.startsWith(calibre));
+  // Whole words come first, whichever way the calibre is read.
+  const isRound = !asWritten.some(hasWhole) && (rounds.some(hasWhole) || (!asWritten.some(has) && rounds.some(has)));
+  return isRound ? words.map((word, other) => (other === at ? calibre : word)).join(" ") : normalized;
+}
 
 const nameWordSets = new WeakMap<CatalogIndex, { item: CatalogItem; words: ReadonlySet<string> }[]>();
 
