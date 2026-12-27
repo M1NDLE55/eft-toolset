@@ -89,10 +89,14 @@ const MAX_RUN = 5;
 /** Longer references aren't weapon names, and matching them would only cost time. */
 const MAX_UNITS = 12;
 
-/** "Double-barrel" is one word of a shotgun's class: "MP-43 barrel" is its barrel. */
-const DOUBLE_BARREL = /double[\s-]+barrel/g;
+/**
+ * Classes that have a part in them are one word: "MP-43 barrel" is a barrel, not the double-barrel
+ * shotgun, and "MXLR lever" a lever. "Pump shotgun" is a pump-action one.
+ */
+const joinClasses = (text: string) =>
+  text.replace(/double[\s-]+barrel/g, "doublebarrel").replace(/(?<!\p{L})(bolt|lever|pump)(?:[\s-]+action|(?=\s+(?:gun|carbine|rifle|shotgun|sniper)))/gu, "$1action");
 const wordsIn = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-const tokensIn = (text: string) => normalizeText(text).replace(DOUBLE_BARREL, "doublebarrel").split(/[\s(),]+/).filter(Boolean);
+const tokensIn = (text: string) => joinClasses(normalizeText(text)).split(/[\s(),]+/).filter(Boolean);
 
 function addRuns(words: readonly string[], runs: Set<string>, phrases: Set<string>) {
   for (let start = 0; start < words.length; start++) {
