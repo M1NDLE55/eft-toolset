@@ -125,7 +125,8 @@ function uniqueByName(items: readonly CatalogItem[]) {
  * name a weapon shares only with its own parts means the weapon ("AK-74"). Otherwise a one-word or short
  * name reference is ambiguous and returns the candidates instead of guessing ("red" is a
  * keycard and two flares), as is one word found inside more than one distinct item
- * ("injector", "folder"). A multi-word search tie takes the best-ranked match. With no match at all,
+ * ("injector", "folder"). A multi-word search tie takes the weapon when the rest of it are that
+ * weapon's parts ("HK G3" is the rifle, not its bipod), and otherwise the best-ranked match. With no match at all,
  * words may be a typo off ("graphics crad"), flagged as fuzzy, or extra words may surround
  * a name ("RB-BK marked room key"), which is used when it is the only one.
  */
@@ -180,7 +181,7 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
       // is the FAMAS G2, not its bipod. Not when it matches anything else ("6.8x51" is also ammo).
       // Only from every match: one past the pool could be anything.
       const everyMatch = search.total <= search.matches.length;
-      const weaponNamed = options.typesOf && everyMatch ? weaponAmongParts(distinct, options.typesOf, value, "in the name of", matchedBy) : null;
+      const weaponNamed = options.typesOf && everyMatch ? weaponAmongParts(distinct, options.typesOf, value, "is also in the name of", matchedBy) : null;
       if (weaponNamed && isWhole(normalizeText(weaponNamed.item.shortName ?? ""))) return weaponNamed;
       return { status: "ambiguous", candidates: distinct.slice(0, MAX_CANDIDATES).map((item) => item.name) };
     }
@@ -211,6 +212,12 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   if (oneWord) {
     return { status: "ambiguous", candidates: resolved.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
+  // Several words that name a weapon and its parts equally mean the weapon: "HK G3" starts the G3
+  // SEF and every G3 part, and the shortest of them is its bipod. Only when the whole tie is in the
+  // pool: past it could be anything.
+  const wholeTie = search.total <= search.matches.length || search.matches.at(-1)!.score < search.matches[0].score;
+  const weaponNamed = options.typesOf && wholeTie ? weaponAmongParts(resolved, options.typesOf, value, "also matches", matchedBy) : null;
+  if (weaponNamed) return weaponNamed;
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
 }
 
@@ -228,7 +235,7 @@ function weaponByShortName(
   typesOf: NonNullable<MatchOptions["typesOf"]>,
   value: string
 ): ItemMatch | null {
-  return weaponAmongParts(holders, typesOf, value, "the short name of", "shortName");
+  return weaponAmongParts(holders, typesOf, value, "is also the short name of", "shortName");
 }
 
 /** The one weapon among items a reference names equally, when every other one is a weapon part. */
@@ -251,7 +258,7 @@ function weaponAmongParts(
     item: weapon,
     matchedBy,
     alternatives: parts.slice(0, MAX_ALTERNATIVES).map((item) => item.name),
-    assumed: `"${value}" is also ${how} ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
+    assumed: `"${value}" ${how} ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
   };
 }
 

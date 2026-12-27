@@ -177,8 +177,8 @@ describe("item reference matching", () => {
     expect(matchItemReference(weapons, "AK74M", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74M 5.45x39 assault rifle" } });
     // One holder needs no item types.
     expect(matchItemReference(weapons, "Carbat")).toMatchObject({ status: "found", item: { name: "Car battery" }, matchedBy: "shortName" });
-    // A reference with separators of its own reads as before.
-    expect(matchItemReference(weapons, "AK 74", { typesOf })).toEqual(matchItemReference(weapons, "AK 74"));
+    // A reference with separators of its own is a search instead, where the weapon wins a tie with its parts.
+    expect(matchItemReference(weapons, "AK 74", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74 5.45x39 assault rifle" }, matchedBy: "search" });
   });
 
   it("resolves one word of one weapon's short name to it when everything else that word matches is a part (\"FAMAS\")", () => {
@@ -216,6 +216,43 @@ describe("item reference matching", () => {
     expect(matchItemReference(catalog, "6.8x51", { typesOf })).toMatchObject({ status: "ambiguous" });
     // A word of the weapon's long name only (a maker) isn't what players call it.
     expect(matchItemReference(catalog, "Armament", { typesOf })).toMatchObject({ status: "ambiguous" });
+  });
+
+  it("resolves a weapon's name start that its parts' names also start to the weapon (\"HK G3\" is the G3, not its bipod)", () => {
+    const types: Record<string, string[]> = {
+      "HK G3 SEF 7.62x51 battle rifle": ["gun"],
+      "HK G3 bipod": ["mods"],
+      "HK G3 cocking handle": ["mods"],
+      "HK G36 5.56x45 assault rifle": ["gun"],
+      "HK G36 bipod": ["mods"],
+      "HK G36 5.56x45 flash hider": ["mods"],
+      "Steyr AUG A1 5.56x45 assault rifle": ["gun"],
+      "Steyr AUG A3 5.56x45 assault rifle": ["gun"],
+      "Steyr AUG A1 charging handle": ["mods"],
+    };
+    const catalog = indexCatalog([
+      entry("HK G3 bipod", "G3"),
+      entry("HK G3 cocking handle", "G3 CH"),
+      entry("HK G3 SEF 7.62x51 battle rifle", "G3"),
+      entry("HK G36 bipod", "G36"),
+      entry("HK G36 5.56x45 flash hider", "G36 FH"),
+      entry("HK G36 5.56x45 assault rifle", "G36"),
+      entry("Steyr AUG A1 charging handle", "AUG A1 CH"),
+      entry("Steyr AUG A1 5.56x45 assault rifle", "AUG A1"),
+      entry("Steyr AUG A3 5.56x45 assault rifle", "AUG A3"),
+    ]);
+    const typesOf = (item: { name: string }) => types[item.name];
+    // Before, the shortest of the tied names won: the bipods.
+    expect(matchItemReference(catalog, "HK G3", { typesOf })).toEqual({
+      status: "found",
+      item: expect.objectContaining({ name: "HK G3 SEF 7.62x51 battle rifle" }),
+      matchedBy: "search",
+      alternatives: ["HK G3 bipod", "HK G3 cocking handle"],
+      assumed: '"HK G3" also matches HK G3 bipod, HK G3 cocking handle; chose the weapon, HK G3 SEF 7.62x51 battle rifle.',
+    });
+    expect(matchItemReference(catalog, "HK G36", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 5.56x45 assault rifle" } });
+    // Two weapons in the tie: the best-ranked match, as before.
+    expect(matchItemReference(catalog, "Steyr AUG", { typesOf })).toEqual(matchItemReference(catalog, "Steyr AUG"));
   });
 
   it("lists the weapons a shared short name most plausibly means, not only the parts that carry it", () => {

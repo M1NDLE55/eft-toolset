@@ -873,6 +873,15 @@ describe("gun-builder name resolution", () => {
     expect(() => resolveWeapon({ ...source, guns }, "AK75")).toThrow(/No weapon matches "AK75"/);
   });
 
+  it("reads \"HK G3\" as the G3, not the G36 whose name it also starts", () => {
+    const guns = [
+      { id: "g36", name: "HK G36 5.56x45 assault rifle", shortName: "G36" },
+      { id: "gun", name: "HK G3 SEF 7.62x51 battle rifle", shortName: "G3" },
+    ] as unknown as BuildSource["guns"];
+    // Before: the G36, the shorter name of the two that "HK G3" starts.
+    expect(resolveWeapon({ ...source, guns }, "HK G3").id).toBe("gun");
+  });
+
   it("tolerates a typo in a weapon name and says what it assumed", async () => {
     const build = await resolveBuild(source, { weapon: "Colt M4A1 assualt rifle" });
     expect(build.weaponId).toBe("gun");

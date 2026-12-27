@@ -36,6 +36,16 @@ describe("catalog search", () => {
     expect(filterCatalog(items, "ga")[0].name).toBe("Gas analyzer");
   });
 
+  it("ranks names holding the searched words whole ahead of names they only start (\"HK G3\")", () => {
+    const items = [item("HK G36 5.56x45 assault rifle", "G36"), item("HK G3 SEF 7.62x51 battle rifle", "G3")];
+    expect(filterCatalog(items, "HK G3").map((entry) => entry.name)).toEqual([
+      "HK G3 SEF 7.62x51 battle rifle",
+      "HK G36 5.56x45 assault rifle",
+    ]);
+    // Only a tiebreak: the G36 still ranks first for "HK G36".
+    expect(filterCatalog(items, "HK G36").map((entry) => entry.name)).toEqual(["HK G36 5.56x45 assault rifle"]);
+  });
+
   it("collapses duplicate names", () => {
     const items = [item("Ammo pack", "P", "a"), item("Ammo pack", "P", "b")];
     expect(filterCatalog(items, "ammo")).toHaveLength(1);
