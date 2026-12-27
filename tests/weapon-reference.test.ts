@@ -130,6 +130,21 @@ describe("weapon references", () => {
       ["HK MP5K 9x19 submachine gun", "IWI UZI PRO SMG 9x19 submachine gun", "IWI UZI PRO Pistol 9x19 submachine gun", "TDI KRISS Vector Gen.2 9x19 submachine gun", "HK MP5 9x19 submachine gun (Navy 3 Round Burst)"],
     ]),
 
+    // With a maker too: "SMG" in the model of one doesn't choose it.
+    ...["IWI 9x19 submachine gun", "IWI 9x19 SMG", "IWI 9x19 SMGs", "IWI SMG"].map((reference): [string, string[]] => [
+      reference,
+      ["IWI UZI PRO SMG 9x19 submachine gun", "IWI UZI PRO Pistol 9x19 submachine gun"],
+    ]),
+    // "the" says nothing, and "gun" is any class.
+    ["the 9x19 pistol", ["Glock 17 9x19 pistol", "Glock 19X 9x19 pistol", "Glock 18C 9x19 machine pistol"]],
+    [".45 gun", ["Colt M45A1 .45 ACP pistol", "Colt M1911A1 .45 ACP pistol", "HK UMP .45 ACP submachine gun", "TDI KRISS Vector Gen.2 .45 ACP submachine gun"]],
+    // Players call carbines rifles and rifles carbines.
+    ["Colt carbine", ["Colt M4A1 5.56x45 assault rifle", "Colt M16A1 5.56x45 assault rifle", "Colt M16A2 5.56x45 assault rifle"]],
+    ["Mosin rifle carbine", ["Mosin 7.62x54R bolt-action rifle (Sniper)", "Mosin 7.62x54R bolt-action rifle (Infantry)"]],
+    ["7.62x54R carbine", ["Mosin 7.62x54R bolt-action rifle (Sniper)", "Mosin 7.62x54R bolt-action rifle (Infantry)"]],
+    // The MPs that are SMGs, not the shotguns.
+    ["MP SMG", ["HK MP5K 9x19 submachine gun", "HK MP7A1 4.6x30 submachine gun", "HK MP7A2 4.6x30 submachine gun", "HK MP5 9x19 submachine gun (Navy 3 Round Burst)"]],
+    ["Auto Assault shotgun", ["MPS Auto Assault-12 Gen 1 12ga automatic shotgun", "MPS Auto Assault-12 Gen 2 12ga automatic shotgun"]],
     // A maker isn't a model, so neither is the plain name of what it asks for.
     ["SIG rifle", ["SIG MCX-SPEAR 6.8x51 assault rifle", "SIG MCX .300 Blackout assault rifle"]],
     // Neither is the plain one: the ver.10 is the "Saiga-12K", and the other MP-43 is the "Sawed-off".
@@ -139,7 +154,7 @@ describe("weapon references", () => {
     expect(read(reference)).toEqual(names);
   });
 
-  it.each(["", "rifle", "9x19", "the rifle", "9x19 suppressor", "pistol grip", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "CMMG SMG", "AK-47", "M249"])(
+  it.each(["", "rifle", "9x19", "the rifle", "9x19 suppressor", "pistol grip", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "AK-47", "M249"])(
     "doesn't read %j as a weapon",
     (reference) => {
       expect(read(reference)).toBeNull();
@@ -149,6 +164,14 @@ describe("weapon references", () => {
   it("says no weapon is of a calibre and class, rather than taking one of another", () => {
     expect(read("6.8x51 SMG")).toEqual({ near: ["SPEAR 6.8"] });
     expect(read(".338 pistol")).toBeNull();
+    // Nor of a maker's, or of several models that share a name. Before: a Glock 19X for a cheap build.
+    const glocks = { near: ["Glock 17", "Glock 18C", "Glock 19X"] };
+    expect(read("Glock rifle")).toEqual(glocks);
+    expect(read("Glock .45 pistol")).toEqual(glocks);
+    expect(read("CMMG SMG")).toEqual({ near: ["Mk47"] });
+    expect(read("Knight's Armament pistol")).toEqual({ near: ["SR-25"] });
+    expect(read("Kriss rifle")).toEqual({ near: ["Vector .45ACP", "Vector 9x19"] });
+    expect(read("SCAR SMG")).toMatchObject({ near: expect.arrayContaining(["Mk 17"]) });
     // The class word alone, not the Type 20 or any maker's "Arms".
     expect(read("AR-type")).toBeNull();
   });
