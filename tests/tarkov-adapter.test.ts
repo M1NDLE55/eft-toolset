@@ -565,7 +565,7 @@ describe("Tarkov JSON adapter", () => {
         key: "factory",
         extracts: [
           expect.objectContaining({ name: "Gate", transferItem: null }),
-          expect.objectContaining({ name: "Car V-Ex", transferItem: { name: "Test Rifle", count: 1 } }),
+          expect.objectContaining({ name: "Car V-Ex", transferItem: { name: "Test Rifle", count: 1, normalizedName: "test-rifle" } }),
         ],
         locks: [expect.objectContaining({ keyName: "Test Key", keyNormalizedName: "test-key" })],
         lootContainers: [
@@ -605,6 +605,38 @@ describe("Tarkov JSON adapter", () => {
         top: null,
         bottom: null,
       },
+    ]);
+  });
+
+  it("names a transit tarkov.dev hasn't translated after the map it leads to, and only then", async () => {
+    const data = (fixtures.maps as { data: { maps: Record<string, Record<string, unknown>> } }).data;
+    const factory = data.maps.map;
+    // As Woods' transits to End of the Line first came: the code translated as itself.
+    data.maps["6abfb97d7cf98258c40ebf11"] = { normalizedName: "end-of-the-line", name: "6abfb97d7cf98258c40ebf11 Name" };
+    (factory.transits as Record<string, unknown>[]).push(
+      { id: "101", description: "tr_woods_eol_01_DESC", map: "6abfb97d7cf98258c40ebf11", position: { x: 1, y: 0, z: 1 } },
+      { id: "102", description: "tr_woods_eol_02_DESC", map: "6abfb97d7cf98258c40ebf11", position: { x: 2, y: 0, z: 2 } },
+      // Translated: tarkov.dev's name stands, whatever the map it leads to.
+      { id: "103", description: "FAC_TRANSIT_12_DESC", map: "6abfb97d7cf98258c40ebf11", position: { x: 3, y: 0, z: 3 } },
+      // Leading to a map with no English name: the code, as before.
+      { id: "104", description: "tr_unknown_DESC", map: "nowhere", position: { x: 4, y: 0, z: 4 } }
+    );
+    Object.assign((fixtures.maps_en as { data: Record<string, string> }).data, {
+      "6abfb97d7cf98258c40ebf11 Name": "End of the Line",
+      tr_woods_eol_01_DESC: "tr_woods_eol_01_DESC",
+      tr_woods_eol_02_DESC: "tr_woods_eol_02_DESC",
+    });
+    const map = (await executeTarkovOperation(TARKOV_OPERATIONS.mapDetails, {
+      gameMode: "regular",
+      mapKey: "factory",
+    })) as MapDetails;
+    expect(map.transits.map((transit) => [transit.id, transit.description])).toEqual([
+      ["12", "Transit to Woods"],
+      ["13", "FAC_TRANSIT_13_DESC"],
+      ["101", "Transit to End of the Line"],
+      ["102", "Transit to End of the Line"],
+      ["103", "Transit to Woods"],
+      ["104", "tr_unknown_DESC"],
     ]);
   });
 

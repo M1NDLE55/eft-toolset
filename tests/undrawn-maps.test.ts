@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { resolveMap } from "@/app/lib/maps/resolve";
-import { findUndrawnMap, getUndrawnMap, undrawnMaps } from "@/app/lib/maps/undrawn";
+import { findUndrawnMap, getUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps } from "@/app/lib/maps/undrawn";
 
 describe("maps with no drawing yet", () => {
   it("lists End of the Line until tarkov.dev's drawn-map config has it", () => {
@@ -21,5 +21,50 @@ describe("maps with no drawing yet", () => {
   it("refuses plans on it with a reason instead of 'no map matches'", () => {
     expect(() => resolveMap("End of the Line")).toThrow(/End of the Line has no drawn map yet/);
     expect(resolveMap("customs").key).toBe("customs");
+  });
+
+  describe("what tarkov.dev has and lacks", () => {
+    const at = { x: 0, y: 0, z: 0 };
+    const extract = (name: string, faction: "pmc" | "shared") => ({ id: name, name, faction, position: at, outline: [], top: null, bottom: null });
+    const bare: Parameters<typeof undrawnMapCoverage>[0] = {
+      players: "4-8",
+      raidDuration: 40,
+      bosses: [{ name: "Povodyr", spawnChance: 1, locations: [], escorts: 0, spawnTimeSeconds: null, trigger: null }],
+      extracts: [],
+      transits: [],
+      locks: [],
+      lootContainers: [],
+    };
+
+    it("counts the drawing, extracts and loot as missing while the data has none", () => {
+      const coverage = undrawnMapCoverage(bare);
+      expect(coverage).toEqual({ has: ["raid details", "bosses"], missing: ["map drawing", "extracts", "loot"] });
+      expect(undrawnMapCoverageText("End of the Line", coverage)).toBe(
+        "tarkov.dev has published End of the Line's raid details and bosses, but no map drawing, extracts or loot yet"
+      );
+    });
+
+    it("drops extracts from what's missing once they're out, and names the transit and the locked door", () => {
+      const coverage = undrawnMapCoverage({
+        ...bare,
+        extracts: [extract("Flooded Basement", "shared"), extract("Povodyr's Path", "pmc")],
+        transits: [{ id: "55", description: "Transit to Woods", position: at }],
+        locks: [{ lockType: "door", needsPower: false, position: at, keyName: "Povodyr's key" }],
+      });
+      expect(coverage).toEqual({ has: ["raid details", "bosses", "extracts", "a transit", "a locked door"], missing: ["map drawing", "loot"] });
+      expect(undrawnMapCoverageText("End of the Line", coverage)).toBe(
+        "tarkov.dev has published End of the Line's raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet"
+      );
+      // Loot arriving leaves only the drawing.
+      expect(undrawnMapCoverage({ ...bare, lootContainers: [{ typeId: "crate", typeName: "Crate", position: at }] }).missing).toEqual([
+        "map drawing",
+        "extracts",
+      ]);
+    });
+
+    it("says only that it's missing when the data has nothing else", () => {
+      const coverage = undrawnMapCoverage({ ...bare, players: null, raidDuration: null, bosses: [] });
+      expect(undrawnMapCoverageText("End of the Line", coverage)).toBe("tarkov.dev hasn't published End of the Line's map drawing, extracts or loot yet");
+    });
   });
 });

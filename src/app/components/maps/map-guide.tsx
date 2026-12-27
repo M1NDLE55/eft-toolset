@@ -2,7 +2,7 @@ import { briefingStartPath, mapQuestsPath } from "@/app/lib/seo/map-quests";
 import Link from "@/app/lib/navigation/link";
 import { ArrowRight, ChevronDown, KeyRound } from "lucide-react";
 import type { MapConfig } from "@/app/lib/maps/types";
-import type { MapExtract } from "@/app/lib/types/raidPlanner";
+import type { MapExtract, MapTransit } from "@/app/lib/types/raidPlanner";
 import { isItemSlug } from "@/app/lib/item-links";
 import { formatChance, isNamedBoss, mapIntro, type MapGuide as Guide, type MapGuideFacts } from "@/app/lib/seo/map";
 import type { FaqEntry } from "@/app/lib/seo/item";
@@ -18,14 +18,26 @@ export const MAP_GUIDE_STRIP_CLASS = "h-11";
 const heading = SECTION_HEADING;
 const panel = "border border-line bg-panel";
 
-function transferText(extract: MapExtract) {
-  const item = extract.transferItem;
-  if (!item) return null;
-  if (/^roubles?$/i.test(item.name)) return `Costs ${formatRoubles(item.count)}`;
-  return `Needs ${item.count > 1 ? `${item.count}× ` : ""}${item.name}`;
+/** What an extract takes: a fee, or an item to hand over, linked to its page. */
+function TransferText({ item }: { item: NonNullable<MapExtract["transferItem"]> }) {
+  if (/^roubles?$/i.test(item.name)) return <>Costs {formatRoubles(item.count)}</>;
+  const name =
+    item.normalizedName && isItemSlug(item.normalizedName) ? (
+      <ItemRundownLink item={item} className="underline-offset-2 hover:text-ink-title hover:underline">
+        {item.name}
+      </ItemRundownLink>
+    ) : (
+      item.name
+    );
+  return (
+    <>
+      Needs {item.count > 1 ? `${item.count}× ` : ""}
+      {name}
+    </>
+  );
 }
 
-function ExtractList({ title, extracts }: { title: string; extracts: MapExtract[] }) {
+export function ExtractList({ title, extracts }: { title: string; extracts: MapExtract[] }) {
   if (extracts.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
@@ -33,17 +45,31 @@ function ExtractList({ title, extracts }: { title: string; extracts: MapExtract[
         {title} <span className="text-ink-dim">· {extracts.length}</span>
       </h3>
       <ul className={`${panel} divide-y divide-raised-2 text-sm`}>
-        {extracts.map((extract) => {
-          const transfer = transferText(extract);
-          return (
-            <li key={extract.id} className="flex items-baseline justify-between gap-3 px-3 py-1.5">
-              <span className="text-ink">{extract.name}</span>
-              {transfer && <span className="shrink-0 text-xs text-ink-muted">{transfer}</span>}
-            </li>
-          );
-        })}
+        {extracts.map((extract) => (
+          <li key={extract.id} className="flex items-baseline justify-between gap-3 px-3 py-1.5">
+            <span className="text-ink">{extract.name}</span>
+            {extract.transferItem && (
+              <span className="shrink-0 text-xs text-ink-muted">
+                <TransferText item={extract.transferItem} />
+              </span>
+            )}
+          </li>
+        ))}
       </ul>
     </div>
+  );
+}
+
+export function TransitList({ transits }: { transits: MapTransit[] }) {
+  return (
+    <ul className={`${panel} divide-y divide-raised-2 text-sm`}>
+      {transits.map((transit) => (
+        <li key={transit.id} className="flex flex-col gap-0.5 px-3 py-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+          <span className="text-ink">{transit.description}</span>
+          {transit.conditions && <span className="text-xs text-ink-muted">{transit.conditions}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -111,14 +137,7 @@ export function MapGuide({
             <h2 id="map-transits" className={heading}>
               {name} transits
             </h2>
-            <ul className={`${panel} divide-y divide-raised-2 text-sm`}>
-              {details.transits.map((transit) => (
-                <li key={transit.id} className="flex flex-col gap-0.5 px-3 py-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                  <span className="text-ink">{transit.description}</span>
-                  {transit.conditions && <span className="text-xs text-ink-muted">{transit.conditions}</span>}
-                </li>
-              ))}
-            </ul>
+            <TransitList transits={details.transits} />
           </section>
         )}
 

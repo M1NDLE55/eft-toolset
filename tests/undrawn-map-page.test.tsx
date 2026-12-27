@@ -37,8 +37,36 @@ const data: UndrawnMapPageData = {
     },
     { name: "Povodyr Guard", spawnChance: 0.75, locations: [], escorts: 0, spawnTimeSeconds: null, trigger: null },
   ],
+  extracts: {
+    pmc: [
+      {
+        id: "povod",
+        name: "Povodyr's Path",
+        faction: "pmc",
+        position: { x: 7, y: 26, z: 18 },
+        outline: [],
+        top: null,
+        bottom: null,
+        transferItem: { name: "Povodyr's map", count: 1, normalizedName: "povodyrs-map" },
+      },
+    ],
+    scav: [],
+    shared: [{ id: "water", name: "Flooded Basement", faction: "shared", position: { x: -124, y: -30, z: 54 }, outline: [], top: null, bottom: null, transferItem: null }],
+  },
+  transits: [{ id: "55", description: "Transit to Woods", position: { x: 9, y: 26, z: 38 }, conditions: null }],
+  keys: [{ name: "Povodyr's key", normalizedName: "povodyrs-key", locks: 1 }],
+  keylessLocks: 0,
+  allLocksAreDoors: true,
+  coverage: { has: ["raid details", "bosses", "extracts", "a transit", "a locked door"], missing: ["map drawing", "loot"] },
   metadata: { title: "End of the Line" },
 };
+
+const before = {
+  extracts: { pmc: [], scav: [], shared: [] },
+  transits: [],
+  keys: [],
+  coverage: { has: ["raid details", "bosses"], missing: ["map drawing", "extracts", "loot"] },
+} satisfies Partial<UndrawnMapPageData>;
 
 describe("a map page with no drawing yet", () => {
   it("shows the raid details, key, bosses and wiki link, and says there's no map", () => {
@@ -46,24 +74,46 @@ describe("a map page with no drawing yet", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("End of the Line");
     expect(html).toContain("4-8 players · 40-minute raids");
-    expect(html).toContain("No drawn map yet.");
+    expect(html).toContain(
+      "No drawn map yet. tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet"
+    );
+    expect(html).not.toMatch(/no map drawing, extracts/);
     expect(html).toMatch(/href="\/item\/tunnel-map"[^>]*>Tunnel map</);
     expect(html).toContain("Povodyr</span>");
     expect(html).toContain("100%");
     expect(html).toContain("up to 7 escorts (Povodyr Guard, Povodyr Phantom Guard)");
     expect(html).toContain("75%");
     expect(html).toContain('href="https://escapefromtarkov.fandom.com/wiki/End_of_the_Line"');
+    // Extracts by who can use them, with the item to hand over linked to its page.
+    expect(html).toContain("PMC extracts");
+    expect(html).toContain("Povodyr&#x27;s Path");
+    expect(html).toMatch(/Needs <a [^>]*href="\/item\/povodyrs-map"[^>]*>Povodyr&#x27;s map</);
+    expect(html).toContain("PMC and Scav");
+    expect(html).toContain("Flooded Basement");
+    // Nothing says what an extract needs beyond the data's item.
+    expect(html).not.toMatch(/always|no requirements/i);
+    expect(html).toContain("End of the Line transits");
+    expect(html).toContain("Transit to Woods");
+    expect(html).toContain("End of the Line locked doors and keys");
+    expect(html).toMatch(/href="\/item\/povodyrs-key"[^>]*>Povodyr&#x27;s key</);
+    expect(html).toContain("Opens 1 locked door");
     // Zone ids are no place names, and nothing links to pages a map without a drawing doesn't have.
     expect(html).not.toContain("Upper");
     expect(html).not.toMatch(/href="\/(briefing|keys)/);
   });
 
   it("leaves out what the data doesn't have", () => {
-    const html = renderToStaticMarkup(<UndrawnMapPage data={{ ...data, players: null, raidDuration: 40, accessKeys: [], wiki: null, bosses: [] }} />);
+    const html = renderToStaticMarkup(
+      <UndrawnMapPage data={{ ...data, ...before, players: null, raidDuration: 40, accessKeys: [], wiki: null, bosses: [] }} />
+    );
     expect(html).toContain("40-minute raids");
     expect(html).not.toContain("players");
     expect(html).not.toContain("To enter");
     expect(html).not.toContain("bosses and spawn chances");
     expect(html).not.toContain("fandom.com");
+    expect(html).not.toContain("extracts</h2>");
+    expect(html).not.toContain("transits</h2>");
+    expect(html).not.toContain("and keys</h2>");
+    expect(html).toContain("but no map drawing, extracts or loot yet");
   });
 });

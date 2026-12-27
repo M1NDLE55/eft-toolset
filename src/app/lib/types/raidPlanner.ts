@@ -13,7 +13,7 @@ export interface MapExtract {
   top: number | null;
   bottom: number | null;
   /** Item handed over to use the extract, such as roubles for a car extract. */
-  transferItem?: { name: string; count: number } | null;
+  transferItem?: { name: string; count: number; normalizedName?: string | null } | null;
 }
 
 export interface MapTransit {

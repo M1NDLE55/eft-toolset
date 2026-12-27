@@ -444,6 +444,8 @@ export interface RawMap {
     id?: string;
     description?: string | null;
     conditions?: string | null;
+    /** The id of the map it leads to. */
+    map?: string | null;
     position?: RawPosition | null;
     outline?: { x: number; z: number }[] | null;
     top?: number | null;
@@ -1530,15 +1532,21 @@ export async function getMapDetails(gameMode: GameMode, mapKey: string): Promise
     (map) => map.normalizedName === mapKey
   );
   if (!raw) return null;
+  const translations = translationsEnvelope.data;
+  const allMaps = mapsEnvelope.data.maps ?? {};
   return projectMap(
     mapKey,
     raw,
-    translationsEnvelope.data,
+    translations,
     mapsEnvelope.data.lootContainers ?? {},
     mapsEnvelope.data.stationaryWeapons ?? {},
     nameById,
     byId,
-    mapsEnvelope.data.mobs ?? {}
+    mapsEnvelope.data.mobs ?? {},
+    (id) => {
+      const name = Object.hasOwn(allMaps, id) ? allMaps[id].name : undefined;
+      return name && Object.hasOwn(translations, name) ? translations[name] : undefined;
+    }
   );
 }
 
@@ -3558,7 +3566,9 @@ function projectMap(
   stationaryWeaponById: Dictionary<RawNamedEntity>,
   itemNames: Map<string, string>,
   itemById: Map<string, RawItem>,
-  mobs: Record<string, unknown>
+  mobs: Record<string, unknown>,
+  /** A map's English name by its id, when tarkov.dev has one. */
+  mapNameOf: (id: string) => string | undefined
 ): MapDetails {
   const spawns: MapSpawn[] = [];
   for (const spawn of raw.spawns ?? []) {
@@ -3598,7 +3608,7 @@ function projectMap(
           outline: extract.outline ?? [],
           top: finiteNumber(extract.top),
           bottom: finiteNumber(extract.bottom),
-          transferItem: projectTransferItem(extract.transferItem, itemNames),
+          transferItem: projectTransferItem(extract.transferItem, itemNames, itemById),
         },
       ];
     }),
@@ -3607,7 +3617,7 @@ function projectMap(
       return [
         {
           id: transit.id,
-          description: translate(transit.description, translations) || "Transit",
+          description: transitName(transit, translations, mapNameOf),
           position: transit.position,
           outline: transit.outline ?? [],
           top: finiteNumber(transit.top),
@@ -3696,11 +3706,34 @@ function projectSwitchLinks(mapSwitch: { activatedBy?: unknown; activates?: unkn
 
 function projectTransferItem(
   value: { item?: unknown; count?: unknown } | null | undefined,
-  itemNames: Map<string, string>
+  itemNames: Map<string, string>,
+  itemById: Map<string, RawItem>
 ) {
   if (!value || typeof value.item !== "string") return null;
   const count = finiteNumber(value.count);
-  return { name: itemNames.get(value.item) ?? value.item, count: count ?? 1 };
+  return {
+    name: itemNames.get(value.item) ?? value.item,
+    count: count ?? 1,
+    normalizedName: itemById.get(value.item)?.normalizedName ?? null,
+  };
+}
+
+/**
+ * A transit's English name. tarkov.dev sometimes lists a new transit before translating it, its code
+ * coming back as itself (Woods' "tr_woods_eol_01_DESC"); then it is named after the map it leads to,
+ * as translated transits are ("Transit to End of the Line").
+ */
+function transitName(
+  transit: NonNullable<RawMap["transits"]>[number],
+  translations: TranslationDictionary,
+  mapNameOf: (id: string) => string | undefined
+) {
+  const code = transit.description;
+  const translated = code && Object.hasOwn(translations, code) ? translations[code] : undefined;
+  if (translated && translated !== code) return translated;
+  const destination = typeof transit.map === "string" ? mapNameOf(transit.map) : undefined;
+  if (destination) return `Transit to ${destination}`;
+  return code || "Transit";
 }
 
 const MAX_BOSS_LOCATIONS = 20;
