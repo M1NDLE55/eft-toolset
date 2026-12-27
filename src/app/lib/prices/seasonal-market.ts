@@ -8,7 +8,10 @@ import type { GameMode } from "@/components/game-mode/context";
 /** The season whose flea market seasonal PVP prices are from. Move both for the next season. */
 export const CURRENT_SEASON = {
   name: "Season 2",
-  /** When its market opened: the start of update 1.4.0.0's installation (see season/untar-control.ts). */
+  /**
+   * When its market opened: the start of update 1.4.0.0's installation, which starts the season
+   * (https://t.me/escapefromtarkovEN/7081). tarkov.dev's season feed gives an earlier start, which is wrong.
+   */
   marketOpenedAt: Date.UTC(2026, 11, 26, 7),
 } as const;
 
