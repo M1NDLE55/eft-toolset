@@ -200,6 +200,12 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect((result.data.warnings ?? []).join(" ")).toMatch(/"Saiga12" matched/);
   });
 
+  it("narrows \"MP 7\" to the MP7s, not every MP whose calibre starts with 7", TIMEOUT, async () => {
+    const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", { build: { weapon: "MP 7" }, goal: "cost" });
+    expect(result.isError, result.text).toBe(false);
+    expect(result.data.weapon.name).toMatch(/^HK MP7A[12] /);
+  });
+
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
     const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
       build: { weapon: "M4", preset: "default" },

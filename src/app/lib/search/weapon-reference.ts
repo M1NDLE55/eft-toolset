@@ -39,19 +39,19 @@ interface WeaponWords {
 const CALIBRE = /^(\d+(\.\d+)?x\d+\p{L}*|\.\d+\p{L}*|\d+(ga|mm)|\d+\.\d+)$/u;
 
 /** Names players use that the game's don't hold, or that name one weapon whatever else is named after it. */
-const NICKNAMES: Record<string, string> = {
-  m4: "m4a1",
-  g17: "glock 17",
-  g18: "glock 18c",
-  g18c: "glock 18c",
-  g19x: "glock 19x",
-  deagle: "desert eagle",
-  aksu: "aks-74u",
-  fal: "sa58",
-  "fn fal": "sa58",
-  "mosin nagant": "mosin",
-  r700: "m700",
-};
+const NICKNAMES = new Map([
+  ["m4", "m4a1"],
+  ["g17", "glock 17"],
+  ["g18", "glock 18c"],
+  ["g18c", "glock 18c"],
+  ["g19x", "glock 19x"],
+  ["deagle", "desert eagle"],
+  ["aksu", "aks-74u"],
+  ["fal", "sa58"],
+  ["fn fal", "sa58"],
+  ["mosin nagant", "mosin"],
+  ["r700", "m700"],
+]);
 
 /** Words of makers and models too common to name a weapon by themselves. */
 const COMMON_WORDS = new Set(
@@ -139,10 +139,13 @@ function weaponWords(weapon: CatalogItem): WeaponWords | null {
 /** The reference as words, a calibre kept as one ("7.62x51"), with nicknames spelled out. */
 export function weaponReferenceWords(reference: string) {
   const tokens = tokensIn(reference);
-  const phrase = tokens.join(" ");
-  return tokensIn(NICKNAMES[phrase] ?? phrase)
-    .flatMap((token) => tokensIn(NICKNAMES[token] ?? token))
-    .flatMap((token) => (CALIBRE.test(token) ? [token] : wordsIn(token)));
+  const spelled: string[] = [];
+  for (let at = 0; at < tokens.length; at++) {
+    const pair = NICKNAMES.get(`${tokens[at]} ${tokens[at + 1]}`);
+    spelled.push(...tokensIn(pair ?? NICKNAMES.get(tokens[at]) ?? tokens[at]));
+    if (pair) at++;
+  }
+  return spelled.flatMap((token) => (CALIBRE.test(token) ? [token] : wordsIn(token)));
 }
 
 /** True when a run of the reference is distinctive enough to say which weapon is meant. */
@@ -162,31 +165,73 @@ const MODEL_NUMBER = MAX_UNITS * BARE_CALIBRE + 1;
 /** A class the game doesn't give the weapon ("M4 carbine"). */
 const EXTRA_WORD = MAX_UNITS * MODEL_NUMBER + 1;
 
+/** Adjacent words of a reference read as one, worked out once for every weapon it is compared with. */
+interface Run {
+  end: number;
+  text: string;
+  phrase: string;
+  /** What joining them costs when the weapon's own name doesn't split there. */
+  joined: number;
+}
+
+/** The runs starting at each word of a reference. */
+function runsOf(units: readonly string[]): Run[][] {
+  return units.map((_, start) => {
+    const runs: Run[] = [];
+    for (let end = start + 1; end <= Math.min(units.length, start + MAX_RUN); end++) {
+      const words = units.slice(start, end);
+      runs.push({ end, text: words.join(""), phrase: words.join(" "), joined: (words.length - 1) * JOINED });
+    }
+    return runs;
+  });
+}
+
 /** The cheapest reading of the whole reference as this weapon, or Infinity when a word doesn't fit or none names it. */
-function costOf(units: readonly string[], words: WeaponWords) {
+function costOf(runs: readonly Run[][], words: WeaponWords) {
   // The cheapest reading of the units from each position on, by whether one of them names the weapon.
-  const from = Array.from({ length: units.length + 1 }, () => ({ named: Infinity, unnamed: Infinity }));
-  from[units.length].unnamed = 0;
-  for (let start = units.length - 1; start >= 0; start--) {
+  const from = Array.from({ length: runs.length + 1 }, () => ({ named: Infinity, unnamed: Infinity }));
+  from[runs.length].unnamed = 0;
+  for (let start = runs.length - 1; start >= 0; start--) {
     const here = from[start];
-    let run = "";
-    for (let end = start; end < Math.min(units.length, start + MAX_RUN); end++) {
-      run += units[end];
-      const rest = from[end + 1];
-      const joined = words.modelPhrases.has(units.slice(start, end + 1).join(" ")) ? 0 : (end - start) * JOINED;
-      const isModel = words.modelRuns.has(run);
+    for (const { end, text, phrase, joined } of runs[start]) {
+      const rest = from[end];
+      if (rest.named === Infinity && rest.unnamed === Infinity) continue;
+      const isModel = words.modelRuns.has(text);
       let cost = Infinity;
-      if (isModel || words.classWords.has(run)) cost = joined;
-      else if (words.calibres.has(run)) cost = joined + (/^\d+$/.test(run) ? BARE_CALIBRE : 0);
-      else if (words.modelNumbers.has(run)) cost = joined + MODEL_NUMBER;
-      else if (EXTRA_WORDS.has(run)) cost = joined + EXTRA_WORD;
+      if (isModel || words.classWords.has(text)) cost = 0;
+      else if (words.calibres.has(text)) cost = /^\d+$/.test(text) ? BARE_CALIBRE : 0;
+      else if (words.modelNumbers.has(text)) cost = MODEL_NUMBER;
+      else if (EXTRA_WORDS.has(text)) cost = EXTRA_WORD;
       if (cost === Infinity) continue;
-      const naming = (isModel || (cost >= MODEL_NUMBER && cost < EXTRA_WORD)) && names(run, words);
+      const naming = (isModel || cost === MODEL_NUMBER) && names(text, words);
+      if (!words.modelPhrases.has(phrase)) cost += joined;
       here.named = Math.min(here.named, cost + (naming ? Math.min(rest.named, rest.unnamed) : rest.named));
       if (!naming) here.unnamed = Math.min(here.unnamed, cost + rest.unnamed);
     }
   }
   return from[0].named;
+}
+
+const weaponsByRun = new WeakMap<readonly CatalogItem[], Map<string, WeaponWords[]>>();
+
+/** The weapons by each run that could name them. Memoised per list. */
+function runIndex(weapons: readonly CatalogItem[]) {
+  let index = weaponsByRun.get(weapons);
+  if (!index) {
+    index = new Map();
+    for (const weapon of weapons) {
+      const words = weaponWords(weapon);
+      if (!words) continue;
+      for (const run of new Set([...words.modelRuns, ...words.modelNumbers])) {
+        if (!names(run, words)) continue;
+        const named = index.get(run);
+        if (named) named.push(words);
+        else index.set(run, [words]);
+      }
+    }
+    weaponsByRun.set(weapons, index);
+  }
+  return index;
 }
 
 const within = (words: Iterable<string>, others: ReadonlySet<string>) => [...words].every((word) => others.has(word));
@@ -210,10 +255,10 @@ function isPlainNameOf(plain: WeaponWords, other: WeaponWords) {
 export function matchWeapon(weapons: readonly CatalogItem[], reference: string): WeaponMatch | null {
   const units = weaponReferenceWords(reference);
   if (!units.length || units.length > MAX_UNITS) return null;
-  const costs = weapons.flatMap((weapon) => {
-    const words = weaponWords(weapon);
-    return words ? [{ words, cost: costOf(units, words) }] : [];
-  });
+  const runs = runsOf(units);
+  const index = runIndex(weapons);
+  const named = new Set(runs.flat().flatMap((run) => index.get(run.text) ?? []));
+  const costs = [...named].map((words) => ({ words, cost: costOf(runs, words) }));
   const cheapest = Math.min(...costs.map((entry) => entry.cost));
   if (cheapest === Infinity) return null;
   let fits = costs.filter((entry) => entry.cost === cheapest).map((entry) => entry.words);
@@ -232,4 +277,22 @@ export function matchWeapon(weapons: readonly CatalogItem[], reference: string):
     status: "ambiguous",
     weapons: fits.map((words) => words.weapon).sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name)),
   };
+}
+
+/**
+ * The weapons whose models start with each word of a reference, as a broad one is meant: "AK" is the
+ * AKS-74U and the AKM too, "AK 5.45" those of that calibre, "9x19" every weapon of it. A bare number is
+ * never the calibre here, so "MP 7" isn't the MP-18 7.62x54R.
+ */
+export function weaponsStarting(weapons: readonly CatalogItem[], reference: string): CatalogItem[] {
+  const units = weaponReferenceWords(reference);
+  if (!units.length || units.length > MAX_UNITS) return [];
+  return weapons.filter((weapon) => {
+    const words = weaponWords(weapon);
+    if (!words) return false;
+    const model = [...words.model, ...words.shortWords];
+    return units.every(
+      (unit) => model.some((word) => word.startsWith(unit)) || words.classWords.has(unit) || (!/^\d+$/.test(unit) && words.calibres.has(unit))
+    );
+  });
 }

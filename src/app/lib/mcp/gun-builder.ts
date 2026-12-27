@@ -34,6 +34,7 @@ import {
   resolveBuild,
   resolveSlotPath,
   resolveWeapon,
+  weaponsFitting,
   routesToSlot,
   SlotNotReachedError,
   slotLabel,
@@ -601,14 +602,7 @@ export function resolveWeaponForPricing(
     return resolveWeapon(data, reference, notes);
   } catch (error) {
     if (!(error instanceof AmbiguousReferenceError)) throw error;
-    const wanted = normalizeText(reference).split(/\s+/).filter(Boolean);
-    if (!wanted.length) throw error;
-    const starting = data.guns.filter((gun) => {
-      const words = `${normalizeText(gun.name)} ${normalizeText(gun.shortName ?? "")}`.split(/\s+/).filter(Boolean);
-      return wanted.every((token) => words.some((word) => word === token || word.startsWith(token)));
-    });
-    // Names no weapon's words start with, such as "AA12" or "Mosin Nagant", still have their candidates.
-    const matches = starting.length ? starting : data.guns.filter((gun) => error.candidates.includes(gun.name));
+    const matches = weaponsFitting(data.guns, reference, error.candidates);
     if (!matches.length) throw error;
     const buyable = matches.filter((gun) => {
       const item = data.lookup.get(gun.id);

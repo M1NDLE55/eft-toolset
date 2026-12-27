@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { indexCatalog, matchItemReference } from "@/app/lib/search/item-reference";
-import { matchWeapon } from "@/app/lib/search/weapon-reference";
+import { matchWeapon, weaponsStarting } from "@/app/lib/search/weapon-reference";
 
 // Names and short names as tarkov.dev gives them.
 const WEAPONS: [name: string, shortName: string][] = [
@@ -96,6 +96,8 @@ describe("weapon references", () => {
     ["G17", "Glock 17 9x19 pistol"],
     ["AKSU", "Kalashnikov AKS-74U 5.45x39 assault rifle"],
     ["FN FAL", "DS Arms SA58 7.62x51 assault rifle"],
+    ["FN FAL rifle", "DS Arms SA58 7.62x51 assault rifle"],
+    ["Mosin Nagant sniper", "Mosin 7.62x54R bolt-action rifle (Sniper)"],
   ])("reads %j as %s", (reference, name) => {
     expect(read(reference)).toBe(name);
   });
@@ -120,6 +122,25 @@ describe("weapon references", () => {
       expect(read(reference)).toBeNull();
     }
   );
+
+  // Words that are also properties of every object threw a TypeError as nicknames.
+  it.each(["constructor", "__proto__", "HK constructor", "toString valueOf"])("reads %j as nobody's nickname", (reference) => {
+    expect(read(reference)).toBeNull();
+  });
+});
+
+describe("weapons a broad name starts", () => {
+  const starting = (reference: string) => weaponsStarting(weapons, reference).map((weapon) => weapon.shortName);
+
+  it("takes model words, calibres and classes, but no bare number as a calibre", () => {
+    expect(starting("Glock")).toEqual(["Glock 17", "Glock 18C", "Glock 19X"]);
+    expect(starting("AK")).toEqual(["AKS-74U"]);
+    expect(starting("Mk 7.62x39")).toEqual(["Mk47"]);
+    expect(starting("9x19 pistol")).toEqual(["Glock 17", "Glock 18C", "Glock 19X"]);
+    // Not every MP with a 7.62 or 9 mm calibre.
+    expect(starting("MP 7")).toEqual([]);
+    expect(starting("MP 9")).toEqual([]);
+  });
 });
 
 describe("weapons among other items", () => {

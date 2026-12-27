@@ -11,6 +11,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
 import { indexItems, matchItemReference, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
+import { matchWeapon, weaponsStarting } from "@/app/lib/search/weapon-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoFits, ammoOptions } from "./ammo";
 import { slotKey } from "./compare";
@@ -139,6 +140,18 @@ export function resolveWeapon(
   const item = source.lookup.get(gun.id);
   if (!isDetailed(item)) throw new InputError(`Weapon data for ${gun.name} is unavailable.`);
   return item;
+}
+
+/**
+ * Every weapon an ambiguous reference could mean, for narrowing by price: all it fits as a model (the
+ * error lists only the first few candidates), and all whose model it starts ("AK" for the AKS-74U).
+ */
+export function weaponsFitting(guns: BuildSource["guns"], reference: string, candidates: readonly string[]) {
+  const { items } = candidateIndex(guns);
+  const named = matchWeapon(items, reference);
+  const names = new Set(named?.status === "ambiguous" ? named.weapons.map((weapon) => weapon.name) : candidates);
+  const starting = new Set(weaponsStarting(items, reference).map((weapon) => weapon.id));
+  return guns.filter((gun) => names.has(gun.name) || starting.has(gun.id));
 }
 
 /** "Upper receiver / Muzzle" for a path of slot ids. */
