@@ -1,8 +1,8 @@
 {
   "title": "Interchange",
   "url": "https://escapefromtarkov.fandom.com/wiki/Interchange",
-  "revisionId": 364904,
-  "lastEdited": "2026-10-25T12:07:28Z",
+  "revisionId": 372699,
+  "lastEdited": "2026-12-27T14:07:20Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The South Interchange is a key transport location for the city. This strategic area connects the port and harbor with the industrial outskirts of Tarkov. Located in the center of the interchange is a huge ULTRA shopping mall which was used as the main base of operation for the EMERCOM evacuation."
+      "text": "The southern highway interchange connects downtown Tarkov to the port and the coast. The area is dominated by the ULTRA shopping mall, with several EMERCOM camps scattered throughout the building and its surroundings. When the blockade began, ULTRA served as a major evacuation hub. Even in those early days, gangs of looters were already ambushing convoys and helping themselves to the supplies stockpiled inside. After a series of clashes between rival gangs, ULTRA ended up in Killa's hands."
     },
     {
       "heading": "Features",
@@ -34,7 +34,7 @@
     {
       "heading": "Usable Keys",
       "level": 2,
-      "text": "| Icon | Key Name | Used in Quest |\n| EMERCOM medical unit key | EMERCOM medical unit key | yes |\n| Goshan cash register key | Goshan cash register key | yes |\n| Grumpy's hideout key | Grumpy's hideout key | |\n| IDEA cash register key | IDEA cash register key | yes |\n| Kiba Arms inner grate door key | Kiba Arms inner grate door key | yes |\n| Kiba Arms outer door key | Kiba Arms outer door key | yes |\n| NecrusPharm pharmacy key | NecrusPharm pharmacy key | |\n| Object 11SR keycard | Object #11SR keycard | yes |\n| Object 21WS keycard | Object #21WS keycard | yes |\n| OLI administration office key | OLI administration office key | |\n| OLI cash register key | OLI cash register key | yes |\n| OLI logistics department office key | OLI logistics department office key | yes |\n| OLI outlet utility room key | OLI outlet utility room key | |\n| Power substation utility cabin key | Power substation utility cabin key | |\n| Station 14-4 KORD Arshavin K. pass (Restored) | Station 14-4 KORD Arshavin K. pass (Restored) | yes |\n| ULTRA medical storage key | ULTRA medical storage key | |"
+      "text": "| Icon | Key Name | Used in Quest |\n| EMERCOM medical unit key | EMERCOM medical unit key | |\n| Goshan cash register key | Goshan cash register key | yes |\n| Grumpy's hideout key | Grumpy's hideout key | |\n| IDEA cash register key | IDEA cash register key | yes |\n| Kiba Arms inner grate door key | Kiba Arms inner grate door key | yes |\n| Kiba Arms outer door key | Kiba Arms outer door key | yes |\n| NecrusPharm pharmacy key | NecrusPharm pharmacy key | |\n| Object 11SR keycard | Object #11SR keycard | yes |\n| Object 21WS keycard | Object #21WS keycard | yes |\n| OLI administration office key | OLI administration office key | |\n| OLI cash register key | OLI cash register key | yes |\n| OLI logistics department office key | OLI logistics department office key | yes |\n| OLI outlet utility room key | OLI outlet utility room key | |\n| Power substation utility cabin key | Power substation utility cabin key | |\n| Station 14-4 KORD Arshavin K. pass (Restored) | Station 14-4 KORD Arshavin K. pass (Restored) | yes |\n| ULTRA medical storage key | ULTRA medical storage key | |"
     },
     {
       "heading": "Boss",
@@ -44,7 +44,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Emercom Checkpoint | All | yes | no | - | |\n| Path to River (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Power Station V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Railway Exfil | All | yes | no | - | |\n| Saferoom Exfil | PMC | yes | yes | 1.Turn on power at the power station; 2.Flush urinal in the \"Burger Spot\" restaurant; 3.Swipe Object #11SR keycard at revealed keycard panel; 4.Lock the extraction door from inside with the button next to it | A lever to open the Object-14 container can be found inside the extraction. |\n| Scav Camp (Co-Op) | All | yes | no | Scav + PMC | |\n| Smugglers' Tunnel; Note: This extraction does currently not work. | All | yes | no | Interchange underground utility plan; Interchange underground utility plan | |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| UN Checkpoint | All | yes | no | - | |\n| Path to River (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Power Station V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Railway Exfil | All | yes | no | - | |\n| Saferoom Exfil | PMC | yes | yes | 1.Turn on power at the power station; 2.Flush urinal in the \"Burger Spot\" restaurant; 3.Swipe Object #11SR keycard at revealed keycard panel; 4.Lock the extraction door from inside with the button next to it | A lever to open the Object-14 container can be found inside the extraction. |\n| Scav Camp (Co-Op) | All | yes | no | Scav + PMC | |\n| Smugglers' Tunnel; Note: This extraction does currently not work. | All | yes | no | Interchange underground utility plan; Interchange underground utility plan | |"
     },
     {
       "heading": "Transits",
@@ -59,7 +59,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "2D/3D Map",

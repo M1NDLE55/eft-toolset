@@ -1,8 +1,8 @@
 {
   "title": "Crye Precision AirFrame Ears",
   "url": "https://escapefromtarkov.fandom.com/wiki/Crye_Precision_AirFrame_Ears",
-  "revisionId": 362096,
-  "lastEdited": "2026-09-24T19:46:26Z",
+  "revisionId": 372276,
+  "lastEdited": "2026-12-26T23:06:08Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Additional armor",
-    "weight": "1.2 kg",
+    "weight": "0.22 kg",
     "grid": "2x2",
     "trader": "Peacekeeper LL4",
     "armor": "3",

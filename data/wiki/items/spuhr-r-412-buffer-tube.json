@@ -1,0 +1,21 @@
+{
+  "title": "SPUHR R-412 buffer tube",
+  "url": "https://escapefromtarkov.fandom.com/wiki/SPUHR_R-412_buffer_tube",
+  "revisionId": 372552,
+  "lastEdited": "2026-12-27T04:18:26Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.101 kg",
+    "grid": "2x1",
+    "ergonomics": "-1",
+    "recoil": "-0.5",
+    "node": "6adb43191ccc29b48e0bad8a",
+    "ID": "stock_spuhr_spuhr_r412_buffer_tube"
+  },
+  "sections": []
+}

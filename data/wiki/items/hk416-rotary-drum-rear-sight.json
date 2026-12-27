@@ -1,0 +1,22 @@
+{
+  "title": "HK416 rotary drum rear sight",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK416_rotary_drum_rear_sight",
+  "revisionId": 372487,
+  "lastEdited": "2026-12-27T02:55:13Z",
+  "kind": "weapon",
+  "categories": [
+    "Iron sights"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Iron sight",
+    "weight": "0.09 kg",
+    "grid": "1x1",
+    "sightrange": "300",
+    "ergonomics": "+0",
+    "accuracy": "+0",
+    "node": "6b168f2a261207f73205a689",
+    "ID": "sight_rear_all_hk_416_drum"
+  },
+  "sections": []
+}

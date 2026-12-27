@@ -1,8 +1,8 @@
 {
   "title": "Decontamination Service",
   "url": "https://escapefromtarkov.fandom.com/wiki/Decontamination_Service",
-  "revisionId": 367701,
-  "lastEdited": "2026-11-08T23:52:20Z",
+  "revisionId": 370728,
+  "lastEdited": "2026-12-15T20:39:52Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -29,7 +29,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Eliminate any 40 targets from less than 60 meters away while wearing a gas mask or respirator on The Lab"
+      "text": "- Eliminate any 40 targets from less than 60 meters away while wearing a gas mask or respirator in The Lab"
     },
     {
       "heading": "Rewards",
@@ -39,7 +39,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Find in raid | Notes |\n| Respirator | N/A | Needs to be worn to progress through the quest |\n| GP-5 gas mask | N/A | Needs to be worn to progress through the quest |\n| GP-7 gas mask | N/A | Needs to be worn to progress through the quest |\n| Gentex Ops-Core SOTR respirator | N/A | Needs to be worn to progress through the quest |\n| Avon M53A1 gas mask | N/A | Needs to be worn to progress through the quest |\nBug: The MSA Millennium Riot Control gas mask currently doesn't work for this quest.\n\nIn this quest you have to kill 40 any targets from less than 60 meters away on The Lab while wearing a Respirator, a GP-5 gas mask, a GP-7 gas mask, a Gentex Ops-Core SOTR respirator, or an Avon M53A1 gas mask."
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement |\n| Respirator; or; GP-5 gas mask; or; GP-7 gas mask; or; Gentex Ops-Core SOTR respirator; or; Avon M53A1 gas mask | Respirator; or; GP-5 gas mask; or; GP-7 gas mask; or; Gentex Ops-Core SOTR respirator; or; Avon M53A1 gas mask | As many as needed | Needs to be worn while making the kills |\nIn this quest you have to kill any 40 targets from less than 60 meters away while wearing a gas mask or respirator in The Lab. You can use any of the following:\n- Respirator\n- GP-5 gas mask\n- GP-7 gas mask\n- Gentex Ops-Core SOTR respirator\n- Avon M53A1 gas mask\n\nBug: The MSA Millennium Riot Control gas mask currently doesn't work for this quest."
     }
   ]
 }

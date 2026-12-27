@@ -1,8 +1,8 @@
 {
   "title": "Shoreline",
   "url": "https://escapefromtarkov.fandom.com/wiki/Shoreline",
-  "revisionId": 369929,
-  "lastEdited": "2026-12-07T12:14:01Z",
+  "revisionId": 372696,
+  "lastEdited": "2026-12-27T14:07:13Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The Shoreline area makes up a large part of the outskirts of Tarkov and is located next to the Port. The area houses a partially abandoned village, modern private housing, agricultural fields, long stretches of beach, a boating facility, gas station, weather station, and a cellular tower as well as other commercial facilities. Shoreline's main point of interest is the Azure Coast health resort which consists of several blocks, exclusively powered by a nearby hydroelectric power plant. The resort had previously been used as temporary accommodation for members of TerraGroup and the corporation's associated divisions in preparation for the evacuation of the Tarkov Port."
+      "text": "This stretch of coastline extends from the main port terminal to the tunnel leading through the cliffs toward the lighthouse on Cape Dalniy. Overlooking the coast is the Azure Coast Health Resort, a sprawling complex of three buildings with its own hydroelectric power plant. The resort once served as temporary accommodation for TerraGroup employees awaiting evacuation. To the west of the resort lie a village, a cottage neighborhood, and a trail leading to the lighthouse. To the east are the weather station, the Sordi communications tower, and the road to the customs terminal. Following the coast will take you to the port terminal and the boat station, though there's always a chance of running into Sanitar and his men along the way."
     },
     {
       "heading": "Notes",
@@ -44,7 +44,7 @@
     {
       "heading": "Usable Keys",
       "level": 2,
-      "text": "| Key Name | Used in Quest | Always unlocked | Balcony Access |\n| Cottage back door key | yes | | |\n| Cottage safe key | | | |\n| Gas station safe key | | yes | |\n| Health Resort east wing office room 107 key | | | |\n| Health Resort east wing office room 108 key | | yes | |\n| Health Resort east wing room 205 key | | | E206 |\n| Health Resort east wing room 206 key | | | E205 |\n| Health Resort east wing room 209 key | | yes | E213 |\n| Health Resort east wing room 213 key | | yes | E209 |\n| Health Resort east wing room 216 key | | yes | |\n| Health Resort east wing room 222 key | | | E226 |\n| Health Resort east wing room 226 key | | | E222 |\n| Health Resort east wing room 306 key | | | E308 |\n| Health Resort east wing room 308 key | | | E306 |\n| Health Resort east wing room 310 key | | | |\n| Health Resort east wing room 313 key | | | E314 |\n| Health Resort east wing room 314 key | | | E313 |\n| Health Resort east wing room 316 key | | | |\n| Health Resort east wing room 322 key | | yes | |\n| Health Resort east wing room 328 key | yes | | |\n| Health Resort management office safe key | | | |\n| Health Resort management warehouse safe key | | | |\n| Health Resort office key with a blue tape | yes | | |\n| Health Resort universal utility room key | | | |\n| Health Resort west wing office room 104 key | | | |\n| Health Resort west wing office room 112 key | yes | | |\n| Health Resort west wing room 203 key | | | W205 |\n| Health Resort west wing room 205 key | | | W203 |\n| Health Resort west wing room 207 key | | yes | |\n| Health Resort west wing room 216 key | | | |\n| Health Resort west wing room 218 key | | | W221/W222 |\n| Health Resort west wing room 219 key | yes | | |\n| Health Resort west wing room 220 key | yes | | |\n| Health Resort west wing room 221 key | | | W218/W222 |\n| Health Resort west wing room 222 key | | | W218/W221 |\n| Health Resort west wing room 301 key | | | W304 |\n| Health Resort west wing room 303 key | | yes | |\n| Health Resort west wing room 306 key | yes | | |\n| Health Resort west wing room 309 key | | yes | |\n| Health Resort west wing room 321 safe key | | | |\n| Health Resort west wing room 323 key | | yes | |\n| Health Resort west wing room 325 key | | yes | |\n| HEP station storage room key | | | |\n| Knossos LLC facility key | yes | | |\n| SMW car key | | | |\n| Voron's hideout key | | | |\n| Weather station safe key | | yes | |"
+      "text": "| Key Name | Used in Quest | Always unlocked | Balcony Access |\n| Cottage back door key | yes | | |\n| Cottage safe key | | | |\n| Gas station safe key | | yes | |\n| Health Resort east wing office room 107 key | | | |\n| Health Resort east wing office room 108 key | | yes | |\n| Health Resort east wing room 205 key | | | E206 |\n| Health Resort east wing room 206 key | | | E205 |\n| Health Resort east wing room 209 key | | yes | E213 |\n| Health Resort east wing room 213 key | | yes | E209 |\n| Health Resort east wing room 216 key | | yes | |\n| Health Resort east wing room 222 key | | | E226 |\n| Health Resort east wing room 226 key | | | E222 |\n| Health Resort east wing room 306 key | | | E308 |\n| Health Resort east wing room 308 key | | | E306 |\n| Health Resort east wing room 310 key | | | |\n| Health Resort east wing room 313 key | | | E314 |\n| Health Resort east wing room 314 key | | | E313 |\n| Health Resort east wing room 316 key | | | |\n| Health Resort east wing room 322 key | | yes | |\n| Health Resort east wing room 328 key | yes | | |\n| Health Resort management office safe key | | | |\n| Health Resort management warehouse safe key | | | |\n| Health Resort office key with a blue tape | yes | | |\n| Health Resort universal utility room key | | | |\n| Health Resort west wing office room 104 key | | | |\n| Health Resort west wing office room 112 key | | | |\n| Health Resort west wing room 203 key | | | W205 |\n| Health Resort west wing room 205 key | | | W203 |\n| Health Resort west wing room 207 key | | yes | |\n| Health Resort west wing room 216 key | | | |\n| Health Resort west wing room 218 key | | | W221/W222 |\n| Health Resort west wing room 219 key | yes | | |\n| Health Resort west wing room 220 key | yes | | |\n| Health Resort west wing room 221 key | | | W218/W222 |\n| Health Resort west wing room 222 key | | | W218/W221 |\n| Health Resort west wing room 301 key | | | W304 |\n| Health Resort west wing room 303 key | | yes | |\n| Health Resort west wing room 306 key | yes | | |\n| Health Resort west wing room 309 key | | yes | |\n| Health Resort west wing room 321 safe key | | | |\n| Health Resort west wing room 323 key | | yes | |\n| Health Resort west wing room 325 key | | yes | |\n| HEP station storage room key | | | |\n| Knossos LLC facility key | yes | | |\n| SMW car key | | | |\n| Voron's hideout key | | | |\n| Weather station safe key | | yes | |"
     },
     {
       "heading": "Bosses",
@@ -54,7 +54,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Admin Basement | Scav | yes | no | - | |\n| Climber's Trail | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| East Wing Gym Entrance | Scav | yes | no | - | |\n| Lighthouse | Scav | yes | no | - | |\n| Mountain Bunker | All | yes | no | Note with code word Heartbeat; Note with code word Heartbeat | |\n| Path to Lighthouse | PMC | yes | no | - | |\n| Pier Boat | PMC | no | no | Green flare = Open | |\n| Railway Bridge | PMC | yes | no | - | |\n| Road to Customs | All | yes | no | - | |\n| Road to North V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 5 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Ruined Road | Scav | yes | no | - | |\n| Smugglers' Path (Co-op) | All | yes | no | Scav + PMC | |\n| Tunnel | PMC | yes | no | - | |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Admin Basement | Scav | yes | no | - | |\n| Climber's Trail | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| East Wing Gym Entrance | Scav | yes | no | - | |\n| Lighthouse | Scav | yes | no | - | |\n| Mountain Bunker | All | yes | no | Note with code word Heartbeat; Note with code word Heartbeat | |\n| Path to Lighthouse | PMC | yes | no | - | |\n| Pier Boat | PMC | no | no | Green flare = Open | |\n| Railway Bridge | PMC | yes | no | - | |\n| Road to Customs | Scav | yes | no | - | |\n| Road to North V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Ruined Road | Scav | yes | no | - | |\n| Smugglers' Path (Co-op) | All | yes | no | Scav + PMC | |\n| Tunnel | PMC | yes | no | - | |\n| UN Checkpoint | PMC | yes | no | - | |"
     },
     {
       "heading": "Transits",
@@ -69,7 +69,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

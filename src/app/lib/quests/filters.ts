@@ -1,6 +1,7 @@
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import type { QuestState, QuestStatus } from "./availability";
-import type { QuestList, QuestSummary } from "./types";
+import { MAP_NAMES } from "./display";
+import type { QuestList, QuestSummary, WikiQuestSummary } from "./types";
 
 export interface QuestFilter {
   /** Matches the quest's name, its trader, or the name of an item it needs. */
@@ -54,4 +55,25 @@ export function filterQuests(
   statuses?: ReadonlyMap<string, QuestStatus>
 ): QuestSummary[] {
   return list.quests.filter((quest) => questMatches(quest, filter, list, statuses?.get(quest.id)));
+}
+
+/**
+ * The mode's quests that only the wiki has so far, by trader, map, and text in the name, trader or map. The other filters ask what the wiki
+ * can't answer yet (level, Kappa, found-in-raid needs, where the player stands), so with one set none are listed.
+ */
+export function filterWikiQuests(list: Pick<QuestList, "maps" | "wikiQuests">, filter: QuestFilter): WikiQuestSummary[] {
+  const { minLevel, maxLevel, kappa, lightkeeper, foundInRaid, states } = filter;
+  if (typeof minLevel === "number" || typeof maxLevel === "number" || kappa || lightkeeper || foundInRaid || states) return [];
+  const text = normalizeText(filter.text ?? "");
+  const mapNames = new Set(
+    filter.map
+      ? [MAP_NAMES[filter.map], ...Object.values(list.maps).flatMap((map) => (map.key === filter.map || map.page === filter.map ? [map.name] : []))]
+      : []
+  );
+  return (list.wikiQuests ?? []).filter(
+    (quest) =>
+      (!filter.trader || quest.trader === filter.trader) &&
+      (!filter.map || quest.maps.some((map) => mapNames.has(map))) &&
+      (!text || [quest.name, quest.trader, ...quest.maps].some((value) => value && normalizeText(value).includes(text)))
+  );
 }

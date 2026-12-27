@@ -1,0 +1,59 @@
+{
+  "title": "Lay the Cable",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Lay_the_Cable",
+  "revisionId": 372674,
+  "lastEdited": "2026-12-27T13:14:25Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "location": "Customs, Interchange",
+    "previous": "Peace Begins with Me",
+    "leads to": "Rerouting..."
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Lay the Cable is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"We can continue working together. Marauders are attacking the UNTAR contingent less frequently now, but the checkpoints and communications between them have been damaged.\n\nWe can handle the repairs ourselves, but restoring coordination between units requires functioning electronics and power supplies. There are very few of those left after the explosion in the city center.\n\nIf you supply the checkpoints with everything they need, you'll receive your share of UNTAR'S successful operations. You didn't think a system this complex could run on official UN transfers alone, did you?\n\nLook for some vehicles and camps bearing our insignia. The peacekeepers weren't exactly welcomed at some of our positions, but we'll be returning there.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange\n- Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange\n- Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs\n- Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs\n- Do not attack UNTAR officers"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +13,000 EXP\n- 750 Euros\n  - 788 Euros with Intelligence Center Level 1\n  - 862 Euros with Intelligence Center Level 2\n- 2× Bottle of Dan Jackiel whiskey\n- 2× Salewa first aid kit\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to stash any 4 items from either the Electronics or Energy elements categories on Interchange and Customs, without attacking UNTAR troops. Attacking any UNTAR soldiers will fail and auto restart the quest."
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "The tables near the Ural truck are located near the Customs transit.\n\nThe storage area of the UNTAR camp is located at the south-eastern corner of Oli."
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "The shack at the UN Checkpoint extract is located at the former Crossroads extract east of Big Red.\n\nThe shack at the UNTAR observation post is located south-west of the new gas station on the hill."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "Lighthouse",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lighthouse",
-  "revisionId": 370428,
-  "lastEdited": "2026-12-12T15:09:22Z",
+  "revisionId": 372698,
+  "lastEdited": "2026-12-27T14:07:18Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -25,7 +25,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The lighthouse at Cape Dalniy was an important strategic object on the way to Tarkov. During Contract Wars, it was the main entry point for USEC units and served as their base of operations. After the conflict, Scavs took a fancy to this place, until the old owners returned, who decided to stay in Tarkov and establish their own order."
+      "text": "The lighthouse on Cape Dalniy played a crucial role in the USEC landing operation. The bulk of the company's forces came ashore near the water treatment plant. The plant is currently considered neutral ground. To the north lie routes to the nature reserve forest and the Reserve military base, as well as a freight terminal operated by the logistics company Paradigm Shipping. Farther south, the Rogues have taken up residence in the chalets overlooking the coast. Cape Dalniy is also home to the lighthouse itself, under Lightkeeper's control."
     },
     {
       "heading": "Notes",
@@ -55,12 +55,12 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Armored Train | All | yes | no | - | /Arrives between 20 and 15 minutes left in the raid.; Honks twice on arrival.; Stays for 7 min.; Honks once 1 min before departure.; Honks twice on closing doors. |\n| Hideout Under the Landing Stage | Scav | yes | no | - | |\n| Industrial Zone Gates | Scav | yes | no | - | |\n| Mountain Pass | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| Northern Checkpoint | PMC | yes | no | - | |\n| Passage by the Lake | All | yes | no | Minefield map (Lighthouse); Minefield map (Lighthouse) | Item handover location |\n| Path to Shoreline | All | yes | no | - | |\n| Road to Military Base V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 5 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Hideout at the Grotto | Scav | yes | no | - | |\n| Side Tunnel (Co-Op) | All | yes | no | Scav + PMC | The extraction zone is inside a room to the left after entering the tunnel. |\n| Southern Road | PMC | yes | no | - | |\n| Southern Road Landslide | Scav | yes | no | - | |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Armored Train | All | yes | no | - | /Arrives between 20 and 15 minutes left in the raid.; Honks twice on arrival.; Stays for 7 min.; Honks once 1 min before departure.; Honks twice on closing doors. |\n| Hideout Under the Landing Stage | Scav | yes | no | - | |\n| Industrial Zone Gates | Scav | yes | no | - | |\n| Mountain Pass | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| UN Checkpoint North | PMC | yes | no | - | |\n| Passage by the Lake | All | yes | no | Minefield map (Lighthouse); Minefield map (Lighthouse) | Item handover location |\n| Path to Shoreline | All | yes | no | - | |\n| Road to Reserve V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Hideout at the Grotto | Scav | yes | no | - | |\n| Side Tunnel (Co-Op) | All | yes | no | Scav + PMC | The extraction zone is inside a room to the left after entering the tunnel. |\n| Southern Road | PMC | yes | no | - | |\n| Southern Road Landslide | Scav | yes | no | - | |"
     },
     {
       "heading": "Transits",
       "level": 2,
-      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Transit to Icebreaker | PMC | yes | no | Only available 1 min after raid start; Sudak-Tudak marine repair kit per player; Maximum of 3 players | At the pier next to the seaside houses; Has to be unlocked through the story chapter Boreas |\n| Transit to Reserve | All | yes | no | Only available 1 min after raid start | On the road leading to the Road to Military Base V-Ex extraction |\n| Transit to Shoreline | All | yes | no | Only available 1 min after raid start | Next to the Path to Shoreline extraction |\n| Transit to Woods | All | yes | no | Only available 1 min after raid start | On the road leading to the Road to Northern Checkpoint extraction |"
+      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Transit to Icebreaker | PMC | yes | no | Only available 1 min after raid start; Sudak-Tudak marine repair kit per player; Maximum of 3 players | At the pier next to the seaside houses; Has to be unlocked through the story chapter Boreas |\n| Transit to Reserve | All | yes | no | Only available 1 min after raid start | On the road leading to the Road to Reserve V-Ex extraction |\n| Transit to Shoreline | All | yes | no | Only available 1 min after raid start | Next to the Path to Shoreline extraction |\n| Transit to Woods | All | yes | no | Only available 1 min after raid start | On the road leading to the UN Checkpoint North extraction |"
     },
     {
       "heading": "Maps",
@@ -70,7 +70,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

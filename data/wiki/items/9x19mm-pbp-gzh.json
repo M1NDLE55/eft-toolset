@@ -1,8 +1,8 @@
 {
   "title": "9x19mm PBP gzh",
   "url": "https://escapefromtarkov.fandom.com/wiki/9x19mm_PBP_gzh",
-  "revisionId": 369055,
-  "lastEdited": "2026-11-28T22:04:19Z",
+  "revisionId": 372434,
+  "lastEdited": "2026-12-27T01:25:12Z",
   "kind": "ammo",
   "categories": [
     "9x19mm Parabellum ammunition",
@@ -18,8 +18,8 @@
     "damage": "44",
     "accuracy": "+5",
     "recoil": "+5",
-    "penetration": "39",
-    "armor damage": "55",
+    "penetration": "41",
+    "armor damage": "67",
     "ricochet": "20%",
     "durability burn": "+170",
     "heat": "+19",

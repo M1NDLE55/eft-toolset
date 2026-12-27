@@ -1,8 +1,8 @@
 {
   "title": "Walking Tank figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Walking_Tank_figurine",
-  "revisionId": 370410,
-  "lastEdited": "2026-12-11T23:16:38Z",
+  "revisionId": 371247,
+  "lastEdited": "2026-12-19T22:49:05Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -25,17 +25,17 @@
     {
       "heading": "Reserve",
       "level": 3,
-      "text": "- Inside the northern train depot guard barrack on the desk\n\n- On a cabinet in the underground bunker control room\n\n- In the white bishop building on the first floor in the commander's office next to the west entrance"
+      "text": "- Inside the northern train depot guard barrack on the desk\n\n- In the white bishop building on the first floor in the commander's office next to the west entrance\n\n- On the roof of the white knight repair building\n\n- On a locker in the hallway in the center of the underground bunker\n\n- On a cabinet in the underground bunker control room"
     },
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- On an armchair in the cinema of the black (southern) chalet\n\n- In the hidden drug lab"
+      "text": "- On the ground next to a forklift in the warehouse at the freight yard in the north, and in front of it\n\n- In the hidden drug lab\n\n- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- On an armchair in the cinema of the black (southern) chalet\n\n- On the floor in the last bunkhouse at the \"Southern Road\" extraction"
     },
     {
       "heading": "Trivia",
       "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025)."
+      "text": "- Easter eggs and References: This figurine is a reference to a 2020 Polygon article which described different gear loadouts, including one titled \"The Walking Tank\", among other things consisting of the Kiver-M helmet, the Module-3M armor, the TV-109 + TV-106 chest rig, the MBSS backpack, a standard AK-74N rifle and a standard Mosin sniper rifle. It since has become a famous community meme.\nThe initial loadout system in Escape from Tarkov: Arena also featured a \"Tank\" loadout based on the original."
     }
   ]
 }

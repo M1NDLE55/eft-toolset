@@ -1,8 +1,8 @@
 {
   "title": "Gunsmith - HK MP5",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gunsmith_-_HK_MP5",
-  "revisionId": 368018,
-  "lastEdited": "2026-11-14T22:16:47Z",
+  "revisionId": 372005,
+  "lastEdited": "2026-12-26T17:14:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -35,7 +35,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Mechanic Rep +0.1\n- 80,000 Roubles\n  - 84,000 Roubles with Intelligence Center Level 1\n  - 92,000 Roubles with Intelligence Center Level 2\n- 2× Bundle of wires\n- Unlocks barter for Glock 17 9x19 pistol (variant Tac 3) at Mechanic LL1\n\"Compact, quiet, and well-suited for close quarters... A solid build. The client will be pleased.\""
+      "text": "- +3,000 EXP\n- Mechanic Rep +0.1\n- 80,000 Roubles\n  - 84,000 Roubles with Intelligence Center Level 1\n  - 92,000 Roubles with Intelligence Center Level 2\n- 2× Bundle of wires\n- Unlocks barter for Glock 17 9x19 pistol (variant Tac HC) at Mechanic LL1\n\"Compact, quiet, and well-suited for close quarters... A solid build. The client will be pleased.\""
     },
     {
       "heading": "Guide",

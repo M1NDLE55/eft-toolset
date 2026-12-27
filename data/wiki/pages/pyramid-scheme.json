@@ -1,8 +1,8 @@
 {
   "title": "Pyramid Scheme",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pyramid_Scheme",
-  "revisionId": 367751,
-  "lastEdited": "2026-11-09T00:46:44Z",
+  "revisionId": 370673,
+  "lastEdited": "2026-12-15T19:21:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Mark any ATM on Klimov Street with an MS2000 Marker on Streets of Tarkov\n  - (Optional) Locate the first ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the second ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the third ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the first group of ATMs on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the second group of ATMs inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the third group of ATMs inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the first group of ATMs on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the first ATM on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the second ATM on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the third ATM on Klimov Street on Streets of Tarkov"
+      "text": "- Mark any ATM inside Unity Credit Bank on Klimov Street with an MS2000 Marker on Streets of Tarkov\n  - (Optional) Locate the first group of ATMs on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the first ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the first ATM on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the third ATM on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the second ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the third ATM inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the first group of ATMs inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the second ATM on Klimov Street on Streets of Tarkov\n  - (Optional) Locate the second group of ATMs inside Klimov Shopping Mall on Streets of Tarkov\n  - (Optional) Locate the third group of ATMs inside Klimov Shopping Mall on Streets of Tarkov"
     },
     {
       "heading": "Rewards",
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in Raid | Notes |\n| MS2000 Marker | 1 | Required | N/A | This item is placed at the ATM. When placed, the item is removed from the players' inventory. |\n\nIn this quest you have to mark an ATM inside the \"Unity Credit Bank\" branch of the Cardinal apartment complex on Streets of Tarkov with an MS2000 Marker."
+      "text": "| Item name | Amount | Requirement | Find in Raid | Notes |\n| MS2000 Marker | 1 | Required | N/A | This item is placed at the ATM. When placed, the item is removed from the players' inventory. |\n\nIn this quest you have to mark a specific ATM inside the \"Unity Credit Bank\" branch of the Cardinal apartment complex on Streets of Tarkov with an MS2000 Marker."
     }
   ],
   "images": [

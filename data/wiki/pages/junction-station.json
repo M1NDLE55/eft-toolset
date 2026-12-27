@@ -1,0 +1,44 @@
+{
+  "title": "Junction Station",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Junction_Station",
+  "revisionId": 372500,
+  "lastEdited": "2026-12-27T03:17:28Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ragman",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Invitation",
+    "leads to": "Next-Gen Gear"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Junction Station is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Barev! How are you doing, bro? Found that bunker in the woods? That's good news, because we can't let an opportunity like this pass us by. If there's a whole TG lab down there, there must be plenty of different gear, too!You get what your boy Ragman's getting at, right? Let's find out what they were bringing in, what kind of cargo, and what it was for. I'll be interested in any equipment, even if it's not military.You mentioned there's some kind of railway station at the very bottom of the bunker. That's where they must've unloaded everything. Search the trains, maybe the locomotives, and if there's a logistics office, check that out, too. There must be some shipping manifests left behind.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Find the item in raid: NODE-3 logistics hub invoices\n- Hand over the found items"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× Gruppa 99 T30 backpack (Black)\n\"You're a real gem, bro! You found some good stuff! The manifests list plenty of ordinary goods that I can get my hands on here, too. But there's also a shipment of some highly experimental chemical protection suits. And radiation protection suits, of course.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest, you have to find a document that spawn in the facility basement, on a train locomotive located next to the stairs to the research facility."
+    }
+  ]
+}

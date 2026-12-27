@@ -1,8 +1,8 @@
 {
   "title": "Dollars",
   "url": "https://escapefromtarkov.fandom.com/wiki/Dollars",
-  "revisionId": 358786,
-  "lastEdited": "2026-09-11T11:27:23Z",
+  "revisionId": 372030,
+  "lastEdited": "2026-12-26T18:05:28Z",
   "kind": "item",
   "categories": [
     "Currency"
@@ -11,7 +11,7 @@
   "infobox": {
     "type": "Currency",
     "grid": "1x1",
-    "trader": "Peacekeeper LL1",
+    "trader": "Skier LL1",
     "node": "5696686a4bdc2da3298b456a",
     "id": "Dollars"
   },

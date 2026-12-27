@@ -1,0 +1,21 @@
+{
+  "title": "Blue Force Gear Ten-Speed SF Chest Rig (Ranger Green)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Blue_Force_Gear_Ten-Speed_SF_Chest_Rig_(Ranger_Green)",
+  "revisionId": 371043,
+  "lastEdited": "2026-12-17T23:08:05Z",
+  "kind": "item",
+  "categories": [
+    "Chest rigs"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Chest rig",
+    "slot": "Chest rig",
+    "weight": "0.614 kg",
+    "grid": "?x?",
+    "penalties": "+0% movement speed, +0% turn speed, -1% Ergonomics",
+    "BlocksArmor": "No",
+    "slots": "24 Slots"
+  },
+  "sections": []
+}

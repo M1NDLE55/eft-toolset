@@ -4,7 +4,7 @@ import { getQuestDetail, getQuestList } from "@/app/lib/api/tarkov-server";
 import { readAccountQuestProgress, writeQuestProgress } from "@/app/lib/quests/account-progress";
 import { completedDependents, questStates, withPrerequisites, type QuestStatus } from "@/app/lib/quests/availability";
 import { findQuestDetail } from "@/app/lib/quests/detail-lookup";
-import { filterQuests } from "@/app/lib/quests/filters";
+import { filterQuests, filterWikiQuests } from "@/app/lib/quests/filters";
 import { questGraph, type QuestGraph } from "@/app/lib/quests/graph";
 import { itemsNeeded, stillToDo } from "@/app/lib/quests/items-needed";
 import type { QuestDetail, QuestList, QuestProgress, QuestRewards, QuestSummary } from "@/app/lib/quests/types";
@@ -14,6 +14,7 @@ import { env, userOf } from "./account-access";
 import { InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { optionalProgress } from "./sources";
 import { toolDefiner } from "./define-tool";
+import { describeWikiQuest, findWikiQuest, listedWikiQuest, refuseWikiQuestProgress } from "./wiki-quests";
 import {
   getQuestInput,
   getQuestOutput,
@@ -264,7 +265,9 @@ export function questToolHandlers(context: ToolContext) {
         mapKey = found.page ?? found.key;
       }
       const states = account ? questStates(graph, account.progress) : undefined;
-      const matches = filterQuests(list, { text: query, trader: traderName, map: mapKey, kappa, states: state ? [state] : undefined }, states);
+      const filter = { text: query, trader: traderName, map: mapKey, kappa, states: state ? [state] : undefined };
+      const matches = filterQuests(list, filter, states);
+      const wikiQuests = offset === 0 ? filterWikiQuests(list, filter) : [];
       return {
         gameMode,
         total: matches.length,
@@ -281,13 +284,18 @@ export function questToolHandlers(context: ToolContext) {
           url: questUrl(context, quest.slug),
           ...(states ? { state: states.get(quest.id)!.state } : {}),
         })),
+        ...(wikiQuests.length ? { wikiQuests: wikiQuests.map((quest) => listedWikiQuest(context, quest)) } : {}),
       };
     },
 
     async get_quest({ quest: reference, gameMode }: GetQuestArgs, { read }: { read: Read }) {
       const [list, account] = await Promise.all([loadList(read, gameMode), optionalProgress(context, gameMode)]);
       const graph = questGraph(list.quests);
+      const named = await findWikiQuest(list, gameMode, reference, "exact");
+      if (named) return describeWikiQuest(context, gameMode, named);
       let quest = resolveQuest(list, reference, account?.progress.faction ?? null);
+      const partly = quest ? null : await findWikiQuest(list, gameMode, reference, "partial");
+      if (partly) return describeWikiQuest(context, gameMode, partly);
       let detail: QuestDetail | null = null;
       if (quest?.slug) {
         detail = await read(() => findQuestDetail(gameMode, quest!.slug!, getQuestDetail));
@@ -370,6 +378,7 @@ export function questToolHandlers(context: ToolContext) {
         : needsFaction
           ? (await readAccountQuestProgress(durable, userId, gameMode)).progress.faction
           : null;
+      for (const op of ops) if (op.quest) await refuseWikiQuestProgress(list, gameMode, op.quest);
       const objectiveIds = new Set(list.quests.flatMap((quest) => [...quest.objectives, ...quest.optionalObjectives]));
       const resolved = ops.map((op, index): ResolvedOp => {
         switch (op.op) {

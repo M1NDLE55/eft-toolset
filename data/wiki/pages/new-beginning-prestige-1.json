@@ -1,8 +1,8 @@
 {
   "title": "New Beginning (Prestige 1)",
   "url": "https://escapefromtarkov.fandom.com/wiki/New_Beginning_(Prestige_1)",
-  "revisionId": 369156,
-  "lastEdited": "2026-11-29T21:22:39Z",
+  "revisionId": 371838,
+  "lastEdited": "2026-12-26T12:14:13Z",
   "kind": "quest",
   "categories": [
     "Quests",
@@ -44,7 +44,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| BEAR operative figurine, Den figurine, Duck figurine, Walking Tank figurine, USEC operative figurine | Any PMC figurine | 1 | Handover item | No |\n| Hideout Cat figurine, Elvisvista figurine, Mastichin figurine, Politician Mutkevich figurine, Ryzhy figurine, Scav figurine | Any Scav figurine | 1 | Handover item | No |\n| Cultist figurine, Ded Moroz figurine, Killa figurine, Reshala figurine, Tagilla figurine | Any boss figurine | 1 | Handover item | No |\n| BTR figurine, Fence figurine, Jaeger figurine, Lightkeeper figurine, Mechanic figurine, Peacekeeper figurine; Prapor figurine, Ragman figurine, Ref figurine, Skier figurine, Therapist figurine | Any trader figurine | 1 | Handover item | No |"
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| BEAR operative figurine, Den figurine, Duck figurine, Walking Tank figurine, USEC operative figurine | Any PMC figurine | 1 | Handover item | No |\n| Hideout Cat figurine, Elvisvista figurine, Mastichin figurine, Politician Mutkevich figurine, Ryzhy figurine, Scav figurine | Any Scav figurine | 1 | Handover item | No |\n| Cultist figurine, Ded Moroz figurine, Killa figurine, Reshala figurine, Tagilla figurine, Wedge figurine | Any boss figurine | 1 | Handover item | No |\n| BTR figurine, Fence figurine, Jaeger figurine, Lightkeeper figurine, Mechanic figurine, Peacekeeper figurine; Prapor figurine, Ragman figurine, Ref figurine, Skier figurine, Therapist figurine | Any trader figurine | 1 | Handover item | No |"
     }
   ]
 }

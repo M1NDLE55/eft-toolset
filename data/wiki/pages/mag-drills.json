@@ -1,8 +1,8 @@
 {
   "title": "Mag Drills",
   "url": "https://escapefromtarkov.fandom.com/wiki/Mag_Drills",
-  "revisionId": 360757,
-  "lastEdited": "2026-09-19T12:22:38Z",
+  "revisionId": 371438,
+  "lastEdited": "2026-12-22T01:05:13Z",
   "kind": "skill",
   "categories": [
     "Practical skills"
@@ -30,7 +30,7 @@
     {
       "heading": "Effects",
       "level": 2,
-      "text": "- Increases ammo loading speed (0.6% per level → +30% at Elite Level)\n- Increases ammo unloading speed (0.6% per level → -30% at Elite Level)\n- Increases magazine check speed through the context menu (0.8% per level → -40% at Elite Level)\n- Increases magazine check accuracy through the context menu\n- Elite level: Magazine is checked instantly when moved to your inventory\n- Elite level: Magazine loading is performed faster with every loaded round"
+      "text": "- Increases ammo loading speed (0.6% per level → +30% at Elite Level)\n- Increases ammo unloading speed (0.6% per level → -30% at Elite Level)\n- Increases magazine check speed through the context menu (0.8% per level → -40% at Elite Level)\n- Increases magazine check accuracy through the context menu\n- Elite level: Magazine is checked instantly when moved to your inventory\n- Elite level: Magazine loading is performed faster with every loaded round (1% increase per round → -60% maximum)"
     },
     {
       "heading": "How to raise",

@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 Slimline polymer handguard",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_Slimline_polymer_handguard",
+  "revisionId": 372524,
+  "lastEdited": "2026-12-27T03:41:43Z",
+  "kind": "weapon",
+  "categories": [
+    "Handguards"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Handguard",
+    "weight": "0.17 kg",
+    "grid": "3x1",
+    "ergonomics": "+6",
+    "recoil": "-2",
+    "Heat": "+3",
+    "Cooling": "-1.8",
+    "node": "6adb34fc0e217d1b05095936 6b16bb012bffe1c4f90ed5dd",
+    "ID": "handguard_g3_hk_g3_slimline_od handguard_g3_hk_g3_slimline_fde"
+  },
+  "sections": []
+}

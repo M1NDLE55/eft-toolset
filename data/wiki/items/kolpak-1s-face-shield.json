@@ -1,8 +1,8 @@
 {
   "title": "Kolpak-1S face shield",
   "url": "https://escapefromtarkov.fandom.com/wiki/Kolpak-1S_face_shield",
-  "revisionId": 324932,
-  "lastEdited": "2025-11-23T18:12:55Z",
+  "revisionId": 372290,
+  "lastEdited": "2026-12-26T23:10:30Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Visor",
-    "weight": "1 kg",
+    "weight": "0.52 kg",
     "grid": "2x1",
     "trader": "Ragman LL1",
     "material": "Glass",

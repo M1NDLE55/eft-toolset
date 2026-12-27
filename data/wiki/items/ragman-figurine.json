@@ -1,8 +1,8 @@
 {
   "title": "Ragman figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ragman_figurine",
-  "revisionId": 370260,
-  "lastEdited": "2026-12-10T09:27:25Z",
+  "revisionId": 370764,
+  "lastEdited": "2026-12-16T20:03:32Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -25,12 +25,7 @@
     {
       "heading": "Interchange",
       "level": 3,
-      "text": "- On a flower bed at the Brutal store\n\n- On one of the L-shaped flower beds in front of the Goshan store\n\n- In a bunkhouse at the power station\n\n- In a bunkhouse next to the \"Path to River\" extraction"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025)."
+      "text": "- On top of a metal shelf in the \"The National\" store\n\n- On a cabinet in the \"The National\" store\n\n- On a flower bed at the Brutal store\n\n- On one of the L-shaped flower beds in front of the Goshan store\n\n- In a bunkhouse at the power station\n\n- On top of a locker in the power station\n\n- In a bunkhouse next to the \"Path to River\" extraction"
     }
   ]
 }

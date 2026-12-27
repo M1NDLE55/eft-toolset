@@ -1,8 +1,8 @@
 {
   "title": "Icebreaker",
   "url": "https://escapefromtarkov.fandom.com/wiki/Icebreaker",
-  "revisionId": 362695,
-  "lastEdited": "2026-09-29T23:42:26Z",
+  "revisionId": 372700,
+  "lastEdited": "2026-12-27T14:07:23Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -63,7 +63,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "2D Map",

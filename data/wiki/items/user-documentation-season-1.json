@@ -1,0 +1,45 @@
+{
+  "title": "User documentation (Season 1)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/User_documentation_(Season_1)",
+  "revisionId": 372172,
+  "lastEdited": "2026-12-26T21:02:52Z",
+  "kind": "item",
+  "categories": [
+    "Season 1 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.26 kg",
+    "grid": "1x2",
+    "node": "6a3182b72fd891345e047eef",
+    "ID": "Item_barter_info_user"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 1."
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "See our Ground Zero map."
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "See our Streets of Tarkov map."
+    },
+    {
+      "heading": "The Lab",
+      "level": 3,
+      "text": "See our The Lab map."
+    }
+  ]
+}

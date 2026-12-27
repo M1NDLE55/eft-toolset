@@ -1,0 +1,76 @@
+{
+  "title": "End of the Line",
+  "url": "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
+  "revisionId": 372714,
+  "lastEdited": "2026-12-27T14:17:48Z",
+  "kind": "location",
+  "categories": [
+    "Locations"
+  ],
+  "redirects": [
+    "End of Line"
+  ],
+  "infobox": {
+    "prev": "Woods",
+    "next": "Woods",
+    "enemies": "Povodyr",
+    "players": "4-8"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "End of the Line is a location in Escape from Tarkov. It is the fourteenth map that was added to the game."
+    },
+    {
+      "heading": "Description",
+      "level": 2,
+      "text": "Shortly after the end of World War II, a secret bunker was built beneath Peak Likhapallo in the Priozersk Nature Reserve to serve research and logistical purposes. The facility houses a major railway junction, the TerraGroup Labs research complex, numerous technical rooms, as well as residential and medical wings. To supply the bunker with power, an experimental nuclear reactor was built back in Soviet times. Access to it is currently sealed."
+    },
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- This location can initially only be entered through transiting from Woods after unlocking it in the quest The Guiding Hand - Invitation. The transits are located at the bunker doors on the mountain.\n- Direct access from the location selection requires a Tunnel map, which is only found on the location."
+    },
+    {
+      "heading": "Features",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Insurance",
+      "level": 3,
+      "text": "All insured items left in a raid by players will not be returned. Upon death, insurance Traders will send the usual in-game mail about dispatching people to recover the items, but when the insurance timer runs out they will explain that their people don't go to the location, didn't find it or died in the process."
+    },
+    {
+      "heading": "Usable Keys",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Boss",
+      "level": 2,
+      "text": "| Name | Location | Notable equipment | Followers |\n| Povodyr | ? | ? | ? |"
+    },
+    {
+      "heading": "Extractions",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Maps",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Ingame Map",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Gallery",
+      "level": 2,
+      "text": ""
+    }
+  ]
+}

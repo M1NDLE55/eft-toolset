@@ -1,8 +1,8 @@
 {
   "title": "Wedge figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Wedge_figurine",
-  "revisionId": 370292,
-  "lastEdited": "2026-12-10T10:10:16Z",
+  "revisionId": 371615,
+  "lastEdited": "2026-12-24T15:51:19Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -25,12 +25,12 @@
     {
       "heading": "Shoreline",
       "level": 3,
-      "text": "- On the second floor of the admin building, on the floor in the western storage room with the safe"
+      "text": "- On the second floor of the admin building, on the floor in the western storage room with the safe\n\n- Next to the crashed UAV drone near the smuggler base"
     },
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- In the abandoned mountain cabin east of water treatment plant building #3.\n- In the hidden drug lab\n\n- In the bunkhouse outside the southeast gate of the water treatment plant"
+      "text": "- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- In the hidden drug lab\n\n- In the bunkhouse outside the southeast gate of the water treatment plant\n\n- On an armchair in the cinema of the black (southern) chalet\n\n- On the top floor of the black (southern) chalet\n\n- On a shelf in the first bunkhouse at the \"Southern Road\" extraction"
     }
   ]
 }

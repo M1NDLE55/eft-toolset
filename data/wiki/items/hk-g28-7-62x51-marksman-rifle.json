@@ -1,8 +1,8 @@
 {
   "title": "HK G28 7.62x51 marksman rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G28_7.62x51_marksman_rifle",
-  "revisionId": 363049,
-  "lastEdited": "2026-10-03T16:34:55Z",
+  "revisionId": 372373,
+  "lastEdited": "2026-12-26T23:57:25Z",
   "kind": "weapon",
   "categories": [
     "Designated marksman rifles",
@@ -12,13 +12,13 @@
   "infobox": {
     "type": "Designated marksman rifle",
     "slot": "Primary",
-    "weight": "5.468 kg",
+    "weight": "6.096 kg",
     "grid": "6x2",
     "trader": "Jaeger LL4 after completing his task Slaughterhouse",
     "fire modes": "Single",
     "sightrange": "1500",
     "ergonomics": "37.5",
-    "velocity": "842 m/s",
+    "velocity": "840 m/s",
     "range": "700 m",
     "MOA": "1.1",
     "Weaprecoil": "Vertical: 75, Horizontal: 206",

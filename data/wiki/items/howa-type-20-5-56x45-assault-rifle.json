@@ -1,8 +1,8 @@
 {
   "title": "Howa Type 20 5.56x45 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/Howa_Type_20_5.56x45_assault_rifle",
-  "revisionId": 368623,
-  "lastEdited": "2026-11-24T11:56:50Z",
+  "revisionId": 372356,
+  "lastEdited": "2026-12-26T23:46:00Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.5 kg",
     "grid": "4x2",
-    "trader": "Peacekeeper LL3, after unlocking it in BattlePass Season 1",
+    "trader": "Peacekeeper LL3 after completing his task Wet Job - Part 3/unlocking it in BattlePass Season 1",
     "fire modes": "Single, Full Auto",
     "sightrange": "300",
     "ergonomics": "67.5",
@@ -30,9 +30,9 @@
   },
   "sections": [
     {
-      "heading": "Notes",
+      "heading": "BattlePass Requirements",
       "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
+      "text": "- BattlePass Season 1 page 6\n- 11 Documents"
     },
     {
       "heading": "Location",

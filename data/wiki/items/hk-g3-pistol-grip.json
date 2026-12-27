@@ -1,0 +1,21 @@
+{
+  "title": "HK G3 pistol grip",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_pistol_grip",
+  "revisionId": 372507,
+  "lastEdited": "2026-12-27T03:23:57Z",
+  "kind": "weapon",
+  "categories": [
+    "Pistol grips"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Pistol grip",
+    "weight": "0.05 kg",
+    "grid": "1x1",
+    "ergonomics": "+3",
+    "recoil": "-1",
+    "node": "6ad7940b149a0bb47002598c 6b16bb652a49f9541a0ee58c 6b16bb8dee418cd1d70a0c36",
+    "ID": "pistolgrip_g3_hk_g3_plastic_grip_ pistolgrip_g3_hk_g3_plastic_grip_od pistolgrip_g3_hk_g3_plastic_grip_fde"
+  },
+  "sections": []
+}

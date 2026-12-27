@@ -1,8 +1,8 @@
 {
   "title": "5.7x28mm SS197SR",
   "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_SS197SR",
-  "revisionId": 369008,
-  "lastEdited": "2026-11-28T22:00:22Z",
+  "revisionId": 372454,
+  "lastEdited": "2026-12-27T01:46:50Z",
   "kind": "ammo",
   "categories": [
     "5.7x28mm FN Ammuntion",
@@ -15,9 +15,9 @@
     "grid": "1x1",
     "trader": "Peacekeeper LL2, Ref LL2",
     "velocity": "594 m/s",
-    "damage": "62",
+    "damage": "64",
     "accuracy": "+10",
-    "penetration": "25",
+    "penetration": "20",
     "armor damage": "22",
     "ricochet": "5%",
     "durability burn": "-20",

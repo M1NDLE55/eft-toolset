@@ -1,0 +1,43 @@
+{
+  "title": "The Guiding Hand - In Beast's Skin",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_In_Beast's_Skin",
+  "revisionId": 372275,
+  "lastEdited": "2026-12-26T23:03:41Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "previous": "The Guiding Hand - Trails",
+    "leads to": "The Guiding Hand - Invitation"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - In Beast's Skin is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Three bodies and three messages, each marked with Povodyr's symbol. Cultist or not, there's clearly something wrong with the man if he tortures people like that and stuffs letters inside them like they're damn mailboxes.If Boris wasn't among the victims, then he's still at Povodyr's base. And judging by the notes, that bunker beneath the mountain must be where this sick bastard is holed up. There's no time to look for some underground passage, and we don't even know if one exists...That leaves us with one option: get inside by playing along. You'll have to go through all his trials and hope he opens the doors for you. After that, you and Boris can figure things out yourselves. You're both capable enough.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Complete all three Povodyr's trials"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "\"All done? Good. While you were busy with Povodyr's trials, I asked Partisan to scout the surrounding area. We haven't found any new \"marks\".\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to complete the 3 following quests:\n- The Guiding Hand - The Mark\n- The Guiding Hand - Master of The Dark\n- The Guiding Hand - Blind Ones"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { MODE_LABEL } from "@/components/game-mode/mode";
 import { questStates } from "@/app/lib/quests/availability";
 import { questName } from "@/app/lib/quests/display";
-import { filterQuests, questMatches } from "@/app/lib/quests/filters";
+import { filterQuests, filterWikiQuests, questMatches } from "@/app/lib/quests/filters";
 import { questGraph } from "@/app/lib/quests/graph";
 import { itemsNeeded, stillToDo } from "@/app/lib/quests/items-needed";
 import {
@@ -33,6 +33,7 @@ import { empty, panel } from "./quest-bits";
 import { FiltersButton, QuestFilters, QuestSearch, Toggle } from "./quest-filters";
 import { QuestRows } from "./quest-rows";
 import { Notice, useQuestActions } from "./use-quest-actions";
+import { WikiQuestRows } from "./wiki-quest-rows";
 
 const VIEWS: { id: QuestView; label: string; short: string }[] = [
   { id: "list", label: "All quests", short: "All" },
@@ -230,12 +231,14 @@ export function QuestsPage({
   } else {
     const available = state.view === "available";
     const quests = filterQuests(list, available ? { ...filter, states: ["available"] } : filter, statuses ?? undefined);
+    const wikiQuests = available ? [] : filterWikiQuests(list, filter);
     body = (
       <div className="flex flex-col gap-4">
+        {wikiQuests.length > 0 && <WikiQuestRows quests={wikiQuests} />}
         {available && !statuses ? (
           <p className={empty}>Loading your progress…</p>
         ) : quests.length === 0 ? (
-          <p className={empty}>
+          wikiQuests.length === 0 && <p className={empty}>
             {available ? "Nothing matches: no quest you can take now fits these filters." : "No quest matches these filters."}
           </p>
         ) : (

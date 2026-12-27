@@ -1,8 +1,8 @@
 {
   "title": "Cult poster",
   "url": "https://escapefromtarkov.fandom.com/wiki/Cult_poster",
-  "revisionId": 356940,
-  "lastEdited": "2026-08-30T01:16:09Z",
+  "revisionId": 370539,
+  "lastEdited": "2026-12-13T01:31:33Z",
   "kind": "item",
   "categories": [
     "Posters"
@@ -25,11 +25,6 @@
       "heading": "Location",
       "level": 2,
       "text": "- On walls all over Tarkov"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- The poster was first obtainable during Release Twitch Drops (October 2025)."
     }
   ]
 }

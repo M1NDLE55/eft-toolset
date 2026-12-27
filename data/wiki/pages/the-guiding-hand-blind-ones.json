@@ -1,0 +1,43 @@
+{
+  "title": "The Guiding Hand - Blind Ones",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Blind_Ones",
+  "revisionId": 372350,
+  "lastEdited": "2026-12-26T23:38:26Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Woods, Lighthouse, Reserve",
+    "previous": "The Guiding Hand - Trails"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Blind Ones is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"\"Pluck out the eyes of the blind ones\". Right. The question is, who does he consider blind? Judging by the ambush on my people, he's hunting PMCs. Ordinary scavengers aren't what he's after. Actually, I've heard before that some of your loner mercs linger around the area of operations and then go missing. I never thought someone was deliberately driving them into a trap like game.I doubt you'll have any trouble with this kind of hunt. Just work nearby so Povodyr notices you, and remember the main objective: get into their base beneath the mountain and bring Boris back.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 2 PMC operatives without dying on Woods, Lighthouse, or Reserve"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× Weapon repair kit\n- 1× Body armor repair kit\n\"Let's hope we understood the task correctly. You know what? We need to get even with this Povodyr freak and put a stop to his whole band of psychopaths, but... his trials are something else. They remind me of how I used to turn weaklings into proper fighters. And you've had to walk that same road yourself!\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to eliminate 2 PMCs without dying on either Woods, Lighthouse, or Reserve"
+    }
+  ]
+}

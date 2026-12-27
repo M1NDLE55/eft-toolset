@@ -1,8 +1,8 @@
 {
   "title": "Station 14-4 KORD Arshavin K. pass (Restored)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Station_14-4_KORD_Arshavin_K._pass_(Restored)",
-  "revisionId": 339320,
-  "lastEdited": "2026-03-27T23:58:19Z",
+  "revisionId": 371328,
+  "lastEdited": "2026-12-21T01:09:36Z",
   "kind": "key",
   "categories": [
     "Keycards"
@@ -41,6 +41,11 @@
       "heading": "Quests",
       "level": 2,
       "text": "- This is a required location for the story chapter They Are Already Here"
+    },
+    {
+      "heading": "Key Location",
+      "level": 2,
+      "text": "None."
     },
     {
       "heading": "Lock Location",

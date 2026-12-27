@@ -10,14 +10,14 @@ export const QUEST_TOOL_GROUP = {
       title: "List quests",
       summary: "Find quests by name, trader, map, or Kappa, with your progress when signed in.",
       description:
-        "Lists quests in play order, filtered by query (quest, trader or needed item name), trader, map, kappa, or state (signed in). Signed in, each has state: available, locked, completed or failed. Use get_quest for objectives.",
+        "Lists quests in play order, filtered by query (quest, trader or needed item name), trader, map, kappa, or state (signed in). Signed in, each has state: available, locked, completed or failed. wikiQuests: only the wiki has these yet, not in total. Use get_quest for objectives.",
     },
     {
       name: "get_quest",
       title: "Get quest",
       summary: "A quest's objectives, map locations, needed items, keys, rewards, and chain.",
       description:
-        "One quest by id, slug, name or page URL: objectives (ids, maps, items, keys, locations in game metres), needed items with found-in-raid counts, keys, rewards, prerequisites and unlocks. Signed in, adds state and each objective's done.",
+        "One quest by id, slug, name or page URL: objectives (ids, maps, items, keys, locations in game metres), needed items with found-in-raid counts, keys, rewards, prerequisites and unlocks. Signed in, adds state and each objective's done. Wiki-only quests have no ids.",
     },
     {
       name: "get_quest_progress",

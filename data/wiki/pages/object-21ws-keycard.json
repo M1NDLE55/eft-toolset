@@ -1,8 +1,8 @@
 {
   "title": "Object 21WS keycard",
   "url": "https://escapefromtarkov.fandom.com/wiki/Object_21WS_keycard",
-  "revisionId": 363830,
-  "lastEdited": "2026-10-09T21:25:07Z",
+  "revisionId": 370706,
+  "lastEdited": "2026-12-15T19:54:39Z",
   "kind": "key",
   "categories": [
     "Keycards"
@@ -44,7 +44,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- This is a required location for the quest Provocation\n- This is a required location for the quest Irresistible"
+      "text": "- This is a required location for the quests Provocation and Irresistible"
     },
     {
       "heading": "Key Location",

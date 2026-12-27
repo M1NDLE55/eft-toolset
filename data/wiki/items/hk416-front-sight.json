@@ -1,0 +1,20 @@
+{
+  "title": "HK416 front sight",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK416_front_sight",
+  "revisionId": 372484,
+  "lastEdited": "2026-12-27T02:50:54Z",
+  "kind": "weapon",
+  "categories": [
+    "Iron sights"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Iron sight",
+    "weight": "0.06 kg",
+    "grid": "1x1",
+    "sightrange": "300",
+    "node": "6b168f172a49f9541a0ee555",
+    "ID": "sight_front_all_hk_416_std"
+  },
+  "sections": []
+}

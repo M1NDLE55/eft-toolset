@@ -1,8 +1,8 @@
 {
   "title": "House Arrest",
   "url": "https://escapefromtarkov.fandom.com/wiki/House_Arrest",
-  "revisionId": 367409,
-  "lastEdited": "2026-11-03T13:14:04Z",
+  "revisionId": 370634,
+  "lastEdited": "2026-12-14T22:41:47Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -48,7 +48,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Iron gate key | 1 | Required | N/A | Used to open the prison cell |\n| Chekannaya 15 apartment key | 1 | Handover item | No | |\n\nIn this quest you first to find the place where the missing group was held captive. The wanted place is prison cell no. 1 on the third floor of the Chekannaya 15 apartment building on Streets of Tarkov. It can only be accessed via the western staircase. An Iron gate key is required to enter the cell.\n\nNext you have to find the debtor on Streets of Tarkov. He can be found in room 206 on the second floor of the northern Pinewood hotel building. The room does not require a key."
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Iron gate key | 1 | Required | N/A | Used to open the prison cell |\n| Chekannaya 15 apartment key | 1 | Handover item | No | |\n\nIn this quest you first have to find the place where the missing group was held captive. The wanted place is prison cell no. 1 on the third floor of the Chekannaya 15 apartment building on Streets of Tarkov. It can only be accessed via the western staircase. An Iron gate key is required to enter the cell.\n\nNext you have to find the debtor on Streets of Tarkov. He can be found in room 206 on the second floor of the northern Pinewood hotel building. The room does not require a key."
     },
     {
       "heading": "See also",

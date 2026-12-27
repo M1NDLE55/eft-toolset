@@ -1,8 +1,8 @@
 {
   "title": "LShZ-2DTM aventail",
   "url": "https://escapefromtarkov.fandom.com/wiki/LShZ-2DTM_aventail",
-  "revisionId": 296996,
-  "lastEdited": "2024-11-22T21:32:11Z",
+  "revisionId": 372291,
+  "lastEdited": "2026-12-26T23:10:45Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Additional armor",
-    "weight": "1.2 kg",
+    "weight": "0.68 kg",
     "grid": "2x1",
     "trader": "Ragman LL4",
     "material": "Combined materials",

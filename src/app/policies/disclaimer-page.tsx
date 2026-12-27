@@ -42,7 +42,7 @@ const SECTIONS = [
           >
             Escape from Tarkov Wiki
           </a>{" "}
-          on Fandom, made from the database dump the wiki publishes, whose text is written by its contributors and
+          on Fandom, made from the database dump the wiki publishes and its public API, whose text is written by its contributors and
           licensed CC BY-NC-SA. We do not control or check that text, and results that quote it credit the wiki page it
           came from.
         </p>

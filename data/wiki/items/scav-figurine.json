@@ -1,8 +1,8 @@
 {
   "title": "Scav figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Scav_figurine",
-  "revisionId": 370458,
-  "lastEdited": "2026-12-12T18:45:55Z",
+  "revisionId": 371388,
+  "lastEdited": "2026-12-21T22:33:37Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -25,7 +25,7 @@
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- In the hidden drug lab"
+      "text": "- In front of the warehouse at the freight yard in the north\n\n- In the hidden drug lab\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- On a bowl in the laundry room on the first floor of the blue (northern) chalet\n\n- On the stairs to the top floor of the black (southern) chalet\n\n- On a shelf in the first bunkhouse at the \"Southern Road\" extraction"
     },
     {
       "heading": "Ground Zero",
@@ -35,7 +35,7 @@
     {
       "heading": "Shoreline",
       "level": 3,
-      "text": "- On the second floor of the admin building, on a sofa in the management office with the safe"
+      "text": "- On the second floor of the admin building, on a sofa in the management office with the safe\n\n- Next to the crashed UAV drone near the smuggler base"
     },
     {
       "heading": "Reserve",
@@ -45,22 +45,17 @@
     {
       "heading": "Customs",
       "level": 3,
-      "text": "- On a shelf in dorm room 201 of the two story dorms\n\n- On a desk in dorm room 205 of the two story dorms\n\n- On a shelf in dorm room 208 of the two story dorms\n\n- On the bed in dorm room 204 of the three story dorms\n\n- In the cabinet in dorm room 214 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- In the desk in dorm room 305 of the three story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- In the bunkhouse next to the \"Gate Near Medblock\" Scav extraction"
+      "text": "- On a shelf in dorm room 201 of the two story dorms\n\n- On a desk in dorm room 205 of the two story dorms\n\n- On a shelf in dorm room 208 of the two story dorms\n\n- On the bed in dorm room 204 of the three story dorms\n\n- In the cabinet in dorm room 214 of the three story dorms\n\n- In a shelf in the dorm overseer room of the three story dorms\n\n- In the desk in dorm room 305 of the three story dorms\n\n- On a wall shelf in the marked room of the three story dorms\n\n- In the bunkhouse next to the \"Gate Near Medblock\" Scav extraction\n\n- On a shelf in the archive room on the second floor of the laboratory building\n\n- On the first floor in the middle living quarters of the Scav base (ZB-1013 extraction) building\n\n- On a shelf in the old gas station"
     },
     {
       "heading": "Woods",
       "level": 3,
-      "text": "- In the overgrown house south of the church in the dilapidated village\n\n- Below the ironing board in the red brick house with the stables at the northeastern village\n\n- On a table next to a green shipping container in the EMERCOM camp\n\n- Behind a broken crate in the ZB-014 bunker\n\n- On a desk in the northwest building of the train depot"
+      "text": "- In the overgrown house south of the church in the dilapidated village\n\n- In the bunker under the mountain in a toilet\n\n- Below the ironing board in the red brick house with the stables at the northeastern village\n\n- On a table next to a green shipping container in the EMERCOM camp\n\n- Behind a broken crate in the ZB-014 bunker\n\n- On a desk in the northwest building of the train depot"
     },
     {
       "heading": "Factory",
       "level": 3,
       "text": "- In the medical tent\n\n- On the first floor of the office area, on a metal shelf\n\n- On the first floor of the office area, in a shelf near the fire barrel\n\n- On the first floor of the office area, in a fallen over shelf\n\n- On the second floor of the office area, in a fallen over locker\n\n- On the second floor of the office area, on top of a locker\n\n- On the second floor of the laboratory, in a cabinet\n\n- On the second floor of the laboratory, on the floor\n\n- On a bench in the outside area, Customs transit side"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- Easter eggs and References: The model alludes to a Funko-type figurine."
     }
   ]
 }

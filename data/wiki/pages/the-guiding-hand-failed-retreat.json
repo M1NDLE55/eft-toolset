@@ -1,0 +1,44 @@
+{
+  "title": "The Guiding Hand - Failed Retreat",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Failed_Retreat",
+  "revisionId": 372014,
+  "lastEdited": "2026-12-26T17:17:06Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Reserve",
+    "LL requirement": "2",
+    "leads to": "The Guiding Hand - Trails"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Failed Retreat is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Come in, kid. Tell me, you never knew this nature reserve back when people still lived in nearby villages, did you? Generations of people lived there, and they even rebuilt everything after the Germans... But in the 2000s, the fish disappeared, and people started getting sick. So they all left. And I think I know what caused it. After the war, a secret facility was built beneath the mountain, maybe even military. It seems to have fallen into disrepair and was later partially handed over to TerraGroup. Not long after that, everything started going wrong. I tried to find out what kind of facility it was and what work was being done there, but they always turned me away. Journalists were given the same treatment, and environmental inspections were shut down under state secrecy laws. I found out that one of those classified reports was left in a bunker at the Reserve base, so I sent some reliable people to retrieve it. They found the folder and took it, but they still haven't come back. Can you check the extraction point from the military base?\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Investigate the Woods transit area on Reserve\n- Investigate the first guard barracks on Reserve\n- Investigate the second guard barracks on Reserve"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 2× CMS surgical kit\n\"What are you saying... They were ambushed, then. But you only mentioned two bodies. You didn't see Boris, did you? He'd never abandon his men, so it looks like they took him too. I don't like how this is turning out, but we have to find Borya. He's a tough man. I'm sure he kept the report with him, and he can hold out in captivity for a long time if he has to.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to investigate the Woods transit and the guard barracks on Reserve."
+    }
+  ]
+}

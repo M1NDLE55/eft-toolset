@@ -1,8 +1,8 @@
 {
   "title": "Best Job in the World",
   "url": "https://escapefromtarkov.fandom.com/wiki/Best_Job_in_the_World",
-  "revisionId": 365242,
-  "lastEdited": "2026-10-27T23:47:23Z",
+  "revisionId": 371248,
+  "lastEdited": "2026-12-19T22:51:44Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -23,7 +23,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"Alright, soldier! I've got a mission for you from the Motherland!Need you to wipe out a gang or two of looters. Think that'll be easy? Don't get cocky. Keep your head down and get the job done. And don't forget to report back when it's over. No report, no reward.\""
+      "text": "\"Alright, soldier! I've got a mission for you from the Motherland! Need you to wipe out a gang or two of looters. Think that'll be easy? Don't get cocky. Keep your head down and get the job done. And don't forget to report back when it's over. No report, no reward.\""
     },
     {
       "heading": "Objectives",

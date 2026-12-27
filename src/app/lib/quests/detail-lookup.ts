@@ -1,7 +1,7 @@
 import type { GameMode } from "@/components/game-mode/mode";
 
-// Where to look for a quest this mode doesn't have: seasonal PVP's quests are PVP's.
-const OTHER_MODE: Record<GameMode, GameMode> = { regular: "pve", pve: "regular", "pvp-season": "regular" };
+// Where to look for a quest this mode doesn't have: seasonal PVP's quests are PVP's, but for a season's own.
+const OTHER_MODES: Record<GameMode, GameMode[]> = { regular: ["pve", "pvp-season"], pve: ["regular", "pvp-season"], "pvp-season": ["regular"] };
 
 // Zone quests have a copy in each mode, told apart only by this suffix.
 const ZONE_SUFFIX = /-(pvp|pve)-zone$/;
@@ -14,7 +14,7 @@ export function zoneCounterpart(slug: string) {
 
 /**
  * Finds a quest for a visitor in `gameMode`: this mode's quest with that slug, else this mode's
- * copy of a zone quest from the other mode, else the other mode's quest, for a quest only it has.
+ * copy of a zone quest from the other mode, else another mode's quest, for a quest only it has.
  */
 export async function findQuestDetail<Detail>(
   gameMode: GameMode,
@@ -22,9 +22,11 @@ export async function findQuestDetail<Detail>(
   get: (gameMode: GameMode, slug: string) => Promise<Detail | null>
 ): Promise<Detail | null> {
   const counterpart = zoneCounterpart(slug);
-  return (
-    (await get(gameMode, slug)) ??
-    (counterpart !== null ? await get(gameMode, counterpart) : null) ??
-    (await get(OTHER_MODE[gameMode], slug))
-  );
+  const own = (await get(gameMode, slug)) ?? (counterpart !== null ? await get(gameMode, counterpart) : null);
+  if (own !== null) return own;
+  for (const mode of OTHER_MODES[gameMode]) {
+    const found = await get(mode, slug);
+    if (found !== null) return found;
+  }
+  return null;
 }

@@ -1,8 +1,8 @@
 {
   "title": "The Lab",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Lab",
-  "revisionId": 369930,
-  "lastEdited": "2026-12-07T12:14:24Z",
+  "revisionId": 372694,
+  "lastEdited": "2026-12-27T14:07:08Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -27,7 +27,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "Secret underground TerraGroup Labs facility hidden right under the center of Tarkov. Officially, this research center does not exist and, based on data scraps, is engaged in research and development as well as testing and simulation of projects in chemistry, physics, biology, and other high technology."
+      "text": "Hidden beneath downtown Tarkov is a classified underground research complex belonging to TerraGroup Labs. The facility is believed to have housed research into chemistry, biology, and physics that crossed both legal and ethical boundaries. Some of the materials used in these experiments came directly from Polikhim #16. The Lab is divided into numerous restricted zones, each requiring the appropriate level of clearance. Personnel were required to sign for their access keycards. Despite the EMP blast knocking out power across parts of Tarkov, the Lab's security systems remain fully operational."
     },
     {
       "heading": "Notes",
@@ -77,7 +77,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "Ingame Map",

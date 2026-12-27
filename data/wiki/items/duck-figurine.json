@@ -1,8 +1,8 @@
 {
   "title": "Duck figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Duck_figurine",
-  "revisionId": 369813,
-  "lastEdited": "2026-12-06T14:42:43Z",
+  "revisionId": 370521,
+  "lastEdited": "2026-12-12T23:54:45Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -21,6 +21,11 @@
       "heading": "Notes",
       "level": 2,
       "text": "- This item is available as a permanent reward to players who have obtained the \"Duck Hunt\" event achievement."
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "- Easter eggs and References: This figurine is a reference to the game Escape from Duckov."
     }
   ]
 }

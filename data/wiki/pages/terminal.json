@@ -1,8 +1,8 @@
 {
   "title": "Terminal",
   "url": "https://escapefromtarkov.fandom.com/wiki/Terminal",
-  "revisionId": 367598,
-  "lastEdited": "2026-11-07T20:09:06Z",
+  "revisionId": 372218,
+  "lastEdited": "2026-12-26T21:35:53Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -13,7 +13,7 @@
     "enemies": "Scavs, Black Division, Glukhar, Killa, Reshala, Sanitar, Tagilla",
     "friendlies": "RUAF, Civilians",
     "players": "1-5",
-    "duration": "45 minutes"
+    "duration": "50 minutes"
   },
   "sections": [
     {
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The southern port Terminal has been under Russian Armed Forces control since the beginning of the Tarkov conflict. After the city was sealed off, the terminal was fortified and became the primary evacuation point, sought by both civilian refugees and PMC units. According to unconfirmed reports, TerraGroup personnel were also evacuated through this port."
+      "text": "The Russian Armed Forces have held the southern port terminal since the outbreak of the conflict in Tarkov. Once the city was sealed off, the terminal was fortified and became the main evacuation point for civilians and PMC units alike. According to unconfirmed reports, TerraGroup employees were given preferential treatment during the evacuation, allowing them to pass through the terminal without following standard procedures."
     },
     {
       "heading": "Notes",
@@ -59,7 +59,7 @@
     {
       "heading": "Interactive Map - North right",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "2D Map - North right",

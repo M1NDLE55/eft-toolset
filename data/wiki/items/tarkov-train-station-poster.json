@@ -1,8 +1,8 @@
 {
   "title": "Tarkov train station poster",
   "url": "https://escapefromtarkov.fandom.com/wiki/Tarkov_train_station_poster",
-  "revisionId": 356939,
-  "lastEdited": "2026-08-30T01:14:25Z",
+  "revisionId": 370550,
+  "lastEdited": "2026-12-13T01:32:19Z",
   "kind": "item",
   "categories": [
     "Posters"
@@ -25,11 +25,6 @@
       "heading": "Location",
       "level": 2,
       "text": "- On walls all over Tarkov"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- The poster was first obtainable during Release Twitch Drops (October 2025)."
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "Health Care Privacy - Part 4",
   "url": "https://escapefromtarkov.fandom.com/wiki/Health_Care_Privacy_-_Part_4",
-  "revisionId": 365508,
-  "lastEdited": "2026-10-27T23:51:53Z",
+  "revisionId": 371113,
+  "lastEdited": "2026-12-18T21:50:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -30,7 +30,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Gain the Fatigue status effect and maintain it for 8 minutes"
+      "text": "- Gain the Fatigue status effect (by exhausting leg stamina) and maintain it for 8 minutes"
     },
     {
       "heading": "Rewards",

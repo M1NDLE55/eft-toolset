@@ -1,0 +1,73 @@
+{
+  "title": "The Guiding Hand - Invitation",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Invitation",
+  "revisionId": 372463,
+  "lastEdited": "2026-12-27T01:58:47Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Woods, End of the Line",
+    "previous": "The Guiding Hand - In Beast's Skin",
+    "leads to": "The Guiding Hand - Price of Scientific Discovery, Junction Station, Risk Management, Suspicious Med History, Strategic Reserve - Reconnaissance"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Invitation is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"So, time to try knocking on Povodyr's door at his own base. There are several bunker entrances in the mountain, so you can try going in through any of them.After that, you're on your own. If it's an abandoned military bunker under Povodyr's control, it'll be difficult to find your way around. And don't expect him to welcome you peacefully.A maniac like that might try to strangle you, torture you, or come up with something even worse as his next little test. He's clearly got a twisted imagination...Just remember the mission. Find Boris, and if something's already happened to him, at least bring back the Rostekhnadzor report I sent them after. And while you're there, look around and try to find out more about the facility.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Use the transit from Woods to End of the Line\n- Follow the symbols and find Boris\n- Find Boris's last message\n  - (Optional) Investigate the place where Povodyr held his prisoners\n  - (Optional) Investigate Povodyr's torture room\n- Locate and obtain the Rostekhnadzor report on the facility beneath the mountain\n  - (Optional) Locate and obtain a tunnel map providing direct access to the bunker\n- Hand over the report\n- Locate and obtain the internal TerraGroup data on the facility\n- Hand over the data"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 2× Grizzly medical kit\n- 2× Surv12 field surgical kit\n\"I see... If even Borya couldn't make it, then these freaks really do have their own way of doing things. Show me what you found and give me a moment to take it all in. Don't disappear yet, we've got a lot to figure out.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest, you have to find the transit to End of the Line and find various documents within the map."
+    },
+    {
+      "heading": "Use the transit from Woods to End of the Line",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Find Boris's last message",
+      "level": 3,
+      "text": "The boris's last message is located in a small room under the train station control room on a pallet."
+    },
+    {
+      "heading": "Locate and obtain the Rostekhnadzor report on the facility beneath the mountain",
+      "level": 3,
+      "text": "The report is located inside the train station control room under a flipped table"
+    },
+    {
+      "heading": "Locate and obtain the internal TerraGroup data on the facility",
+      "level": 3,
+      "text": "The report is located inside the train station control room on top of drawers"
+    }
+  ],
+  "images": [
+    {
+      "file": "Hindsight_Bunker_Entrance.png",
+      "hashPath": "6/61",
+      "caption": "Inside the scav bunker near the village",
+      "section": "Guide",
+      "subsection": "Use the transit from Woods to End of the Line"
+    }
+  ]
+}

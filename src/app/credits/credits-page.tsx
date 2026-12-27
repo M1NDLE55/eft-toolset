@@ -108,9 +108,10 @@ const sections: { id: string; heading: string; category: string; licence: string
           entry links to the page it came from.
         </p>
         <p>
-          Both read a copy of the wiki built from the XML database dump that Fandom publishes for download, currently
-          the dump of {wikiSnapshot.snapshotDate.slice(0, 10)}. They make no requests to the wiki: the copy is updated
-          by downloading a newer dump. <code className="text-xs text-ink-strong">get_wiki_page</code> reads the{" "}
+          Both read a copy of the wiki built from the XML database dump that Fandom publishes for download, and brought
+          up to date from the wiki&apos;s public API between dumps. The copy is as of{" "}
+          {wikiSnapshot.snapshotDate.slice(0, 10)}, and pages make no requests to the wiki&apos;s API. Quests that
+          tarkov.dev doesn&apos;t have yet are shown from the same copy, marked as from the wiki. <code className="text-xs text-ink-strong">get_wiki_page</code> reads the{" "}
           {wikiSnapshot.pages.toLocaleString("en-US")} pages on quests, bosses, maps, keys, traders, skills, mechanics,
           and lore, and leaves out item, weapon, and ammo pages, whose stats come from tarkov.dev. Item pages read
           those, without the sections that repeat tarkov.dev&apos;s data.

@@ -1,8 +1,8 @@
 {
   "title": "Reserve",
   "url": "https://escapefromtarkov.fandom.com/wiki/Reserve",
-  "revisionId": 370446,
-  "lastEdited": "2026-12-12T18:27:33Z",
+  "revisionId": 372697,
+  "lastEdited": "2026-12-27T14:07:15Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The secret Federal State Reserve Agency base that, according to urban legends, contains enough supplies to last for years: food, medications, and other resources, enough to survive an all-out nuclear war."
+      "text": "A restricted military installation housing a radar station, a secret command bunker, and a military garrison. The base also provides access to the Rosrezerv Storage Complex, where paramilitary security personnel are stationed. BEAR held the base for a time during the Contract Wars, successfully repelling an assault by a combined USEC force. Eventually, BEAR was ordered to withdraw as well. Considerable stockpiles of weapons, equipment, and military documents are still scattered throughout the base."
     },
     {
       "heading": "Notes",
@@ -64,7 +64,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

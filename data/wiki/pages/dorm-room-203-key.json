@@ -1,8 +1,8 @@
 {
   "title": "Dorm room 203 key",
   "url": "https://escapefromtarkov.fandom.com/wiki/Dorm_room_203_key",
-  "revisionId": 325271,
-  "lastEdited": "2025-11-24T21:16:47Z",
+  "revisionId": 370711,
+  "lastEdited": "2026-12-15T20:01:03Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -35,7 +35,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- This is a mandatory key for Shaking Up the Teller"
+      "text": "- This is a required location for the quest Shaking Up the Teller"
     },
     {
       "heading": "Key Location",

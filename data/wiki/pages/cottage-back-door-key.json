@@ -1,8 +1,8 @@
 {
   "title": "Cottage back door key",
   "url": "https://escapefromtarkov.fandom.com/wiki/Cottage_back_door_key",
-  "revisionId": 352698,
-  "lastEdited": "2026-08-09T20:39:12Z",
+  "revisionId": 371477,
+  "lastEdited": "2026-12-22T16:29:02Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -36,7 +36,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- Used in Therapists quest Tarkov-Style Diplomacy"
+      "text": "- This is a required location for the quest Tarkov-Style Diplomacy"
     },
     {
       "heading": "Key Location",
@@ -46,7 +46,7 @@
     {
       "heading": "Shoreline",
       "level": 3,
-      "text": "- In the yard of the locked villa, on top of the bundled barrels.\n\n- In a key rack in the unlocked villa.\n\n- In a key rack in the garage of house no. 5 located in the eastern part of the west village.\n\n- In a key rack in the barn of house no. 4 located in the eastern part of the west village."
+      "text": "- In the yard of the locked villa, on top of the bundled barrels.\n\n- In a key rack in the storage room connected to the kitchen on the first floor of the unlocked villa.\n\n- In a key rack in the garage of house no. 5 located in the eastern part of the west village.\n\n- In a key rack in the barn of house no. 4 located in the eastern part of the west village."
     },
     {
       "heading": "Lock Location",

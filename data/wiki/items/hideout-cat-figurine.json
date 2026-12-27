@@ -1,8 +1,8 @@
 {
   "title": "Hideout Cat figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hideout_Cat_figurine",
-  "revisionId": 370258,
-  "lastEdited": "2026-12-10T09:24:48Z",
+  "revisionId": 371753,
+  "lastEdited": "2026-12-25T22:20:26Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -30,12 +30,12 @@
     {
       "heading": "Interchange",
       "level": 3,
-      "text": "- In a broken wooden crate next to the IDEA store entrance"
+      "text": "- In a broken wooden crate next to the IDEA store entrance\n\n- On top of a cabinet in the power station office\n\n- In a bunkhouse next to the \"Path to River\" extraction"
     },
     {
       "heading": "Trivia",
       "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025).\n- This figurine was visible before its addition to the game. It was located in the Hideout, in the Gear Rack Level 3 module."
+      "text": "- This figurine was visible before its addition to the game. It was located in the Hideout, in the Gear Rack Level 3 module."
     }
   ]
 }

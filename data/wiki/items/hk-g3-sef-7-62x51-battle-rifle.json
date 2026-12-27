@@ -1,0 +1,31 @@
+{
+  "title": "HK G3 SEF 7.62x51 battle rifle",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_SEF_7.62x51_battle_rifle",
+  "revisionId": 372503,
+  "lastEdited": "2026-12-27T03:18:23Z",
+  "kind": "weapon",
+  "categories": [
+    "Assault rifles",
+    "Weapons"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Assault rifle",
+    "slot": "Primary",
+    "weight": "4.841 kg",
+    "grid": "5x2",
+    "trader": "Mechanic LL3 Modded variant after unlocking it in BattlePass Season 2",
+    "fire modes": "Single, Full Auto",
+    "sightrange": "200",
+    "ergonomics": "51.5",
+    "velocity": "820 m/s",
+    "range": "900 m",
+    "MOA": "0.38",
+    "Weaprecoil": "Vertical: 102, Horizontal: 152",
+    "rof": "600",
+    "caliber": "7.62x51mm NATO",
+    "node": "6ad60d6077a60172bf07a135",
+    "ID": "weapon_hk_g3_steel_sef_762x51"
+  },
+  "sections": []
+}

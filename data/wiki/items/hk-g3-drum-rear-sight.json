@@ -1,0 +1,20 @@
+{
+  "title": "HK G3 drum rear sight",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_drum_rear_sight",
+  "revisionId": 372572,
+  "lastEdited": "2026-12-27T04:44:07Z",
+  "kind": "weapon",
+  "categories": [
+    "Iron sights"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Iron sight",
+    "weight": "0.04 kg",
+    "grid": "1x1",
+    "sightrange": "200",
+    "node": "6ad79eb5c30239f4be07c8ee",
+    "ID": "sight_rear_g3_hk_g3_drum_std"
+  },
+  "sections": []
+}

@@ -1,0 +1,21 @@
+{
+  "title": "FAMAS G2 early-type upper assembly",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_early-type_upper_assembly",
+  "revisionId": 372618,
+  "lastEdited": "2026-12-27T07:00:01Z",
+  "kind": "weapon",
+  "categories": [
+    "Receivers and slides"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Receiver",
+    "weight": "0.35 kg",
+    "grid": "2x1",
+    "ergonomics": "+13",
+    "Dura Burn": "-3",
+    "node": "6ae9b318b78a889b6a09e4f6",
+    "ID": "reciever_famas_giat_g2_early_type"
+  },
+  "sections": []
+}

@@ -1,8 +1,8 @@
 {
   "title": "Woods",
   "url": "https://escapefromtarkov.fandom.com/wiki/Woods",
-  "revisionId": 369928,
-  "lastEdited": "2026-12-07T12:13:50Z",
+  "revisionId": 372692,
+  "lastEdited": "2026-12-27T14:06:56Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "prev": "Factory, Lighthouse, Reserve",
-    "next": "Reserve, Lighthouse, Factory, Customs",
+    "next": "Reserve, Lighthouse, Factory, Customs, End of the Line",
     "traders": "BTR Driver",
     "enemies": "Scavs, Shturman, Partisan, Knight, Big Pipe, Birdeye, Cultists",
     "players": "10-14",
@@ -25,7 +25,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The Priozersk Nature Reserve recently became part of the state-protected wildlife reserves of the North-Western Federal District."
+      "text": "Peak Likhapallo is the most prominent landmark in the Priozersk Nature Reserve. To the south lie Lake Svetloye, an illegal sawmill on its shore, an EMERCOM camp, and the perimeter fence of the factory grounds. The eastern part of the forest is home to both the northern and southern UN checkpoints. The Tarka River runs through the area, with a small settlement on its banks. North of Peak Likhapallo, you'll find a chain of small ponds, a communications tower, and an abandoned sunken village. During the Contract Wars, the lakeside sawmill fell into the hands of Shturman, a sniper whose men frequently ambush stray PMC operators."
     },
     {
       "heading": "Notes",
@@ -50,7 +50,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Boat | Scav | yes | no | - | |\n| Bridge V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Dead Man's Place | Scav | yes | no | - | |\n| Eastern Rocks | Scav | yes | no | - | |\n| Friendship Bridge (Co-Op) | All | yes | no | Scav + PMC | On the right side. |\n| Mountain Stash | Scav | yes | no | - | |\n| Northern UN Roadblock | PMC | yes | no | - | There are border snipers beyond the gate. |\n| Old Railway Depot | Scav | yes | no | - | |\n| Outskirts | All | yes | no | - | |\n| Power Line Passage (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Railway Bridge to Tarkov | All | yes | no | Minefield map (Woods); Minefield map (Woods) | |\n| RUAF Gate | PMC | no | no | Green flare = Open | |\n| RUAF Roadblock | Scav | yes | no | - | |\n| Scav Bunker | Scav | yes | no | - | |\n| Scav House | Scav | yes | no | - | |\n| UN Roadblock | All | yes | no | - | There are border snipers beyond the shipping containers. |\n| ZB-014 | PMC | no | no | Green flares = Open; ZB-014 key | |\n| ZB-016 | PMC | no | no | Green flares = Open | |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Boat | Scav | yes | no | - | |\n| Bridge V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Dead Man's Place | Scav | yes | no | - | |\n| Eastern Rocks | Scav | yes | no | - | |\n| Friendship Bridge (Co-Op) | All | yes | no | Scav + PMC | On the right side. |\n| Mountain Stash | Scav | yes | no | - | |\n| Old Railway Depot | Scav | yes | no | - | |\n| Outskirts | All | yes | no | - | |\n| Power Line Passage (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Railway Bridge to Tarkov | All | yes | no | Minefield map (Woods); Minefield map (Woods) | |\n| RUAF Gate | PMC | no | no | Green flare = Open | |\n| RUAF Roadblock | Scav | yes | no | - | |\n| Scav Bunker | Scav | yes | no | - | |\n| Scav House | Scav | yes | no | - | |\n| UN Roadblock North | PMC | yes | no | - | There are border snipers beyond the gate. |\n| UN Roadblock South | All | yes | no | - | There are border snipers beyond the shipping containers. |\n| ZB-014 | PMC | no | no | Green flares = Open; ZB-014 key | |\n| ZB-016 | PMC | no | no | Green flares = Open | |"
     },
     {
       "heading": "Transits",
@@ -65,7 +65,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

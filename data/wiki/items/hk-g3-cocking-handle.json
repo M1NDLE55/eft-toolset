@@ -1,0 +1,20 @@
+{
+  "title": "HK G3 cocking handle",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_cocking_handle",
+  "revisionId": 372574,
+  "lastEdited": "2026-12-27T04:54:44Z",
+  "kind": "weapon",
+  "categories": [
+    "Charging handles"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Charging handle",
+    "weight": "0.126 kg",
+    "grid": "1x1",
+    "ergonomics": "-2",
+    "node": "6ad62055b129e7a68209ceb9 6b16bf91676ae010020a809f",
+    "ID": "charge_g3_hk_g3_std_blk charge_g3_hk_g3_std_od"
+  },
+  "sections": []
+}

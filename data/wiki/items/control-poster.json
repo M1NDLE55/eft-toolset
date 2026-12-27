@@ -1,8 +1,8 @@
 {
   "title": "Control poster",
   "url": "https://escapefromtarkov.fandom.com/wiki/Control_poster",
-  "revisionId": 356287,
-  "lastEdited": "2026-08-25T22:07:10Z",
+  "revisionId": 370541,
+  "lastEdited": "2026-12-13T01:31:41Z",
   "kind": "item",
   "categories": [
     "Posters"
@@ -25,11 +25,6 @@
       "heading": "Location",
       "level": 2,
       "text": "- On walls all over Tarkov"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- The poster was first obtainable during Release Twitch Drops (October 2025)."
     }
   ]
 }

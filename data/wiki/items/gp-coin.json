@@ -1,8 +1,8 @@
 {
   "title": "GP coin",
   "url": "https://escapefromtarkov.fandom.com/wiki/GP_coin",
-  "revisionId": 369939,
-  "lastEdited": "2026-12-07T12:21:00Z",
+  "revisionId": 372246,
+  "lastEdited": "2026-12-26T22:41:07Z",
   "kind": "item",
   "categories": [
     "Currency"
@@ -19,7 +19,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Stacks to 100\n- Only 10 can be brought into a raid\n- Only 10 can be held in a raid inventory at the same time\n- Spawns in stacks of 8-22"
+      "text": "- Stacks to 500\n- Only 10 can be brought into a raid\n- Only 10 can be held in a raid inventory at the same time\n- Spawns in stacks of 8-22"
     },
     {
       "heading": "Quest rewards",

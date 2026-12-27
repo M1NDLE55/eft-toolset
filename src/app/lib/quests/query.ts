@@ -1,11 +1,13 @@
 import { useMemo } from "react";
 import { useGameMode, type GameMode } from "@/components/game-mode/context";
+import { isGameMode } from "@/components/game-mode/mode";
 import { apiFetch } from "@/app/lib/api/transport";
 import { TARKOV_OPERATIONS } from "@/app/lib/api/operations";
 import { primeQuery, type QueryDefinition } from "@/app/lib/api/queryClient";
 import { useDataQuery } from "@/app/lib/api/useDataQuery";
 import { isItemSlug } from "@/app/lib/item-links";
-import { isFaction, type QuestItemNeed, type QuestList, type QuestRequirement, type QuestSummary } from "./types";
+import { WIKI_ORIGIN } from "@/app/lib/wiki/wiki-url";
+import { isFaction, type QuestItemNeed, type QuestList, type QuestRequirement, type QuestSummary, type WikiQuestSummary } from "./types";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -57,6 +59,7 @@ export function isQuestList(value: unknown): value is QuestList {
     Array.isArray(list.quests) &&
     list.quests.length <= MAX_QUESTS &&
     list.quests.every(isQuestSummary) &&
+    (list.wikiQuests === undefined || isWikiQuests(list.wikiQuests)) &&
     dictionary(list.items, MAX_ITEMS, (item) =>
       isRecord(item) &&
       isText(item.name) &&
@@ -102,6 +105,25 @@ function isQuestSummary(value: unknown): boolean {
     list(quest.objectives, isId) &&
     list(quest.optionalObjectives, isId) &&
     (quest.image === null || isAssetUrl(quest.image))
+  );
+}
+
+const isWikiQuests = (value: unknown) => list(value, isWikiQuest);
+
+function isWikiQuest(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const quest = value as Partial<Record<keyof WikiQuestSummary, unknown>>;
+  return (
+    isText(quest.name) &&
+    typeof quest.slug === "string" &&
+    isItemSlug(quest.slug) &&
+    typeof quest.wikiLink === "string" &&
+    quest.wikiLink.startsWith(`${WIKI_ORIGIN}/wiki/`) &&
+    (quest.trader === null || isText(quest.trader)) &&
+    list(quest.maps, isText) &&
+    list(quest.after, isText) &&
+    list(quest.modes, isGameMode) &&
+    typeof quest.event === "boolean"
   );
 }
 

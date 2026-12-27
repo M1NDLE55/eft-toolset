@@ -1,8 +1,8 @@
 {
   "title": "Crye Precision AirFrame Ears (Coyote)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Crye_Precision_AirFrame_Ears_(Coyote)",
-  "revisionId": 362102,
-  "lastEdited": "2026-09-24T19:46:48Z",
+  "revisionId": 372278,
+  "lastEdited": "2026-12-26T23:06:13Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Additional armor",
-    "weight": "1.2 kg",
+    "weight": "0.22 kg",
     "grid": "2x2",
     "trader": "Ref LL3, after unlocking it in the Factory Tactical Map",
     "armor": "3",

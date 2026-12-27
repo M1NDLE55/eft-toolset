@@ -1,8 +1,8 @@
 {
   "title": "Radar station commandant room key",
   "url": "https://escapefromtarkov.fandom.com/wiki/Radar_station_commandant_room_key",
-  "revisionId": 367638,
-  "lastEdited": "2026-11-08T12:28:47Z",
+  "revisionId": 370705,
+  "lastEdited": "2026-12-15T19:53:35Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -35,7 +35,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- Used in the quest Top Secret"
+      "text": "- This is a required location for the quest Top Secret"
     },
     {
       "heading": "Key Location",

@@ -1,8 +1,8 @@
 {
   "title": "Arena",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena",
-  "revisionId": 369288,
-  "lastEdited": "2026-12-01T00:00:41Z",
+  "revisionId": 371858,
+  "lastEdited": "2026-12-26T13:52:35Z",
   "kind": "location",
   "categories": [
     "Game modes",
@@ -162,9 +162,19 @@
       "text": "The industrial estate and facilities of Chemical Plant No. 16 were rented out illegally to the TerraGroup corporation. During the advent of the Contract Wars, the plant became the scene of numerous firefights between BEAR and USEC that ultimately determined control over the industrial district of Tarkov. And now, this place is occasionally used for Arena gunfights.\n\nGamemodes: Shootout"
     },
     {
+      "heading": "Floor 52",
+      "level": 4,
+      "text": "Once meant to house the offices of the two largest banks in the Norvinsk region. The banks had funded the renovation, but the conflict and the evacuation that followed derailed all plans. The staff were evacuated and the premises left locked, in the hope of returning to work once the conflict was settled.\n\nGamemodes: Last Hero"
+    },
+    {
       "heading": "Fort",
       "level": 4,
       "text": "A 19th century sea fort, which by fate became a prison at first and then after a century got turned into an arena for gladiatorial fights.\n\nGamemodes: Last Hero, Checkpoint, Blast Gang"
+    },
+    {
+      "heading": "Gate",
+      "level": 4,
+      "text": "The second terminal of Tarkov airport. Built for international flights, it was one of the first to shut down. Now it is occupied by Ref and his people.\n\nGamemodes: Checkpoint"
     },
     {
       "heading": "Iceberg",
@@ -184,7 +194,7 @@
     {
       "heading": "Upcoming locations",
       "level": 3,
-      "text": "- Gate\n- The box"
+      "text": "- The box"
     },
     {
       "heading": "Currently disabled for further development",

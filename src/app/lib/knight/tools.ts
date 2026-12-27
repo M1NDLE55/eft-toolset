@@ -1226,7 +1226,7 @@ const QUEST_ACTIONS: Record<string, string> = { complete: "complete", uncomplete
 const ORDINALS: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, last: -1 };
 
 /** An objective by number ("1", "first"), words from its description, or the next one to (un)tick. */
-function pickObjective(objectives: { id: string; description?: string; done?: boolean }[], ref: string | undefined, ticking: boolean) {
+function pickObjective(objectives: { id?: string; description?: string; done?: boolean }[], ref: string | undefined, ticking: boolean) {
   if (!objectives.length) return undefined;
   const word = ref?.toLowerCase().trim() ?? "";
   const number = /^\d+$/.test(word) ? Number(word) : ORDINALS[word.split(/\s+/)[0] ?? ""];
@@ -1271,6 +1271,7 @@ async function updateQuests(session: KnightSession, a: any, repairs: string[]): 
       const ticking = a.action.startsWith("tick");
       const objective = pickObjective(detail.data?.objectives ?? [], text(a.objective), ticking);
       if (!objective) return { content: JSON.stringify({ error: `${detail.data?.name ?? names[0]} has no objectives to ${ticking ? "tick" : "untick"}.` }), status: "error", mcpTools: tools };
+      if (!objective.id) return { content: JSON.stringify({ error: `${detail.data?.name ?? names[0]} is only on the wiki so far, so its objectives can't be ticked yet.` }), status: "error", mcpTools: tools };
       ops = [{ op: QUEST_ACTIONS[a.action], objective: objective.id }];
       extra.objective = { quest: detail.data?.name ?? names[0], text: objective.description ?? objective.id };
       repairs.push(`objective -> "${String(objective.description ?? objective.id).slice(0, 60)}"`);

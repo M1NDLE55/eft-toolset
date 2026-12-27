@@ -1,0 +1,20 @@
+{
+  "title": "HK G3 SPUHR R-402 top rail",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_SPUHR_R-402_top_rail",
+  "revisionId": 372568,
+  "lastEdited": "2026-12-27T04:35:46Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.12 kg",
+    "grid": "2x1",
+    "ergonomics": "-1",
+    "node": "6adf526454eb39f2900eab36",
+    "ID": "mount_g3_spuhr_r402_top_rail"
+  },
+  "sections": []
+}

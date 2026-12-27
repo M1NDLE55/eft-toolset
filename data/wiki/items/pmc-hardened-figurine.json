@@ -1,8 +1,8 @@
 {
   "title": "PMC Hardened figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/PMC_Hardened_figurine",
-  "revisionId": 369801,
-  "lastEdited": "2026-12-06T14:41:50Z",
+  "revisionId": 372214,
+  "lastEdited": "2026-12-26T21:28:39Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -13,14 +13,14 @@
     "weight": "0.3 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
-    "node": "6aa2d17e3fe081d16109ab7d",
-    "id": "Item_barter_tarko_prestige_06_pve"
+    "node": "68f11224197b61ffe703b16f",
+    "id": "Item_barter_tarko_prestige_06"
   },
   "sections": [
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Cannot be listed for sale on the flea market.\n- Only obtainable by reaching Prestige level 6 in the PvE game mode."
+      "text": "- Cannot be listed for sale on the flea market.\n- Only obtainable by reaching Prestige level 6 in the PvP game mode."
     }
   ]
 }
