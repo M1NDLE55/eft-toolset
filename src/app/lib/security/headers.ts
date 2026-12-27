@@ -21,7 +21,7 @@ export function buildContentSecurityPolicy(nodeEnv = process.env.NODE_ENV) {
     `script-src 'self' 'unsafe-inline' ${CLOUDFLARE_BEACON_HOST}${developmentEval}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://assets.tarkov.dev https://static.wikia.nocookie.net",
+    "img-src 'self' data: blob: https://assets.tarkov.dev https://maps.tarkov.dev https://static.wikia.nocookie.net",
     `connect-src 'self' https://assets.tarkov.dev ${CLOUDFLARE_INSIGHTS_HOST}`,
     "font-src 'self' data:",
     "worker-src 'self' blob:",

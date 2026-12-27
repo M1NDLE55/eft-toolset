@@ -782,251 +782,216 @@ export const mapConfigs: MapConfig[] = [
     "key": "icebreaker",
     "name": "Icebreaker",
     "strategy": "tile",
-    "tilePath": "https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",
+    "tilePath": "https://maps.tarkov.dev/icebreaker/0_infirmary/{z}/{x}/{y}.png",
     "tileSize": 256,
     "minZoom": 1,
-    "maxZoom": 5,
+    "maxZoom": 6,
     "transform": [
-      2,
-      125,
-      3.5,
-      91
+      1.4151464897733554,
+      30.99170812603648,
+      1.4151464897733554,
+      128.35378662244335
     ],
     "coordinateRotation": 180,
     "bounds": [
       [
-        77,
-        -64.5
+        21.9,
+        -90.7
       ],
       [
-        -65.5,
-        67.4
+        -22.099420166015626,
+        90.2
       ]
     ],
     "heightRange": [
-      18.92,
-      19.56
+      18.2,
+      20.8
     ],
-    "baseFloorName": "Infirmary",
+    "baseFloorName": "Infirmary (0)",
     "floors": [
       {
-        "id": "helipad",
-        "name": "Helipad",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png",
+        "id": "helipad-1",
+        "name": "Helipad (1)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/1_helipad/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              19.57,
-              22.1
+              20.8,
+              23.5
             ]
           }
         ]
       },
       {
-        "id": "gym-canteen",
-        "name": "Gym/Canteen",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png",
+        "id": "gym-canteen-2",
+        "name": "Gym/Canteen (2)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/2_gym_canteen/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              22.2,
-              25.2
+              23.5,
+              26.4
             ]
           }
         ]
       },
       {
-        "id": "accommodation-lower",
-        "name": "Accommodation (lower)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png",
+        "id": "archives-3",
+        "name": "Archives (3)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/3_archives/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              25.3,
-              28.2
+              26.4,
+              29.1
             ]
           }
         ]
       },
       {
-        "id": "accommodation-mid",
-        "name": "Accommodation (mid)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png",
+        "id": "conference-room-4",
+        "name": "Conference Room (4)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/4_conference_room/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              28.3,
-              31.3
+              29.1,
+              31.6
             ]
           }
         ]
       },
       {
-        "id": "accommodation-upper",
-        "name": "Accommodation (upper)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png",
+        "id": "cabins-5",
+        "name": "Cabins (5)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/5_cabins/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              31.4,
+              31.6,
               34.4
             ]
           }
         ]
       },
       {
-        "id": "officers-deck",
-        "name": "Officers' Deck",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png",
+        "id": "officers-deck-6",
+        "name": "Officers' Deck (6)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/6_officers_deck/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              34.5,
-              37.5
+              34.4,
+              37.1
             ]
           }
         ]
       },
       {
-        "id": "stairs-blocked",
-        "name": "Stairs (blocked)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png",
+        "id": "stairs-blocked-7",
+        "name": "Stairs (blocked) (7)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/7_stairs_blocked/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              37.6,
-              40.6
+              37.1,
+              39.8
             ]
           }
         ]
       },
       {
-        "id": "bridge",
-        "name": "Bridge",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png",
+        "id": "bridge-8",
+        "name": "Bridge (8)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/8_bridge/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              40.7,
-              43.7
+              39.8,
+              43
             ]
           }
         ]
       },
       {
-        "id": "bridge-roof",
-        "name": "Bridge Roof",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png",
+        "id": "bridge-roof-9",
+        "name": "Bridge Roof (9)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/9_bridge_roof/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              43.8,
+              43,
               10000
             ]
           }
         ]
       },
       {
-        "id": "control-room",
-        "name": "Control Room",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png",
+        "id": "engine-room-3",
+        "name": "Engine Room (-3)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/-3_engine_room/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              -10000,
-              3.5
+              -100,
+              12.9
             ]
           }
         ]
       },
       {
-        "id": "engine-room",
-        "name": "Engine Room",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png",
-        "extents": [
-          {
-            "height": [
-              3.6,
-              5.6
-            ]
-          }
-        ]
-      },
-      {
-        "id": "engine-room-upper",
-        "name": "Engine Room (upper)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png",
+        "id": "fuel-pumps-2",
+        "name": "Fuel Pumps (-2)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/-2_fuel_pumps/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
               5.7,
-              8.7
+              15.6
             ]
           }
         ]
       },
       {
-        "id": "fuel-pumps-lower",
-        "name": "Fuel Pumps (lower)",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png",
+        "id": "storage-security-1",
+        "name": "Storage/Security (-1)",
+        "tilePath": "https://maps.tarkov.dev/icebreaker/-1_storage_security/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
-              8.8,
-              11.8
-            ]
-          }
-        ]
-      },
-      {
-        "id": "fuel-pumps",
-        "name": "Fuel Pumps",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png",
-        "extents": [
-          {
-            "height": [
-              11.9,
-              14.9
-            ]
-          }
-        ]
-      },
-      {
-        "id": "storage-security",
-        "name": "Storage/Security",
-        "tilePath": "https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png",
-        "extents": [
-          {
-            "height": [
-              15,
-              18.93
+              15.6,
+              18.2
             ]
           }
         ]
       }
     ],
-    "author": "TarkovBOT.eu",
-    "authorLink": "https://tarkovbot.eu/",
+    "author": "Tarkov.dev",
+    "authorLink": "https://tarkov.dev",
     "tileGrid": {
       "1": [
-        2,
+        1,
         2
       ],
       "2": [
-        4,
+        1,
         4
       ],
       "3": [
-        8,
+        2,
         8
       ],
       "4": [
-        16,
+        4,
         16
       ],
       "5": [
-        32,
+        8,
         32
+      ],
+      "6": [
+        16,
+        64
       ]
     }
   },
@@ -1034,25 +999,25 @@ export const mapConfigs: MapConfig[] = [
     "key": "customs",
     "name": "Customs",
     "strategy": "tile",
-    "tilePath": "https://assets.tarkov.dev/maps/customs_0.16/main/{z}/{x}/{y}.png",
+    "tilePath": "https://assets.tarkov.dev/maps/customs_26-12-18/main/{z}/{x}/{y}.png",
     "tileSize": 256,
     "minZoom": 2,
     "maxZoom": 6,
     "transform": [
-      0.239,
-      168.65,
-      0.239,
-      136.35
+      0.23896557775529176,
+      168.6241482183996,
+      0.23896557775529176,
+      136.3617596092633
     ],
     "coordinateRotation": 180,
     "bounds": [
       [
-        698,
-        -307
+        705.64,
+        -305.53
       ],
       [
-        -372,
-        237
+        -365.64,
+        235.54
       ]
     ],
     "heightRange": [
@@ -1063,7 +1028,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "2nd-floor",
         "name": "2nd Floor",
-        "tilePath": "https://assets.tarkov.dev/maps/customs_0.16/2nd/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/customs_26-12-18/2nd/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1288,7 +1253,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "3rd-floor",
         "name": "3rd Floor",
-        "tilePath": "https://assets.tarkov.dev/maps/customs_0.16/3rd/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/customs_26-12-18/3rd/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1367,7 +1332,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "4th-floor",
         "name": "4th Floor",
-        "tilePath": "https://assets.tarkov.dev/maps/customs_0.16/4th/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/customs_26-12-18/4th/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1392,7 +1357,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "underground",
         "name": "Underground",
-        "tilePath": "https://assets.tarkov.dev/maps/customs_0.16/underground/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/customs_26-12-18/underground/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1674,25 +1639,25 @@ export const mapConfigs: MapConfig[] = [
     "key": "factory",
     "name": "Factory",
     "strategy": "tile",
-    "tilePath": "https://assets.tarkov.dev/maps/factory/main/{z}/{x}/{y}.png",
+    "tilePath": "https://assets.tarkov.dev/maps/factory_v3/main/{z}/{x}/{y}.png",
     "tileSize": 256,
     "minZoom": 1,
     "maxZoom": 6,
     "transform": [
-      1.629,
-      119.9,
-      1.629,
-      139.3
+      1.629765625,
+      119.85296406250002,
+      1.629765625,
+      139.41015156250003
     ],
     "coordinateRotation": 90,
     "bounds": [
       [
-        77,
-        -64.5
+        85.54,
+        -83.54
       ],
       [
-        -65.5,
-        67.4
+        -71.54,
+        73.54
       ]
     ],
     "heightRange": [
@@ -1703,7 +1668,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "2nd-floor",
         "name": "2nd Floor",
-        "tilePath": "https://assets.tarkov.dev/maps/factory/2nd/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/factory_v3/2nd/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1716,7 +1681,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "3rd-floor",
         "name": "3rd Floor",
-        "tilePath": "https://assets.tarkov.dev/maps/factory/3rd/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/factory_v3/3rd/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -1729,7 +1694,7 @@ export const mapConfigs: MapConfig[] = [
       {
         "id": "tunnels",
         "name": "Tunnels",
-        "tilePath": "https://assets.tarkov.dev/maps/factory/tunnels/{z}/{x}/{y}.png",
+        "tilePath": "https://assets.tarkov.dev/maps/factory_v3/tunnels/{z}/{x}/{y}.png",
         "extents": [
           {
             "height": [
@@ -2044,17 +2009,7 @@ export const mapConfigs: MapConfig[] = [
     "strategy": "svg",
     "svgPath": "https://assets.tarkov.dev/maps/svg/Interchange.svg",
     "svgLayer": "Ground_Level",
-    "tileSize": 256,
-    "minZoom": 1,
-    "maxZoom": 6,
-    "transform": [
-      0.265,
-      150.6,
-      0.265,
-      134.6
-    ],
-    "coordinateRotation": 180,
-    "bounds": [
+    "svgBounds": [
       [
         598,
         -442
@@ -2062,6 +2017,26 @@ export const mapConfigs: MapConfig[] = [
       [
         -433,
         426
+      ]
+    ],
+    "tileSize": 256,
+    "minZoom": 1,
+    "maxZoom": 6,
+    "transform": [
+      0.23344884187488602,
+      149.40725879992706,
+      0.23344884187488602,
+      129.91593048969543
+    ],
+    "coordinateRotation": 180,
+    "bounds": [
+      [
+        640,
+        -478.8
+      ],
+      [
+        -456.6,
+        462.4
       ]
     ],
     "heightRange": [
@@ -2073,7 +2048,6 @@ export const mapConfigs: MapConfig[] = [
         "id": "2nd-floor",
         "name": "2nd Floor",
         "svgLayer": "First_Floor",
-        "show": true,
         "extents": [
           {
             "height": [
@@ -4685,32 +4659,57 @@ export const mapConfigs: MapConfig[] = [
   {
     "key": "terminal",
     "name": "Terminal",
-    "strategy": "svg",
-    "svgPath": "https://assets.tarkov.dev/maps/svg/Terminal.svg",
-    "svgLayer": "Ground_Level",
+    "strategy": "tile",
+    "tilePath": "https://maps.tarkov.dev/terminal/satellite/{z}/{x}/{y}.png",
     "tileSize": 256,
-    "minZoom": 2,
+    "minZoom": 1,
     "maxZoom": 6,
     "transform": [
-      0.2,
-      0,
-      0.2,
-      0
+      0.2612244897959184,
+      109.71428571428572,
+      0.2612244897959184,
+      143.67346938775512
     ],
     "coordinateRotation": 180,
     "bounds": [
       [
-        463,
-        -580
+        420,
+        -550
       ],
       [
-        -433,
-        475
+        -390.0073242187499,
+        429.9999999999999
       ]
     ],
     "floors": [],
     "author": "Shebuka",
-    "authorLink": "https://github.com/the-hideout/tarkov-dev-svg-maps/"
+    "authorLink": "https://github.com/the-hideout/tarkov-dev-svg-maps/",
+    "tileGrid": {
+      "1": [
+        2,
+        2
+      ],
+      "2": [
+        4,
+        4
+      ],
+      "3": [
+        7,
+        8
+      ],
+      "4": [
+        14,
+        16
+      ],
+      "5": [
+        27,
+        32
+      ],
+      "6": [
+        53,
+        64
+      ]
+    }
   },
   {
     "key": "woods",

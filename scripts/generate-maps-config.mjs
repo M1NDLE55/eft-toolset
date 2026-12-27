@@ -5,6 +5,12 @@ import { dirname, join } from "node:path";
 const SOURCE_URL =
   "https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json";
 
+// The hosts the site's Content-Security-Policy lets map images load from (src/app/lib/security/headers.ts).
+// maps.json is someone else's file, so a new host stops the script until it's allowed there on purpose.
+const TILE_ORIGINS = ["https://assets.tarkov.dev", "https://maps.tarkov.dev"];
+// SVGs are fetched rather than shown as images, so connect-src has to allow their host too.
+const SVG_ORIGINS = ["https://assets.tarkov.dev"];
+
 const DISPLAY_NAMES = {
   "streets-of-tarkov": "Streets of Tarkov",
   "ground-zero": "Ground Zero",
@@ -34,6 +40,11 @@ function floorId(name) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function assertAllowed(key, path, origins) {
+  if (path === undefined || (URL.canParse(path) && origins.includes(new URL(path).origin))) return;
+  throw new Error(`"${key}" loads from a host that isn't allowed: ${path}`);
 }
 
 const PROBE_CONCURRENCY = 8;
@@ -173,6 +184,7 @@ for (const entry of source) {
     })
     .filter((floor) => (strategy === "tile" ? floor.tilePath : floor.svgLayer));
 
+  const baseFloorName = BASE_FLOOR_NAMES[interactive.key] ?? interactive.layerLabel ?? baseLayer?.name;
   const heightRange = interactive.heightRange ?? interactive._heightRange;
 
   const labels = (interactive.labels ?? [])
@@ -204,9 +216,7 @@ for (const entry of source) {
     coordinateRotation: interactive.coordinateRotation ?? 0,
     bounds: interactive.bounds,
     ...(heightRange ? { heightRange } : {}),
-    ...((BASE_FLOOR_NAMES[interactive.key] ?? baseLayer?.name)
-      ? { baseFloorName: BASE_FLOOR_NAMES[interactive.key] ?? baseLayer.name }
-      : {}),
+    ...(baseFloorName ? { baseFloorName } : {}),
     floors,
     ...(labels.length ? { labels } : {}),
     ...(interactive.author ? { author: interactive.author } : {}),
@@ -215,6 +225,10 @@ for (const entry of source) {
 }
 
 for (const config of configs) {
+  for (const path of [config.tilePath, ...config.floors.map((floor) => floor.tilePath)]) {
+    assertAllowed(config.key, path, TILE_ORIGINS);
+  }
+  assertAllowed(config.key, config.svgPath, SVG_ORIGINS);
   if (config.strategy !== "tile") continue;
   config.tileGrid = await computeTileGrid(config);
   console.log(`Measured ${config.key} tile grid: ${JSON.stringify(config.tileGrid)}`);
@@ -238,7 +252,7 @@ const outPath = join(
   "src",
   "app",
   "lib",
-  "raid-planner",
+  "maps",
   "maps-config.ts"
 );
 writeFileSync(outPath, body);
