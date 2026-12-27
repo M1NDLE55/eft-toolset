@@ -143,6 +143,7 @@ describe("live raid plan tools", () => {
     expect((await refusal("edit_raid_plan", { plan: planId, ops: [{ op: "add_quest", quest: "zzzz" }] })).rejection).toEqual(notFound);
     expect((await refusal("edit_raid_plan", { plan: planId, ops: [{ op: "add_waypoint", at: { x: 1, z: 1 }, insertAfter: "zzzz" }] })).rejection).toEqual(notFound);
     expect((await refusal("manage_raid_plan", { plan: planId, action: "transfer", member: "zzzz" })).rejection).toEqual(notFound);
+    expect((await refusal("open_link", { link: `http://localhost/join#${"z".repeat(21)}` })).rejection).toEqual(notFound);
     expect((await refusal("evaluate_build", { build: { savedBuildId: "zzzzzzzzzzzzzzzzzzzzzz" } })).rejection).toEqual(notFound);
   });
 

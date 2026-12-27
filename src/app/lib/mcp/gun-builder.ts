@@ -148,7 +148,8 @@ function slotOrRoutes(root: BuildNode, lookup: PartLookup, slotPath: readonly st
     throw new InputError(
       `${error.message} "${error.segment}" can be reached through an empty slot: for example ${how}, with modify_build. details.emptySlots lists the ways.`,
       { emptySlots },
-      { reason: "not_found", offered: emptySlots.length }
+      // The slots the message lists, and any more that details.emptySlots does.
+      { reason: "not_found", offered: error.listed.length + emptySlots.filter(({ slot }) => !error.listed.includes(slot)).length }
     );
   }
 }

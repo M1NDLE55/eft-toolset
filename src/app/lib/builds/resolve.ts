@@ -246,17 +246,17 @@ const MAX_LISTED_SLOTS = 40;
 
 /** Every slot of the installed parts, as name paths, for error messages. */
 function slotTree(root: BuildNode, lookup: PartLookup) {
-  const labels: string[] = [];
+  const slots: { label: string; empty: boolean }[] = [];
   const walk = (node: BuildNode, path: string[]) => {
     for (const slot of lookup.get(node.itemId)?.slots ?? []) {
       const childPath = [...path, slot.id];
       const child = childAt(node, slot.id);
-      labels.push(`${slotLabel(root, lookup, childPath)}${child ? "" : " (empty)"}`);
+      slots.push({ label: slotLabel(root, lookup, childPath), empty: !child });
       if (child) walk(child, childPath);
     }
   };
   walk(root, []);
-  return { labels: labels.slice(0, MAX_LISTED_SLOTS), more: labels.length > MAX_LISTED_SLOTS };
+  return { slots: slots.slice(0, MAX_LISTED_SLOTS), more: slots.length > MAX_LISTED_SLOTS };
 }
 
 /**
@@ -301,8 +301,8 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
         segments.at(-1)!,
         `${item.name} has no slot "${segment}", and no installed part below it has one. Its slots are: ${
           item.slots.map((slot) => `${slot.name} (${slot.nameId}, id ${slot.id})`).join(", ") || "none"
-        }. Slots in this build: ${[...tree.labels, ...(tree.more ? ["…"] : [])].join("; ") || "none"}.`,
-        tree.labels.length
+        }. Slots in this build: ${[...tree.slots.map(({ label, empty }) => (empty ? `${label} (empty)` : label)), ...(tree.more ? ["…"] : [])].join("; ") || "none"}.`,
+        tree.slots.map(({ label }) => label)
       );
     }
     ({ parentPath, parent: node } = hit);
@@ -325,10 +325,10 @@ export class SlotNotReachedError extends InputError {
   constructor(
     readonly segment: string,
     message: string,
-    /** How many slots the message lists instead. */
-    offered = 0
+    /** The slots the message lists instead. */
+    readonly listed: readonly string[] = []
   ) {
-    super(message, undefined, { reason: "not_found", offered });
+    super(message, undefined, { reason: "not_found", offered: listed.length });
   }
 }
 

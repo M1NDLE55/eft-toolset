@@ -231,6 +231,10 @@ describe("gun builder quality on real tarkov.dev data", () => {
     const listed = (text: string, label: RegExp, separator: string) => label.exec(text.split("\n")[0])![1].split(separator).filter((name) => name !== "…").length;
     const slot = await refusal("get_slot_options", { build: { weapon: "M4A1", preset: "default" }, slotPath: ["zzzz"] });
     expect(slot.rejection).toEqual({ reason: "not_found", offered: listed(slot.text, /Slots in this build: (.*)\.$/, "; ") });
+    // A slot reached through a part not installed: the slots listed still count, and the way there is one of them.
+    const reached = await refusal("get_slot_options", { build: { weapon: "M4A1" }, slotPath: ["mod_scope"] });
+    expect(reached.text).toMatch(/can be reached through an empty slot/);
+    expect(reached.rejection).toEqual({ reason: "not_found", offered: listed(reached.text, /Slots in this build: (.*?)\. "mod_scope"/, "; ") });
     const preset = await refusal("evaluate_build", { build: { weapon: M4, preset: "zzzz" } });
     expect(preset.rejection).toEqual({ reason: "not_found", offered: listed(preset.text, /Its presets are: (.*?)(; and \d+ more)?\.$/, "; ") });
     const option = await refusal("get_slot_options", { build: { weapon: M4 }, category: "suppressor", query: "zzzz" });

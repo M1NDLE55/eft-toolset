@@ -655,7 +655,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
         });
         return { kind: "build" as const, can: ["view", "copy"], name: decoded.name, shareLink: parsed.link, note: `A link with the build inside (${decoded.weaponId}); pass it to evaluate_build.` };
       }
-      if (parsed.kind !== "legacy-plan") throw new InputError("That invite doesn't exist.");
+      if (parsed.kind !== "legacy-plan") throw new InputError("That invite doesn't exist.", undefined, NOT_FOUND);
       const plan = await decodePlanLink(parsed.link);
       const briefing = await briefingSummary(read, gameMode, plan);
       return { kind: "raid_plan" as const, documentKind: briefing.kind, quests: briefing.quests, can: ["view", "copy"], name: plan.name, map: plan.mapKey, plan: summarizeContent(plan, briefing) };
