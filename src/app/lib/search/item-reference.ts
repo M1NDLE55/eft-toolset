@@ -175,6 +175,12 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     // Unless only one of them has it as a whole word: "ump" is the UMP, not every pump-action.
     const isWhole = wholeWordTest(normalized);
     const whole = distinct.filter((item) => isWhole(normalizeText(item.name)) || isWhole(normalizeText(item.shortName ?? "")));
+    const single = distinct.length === 1 ? distinct[0] : whole.length === 1 ? whole[0] : null;
+    // "57" is a word of the SFN-57 suppressor, and "5-7" the short name of a pistol's parts.
+    const rivals = single ? unspaced.filter((item) => item.name !== single.name && (!isPart(item, options.typesOf) || isPart(single, options.typesOf))) : [];
+    if (single && rivals.length) {
+      return { status: "ambiguous", candidates: [single, ...rivals].slice(0, MAX_CANDIDATES).map((item) => item.name) };
+    }
     if (distinct.length > MAX_ONE_WORD_MATCHES && whole.length === 1) {
       return { status: "found", item: whole[0], matchedBy, alternatives: alternativesTo(whole[0], pool) };
     }
@@ -310,17 +316,18 @@ function textOf(item: CatalogItem) {
   return text;
 }
 
+const isPart = (item: CatalogItem, typesOf: MatchOptions["typesOf"]) => Boolean(typesOf?.(item)?.includes("mods"));
+
 /**
  * True when other items have the word whole, as written, so it isn't a short name missing its
  * separators: "MSA" is a headset's maker, not the note from "Ms. A.". Weapon parts have no such claim on
  * an item that isn't one: "F1" is the F-1 grenade, whichever pistol grips "F1 Firearms" makes.
  */
 function namedAsWritten(index: CatalogIndex, word: string, holders: readonly CatalogItem[], typesOf: MatchOptions["typesOf"]) {
-  const isPart = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("mods"));
   const isWhole = wholeWordTest(word);
   const names = new Set(holders.map((item) => item.name));
-  const onlyParts = holders.every(isPart);
-  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item)) && isWhole(textOf(item)));
+  const onlyParts = holders.every((item) => isPart(item, typesOf));
+  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item, typesOf)) && isWhole(textOf(item)));
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);

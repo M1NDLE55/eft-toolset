@@ -203,10 +203,11 @@ describe("item reference matching", () => {
       expect(msa).toMatchObject({ status: "ambiguous" });
       // Still a candidate, but after everything made by MSA.
       expect(msa).toMatchObject({ candidates: [expect.stringMatching(/^MSA/), expect.stringMatching(/^MSA/), "Transcript of conversation with Ms. A."] });
-      expect(matchItemReference(catalog, "AKMSP", options)).toMatchObject({ status: "found", item: { name: "Kalashnikov AKMS 7.62x39 assault rifle (AKMSP)" } });
       // Letters inside another item's word name nothing.
       expect(matchItemReference(catalog, "MULE", options)).toMatchObject({ status: "found", item: { name: "M.U.L.E. stimulant injector" } });
     }
+    // The rifle has the word whole, and the only short name it could be is a part's.
+    expect(matchItemReference(catalog, "AKMSP", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AKMS 7.62x39 assault rifle (AKMSP)" } });
     // A part made by "F1 Firearms" doesn't take the grenade's name.
     expect(matchItemReference(catalog, "F1", { typesOf })).toMatchObject({ status: "found", item: { name: "F-1 hand grenade" } });
     // Something else whose short name has the word leaves both to the caller.
@@ -215,6 +216,14 @@ describe("item reference matching", () => {
       ...Array.from({ length: 9 }, (_, at) => entry(`DevTac Ronin Crown Plate (${at})`, "Ronin F1")),
     ]);
     expect(matchItemReference(masks, "F1", { typesOf })).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["F-1 hand grenade"]) });
+  });
+
+  it("offers those items too when just one other item has the word whole", () => {
+    const parts = ["Gemtech SFN-57 5.7x28 sound suppressor", "FN Five-seveN MK2 pistol slide", "FN Five-seveN 5.7x28 20-round magazine"];
+    const catalog = indexCatalog([entry(parts[0], "SFN-57"), entry(parts[1], "5-7"), entry(parts[2], "5-7"), entry("Bank key 1575", "1575")]);
+    for (const options of [{}, { typesOf: (item: { name: string }) => (parts.includes(item.name) ? ["mods"] : []) }]) {
+      expect(matchItemReference(catalog, "57", options)).toEqual({ status: "ambiguous", candidates: parts });
+    }
   });
 
   it("offers every item whose short name a word is without its separators", () => {
