@@ -3,8 +3,8 @@
  * how many names came back, never the reference itself.
  */
 export interface InputRejection {
-  /** Nothing matched, or several matches were equally likely. */
-  reason: "not_found" | "ambiguous";
+  /** Nothing matched, several matches were equally likely, or none of the matches can be bought. */
+  reason: "not_found" | "ambiguous" | "not_buyable";
   /** How many names the error offers back: the candidates, the "Did you mean" suggestions, or what it lists to pick from. */
   offered: number;
 }

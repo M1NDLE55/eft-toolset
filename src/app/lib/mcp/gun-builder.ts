@@ -554,7 +554,10 @@ function categoryOptions(
     .filter((row) => !options.buyableOnly || row.totalPriceRUB !== null);
   if (rows.length === 0) {
     throw new InputError(
-      `No ${kind.replace("_", " ")}${options.buyableOnly ? " that the price sources sell" : ""} fits this build${options.query ? ` matching "${options.query}"` : ""}.`
+      `No ${kind.replace("_", " ")}${options.buyableOnly ? " that the price sources sell" : ""} fits this build${options.query ? ` matching "${options.query}"` : ""}.`,
+      undefined,
+      // Without a name in the request, none was refused.
+      options.query?.trim() ? { reason: routes.length ? "not_buyable" : "not_found", offered: 0 } : undefined
     );
   }
   const price = (row: (typeof rows)[number]) => row.totalPriceRUB ?? Number.POSITIVE_INFINITY;
@@ -632,7 +635,10 @@ export function resolveWeaponForPricing(
         { reason: "ambiguous", offered: listed.length }
       );
     }
-    throw new InputError(`None of the ${matches.length} weapons matching "${reference}" can be bought under these price sources.`);
+    throw new InputError(`None of the ${matches.length} weapons matching "${reference}" can be bought under these price sources.`, undefined, {
+      reason: "not_buyable",
+      offered: 0,
+    });
   }
 }
 
@@ -1010,7 +1016,9 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           const route = pickRoute(routes, kind);
           if (!route) {
             throw new InputError(
-              `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`
+              `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`,
+              undefined,
+              change.item ? { reason: "not_found", offered: 0 } : undefined
             );
           }
           const steps = describeRoute(root, data.lookup, route);

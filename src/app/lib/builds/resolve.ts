@@ -256,7 +256,7 @@ function slotTree(root: BuildNode, lookup: PartLookup) {
     }
   };
   walk(root, []);
-  return labels.length > MAX_LISTED_SLOTS ? [...labels.slice(0, MAX_LISTED_SLOTS), "…"] : labels;
+  return { labels: labels.slice(0, MAX_LISTED_SLOTS), more: labels.length > MAX_LISTED_SLOTS };
 }
 
 /**
@@ -296,12 +296,13 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
       hit = nested[0];
     }
     if (!hit) {
+      const tree = slotTree(root, lookup);
       throw new SlotNotReachedError(
         segments.at(-1)!,
         `${item.name} has no slot "${segment}", and no installed part below it has one. Its slots are: ${
           item.slots.map((slot) => `${slot.name} (${slot.nameId}, id ${slot.id})`).join(", ") || "none"
-        }. Slots in this build: ${slotTree(root, lookup).join("; ") || "none"}.`,
-        item.slots.length
+        }. Slots in this build: ${[...tree.labels, ...(tree.more ? ["…"] : [])].join("; ") || "none"}.`,
+        tree.labels.length
       );
     }
     ({ parentPath, parent: node } = hit);

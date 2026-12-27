@@ -97,7 +97,7 @@ function facetFilter(facets: ItemFacets, category: string | undefined, caliber: 
       throw new InputError(
         `Unknown category "${category}". ${close.length ? `Did you mean: ${close.join("; ")}? ` : ""}Handbook categories: ${listed.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`,
         undefined,
-        { reason: "not_found", offered: close.length + listed.length }
+        { reason: "not_found", offered: new Set([...close, ...listed]).size }
       );
     }
   }
