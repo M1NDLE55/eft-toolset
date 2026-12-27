@@ -193,6 +193,13 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expectBuyable(build);
   });
 
+  it("narrows weapons named without their hyphens (\"Saiga12\") to the buyable ones too", TIMEOUT, async () => {
+    const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", { build: { weapon: "Saiga12" }, goal: "cost" });
+    expect(result.isError, result.text).toBe(false);
+    expect(result.data.weapon.name).toMatch(/^Saiga-12K/);
+    expect((result.data.warnings ?? []).join(" ")).toMatch(/"Saiga12" matched/);
+  });
+
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
     const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
       build: { weapon: "M4", preset: "default" },
@@ -202,7 +209,7 @@ describe("gun builder quality on real tarkov.dev data", () => {
     });
     expect(result.isError, result.text).toBe(false);
     expect(result.data.weapon.name).toBe("Colt M4A1 5.56x45 assault rifle");
-    expect(result.data.warnings).toContain('"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).');
+    expect(result.data.warnings).toContain('Read "M4" as the weapon Colt M4A1 5.56x45 assault rifle.');
     expectPlayable(result.data);
   });
 

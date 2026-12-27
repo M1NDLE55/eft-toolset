@@ -854,9 +854,9 @@ describe("gun-builder name resolution", () => {
       { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
     ] as unknown as BuildSource["guns"];
     const notes: string[] = [];
-    // "M4" starts both Colts' names; only the M4A1 is "M4" plus a model suffix.
+    // "M4" starts both Colts' names; only the M4A1 is an M4.
     expect(resolveWeapon({ ...source, guns }, "M4", notes).id).toBe("gun");
-    expect(notes).toEqual(['"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).']);
+    expect(notes).toEqual(['Read "M4" as the weapon Colt M4A1 5.56x45 assault rifle.']);
     // Two models of the same weapon stay a question.
     expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
   });

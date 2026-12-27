@@ -1,6 +1,7 @@
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { baseFinder, type FuzzyBudget, searchCatalog, suggestNames } from "./filter-catalog";
 import { normalizeText } from "./normalize-text";
+import { matchWeapon, weaponReferenceWords } from "./weapon-reference";
 
 export interface CatalogIndex {
   items: CatalogItem[];
@@ -122,11 +123,11 @@ function uniqueByName(items: readonly CatalogItem[]) {
  * matches tie, resolves only when the tied items are variants, packs, presets, or parts of
  * one item that also matches ("btc" names both halves of a Physical Bitcoin, so it means the
  * Physical Bitcoin; "m855" names the round and its ammo packs), and, given item types, a short
- * name a weapon shares only with its own parts means the weapon ("AK-74"). Otherwise a one-word or short
+ * name a weapon shares only with its own parts means the weapon ("AK-74"), as does a weapon's
+ * model however players write it ("HK416", "Colt M4"; see weaponNamed). Otherwise a one-word or short
  * name reference is ambiguous and returns the candidates instead of guessing ("red" is a
  * keycard and two flares), as is one word found inside more than one distinct item
- * ("injector", "folder"). A multi-word search tie takes the weapon when the rest of it are that
- * weapon's parts ("HK G3" is the rifle, not its bipod), and otherwise the best-ranked match. With no match at all,
+ * ("injector", "folder"). A multi-word search tie takes the best-ranked match. With no match at all,
  * words may be a typo off ("graphics crad"), flagged as fuzzy, or extra words may surround
  * a name ("RB-BK marked room key"), which is used when it is the only one.
  */
@@ -138,11 +139,22 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
 
   const normalized = normalizeText(value).replace(/\s+/g, " ");
   const sharingShortName = uniqueByName(index.byShortName.get(normalized) ?? []);
-  if (sharingShortName.length === 1) return { status: "found", item: sharingShortName[0], matchedBy: "shortName" };
-  const weapon = options.typesOf ? weaponByShortName(sharingShortName, options.typesOf, value) : null;
+  const { typesOf } = options;
+  // Many parts carry their weapon's name as their short name: "UMP" is a stock's, "M3" a charging
+  // handle's. So a short name that no other kind of item has may still name a weapon.
+  const [only] = sharingShortName;
+  if (sharingShortName.length === 1 && !typesOf?.(only)?.includes("mods")) return { status: "found", item: only, matchedBy: "shortName" };
+  const weapon = typesOf ? weaponByShortName(sharingShortName, typesOf, value) : null;
   if (weapon) return weapon;
+  let weapons: string[] = [];
+  if (typesOf && sharingShortName.every((item) => isWeaponOrPart(typesOf(item)))) {
+    const named = weaponNamed(index, value, typesOf);
+    if (named && !named.contested) return named.match;
+    weapons = named?.weapons ?? [];
+  }
+  if (sharingShortName.length === 1) return { status: "found", item: only, matchedBy: "shortName" };
   if (!sharingShortName.length) {
-    const unspaced = shortNameWithoutSeparators(index, normalized, options.typesOf, value);
+    const unspaced = shortNameWithoutSeparators(index, normalized, typesOf, value);
     if (unspaced) return unspaced;
   }
 
@@ -177,13 +189,9 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
       return { status: "found", item: whole[0], matchedBy, alternatives: alternativesTo(whole[0], pool) };
     }
     if (distinct.length > MAX_ONE_WORD_MATCHES) {
-      // Or it is a word of one weapon's short name and everything else it matches is a part: "FAMAS"
-      // is the FAMAS G2, not its bipod. Not when it matches anything else ("6.8x51" is also ammo).
-      // Only from every match: one past the pool could be anything.
-      const everyMatch = search.total <= search.matches.length;
-      const weaponNamed = options.typesOf && everyMatch ? weaponAmongParts(distinct, options.typesOf, value, "is also in the name of", matchedBy) : null;
-      if (weaponNamed && isWhole(normalizeText(weaponNamed.item.shortName ?? ""))) return weaponNamed;
-      return { status: "ambiguous", candidates: distinct.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+      // Weapons it names lead, ahead of the parts and other items that hold the word.
+      const names = [...weapons.slice(0, MAX_CANDIDATES / 2), ...distinct.map((item) => item.name)];
+      return { status: "ambiguous", candidates: [...new Set(names)].slice(0, MAX_CANDIDATES) };
     }
   }
 
@@ -212,12 +220,6 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   if (oneWord) {
     return { status: "ambiguous", candidates: resolved.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
-  // Several words that name a weapon and its parts equally mean the weapon: "HK G3" starts the G3
-  // SEF and every G3 part, and the shortest of them is its bipod. Only when the whole tie is in the
-  // pool: past it could be anything.
-  const wholeTie = search.total <= search.matches.length || search.matches.at(-1)!.score < search.matches[0].score;
-  const weaponNamed = options.typesOf && wholeTie ? weaponAmongParts(resolved, options.typesOf, value, "also matches", matchedBy) : null;
-  if (weaponNamed) return weaponNamed;
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
 }
 
@@ -235,17 +237,6 @@ function weaponByShortName(
   typesOf: NonNullable<MatchOptions["typesOf"]>,
   value: string
 ): ItemMatch | null {
-  return weaponAmongParts(holders, typesOf, value, "is also the short name of", "shortName");
-}
-
-/** The one weapon among items a reference names equally, when every other one is a weapon part. */
-function weaponAmongParts(
-  holders: readonly CatalogItem[],
-  typesOf: NonNullable<MatchOptions["typesOf"]>,
-  value: string,
-  how: string,
-  matchedBy: MatchKind
-): Extract<ItemMatch, { status: "found" }> | null {
   const weapons = holders.filter((item) => typesOf(item)?.includes("gun"));
   if (weapons.length !== 1) return null;
   const [weapon] = weapons;
@@ -256,10 +247,66 @@ function weaponAmongParts(
   return {
     status: "found",
     item: weapon,
-    matchedBy,
+    matchedBy: "shortName",
     alternatives: parts.slice(0, MAX_ALTERNATIVES).map((item) => item.name),
-    assumed: `"${value}" ${how} ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
+    assumed: `"${value}" is also the short name of ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
   };
+}
+
+const isWeaponOrPart = (types: readonly string[] | undefined) => Boolean(types?.includes("gun") || types?.includes("mods"));
+
+const weaponLists = new WeakMap<CatalogIndex, WeakMap<NonNullable<MatchOptions["typesOf"]>, CatalogItem[]>>();
+
+/** The index's weapons, listed once for the lookups of one request. */
+function weaponsIn(index: CatalogIndex, typesOf: NonNullable<MatchOptions["typesOf"]>) {
+  let lists = weaponLists.get(index);
+  if (!lists) weaponLists.set(index, (lists = new WeakMap()));
+  let weapons = lists.get(typesOf);
+  if (!weapons) lists.set(typesOf, (weapons = index.items.filter((item) => typesOf(item)?.includes("gun"))));
+  return weapons;
+}
+
+const itemTexts = new WeakMap<CatalogItem, string>();
+
+/** An item's name and short name, normalised once. */
+function textOf(item: CatalogItem) {
+  let text = itemTexts.get(item);
+  if (text === undefined) itemTexts.set(item, (text = `${normalizeText(item.name)} ${normalizeText(item.shortName ?? "")}`));
+  return text;
+}
+
+/**
+ * The weapon a reference names by its model (matchWeapon), ahead of the parts named after it: "HK G3"
+ * is the rifle, not its bipod. Several weapons it fits equally are the candidates, without their
+ * parts. Contested when something other than a weapon, part or preset has those words in its name too
+ * ("Spear" is a rifle, and a maker of plate carriers), so the search decides.
+ */
+function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<MatchOptions["typesOf"]>) {
+  const found = matchWeapon(weaponsIn(index, typesOf), value);
+  if (!found) return null;
+  const isWhole = weaponReferenceWords(value).map(wholeWordTest);
+  const contested = index.items.some((item) => {
+    const types = typesOf(item);
+    if (isWeaponOrPart(types) || types?.includes("preset")) return false;
+    return isWhole.every((test) => test(textOf(item)));
+  });
+  const namesOf = (items: readonly CatalogItem[], limit: number) => items.slice(0, limit).map((item) => item.name);
+  if (found.status === "ambiguous") {
+    const candidates = namesOf(found.weapons, MAX_CANDIDATES);
+    return { contested, weapons: candidates, match: { status: "ambiguous", candidates } satisfies ItemMatch };
+  }
+  const { weapon, over } = found;
+  const inFull = withoutSeparators(normalizeText(weapon.shortName ?? "")) === withoutSeparators(normalizeText(value));
+  const passedOver = over.length ? `, not ${namesOf(over, MAX_NAMED_PARTS).join(" or ")}` : "";
+  const match = {
+    status: "found",
+    item: weapon,
+    matchedBy: inFull ? "shortName" : "search",
+    alternatives: namesOf(over, MAX_ALTERNATIVES),
+    // Its own short name, spaced or hyphenated differently, assumes nothing.
+    ...(inFull && !over.length ? {} : { assumed: `Read "${value}" as the weapon ${weapon.name}${passedOver}.` }),
+  } satisfies ItemMatch;
+  return { contested, weapons: [weapon.name], match };
 }
 
 const unspacedShortNames = new WeakMap<CatalogIndex, Map<string, CatalogItem[]>>();

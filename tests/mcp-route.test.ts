@@ -243,6 +243,9 @@ describe("MCP endpoint", () => {
     const prices = await call("get_item_prices", { items: ["Rifle"] });
     expect(prices.data.rows).toEqual([expect.objectContaining({ name: "Test Rifle" })]);
     expect(prices.data.unresolved).toBeUndefined();
+    // Item groups read names the same way; they used to leave the weapon out as ambiguous.
+    const link = await call("create_import_link", { itemGroups: [{ name: "Guns", items: ["Rifle"] }] });
+    expect(link.data.itemMatches).toEqual([expect.objectContaining({ input: "Rifle", item: "Test Rifle" })]);
 
     // Something other than a part shares it too: the caller picks, from candidates in the message and the error JSON.
     Object.assign(items.key, { shortName: "weapon-short", types: ["keys"] });

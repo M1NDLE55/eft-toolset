@@ -177,8 +177,8 @@ describe("item reference matching", () => {
     expect(matchItemReference(weapons, "AK74M", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74M 5.45x39 assault rifle" } });
     // One holder needs no item types.
     expect(matchItemReference(weapons, "Carbat")).toMatchObject({ status: "found", item: { name: "Car battery" }, matchedBy: "shortName" });
-    // A reference with separators of its own is a search instead, where the weapon wins a tie with its parts.
-    expect(matchItemReference(weapons, "AK 74", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74 5.45x39 assault rifle" }, matchedBy: "search" });
+    // Spaced differently from its hyphen, it is the same short name.
+    expect(matchItemReference(weapons, "AK 74", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74 5.45x39 assault rifle" }, matchedBy: "shortName" });
   });
 
   it("resolves one word of one weapon's short name to it when everything else that word matches is a part (\"FAMAS\")", () => {
@@ -208,7 +208,7 @@ describe("item reference matching", () => {
       item: expect.objectContaining({ name: "GIAT FAMAS G2 5.56x45 assault rifle" }),
       matchedBy: "search",
       alternatives: expect.any(Array),
-      assumed: '"FAMAS" is also in the name of FAMAS G2 PGM rail, FAMAS folding bipod, FAMAS G2 cheek rest and 6 more parts; chose the weapon, GIAT FAMAS G2 5.56x45 assault rifle.',
+      assumed: 'Read "FAMAS" as the weapon GIAT FAMAS G2 5.56x45 assault rifle.',
     });
     // Without item types, as before.
     expect(matchItemReference(catalog, "FAMAS")).toMatchObject({ status: "ambiguous" });
@@ -247,12 +247,15 @@ describe("item reference matching", () => {
       status: "found",
       item: expect.objectContaining({ name: "HK G3 SEF 7.62x51 battle rifle" }),
       matchedBy: "search",
-      alternatives: ["HK G3 bipod", "HK G3 cocking handle"],
-      assumed: '"HK G3" also matches HK G3 bipod, HK G3 cocking handle; chose the weapon, HK G3 SEF 7.62x51 battle rifle.',
+      alternatives: [],
+      assumed: 'Read "HK G3" as the weapon HK G3 SEF 7.62x51 battle rifle.',
     });
     expect(matchItemReference(catalog, "HK G36", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 5.56x45 assault rifle" } });
-    // Two weapons in the tie: the best-ranked match, as before.
-    expect(matchItemReference(catalog, "Steyr AUG", { typesOf })).toEqual(matchItemReference(catalog, "Steyr AUG"));
+    // A part's own name is still the part's.
+    expect(matchItemReference(catalog, "HK G36 bipod", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 bipod" }, matchedBy: "name" });
+    expect(matchItemReference(catalog, "G36 flash hider", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 5.56x45 flash hider" } });
+    // Two weapons it fits equally are the candidates, without their parts. Before, a part was guessed.
+    expect(matchItemReference(catalog, "Steyr AUG", { typesOf })).toEqual({ status: "ambiguous", candidates: ["Steyr AUG A1 5.56x45 assault rifle", "Steyr AUG A3 5.56x45 assault rifle"] });
   });
 
   it("lists the weapons a shared short name most plausibly means, not only the parts that carry it", () => {

@@ -25,6 +25,7 @@ import { reconstructPresetTree } from "@/app/lib/builds/presets";
 import { presetParts } from "@/app/lib/builds/purchase";
 import { effectivePrice, offerLabel, traderLabel } from "@/app/lib/builds/price";
 import {
+  AmbiguousReferenceError,
   asCatalog,
   collectPaths,
   installPart,
@@ -599,13 +600,15 @@ export function resolveWeaponForPricing(
   try {
     return resolveWeapon(data, reference, notes);
   } catch (error) {
-    if (!(error instanceof InputError) || !/matches several weapons/i.test(error.message)) throw error;
+    if (!(error instanceof AmbiguousReferenceError)) throw error;
     const wanted = normalizeText(reference).split(/\s+/).filter(Boolean);
     if (!wanted.length) throw error;
-    const matches = data.guns.filter((gun) => {
+    const starting = data.guns.filter((gun) => {
       const words = `${normalizeText(gun.name)} ${normalizeText(gun.shortName ?? "")}`.split(/\s+/).filter(Boolean);
       return wanted.every((token) => words.some((word) => word === token || word.startsWith(token)));
     });
+    // Names no weapon's words start with, such as "AA12" or "Mosin Nagant", still have their candidates.
+    const matches = starting.length ? starting : data.guns.filter((gun) => error.candidates.includes(gun.name));
     if (!matches.length) throw error;
     const buyable = matches.filter((gun) => {
       const item = data.lookup.get(gun.id);
