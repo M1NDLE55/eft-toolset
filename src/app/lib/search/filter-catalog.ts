@@ -322,7 +322,11 @@ function rank(
  * "left half of a physical bitcoin" yields "physical bitcoin" among others.
  */
 function innerNames(name: string) {
-  const words = [...name.matchAll(WORD)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+  const words = [...name.matchAll(WORD)].map((match) => {
+    // A calibre's leading dot is part of the name: ".366 TKM AP-M ammo pack" holds ".366 TKM AP-M".
+    const dotted = name[match.index - 1] === "." && (match.index === 1 || name[match.index - 2] === " ");
+    return { start: match.index - (dotted ? 1 : 0), end: match.index + match[0].length };
+  });
   const runs: string[] = [];
   for (let first = 0; first < words.length; first++) {
     for (let last = words.length - 1; last >= first; last--) {

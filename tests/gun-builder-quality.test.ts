@@ -206,6 +206,18 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(result.data.weapon.name).toMatch(/^HK MP7A[12] /);
   });
 
+  it("asks which weapon a description or a split model number means, whatever its goal", TIMEOUT, async () => {
+    const refused = async (weapon: string) => {
+      const { isError, text } = await callTool("optimize_build", { build: { weapon }, goal: "ergonomics" });
+      expect(isError, text).toBe(true);
+      return text.split("\n")[0];
+    };
+    // Before: the Glock 17, the first of the tied pistols.
+    expect(await refused("9x19 pistol")).toMatch(/buyable under these price sources: .*Beretta M9A3 9x19 pistol/);
+    // Before, "M 16" offered the SCAR-Ls (Mk 16) as well.
+    expect((await refused("M 16")).replaceAll("M 16", "M16")).toBe(await refused("M16"));
+  });
+
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
     const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
       build: { weapon: "M4", preset: "default" },
