@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { indexCatalog, matchItemReference } from "@/app/lib/search/item-reference";
-import { matchWeapon, weaponsStarting } from "@/app/lib/search/weapon-reference";
+import { matchWeapon, weaponsDescribed, weaponsStarting } from "@/app/lib/search/weapon-reference";
 
 // Names and short names as tarkov.dev gives them.
 const WEAPONS: [name: string, shortName: string][] = [
@@ -176,6 +176,36 @@ describe("weapon references", () => {
     expect(read("AR-type")).toBeNull();
   });
 
+  // One request however it is worded: each of these once picked a weapon, or refused, by its spelling.
+  it.each<[string, string[]]>([
+    ["IWI 9mm SMG", ["IWI 9 mm SMG", "the IWI 9mm SMG", "an IWI 9 mm sub-machine gun", "IWI 9mm submachinegun", "IWI 9x19 SMG", "IWI 9 x 19 SMG", "IWI 9×19mm SMGs"]],
+    ["IWI handgun", ["IWI pistol", "IWI 9x19 pistol", "IWI 9 mm hand gun", "any IWI pistols"]],
+    ["MP SMG", ["the MP SMG", "any MP sub machine gun", "MP submachine guns"]],
+    ["9x19 pistol", ["9 x 19 pistol", "9x19mm pistol", "any 9×19 hand gun"]],
+    ["5.56 rifle", ["5.56mm rifle", "5.56 mm rifle", "556 rifles", "a 5.56 x 45 rifle"]],
+    [".45 SMG", [".45 ACP SMG", ".45ACP SMG", "45ACP submachine gun", "45 ACP SMGs"]],
+    ["12ga shotgun", ["12 ga shotgun", "12 gauge shotgun", "12-gauge shot gun"]],
+    ["HK 5.56 rifle", ["HK 5.56mm rifle", "HK 5.56 mm rifle", "an HK 5.56 x 45 rifle"]],
+    ["Glock 19X", ["Glock 19X 9mm", "Glock 19X 9 mm", "the Glock 19X 9 x 19"]],
+    ["M4", ["an M4", "any M4", "M4 5.56 mm"]],
+  ])("reads %j the same in other words", (reference, others) => {
+    const expected = read(reference);
+    expect(expected).not.toBeNull();
+    const sorted = (match: ReturnType<typeof read>) => (Array.isArray(match) ? match.toSorted() : match);
+    for (const other of others) expect(sorted(read(other)), other).toEqual(sorted(expected));
+  });
+
+  it("asks which weapon of a bare calibre is meant, where only a weapon can be", () => {
+    const pistols = ["Glock 17 9x19 pistol", "Glock 19X 9x19 pistol", "Glock 18C 9x19 machine pistol"];
+    const described = (reference: string) => weaponsDescribed(weapons, reference).map((weapon) => weapon.name);
+    for (const reference of ["9x19", "9 mm", "9mm"]) expect(described(reference)).toEqual(expect.arrayContaining(pistols));
+    expect(described("45ACP")).toEqual(described(".45"));
+    expect(described("45ACP")).toHaveLength(4);
+    expect(described("any weapon").length).toBeGreaterThan(20);
+    // Not a name, nor anything else.
+    for (const reference of ["M4", "Glock", "rifle", "suppressor"]) expect(described(reference)).toEqual([]);
+  });
+
   // Words that are also properties of every object threw a TypeError as nicknames.
   it.each(["constructor", "__proto__", "HK constructor", "toString valueOf"])("reads %j as nobody's nickname", (reference) => {
     expect(read(reference)).toBeNull();
@@ -238,6 +268,13 @@ describe("weapons among other items", () => {
 
   it("offers the weapons of a calibre when none is of the class", () => {
     expect(match("6.8x51 SMG")).toEqual({ status: "none", suggestions: ["SIG MCX-SPEAR 6.8x51 assault rifle"] });
+  });
+
+  it("finds an item however its calibre is written, and one whose name starts with an article", () => {
+    expect(match("9 x 18 mm PM PS")).toMatchObject({ status: "found", item: { name: "9x18mm PM PS gs PPO" } });
+    expect(match("any M32 headset")).toMatchObject({ status: "found", item: { name: "OPSMEN Earmor M32 headset" } });
+    const magazines = indexCatalog([entry("The Ninth Circle Issue #14", "Ninth"), entry("Ninth Dawn patch", "Patch")]);
+    expect(matchItemReference(magazines, "The Ninth")).toMatchObject({ status: "found", item: { name: "The Ninth Circle Issue #14" } });
   });
 
   it("says what it assumed, and nothing when the reference is the short name spaced differently", () => {

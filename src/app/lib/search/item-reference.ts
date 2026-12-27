@@ -2,7 +2,7 @@ import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { baseFinder, type FuzzyBudget, searchCatalog, suggestNames } from "./filter-catalog";
 import type { InputRejection } from "@/app/lib/input-error";
 import { normalizeText } from "./normalize-text";
-import { matchWeapon, weaponReferenceWords } from "./weapon-reference";
+import { matchWeapon, spelledAsNames, weaponReferenceWords } from "./weapon-reference";
 
 export interface CatalogIndex {
   items: CatalogItem[];
@@ -140,6 +140,11 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
 
   const normalized = normalizeText(value).replace(/\s+/g, " ");
   const sharingShortName = uniqueByName(index.byShortName.get(normalized) ?? []);
+  // "any rifle" is a rifle, and "9 x 19 PST" a round, but "The Ninth" is in the name of a magazine.
+  const spelled = spelledAsNames(value);
+  if (normalizeText(spelled) !== normalized && !sharingShortName.length && !index.items.some((item) => ` ${textOf(item)} `.includes(` ${normalized} `))) {
+    return matchItemReference(index, spelled, options);
+  }
   const { typesOf } = options;
   // Many parts carry their weapon's name as their short name: "UMP" is a stock's, "M3" a charging
   // handle's. So a short name that no other kind of item has may still name a weapon.

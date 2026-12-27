@@ -266,6 +266,14 @@ describe("gun builder quality on real tarkov.dev data", () => {
     // Before: the UZI PRO SMG, the one with SMG in its name.
     expect((await refused("9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("9x19 submachine gun"));
     expect((await refused("IWI 9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("IWI 9x19 submachine gun"));
+    expect((await refused("the IWI 9 mm SMG")).replaceAll("the IWI 9 mm SMG", "IWI 9x19 submachine gun")).toBe(await refused("IWI 9x19 submachine gun"));
+    // Before: the PP-9 Klin and the .45 Vector, the closest names to a bare calibre.
+    expect(await refused("9 mm")).toMatch(/buyable under these price sources: .*; /);
+    expect(await refused("45ACP")).toMatch(/buyable under these price sources: .*; /);
+    // Before: the UZI PRO Pistol, an SMG.
+    const pistol = await callTool("evaluate_build", { build: { weapon: "IWI 9x19 pistol" } });
+    expect(pistol.isError, pistol.text).toBe(true);
+    expect(pistol.text).toMatch(/^No weapon matches "IWI 9x19 pistol"\..*IWI UZI 9x19 submachine gun/);
     // Before: the cheapest Glock, a pistol.
     const rifle = await callTool("optimize_build", { build: { weapon: "Glock rifle" }, goal: "cost" });
     expect(rifle.isError, rifle.text).toBe(true);
