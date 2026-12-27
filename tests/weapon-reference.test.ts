@@ -288,6 +288,18 @@ describe("weapons among other items", () => {
     expect(match("40mm grenade launcher")).toMatchObject({ status: "found", item: { name: "FN40GL Mk2 40mm grenade launcher" } });
   });
 
+  it("takes the part a weapon's class has in it, unless the class is meant", () => {
+    const lever = "Marlin MXLR .308 ME lever-action rifle";
+    const sako = "Sako TRG M10 .338 LM bolt-action sniper rifle";
+    const parts: Record<string, string[]> = { [lever]: ["gun"], [sako]: ["gun"], "MXLR loop lever": ["mods"], "Sako TRG M10 .338 LM bolt assembly": ["mods"] };
+    const actions = indexCatalog([entry(lever, "MXLR"), entry(sako, "TRG M10"), entry("MXLR loop lever", "MXLR loop"), entry("Sako TRG M10 .338 LM bolt assembly", "TRG bolt")]);
+    const found = (reference: string) => matchItemReference(actions, reference, { typesOf: (item) => parts[item.name] });
+    expect(found("MXLR lever")).toMatchObject({ status: "found", item: { name: "MXLR loop lever" } });
+    expect(found("Sako TRG M10 .338 LM bolt")).toMatchObject({ status: "found", item: { name: "Sako TRG M10 .338 LM bolt assembly" } });
+    for (const reference of ["MXLR", "MXLR lever-action rifle", "MXLR lever action", "lever gun", "lever-action rifle"]) expect(found(reference), reference).toMatchObject({ status: "found", item: { name: lever } });
+    for (const reference of ["TRG M10 bolt action", "bolt rifle", ".338 bolt-action sniper rifle"]) expect(found(reference), reference).toMatchObject({ status: "found", item: { name: sako } });
+  });
+
   it("finds an item however its calibre is written, and one whose name starts with an article", () => {
     expect(match("9 x 18 mm PM PS")).toMatchObject({ status: "found", item: { name: "9x18mm PM PS gs PPO" } });
     expect(match("any M32 headset")).toMatchObject({ status: "found", item: { name: "OPSMEN Earmor M32 headset" } });
