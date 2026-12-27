@@ -5,6 +5,7 @@ import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject, userObject } from "@/app/lib/durable/access";
 import { RAID_PLAN_LAYER } from "@/app/lib/maps/plan-kind";
 import { bossMatches } from "@/app/lib/mcp/map-projection";
+import { extractVisual } from "@/app/lib/knight/visuals";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
 
@@ -39,12 +40,17 @@ function briefingFixtures() {
   });
   const one = (mob: string, count = 1) => ({ mob, amount: [{ chance: 1, count }] });
   const bossSpawn = (zoneName: string, x: number, y: number, z: number) => ({ zoneName, sides: ["savage"], categories: ["bot", "boss"], position: { x, y, z } });
-  maps.maps.customs = plainMap("customs", [
-    { mob: "bossKnight", spawnChance: 0.25, spawnLocations: [{ name: "ZoneScavBase", chance: 1 }], escorts: [one("followerBigPipe"), one("followerBirdEye")] },
-    // PvE lists AI PMCs with the bosses.
-    { mob: "pmcUSEC", spawnChance: 0.8, spawnLocations: [], escorts: [one("pmcUSEC")] },
-    { mob: "pmcBEAR", spawnChance: 1, spawnLocations: [], escorts: [one("pmcBEAR")] },
-  ]);
+  maps.maps.customs = plainMap(
+    "customs",
+    [
+      { mob: "bossKnight", spawnChance: 0.25, spawnLocations: [{ name: "ZoneScavBase", chance: 1 }], escorts: [one("followerBigPipe"), one("followerBirdEye")] },
+      // PvE lists AI PMCs with the bosses.
+      { mob: "pmcUSEC", spawnChance: 0.8, spawnLocations: [], escorts: [one("pmcUSEC")] },
+      { mob: "pmcBEAR", spawnChance: 1, spawnLocations: [], escorts: [one("pmcBEAR")] },
+    ],
+    // A transit tarkov.dev hasn't translated yet, as Woods' to End of the Line came.
+    { transits: [{ id: "101", description: "tr_customs_eol_DESC", map: "endOfTheLine", position: { x: 0, y: 0, z: 0 } }] }
+  );
   maps.maps.interchange = plainMap(
     "interchange",
     [
@@ -85,8 +91,8 @@ function briefingFixtures() {
     { mob: "sectantPriest", spawnChance: 0.08, spawnLocations: [{ name: "BotZone", chance: 1 }], escorts: [one("sectantWarrior", 3)] },
   ]);
   maps.maps.gz21 = plainMap("ground-zero-21", [{ mob: "sectantPriest", spawnChance: 0.02, spawnLocations: [{ name: "ZoneSandbox", chance: 1 }] }]);
-  // Season 2's End of the Line as tarkov.dev first published it: raid data and bosses, no drawing,
-  // extracts or place names, and its mobs untranslated.
+  // Season 2's End of the Line as tarkov.dev published it: raid data, bosses, two extracts, a transit
+  // and a locked door, but no drawing, loot or place names, and its mobs untranslated.
   maps.maps.endOfTheLine = plainMap(
     "end-of-the-line",
     [
@@ -98,6 +104,13 @@ function briefingFixtures() {
       accessKeys: ["weapon"],
       wiki: "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
       spawns: [bossSpawn("BotZoneUpper", 10, 5, 20), bossSpawn("BotZoneEol_spawn2", -40, 2, 60)],
+      name: "eol-name",
+      extracts: [
+        { id: "water", name: "eol_water_exit", faction: "shared", position: { x: -124, y: -30, z: 54 } },
+        { id: "povod", name: "secret_note_povod", faction: "pmc", position: { x: 7, y: 26, z: 18 }, transferItem: { item: "mod", count: 1 } },
+      ],
+      transits: [{ id: "55", description: "tr_eol_customs_DESC", map: "customs", position: { x: 9, y: 26, z: 38 } }],
+      locks: [{ lockType: "door", key: "key", needsPower: false, position: { x: 26, y: 26, z: 2 } }],
     }
   );
   Object.assign(maps.mobs, {
@@ -132,6 +145,11 @@ function briefingFixtures() {
     BotZoneEol_spawn2: "Eol_spawn2",
     followerPovadyr: "bossPovadyr Guard",
     followerPovadyrPhantom: "bossPovadyrPhantom Guard",
+    "eol-name": "End of the Line",
+    eol_water_exit: "Flooded Basement",
+    secret_note_povod: "Povodyr's Path",
+    tr_eol_customs_DESC: "Transit to Customs",
+    tr_customs_eol_DESC: "tr_customs_eol_DESC",
   });
   return fixtures;
 }
@@ -461,7 +479,7 @@ describe("a map with no drawing yet", () => {
     type Row = { name: string; spawnChance: number; locations: unknown[]; escorts?: number; escortNames?: string[]; spawnTimeSeconds?: number };
     const map = await knight.call<{
       key: string; name: string; url: string; drawnMap: boolean; players: string; raidDurationMinutes: number; levels: string[]; layers: unknown[];
-      accessKeys: { name: string; url: string | null }[]; wiki: string; bosses: Row[]; note: string; extracts?: unknown; spawnZones?: unknown;
+      accessKeys: { name: string; url: string | null }[]; wiki: string; bosses: Row[]; note: string; extracts?: unknown; transits?: unknown; locks?: unknown; spawnZones?: unknown;
     }>("get_map_details", { map: "End of the Line" });
     expect(map).toMatchObject({
       key: "end-of-the-line",
@@ -475,9 +493,26 @@ describe("a map with no drawing yet", () => {
       accessKeys: [{ name: "Test Rifle", url: "http://localhost/item/test-rifle" }],
       wiki: "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
     });
-    expect(map.extracts).toBeUndefined();
     expect(map.spawnZones).toBeUndefined();
-    expect(map.note).toMatch(/no drawn map yet/);
+    expect(map.note).toBe(
+      "End of the Line has no drawn map yet: tarkov.dev has published End of the Line's raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it."
+    );
+    // The extracts with who can use them and the item to hand over, and no position. An extract whose
+    // data lists no requirement isn't said to be always open: nothing says so.
+    expect(map.extracts).toEqual([
+      { name: "Flooded Basement", faction: "shared" },
+      { name: "Povodyr's Path", faction: "pmc", availability: "conditional", requires: ["item"], requiresItem: "Test Mod" },
+    ]);
+    expect(map.transits).toEqual([{ name: "Transit to Customs" }]);
+    // Knight draws no map card from them: there is no drawing to put them on.
+    expect(await extractVisual("map_details", { map: "End of the Line" }, map, { gameMode: "regular", site: "http://localhost" })).toBeNull();
+    expect(map.locks).toBeUndefined();
+    const locks = await knight.call<{ locks: unknown[]; lockTotal: number }>("get_map_details", { map: "End of the Line", sections: ["locks"] });
+    expect(locks).toMatchObject({
+      lockTotal: 1,
+      locks: [{ type: "door", key: "Test Key", keyUrl: "http://localhost/item/test-key", needsPower: false }],
+    });
+    expect(locks).not.toHaveProperty("extracts");
     // Readable names stand in for the untranslated ids; zone ids are no place names, so none are given.
     expect(map.bosses).toEqual([
       expect.objectContaining({ name: "Povodyr", spawnChance: 1, locations: [], escorts: 7, escortNames: ["Povodyr Guard", "Povodyr Phantom Guard"], spawnTimeSeconds: 3 }),
@@ -506,6 +541,12 @@ describe("a map with no drawing yet", () => {
     const { maps } = await knight.call<{ maps: { key: string; levels: string[]; drawnMap?: boolean }[] }>("list_maps");
     expect(maps.find((map) => map.key === "end-of-the-line")).toEqual({ key: "end-of-the-line", name: "End of the Line", levels: [], url: "http://localhost/maps/end-of-the-line", drawnMap: false });
     expect(maps.find((map) => map.key === "customs")?.drawnMap).toBeUndefined();
+  });
+
+  it("names a drawn map's untranslated transit after where it leads", async () => {
+    const knight = await agent("knight");
+    const customs = await knight.call<{ transits: { name: string }[] }>("get_map_details", { map: "customs", sections: ["transits"] });
+    expect(customs.transits.map((transit) => transit.name)).toEqual(["Transit to End of the Line"]);
   });
 
   it("says plainly that a plan can't be drawn on it", async () => {

@@ -5,13 +5,17 @@ import { JsonLd, breadcrumbList } from "@/app/components/seo/json-ld";
 import { PAGE_COLUMN, PAGE_MAIN, PageHeader, SECTION_HEADING } from "@/app/components/global/page-header";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
 import { isItemSlug } from "@/app/lib/item-links";
-import { formatChance, isNamedBoss } from "@/app/lib/seo/map";
+import { ExtractList, TransitList } from "@/app/components/maps/map-guide";
+import { formatChance, isNamedBoss, type MapGuide, type MapKey } from "@/app/lib/seo/map";
 import { plural } from "@/app/lib/seo/format";
-import type { MapBoss } from "@/app/lib/types/raidPlanner";
+import { undrawnMapCoverageText, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import type { MapBoss, MapTransit } from "@/app/lib/types/raidPlanner";
 
 /**
  * A map tarkov.dev has raid data for but no drawing (End of the Line): the facts the data has, read on
- * the server from the PVP data, in place of the interactive map.
+ * the server from the PVP data, in place of the interactive map. Nothing here says where anything
+ * is, and nothing says an extract is always open: tarkov.dev doesn't say what an extract needs
+ * beyond an item to hand over.
  */
 export interface UndrawnMapPageData {
   kind: "undrawn";
@@ -23,6 +27,14 @@ export interface UndrawnMapPageData {
   wiki: string | null;
   /** One entry per boss or group, as the map guide merges them. */
   bosses: MapBoss[];
+  extracts: MapGuide["extracts"];
+  transits: MapTransit[];
+  /** Keys that open the map's locks. */
+  keys: MapKey[];
+  keylessLocks: number;
+  allLocksAreDoors: boolean;
+  /** What tarkov.dev has and lacks for the map, for the note at the top. */
+  coverage: UndrawnMapCoverage;
   metadata: Metadata;
 }
 
@@ -35,7 +47,8 @@ function escortText(boss: MapBoss) {
 }
 
 export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
-  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses } = data;
+  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, coverage } = data;
+  const lock = allLocksAreDoors ? "locked door" : "lock";
   const facts = [players ? `${players} players` : null, raidDuration ? `${raidDuration}-minute raids` : null].filter(Boolean);
   return (
     <div className={PAGE_MAIN}>
@@ -62,8 +75,8 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
         <p className="flex items-start gap-2 border border-dashed border-line-2 p-4 text-sm text-ink-mid">
           <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
           <span>
-            No drawn map yet. tarkov.dev has published {name}&apos;s raid details and bosses, but no map drawing,
-            extracts or loot, so there is nothing to draw on or plan a route over. This page lists what the data has.
+            No drawn map yet. {undrawnMapCoverageText(name, coverage)}, so there is nothing to draw on or plan a route
+            over. This page lists what the data has.
           </span>
         </p>
 
@@ -85,6 +98,56 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
                   )}
                 </li>
               ))}
+            </ul>
+          </section>
+        )}
+
+        {(extracts.pmc.length > 0 || extracts.scav.length > 0 || extracts.shared.length > 0) && (
+          <section aria-labelledby="map-extracts" className="flex flex-col gap-2">
+            <h2 id="map-extracts" className={SECTION_HEADING}>
+              {name} extracts
+            </h2>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ExtractList title="PMC extracts" extracts={extracts.pmc} />
+              <ExtractList title="Scav extracts" extracts={extracts.scav} />
+              <ExtractList title="PMC and Scav" extracts={extracts.shared} />
+            </div>
+          </section>
+        )}
+
+        {transits.length > 0 && (
+          <section aria-labelledby="map-transits" className="flex flex-col gap-2">
+            <h2 id="map-transits" className={SECTION_HEADING}>
+              {name} transits
+            </h2>
+            <TransitList transits={transits} />
+          </section>
+        )}
+
+        {(keys.length > 0 || keylessLocks > 0) && (
+          <section aria-labelledby="map-locks" className="flex flex-col gap-2">
+            <h2 id="map-locks" className={SECTION_HEADING}>
+              {name} {lock}s and keys
+            </h2>
+            <ul className={`${panel} divide-y divide-raised-2 text-sm`}>
+              {keys.map((key) => (
+                <li key={key.name} className="flex items-baseline justify-between gap-3 px-3 py-2">
+                  <span className="flex items-center gap-2">
+                    <KeyRound className="h-3.5 w-3.5 shrink-0 self-center text-accent" aria-hidden />
+                    {key.normalizedName && isItemSlug(key.normalizedName) ? (
+                      <ItemRundownLink item={key} className="text-ink underline-offset-2 hover:text-ink-title hover:underline">
+                        {key.name}
+                      </ItemRundownLink>
+                    ) : (
+                      <span className="text-ink">{key.name}</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-xs text-ink-muted">Opens {plural(key.locks, lock)}</span>
+                </li>
+              ))}
+              {keylessLocks > 0 && (
+                <li className="px-3 py-2 text-ink-mid">{plural(keylessLocks, lock)} with no key in the data</li>
+              )}
             </ul>
           </section>
         )}

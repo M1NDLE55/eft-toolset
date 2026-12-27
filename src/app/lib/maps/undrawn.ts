@@ -1,10 +1,12 @@
 import { normalizeText } from "@/app/lib/search/normalize-text";
+import { list } from "@/app/lib/seo/map";
+import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { getMapConfig } from "./maps-config";
 
 /**
- * A map tarkov.dev has raid data for (players, raid length, bosses) but no drawn map: no tiles, SVG,
- * bounds or floors in its maps.json, and no extracts. Its page lists that data instead of a map, and
- * plans can't be drawn on it.
+ * A map tarkov.dev has raid data for (players, raid length, bosses, and maybe extracts, transits and
+ * locks) but no drawn map: no tiles, SVG, bounds or floors in its maps.json. Its page lists that
+ * data instead of a map, and plans can't be drawn on it.
  */
 export interface UndrawnMap {
   /** tarkov.dev's normalizedName, as for a drawn map. */
@@ -43,5 +45,44 @@ export function findUndrawnMap(reference: string): UndrawnMap | null {
 
 /** Why a plan can't be drawn on an undrawn map, for tools that need the drawing. */
 export function undrawnMapMessage(map: UndrawnMap) {
-  return `${map.name} has no drawn map yet (tarkov.dev hasn't published one), so nothing can be drawn or placed on it. get_map_details gives its raid details and bosses.`;
+  return `${map.name} has no drawn map yet (tarkov.dev hasn't published one), so nothing can be drawn or placed on it. get_map_details lists what tarkov.dev has for it.`;
+}
+
+export interface UndrawnMapCoverage {
+  /** What tarkov.dev has for the map, for copy: "raid details", "bosses", "extracts", "a transit", "a locked door". */
+  has: string[];
+  /**
+   * What every map has but tarkov.dev hasn't published for this one yet: the drawing, and extracts
+   * or loot while it lists none. A map may really have no transits, locks or switches, so their
+   * absence isn't counted as missing.
+   */
+  missing: string[];
+}
+
+function some(count: number, one: string, many: string) {
+  return count === 1 ? one : many;
+}
+
+/** What tarkov.dev has and lacks for an undrawn map, from its data, so the copy follows the data. */
+export function undrawnMapCoverage(
+  details: Pick<MapDetails, "players" | "raidDuration" | "bosses" | "extracts" | "transits" | "locks" | "lootContainers">
+): UndrawnMapCoverage {
+  const doors = details.locks.length > 0 && details.locks.every((lock) => lock.lockType === "door");
+  const has = [
+    details.players || details.raidDuration ? "raid details" : null,
+    (details.bosses ?? []).some((boss) => boss.spawnChance > 0) ? "bosses" : null,
+    details.extracts.length ? some(details.extracts.length, "an extract", "extracts") : null,
+    details.transits.length ? some(details.transits.length, "a transit", "transits") : null,
+    details.locks.length ? (doors ? some(details.locks.length, "a locked door", "locked doors") : some(details.locks.length, "a lock", "locks")) : null,
+  ].filter((entry): entry is string => entry !== null);
+  const missing = ["map drawing", details.extracts.length ? null : "extracts", details.lootContainers.length ? null : "loot"].filter(
+    (entry): entry is string => entry !== null
+  );
+  return { has, missing };
+}
+
+/** "tarkov.dev has published End of the Line's raid details and bosses, but no map drawing or loot yet". */
+export function undrawnMapCoverageText(name: string, { has, missing }: UndrawnMapCoverage) {
+  if (!has.length) return `tarkov.dev hasn't published ${name}'s ${list(missing, "or")} yet`;
+  return `tarkov.dev has published ${name}'s ${list(has)}, but no ${list(missing, "or")} yet`;
 }

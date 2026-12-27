@@ -18,7 +18,7 @@ const FAQ = [
     answer:
       `All of them: ${mapConfigs.map((map) => map.name).join(", ")}.` +
       undrawnMaps
-        .map((map) => ` ${map.name} has no drawn map yet, so its page lists its raid details and bosses instead.`)
+        .map((map) => ` ${map.name} has no drawn map yet, so its page lists what tarkov.dev has published for it instead.`)
         .join(""),
   },
   {
