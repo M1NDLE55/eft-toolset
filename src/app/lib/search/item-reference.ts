@@ -140,6 +140,10 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   if (sharingShortName.length === 1) return { status: "found", item: sharingShortName[0], matchedBy: "shortName" };
   const weapon = options.typesOf ? weaponByShortName(sharingShortName, options.typesOf, value) : null;
   if (weapon) return weapon;
+  if (!sharingShortName.length) {
+    const unspaced = shortNameWithoutSeparators(index, normalized, options.typesOf, value);
+    if (unspaced) return unspaced;
+  }
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
@@ -172,6 +176,12 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
       return { status: "found", item: whole[0], matchedBy, alternatives: alternativesTo(whole[0], pool) };
     }
     if (distinct.length > MAX_ONE_WORD_MATCHES) {
+      // Or it is a word of one weapon's short name and everything else it matches is a part: "FAMAS"
+      // is the FAMAS G2, not its bipod. Not when it matches anything else ("6.8x51" is also ammo).
+      // Only from every match: one past the pool could be anything.
+      const everyMatch = search.total <= search.matches.length;
+      const weaponNamed = options.typesOf && everyMatch ? weaponAmongParts(distinct, options.typesOf, value, "in the name of", matchedBy) : null;
+      if (weaponNamed && isWhole(normalizeText(weaponNamed.item.shortName ?? ""))) return weaponNamed;
       return { status: "ambiguous", candidates: distinct.slice(0, MAX_CANDIDATES).map((item) => item.name) };
     }
   }
@@ -218,6 +228,17 @@ function weaponByShortName(
   typesOf: NonNullable<MatchOptions["typesOf"]>,
   value: string
 ): ItemMatch | null {
+  return weaponAmongParts(holders, typesOf, value, "the short name of", "shortName");
+}
+
+/** The one weapon among items a reference names equally, when every other one is a weapon part. */
+function weaponAmongParts(
+  holders: readonly CatalogItem[],
+  typesOf: NonNullable<MatchOptions["typesOf"]>,
+  value: string,
+  how: string,
+  matchedBy: MatchKind
+): Extract<ItemMatch, { status: "found" }> | null {
   const weapons = holders.filter((item) => typesOf(item)?.includes("gun"));
   if (weapons.length !== 1) return null;
   const [weapon] = weapons;
@@ -228,10 +249,41 @@ function weaponByShortName(
   return {
     status: "found",
     item: weapon,
-    matchedBy: "shortName",
+    matchedBy,
     alternatives: parts.slice(0, MAX_ALTERNATIVES).map((item) => item.name),
-    assumed: `"${value}" is also the short name of ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
+    assumed: `"${value}" is also ${how} ${named.join(", ")}${more > 0 ? ` and ${more} more part${more === 1 ? "" : "s"}` : ""}; chose the weapon, ${weapon.name}.`,
   };
+}
+
+const unspacedShortNames = new WeakMap<CatalogIndex, Map<string, CatalogItem[]>>();
+const withoutSeparators = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, "");
+
+/**
+ * The item whose short name a reference is without its hyphens, spaces or dots ("AK74" is the
+ * AK-74, "AKS74U" the AKS-74U), as the short name itself would resolve: one holder, or the weapon
+ * among its own parts. Nothing otherwise, so the search decides as before.
+ */
+function shortNameWithoutSeparators(
+  index: CatalogIndex,
+  normalized: string,
+  typesOf: MatchOptions["typesOf"],
+  value: string
+): ItemMatch | null {
+  const key = withoutSeparators(normalized);
+  // Only a reference with no separators of its own is a short name written without them.
+  if (!key || key !== normalized) return null;
+  let byKey = unspacedShortNames.get(index);
+  if (!byKey) {
+    byKey = new Map();
+    for (const [short, items] of index.byShortName) {
+      const unspaced = withoutSeparators(short);
+      if (unspaced !== short) byKey.set(unspaced, [...(byKey.get(unspaced) ?? []), ...items]);
+    }
+    unspacedShortNames.set(index, byKey);
+  }
+  const holders = uniqueByName(byKey.get(key) ?? []);
+  if (holders.length === 1) return { status: "found", item: holders[0], matchedBy: "shortName" };
+  return typesOf ? weaponByShortName(holders, typesOf, value) : null;
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
