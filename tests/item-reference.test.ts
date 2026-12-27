@@ -217,6 +217,44 @@ describe("item reference matching", () => {
     expect(matchItemReference(masks, "F1", { typesOf })).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["F-1 hand grenade"]) });
   });
 
+  it("asks between weapons that match equally, but takes one the others only add to", () => {
+    const flares = ["Red", "Green", "Yellow", "Special Yellow"].map((colour) => `RSP-30 reactive signal cartridge (${colour})`);
+    const catalog = indexCatalog([...flares.map((name, at) => entry(name, `Flare${at}`)), entry("RSP-30 signal poster (Red)", "Poster")]);
+    const typesOf = (item: { name: string }) => (flares.includes(item.name) ? ["gun"] : []);
+    // Before: the red one, the first of four.
+    const any = matchItemReference(catalog, "RSP-30 reactive signal", { typesOf });
+    expect(any).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(flares.slice(0, 3)) });
+    expect(matchItemReference(catalog, "RSP-30 reactive yellow", { typesOf })).toMatchObject({ status: "found", item: { name: flares[2] } });
+  });
+
+  it("takes the round over its ammo pack when the calibre starts with a dot", () => {
+    const rounds = indexCatalog([
+      entry(".366 TKM AP-M", "AP-M"),
+      entry(".366 TKM AP-M ammo pack (20 pcs)", "AP-M"),
+    ]);
+    expect(matchItemReference(rounds, "AP-M")).toMatchObject({ status: "found", item: { name: ".366 TKM AP-M" } });
+    expect(matchItemReference(rounds, "APM")).toMatchObject({ status: "found", item: { name: ".366 TKM AP-M" } });
+  });
+
+  it("offers every item whose short name a word is without its separators", () => {
+    const catalog = indexCatalog([
+      entry("AR-15 HK Slim Line buttstock (Black)", "Slim Line"),
+      entry("AR-15 HK Slim Line buttstock (Tan)", "Slim Line"),
+      ...Array.from({ length: 9 }, (_, at) => entry(`HK G3 Slimline handguard (${at})`, `G3 SL${at}`)),
+      entry("M-2 Tactical Sword", "M-2"),
+      entry("M-2 Tactical Sword (Black)", "M-2"),
+      entry("Hermes RM2 case", "RM2"),
+      entry("T-Shaped plug", "T Plug"),
+      entry("Thread plug", "T-Plug"),
+    ]);
+    const slimline = matchItemReference(catalog, "Slimline");
+    expect(slimline).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["AR-15 HK Slim Line buttstock (Black)", "AR-15 HK Slim Line buttstock (Tan)"]) });
+    expect((slimline as { candidates: string[] }).candidates).toHaveLength(8);
+    // A variant is the item it is one of, and letters inside "RM2" name nothing.
+    expect(matchItemReference(catalog, "M2")).toMatchObject({ status: "found", item: { name: "M-2 Tactical Sword" } });
+    expect(matchItemReference(catalog, "TPlug")).toEqual({ status: "ambiguous", candidates: ["T-Shaped plug", "Thread plug"] });
+  });
+
   it("resolves one word of one weapon's short name to it when everything else that word matches is a part (\"FAMAS\")", () => {
     const famasParts = ["FAMAS folding bipod", "FAMAS G2 PGM rail", "FAMAS G2 cheek rest", "FAMAS PGMP upper assembly", "FAMAS G2 5.56x45 488mm barrel", "FAMAS G2 early-type upper assembly", "FAMAS G2 Ops Solutions bottom mount", "FAMAS RDS Vortex long suppressor mount", "FAMAS G2 5.56x45 flash hider"];
     const types: Record<string, string[]> = {

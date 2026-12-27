@@ -128,7 +128,7 @@ function uniqueByName(items: readonly CatalogItem[]) {
  * model however players write it ("HK416", "Colt M4"; see weaponNamed). Otherwise a one-word or short
  * name reference is ambiguous and returns the candidates instead of guessing ("red" is a
  * keycard and two flares), as is one word found inside more than one distinct item
- * ("injector", "folder"). A multi-word search tie takes the best-ranked match. With no match at all,
+ * ("injector", "folder"). A multi-word search tie takes the best-ranked match, unless it is one of several weapons. With no match at all,
  * words may be a typo off ("graphics crad"), flagged as fuzzy, or extra words may surround
  * a name ("RB-BK marked room key"), which is used when it is the only one.
  */
@@ -157,7 +157,10 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   const unspaced = sharingShortName.length ? [] : unspacedHolders(index, normalized);
   const unspacedWeapon = typesOf ? weaponByUnspacedShortName(unspaced, typesOf, value) : null;
   if (unspacedWeapon) return unspacedWeapon;
-  if (unspaced.length === 1 && !namedAsWritten(index, normalized, unspaced[0], typesOf)) return { status: "found", item: unspaced[0], matchedBy: "shortName" };
+  if (unspaced.length && !namedAsWritten(index, normalized, unspaced, typesOf)) {
+    if (unspaced.length === 1) return { status: "found", item: unspaced[0], matchedBy: "shortName" };
+    return { status: "ambiguous", candidates: unspaced.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+  }
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
@@ -191,11 +194,7 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     }
     if (distinct.length > MAX_ONE_WORD_MATCHES) {
       // Weapons it names lead, ahead of the parts and other items that hold the word.
-      const names = [...weapons.slice(0, MAX_CANDIDATES / 2), ...distinct.map((item) => item.name)];
-      const candidates = [...new Set(names)].slice(0, MAX_CANDIDATES);
-      // The item whose short name it is without its separators is always one: "F1" for the F-1 grenade.
-      if (unspaced.length === 1 && !candidates.includes(unspaced[0].name)) candidates.splice(MAX_CANDIDATES - 1, 1, unspaced[0].name);
-      return { status: "ambiguous", candidates };
+      return { status: "ambiguous", candidates: candidatesWith(unspaced, [...weapons.slice(0, MAX_CANDIDATES / 2), ...distinct.map((item) => item.name)]) };
     }
   }
 
@@ -224,6 +223,16 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   if (oneWord) {
     return { status: "ambiguous", candidates: resolved.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   }
+  // Weapons that fit it equally are never guessed between, unless the others only add to the first's
+  // name: "RSP-30 Yellow" is the yellow flare, not the special yellow one.
+  const isWeapon = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("gun"));
+  const firstWords = wordsOf(resolved[0].name);
+  const addsToFirst = (item: CatalogItem) => {
+    const words = new Set(wordsOf(item.name));
+    return firstWords.every((word) => words.has(word));
+  };
+  const tied = isWeapon(resolved[0]) ? resolved.filter((item, at) => at === 0 || (isWeapon(item) && !addsToFirst(item))) : [];
+  if (tied.length > 1) return { status: "ambiguous", candidates: tied.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
 }
 
@@ -316,7 +325,10 @@ function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<Ma
 const unspacedShortNames = new WeakMap<CatalogIndex, Map<string, CatalogItem[]>>();
 const withoutSeparators = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, "");
 
-/** The items whose short name a reference is without its hyphens, spaces or dots ("AK74" for the AK-74). */
+/**
+ * The items whose short name a reference is without its hyphens, spaces or dots ("AK74" for the AK-74),
+ * a variant counting as the item it is one of.
+ */
 function unspacedHolders(index: CatalogIndex, normalized: string): CatalogItem[] {
   const key = withoutSeparators(normalized);
   // Only a reference with no separators of its own is a short name written without them.
@@ -330,7 +342,9 @@ function unspacedHolders(index: CatalogIndex, normalized: string): CatalogItem[]
     }
     unspacedShortNames.set(index, byKey);
   }
-  return uniqueByName(byKey.get(key) ?? []);
+  const holders = byKey.get(key) ?? [];
+  const baseIn = baseFinder(holders);
+  return uniqueByName(holders.map((item) => baseIn(item) ?? item));
 }
 
 /** The weapon among those holders, as its short name written in full would resolve: alone, or with only its parts. */
@@ -344,15 +358,24 @@ function weaponByUnspacedShortName(
   return weaponByShortName(holders, typesOf, value);
 }
 
+/** The candidates for a word, always with the items whose short name it is without its separators. */
+function candidatesWith(holders: readonly CatalogItem[], names: readonly string[]) {
+  const listed = [...new Set(names)].slice(0, MAX_CANDIDATES);
+  const missing = holders.map((item) => item.name).filter((name) => !listed.includes(name)).slice(0, MAX_CANDIDATES / 2);
+  return [...listed.slice(0, MAX_CANDIDATES - missing.length), ...missing];
+}
+
 /**
  * True when other items have the word whole, as written, so it isn't a short name missing its
  * separators: "MSA" is a headset's maker, not the note from "Ms. A.". Weapon parts have no such claim on
  * an item that isn't one: "F1" is the F-1 grenade, whichever pistol grips "F1 Firearms" makes.
  */
-function namedAsWritten(index: CatalogIndex, word: string, holder: CatalogItem, typesOf: MatchOptions["typesOf"]) {
+function namedAsWritten(index: CatalogIndex, word: string, holders: readonly CatalogItem[], typesOf: MatchOptions["typesOf"]) {
   const isPart = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("mods"));
   const isWhole = wholeWordTest(word);
-  return index.items.some((item) => item.name !== holder.name && (isPart(holder) || !isPart(item)) && isWhole(textOf(item)));
+  const names = new Set(holders.map((item) => item.name));
+  const onlyParts = holders.every(isPart);
+  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item)) && isWhole(textOf(item)));
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);

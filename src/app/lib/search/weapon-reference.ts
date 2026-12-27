@@ -186,7 +186,10 @@ function runsOf(units: readonly string[]): Run[][] {
   });
 }
 
-/** The cheapest reading of the whole reference as this weapon, or Infinity when a word doesn't fit or none names it. */
+/**
+ * The cheapest readings of the whole reference as this weapon: one where a word names it, and one that
+ * only describes it ("9x19 pistol"). Infinity when a word doesn't fit.
+ */
 function costOf(runs: readonly Run[][], words: WeaponWords) {
   // The cheapest reading of the units from each position on, by whether one of them names the weapon.
   const from = Array.from({ length: runs.length + 1 }, () => ({ named: Infinity, unnamed: Infinity }));
@@ -209,7 +212,7 @@ function costOf(runs: readonly Run[][], words: WeaponWords) {
       if (!naming) here.unnamed = Math.min(here.unnamed, cost + rest.unnamed);
     }
   }
-  return from[0].named;
+  return from[0];
 }
 
 const weaponsByRun = new WeakMap<readonly CatalogItem[], Map<string, WeaponWords[]>>();
@@ -251,6 +254,35 @@ function isPlainNameOf(plain: WeaponWords, other: WeaponWords) {
   );
 }
 
+const withoutFinishes = (fits: readonly WeaponWords[]) =>
+  fits.filter(
+    (words, at) => !fits.some((base) => words.name.startsWith(`${base.name} (`)) && fits.findIndex((other) => other.name === words.name) === at
+  );
+
+const ambiguousBetween = (fits: readonly WeaponWords[]): WeaponMatch => ({
+  status: "ambiguous",
+  weapons: fits.map((words) => words.weapon).sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name)),
+});
+
+/** Descriptions are short ("7.62x51 bolt-action sniper rifle"), and every weapon is compared with them. */
+const MAX_DESCRIPTION = 6;
+
+/**
+ * The weapons a reference describes by calibre and class, when it names none: "9x19 pistol" is every one
+ * of them, not whichever ranks first. One word ("rifle", "9x19") describes too much to be a weapon's.
+ */
+function matchDescription(weapons: readonly CatalogItem[], units: readonly string[], runs: readonly Run[][]): WeaponMatch | null {
+  if (units.length < 2 || units.length > MAX_DESCRIPTION) return null;
+  const described = weapons.flatMap((weapon) => {
+    const words = weaponWords(weapon);
+    if (!words || !units.some((unit) => EXTRA_WORDS.has(unit) && words.classWords.has(unit))) return [];
+    return costOf(runs, words).unnamed < EXTRA_WORD ? [words] : [];
+  });
+  const fits = withoutFinishes(described);
+  if (!fits.length) return null;
+  return fits.length === 1 ? { status: "found", weapon: fits[0].weapon, over: [] } : ambiguousBetween(fits);
+}
+
 /** The weapon a reference names, several it fits equally, or null when it isn't a weapon's name. */
 export function matchWeapon(weapons: readonly CatalogItem[], reference: string): WeaponMatch | null {
   const units = weaponReferenceWords(reference);
@@ -258,41 +290,41 @@ export function matchWeapon(weapons: readonly CatalogItem[], reference: string):
   const runs = runsOf(units);
   const index = runIndex(weapons);
   const named = new Set(runs.flat().flatMap((run) => index.get(run.text) ?? []));
-  const costs = [...named].map((words) => ({ words, cost: costOf(runs, words) }));
+  const costs = [...named].map((words) => ({ words, cost: costOf(runs, words).named }));
   const cheapest = Math.min(...costs.map((entry) => entry.cost));
-  if (cheapest === Infinity) return null;
+  if (cheapest === Infinity) return matchDescription(weapons, units, runs);
   let fits = costs.filter((entry) => entry.cost === cheapest).map((entry) => entry.words);
 
   // A short name in full wins ("SKS 7.62x39" is the SKS, not the OP-SKS), and a colour or finish is
   // the weapon it is a version of.
   const inFull = fits.filter((words) => words.short === units.filter((unit) => !EXTRA_WORDS.has(unit) && !(CALIBRE.test(unit) && words.calibres.has(unit))).join(""));
   if (inFull.length) fits = inFull;
-  fits = fits.filter((words) => !fits.some((base) => words.name.startsWith(`${base.name} (`)));
-  fits = fits.filter((words, index) => fits.findIndex((other) => other.name === words.name) === index);
+  fits = withoutFinishes(fits);
 
   const plain = fits.filter((words) => fits.every((other) => other === words || isPlainNameOf(words, other)));
   const chosen = plain[0] ?? (fits.length === 1 ? fits[0] : null);
   if (chosen) return { status: "found", weapon: chosen.weapon, over: fits.filter((words) => words !== chosen).map((words) => words.weapon) };
-  return {
-    status: "ambiguous",
-    weapons: fits.map((words) => words.weapon).sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name)),
-  };
+  return ambiguousBetween(fits);
 }
 
 /**
  * The weapons whose models start with each word of a reference, as a broad one is meant: "AK" is the
- * AKS-74U and the AKM too, "AK 5.45" those of that calibre, "9x19" every weapon of it. A bare number is
- * never the calibre here, so "MP 7" isn't the MP-18 7.62x54R.
+ * AKS-74U and the AKM too, "AK 5.45" those of that calibre, "9x19" every weapon of it. Letters and the
+ * number after them are one word: "MP 7" isn't the MP-18 7.62x54R, nor "M 16" the Mk 16.
  */
 export function weaponsStarting(weapons: readonly CatalogItem[], reference: string): CatalogItem[] {
-  const units = weaponReferenceWords(reference);
+  const units: string[] = [];
+  for (const unit of weaponReferenceWords(reference)) {
+    if (/^\d+$/.test(unit) && /^\p{L}+$/u.test(units.at(-1) ?? "")) units[units.length - 1] += unit;
+    else units.push(unit);
+  }
   if (!units.length || units.length > MAX_UNITS) return [];
   return weapons.filter((weapon) => {
     const words = weaponWords(weapon);
     if (!words) return false;
-    const model = [...words.model, ...words.shortWords];
+    const model = [...words.modelRuns];
     return units.every(
-      (unit) => model.some((word) => word.startsWith(unit)) || words.classWords.has(unit) || (!/^\d+$/.test(unit) && words.calibres.has(unit))
+      (unit) => model.some((run) => run.startsWith(unit)) || words.classWords.has(unit) || (!/^\d+$/.test(unit) && words.calibres.has(unit))
     );
   });
 }

@@ -223,11 +223,39 @@ describe("gun builder quality on real tarkov.dev data", () => {
     // The parts listed as examples count, not the matcher's own suggestions.
     const part = await refusal("modify_build", { build: { weapon: M4 }, changes: [{ action: "install", slotPath: ["mod_pistol_grip"], item: "zzzz" }] });
     expect(part.rejection).toEqual({ reason: "not_found", offered: /Examples: (.*?)(; …)?\.(\n|$)/.exec(part.text)![1].split("; ").length });
-    expect((await refusal("evaluate_build", { build: { weapon: M4, preset: "zzzz" } })).rejection).toMatchObject({ reason: "not_found", offered: expect.any(Number) });
-    expect((await refusal("get_slot_options", { build: { weapon: M4 }, slotPath: ["zzzz"] })).rejection.offered).toBeGreaterThan(0);
-    expect((await refusal("list_quests", { trader: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
-    expect((await refusal("list_quests", { map: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
-    expect((await refusal("search_items", { category: "zzzz" })).rejection).toMatchObject({ reason: "not_found" });
+    // Matching weapons that can't be bought are neither unknown nor ambiguous.
+    const unaffordable = await refusal("optimize_build", { build: { weapon: "MP7" }, goal: "cost", priceSources: { flea: false, maxTraderLevel: 1 } });
+    expect(unaffordable.text).toMatch(/^None of the 2 weapons/);
+    expect(unaffordable.rejection).toEqual({ reason: "not_buyable", offered: 0 });
+    // The rest: as many as the error lists after its last label.
+    const listed = (text: string, label: RegExp, separator: string) => label.exec(text.split("\n")[0])![1].split(separator).filter((name) => name !== "…").length;
+    const slot = await refusal("get_slot_options", { build: { weapon: "M4A1", preset: "default" }, slotPath: ["zzzz"] });
+    expect(slot.rejection).toEqual({ reason: "not_found", offered: listed(slot.text, /Slots in this build: (.*)\.$/, "; ") });
+    const preset = await refusal("evaluate_build", { build: { weapon: M4, preset: "zzzz" } });
+    expect(preset.rejection).toEqual({ reason: "not_found", offered: listed(preset.text, /Its presets are: (.*?)(; and \d+ more)?\.$/, "; ") });
+    const option = await refusal("get_slot_options", { build: { weapon: M4 }, category: "suppressor", query: "zzzz" });
+    expect(option.rejection).toEqual({ reason: "not_found", offered: 0 });
+    // A name that is known, but fits no slot of this weapon.
+    const unfit = await refusal("modify_build", { build: { weapon: M4 }, changes: [{ action: "install", slot: "suppressor", item: "PB 9x18PM sound suppressor" }] });
+    expect(unfit.rejection).toEqual({ reason: "not_found", offered: 0 });
+    const trader = await refusal("list_quests", { trader: "zzzz" });
+    expect(trader.rejection).toEqual({ reason: "not_found", offered: listed(trader.text, /Quest givers: (.*)\.$/, ", ") });
+    const map = await refusal("list_quests", { map: "zzzz" });
+    expect(map.rejection).toEqual({ reason: "not_found", offered: listed(map.text, /Maps with quests: (.*)\.$/, ", ") });
+    const category = await refusal("search_items", { category: "zzzz" });
+    expect(category.rejection).toEqual({ reason: "not_found", offered: listed(category.text, /Handbook categories: (.*?)(, and \d+ more)?\.$/, ", ") });
+  });
+
+  it("asks which weapon a description or a split model number means, whatever its goal", TIMEOUT, async () => {
+    const refused = async (weapon: string) => {
+      const { isError, text } = await callTool("optimize_build", { build: { weapon }, goal: "ergonomics" });
+      expect(isError, text).toBe(true);
+      return text.split("\n")[0];
+    };
+    // Before: the Glock 17, the first of the tied pistols.
+    expect(await refused("9x19 pistol")).toMatch(/buyable under these price sources: .*Beretta M9A3 9x19 pistol/);
+    // Before, "M 16" offered the SCAR-Ls (Mk 16) as well.
+    expect((await refused("M 16")).replaceAll("M 16", "M16")).toBe(await refused("M16"));
   });
 
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {

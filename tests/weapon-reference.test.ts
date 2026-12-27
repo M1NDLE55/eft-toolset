@@ -109,6 +109,9 @@ describe("weapon references", () => {
     ["Mosin Nagant", ["Mosin 7.62x54R bolt-action rifle (Sniper)", "Mosin 7.62x54R bolt-action rifle (Infantry)"]],
     ["AA12", ["MPS Auto Assault-12 Gen 1 12ga automatic shotgun", "MPS Auto Assault-12 Gen 2 12ga automatic shotgun"]],
     ["Deagle", ["Magnum Research Desert Eagle L5 .357 pistol", "Magnum Research Desert Eagle L5 .50 AE pistol"]],
+    // A calibre and class describe every such weapon, whichever ranks first.
+    ["9x19 pistol", ["Glock 17 9x19 pistol", "Glock 19X 9x19 pistol", "Glock 18C 9x19 machine pistol"]],
+    ["7.62x51 rifle", ["HK 417A2 7.62x51 battle rifle", "FN SCAR-H 7.62x51 assault rifle", "DS Arms SA58 7.62x51 assault rifle", "FN SCAR-H X-17 7.62x51 assault rifle", "Desert Tech MDR 7.62x51 assault rifle", "Knight's Armament Company SR-25 7.62x51 marksman rifle"]],
     // Neither is the plain one: the ver.10 is the "Saiga-12K", and the other MP-43 is the "Sawed-off".
     ["Saiga 12", ["Saiga-12K 12ga automatic shotgun", "Saiga-12K ver.10 12ga semi-automatic shotgun"]],
     ["MP-43", ["MP-43-1C 12ga double-barrel shotgun", "MP-43 12ga sawed-off double-barrel shotgun"]],
@@ -116,7 +119,7 @@ describe("weapon references", () => {
     expect(read(reference)).toEqual(names);
   });
 
-  it.each(["", "rifle", "assault rifle", "9x19", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "AK-47", "M249"])(
+  it.each(["", "rifle", "9x19", "the rifle", "9x19 suppressor", "pistol grip", "5.56", "Armament", "A1", "red", "HK 416A5 grip", "M4A1 upper receiver", "AK-47", "M249"])(
     "doesn't read %j as a weapon",
     (reference) => {
       expect(read(reference)).toBeNull();
@@ -138,8 +141,9 @@ describe("weapons a broad name starts", () => {
     expect(starting("Mk 7.62x39")).toEqual(["Mk47"]);
     expect(starting("9x19 pistol")).toEqual(["Glock 17", "Glock 18C", "Glock 19X"]);
     // Not every MP with a 7.62 or 9 mm calibre.
-    expect(starting("MP 7")).toEqual([]);
+    expect(starting("MP 7")).toEqual(["MP7A1", "MP7A2"]);
     expect(starting("MP 9")).toEqual([]);
+    expect(starting("M 16")).toEqual(["M16A1", "M16A2"]);
   });
 });
 
