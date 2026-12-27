@@ -11,7 +11,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
 import { indexItems, matchItemReference, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
-import { matchWeapon, weaponsStarting } from "@/app/lib/search/weapon-reference";
+import { matchWeapon, weaponsDescribed, weaponsStarting } from "@/app/lib/search/weapon-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoFits, ammoOptions } from "./ammo";
 import { slotKey } from "./compare";
@@ -68,6 +68,12 @@ export class AmbiguousReferenceError extends InputError {
   }
 }
 
+/** Weapons named when a reference describes many; the rest are found by narrowing it. */
+const MAX_DESCRIBED = 8;
+
+const ambiguousReference = (reference: string, plural: string, candidates: readonly string[]) =>
+  new AmbiguousReferenceError(`"${reference}" matches several ${plural}: ${candidates.join("; ")}. Use a full name or id.`, candidates);
+
 export function asCatalog(items: readonly { id: string; name: string; shortName: string | null }[]): CatalogItem[] {
   return items.map((item) => ({
     id: item.id,
@@ -107,10 +113,7 @@ function pickByReference<T extends { id: string; name: string; shortName: string
 ): T {
   const match = matchItemReference(candidateIndex(candidates), reference, { budget, typesOf });
   if (match.status === "ambiguous") {
-    throw new AmbiguousReferenceError(
-      `"${reference}" matches several ${plural}: ${match.candidates.join("; ")}. Use a full name or id.`,
-      match.candidates
-    );
+    throw ambiguousReference(reference, plural, match.candidates);
   }
   if (match.status === "none") {
     throw new InputError(
@@ -136,6 +139,11 @@ export function resolveWeapon(
   reference: string,
   notes?: string[]
 ): BuildItemData {
+  const index = candidateIndex(source.guns);
+  const name = normalizeText(reference);
+  const isExact = index.byId.has(reference.trim()) || index.byName.has(name) || index.byShortName.has(name);
+  const described = isExact ? [] : weaponsDescribed(index.items, reference);
+  if (described.length) throw ambiguousReference(reference, "weapons", described.slice(0, MAX_DESCRIBED).map((weapon) => weapon.name));
   const gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget, weaponTypes);
   const item = source.lookup.get(gun.id);
   if (!isDetailed(item)) throw new InputError(`Weapon data for ${gun.name} is unavailable.`);
@@ -149,7 +157,8 @@ export function resolveWeapon(
 export function weaponsFitting(guns: BuildSource["guns"], reference: string, candidates: readonly string[]) {
   const { items } = candidateIndex(guns);
   const named = matchWeapon(items, reference);
-  const names = new Set(named?.status === "ambiguous" ? named.weapons.map((weapon) => weapon.name) : candidates);
+  const described = named?.status === "ambiguous" ? named.weapons : weaponsDescribed(items, reference);
+  const names = new Set(described.length ? described.map((weapon) => weapon.name) : candidates);
   const starting = new Set(weaponsStarting(items, reference).map((weapon) => weapon.id));
   return guns.filter((gun) => names.has(gun.name) || starting.has(gun.id));
 }
