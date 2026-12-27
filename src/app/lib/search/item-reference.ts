@@ -1,8 +1,8 @@
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
-import { baseFinder, type FuzzyBudget, searchCatalog, suggestNames } from "./filter-catalog";
+import { baseFinder, type FuzzyBudget, type RankedItem, searchCatalog, suggestNames } from "./filter-catalog";
 import type { InputRejection } from "@/app/lib/input-error";
 import { normalizeText } from "./normalize-text";
-import { matchWeapon, spelledAsNames, weaponReferenceWords } from "./weapon-reference";
+import { matchWeapon, spelledAsNames, weaponReferenceWords, withoutArticle } from "./weapon-reference";
 
 export interface CatalogIndex {
   items: CatalogItem[];
@@ -143,8 +143,21 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   // "any rifle" is a rifle, and "9 x 19 PST" a round, but "The Ninth" is in the name of a magazine.
   const spelled = spelledAsNames(value);
   if (normalizeText(spelled) !== normalized && !sharingShortName.length && !index.items.some((item) => ` ${textOf(item)} `.includes(` ${normalized} `))) {
-    return matchItemReference(index, spelled, options);
+    const match = matchItemReference(index, spelled, options);
+    if (match.status === "none" ? match.skipped : !(match.status === "found" && match.matchedBy === "fuzzy")) return match;
+    // Written apart, a calibre may still find a part: "5.56 mm" is in "5.56x45 228mm barrel".
+    const bare = withoutArticle(value);
+    if (normalizeText(bare) === normalizeText(spelled)) return match;
+    const apart = matchAsWritten(index, bare, options);
+    return apart.status === "none" ? match : apart;
   }
+  return matchAsWritten(index, value, options);
+}
+
+/** `kindFirst` for a reference whose calibre was put in full (withFullCalibre), which nothing has as it was written. */
+function matchAsWritten(index: CatalogIndex, value: string, options: MatchOptions, kindFirst = false): ItemMatch {
+  const normalized = normalizeText(value).replace(/\s+/g, " ");
+  const sharingShortName = uniqueByName(index.byShortName.get(normalized) ?? []);
   const { typesOf } = options;
   // Many parts carry their weapon's name as their short name: "UMP" is a stock's, "M3" a charging
   // handle's. So a short name that no other kind of item has may still name a weapon.
@@ -168,19 +181,25 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   }
 
   const numbers = numbersIn(normalized);
-  const search = searchCatalog(index.items, withRoundCalibre(index, normalized), {
+  const round = roundNamed(index, normalized, typesOf);
+  const search = searchCatalog(index.items, round?.search ?? normalized, {
     fuzzy: true,
     limit: SEARCH_POOL,
     budget: options.budget,
-    ...(numbers.length ? { filter: (item) => !cutsNumber(textOf(item), numbers) } : {}),
+    ...(round ? { filter: (item) => textOf(item).startsWith(round.calibre) } : numbers.length ? { filter: (item) => !cutsNumber(textOf(item), numbers) } : {}),
   });
+  if (search.matches.length === 0 || search.fuzzy) {
+    const inFull = withFullCalibre(index, normalized);
+    if (inFull) return typeof inFull === "string" ? matchAsWritten(index, inFull, options, true) : { status: "ambiguous", candidates: inFull.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+  }
   if (search.matches.length === 0) {
     const contained = containedNameMatch(index, value);
     if (contained) return contained;
     if (search.skipped) return { status: "none", suggestions: [], skipped: true };
     return { status: "none", suggestions: suggestNames(index.items, value) };
   }
-  const pool = search.matches.map((match) => match.item);
+  const matches = kindFirst ? sameKindFirst(search.matches, normalized) : search.matches;
+  const pool = matches.map((match) => match.item);
   const baseIn = baseFinder(pool);
   const matchedBy = search.fuzzy ? "fuzzy" : "search";
 
@@ -188,7 +207,7 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   const contenders =
     sharingShortName.length > 1
       ? sharingShortName
-      : search.matches.filter((match) => match.score === search.matches[0].score).map((match) => match.item);
+      : matches.filter((match) => match.score === matches[0].score).map((match) => match.item);
   const resolved = uniqueByName(contenders.map((item) => baseIn(item) ?? item));
   const oneWord = !normalized.includes(" ");
 
@@ -317,7 +336,11 @@ function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<Ma
   if (!found) return null;
   // As written and with nicknames spelled out: "Makarov" is the PM, and "PM" is in its rounds' names.
   const isWhole = [...new Set([...weaponReferenceWords(value), ...wordsOf(value)])].map(wholeWordTest);
-  const contested = index.items.some((item) => {
+  // "9mm BT" is a round, not the B&T guns', whose name is spelled another way. "9mm PM" is the Makarov.
+  const matched = found.status === "found" ? [found.weapon] : found.status === "ambiguous" ? found.weapons : [];
+  const isSpelledSo = wordsOf(value).some((word) => /^\p{L}/u.test(word) && matched.some((weapon) => wholeWordTest(word)(textOf(weapon))));
+  const isRound = !isSpelledSo && Boolean(roundNamed(index, normalizeText(value).replace(/\s+/g, " "), typesOf));
+  const contested = isRound || index.items.some((item) => {
     const types = typesOf(item);
     if (isWeaponOrPart(types) || types?.includes("preset")) return false;
     return isWhole.every((test) => test(textOf(item)));
@@ -401,26 +424,37 @@ function namedAsWritten(index: CatalogIndex, word: string, holders: readonly Cat
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/**
+ * Matches in order, but those whose names end as a longer reference does first: a part's name ends with
+ * what it is, so "UZI 9mm barrel" is a barrel rather than the barrel retaining nut.
+ */
+function sameKindFirst(matches: readonly RankedItem[], normalized: string) {
+  const kind = /\s(\p{L}{3,})$/u.exec(normalized)?.[1];
+  const isKind = (match: RankedItem) => normalizeText(match.item.name.replace(/\s*\([^)]*\)$/, "")).endsWith(` ${kind}`);
+  if (!kind || !matches.length || isKind(matches[0])) return matches;
+  return [...matches.filter(isKind), ...matches.filter((match) => !isKind(match))];
+}
+
 /** The most words read for model numbers and calibres: longer references are no names. */
 const MAX_NUMBERS = 8;
 
-/** The words of a longer reference that end in a number. One word alone may be the start of a name. */
+/** The words of a longer reference that end in a number, or are a size ("9mm"). One word alone may be the start of a name. */
 function numbersIn(normalized: string) {
   const words = normalized.split(" ");
-  return words.length > 1 ? words.filter((word) => /\d$/.test(word)).slice(0, MAX_NUMBERS) : [];
+  return words.length > 1 ? words.filter((word) => /\d(mm)?$/.test(word)).slice(0, MAX_NUMBERS) : [];
 }
 
 /**
  * True when a model number is only in the text as part of another: "M4 sight" isn't the M45A1's, nor
- * "G3 mount" the G36's or "M4 mount" the CompM4's.
+ * "G3 mount" the G36's or "M4 mount" the CompM4's. Nor is "9mm" in "409mm".
  */
 function cutsNumber(text: string, numbers: readonly string[]) {
   return numbers.some((number) => {
     let at = text.indexOf(number);
     if (at === -1) return false;
-    const startsWithLetter = /^\p{L}/u.test(number);
+    const before = number.endsWith("mm") ? /[\d.]/ : /^\p{L}/u.test(number) ? /\p{L}/u : null;
     for (; at !== -1; at = text.indexOf(number, at + 1)) {
-      const isWhole = !/\d/.test(text[at + number.length] ?? "") && !(startsWithLetter && /\p{L}/u.test(text[at - 1] ?? ""));
+      const isWhole = !/\d/.test(text[at + number.length] ?? "") && !before?.test(text[at - 1] ?? "");
       if (isWhole) return false;
     }
     return true;
@@ -429,30 +463,69 @@ function cutsNumber(text: string, numbers: readonly string[]) {
 
 const DOTLESS_CALIBRES = new Map(["12.7", "4.6", "5.45", "5.56", "5.7", "5.8", "6.8", "7.62", "9.3"].map((bore) => [bore.replace(".", ""), bore]));
 
+/** "9" is a calibre only before a round's name ("9 BT"): elsewhere it is a model's ("PP 9"). */
+function calibreStart(word: string, at: number) {
+  const [, bore, unit] = /^(\d+(?:\.\d+)?(?:x\d+)?)(mm|ga)?$/.exec(word) ?? [];
+  if (!bore) return null;
+  if (unit === "ga") return `${bore}/70`;
+  if (bore.includes("x")) return bore;
+  if (!unit && !bore.includes(".") && !DOTLESS_CALIBRES.has(bore) && at > 0) return null;
+  return `${DOTLESS_CALIBRES.get(bore) ?? bore}x`;
+}
+
 /**
- * A reference with its calibre as rounds have it, for the search: "5.56mm M855" is the 5.56x45mm one,
- * "9mm PS" no 7.62x39mm PS, and "12ga slug" a 12/70. Only where that finds a round, and
- * nothing has the words as they are ("30mm mount").
+ * The round a reference names by its calibre, as the start of rounds' names and as words to search them
+ * by: "5.56mm M855" is the 5.56x45mm one, "9mm PS" no 7.62x39mm PS, and "12ga slug" a 12/70. Null when
+ * no round fits, or something else has the words as they are ("30mm mount").
  */
-function withRoundCalibre(index: CatalogIndex, normalized: string) {
+function roundNamed(index: CatalogIndex, normalized: string, typesOf: MatchOptions["typesOf"]) {
   const words = normalized.split(" ");
-  if (words.length < 2 || words.length > MAX_NUMBERS) return normalized;
-  const at = words.findIndex((word) => /^\d+(\.\d+)?(mm|ga)$/.test(word) || DOTLESS_CALIBRES.has(word));
-  if (at === -1) return normalized;
-  const bore = words[at].replace(/(mm|ga)$/, "");
-  const calibre = words[at].endsWith("ga") ? `${bore}/70` : `${DOTLESS_CALIBRES.get(bore) ?? bore}x`;
+  if (words.length < 2 || words.length > MAX_NUMBERS) return null;
+  const at = words.findIndex((word, position) => calibreStart(word, position));
+  if (at === -1) return null;
   const others = words.filter((_, other) => other !== at);
   const areWhole = others.map(wholeWordTest);
   const hasWhole = (text: string) => areWhole.every((test) => test(text));
   const has = (text: string) => others.every((word) => text.includes(word));
+  const named = (calibre: string) => ({ calibre, search: words.map((word, other) => (other === at ? calibre : word)).join(" ") });
+  // Grenades have theirs as it is written: "40mm VOG-25 grenade".
+  if (index.items.some((item) => textOf(item).startsWith(`${words[at]} `) && typesOf?.(item)?.includes("ammo") && hasWhole(textOf(item)))) return named(words[at]);
+  const calibre = calibreStart(words[at], at)!;
   const isCalibre = wholeWordTest(words[at]);
   const texts = index.items.map(textOf);
   const asWritten = texts.filter(isCalibre);
-  // Rounds' names start with it. "9mm magazine" fits too many parts to take one.
+  // "9mm magazine" fits too many parts to take one, so only rounds, whose names start with it.
   const rounds = texts.filter((text) => text.startsWith(calibre));
   // Whole words come first, whichever way the calibre is read.
   const isRound = !asWritten.some(hasWhole) && (rounds.some(hasWhole) || (!asWritten.some(has) && rounds.some(has)));
-  return isRound ? words.map((word, other) => (other === at ? calibre : word)).join(" ") : normalized;
+  return isRound ? named(calibre) : null;
+}
+
+/**
+ * A reference that nothing has as written, with its calibre in full: "UZI 9mm barrel" is "UZI 9x19
+ * barrel". When what it fits has several, as "9mm magazine" does, those items.
+ */
+function withFullCalibre(index: CatalogIndex, normalized: string): string | CatalogItem[] | null {
+  const words = normalized.split(" ");
+  if (words.length < 2 || words.length > MAX_NUMBERS) return null;
+  for (const [at, word] of words.entries()) {
+    const calibre = word.endsWith("mm") || DOTLESS_CALIBRES.has(word) ? calibreStart(word, at) : null;
+    if (!calibre) continue;
+    const others = words.filter((_, other) => other !== at);
+    const numbers = numbersIn(others.join(" "));
+    const calibres = new Set<string>();
+    const fits = index.items.filter((item) => {
+      const text = textOf(item);
+      const start = text.indexOf(calibre);
+      if (start === -1 || /[\d.]/.test(text[start - 1] ?? "") || !others.every((other) => text.includes(other)) || cutsNumber(text, numbers)) return false;
+      const [size] = /^\d*/.exec(text.slice(start + calibre.length))!;
+      if (size) calibres.add(calibre + size);
+      return Boolean(size);
+    });
+    if (calibres.size === 1) return words.map((other, position) => (position === at ? [...calibres][0] : other)).join(" ");
+    if (fits.length) return uniqueByName(fits);
+  }
+  return null;
 }
 
 const nameWordSets = new WeakMap<CatalogIndex, { item: CatalogItem; words: ReadonlySet<string> }[]>();

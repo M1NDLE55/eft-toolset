@@ -89,8 +89,10 @@ const MAX_RUN = 5;
 /** Longer references aren't weapon names, and matching them would only cost time. */
 const MAX_UNITS = 12;
 
+/** "Double-barrel" is one word of a shotgun's class: "MP-43 barrel" is its barrel. */
+const DOUBLE_BARREL = /double[\s-]+barrel/g;
 const wordsIn = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-const tokensIn = (text: string) => normalizeText(text).split(/[\s(),]+/).filter(Boolean);
+const tokensIn = (text: string) => normalizeText(text).replace(DOUBLE_BARREL, "doublebarrel").split(/[\s(),]+/).filter(Boolean);
 
 function addRuns(words: readonly string[], runs: Set<string>, phrases: Set<string>) {
   for (let start = 0; start < words.length; start++) {
@@ -182,7 +184,11 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
  * gun" is "9mm submachine gun", and no weapon of the "Knight's Armament Company".
  */
 export function spelledAsNames(reference: string) {
-  const words = SPELLINGS.reduce((text, [pattern, spelling]) => text.replace(pattern, spelling), reference.trim()).split(/\s+/);
+  return withoutArticle(SPELLINGS.reduce((text, [pattern, spelling]) => text.replace(pattern, spelling), reference));
+}
+
+export function withoutArticle(reference: string) {
+  const words = reference.trim().split(/\s+/);
   while (words.length > 1 && ARTICLES.has(normalizeText(words[0]))) words.shift();
   return words.join(" ");
 }

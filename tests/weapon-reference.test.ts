@@ -241,6 +241,10 @@ describe("weapons among other items", () => {
     "Zulu Nylon Gear M4 Reduced Signature Chest Rig (Ranger Green)": ["rig", "wearable"],
     "Wiley X SPEAR ballistic goggles (Black)": ["glasses", "wearable"],
     "OPSMEN Earmor M32 headset": ["headphones"],
+    "9x21mm BT gzh": ["ammo"],
+    "40mm VOG-25 grenade": ["ammo"],
+    "FN40GL Mk2 40mm grenade launcher": ["gun"],
+    "MP-43 12ga 750mm barrel": ["mods"],
   };
   const index = indexCatalog([
     ...WEAPONS.map(([name, shortName]) => entry(name, shortName)),
@@ -251,6 +255,10 @@ describe("weapons among other items", () => {
     entry("Wiley X SPEAR ballistic goggles (Black)", "Goggles"),
     entry("OPSMEN Earmor M32 headset", "M32"),
     entry("9x18mm PM PS gs PPO", "PS PPO"),
+    entry("9x21mm BT gzh", "BT"),
+    entry("40mm VOG-25 grenade", "VOG-25"),
+    entry("FN40GL Mk2 40mm grenade launcher", "FN40GL"),
+    entry("MP-43 12ga 750mm barrel", "MP-43 750mm"),
   ]);
   const match = (reference: string) => matchItemReference(index, reference, { typesOf: (item) => types[item.name] });
 
@@ -268,6 +276,16 @@ describe("weapons among other items", () => {
 
   it("offers the weapons of a calibre when none is of the class", () => {
     expect(match("6.8x51 SMG")).toEqual({ status: "none", suggestions: ["SIG MCX-SPEAR 6.8x51 assault rifle"] });
+  });
+
+  it("leaves a round to the search, and a part of a double-barrel shotgun", () => {
+    expect(match("9 mm BT")).toMatchObject({ status: "found", item: { name: "9x21mm BT gzh" } });
+    expect(match("9mm BT")).toMatchObject({ status: "found", item: { name: "9x21mm BT gzh" } });
+    expect(match("9mm PM")).toMatchObject({ status: "found", item: { name: "Makarov PM 9x18PM pistol" } });
+    expect(match("MP-43 barrel")).toMatchObject({ status: "found", item: { name: "MP-43 12ga 750mm barrel" } });
+    expect(match("MP-43 double barrel")).toMatchObject({ status: "ambiguous" });
+    expect(match("40mm grenade")).toMatchObject({ status: "found", item: { name: "40mm VOG-25 grenade" } });
+    expect(match("40mm grenade launcher")).toMatchObject({ status: "found", item: { name: "FN40GL Mk2 40mm grenade launcher" } });
   });
 
   it("finds an item however its calibre is written, and one whose name starts with an article", () => {
@@ -289,7 +307,7 @@ describe("rounds and parts by calibre and model number", () => {
   const index = indexCatalog(
     [
       "5.56x45mm M855", "5.56x45mm M856", "5.45x39mm BS gs", "7.62x39mm PS gzh", "9x21mm PS gzh", "12.7x55mm PS12", "12/70 lead slug", "20/70 Star slug",
-      "Howa 30mm ring scope mount", "M870 12ga 7-shell magazine", "Glock 9x19 17-round magazine", "UZI 9x19 20-round magazine", "AR-10 AWC PSR 7.62x51 muzzle brake", 'AK-74 "Saiga 545" 5.45x39 10-round magazine',
+      "Howa 30mm ring scope mount", "M870 12ga 7-shell magazine", "Glock 9x19 17-round magazine", "UZI 9x19 20-round magazine", "PM 9x18PM 8-round magazine", "HK G36 5.56x45 228mm barrel", "HK G36 5.56x45 318mm barrel", "UZI 9x19 409mm barrel", "UZI 9x19 barrel retaining nut", "Mk47 409mm barrel", "AR-10 AWC PSR 7.62x51 muzzle brake", 'AK-74 "Saiga 545" 5.45x39 10-round magazine',
       "M45A1 Novak Lomount rear sight", "M4A1 front sight with gas block", "HK G36 sight mount", "Aimpoint CompM4/PRO LRP mount", "VPO-209 wooden stock", "M870 SPS polymer stock",
     ].map(entry)
   );
@@ -315,8 +333,15 @@ describe("rounds and parts by calibre and model number", () => {
     for (const reference of references) expect(found(reference), reference).toBe(name);
   });
 
-  it("doesn't take one of a calibre's magazines", () => {
-    expect(found("9mm magazine")).toBe("none");
+  it("reads a part's calibre in full when only one fits, and asks when several do", () => {
+    for (const reference of ["UZI 9mm magazine", "UZI 9 mm magazine", "9mm 20-round magazine"]) expect(found(reference), reference).toBe("UZI 9x19 20-round magazine");
+    expect(found("G36 5.56 mm 228 mm barrel")).toBe("HK G36 5.56x45 228mm barrel");
+    expect(found("G36 5.56mm 228mm barrel")).toBe("HK G36 5.56x45 228mm barrel");
+    // Before: the Mk47's, with "9mm" in its "409mm".
+    expect(found("9mm 409mm barrel")).toBe("UZI 9x19 409mm barrel");
+    expect(found("UZI 9mm barrel")).toBe("UZI 9x19 409mm barrel");
+    // PM's are 9x18PM, the others 9x19.
+    expect(found("9mm magazine")).toBe("ambiguous");
   });
 
   it("doesn't find a model number inside a longer one", () => {
