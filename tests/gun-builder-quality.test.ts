@@ -254,6 +254,9 @@ describe("gun builder quality on real tarkov.dev data", () => {
     };
     // Before: the Glock 17, the first of the tied pistols.
     expect(await refused("9x19 pistol")).toMatch(/buyable under these price sources: .*Beretta M9A3 9x19 pistol/);
+    expect(await refused("9x19 pistol")).not.toContain("UZI PRO Pistol");
+    // Before: the UZI PRO SMG, the one with SMG in its name.
+    expect((await refused("9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("9x19 submachine gun"));
     // Before, "M 16" offered the SCAR-Ls (Mk 16) as well.
     expect((await refused("M 16")).replaceAll("M 16", "M16")).toBe(await refused("M16"));
   });
