@@ -58,6 +58,7 @@ const data: UndrawnMapPageData = {
   keylessLocks: 0,
   allLocksAreDoors: true,
   coverage: { has: ["raid details", "bosses", "extracts", "a transit", "a locked door"], missing: ["map drawing", "loot"] },
+  floorPlan: null,
   metadata: { title: "End of the Line" },
 };
 
@@ -99,6 +100,23 @@ describe("a map page with no drawing yet", () => {
     expect(html).toContain("Opens 1 locked door");
     // Zone ids are no place names, and nothing links to pages a map without a drawing doesn't have.
     expect(html).not.toContain("Upper");
+    expect(html).not.toMatch(/href="\/(briefing|keys)/);
+  });
+
+  it("shows the game's floor plan in place of the bare note, with what's missing and where it came from", async () => {
+    const { getUndrawnMap } = await import("@/app/lib/maps/undrawn");
+    const floorPlan = getUndrawnMap("end-of-the-line")!.floorPlan!;
+    const html = renderToStaticMarkup(<UndrawnMapPage data={{ ...data, floorPlan }} />);
+    expect(html).not.toContain("No drawn map yet.");
+    expect(html).toContain("Temporary floor plan. This is the in-game picture, not an interactive map");
+    expect(html).toContain(
+      "tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet, so nothing can be drawn or planned on it"
+    );
+    expect(html).toContain(`alt="${floorPlan.alt.replace(/'/g, "&#x27;")}"`);
+    expect(html).toContain("Game image by Battlestate Games, via the");
+    expect(html).toContain('href="https://escapefromtarkov.fandom.com/wiki/File:End_of_the_Line_Ingame_Map.png"');
+    // The picture comes before the lists, and still no briefing links.
+    expect(html.indexOf("Temporary floor plan")).toBeLessThan(html.indexOf("End of the Line extracts"));
     expect(html).not.toMatch(/href="\/(briefing|keys)/);
   });
 

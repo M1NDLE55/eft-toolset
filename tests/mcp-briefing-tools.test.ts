@@ -495,7 +495,7 @@ describe("a map with no drawing yet", () => {
     });
     expect(map.spawnZones).toBeUndefined();
     expect(map.note).toBe(
-      "End of the Line has no drawn map yet: tarkov.dev has published End of the Line's raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it."
+      "End of the Line has no drawn map yet: tarkov.dev has published End of the Line's raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it. Its page shows the game's own floor plan picture as a stopgap: rooms only, not an interactive map, so it gives no positions either."
     );
     // The extracts with who can use them and the item to hand over, and no position. An extract whose
     // data lists no requirement isn't said to be always open: nothing says so.

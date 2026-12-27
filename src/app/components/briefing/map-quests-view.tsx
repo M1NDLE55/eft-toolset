@@ -26,11 +26,13 @@ function QuestRow({
   mapKey,
   keyItems,
   done,
+  canBrief,
 }: {
   quest: MapQuest;
   mapKey: string;
   keyItems: MapQuestsData["keyItems"];
   done: boolean;
+  canBrief: boolean;
 }) {
   const keys = quest.keys.flatMap((id) => (keyItems[id] ? [{ id, ...keyItems[id] }] : []));
   return (
@@ -84,6 +86,7 @@ function QuestRow({
           </div>
         )}
       </div>
+      {canBrief && (
       <Link
         href={briefingStartPath(mapKey, quest.id)}
         rel="nofollow"
@@ -94,6 +97,7 @@ function QuestRow({
         <span className="sm:hidden">Raid</span>
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
+      )}
     </li>
   );
 }
@@ -103,11 +107,14 @@ export function MapQuestsView({
   map,
   quests,
   keyItems,
+  canBrief = true,
 }: {
   gameMode: GameMode;
   map: MapQuestsData["map"];
   quests: MapQuest[];
   keyItems: MapQuestsData["keyItems"];
+  /** False on a map with no drawing: a raid can't be briefed there, so rows don't offer one. */
+  canBrief?: boolean;
 }) {
   const { switching, current } = useServerModeSync(gameMode);
   const hydrated = useHydrated();
@@ -315,6 +322,7 @@ export function MapQuestsView({
                     mapKey={map.key}
                     keyItems={keyItems}
                     done={completedSet.has(quest.id)}
+                    canBrief={canBrief}
                   />
                 ))}
               </ul>

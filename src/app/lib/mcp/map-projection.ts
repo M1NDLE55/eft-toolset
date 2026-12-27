@@ -608,7 +608,11 @@ async function describeUndrawnMap(
     url: key.normalizedName ? `${context.origin}/item/${key.normalizedName}` : null,
   }));
   const wanted = new Set<Section>(sections ?? DEFAULT_SECTIONS);
-  const drawnNote = `${map.name} has no drawn map yet: ${undrawnMapCoverageText(map.name, undrawnMapCoverage(details))}. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it.`;
+  const drawnNote = `${map.name} has no drawn map yet: ${undrawnMapCoverageText(map.name, undrawnMapCoverage(details))}. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it.${
+    map.floorPlan
+      ? ` Its page shows the game's own floor plan picture as a stopgap: rooms only, not an interactive map, so it gives no positions either.`
+      : ""
+  }`;
   return {
     gameMode,
     key: map.key,

@@ -44,7 +44,8 @@ export function undrawnMapDescription(
   details: { players: string | null; raidDuration: number | null },
   bosses: readonly string[],
   extracts: readonly string[] = [],
-  missing: readonly string[] = []
+  missing: readonly string[] = [],
+  { floorPlan = false }: { floorPlan?: boolean } = {}
 ) {
   const facts = [
     details.players ? `${details.players} players` : null,
@@ -55,6 +56,8 @@ export function undrawnMapDescription(
     `${mapName} in Escape from Tarkov${facts.length ? `: ${facts.join(" and ")}` : ""}.` +
     (bosses.length ? ` Bosses: ${bosses.slice(0, 3).join(", ")}.` : "") +
     (extracts.length ? ` Extracts: ${list(extracts.slice(0, 4))}.` : "") +
-    ` No drawn map yet${gaps.length ? `, and no ${list(gaps, "or")} data yet` : ""}.`
+    (floorPlan
+      ? ` No interactive map yet: the page shows the in-game floor plan${gaps.length ? `, with no ${list(gaps, "or")} data yet` : ""}.`
+      : ` No drawn map yet${gaps.length ? `, and no ${list(gaps, "or")} data yet` : ""}.`)
   );
 }

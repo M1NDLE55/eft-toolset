@@ -8,7 +8,8 @@ import { isItemSlug } from "@/app/lib/item-links";
 import { ExtractList, TransitList } from "@/app/components/maps/map-guide";
 import { formatChance, isNamedBoss, type MapGuide, type MapKey } from "@/app/lib/seo/map";
 import { plural } from "@/app/lib/seo/format";
-import { undrawnMapCoverageText, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import { undrawnMapCoverageText, type FloorPlan, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import { FloorPlanFigure } from "@/app/components/maps/floor-plan";
 import type { MapBoss, MapTransit } from "@/app/lib/types/raidPlanner";
 
 /**
@@ -35,6 +36,8 @@ export interface UndrawnMapPageData {
   allLocksAreDoors: boolean;
   /** What tarkov.dev has and lacks for the map, for the note at the top. */
   coverage: UndrawnMapCoverage;
+  /** The game's floor plan picture, shown in place of a map while there is one. */
+  floorPlan: FloorPlan | null;
   metadata: Metadata;
 }
 
@@ -47,7 +50,7 @@ function escortText(boss: MapBoss) {
 }
 
 export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
-  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, coverage } = data;
+  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, coverage, floorPlan } = data;
   const lock = allLocksAreDoors ? "locked door" : "lock";
   const facts = [players ? `${players} players` : null, raidDuration ? `${raidDuration}-minute raids` : null].filter(Boolean);
   return (
@@ -72,13 +75,21 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
           meta={facts.length > 0 && <p>{facts.join(" · ")}</p>}
         />
 
-        <p className="flex items-start gap-2 border border-dashed border-line-2 p-4 text-sm text-ink-mid">
-          <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-          <span>
-            No drawn map yet. {undrawnMapCoverageText(name, coverage)}, so there is nothing to draw on or plan a route
-            over. This page lists what the data has.
-          </span>
-        </p>
+        {floorPlan ? (
+          <FloorPlanFigure
+            plan={floorPlan}
+            mapName={name}
+            detail={`${undrawnMapCoverageText(name, coverage)}, so nothing can be drawn or planned on it, and nothing below has a place on the picture.`}
+          />
+        ) : (
+          <p className="flex items-start gap-2 border border-dashed border-line-2 p-4 text-sm text-ink-mid">
+            <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+            <span>
+              No drawn map yet. {undrawnMapCoverageText(name, coverage)}, so there is nothing to draw on or plan a route
+              over. This page lists what the data has.
+            </span>
+          </p>
+        )}
 
         {accessKeys.length > 0 && (
           <section aria-labelledby="map-access" className="flex flex-col gap-2">

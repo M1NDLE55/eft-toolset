@@ -14,11 +14,53 @@ export interface UndrawnMap {
   name: string;
   /** Other names players use for it. */
   aliases: readonly string[];
+  /** The game's own floor plan picture, shown in place of a map until tarkov.dev draws one. */
+  floorPlan?: FloorPlan;
+}
+
+/**
+ * A stopgap picture of a map with no drawing: the in-game floor plan, copied once from the Escape from
+ * Tarkov Wiki and served from public/floor-plans as WebP. It says where rooms are, not where anything
+ * in the raid data is, so nothing is placed on it. It goes with its map's entry, so it disappears once
+ * the map has a drawing.
+ */
+export interface FloorPlan {
+  /** The picture shown in the page, small enough to load with it. */
+  preview: { src: string; width: number; height: number };
+  /** The full-size picture, loaded only when it's opened. */
+  full: { src: string; width: number; height: number };
+  /** The title printed on the picture. */
+  title: string;
+  alt: string;
+  /** The picture's file page on the wiki, for the credit. */
+  filePage: string;
+}
+
+/** The note shown with a floor plan, wherever it appears. */
+export const FLOOR_PLAN_DISCLAIMER =
+  "Temporary floor plan. This is the in-game picture, not an interactive map, and it may not show the whole map. We'll replace it when an interactive map is released.";
+
+/** Who made a floor plan and where we got it, as parts so the wiki can be a link. */
+export function floorPlanCredit(plan: FloorPlan) {
+  return { before: "Game image by Battlestate Games, via the ", link: { text: "Escape from Tarkov Wiki", href: plan.filePage }, after: "." };
 }
 
 const LISTED: readonly UndrawnMap[] = [
   // Season 2 (December 2026). tarkov.dev's id is 6abfb97d7cf98258c40ebf11, its nameId End_of_line.
-  { key: "end-of-the-line", name: "End of the Line", aliases: ["end of line", "eol"] },
+  {
+    key: "end-of-the-line",
+    name: "End of the Line",
+    aliases: ["end of line", "eol"],
+    // The in-game map, uploaded to the wiki on 26 December 2026; our copy is from the wiki's 1998 px full-size view.
+    floorPlan: {
+      preview: { src: "/floor-plans/end-of-the-line-1024.webp", width: 1024, height: 1024 },
+      full: { src: "/floor-plans/end-of-the-line.webp", width: 1998, height: 1998 },
+      title: "Research center floor plan",
+      alt:
+        "End of the Line's in-game floor plan, titled Research center floor plan (TerraGroup Labs, Node 3): numbered rooms colour-coded into seven areas, with a key in English and Russian, plus stairs, a lift, restrooms, storage, evacuation routes and a You are here pin. It marks no extracts, bosses or loot.",
+      filePage: "https://escapefromtarkov.fandom.com/wiki/File:End_of_the_Line_Ingame_Map.png",
+    },
+  },
 ];
 
 /** The undrawn maps; one leaves this list by itself once scripts/generate-maps-config.mjs adds its drawing. */
@@ -26,6 +68,15 @@ export const undrawnMaps: readonly UndrawnMap[] = LISTED.filter((map) => !getMap
 
 export function getUndrawnMap(key: string): UndrawnMap | undefined {
   return undrawnMaps.find((map) => map.key === key);
+}
+
+/** The undrawn maps with a floor plan to show: the ones Raid Briefing offers, picture only. */
+export const floorPlanMaps: readonly (UndrawnMap & { floorPlan: FloorPlan })[] = undrawnMaps.filter(
+  (map): map is UndrawnMap & { floorPlan: FloorPlan } => Boolean(map.floorPlan)
+);
+
+export function getFloorPlanMap(key: string) {
+  return floorPlanMaps.find((map) => map.key === key);
 }
 
 function plain(value: string) {

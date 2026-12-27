@@ -320,7 +320,16 @@ serves the images, and the page's HTML doesn't contain their URLs.
 - **`/briefing/map/<map>`** lists the quests with an objective on each map for the visitor's
   game mode, by trader, with the keys they need and links into Raid Briefing with a quest picked
   (`/briefing?map=<map>&quest=<id>`). A map with no quests still answers (the prerendered
-  `/briefing` links every map) but isn't indexed or listed in the sitemap.
+  `/briefing` links every map) but isn't indexed or listed in the sitemap. A map with no drawing
+  but a floor plan picture (End of the Line) answers too, with the picture and no links into a
+  briefing, and is left out of the sitemap.
+- **Floor plans.** A map tarkov.dev hasn't drawn can carry the game's own floor plan in its entry in
+  `src/app/lib/maps/undrawn.ts`: a 1024 px WebP shown in the page and a full-size one (1998 px for End of the
+  Line) loaded only when it's opened, both in `public/floor-plans`, with the alt text, the wiki file page for the
+  credit, and one shared note that it's temporary. `/maps/<map>`, Raid Briefing's map picker
+  (`/briefing?map=<map>`) and `/briefing/map/<map>` show it; nothing is placed on it, and MCP tools
+  still treat the map as undrawn. The entry leaves the list once the map has a drawing, and the
+  picture with it.
 - **`/flea-market/pve`** and **`/flea-market/seasonal`** always show the PVE or seasonal PVP
   price tables, with a button that switches the site to that mode
   (`src/app/flea-market/mode-flea-market-page.tsx`).

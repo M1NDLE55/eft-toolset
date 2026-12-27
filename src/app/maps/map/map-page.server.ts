@@ -52,7 +52,8 @@ async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> 
     details,
     bosses.filter(isNamedBoss).map((boss) => boss.name),
     extractNames,
-    coverage.missing
+    coverage.missing,
+    { floorPlan: Boolean(map.floorPlan) }
   );
   const url = `/maps/${map.key}`;
   return {
@@ -70,6 +71,7 @@ async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> 
     keylessLocks,
     allLocksAreDoors: details.locks.every((lock) => lock.lockType === "door"),
     coverage,
+    floorPlan: map.floorPlan ?? null,
     metadata: {
       title,
       description,

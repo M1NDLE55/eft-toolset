@@ -5,6 +5,7 @@ import { ArrowRight, Layers, Trash2 } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
 import { useRouter, useSearchParams } from "@/app/lib/navigation/hooks";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
+import { getFloorPlanMap } from "@/app/lib/maps/undrawn";
 import { MapThumbnail } from "@/app/components/maps/map-card";
 import { MapPicker } from "@/app/components/maps/map-picker";
 import { getDefaultLayers } from "@/app/lib/maps/layer-options";
@@ -26,6 +27,7 @@ import { focusRing } from "@/app/components/maps/ui";
 import { cn } from "@/lib/utils";
 import { KnightStrip } from "@/app/components/home/knight-strip";
 import { QuestPicker } from "./quest-picker";
+import { FloorPlanBriefing } from "./floor-plan-briefing";
 import { useSketchChoices } from "./sketch-picker";
 
 const step = "flex size-6 shrink-0 items-center justify-center border border-accent text-2xs font-bold text-accent-hi";
@@ -54,7 +56,7 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
   const hydrated = useHydrated();
   const [picked, setMapKey] = useState<string | null>(null);
   // From a map page's "Plan a raid": that map, picked. Read after hydration, as the page is prerendered.
-  const mapKey = picked ?? (hydrated && asked && getMapConfig(asked) ? asked : null);
+  const mapKey = picked ?? (hydrated && asked && (getMapConfig(asked) || getFloorPlanMap(asked)) ? asked : null);
   const { list: questList, summary } = useQuestSummary();
   const [chosenQuests, setQuests] = useState<string[] | null>(null);
   // From a quest's "Plan a raid with it": that quest, picked, if it has an objective on the map.
@@ -66,16 +68,18 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
   const [starting, setStarting] = useState(false);
   const draft = useDraft(RAID_DRAFT_SLOT);
   const config = mapKey ? getMapConfig(mapKey) : undefined;
+  // A map with no drawing, only the game's floor plan: shown as a picture, with no raid to start.
+  const floorPlanMap = mapKey && !config ? getFloorPlanMap(mapKey) : undefined;
   const draftConfig = draft ? getMapConfig(draft.mapKey) : undefined;
   const draftQuests = draft ? raidQuestIds(draft).length : 0;
   const inProgress = Boolean(draft && draftConfig && (draftQuests > 0 || hasMarks(draft)));
 
-  function pickMap(next: MapConfig) {
-    if (next.key !== mapKey) {
+  function pickMap(next: string) {
+    if (next !== mapKey) {
       setQuests([]);
       setSketch(null);
     }
-    setMapKey(next.key);
+    setMapKey(next);
     requestAnimationFrame(() => document.getElementById("raid-quests")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
@@ -169,6 +173,15 @@ export function BriefingHome({ children }: { children?: ReactNode }) {
           </StepHeading>
           <MapPicker selected={mapKey} available={summary?.byMap} onPick={pickMap} />
         </section>
+
+        {floorPlanMap && (
+          <section aria-labelledby="raid-quests" className="flex scroll-mt-20 flex-col gap-3">
+            <StepHeading number={2} id="raid-quests">
+              {floorPlanMap.name}: floor plan only
+            </StepHeading>
+            <FloorPlanBriefing map={floorPlanMap} available={summary?.byMap.get(floorPlanMap.key)} />
+          </section>
+        )}
 
         {config && (
           <section aria-labelledby="raid-quests" className="flex scroll-mt-20 flex-col gap-3">

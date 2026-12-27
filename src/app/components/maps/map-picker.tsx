@@ -3,8 +3,7 @@
 import Link from "@/app/lib/navigation/link";
 import { Check } from "lucide-react";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
-import { undrawnMaps } from "@/app/lib/maps/undrawn";
-import type { MapConfig } from "@/app/lib/maps/types";
+import { floorPlanMaps, undrawnMaps } from "@/app/lib/maps/undrawn";
 import { prefetchMap } from "@/app/lib/maps/prefetch";
 import { useQuestSummary } from "@/app/lib/quests/summary";
 import { plural } from "@/app/lib/seo/format";
@@ -17,10 +16,14 @@ import { MapCardBody, mapCardClass } from "./map-card";
 
 const gridClass = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,12em),1fr))] gap-3 text-xs";
 
+/**
+ * Raid Briefing's maps. A map with no drawing but a floor plan picture is offered too, marked as such:
+ * picking it shows the picture instead of a raid to start.
+ */
 export function MapPicker({ selected, available, onPick }: {
   selected: string | null;
   available?: ReadonlyMap<string, number>;
-  onPick: (config: MapConfig) => void;
+  onPick: (mapKey: string) => void;
 }) {
   const { gameMode } = useGameMode();
   return (
@@ -33,7 +36,7 @@ export function MapPicker({ selected, available, onPick }: {
             key={config.key}
             type="button"
             aria-pressed={active}
-            onClick={() => onPick(config)}
+            onClick={() => onPick(config.key)}
             onPointerEnter={() => prefetchMap(config, gameMode)}
             onFocus={() => prefetchMap(config, gameMode)}
             className={cn(mapCardClass, "border", active ? "border-accent ring-1 ring-accent" : "border-line-2 hover:border-accent")}
@@ -41,6 +44,25 @@ export function MapPicker({ selected, available, onPick }: {
             <MapCardBody config={config}>
               {available ? `${plural(count, "quest")} available` : plural(config.floors.length + 1, "level")}
             </MapCardBody>
+            {active && <Check className="absolute right-2 top-2 size-5 bg-accent p-0.5 text-on-accent" aria-hidden />}
+          </button>
+        );
+      })}
+      {floorPlanMaps.map((map) => {
+        const active = selected === map.key;
+        const count = available?.get(map.key) ?? 0;
+        return (
+          <button
+            key={map.key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onPick(map.key)}
+            className={cn(mapCardClass, "border", active ? "border-accent ring-1 ring-accent" : "border-dashed border-line-2 hover:border-accent")}
+          >
+            <span className="text-sm font-bold text-ink-strong">{map.name}</span>
+            <span className="text-2xs text-ink-muted">
+              Floor plan only{available ? ` · ${plural(count, "quest")} available` : ""}
+            </span>
             {active && <Check className="absolute right-2 top-2 size-5 bg-accent p-0.5 text-on-accent" aria-hidden />}
           </button>
         );
@@ -92,12 +114,14 @@ export function MapLinks({ plans }: { plans: readonly { mapKey: string }[] }) {
             </li>
           );
         })}
-        {/* Maps with raid data but no drawing yet: their page lists the data, and there's nothing to brief on. */}
+        {/* Maps with raid data but no drawing yet: their page lists the data (and the floor plan picture, if any), and there's nothing to draw on. */}
         {undrawnMaps.map((map) => (
           <li key={map.key} className="flex flex-col border border-line bg-panel">
             <Link href={`/maps/${map.key}`} className={mapCardClass}>
               <span className="text-sm font-bold text-ink-strong">{map.name}</span>
-              <span className="text-2xs text-ink-muted">No drawn map yet · bosses &amp; raid details</span>
+              <span className="text-2xs text-ink-muted">
+                {map.floorPlan ? "Floor plan picture · no interactive map yet" : "No drawn map yet · bosses & raid details"}
+              </span>
             </Link>
           </li>
         ))}

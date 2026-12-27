@@ -18,7 +18,11 @@ const FAQ = [
     answer:
       `All of them: ${mapConfigs.map((map) => map.name).join(", ")}.` +
       undrawnMaps
-        .map((map) => ` ${map.name} has no drawn map yet, so its page lists what tarkov.dev has published for it instead.`)
+        .map((map) =>
+          map.floorPlan
+            ? ` ${map.name} has no interactive map yet, so its page shows the game's floor plan picture and lists what tarkov.dev has published for it instead.`
+            : ` ${map.name} has no drawn map yet, so its page lists what tarkov.dev has published for it instead.`
+        )
         .join(""),
   },
   {

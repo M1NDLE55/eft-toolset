@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { mapPageKey } from "./maps";
+import { getFloorPlanMap } from "@/app/lib/maps/undrawn";
 import { questStates } from "@/app/lib/quests/availability";
 import { questGraph } from "@/app/lib/quests/graph";
 import { useQuestProgress } from "@/app/lib/quests/progress-store";
@@ -16,8 +17,9 @@ export function questSummary(list: QuestList, progress: QuestProgress) {
     if (state === "completed") completed++;
     if (state !== "available") continue;
     available++;
-    // A quest may list multiple variants of the same map, e.g. day and night Factory.
-    const pages = new Set(quest.maps.map((key) => list.maps[key]?.page ?? mapPageKey(key)));
+    // A quest may list multiple variants of the same map, e.g. day and night Factory. A map with only a
+    // floor plan counts under its own key, as Raid Briefing offers it.
+    const pages = new Set(quest.maps.map((key) => list.maps[key]?.page ?? mapPageKey(key) ?? (getFloorPlanMap(key) ? key : null)));
     for (const key of pages) if (key) byMap.set(key, (byMap.get(key) ?? 0) + 1);
   }
   return { completed, available, byMap };
