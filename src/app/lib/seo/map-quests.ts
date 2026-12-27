@@ -91,19 +91,31 @@ export function mapQuestsTitle(mapName: string) {
   return `Tarkov ${mapName} Quests: Every Task and the Keys You Need`;
 }
 
-export function mapQuestsDescription({ map, quests, keyItems }: MapQuestsData) {
-  if (quests.length === 0) return `No Escape from Tarkov quests have an objective on ${map.name} yet. Plan a raid there with the map and your own marks.`;
+/** How a map's quest page reads: drawn maps offer a briefing, a map with only a floor plan doesn't. */
+export interface MapQuestsCopyOptions {
+  /** False for a map with no drawing yet, whose page shows the game's floor plan instead. */
+  drawn?: boolean;
+}
+
+export function mapQuestsDescription({ map, quests, keyItems }: MapQuestsData, { drawn = true }: MapQuestsCopyOptions = {}) {
+  if (quests.length === 0) {
+    return drawn
+      ? `No Escape from Tarkov quests have an objective on ${map.name} yet. Plan a raid there with the map and your own marks.`
+      : `No Escape from Tarkov quests have an objective on ${map.name} yet. Its in-game floor plan is shown until there's an interactive map.`;
+  }
   const keys = Object.keys(keyItems).length;
   return (
     `All ${plural(quests.length, "Escape from Tarkov quest")} with objectives on ${map.name}, by trader and level` +
     (keys ? `, with the ${plural(keys, "key")} they need` : "") +
-    `. Pick yours and plan the raid: the map with objectives marked, each quest's steps and the items to bring.`
+    (drawn
+      ? `. Pick yours and plan the raid: the map with objectives marked, each quest's steps and the items to bring.`
+      : `, with the in-game floor plan until there's an interactive map.`)
   );
 }
 
 const list = (names: string[], max: number) => (names.length > max ? `${names.slice(0, max).join(", ")} and ${names.length - max} more` : names.join(", "));
 
-export function mapQuestsFaq({ map, quests, keyItems }: MapQuestsData): FaqEntry[] {
+export function mapQuestsFaq({ map, quests, keyItems }: MapQuestsData, { drawn = true }: MapQuestsCopyOptions = {}): FaqEntry[] {
   const entries: FaqEntry[] = [];
   if (quests.length === 0) return entries;
   const byTrader = new Map<string, number>();
@@ -134,9 +146,16 @@ export function mapQuestsFaq({ map, quests, keyItems }: MapQuestsData): FaqEntry
       answer: `${plural(kappa.length, "quest")}: ${list(kappa.map((quest) => quest.name), 12)}.`,
     });
   }
-  entries.push({
-    question: `How do I plan a ${map.name} raid around my quests?`,
-    answer: `Open Raid Briefing, pick ${map.name} and the quests you're doing there. You get the map with their objectives marked, a tab per quest with its steps, and the keys and items to bring with prices. It works for PVP, PVE and seasonal PVP, and you can share it live with your squad.`,
-  });
+  entries.push(
+    drawn
+      ? {
+          question: `How do I plan a ${map.name} raid around my quests?`,
+          answer: `Open Raid Briefing, pick ${map.name} and the quests you're doing there. You get the map with their objectives marked, a tab per quest with its steps, and the keys and items to bring with prices. It works for PVP, PVE and seasonal PVP, and you can share it live with your squad.`,
+        }
+      : {
+          question: `Can I brief a raid on ${map.name}?`,
+          answer: `Not yet. ${map.name} has no drawn map, so Raid Briefing can't mark objectives or draw routes on it. It shows the game's floor plan picture instead, until an interactive map is released. Each quest's page has its steps and keys.`,
+        }
+  );
   return entries;
 }

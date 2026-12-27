@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
+import type { FleaCurrency } from "@/app/lib/prices/flea-currency";
 import { changeSinceLastVisit, type PricePoint } from "@/app/lib/price-history";
-import { marketSeries, type MarketPoint } from "@/app/lib/prices/market-history";
+import { marketPointsIn, marketSeries, type MarketPoint } from "@/app/lib/prices/market-history";
 import { cn } from "@/lib/utils";
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -38,7 +39,7 @@ export const CHART_RANGES = [
 ] as const;
 export type ChartRange = (typeof CHART_RANGES)[number]["id"];
 
-/** The page's current prices, to end the line at. */
+/** The page's current prices, to end the line at: the flea's in the item's flea currency, the trader's in roubles. */
 export interface LiveMarketPrice {
   flea: number | null;
   trader: number | null;
@@ -51,8 +52,14 @@ const startDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sho
  * The line a chart draws for a range: the recorded points within it, ending at the live price when
  * the page has one newer than the last recording.
  */
-export function marketChartSeries(points: readonly MarketPoint[], rangeMs: number, now: number, live: LiveMarketPrice | null) {
-  const { basis, points: line } = marketSeries(points);
+export function marketChartSeries(
+  points: readonly MarketPoint[],
+  rangeMs: number,
+  now: number,
+  live: LiveMarketPrice | null,
+  currency: FleaCurrency = "RUB"
+) {
+  const { basis, points: line } = marketSeries(marketPointsIn(points, currency));
   const series = line.filter((point) => now - point.t <= rangeMs);
   const current = live ? (basis === "flea" ? live.flea : live.trader) : null;
   if (current !== null && current > 0 && (series.length === 0 || now - series[series.length - 1].t > 5 * 60_000)) series.push({ t: now, p: current });
@@ -60,11 +67,24 @@ export function marketChartSeries(points: readonly MarketPoint[], rangeMs: numbe
 }
 
 /** An item's market history: the lowest flea listing (or best trader sell) over the last day, week or month. */
-export function MarketHistoryChart({ points, live, now }: { points: readonly MarketPoint[]; live: LiveMarketPrice | null; now: number }) {
+export function MarketHistoryChart({
+  points,
+  currency = "RUB",
+  live,
+  now,
+}: {
+  points: readonly MarketPoint[];
+  /** The item's flea currency now: flea points in another are left out, and the flea line is drawn in it. */
+  currency?: FleaCurrency;
+  live: LiveMarketPrice | null;
+  now: number;
+}) {
   const [range, setRange] = useState<ChartRange>("7d");
   const [hover, setHover] = useState<number | null>(null);
   const rangeMs = CHART_RANGES.find((entry) => entry.id === range)!.ms;
-  const { basis, series } = marketChartSeries(points, rangeMs, now, live);
+  const { basis, series } = marketChartSeries(points, rangeMs, now, live, currency);
+  // The trader line is roubles; the flea line is in the flea's currency.
+  const money = (amount: number) => (basis === "flea" ? formatMoney(amount, currency) : Rubles.format(amount));
   const label = basis === "flea" ? "Lowest flea listing" : "Best trader sell";
 
   const controls = (
@@ -159,7 +179,7 @@ export function MarketHistoryChart({ points, live, now }: { points: readonly Mar
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full overflow-visible"
           role="img"
-          aria-label={`${label} from ${Rubles.format(first)} to ${Rubles.format(last)} since ${startDate.format(start)}, between ${Rubles.format(min)} and ${Rubles.format(max)}`}
+          aria-label={`${label} from ${money(first)} to ${money(last)} since ${startDate.format(start)}, between ${money(min)} and ${money(max)}`}
         >
           <path d={path} fill="none" stroke="var(--color-accent-hi)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
@@ -178,7 +198,7 @@ export function MarketHistoryChart({ points, live, now }: { points: readonly Mar
               )}
               style={{ left: `${x(hovered.t)}%` }}
             >
-              <span className="font-semibold tabular-nums text-ink-strong">{Rubles.format(hovered.p)}</span>{" "}
+              <span className="font-semibold tabular-nums text-ink-strong">{money(hovered.p)}</span>{" "}
               <span className="text-ink-muted">{hover === series.length - 1 && hovered.t === now ? "now" : pointTime.format(hovered.t)}</span>
             </div>
           </>
@@ -187,7 +207,7 @@ export function MarketHistoryChart({ points, live, now }: { points: readonly Mar
       <div className="flex justify-between text-3xs tabular-nums text-ink-low">
         <span>Since {startDate.format(start)}</span>
         <span>
-          {Rubles.format(min)} – {Rubles.format(max)}
+          {money(min)} – {money(max)}
         </span>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { notFound } from "@tanstack/react-router";
 import { getMapDetails } from "@/app/lib/api/tarkov-server";
 import { requireForRender } from "@/app/lib/api/server-render";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
-import { getUndrawnMap, type UndrawnMap } from "@/app/lib/maps/undrawn";
+import { getUndrawnMap, undrawnMapCoverage, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import { buildMapGuide, isNamedBoss, mapDescription, mapGuideFacts } from "@/app/lib/seo/map";
 import { mapPageTitle, undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
 import type { MapPageData } from "./map-page";
@@ -39,13 +39,22 @@ export async function loadMapPage(mapKey: string): Promise<MapPageData> {
   };
 }
 
-/** A map with no drawing yet: its facts and bosses, from the same PVP data. */
+/** A map with no drawing yet: its facts, bosses, extracts, transits and keys, from the same PVP data. */
 async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> {
   const details = await requireForRender("Map guide", () => getMapDetails("regular", map.key));
   if (!details) throw notFound();
-  const { bosses } = buildMapGuide(details);
-  const title = undrawnMapTitle(map.name);
-  const description = undrawnMapDescription(map.name, details, bosses.filter(isNamedBoss).map((boss) => boss.name));
+  const { bosses, extracts, keys, keylessLocks } = buildMapGuide(details);
+  const coverage = undrawnMapCoverage(details);
+  const extractNames = [...extracts.pmc, ...extracts.shared, ...extracts.scav].map((extract) => extract.name);
+  const title = undrawnMapTitle(map.name, { extracts: extractNames.length > 0 });
+  const description = undrawnMapDescription(
+    map.name,
+    details,
+    bosses.filter(isNamedBoss).map((boss) => boss.name),
+    extractNames,
+    coverage.missing,
+    { floorPlan: Boolean(map.floorPlan) }
+  );
   const url = `/maps/${map.key}`;
   return {
     kind: "undrawn",
@@ -56,6 +65,13 @@ async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> 
     accessKeys: details.accessKeys ?? [],
     wiki: details.wiki ?? null,
     bosses,
+    extracts,
+    transits: details.transits,
+    keys,
+    keylessLocks,
+    allLocksAreDoors: details.locks.every((lock) => lock.lockType === "door"),
+    coverage,
+    floorPlan: map.floorPlan ?? null,
     metadata: {
       title,
       description,

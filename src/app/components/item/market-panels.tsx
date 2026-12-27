@@ -179,12 +179,25 @@ export function GroupsPanel({ offerSetup = false }: { offerSetup?: boolean }) {
   );
 }
 
-function MoverList({ title, rows, limit, mode }: { title: string; rows: MarketRow[] | null; limit?: number; mode: "change" | "slot" }) {
+function MoverList({
+  title,
+  rows,
+  limit,
+  mode,
+  traderOnly = false,
+}: {
+  title: string;
+  rows: MarketRow[] | null;
+  limit?: number;
+  mode: "change" | "slot";
+  /** The mode's flea trades in another currency, so per-slot rows are trader prices only. */
+  traderOnly?: boolean;
+}) {
   return (
     <section className="flex min-w-0 flex-col gap-2 bg-panel p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
         <h3 className="text-xs font-bold uppercase tracking-widest text-ink-strong">{title}</h3>
-        <span className="text-2xs text-ink-muted">{mode === "slot" ? "Best offer" : "Flea · 48h"}</span>
+        <span className="text-2xs text-ink-muted">{mode === "slot" ? (traderOnly ? "Trader offer" : "Best offer") : "Flea · 48h"}</span>
       </div>
       {!rows ? (
         <Rows count={limit ?? 6} />
@@ -243,7 +256,7 @@ export function MarketBoardPanels({ highlights = false }: { highlights?: boolean
       <div className="grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-3">
         <MoverList title="Risers" rows={board?.risers ?? null} mode="change" limit={limit} />
         <MoverList title="Fallers" rows={board?.fallers ?? null} mode="change" limit={limit} />
-        <MoverList title="Best per slot" rows={board?.perSlot ?? null} mode="slot" limit={limit} />
+        <MoverList title="Best per slot" rows={board?.perSlot ?? null} mode="slot" limit={limit} traderOnly={Boolean(board?.foreignFlea)} />
       </div>
     </section>
   );

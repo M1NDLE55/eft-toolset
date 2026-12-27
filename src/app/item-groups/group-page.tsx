@@ -17,7 +17,7 @@ import { ItemSearch } from "@/app/components/global/search/item-search";
 import { customDecodeURI, customEncodeURI } from "@/app/lib/URIEncoding";
 import { useCatalog, useItemsInGroup } from "@/app/lib/cache/hooks";
 import type { CachedItem, CatalogItem } from "@/app/lib/cache/types";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import { bestSell } from "@/app/lib/item-price";
 import { useLibraryHydrated as useHydrated } from "@/app/lib/account-sync/account-session";
 import { recordPrices, usePriceHistories } from "@/app/lib/price-history";
@@ -50,6 +50,8 @@ interface Row {
   vendor: string | null;
   perSlot: number | null;
   multiSlot: boolean;
+  /** A flea listing in another currency, shown beside the trader price (which is then all price holds). */
+  flea: string | null;
 }
 
 function toRow(name: string, catalog: CatalogItem | undefined, data: CachedItem | undefined): Row {
@@ -63,6 +65,7 @@ function toRow(name: string, catalog: CatalogItem | undefined, data: CachedItem 
     vendor: best ? (best.flea ? "Flea" : best.vendor) : null,
     perSlot: best && data ? best.price / (data.width * data.height) : null,
     multiSlot: data ? data.width * data.height > 1 : false,
+    flea: data?.foreignFlea?.lowestListing != null ? formatMoney(data.foreignFlea.lowestListing, data.foreignFlea.currency) : null,
   };
 }
 
@@ -240,7 +243,8 @@ export function GroupPage() {
               {total > 0 && (
                 <>
                   {" · "}
-                  <span className="text-ink-title tabular-nums">{Rubles.format(total)}</span> best total
+                  <span className="text-ink-title tabular-nums">{Rubles.format(total)}</span>{" "}
+                  {rows.some((row) => row.data?.foreignFlea) ? "trader total" : "best total"}
                 </>
               )}
             </p>
@@ -315,6 +319,7 @@ export function GroupPage() {
                         <span className="text-ink-title sm:w-28 sm:text-right" title={row.vendor ?? undefined}>
                           {row.price !== null ? Rubles.format(row.price) : "No buyer"}
                           {row.vendor && <span className="ml-1 text-3xs uppercase text-ink-low">{row.vendor}</span>}
+                          {row.flea && <span className="ml-1.5 text-3xs text-ink-muted">Flea {row.flea}</span>}
                           <span className="ml-1.5">
                             <ChangeBadge points={history(row.name)} price={row.price} now={now} />
                           </span>

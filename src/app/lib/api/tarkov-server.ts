@@ -96,6 +96,15 @@ import { devTimeScale, refresher } from "./refresher";
 import { clearMapLookupCache, deriveMapLookup, forgetDerivedMapLookup, loadMapLookup, type MapCopies, type MapLookup } from "./map-lookup";
 import { readSnapshot } from "./tarkov-snapshot";
 import { dropPastSeasonFleaPrices } from "@/app/lib/prices/seasonal-market";
+import {
+  dropInconsistentFleaFields,
+  fleaCurrencyOf,
+  fleaRoubles,
+  fleaTermsOf,
+  type FleaCurrency,
+  type FleaTerms,
+  type ForeignFleaPrice,
+} from "@/app/lib/prices/flea-currency";
 import { isRecord, isShortString, MAX_OBJECTIVE_NODES, validateResourceData } from "./tarkov-validate";
 import { hasValidationStamp, validationStampOf } from "./validation-stamp";
 import { USER_AGENT } from "./user-agent";
@@ -435,6 +444,8 @@ export interface RawMap {
     id?: string;
     description?: string | null;
     conditions?: string | null;
+    /** The id of the map it leads to. */
+    map?: string | null;
     position?: RawPosition | null;
     outline?: { x: number; z: number }[] | null;
     top?: number | null;
@@ -493,6 +504,10 @@ interface ItemsData {
   fleaMarket?: {
     sellOfferFeeRate?: number | null;
     sellRequirementFeeRate?: number | null;
+    /** The player level the mode's flea market opens at. */
+    minPlayerLevel?: number | null;
+    /** The currencies the mode's flea market trades in; none listed means roubles (flea-currency.ts). */
+    allowedCurrencies?: unknown;
   };
 }
 
@@ -549,6 +564,8 @@ interface ItemsContext {
   nameById: Map<string, string>;
   translations: TranslationDictionary;
   fleaMarket?: ItemsData["fleaMarket"];
+  /** What the mode's flea prices are in, and the mode's trader rate for that currency. */
+  flea: FleaTerms;
   /** Item category id to its English name. */
   categoryNames: Map<string, string>;
 }
@@ -588,6 +605,7 @@ interface OfferContext {
   translations: TranslationDictionary;
   taskUnlock: (taskId: string | null | undefined) => TaskUnlock | null;
   bartersByReward?: Map<string, RawBarter[]>;
+  flea: FleaTerms;
 }
 
 interface MemoEntry {
@@ -946,6 +964,12 @@ function memo<T>(key: string, inputs: readonly unknown[], compute: () => T): T {
   return value;
 }
 
+/** The player level the mode's flea market opens at, from its data; null when the data has none. */
+export async function getFleaUnlockLevel(gameMode: GameMode): Promise<number | null> {
+  const level = finiteNumber((await loadItems(gameMode)).fleaMarket?.minPlayerLevel);
+  return level !== null && level >= 0 ? level : null;
+}
+
 export async function getItemCatalog(gameMode: GameMode): Promise<CatalogEntry[]> {
   return (await itemIndex(gameMode)).catalog;
 }
@@ -1062,6 +1086,11 @@ export interface PriceHighlights {
   keys: PriceHighlight[];
   /** Whether any item has a flea price: none, at a season's start, until tarkov.dev scans the new market. */
   fleaPriced: boolean;
+  /**
+   * What the mode's flea trades in. In another currency than roubles the rows are trader prices only
+   * (bestSell never weighs a flea price in it against traders); null when it can't be told.
+   */
+  fleaCurrency?: FleaCurrency | null;
 }
 
 const HIGHLIGHT_EXCLUDED_TYPES = new Set(["preset", "gun"]);
@@ -1108,6 +1137,7 @@ export async function getPriceHighlights(gameMode: GameMode, limit = 30): Promis
     fleaPriced: memo(`${gameMode}/flea-priced`, [itemContext], () =>
       itemContext.items.some((item) => finiteNumber(item.lastLowPrice) !== null || finiteNumber(item.avg24hPrice) !== null)
     ),
+    fleaCurrency: itemContext.flea.currency,
   };
 }
 
@@ -1159,10 +1189,12 @@ export async function getMarketBoard(gameMode: GameMode): Promise<MarketBoard> {
       }
     }
     const change = (row: MarketRow) => row.changeLast48hPercent ?? 0;
+    const currency = itemContext.flea.currency;
     return {
       risers: movers.filter((row) => change(row) > 0).sort((a, b) => change(b) - change(a)).slice(0, MARKET_ROWS),
       fallers: movers.filter((row) => change(row) < 0).sort((a, b) => change(a) - change(b)).slice(0, MARKET_ROWS),
       perSlot: sellers.sort((a, b) => b.perSlot - a.perSlot).slice(0, MARKET_ROWS),
+      ...(currency && currency !== "RUB" ? { foreignFlea: currency } : {}),
     };
   });
 }
@@ -1500,15 +1532,21 @@ export async function getMapDetails(gameMode: GameMode, mapKey: string): Promise
     (map) => map.normalizedName === mapKey
   );
   if (!raw) return null;
+  const translations = translationsEnvelope.data;
+  const allMaps = mapsEnvelope.data.maps ?? {};
   return projectMap(
     mapKey,
     raw,
-    translationsEnvelope.data,
+    translations,
     mapsEnvelope.data.lootContainers ?? {},
     mapsEnvelope.data.stationaryWeapons ?? {},
     nameById,
     byId,
-    mapsEnvelope.data.mobs ?? {}
+    mapsEnvelope.data.mobs ?? {},
+    (id) => {
+      const name = Object.hasOwn(allMaps, id) ? allMaps[id].name : undefined;
+      return name && Object.hasOwn(translations, name) ? translations[name] : undefined;
+    }
   );
 }
 
@@ -1546,6 +1584,7 @@ async function loadItems(gameMode: GameMode): Promise<ItemsContext> {
       nameById,
       translations,
       fleaMarket: itemsEnvelope.data.fleaMarket,
+      flea: fleaTermsOf(itemsEnvelope.data.fleaMarket?.allowedCurrencies, (id) => byId.get(id)),
       categoryNames,
     };
   });
@@ -1615,14 +1654,19 @@ function recordPriceFeedUse(gameMode: GameMode, feed: PriceFeed, stale: boolean)
   });
 }
 
-/** The items copy with the feed's prices in place of its own; items the feed doesn't list have none. */
+/**
+ * The items copy with the feed's prices in place of its own; items the feed doesn't list have none.
+ * The currencies the flea trades in come with the prices, so an older static copy (from before a
+ * season changed them) never labels them.
+ */
 function withFeedPrices(gameMode: GameMode, envelope: UpstreamEnvelope<ItemsData>, feed: PriceFeed): UpstreamEnvelope<ItemsData> {
   return memo(`${gameMode}/priced-items`, [envelope, feed], () => {
     const items: Dictionary<RawItem> = {};
     for (const [key, item] of Object.entries(envelope.data.items ?? {})) {
       items[key] = { ...item, ...((item.id && feed.prices.get(item.id)) || NO_PRICES) };
     }
-    return { data: { ...envelope.data, items } };
+    const fleaMarket = { ...envelope.data.fleaMarket, allowedCurrencies: feed.fleaCurrencies };
+    return { data: { ...envelope.data, items, fleaMarket } };
   });
 }
 
@@ -1699,6 +1743,7 @@ async function loadOfferContext(gameMode: GameMode, withBarters = false): Promis
       traderNames,
       itemById: items.byId,
       translations: items.translations,
+      flea: items.flea,
       taskUnlock: (id) => {
         if (!id) return null;
         let unlock = unlocks.get(id);
@@ -2192,7 +2237,13 @@ function pricedQuestItem(item: RawItem, items: ItemsContext, offers: OfferContex
   const sell = bestSell(cached);
   return {
     ...base,
-    buy: buy ? { price: buy.priceRUB, vendor: buy.vendor.name } : null,
+    buy: buy
+      ? {
+          price: buy.priceRUB,
+          vendor: buy.vendor.name,
+          ...(buy.currency && buy.price !== undefined ? { foreign: { amount: buy.price, currency: buy.currency } } : {}),
+        }
+      : null,
     sell: sell ? { price: sell.price, vendor: sell.vendor } : null,
   };
 }
@@ -2930,12 +2981,16 @@ async function fetchResource(
 
 /**
  * The one place the items file comes in, from tarkov.dev (for the price feed too) or the deployment
- * snapshot: seasonal flea prices from before the current season are blanked here, so the feed, the
- * market history and every read agree (seasonal-market.ts).
+ * snapshot: seasonal flea prices from before the current season, and flea fields that can't be from
+ * the mode's own market, are blanked here, so the feed, the market history and every read agree
+ * (seasonal-market.ts, flea-currency.ts).
  */
 function dropPastSeasonPrices(gameMode: GameMode, resource: Resource, value: Record<string, unknown>) {
   if (resource !== "items" || !isRecord(value.data) || !isRecord(value.data.items)) return;
-  dropPastSeasonFleaPrices(gameMode, Object.values(value.data.items) as RawItem[]);
+  const items = Object.values(value.data.items) as RawItem[];
+  dropPastSeasonFleaPrices(gameMode, items);
+  const fleaMarket = isRecord(value.data.fleaMarket) ? value.data.fleaMarket : undefined;
+  dropInconsistentFleaFields(fleaCurrencyOf(fleaMarket?.allowedCurrencies), items);
 }
 
 function httpDate(value: string | null): number | null {
@@ -2992,8 +3047,11 @@ function projectCachedItem(
   fleaMarket?: ItemsData["fleaMarket"]
 ): CachedItem {
   const { translations, traderNames } = context;
-  const fleaBuyPrice = fleaAveragePrice(item);
-  const fleaSellPrice = isFleaBanned(item) ? null : finiteNumber(item.lastLowPrice);
+  const terms = context.flea;
+  const roubleFlea = terms.currency === "RUB";
+  const foreign = terms.currency === "RUB" ? null : terms.currency;
+  const fleaBuyPrice = fleaAveragePrice(item, terms);
+  const fleaSellPrice = fleaListing(item, terms);
   const canUseFlea = fleaSellPrice !== null;
   const buyFor = traderOffersOf(item, context).map(
     (offer): CachedVendorPrice => ({
@@ -3006,9 +3064,16 @@ function projectCachedItem(
   );
   const sellFor = projectTraderPrices(item.sellToTrader, traderNames);
   if (canUseFlea && fleaBuyPrice !== null) {
-    buyFor.push({ vendor: { name: "Flea Market" }, priceRUB: fleaBuyPrice });
+    if (roubleFlea) buyFor.push({ vendor: { name: "Flea Market" }, priceRUB: fleaBuyPrice });
+    else if (foreign !== null && terms.rubPerUnit !== null) {
+      // A buy costs the currency the flea trades in; bought from the mode's own traders, this many roubles.
+      buyFor.push({ vendor: { name: "Flea Market" }, priceRUB: fleaRoubles(fleaBuyPrice, terms)!, price: fleaBuyPrice, currency: foreign });
+    }
   }
-  if (canUseFlea && fleaSellPrice !== null) {
+  // A flea sale in another currency is never set against trader roubles: what the currency is worth
+  // to a seller isn't in the data (traders don't buy it back), so it stays out of the sell offers and
+  // bestSell, and pages show it beside them (foreignFlea).
+  if (canUseFlea && fleaSellPrice !== null && roubleFlea) {
     sellFor.push({ vendor: { name: "Flea Market" }, priceRUB: fleaSellPrice });
   }
   return {
@@ -3018,8 +3083,9 @@ function projectCachedItem(
     shortName: translateNullable(item.shortName, translations),
     gridImageLink: safeAssetUrl(item.gridImageLink),
     wikiLink: safeHttpsUrl(item.wikiLink),
-    fleaMarketFee:
-      finiteNumber(item.fleaMarketFee) ?? calculateFleaMarketFee(item, fleaMarket),
+    // The fee formula sets the listing against the item's rouble base price; for a listing in another
+    // currency the game's conversion isn't in the data, so no fee is given.
+    fleaMarketFee: roubleFlea ? (finiteNumber(item.fleaMarketFee) ?? calculateFleaMarketFee(item, fleaMarket)) : null,
     width: positiveFiniteNumber(item.width) ?? 1,
     height: positiveFiniteNumber(item.height) ?? 1,
     changeLast48hPercent: finiteNumber(item.changeLast48hPercent),
@@ -3028,6 +3094,16 @@ function projectCachedItem(
     usedInTasks,
     fleaBanned: isFleaBanned(item),
     fleaMinLevel: finiteNumber(item.minLevelForFlea),
+    ...(foreign !== null
+      ? {
+          foreignFlea: {
+            currency: foreign,
+            lowestListing: fleaSellPrice,
+            avg24h: canUseFlea ? finiteNumber(item.avg24hPrice) : null,
+            rubPerUnit: terms.rubPerUnit,
+          },
+        }
+      : {}),
     ...(item.properties?.propertiesType === "ItemPropertiesWeapon"
       ? {
           weapon: {
@@ -3236,7 +3312,7 @@ function projectBuildItem(item: RawItem, context: OfferContext): BuildItemData {
     gridImageLink: safeAssetUrl(item.gridImageLink),
     weight: finiteNumber(item.weight) ?? 0,
     ...traderDetails(item, context),
-    fleaPriceRUB: fleaAveragePrice(item),
+    ...fleaCost(item, context),
     ergonomics: finiteNumber(properties?.ergonomics) ?? 0,
     recoilModifier: isWeapon ? 0 : finiteNumber(properties?.recoilModifier) ?? 0,
     recoilVertical: isWeapon ? finiteNumber(properties?.recoilVertical) : null,
@@ -3337,7 +3413,7 @@ function barterOffersOf(item: RawItem, context: OfferContext, withInputs = false
             name: (required && translate(required.name, context.translations)) || entry.item,
             count: finiteNumber(entry.count) ?? 0,
             traderOffers: required ? ownTraderOffers(required, context).sort((a, b) => a.priceRUB - b.priceRUB) : [],
-            fleaPriceRUB: required ? fleaAveragePrice(required) : null,
+            ...(required ? fleaCost(required, context) : { fleaPriceRUB: null }),
           },
         ];
       });
@@ -3388,7 +3464,7 @@ function projectAmmoItem(item: RawItem, context: OfferContext): AmmoItemData {
     initialSpeed: finiteNumber(properties?.initialSpeed),
     recoilModifier: finiteNumber(properties?.recoilModifier) ?? 0,
     accuracyModifier: finiteNumber(properties?.accuracyModifier) ?? 0,
-    fleaPriceRUB: fleaAveragePrice(item),
+    ...fleaCost(item, context),
     ...gunBuilderExtras(item, context),
   };
 }
@@ -3402,7 +3478,7 @@ function projectPickItem(item: RawItem, context: OfferContext): PickItemData {
     gridImageLink: safeAssetUrl(item.gridImageLink),
     weight: finiteNumber(item.weight) ?? 0,
     ...traderDetails(item, context),
-    fleaPriceRUB: fleaAveragePrice(item),
+    ...fleaCost(item, context),
     ergonomics: finiteNumber(item.properties?.ergonomics) ?? 0,
     recoilModifier: finiteNumber(item.properties?.recoilModifier) ?? 0,
     conflictingItemIds: item.conflictingItems ?? [],
@@ -3447,10 +3523,31 @@ function isFleaBanned(item: RawItem) {
   return Boolean(item.types?.includes("noFlea"));
 }
 
-/** The 24-hour flea average (or the lowest listing without one); null when the item can't be traded there. */
-function fleaAveragePrice(item: RawItem) {
-  if (isFleaBanned(item)) return null;
+/**
+ * The 24-hour flea average (or the lowest listing without one), in the currency the mode's flea
+ * trades in; null when the item can't be traded there or the currency isn't known.
+ */
+function fleaAveragePrice(item: RawItem, terms: FleaTerms) {
+  if (isFleaBanned(item) || terms.currency === null) return null;
   return finiteNumber(item.avg24hPrice) ?? finiteNumber(item.lastLowPrice);
+}
+
+/** The lowest flea listing, in the flea's currency; null when the item can't be traded there or the currency isn't known. */
+function fleaListing(item: RawItem, terms: FleaTerms) {
+  return isFleaBanned(item) || terms.currency === null ? null : finiteNumber(item.lastLowPrice);
+}
+
+/**
+ * The gun builder's and barters' flea price: fleaPriceRUB in roubles, converted at the mode's trader
+ * rate when the flea trades in another currency (null without a rate), and fleaForeign, the price
+ * in that currency, for the pages and tools to show.
+ */
+function fleaCost(item: RawItem, context: OfferContext): { fleaPriceRUB: number | null; fleaForeign?: ForeignFleaPrice } {
+  const terms = context.flea;
+  const price = fleaAveragePrice(item, terms);
+  const fleaPriceRUB = fleaRoubles(price, terms);
+  if (price === null || fleaPriceRUB === null || terms.currency === "RUB" || terms.currency === null || terms.rubPerUnit === null) return { fleaPriceRUB };
+  return { fleaPriceRUB, fleaForeign: { amount: price, currency: terms.currency, rubPerUnit: terms.rubPerUnit } };
 }
 
 /** A trader offer's loyalty level, 1 to 10, or null when tarkov.dev gives none or an odd value. */
@@ -3469,7 +3566,9 @@ function projectMap(
   stationaryWeaponById: Dictionary<RawNamedEntity>,
   itemNames: Map<string, string>,
   itemById: Map<string, RawItem>,
-  mobs: Record<string, unknown>
+  mobs: Record<string, unknown>,
+  /** A map's English name by its id, when tarkov.dev has one. */
+  mapNameOf: (id: string) => string | undefined
 ): MapDetails {
   const spawns: MapSpawn[] = [];
   for (const spawn of raw.spawns ?? []) {
@@ -3509,7 +3608,7 @@ function projectMap(
           outline: extract.outline ?? [],
           top: finiteNumber(extract.top),
           bottom: finiteNumber(extract.bottom),
-          transferItem: projectTransferItem(extract.transferItem, itemNames),
+          transferItem: projectTransferItem(extract.transferItem, itemNames, itemById),
         },
       ];
     }),
@@ -3518,7 +3617,7 @@ function projectMap(
       return [
         {
           id: transit.id,
-          description: translate(transit.description, translations) || "Transit",
+          description: transitName(transit, translations, mapNameOf),
           position: transit.position,
           outline: transit.outline ?? [],
           top: finiteNumber(transit.top),
@@ -3607,11 +3706,34 @@ function projectSwitchLinks(mapSwitch: { activatedBy?: unknown; activates?: unkn
 
 function projectTransferItem(
   value: { item?: unknown; count?: unknown } | null | undefined,
-  itemNames: Map<string, string>
+  itemNames: Map<string, string>,
+  itemById: Map<string, RawItem>
 ) {
   if (!value || typeof value.item !== "string") return null;
   const count = finiteNumber(value.count);
-  return { name: itemNames.get(value.item) ?? value.item, count: count ?? 1 };
+  return {
+    name: itemNames.get(value.item) ?? value.item,
+    count: count ?? 1,
+    normalizedName: itemById.get(value.item)?.normalizedName ?? null,
+  };
+}
+
+/**
+ * A transit's English name. tarkov.dev sometimes lists a new transit before translating it, its code
+ * coming back as itself (Woods' "tr_woods_eol_01_DESC"); then it is named after the map it leads to,
+ * as translated transits are ("Transit to End of the Line").
+ */
+function transitName(
+  transit: NonNullable<RawMap["transits"]>[number],
+  translations: TranslationDictionary,
+  mapNameOf: (id: string) => string | undefined
+) {
+  const code = transit.description;
+  const translated = code && Object.hasOwn(translations, code) ? translations[code] : undefined;
+  if (translated && translated !== code) return translated;
+  const destination = typeof transit.map === "string" ? mapNameOf(transit.map) : undefined;
+  if (destination) return `Transit to ${destination}`;
+  return code || "Transit";
 }
 
 const MAX_BOSS_LOCATIONS = 20;
@@ -3883,7 +4005,7 @@ async function getPriceFeed(gameMode: GameMode): Promise<PriceFeedWire> {
   const entry = resourceCache.get(key)!;
   const copy = operationContext.getStore()?.used.get(key);
   const current = entry.value === envelope;
-  const rows = memo(`${gameMode}/price-rows`, [envelope], () => projectPriceRows(Object.values(envelope.data.items ?? {})));
+  const rows = memo(`${gameMode}/price-rows`, [envelope], () => projectPriceRows(Object.values(envelope.data.items ?? {}), envelope.data.fleaMarket?.allowedCurrencies));
   const fetchedAt = copy?.fetchedAt ?? entry.fetchedAt;
   return {
     format: PRICE_FEED_FORMAT,
@@ -3932,7 +4054,7 @@ export async function fetchPriceRows(gameMode: GameMode, validators?: Validators
     date: fetched.date,
     etag: fetched.etag ?? null,
     lastModified: fetched.lastModified ?? null,
-    rows: projectPriceRows(Object.values(envelope.data.items ?? {})),
+    rows: projectPriceRows(Object.values(envelope.data.items ?? {}), envelope.data.fleaMarket?.allowedCurrencies),
   };
 }
 

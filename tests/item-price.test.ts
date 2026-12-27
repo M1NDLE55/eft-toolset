@@ -23,13 +23,13 @@ describe("flea prices", () => {
   it("separates the lowest listing from the 24-hour average", () => {
     expect(
       fleaPrices({ buyFor: [offer("Flea Market", 102_539)], sellFor: [offer("Flea Market", 60_000)] })
-    ).toEqual({ lowestListing: 60_000, avg24h: 102_539 });
+    ).toEqual({ lowestListing: 60_000, avg24h: 102_539, currency: "RUB" });
   });
 
   it("has no separate average when the buy price fell back to the lowest listing", () => {
     expect(
       fleaPrices({ buyFor: [offer("Flea Market", 60_000)], sellFor: [offer("Flea Market", 60_000)] })
-    ).toEqual({ lowestListing: 60_000, avg24h: null });
+    ).toEqual({ lowestListing: 60_000, avg24h: null, currency: "RUB" });
   });
 
   it("is null for items that cannot be traded on the flea", () => {

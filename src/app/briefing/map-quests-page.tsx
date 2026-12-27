@@ -17,10 +17,15 @@ import {
 } from "@/app/lib/seo/map-quests";
 import { plural } from "@/app/lib/seo/format";
 import { MapQuestsView } from "@/app/components/briefing/map-quests-view";
+import { FloorPlanFigure } from "@/app/components/maps/floor-plan";
+import { floorPlanBriefingNote } from "@/app/components/briefing/floor-plan-briefing";
+import type { FloorPlan } from "@/app/lib/maps/undrawn";
 
 export interface MapQuestsPageData extends MapQuestsData {
   gameMode: GameMode;
   hasKeys?: boolean;
+  /** Set for a map with no drawing yet: its page shows the game's floor plan, and offers no briefing. */
+  floorPlan?: FloorPlan;
   metadata: Metadata;
 }
 
@@ -33,8 +38,9 @@ const navChip = `${chip} inline-flex items-center gap-1.5 bg-panel text-3xs font
  * searching for a map's quests want, and a way from there into Raid Briefing with those quests.
  */
 export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
-  const { map, quests, keyItems, otherMaps, gameMode, hasKeys = true } = data;
-  const faq = mapQuestsFaq(data);
+  const { map, quests, keyItems, otherMaps, gameMode, hasKeys = true, floorPlan } = data;
+  const drawn = !floorPlan;
+  const faq = mapQuestsFaq(data, { drawn });
   const traderCount = new Set(quests.map((quest) => quest.trader ?? "Other")).size;
   const keyCount = Object.keys(keyItems).length;
 
@@ -67,6 +73,7 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
             )
           }
           actions={
+            drawn && (
             <Button asChild size="lg">
               <Link href={briefingStartPath(map.key)}>
                 <Radar aria-hidden />
@@ -74,9 +81,17 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
                 <ArrowRight aria-hidden />
               </Link>
             </Button>
+            )
           }
           intro={
-            quests.length > 0 && (
+            quests.length > 0 &&
+            (floorPlan ? (
+              <>
+                Every Escape from Tarkov quest with an objective on {map.name}, by trader, with the keys it needs.
+                There&apos;s no drawn map of {map.name} yet, so objectives can&apos;t be marked on one: the game&apos;s
+                floor plan is below instead. <ServerQuestModeNote rendered={gameMode} />
+              </>
+            ) : (
               <>
                 Every Escape from Tarkov quest with an objective on {map.name}, searchable by trader, Kappa requirement
                 and key. Start a raid briefing to see the{" "}
@@ -86,7 +101,7 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
                 with objectives marked, each quest&apos;s steps, and everything to bring.{" "}
                 <ServerQuestModeNote rendered={gameMode} />
               </>
-            )
+            ))
           }
         >
           <nav aria-label={`${map.name} links`} className="flex flex-wrap gap-1.5">
@@ -107,16 +122,24 @@ export function MapQuestsPage({ data }: { data: MapQuestsPageData }) {
           </nav>
         </PageHeader>
 
+        {floorPlan && <FloorPlanFigure plan={floorPlan} mapName={map.name} detail={floorPlanBriefingNote(map.name)} />}
+
         {quests.length === 0 ? (
           <p className="border border-dashed border-line-2 p-6 text-center text-sm text-ink-muted">
-            No quests have an objective on {map.name} yet. You can still{" "}
-            <Link href={briefingStartPath(map.key)} className={link}>
-              brief a raid there
-            </Link>{" "}
-            with the map and your own marks.
+            No quests have an objective on {map.name} yet.
+            {drawn && (
+              <>
+                {" "}
+                You can still{" "}
+                <Link href={briefingStartPath(map.key)} className={link}>
+                  brief a raid there
+                </Link>{" "}
+                with the map and your own marks.
+              </>
+            )}
           </p>
         ) : (
-          <MapQuestsView gameMode={gameMode} map={map} quests={quests} keyItems={keyItems} />
+          <MapQuestsView gameMode={gameMode} map={map} quests={quests} keyItems={keyItems} canBrief={drawn} />
         )}
 
         {faq.length > 0 && (

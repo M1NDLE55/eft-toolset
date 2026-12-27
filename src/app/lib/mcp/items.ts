@@ -352,6 +352,9 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         noBuyer: rows.filter((row) => !row.bestSell).map((row) => row.name),
         rows,
         ...(rows.some((row) => row.wikiNotes) ? { wikiNotesNote: WIKI_NOTES_NOTE } : {}),
+        ...(rows.some((row) => row.fleaSale)
+          ? { fleaNote: "This mode's flea market doesn't trade in roubles, so totals use trader sell prices; each row's fleaSale has its flea price." }
+          : {}),
         ...(fuzzy.length ? { fuzzyMatches: fuzzy } : {}),
         ...(unresolved.length ? { unresolved, unmatched } : {}),
         ...(skipped ? { unmatchedNote: `Some names were not checked for typos: ${SKIPPED_NOTE}.` } : {}),

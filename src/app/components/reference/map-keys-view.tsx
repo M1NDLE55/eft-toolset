@@ -5,7 +5,7 @@ import Link from "@/app/lib/navigation/link";
 import type { MapKeyRow, MapKeys } from "@/app/lib/reference/keys";
 import type { GameMode } from "@/components/game-mode/mode";
 import { useServerModeSync } from "@/components/game-mode/use-server-mode-sync";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import { plural } from "@/app/lib/seo/format";
 import { cn } from "@/lib/utils";
 import {
@@ -21,6 +21,10 @@ import {
   nextSort,
   type SortState,
 } from "./guide-primitives";
+
+/** A key's buy price as the page shows it: a flea price in its own currency, else roubles. */
+const buyText = (key: Pick<MapKeyRow, "buyPrice" | "buyForeign">) =>
+  key.buyPrice === null ? "-" : key.buyForeign ? formatMoney(key.buyForeign.amount, key.buyForeign.currency) : Rubles.format(key.buyPrice);
 
 type KeySortKey = "buy" | "sell" | "locks" | "tasks" | "name";
 
@@ -163,7 +167,7 @@ export function MapKeysView({
         {topKey?.buyPrice != null && (
           <span className="min-w-0 basis-full truncate">
             Priciest: <span className="text-ink-strong">{topKey.name}</span>{" "}
-            <span className="tabular-nums text-ink-soft">{Rubles.format(topKey.buyPrice)}</span>
+            <span className="tabular-nums text-ink-soft">{buyText(topKey)}</span>
           </span>
         )}
       </p>
@@ -200,7 +204,7 @@ export function MapKeysView({
                 linkClassName="underline-offset-2 hover:underline"
               />
               <span className="text-xs tabular-nums text-ink-muted">
-                {topKey.buyPrice !== null ? Rubles.format(topKey.buyPrice) : "-"}
+                {buyText(topKey)}
                 {topKey.buySource ? ` · ${topKey.buySource === "Flea Market" ? "Flea" : topKey.buySource}` : ""}
               </span>
             </div>
@@ -259,7 +263,7 @@ export function MapKeysView({
                     </div>
                     <div className="shrink-0 text-right tabular-nums">
                       <span className="block text-sm font-semibold text-ink-strong">
-                        {key.buyPrice === null ? "-" : Rubles.format(key.buyPrice)}
+                        {buyText(key)}
                       </span>
                       <span className="block text-xs text-ink-muted">{sourceLabel(key.buySource)}</span>
                     </div>
@@ -305,7 +309,7 @@ export function MapKeysView({
                     <td className="px-2 py-2 text-right align-top tabular-nums text-ink-soft whitespace-nowrap">{key.locks}</td>
                     <td className="px-2 py-2 text-right align-top whitespace-nowrap">
                       <span className="block font-medium tabular-nums text-ink-strong">
-                        {key.buyPrice === null ? "-" : Rubles.format(key.buyPrice)}
+                        {buyText(key)}
                       </span>
                       <span className="block text-3xs text-ink-muted">{sourceLabel(key.buySource)}</span>
                     </td>

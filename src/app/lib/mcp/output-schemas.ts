@@ -51,10 +51,14 @@ const neededByYou = object({
   progressKnown: bool,
   note: text,
 }).optional();
+const fleaCurrency = z.enum(["EUR", "USD"]);
 const priceReasons = {
   noSellReason: text.optional(),
   noBuyReason: text.optional(),
   flea,
+  fleaSale: object({ currency: fleaCurrency, lowestListing: maybeNum, avg24h: maybeNum, note: text })
+    .optional()
+    .describe("Modes whose flea trades in another currency: flea prices in it, kept out of bestSell and sellTo."),
   sizeNote: text.optional(),
 };
 const offer = object({
@@ -72,6 +76,10 @@ const offer = object({
     .optional()
     .describe("The task that unlocks the offer."),
   preset: text.optional().describe("The trader sells the weapon only as this preset, which priceRUB is for."),
+  currency: fleaCurrency.optional().describe("A flea offer in another currency: price and avg24h are in it."),
+  price: num.optional(),
+  avg24h: maybeNum.optional(),
+  rubPerUnit: num.optional().describe("Roubles the mode's traders sell one unit of currency for; priceRUB uses it."),
 });
 const cheapestBuy = offer
   .nullable()
@@ -194,6 +202,9 @@ const build = {
 
 const position = { x: maybeNum, z: maybeNum, y: maybeNum.optional(), level: text };
 const named = (extra: z.ZodRawShape = {}) => list(object({ name: maybeText, ...position, ...extra })).optional();
+/** On a map with no drawing (drawnMap false), extracts, transits and locks come without a position. */
+const maybePlaced = { x: maybeNum.optional(), z: maybeNum.optional(), y: maybeNum.optional(), level: text.optional() };
+const maybeNamed = (extra: z.ZodRawShape = {}) => list(object({ name: maybeText, ...maybePlaced, ...extra })).optional();
 
 const matchedBy = z.enum(["id", "slug", "name", "shortName", "search", "fuzzy"]);
 
@@ -435,7 +446,7 @@ export const compareBuildsOutput = result({
 });
 
 export const listMapsOutput = result({
-  maps: list(object({ key: text, name: text, levels: list(text), url: text, drawnMap: bool.optional().describe("false: raid details and bosses only.") })),
+  maps: list(object({ key: text, name: text, levels: list(text), url: text, drawnMap: bool.optional().describe("false: no drawing yet, so no levels or positions, and no plans.") })),
 });
 
 export const getMapDetailsOutput = result({
@@ -446,7 +457,7 @@ export const getMapDetailsOutput = result({
   players: maybeText,
   raidDurationMinutes: maybeNum,
   levels: list(text),
-  drawnMap: bool.optional().describe("false: no drawn map yet, so no extracts, levels or places, and no plans."),
+  drawnMap: bool.optional().describe("false: no drawn map yet, so no levels, places or positions, and no plans; note says what tarkov.dev lacks."),
   accessKeys: list(object({ name: text, url: maybeText })).optional().describe("Keys needed to enter the map."),
   wiki: text.optional(),
   compass: object({
@@ -455,7 +466,7 @@ export const getMapDetailsOutput = result({
     spawnSides: list(text),
   }).optional(),
   layers: list(object({ group: text, options: list(object({ id: text, label: text, count: num })) })),
-  extracts: named({
+  extracts: maybeNamed({
     faction: text,
     availability: z.enum(["always", "chance", "conditional"]).optional().describe("For PMCs."),
     requires: list(text).optional(),
@@ -463,7 +474,7 @@ export const getMapDetailsOutput = result({
     requiresItem: text.optional().describe("Item handed over to extract."),
     switches: list(text).optional().describe("Switches named after the extract; what each does is in switches."),
   }),
-  transits: named(),
+  transits: maybeNamed(),
   bosses: list(
     object({ name: text, spawnChance: num, locations: list(object({ name: text, chance: num })), namedEscorts: list(text).optional() })
   ).optional(),
@@ -480,7 +491,7 @@ export const getMapDetailsOutput = result({
   spawns: list(object({ kind: text, zone: maybeText, ...position })).optional(),
   nextSpawnOffset: maybeNum.optional(),
   lockTotal: num.optional(),
-  locks: list(object({ type: text, key: maybeText, keyUrl: maybeText, needsPower: bool, ...position })).optional(),
+  locks: list(object({ type: text, key: maybeText, keyUrl: maybeText, needsPower: bool, ...maybePlaced })).optional(),
   nextLockOffset: maybeNum.optional(),
   hazards: named({ count: num.optional() }),
   switches: named({

@@ -1,3 +1,5 @@
+import { list } from "./map";
+
 /** Names and copy shared by page metadata, navigation and structured data. */
 
 export const SITE_NAME = "EFT Toolset";
@@ -29,22 +31,33 @@ export function mapPageTitle(mapName: string) {
 }
 
 /** A map with no drawing yet: what its page does have. */
-export function undrawnMapTitle(mapName: string) {
-  return `Tarkov ${mapName}: Bosses, Players & Raid Time`;
+export function undrawnMapTitle(mapName: string, { extracts }: { extracts: boolean }) {
+  return extracts ? `Tarkov ${mapName}: Extracts, Bosses & Raid Time` : `Tarkov ${mapName}: Bosses, Players & Raid Time`;
 }
 
+/**
+ * The search description of a map with no drawing yet. missing is what tarkov.dev hasn't published
+ * for it beyond the drawing ("loot"), from undrawnMapCoverage.
+ */
 export function undrawnMapDescription(
   mapName: string,
   details: { players: string | null; raidDuration: number | null },
-  bosses: readonly string[]
+  bosses: readonly string[],
+  extracts: readonly string[] = [],
+  missing: readonly string[] = [],
+  { floorPlan = false }: { floorPlan?: boolean } = {}
 ) {
   const facts = [
     details.players ? `${details.players} players` : null,
     details.raidDuration ? `${details.raidDuration}-minute raids` : null,
   ].filter(Boolean);
+  const gaps = missing.filter((entry) => entry !== "map drawing");
   return (
     `${mapName} in Escape from Tarkov${facts.length ? `: ${facts.join(" and ")}` : ""}.` +
     (bosses.length ? ` Bosses: ${bosses.slice(0, 3).join(", ")}.` : "") +
-    " No drawn map yet, so its extracts and spawns aren't shown."
+    (extracts.length ? ` Extracts: ${list(extracts.slice(0, 4))}.` : "") +
+    (floorPlan
+      ? ` No interactive map yet: the page shows the in-game floor plan${gaps.length ? `, with no ${list(gaps, "or")} data yet` : ""}.`
+      : ` No drawn map yet${gaps.length ? `, and no ${list(gaps, "or")} data yet` : ""}.`)
   );
 }

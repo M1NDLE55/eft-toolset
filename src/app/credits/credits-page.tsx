@@ -2,6 +2,7 @@ import type { Metadata } from "@/app/lib/seo/metadata";
 import type { ReactNode } from "react";
 
 import { mapConfigs } from "@/app/lib/maps/maps-config";
+import { floorPlanMaps } from "@/app/lib/maps/undrawn";
 import { CC_BY_NC_SA_4, SVG_MAP_SOURCE } from "@/app/components/maps/map-chrome";
 import wikiSnapshot from "../../../data/wiki/manifest.json";
 import { ReferenceDocument } from "@/app/components/global/reference-document";
@@ -144,11 +145,22 @@ const sections: { id: string; heading: string; category: string; licence: string
     category: "Game IP",
     licence: "Unofficial Fan Site",
     content: (
-      <p>
-        Escape from Tarkov, its names, images, and game data belong to{" "}
-        <External href="https://www.battlestategames.com/">Battlestate Games</External>. EFT Toolset is an unofficial
-        fan site and isn&apos;t affiliated with or endorsed by them.
-      </p>
+      <>
+        <p>
+          Escape from Tarkov, its names, images, and game data belong to{" "}
+          <External href="https://www.battlestategames.com/">Battlestate Games</External>. EFT Toolset is an unofficial
+          fan site and isn&apos;t affiliated with or endorsed by them.
+        </p>
+        {floorPlanMaps.map((map) => (
+          <p key={map.key}>
+            {map.name} has no interactive map yet, so its map page and Raid Briefing show the game&apos;s own floor plan
+            of it, a picture by Battlestate Games. We got it from its{" "}
+            <External href={map.floorPlan.filePage}>file page on the Escape from Tarkov Wiki</External> and serve a
+            resized WebP copy ourselves, credited beside it. It&apos;s temporary, and goes once an interactive map is
+            released.
+          </p>
+        ))}
+      </>
     ),
   },
   {

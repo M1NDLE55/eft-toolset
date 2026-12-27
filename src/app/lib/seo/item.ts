@@ -1,7 +1,7 @@
 import type { ComposedItem } from "@/app/lib/cache/types";
 import { FLEA_MARKET, bestSell } from "@/app/lib/item-price";
 import { summarizeNeeds } from "@/app/lib/item-needs";
-import { formatRoubles, plural } from "./format";
+import { formatAmount, formatRoubles, plural } from "./format";
 
 export interface FaqEntry {
   question: string;
@@ -72,8 +72,13 @@ export function itemPageDescription(item: ComposedItem, quests: ItemQuestUses | 
     if (trader) sentences.push([`${trader.vendor.name} pays ${formatRoubles(trader.priceRUB)}.`]);
   } else if (best) {
     sentences.push([`${item.name} sells for ${formatRoubles(best.price)} to ${best.vendor} in Tarkov.`]);
-  } else {
+  } else if (item.foreignFlea?.lowestListing == null) {
     sentences.push([category ? `${item.name} is a Tarkov ${category.toLowerCase()} item.` : `${item.name} in Escape from Tarkov.`]);
+  }
+  // A flea in another currency stands beside the trader price, not against it.
+  const foreign = item.foreignFlea;
+  if (foreign && foreign.lowestListing !== null) {
+    sentences.push([`${best ? "Its" : `${item.name}'s`} lowest flea listing is ${formatAmount(foreign.lowestListing, foreign.currency)}.`]);
   }
   const named = quests?.needed.filter((quest) => quest.count > 0) ?? [];
   // "(found in raid)" only when every one of them must be; else how many of them.
@@ -92,7 +97,7 @@ export function itemPageDescription(item: ComposedItem, quests: ItemQuestUses | 
   if (quests && quests.keys.length > 0) sentences.push([`Key for ${names(quests.keys.map((quest) => quest.name), 1)}.`, `Key for ${plural(quests.keys.length, "quest")}.`]);
   if (item.key && item.key.maps.length > 0) sentences.push([`Opens locks on ${names(item.key.maps.map((map) => map.name), 2)}.`]);
   const seller = cheapestTrader(item);
-  const onFlea = item.buyFor.some((offer) => offer.vendor.name === FLEA_MARKET);
+  const onFlea = item.buyFor.some((offer) => offer.vendor.name === FLEA_MARKET) || item.foreignFlea?.lowestListing != null;
   if (seller) sentences.push([`${seller.vendor.name} sells it${seller.minTraderLevel ? ` at LL${seller.minTraderLevel}` : ""}.`]);
   else if (!onFlea) sentences.push([item.fleaBanned ? "No trader sells it and it can't be traded on the flea market." : "No trader sells it."]);
   if (!best) sentences.push([`Takes ${pricedSize(item).width}×${pricedSize(item).height} slots.`]);
@@ -117,9 +122,9 @@ function names(list: string[], max = 3) {
 }
 
 /** Prices move all day: "about 21,000 ₽" says enough in prose. */
-function about(value: number) {
+function about(value: number, currency: "RUB" | "EUR" | "USD" = "RUB") {
   const step = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, value))) - 1);
-  return formatRoubles(Math.round(value / step) * step);
+  return formatAmount(Math.round(value / step) * step, currency);
 }
 
 /** The cheapest trader offer, with the loyalty level and task it needs. */
@@ -154,15 +159,19 @@ export function itemSummary(item: ComposedItem, quests: ItemQuestUses | null = n
     const task = trader.taskUnlock ? `, once you complete ${trader.taskUnlock.name}` : "";
     get.push(`${trader.vendor.name} sells it${level} for ${about(trader.priceRUB)}${task}.`);
   }
-  const flea = item.buyFor.find((offer) => offer.vendor.name === FLEA_MARKET);
-  if (flea) get.push(`On the flea market it costs about ${about(flea.priceRUB)}${item.fleaMinLevel ? `, from player level ${item.fleaMinLevel}` : ""}.`);
+  const foreign = item.foreignFlea;
+  const fleaOffer = item.buyFor.find((offer) => offer.vendor.name === FLEA_MARKET);
+  // In a flea that trades in another currency, its price in that currency.
+  const flea = foreign ? (foreign.avg24h ?? foreign.lowestListing) : (fleaOffer?.priceRUB ?? null);
+  const fleaCurrency = foreign?.currency ?? "RUB";
+  if (flea !== null) get.push(`On the flea market it costs about ${about(flea, fleaCurrency)}${item.fleaMinLevel ? `, from player level ${item.fleaMinLevel}` : ""}.`);
   else if (item.fleaBanned) get.push("It can't be traded on the flea market.");
   const barters = item.bartersGiving?.length ?? 0;
   const crafts = item.craftsGiving?.length ?? 0;
   if (barters + crafts > 0) {
     const ways = [barters ? plural(barters, "barter") : null, crafts ? plural(crafts, "craft") : null].filter(Boolean).join(" and ");
-    get.push(`${trader || flea ? "It also comes from" : "It comes from raids and from"} ${ways}.`);
-  } else if (!trader && !flea) get.push("No trader sells it: it comes from raids.");
+    get.push(`${trader || flea !== null ? "It also comes from" : "It comes from raids and from"} ${ways}.`);
+  } else if (!trader && flea === null) get.push("No trader sells it: it comes from raids.");
   paragraphs.push(get.join(" "));
 
   const best = bestSell(item);
@@ -173,6 +182,11 @@ export function itemSummary(item: ComposedItem, quests: ItemQuestUses | null = n
       best.flea
         ? `It sells for about ${about(best.price)} on the flea market after the fee${perSlot}${bestTraderSell(item) ? `, or ${about(bestTraderSell(item)!.priceRUB)} to ${bestTraderSell(item)!.vendor.name}` : ""}.`
         : `It sells for about ${about(best.price)} to ${best.vendor}${perSlot}.`
+    );
+  }
+  if (foreign && foreign.lowestListing !== null) {
+    paragraphs.push(
+      `Its lowest flea listing is about ${about(foreign.lowestListing, foreign.currency)}: this flea market trades in ${foreign.currency === "EUR" ? "euros" : "dollars"}, so it isn't compared with trader prices in roubles.`
     );
   }
 

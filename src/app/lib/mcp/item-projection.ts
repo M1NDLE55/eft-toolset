@@ -9,7 +9,8 @@ import type {
   ItemUses,
 } from "@/app/lib/cache/types";
 import type { BarterOffer, TaskUnlock } from "@/app/lib/types/gunBuilder";
-import { FLEA_MARKET, LOOT_ONLY, NO_FLEA_PRICE, bestSell, fleaPrices } from "@/app/lib/item-price";
+import { FLEA_MARKET, LOOT_ONLY, NO_FLEA_PRICE, bestSell, fleaPrices, foreignFleaNote } from "@/app/lib/item-price";
+import { fleaRoubles, type ForeignCurrency } from "@/app/lib/prices/flea-currency";
 import { summarizeNeeds, taskNeed } from "@/app/lib/item-needs";
 import { questStates } from "@/app/lib/quests/availability";
 import { questGraph } from "@/app/lib/quests/graph";
@@ -182,6 +183,11 @@ type ProjectedOffer = {
   taskUnlock?: TaskUnlock;
   preset?: string;
   avg24hRUB?: number | null;
+  /** A flea offer in a mode whose flea trades in another currency: its price there, and the rate. */
+  currency?: ForeignCurrency;
+  price?: number;
+  avg24h?: number | null;
+  rubPerUnit?: number;
 };
 
 /**
@@ -199,6 +205,20 @@ function buyOffers(item: CachedItem): ProjectedOffer[] {
         ...(offer.minTraderLevel ? { loyaltyLevel: offer.minTraderLevel } : {}),
         ...(offer.taskUnlock ? { taskUnlock: offer.taskUnlock } : {}),
         ...(offer.preset ? { preset: offer.preset } : {}),
+      };
+    }
+    const foreign = item.foreignFlea;
+    if (foreign) {
+      // Only in buyFor when the mode's traders sell the currency; priceRUB converts at their rate.
+      const native = flea ?? { lowestListing: offer.price ?? 0, avg24h: null };
+      return {
+        vendor: FLEA_MARKET,
+        priceRUB: fleaRoubles(native.lowestListing, foreign) ?? Math.round(offer.priceRUB),
+        basis: flea ? PRICE_BASIS.fleaListing : PRICE_BASIS.fleaAverage,
+        currency: foreign.currency,
+        price: native.lowestListing,
+        avg24h: native.avg24h,
+        ...(foreign.rubPerUnit !== null ? { rubPerUnit: foreign.rubPerUnit } : {}),
       };
     }
     if (!flea) {
@@ -229,7 +249,29 @@ export const FLEA_STATUS = {
 
 function fleaStatus(item: CachedItem) {
   if (item.fleaBanned) return FLEA_STATUS.banned;
-  return item.sellFor.some((offer) => offer.vendor.name === FLEA_MARKET) ? FLEA_STATUS.listed : FLEA_STATUS.noListings;
+  const listed = item.foreignFlea
+    ? item.foreignFlea.lowestListing !== null
+    : item.sellFor.some((offer) => offer.vendor.name === FLEA_MARKET);
+  return listed ? FLEA_STATUS.listed : FLEA_STATUS.noListings;
+}
+
+type ForeignFleaSale = { currency: ForeignCurrency; lowestListing: number | null; avg24h: number | null; note: string };
+
+/**
+ * In a mode whose flea trades in another currency, the flea price in that currency. It isn't in
+ * sellTo or bestSell: what a sale nets in roubles is not in the data, so there is no verdict.
+ */
+function foreignFleaSale(item: CachedItem): { fleaSale?: ForeignFleaSale } {
+  const foreign = item.foreignFlea;
+  if (!foreign) return {};
+  return {
+    fleaSale: {
+      currency: foreign.currency,
+      lowestListing: foreign.lowestListing,
+      avg24h: foreign.avg24h,
+      note: `${foreignFleaNote(foreign.currency)} bestSell and sellTo are trader prices only.`,
+    },
+  };
 }
 
 function weaponNote(item: CachedItem) {
@@ -260,7 +302,8 @@ export function priceSummary(item: CachedItem) {
           perSlotRUB: item.weapon ? null : Math.round(best.price / slots),
         }
       : null,
-    ...(best ? {} : { noSellReason: `No trader buys it and ${noFlea}.` }),
+    ...(best ? {} : { noSellReason: item.foreignFlea ? "No trader buys it." : `No trader buys it and ${noFlea}.` }),
+    ...foreignFleaSale(item),
     cheapestBuy,
     ...(cheapestBuy ? {} : { noBuyReason: `No trader sells it for roubles and ${noFlea}.${banned ? ` ${LOOT_ONLY}` : ""}` }),
     flea: { status, minPlayerLevel: banned ? null : (item.fleaMinLevel ?? null) },

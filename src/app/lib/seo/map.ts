@@ -90,9 +90,10 @@ export function formatChance(chance: number) {
   return `${Math.round(chance * 100)}%`;
 }
 
-function list(names: string[]) {
+/** "a, b and c", or "a, b or c". */
+export function list(names: readonly string[], conjunction: "and" | "or" = "and") {
   if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return `${names.slice(0, -1).join(", ")} ${conjunction} ${names.at(-1)}`;
 }
 
 /** The map facts the guide and its FAQ quote, apart from what buildMapGuide collects. */

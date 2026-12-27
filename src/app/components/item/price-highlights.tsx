@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { ItemRundownLink } from "@/app/components/item/rundown/rundown-link";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { SEASON_FLEA_PENDING } from "@/app/lib/prices/seasonal-market";
+import { CURRENCY_NAME } from "@/app/lib/item-price";
 
 type TableTab = "all" | "perSlot" | "price" | "keys";
 
@@ -28,6 +29,7 @@ function HighlightTable({
   aside,
   hidden = false,
   filtered,
+  traderOnly,
 }: {
   id: string;
   title: string;
@@ -38,6 +40,8 @@ function HighlightTable({
   hidden?: boolean;
   /** Whether the visitor's filter is narrowing the rows. */
   filtered: boolean;
+  /** The mode's flea trades in another currency, so the rows are trader prices only. */
+  traderOnly: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const clipped = !expanded && rows.length > PHONE_ROWS;
@@ -70,10 +74,10 @@ function HighlightTable({
                   Item
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-bold">
-                  {primary === "perSlot" ? "Per slot" : "Best sell"}
+                  {primary === "perSlot" ? "Per slot" : traderOnly ? "Trader sell" : "Best sell"}
                 </th>
                 <th scope="col" className="hidden px-3 py-2 text-right font-bold sm:table-cell">
-                  {primary === "perSlot" ? "Total & size" : "Where to sell"}
+                  {primary === "perSlot" ? "Total & size" : traderOnly ? "Trader" : "Where to sell"}
                 </th>
               </tr>
             </thead>
@@ -157,16 +161,27 @@ function fleaPending(gameMode: GameMode, highlights: PriceHighlights) {
   return gameMode === "pvp-season" && highlights.fleaPriced === false;
 }
 
+/** What the tables say when they hold trader prices only: before the season's first scan, or with a flea in another currency. */
+function tableNotice(gameMode: GameMode, highlights: PriceHighlights) {
+  if (fleaPending(gameMode, highlights)) return `${SEASON_FLEA_PENDING} Until then, these tables show trader prices.`;
+  const currency = highlights.fleaCurrency;
+  if (currency && currency !== "RUB") {
+    return `${MODE_LABEL[gameMode]} flea prices are in ${CURRENCY_NAME[currency]}, which aren't compared with trader prices in roubles, so these tables rank what traders pay. Each item's page has its flea price.`;
+  }
+  return undefined;
+}
+
 /** Server-rendered price tables for the cookie's game mode, refreshed when the visitor switches mode. */
 export function PriceHighlightTables({ gameMode, highlights }: { gameMode: GameMode; highlights: PriceHighlights }) {
   const { switching, current } = useServerModeSync(gameMode);
   const pending = fleaPending(gameMode, highlights);
+  const notice = tableNotice(gameMode, highlights);
   return (
     <Tables
       highlights={highlights}
       busy={switching}
-      note={liveModeNote(switching, current, gameMode, pending ? { noun: "trader prices", live: false } : {})}
-      notice={pending ? SEASON_FLEA_PENDING : undefined}
+      note={liveModeNote(switching, current, gameMode, pending ? { noun: "trader prices", live: false } : notice ? { noun: "trader prices" } : {})}
+      notice={notice}
     />
   );
 }
@@ -174,12 +189,13 @@ export function PriceHighlightTables({ gameMode, highlights }: { gameMode: GameM
 /** Price tables for one game mode, whatever mode the visitor has selected. */
 export function FixedModePriceTables({ gameMode, highlights }: { gameMode: GameMode; highlights: PriceHighlights }) {
   const pending = fleaPending(gameMode, highlights);
+  const notice = tableNotice(gameMode, highlights);
   return (
     <Tables
       highlights={highlights}
       busy={false}
-      note={pending ? `${MODE_LABEL[gameMode]} trader prices` : `Live ${MODE_LABEL[gameMode]} prices`}
-      notice={pending ? SEASON_FLEA_PENDING : undefined}
+      note={pending ? `${MODE_LABEL[gameMode]} trader prices` : `Live ${MODE_LABEL[gameMode]} ${notice ? "trader prices" : "prices"}`}
+      notice={notice}
     />
   );
 }
@@ -193,6 +209,7 @@ const TABS: { id: TableTab; label: string }[] = [
 
 function Tables({ highlights, busy, note, notice }: { highlights: PriceHighlights; busy: boolean; note: string; notice?: string }) {
   const [tab, setTab] = useState<TableTab>("all");
+  const traderOnly = highlights.fleaCurrency !== undefined && highlights.fleaCurrency !== "RUB";
   const [filter, setFilter] = useState("");
   const deferredFilter = useDeferredValue(filter);
   const phrase = deferredFilter.trim().toLowerCase();
@@ -241,25 +258,27 @@ function Tables({ highlights, busy, note, notice }: { highlights: PriceHighlight
           />
           <span className="text-3xs font-bold uppercase tracking-widest text-ink-muted">{note}</span>
         </div>
-        {notice && <p className="text-xs text-ink-muted">{notice} Until then, these tables show trader prices.</p>}
+        {notice && <p className="text-xs text-ink-muted">{notice}</p>}
       </div>
 
       <HighlightTable
         id="best-per-slot"
         title="Most valuable loot per slot"
-        description="What to fill your backpack with: the best sell price divided by the inventory slots the item takes."
+        description={`What to fill your backpack with: the best ${traderOnly ? "trader " : ""}sell price divided by the inventory slots the item takes.`}
         rows={matches.byPerSlot}
         primary="perSlot"
         filtered={phrase !== ""}
+        traderOnly={traderOnly}
         hidden={tab !== "all" && tab !== "perSlot"}
       />
       <HighlightTable
         id="most-expensive"
         title="Most expensive items"
-        description="The highest-priced items on the flea market and at traders right now."
+        description={traderOnly ? "The items traders pay most for right now." : "The highest-priced items on the flea market and at traders right now."}
         rows={matches.byPrice}
         primary="price"
         filtered={phrase !== ""}
+        traderOnly={traderOnly}
         hidden={tab !== "all" && tab !== "price"}
       />
       <HighlightTable
@@ -269,6 +288,7 @@ function Tables({ highlights, busy, note, notice }: { highlights: PriceHighlight
         rows={matches.keys}
         primary="price"
         filtered={phrase !== ""}
+        traderOnly={traderOnly}
         hidden={tab !== "all" && tab !== "keys"}
         aside={
           <Link

@@ -3,7 +3,7 @@ import type { ComposedItem } from "@/app/lib/cache/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { itemLabel, itemPageDescription, itemPageTitle, itemSummary } from "@/app/lib/seo/item";
 import { buildMapGuide, isNamedBoss, mapDescription, mapFaq, mapIntro } from "@/app/lib/seo/map";
-import { undrawnMapDescription } from "@/app/lib/seo/site-copy";
+import { undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
 import { formatRoubles, plural } from "@/app/lib/seo/format";
 
 function item(overrides: Partial<ComposedItem> = {}): ComposedItem {
@@ -232,12 +232,20 @@ describe("map SEO copy", () => {
   });
 
   it("describes a map with no drawing by what its data has", () => {
-    expect(undrawnMapDescription("End of the Line", { players: "4-8", raidDuration: 40 }, ["Povodyr"])).toBe(
-      "End of the Line in Escape from Tarkov: 4-8 players and 40-minute raids. Bosses: Povodyr. No drawn map yet, so its extracts and spawns aren't shown."
+    expect(undrawnMapDescription("End of the Line", { players: "4-8", raidDuration: 40 }, ["Povodyr"], [], ["map drawing", "extracts", "loot"])).toBe(
+      "End of the Line in Escape from Tarkov: 4-8 players and 40-minute raids. Bosses: Povodyr. No drawn map yet, and no extracts or loot data yet."
     );
     expect(undrawnMapDescription("End of the Line", { players: null, raidDuration: null }, [])).toBe(
-      "End of the Line in Escape from Tarkov. No drawn map yet, so its extracts and spawns aren't shown."
+      "End of the Line in Escape from Tarkov. No drawn map yet."
     );
+    // With its extracts out, only the drawing and the loot are missing.
+    expect(
+      undrawnMapDescription("End of the Line", { players: "4-8", raidDuration: 40 }, ["Povodyr"], ["Povodyr's Path", "Flooded Basement"], ["map drawing", "loot"])
+    ).toBe(
+      "End of the Line in Escape from Tarkov: 4-8 players and 40-minute raids. Bosses: Povodyr. Extracts: Povodyr's Path and Flooded Basement. No drawn map yet, and no loot data yet."
+    );
+    expect(undrawnMapTitle("End of the Line", { extracts: true })).toBe("Tarkov End of the Line: Extracts, Bosses & Raid Time");
+    expect(undrawnMapTitle("End of the Line", { extracts: false })).toBe("Tarkov End of the Line: Bosses, Players & Raid Time");
   });
 
   it("writes the intro, description and FAQ from the counts", () => {

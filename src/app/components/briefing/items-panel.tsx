@@ -90,7 +90,12 @@ export function ItemsPanel({ details, mapKey }: { details: readonly QuestDetail[
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className={heading}>Items to hand over · {items.length}</h3>
-          {total > 0 && <span className="text-xs text-ink-muted">About {Rubles.format(total)} to buy it all</span>}
+          {total > 0 && (
+            <span className="text-xs text-ink-muted">
+              About {Rubles.format(total)} to buy it all
+              {items.some((entry) => entry.item?.buy?.foreign) ? ", flea prices at what traders charge for the currency" : ""}
+            </span>
+          )}
         </div>
         {items.length === 0 ? (
           <p className="text-sm text-ink-muted">These quests don&apos;t need items handed over.</p>

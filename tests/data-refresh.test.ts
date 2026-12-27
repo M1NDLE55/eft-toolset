@@ -453,7 +453,7 @@ describe("the market history", () => {
     const first = await service().prices("regular", null);
     const [, item] = pricedItem();
     let points = await history();
-    expect(points).toEqual([{ t: Date.UTC(2026, 10, 26, 8), low: item.lastLowPrice, avg24h: item.avg24hPrice, offers: item.lastOfferCount ?? null, trader: expect.any(Number) }]);
+    expect(points).toEqual([{ t: Date.UTC(2026, 10, 26, 8), low: item.lastLowPrice, avg24h: item.avg24hPrice, offers: item.lastOfferCount ?? null, trader: expect.any(Number), currency: "RUB" }]);
 
     // New prices later in the same hour change nothing recorded.
     await publishAndAsk(first.nextCheckAt);
@@ -466,6 +466,19 @@ describe("the market history", () => {
     expect(points.map((point) => point.t)).toEqual([Date.UTC(2026, 10, 26, 8), Date.UTC(2026, 10, 26, 9)]);
     expect(points[1].low).toBe(item.lastLowPrice);
     expect(points[1].low).toBeGreaterThan(points[0].low!);
+  });
+
+  it("records what the flea prices are in, from the data rather than the mode", async () => {
+    fixtures.items.data.fleaMarket.allowedCurrencies = ["EUR"];
+    const [, item] = pricedItem();
+    expect(await service().prices("regular", null)).toBeTruthy();
+    expect(await history()).toEqual([expect.objectContaining({ low: item.lastLowPrice, currency: "EUR" })]);
+    // A list of currencies that can't be read records no flea prices, only the trader's.
+    fixtures.items.data.fleaMarket.allowedCurrencies = ["EUR", "USD"];
+    await publishAndAsk(Date.UTC(2026, 10, 26, 9, 1, 30));
+    const points = await history();
+    expect(points[1]).toMatchObject({ low: null, avg24h: null, offers: null, trader: expect.any(Number) });
+    expect(points[1].currency).toBeUndefined();
   });
 
   it("is kept for 30 days", async () => {

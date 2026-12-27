@@ -2,7 +2,7 @@ import { ANY_MAP, mapLabels, questName, questTitleName, requirementLabel } from 
 import { moneyLabel } from "@/app/lib/quests/shopping-list";
 import type { QuestDetail, QuestItemNeed, QuestList, QuestRewards } from "@/app/lib/quests/types";
 import type { FaqEntry } from "./item";
-import { formatRoubles, plural } from "./format";
+import { formatAmount, formatRoubles, plural } from "./format";
 
 export const QUEST_HUB_NAME = "Quests";
 export const QUEST_HUB_TITLE = "Tarkov Quest Tracker: Every Quest, Items Needed & Chains";
@@ -382,7 +382,9 @@ export function questSummary(detail: QuestDetail, options: { buildPage?: boolean
       const where = map && detail.maps[map] && labels.length > 1 ? ` for ${detail.maps[map].name}` : "";
       // A price only for a single key: with alternatives, the cheapest is the player's call.
       const item = ids.length === 1 ? detail.items[ids[0]] : null;
-      const price = item?.buy ? ` (about ${formatRoubles(roughly(item.buy.price))}${item.buy.vendor === "Flea Market" ? " on the flea market" : ` from ${item.buy.vendor}`})` : "";
+      const foreign = item?.buy?.foreign;
+      const cost = foreign ? formatAmount(roughly(foreign.amount), foreign.currency) : item?.buy ? formatRoubles(roughly(item.buy.price)) : "";
+      const price = item?.buy ? ` (about ${cost}${item.buy.vendor === "Flea Market" ? " on the flea market" : ` from ${item.buy.vendor}`})` : "";
       return `${choiceName(detail, ids)}${where}${price}`;
     });
     if (named.length > 0) bring.push(`Bring ${listed(named, 4)}.`);

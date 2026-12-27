@@ -15,7 +15,7 @@ import { extractAvailability } from "@/app/lib/maps/extract-rules";
 import { lootClusters, resolveLootTypes } from "@/app/lib/maps/loot-classes";
 import { mapCompass, stashSummary } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
-import { findUndrawnMap, undrawnMaps, type UndrawnMap } from "@/app/lib/maps/undrawn";
+import { findUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapBoss, MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";
@@ -492,14 +492,7 @@ export async function describeMap(
             faction: extract.faction,
             ...describeAvailability(config, details, extract),
             side: sideOf(details, extract.position, config),
-            ...(extract.transferItem
-              ? {
-                  requiresItem:
-                    extract.transferItem.count > 1
-                      ? `${extract.transferItem.count.toLocaleString("en-US")} ${extract.transferItem.name}`
-                      : extract.transferItem.name,
-                }
-              : {}),
+            ...requiresItem(extract),
             ...namedSwitches(details, extract.name),
             ...placeOf(config, extract.position),
           })),
@@ -594,9 +587,9 @@ export async function describeMap(
 }
 
 /**
- * A map with raid data but no drawing yet (End of the Line): its facts and bosses, and nothing that
- * needs a position on a map. tarkov.dev has no extracts, locks or loot for it, and its zone ids are
- * no place names, so none are made up.
+ * A map with raid data but no drawing yet (End of the Line): its facts, bosses, and the extracts,
+ * transits and locks tarkov.dev lists, with nothing that needs a position on a map. Its zone ids are
+ * no place names, so none are made up. The note says what tarkov.dev hasn't published, from the data.
  */
 async function describeUndrawnMap(
   context: ToolContext,
@@ -614,7 +607,12 @@ async function describeUndrawnMap(
     name: key.name,
     url: key.normalizedName ? `${context.origin}/item/${key.normalizedName}` : null,
   }));
-  const drawnNote = `${map.name} has no drawn map yet: tarkov.dev lists its raid details and bosses, but no map drawing, extracts, transits, locks or loot, and no names for its spawn zones. Plans can't be drawn on it.`;
+  const wanted = new Set<Section>(sections ?? DEFAULT_SECTIONS);
+  const drawnNote = `${map.name} has no drawn map yet: ${undrawnMapCoverageText(map.name, undrawnMapCoverage(details))}. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it.${
+    map.floorPlan
+      ? ` Its page shows the game's own floor plan picture as a stopgap: rooms only, not an interactive map, so it gives no positions either.`
+      : ""
+  }`;
   return {
     gameMode,
     key: map.key,
@@ -627,10 +625,53 @@ async function describeUndrawnMap(
     layers: [],
     ...(accessKeys.length ? { accessKeys } : {}),
     ...(details.wiki ? { wiki: details.wiki } : {}),
+    ...(wanted.has("extracts") && details.extracts.length
+      ? {
+          extracts: details.extracts.map((extract) => ({
+            name: extract.name,
+            faction: extract.faction,
+            ...knownAvailability(map.key, extract),
+            ...requiresItem(extract),
+          })),
+        }
+      : {}),
+    ...(wanted.has("transits") && details.transits.length
+      ? { transits: details.transits.map((transit) => ({ name: transit.description })) }
+      : {}),
+    ...(wanted.has("locks") && details.locks.length
+      ? {
+          lockTotal: details.locks.length,
+          locks: details.locks.map((lock) => ({
+            type: lock.lockType,
+            key: lock.keyName,
+            keyUrl: lock.keyNormalizedName ? `${context.origin}/item/${lock.keyNormalizedName}` : null,
+            needsPower: lock.needsPower,
+          })),
+        }
+      : {}),
     ...(bosses ? { bosses } : {}),
     ...(bossSearch ?? {}),
     note: bossSearch ? `${bossSearch.note} ${drawnNote}` : drawnNote,
   };
+}
+
+/** The item an extract takes, as "Povodyr's map" or "7,000 Roubles". */
+function requiresItem(extract: MapDetails["extracts"][number]) {
+  const item = extract.transferItem;
+  if (!item) return {};
+  return { requiresItem: item.count > 1 ? `${item.count.toLocaleString("en-US")} ${item.name}` : item.name };
+}
+
+/**
+ * On a map with no drawing, only what is known of an extract: a curated rule, or a requirement its
+ * data shows (an item to hand over). An extract whose data lists no requirement isn't "always" open
+ * there, as nothing says so, so it gets no availability.
+ */
+function knownAvailability(mapKey: string, extract: MapDetails["extracts"][number]) {
+  if (extract.faction === "scav") return {};
+  const rule = extractAvailability(mapKey, extract);
+  if (rule.source === "inferred" && rule.availability === "always") return {};
+  return { availability: rule.availability, ...(rule.requires?.length ? { requires: rule.requires } : {}) };
 }
 
 /** Whether a PMC can count on an extract (extract-rules.ts); scav extracts say nothing. */

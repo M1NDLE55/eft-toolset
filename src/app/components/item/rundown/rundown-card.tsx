@@ -3,9 +3,9 @@ import Link from "@/app/lib/navigation/link";
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
 import type { ComposedItem } from "@/app/lib/cache/types";
-import { Rubles } from "@/app/lib/currency";
+import { formatMoney, Rubles } from "@/app/lib/currency";
 import { summarizeNeeds, taskUses, type QuestIdentity, type TaskNeed } from "@/app/lib/item-needs";
-import { FLEA_MARKET, LOOT_ONLY, bestBuy, bestSell, fleaBuyBasis, sellSourceLabel } from "@/app/lib/item-price";
+import { FLEA_MARKET, LOOT_ONLY, bestBuy, bestSell, fleaBuyBasis, offerPriceText, sellSourceLabel } from "@/app/lib/item-price";
 
 /** How many quests, upgrades or maps to list before "+N more". */
 export const SHOWN = 3;
@@ -38,7 +38,7 @@ function Prices({ item }: { item: ComposedItem }) {
     <div className="grid grid-cols-2 gap-2">
       <Price
         title="Best buy"
-        value={buy ? Rubles.format(buy.priceRUB) : "-"}
+        value={buy ? offerPriceText(buy) : "-"}
         source={
           buy ? (
             <>
@@ -68,7 +68,21 @@ function Prices({ item }: { item: ComposedItem }) {
           </>
         }
       />
-      <Price title="Best sell" value={sell ? Rubles.format(sell.price) : "-"} source={sell ? sellSourceLabel(sell) : "Cannot be sold"} />
+      {item.foreignFlea ? (
+        // A flea in another currency isn't weighed against trader roubles: both, side by side.
+        <Price
+          title="Sell"
+          value={sell ? Rubles.format(sell.price) : "-"}
+          source={sell ? `Trader: ${sell.vendor}` : "No trader buys it"}
+          note={
+            item.foreignFlea.lowestListing !== null && (
+              <span className="truncate text-xs text-ink-muted">Flea {formatMoney(item.foreignFlea.lowestListing, item.foreignFlea.currency)}</span>
+            )
+          }
+        />
+      ) : (
+        <Price title="Best sell" value={sell ? Rubles.format(sell.price) : "-"} source={sell ? sellSourceLabel(sell) : "Cannot be sold"} />
+      )}
     </div>
   );
 }

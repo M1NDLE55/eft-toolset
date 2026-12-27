@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
-import type { AmmoRound } from "@/app/lib/seo/ammo";
-import { Rubles } from "@/app/lib/currency";
+import { roundPriceText, type AmmoRound } from "@/app/lib/seo/ammo";
 import { SECTION_HEADING } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
 import { ArmorEffectiveness, formatAmmoDamage, penetrationTone, totalDamage } from "./ammo-table";
 
 /** What the chart needs from a round: the calibre pages pass full rounds, Knight's cards a slimmer copy. */
-export type BallisticsRound = Pick<AmmoRound, "name" | "shortName" | "damage" | "projectiles" | "penetration" | "price">;
+export type BallisticsRound = Pick<AmmoRound, "name" | "shortName" | "damage" | "projectiles" | "penetration" | "price" | "foreign">;
 
 /**
  * Picks standout round names to label when a calibre has many rounds, preventing visual clutter.
@@ -304,7 +303,7 @@ export function BallisticsChart<R extends BallisticsRound>({
               <strong className="font-semibold text-ink-title">{activeRound.name}</strong>
               {" · "}Pen <span className={cn("font-semibold", penetrationTone(activeRound.penetration))}>{activeRound.penetration}</span>
               {" · "}Dmg {formatAmmoDamage(activeRound)}
-              {activeRound.price !== null ? ` · ${Rubles.format(activeRound.price)}` : " · Loot only"}
+              {activeRound.price !== null ? ` · ${roundPriceText(activeRound)}` : " · Loot only"}
             </>
           ) : (
             "Tap, hover or focus a point to highlight that round in the table"
@@ -330,7 +329,7 @@ export function BallisticsChart<R extends BallisticsRound>({
                     Dmg <span className="font-semibold text-ink-strong">{formatAmmoDamage(activeRound)}</span>
                   </span>
                   <span className="font-semibold text-ink-strong">
-                    {activeRound.price !== null ? Rubles.format(activeRound.price) : "Loot only"}
+                    {roundPriceText(activeRound) ?? "Loot only"}
                   </span>
                 </span>
                 <ArmorEffectiveness penetration={activeRound.penetration} />

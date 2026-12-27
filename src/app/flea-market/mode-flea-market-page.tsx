@@ -8,6 +8,7 @@ import { UseModeButton } from "@/components/game-mode/use-mode-button";
 import { FaqSection } from "@/app/components/seo/faq-section";
 import { PageHeader } from "@/app/components/global/page-header";
 import { cn } from "@/lib/utils";
+import { CURRENCY_NAME } from "@/app/lib/item-price";
 
 /** The modes with a flea market page of their own; PVP's prices are on /item. */
 export type FleaMarketMode = "pve" | "pvp-season";
@@ -90,9 +91,28 @@ const MARKET_MODES: { label: string; href: string; mode: "regular" | FleaMarketM
   { label: "Seasonal", href: "/flea-market/seasonal", mode: "pvp-season" },
 ];
 
+/**
+ * What the page says about the flea's currency when it isn't roubles, from the data (the items file's
+ * fleaMarket.allowedCurrencies): Season 2's market trades in euros.
+ */
+function foreignCurrencyText(page: ModePage, highlights: PriceHighlights | null | undefined) {
+  const currency = highlights?.fleaCurrency;
+  if (!currency || currency === "RUB") return null;
+  const name = CURRENCY_NAME[currency];
+  return {
+    intro: `The ${page.name} flea market trades in ${name}, so flea prices are shown in ${name}, beside trader prices in roubles rather than compared with them.`,
+    faq: {
+      question: `What currency are ${page.name} flea market prices in?`,
+      answer: `${name[0].toUpperCase()}${name.slice(1)}: the ${page.name} flea market only trades in ${name}. Item pages show the lowest listing and 24-hour average in ${name}, and trader prices in roubles beside them. EFT Toolset doesn't pick a best place to sell between them, and these tables rank trader prices. Where a cost needs one figure, such as a gun build, a flea price is counted in roubles at what the mode's traders charge for ${name}.`,
+    },
+  };
+}
+
 /** One mode's flea market prices, whatever the visitor's mode. */
 export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode; highlights: PriceHighlights }) {
   const page = FLEA_MARKET_PAGES[mode];
+  const foreign = foreignCurrencyText(page, highlights);
+  const faq = foreign ? [page.faq[0], foreign.faq, ...page.faq.slice(1)] : page.faq;
   return (
     <>
       <JsonLd
@@ -102,7 +122,7 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
           { name: `${page.name} flea market prices`, path: page.path },
         ])}
       />
-      <JsonLd data={faqPage(page.faq)} />
+      <JsonLd data={faqPage(faq)} />
       <PageHeader
         eyebrow={
           <nav aria-label="Breadcrumb">
@@ -115,8 +135,18 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
         actions={<UseModeButton mode={mode} />}
         intro={
           <>
-            {(highlights?.fleaPriced === false && page.introWithoutFlea) || page.intro} Search any item below to check its {page.name} flea and trader prices, best place to sell after
-            fees, and every task, hideout upgrade, barter and craft that needs it.
+            {(highlights?.fleaPriced === false && page.introWithoutFlea) || page.intro}{" "}
+            {foreign ? (
+              <>
+                {foreign.intro} Search any item below to check its {page.name} flea and trader prices, and every task, hideout upgrade, barter
+                and craft that needs it.
+              </>
+            ) : (
+              <>
+                Search any item below to check its {page.name} flea and trader prices, best place to sell after fees, and every task, hideout
+                upgrade, barter and craft that needs it.
+              </>
+            )}
           </>
         }
       >
@@ -149,7 +179,7 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
           {page.name} prices are temporarily unavailable. Try again in a moment.
         </p>
       )}
-      <FaqSection id={`${mode}-faq`} title={`${page.name} price questions`} entries={page.faq} />
+      <FaqSection id={`${mode}-faq`} title={`${page.name} price questions`} entries={faq} />
     </>
   );
 }

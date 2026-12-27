@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "@/app/lib/navigation/link";
-import type { AmmoRound, Caliber } from "@/app/lib/seo/ammo";
-import { Rubles } from "@/app/lib/currency";
+import { roundPriceText, type AmmoRound, type Caliber } from "@/app/lib/seo/ammo";
 import { cn } from "@/lib/utils";
 import { ItemIconTile, ItemNameLink, MobileSortBar, SortHeader, nextSort, type SortState } from "./guide-primitives";
 
@@ -215,7 +214,7 @@ export function AmmoRowsTable({
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
                     <span className="block text-sm font-semibold text-ink-strong">
-                      {round.price === null ? "-" : Rubles.format(round.price)}
+                      {roundPriceText(round) ?? "-"}
                     </span>
                     <span className="block text-3xs text-ink-muted">{ammoSourceText(round)}</span>
                   </div>
@@ -364,7 +363,7 @@ export function AmmoRowsTable({
                   )}
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     <span className="block tabular-nums text-ink-strong">
-                      {round.price === null ? "-" : Rubles.format(round.price)}
+                      {roundPriceText(round) ?? "-"}
                     </span>
                     <span className={cn("block text-3xs", round.source ? "text-ink-muted" : "text-ink-low")}>
                       {ammoSourceText(round)}

@@ -1,5 +1,6 @@
 import { escapeDiscordText } from "@/app/lib/text-safety";
 import type { BarterOffer, BuildNode, PriceSources, TraderOffer } from "@/app/lib/types/gunBuilder";
+import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 import { priceChoice, traderLabel, traderQuote, type PriceSource } from "./price";
 import { pathKey, planPurchase, type PurchaseContext } from "./purchase";
 import type { ItemLookup } from "./stats";
@@ -16,6 +17,8 @@ export interface ShoppingRow {
   /** Cash offer matching the weapon's purchased form. */
   traderPriceRUB: number | null;
   fleaPriceRUB: number | null;
+  /** A flea price in another currency: fleaPriceRUB is it at the mode's trader rate. */
+  fleaForeign?: ForeignFleaPrice;
   traderName: string | null;
   traderLevel: number | null;
   traderTask: string | null;
@@ -88,6 +91,7 @@ export function buildShoppingList(
       isWeapon,
       traderPriceRUB: trader?.priceRUB ?? null,
       fleaPriceRUB: flea,
+      ...(flea !== null && item?.fleaForeign ? { fleaForeign: item.fleaForeign } : {}),
       traderName: trader?.trader ?? null,
       traderLevel: trader?.level ?? null,
       traderTask: trader?.task ?? null,
@@ -130,6 +134,12 @@ function vendorOf(row: ShoppingRow) {
   return row.source === "barter" ? `${seller} barter ${rub(row.unitPriceRUB)}*`.trimStart() : seller;
 }
 
+/** Says what rate flea prices in another currency are counted at in the rouble total. */
+function foreignNote(list: ShoppingList) {
+  const foreign = list.rows.find((row) => row.fleaForeign)?.fleaForeign;
+  return foreign ? [`Flea prices are in ${foreign.currency}, counted in the total at ${rub(foreign.rubPerUnit)} RUB per ${foreign.currency} (the traders' price)`] : [];
+}
+
 export function formatShoppingList(
   list: ShoppingList,
   details: { buildName: string; weaponName: string | null; modeLabel: string }
@@ -152,7 +162,7 @@ export function formatShoppingList(
   ].join(" ");
   const lines = list.rows.map((row, index) => {
     const trader = `${rub(row.traderPriceRUB)}${row.source === "trader" ? "*" : " "}`;
-    const flea = `${rub(row.fleaPriceRUB)}${row.source === "flea" ? "*" : " "}`;
+    const flea = `${row.fleaForeign ? `${rub(row.fleaForeign.amount)} ${row.fleaForeign.currency}` : rub(row.fleaPriceRUB)}${row.source === "flea" ? "*" : " "}`;
     const vendor = [
       vendors[index],
       row.withWeapon > 0 ? `+${row.withWeapon} with weapon` : "",
@@ -183,6 +193,7 @@ export function formatShoppingList(
     rule,
     `Total: ${rub(list.totalRUB)} RUB for ${list.itemCount} item${list.itemCount === 1 ? "" : "s"}${unpriced}`,
     "* = cheapest selected source",
+    ...foreignNote(list),
     "```",
   ].join("\n");
 }

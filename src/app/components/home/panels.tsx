@@ -74,7 +74,7 @@ export function RecentItemsPanel() {
   if (shown.length === 0) return <MarketBoardPanels highlights />;
 
   return (
-    <Panel title="Recent items" href="/item" hint="Best sell price">
+    <Panel title="Recent items" href="/item" hint={items.some((item) => item.foreignFlea) ? "Trader sell price" : "Best sell price"}>
       <ul className="flex flex-col">
         {shown.map((item) => {
           const data = byName.get(item.name);
