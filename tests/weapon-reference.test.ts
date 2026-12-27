@@ -178,8 +178,8 @@ describe("weapon references", () => {
 
   // One request however it is worded: each of these once picked a weapon, or refused, by its spelling.
   it.each<[string, string[]]>([
-    ["IWI 9mm SMG", ["IWI 9 mm SMG", "the IWI 9mm SMG", "an IWI 9 mm sub-machine gun", "IWI 9mm submachinegun", "IWI 9x19 SMG", "IWI 9 x 19 SMG", "IWI 9×19mm SMGs"]],
-    ["IWI handgun", ["IWI pistol", "IWI 9x19 pistol", "IWI 9 mm hand gun", "any IWI pistols"]],
+    ["IWI 9mm SMG", ["IWI 9 mm SMG", "the IWI 9mm SMG", "an IWI 9 mm sub-machine gun", "IWI 9mm submachinegun", "IWI 9x19 SMG", "IWI 9 x 19 SMG", "IWI 9x 19 SMG", "IWI 9×19mm SMGs"]],
+    ["IWI handgun", ["IWI pistol", "IWI 9x19 pistol", "IWI 9 mm hand gun", "any IWI pistols", "IWI 9x 19 pistol"]],
     ["MP SMG", ["the MP SMG", "any MP sub machine gun", "MP submachine guns"]],
     ["9x19 pistol", ["9 x 19 pistol", "9x19mm pistol", "any 9×19 hand gun"]],
     ["5.56 rifle", ["5.56mm rifle", "5.56 mm rifle", "556 rifles", "a 5.56 x 45 rifle"]],
@@ -281,5 +281,52 @@ describe("weapons among other items", () => {
     expect(match("SCAR-H")).toMatchObject({ assumed: 'Read "SCAR-H" as the weapon FN SCAR-H 7.62x51 assault rifle, not FN SCAR-H X-17 7.62x51 assault rifle.' });
     expect(match("SR 25")).toMatchObject({ status: "found", matchedBy: "shortName" });
     expect(match("SR 25")).not.toHaveProperty("assumed");
+  });
+});
+
+describe("rounds and parts by calibre and model number", () => {
+  const entry = (name: string): CatalogEntry => [name, name, null, null, null] as unknown as CatalogEntry;
+  const index = indexCatalog(
+    [
+      "5.56x45mm M855", "5.56x45mm M856", "5.45x39mm BS gs", "7.62x39mm PS gzh", "9x21mm PS gzh", "12.7x55mm PS12", "12/70 lead slug", "20/70 Star slug",
+      "Howa 30mm ring scope mount", "M870 12ga 7-shell magazine", "Glock 9x19 17-round magazine", "UZI 9x19 20-round magazine", "AR-10 AWC PSR 7.62x51 muzzle brake", 'AK-74 "Saiga 545" 5.45x39 10-round magazine',
+      "M45A1 Novak Lomount rear sight", "M4A1 front sight with gas block", "HK G36 sight mount", "Aimpoint CompM4/PRO LRP mount", "VPO-209 wooden stock", "M870 SPS polymer stock",
+    ].map(entry)
+  );
+  const found = (reference: string) => {
+    const match = matchItemReference(index, reference);
+    return match.status === "found" ? match.item.name : match.status;
+  };
+
+  it.each([
+    ["5.56x45mm M855", ["5.56mm M855", "5.56 mm M855", "5.56 M855", "556 M855", "the 5.56 mm M855", "5.56x 45 M855"]],
+    ["5.45x39mm BS gs", ["5.45mm BS", "5.45 mm BS", "545 BS"]],
+    ["12.7x55mm PS12", ["12.7mm PS12", "12.7 mm PS12", "127 PS12"]],
+    // Before: "9mm" is in "7.62x39mm", and "762 PS" in the brake's "PSR 7.62x51".
+    ["9x21mm PS gzh", ["9mm PS", "9 mm PS gzh"]],
+    ["7.62x39mm PS gzh", ["762 PS", "7.62mm PS"]],
+    ["12/70 lead slug", ["12ga slug", "12 gauge slug", "12-gauge lead slug"]],
+    ["20/70 Star slug", ["20 ga slug"]],
+    // The words as they are come first.
+    ["Howa 30mm ring scope mount", ["30mm mount", "30 mm mount"]],
+    ["M870 12ga 7-shell magazine", ["12ga magazine", "12 gauge magazine"]],
+    ['AK-74 "Saiga 545" 5.45x39 10-round magazine', ["545 magazine"]],
+  ])("finds %s by its calibre however it is written", (name, references) => {
+    for (const reference of references) expect(found(reference), reference).toBe(name);
+  });
+
+  it("doesn't take one of a calibre's magazines", () => {
+    expect(found("9mm magazine")).toBe("none");
+  });
+
+  it("doesn't find a model number inside a longer one", () => {
+    // Before: the M45A1's sight, the G36's mount and the VPO-209's stock.
+    expect(found("the M4 sight")).toBe("M4A1 front sight with gas block");
+    expect(found("G3 mount")).toBe("none");
+    expect(found("M4 mount")).toBe("none");
+    expect(found("VPO-20 stock")).toBe("none");
+    expect(found("G36 mount")).toBe("HK G36 sight mount");
+    expect(found("870 stock")).toBe("M870 SPS polymer stock");
+    expect(found("CompM4 mount")).toBe("Aimpoint CompM4/PRO LRP mount");
   });
 });

@@ -166,8 +166,9 @@ function weaponWords(weapon: CatalogItem): WeaponWords | null {
 
 /** Calibres and classes written apart or together, as the weapons' names have them. */
 const SPELLINGS: readonly (readonly [RegExp, string])[] = [
-  // Not "19X 9mm", which is the Glock and its calibre.
   [/(\d)(?:\s+x\s*|\s*×\s*)(?=\d)/gi, "$1x"],
+  // "9x 19", but not "19X 9mm", which is the Glock and its calibre, nor a sight's "1x 4x".
+  [/(?<![\p{L}\d.])(?!19x)(\d+(?:\.\d+)?)x\s+(?=\d+(?![\dx]))/giu, "$1x"],
   [/(\d)[\s-]*(?:gauge|ga)(?![\p{L}\d])/giu, "$1ga"],
   [/(\d)\s+mm(?![\p{L}\d])/giu, "$1mm"],
   [/(?<![\p{L}\d.])\.?45\s*acp(?![\p{L}\d])/giu, ".45 ACP"],
