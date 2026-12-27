@@ -35,6 +35,7 @@ import { chainAfter, chainBefore, questGraph } from "@/app/lib/quests/graph";
 import { mapPageKey } from "@/app/lib/quests/maps";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { readableMobName } from "@/app/lib/maps/mob-names";
+import { untarSpawnPoints } from "@/app/lib/maps/untar-spawns";
 import { infoboxFact } from "@/app/lib/wiki/item-wiki";
 import { findItemWikiPage } from "@/app/lib/wiki/snapshot";
 import {
@@ -3593,17 +3594,16 @@ function projectMap(
   mapNameOf: (id: string) => string | undefined
 ): MapDetails {
   const spawns: MapSpawn[] = [];
+  const untar = untarSpawnPoints(raw.bosses ?? [], raw.spawns ?? []);
   for (const spawn of raw.spawns ?? []) {
     if (!spawn.position) continue;
     const kind = spawnKind(spawn.sides, spawn.categories);
-    if (!kind) continue;
+    const troops = untar.get(spawn);
     const zoneLabel = spawn.zoneName ? translations[spawn.zoneName] : undefined;
-    spawns.push({
-      zoneName: spawn.zoneName ?? null,
-      ...(zoneLabel ? { zoneLabel } : {}),
-      kind,
-      position: spawn.position,
-    });
+    const point = { zoneName: spawn.zoneName ?? null, ...(zoneLabel ? { zoneLabel } : {}), position: spawn.position };
+    if (kind && !(troops && kind === "boss")) spawns.push({ ...point, kind });
+    // UN troops are in the boss layer, beside whatever else spawns at the point.
+    if (troops) spawns.push({ ...point, kind: "boss", mobs: troops });
   }
 
   return {

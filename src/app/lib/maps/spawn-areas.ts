@@ -25,6 +25,7 @@ export interface SpawnAreaPoint {
   position: Required<GamePoint>;
   zoneName: string | null;
   zoneLabel?: string | null;
+  mobs?: string[];
 }
 
 export interface SpawnArea {
@@ -37,6 +38,8 @@ export interface SpawnArea {
   count: number;
   /** The most common readable zone name among the points. */
   zone: string | null;
+  /** Who is known to spawn at its points. */
+  mobs: string[];
 }
 
 /**
@@ -86,6 +89,7 @@ export function spawnAreas(points: SpawnAreaPoint[]): SpawnArea[] {
       bottom: Math.min(...heights),
       count: group.length,
       zone: commonZone(group),
+      mobs: Array.from(new Set(group.flatMap((point) => point.mobs ?? []))).sort(),
     };
   });
 }

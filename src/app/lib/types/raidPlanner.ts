@@ -34,6 +34,8 @@ export interface MapSpawn {
   zoneLabel?: string | null;
   kind: SpawnKind;
   position: Required<GamePoint>;
+  /** Who spawns here, when the point is known to be theirs (Season 2's UN troops). Absent in older cached data. */
+  mobs?: string[];
 }
 
 export interface MapLock {

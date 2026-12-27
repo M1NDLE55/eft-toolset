@@ -200,6 +200,9 @@ The item prices page (`/item`) and each map page render more of the adapter's da
 same way, through `readForRender` in `src/app/lib/api/server-render.ts`: the most valuable
 items per slot, overall and among keys, and a written guide under each map (extracts,
 transits, bosses and keys). Without the data in time, they render without those sections.
+The guide is from PVP's data, or seasonal PVP's in that mode, where a season changes who spawns. Season
+2's UN troops are in tarkov.dev's boss list and their spawn points carry `season02untar*` categories;
+`src/app/lib/maps/untar-spawns.ts` joins the two, so the boss layer shows and names them.
 
 ## Best weapon builds
 

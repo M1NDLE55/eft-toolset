@@ -36,7 +36,7 @@ interface MapDetailsVariables {
 
 export const mapDetailsQuery: QueryDefinition<MapDetailsVariables, MapDetails | null> = {
   id: "map-details",
-  version: 6,
+  version: 7,
   staleTime: 1000 * 60 * 60,
   maxAge: 1000 * 60 * 60 * 24 * 7,
   persist: true,
@@ -67,8 +67,13 @@ function isMapDetails(value: unknown): value is MapDetails {
   return positioned.every((entry) => {
     if (!isBoundedObject(entry) || !isPoint(entry.position)) return false;
     const outline = entry.outline;
-    return outline === undefined || (Array.isArray(outline) && outline.every(isPoint));
+    if (outline !== undefined && !(Array.isArray(outline) && outline.every(isPoint))) return false;
+    return entry.mobs === undefined || isNameList(entry.mobs);
   });
+}
+
+function isNameList(value: unknown) {
+  return Array.isArray(value) && value.every((name) => typeof name === "string");
 }
 
 function isPoint(value: unknown) {
@@ -86,8 +91,12 @@ function isBoundedObject(value: unknown): value is Record<string, unknown> {
   for (const entry of Object.values(value)) {
     if (typeof entry === "number" && !Number.isFinite(entry)) return false;
     if (typeof entry === "string" && entry.length > 10_000) return false;
-    if (Array.isArray(entry) && (entry.length > 20_000 || !entry.every(isBoundedObject))) return false;
+    if (Array.isArray(entry) && (entry.length > 20_000 || !entry.every(isBoundedEntry))) return false;
     if (entry && typeof entry === "object" && !Array.isArray(entry) && !isBoundedObject(entry)) return false;
   }
   return true;
+}
+
+function isBoundedEntry(value: unknown) {
+  return typeof value === "string" ? value.length <= 10_000 : isBoundedObject(value);
 }

@@ -9,7 +9,7 @@ import { LABELS_LAYER } from "./layer-options";
 import { gameToLatLng } from "./coords";
 import { itemHref } from "@/app/lib/item-links";
 import { makeLayerAccessible } from "./leaflet-accessibility";
-import { SPAWN_AREA_PADDING_METERS, spawnAreas, type SpawnAreaPoint } from "./spawn-areas";
+import { SPAWN_AREA_PADDING_METERS, spawnAreas, type SpawnArea, type SpawnAreaPoint } from "./spawn-areas";
 import { ICON_IDS, type IconId } from "./layer-icon-art";
 import {
   COLORS,
@@ -606,6 +606,11 @@ function announceLabelObstacles(group: L.LayerGroup) {
  * Spawns drawn as soft-edged areas rather than exact points: where you will
  * roughly start matters more than the exact spot.
  */
+/** "Boss spawn · Dorms · UNTAR QRF (8 spawn points)". */
+export function spawnAreaLabel(kind: string, area: Pick<SpawnArea, "zone" | "mobs">, points: string) {
+  return `${[`${kind} spawn`, area.zone, area.mobs.join(", ")].filter(Boolean).join(" · ")} (${points})`;
+}
+
 function buildSpawnAreas(
   spawns: SpawnAreaPoint[],
   spec: { label: string; color: string }
@@ -623,10 +628,7 @@ function buildSpawnAreas(
       { color: fill, fillColor: fill, weight: 0, className: "rp-spawn-area", ...baseStyle }
     );
     const points = area.count === 1 ? "1 spawn point" : `${area.count} spawn points`;
-    const tooltip = area.zone
-      ? `${spec.label} spawn · ${area.zone} (${points})`
-      : `${spec.label} spawn (${points})`;
-    bindTooltip(polygon, tooltip);
+    bindTooltip(polygon, spawnAreaLabel(spec.label, area, points));
 
     let dimmed = false;
     const restingStyle = () =>
