@@ -298,7 +298,7 @@ function textOf(item: CatalogItem) {
  * is the rifle, not its bipod. Several weapons it fits equally are the candidates, without their
  * parts. Contested when something other than a weapon, part or preset has those words in its name too
  * ("Spear" is a rifle, and a maker of plate carriers), so the search decides. A calibre and class no
- * weapon has ("9x39 SMG") is none, rather than whichever weapon looks closest, unless a part has the words.
+ * weapon has ("9x39 SMG") is none, rather than whichever weapon or part looks closest.
  */
 function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<MatchOptions["typesOf"]>) {
   const found = matchWeapon(weaponsIn(index, typesOf), value);
@@ -307,7 +307,7 @@ function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<Ma
   const isWhole = [...new Set([...weaponReferenceWords(value), ...wordsOf(value)])].map(wholeWordTest);
   const contested = index.items.some((item) => {
     const types = typesOf(item);
-    if (found.status === "none" ? types?.includes("gun") : isWeaponOrPart(types) || types?.includes("preset")) return false;
+    if (isWeaponOrPart(types) || types?.includes("preset")) return false;
     return isWhole.every((test) => test(textOf(item)));
   });
   const namesOf = (items: readonly CatalogItem[], limit: number) => items.slice(0, limit).map((item) => item.name);

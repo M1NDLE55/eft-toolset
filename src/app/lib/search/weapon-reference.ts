@@ -12,7 +12,7 @@ export type WeaponMatch =
   /** `over` are the weapons it also fits, passed over because the reference is this one's plain name. */
   | { status: "found"; weapon: CatalogItem; over: CatalogItem[] }
   | { status: "ambiguous"; weapons: CatalogItem[] }
-  /** It describes a calibre and class no weapon has ("9x39 SMG"); `near` are the weapons of that calibre. */
+  /** It describes a calibre or maker and a class no weapon has ("9x39 SMG", "Glock rifle"); `near` are the weapons of that calibre or maker. */
   | { status: "none"; near: CatalogItem[] };
 
 interface WeaponWords {
@@ -61,7 +61,7 @@ const NICKNAMES = new Map([
 
 /** Words of makers and models too common to name a weapon by themselves. */
 const COMMON_WORDS = new Set(
-  "a1 a3 accuracy armament armory arms assault auto company custom defense desert dynamics gen guns infantry international lone magnum mk mod model off pistol pro research short smg sniper star super tech type ver weapons".split(" ")
+  "a1 a3 accuracy armament armory arms assault auto company custom defense desert dynamics gen guns infantry international lone magnum mk mod model off pistol pro research s short smg sniper star super tech type ver weapons".split(" ")
 );
 
 /** What players add to a model ("the M4 carbine"), whichever class the game gives the weapon. */
@@ -184,7 +184,7 @@ function names(run: string, words: WordsToRead) {
 // number of the kinds above it.
 /** Words read as one that the weapon doesn't split there ("MP 5"): "2-15" is the ADAR 2-15 before the VPO-215. */
 const JOINED = 1;
-/** A word that is the weapon's class and not in its model: "UZI PRO SMG" isn't the UZI PRO Pistol, also an SMG. */
+/** A word that is the weapon's class rather than its model's: "UZI PRO SMG" isn't the UZI PRO Pistol, also an SMG. */
 const CLASS_WORD = 1;
 /** A bare number read as the calibre ("Vector 45"): "PP-9" isn't every 9 mm PP. */
 const BARE_CALIBRE = MAX_UNITS * (JOINED + CLASS_WORD) + 1;
@@ -228,7 +228,8 @@ function costOf(runs: readonly Run[][], words: WordsToRead) {
       if (rest.named === Infinity && rest.unnamed === Infinity) continue;
       const isModel = words.modelRuns.has(text);
       let cost = Infinity;
-      if (isModel) cost = 0;
+      // "SMG" alone is a class even where the model has it: "UZI SMG" is the UZI, "UZI PRO SMG" the one named so.
+      if (isModel && !(words.classWords.has(text) && isClass(text))) cost = 0;
       else if (words.classWords.has(text)) cost = CLASS_WORD;
       else if (words.calibres.has(text)) cost = /^\d+$/.test(text) ? BARE_CALIBRE : 0;
       else if (words.modelNumbers.has(text)) cost = MODEL_NUMBER;
@@ -284,11 +285,24 @@ function isPlainNameOf(plain: WeaponWords, other: WeaponWords) {
 
 const makerOf = (words: WeaponWords) => [...words.model][0];
 
-/** True when nothing in the reference but the maker is the weapon's: "SIG rifle" names no SIG. */
-function namesOnlyMaker(units: readonly string[], words: WeaponWords) {
-  const maker = makerOf(words);
-  if (words.model.size < 2) return false;
-  return units.every((unit) => unit === maker || COMMON_WORDS.has(unit) || isClass(unit) || words.classWords.has(unit) || words.calibres.has(unit));
+const makerWords = new WeakMap<WeaponWords, ReadonlySet<string>>();
+
+/**
+ * The words before the model: "kel tec" of the Kel-Tec RFB, "tdi kriss" of the KRISS Vector. The model
+ * starts where the short name does, or at its number when the short name is another ("Mk 43 Mod 1").
+ */
+function makersOf(words: WeaponWords) {
+  let makers = makerWords.get(words);
+  if (!makers) {
+    const model = [...words.model];
+    const at = model.findIndex((word) => words.shortWords.includes(word));
+    const end = at === -1 ? model.findIndex((word) => /\d/.test(word)) : at;
+    const maker = model.slice(0, Math.max(end, 1));
+    // "Kel-Tec" is "KelTec" too, and "Knight's" is "Knights".
+    makers = new Set([...maker, maker.join(""), ...(maker[1] === "s" ? [`${maker[0]}s`] : [])].filter((word) => !isClass(word)));
+    makerWords.set(words, makers);
+  }
+  return makers;
 }
 
 const NO_WORDS: ReadonlySet<string> = new Set();
@@ -319,6 +333,42 @@ const asDescribed = ({ calibres, classWords }: Pick<WeaponWords, "calibres" | "c
   leading: NO_WORDS,
 });
 
+/** Words that say nothing of a class, though "gun" does after "machine". */
+const FILLER = new Set("a gun guns my the weapon weapons".split(" "));
+const isFiller = (units: readonly string[], at: number) => FILLER.has(units[at]) && !/^(sub)?machine$/.test(units[at - 1] ?? "");
+
+/** True when a reference has the weapon's maker and nothing of its model: "SIG rifle", "IWI 9x19 SMG". */
+function namesOnlyMaker(units: readonly string[], words: WeaponWords, { calibres, classWords }: WordsToRead) {
+  const makers = makersOf(words);
+  if (words.model.size < 2 || !units.some((unit) => makers.has(unit))) return false;
+  return units.every((unit) => {
+    if (makers.has(unit)) return true;
+    // The Auto Assault-12 is no assault weapon: there the word is its model's.
+    if (isClass(unit)) return !words.model.has(unit) || words.classWords.has(unit);
+    return words.model.has(unit) ? COMMON_WORDS.has(unit) : calibres.has(unit) || classWords.has(unit);
+  });
+}
+
+const RIFLE = /^(rifle|carbine)s?$/;
+
+/**
+ * Which of these weapons are of every class and calibre asked for. Class words in a model don't count, as
+ * in matchDescription: the UZI PRO SMG is one of three "IWI SMGs". Players call rifles carbines and
+ * carbines rifles, so either will do when none is closer.
+ */
+function ofClass(units: readonly string[], weapons: readonly WeaponWords[]) {
+  const having = (eitherRifle: boolean) =>
+    weapons.filter((words) =>
+      units.every((unit, at) => {
+        if (isFiller(units, at) || makersOf(words).has(unit) || words.classWords.has(unit)) return true;
+        if (isClass(unit)) return eitherRifle && RIFLE.test(unit) && [...words.classWords].some((word) => RIFLE.test(word));
+        return words.model.has(unit) || words.calibres.has(unit);
+      })
+    );
+  const exact = having(false);
+  return exact.length ? exact : having(true);
+}
+
 const withoutFinishes = (fits: readonly WeaponWords[]) =>
   fits.filter(
     (words, at) => !fits.some((base) => words.name.startsWith(`${base.name} (`)) && fits.findIndex((other) => other.name === words.name) === at
@@ -337,19 +387,32 @@ const MAX_DESCRIPTION = 6;
 /**
  * The weapons a reference describes by calibre and class, when it names none: "9x19 pistol" is every one
  * of them, not whichever ranks first. One word ("rifle", "9x19") describes too much to be a weapon's,
- * unless it can only be a class ("SMG").
+ * unless it can only be a class ("SMG") or says it is a gun's ("9x19 gun").
  */
-function matchDescription(weapons: readonly CatalogItem[], units: readonly string[], runs: readonly Run[][]): WeaponMatch | null {
-  if (units.length > MAX_DESCRIPTION || (units.length < 2 && !CLASS_ABBREVIATIONS.has(units[0]))) return null;
-  if (!units.some(isClass) || costOf(runs, classVocabulary(weapons)).unnamed >= EXTRA_WORD) return null;
+function matchDescription(weapons: readonly CatalogItem[], reference: readonly string[]): WeaponMatch | null {
+  const units = reference.filter((_, at) => !isFiller(reference, at));
+  // "9x19 gun" is every weapon of the calibre, not the submachine guns.
+  const isAnyClass = reference.some((unit) => /^(gun|weapon)s?$/.test(unit)) && units.length > 0 && !units.some(isClass);
+  if (units.length > MAX_DESCRIPTION || (units.length < 2 && !isAnyClass && !CLASS_ABBREVIATIONS.has(units[0]))) return null;
+  const runs = runsOf(units);
+  if (!(isAnyClass || units.some(isClass)) || costOf(runs, classVocabulary(weapons)).unnamed >= EXTRA_WORD) return null;
   const all = weapons.flatMap((weapon) => weaponWords(weapon) ?? []);
-  const fits = withoutFinishes(all.filter((words) => costOf(runs, asDescribed(words)).unnamed < EXTRA_WORD));
+  const describedBy = (read: readonly Run[][]) => withoutFinishes(all.filter((words) => costOf(read, asDescribed(words)).unnamed < EXTRA_WORD));
+  let fits = describedBy(runs);
+  // "9x19 rifle" is the carbines, when no rifle is of the calibre (see ofClass).
+  if (!fits.length) fits = describedBy(runsOf(units.map((unit) => (RIFLE.test(unit) ? (unit.startsWith("rifle") ? "carbine" : "rifle") : unit))));
   if (!fits.length) {
     const calibres = runs.flat().map((run) => run.text).filter((text) => classVocabulary(weapons).calibres.has(text));
     const near = calibres.length ? withoutFinishes(all.filter((words) => calibres.some((calibre) => words.calibres.has(calibre)))) : [];
     return { status: "none", near: near.map((words) => words.weapon) };
   }
   return fits.length === 1 ? { status: "found", weapon: fits[0].weapon, over: [] } : ambiguousBetween(fits);
+}
+
+/** No weapon named is of the class asked for, unless other names start with it: "MP SMG" is the MP5 and the MP7, not the MP-133 shotgun. */
+function noneOfClass(weapons: readonly CatalogItem[], reference: string, near: readonly WeaponWords[]): WeaponMatch {
+  const starting = weaponsStarting(weapons, reference).flatMap((weapon) => weaponWords(weapon) ?? []);
+  return starting.length ? ambiguousBetween(withoutFinishes(starting)) : { status: "none", near: near.map((words) => words.weapon) };
 }
 
 /** The weapon a reference names, several it fits equally, or null when it isn't a weapon's name. */
@@ -359,10 +422,18 @@ export function matchWeapon(weapons: readonly CatalogItem[], reference: string):
   const runs = runsOf(units);
   const index = runIndex(weapons);
   const named = new Set(runs.flat().flatMap((run) => index.get(run.text) ?? []));
+  const vocabulary = classVocabulary(weapons);
+  const onlyMaker = (words: WeaponWords) => namesOnlyMaker(units, words, vocabulary);
   const costs = [...named].map((words) => ({ words, cost: costOf(runs, words).named }));
   const cheapest = Math.min(...costs.map((entry) => entry.cost));
-  if (cheapest === Infinity) return matchDescription(weapons, units, runs);
-  let fits = costs.filter((entry) => entry.cost === cheapest).map((entry) => entry.words);
+  let fits = cheapest === Infinity ? [] : costs.filter((entry) => entry.cost === cheapest).map((entry) => entry.words);
+  // "M4 carbine" is the M4, whatever the game calls it, but "Glock rifle" isn't any Glock.
+  if (units.some(isClass) && fits.every(onlyMaker)) {
+    const makers = [...named].filter(onlyMaker);
+    fits = ofClass(units, makers);
+    if (makers.length && !fits.length) return noneOfClass(weapons, reference, withoutFinishes(makers));
+  }
+  if (!fits.length) return matchDescription(weapons, units);
 
   // A short name in full wins ("SKS 7.62x39" is the SKS, not the OP-SKS), and a colour or finish is
   // the weapon it is a version of.
@@ -370,11 +441,12 @@ export function matchWeapon(weapons: readonly CatalogItem[], reference: string):
   if (inFull.length) fits = inFull;
   fits = withoutFinishes(fits);
 
-  const plain = fits.filter((words) => (words.shortWords.includes(makerOf(words)) || !namesOnlyMaker(units, words)) && fits.every((other) => other === words || isPlainNameOf(words, other)));
+  const plain = fits.filter((words) => (words.shortWords.includes(makerOf(words)) || !onlyMaker(words)) && fits.every((other) => other === words || isPlainNameOf(words, other)));
   const chosen = plain[0] ?? (fits.length === 1 ? fits[0] : null);
-  // "M4 carbine" is the M4, but "Beretta SMG" isn't Beretta's pistol.
-  if (chosen && cheapest >= EXTRA_WORD && namesOnlyMaker(units, chosen)) return null;
   if (chosen) return { status: "found", weapon: chosen.weapon, over: fits.filter((words) => words !== chosen).map((words) => words.weapon) };
+  // One model called another class is still that model, but "AK pistol" isn't any of the AKs.
+  const classes = units.filter((unit, at) => isClass(unit) && !isFiller(units, at));
+  if (cheapest >= EXTRA_WORD && classes.length && !ofClass(classes, fits).length) return noneOfClass(weapons, reference, fits);
   return ambiguousBetween(fits);
 }
 

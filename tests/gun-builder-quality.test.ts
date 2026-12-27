@@ -217,6 +217,11 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(await refused("9x19 pistol")).not.toContain("UZI PRO Pistol");
     // Before: the UZI PRO SMG, the one with SMG in its name.
     expect((await refused("9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("9x19 submachine gun"));
+    expect((await refused("IWI 9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("IWI 9x19 submachine gun"));
+    // Before: the cheapest Glock, a pistol.
+    const rifle = await callTool("optimize_build", { build: { weapon: "Glock rifle" }, goal: "cost" });
+    expect(rifle.isError, rifle.text).toBe(true);
+    expect(rifle.text).toMatch(/^No weapon matches "Glock rifle"\..*Glock 17/);
     // Before, "M 16" offered the SCAR-Ls (Mk 16) as well.
     expect((await refused("M 16")).replaceAll("M 16", "M16")).toBe(await refused("M16"));
   });
