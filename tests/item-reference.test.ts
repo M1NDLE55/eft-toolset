@@ -181,6 +181,42 @@ describe("item reference matching", () => {
     expect(matchItemReference(weapons, "AK 74", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74 5.45x39 assault rifle" }, matchedBy: "shortName" });
   });
 
+  it("keeps what a word names as written ahead of a short name that only has it without its separators", () => {
+    const types: Record<string, string[]> = {
+      "AKMS FAB Defense M4-AKMS P stock adapter": ["mods"],
+      "AR-15 F1 Firearms Skeletonized Style 1 pistol grip": ["mods"],
+    };
+    const catalog = indexCatalog([
+      entry("Transcript of conversation with Ms. A.", "Ms. A"),
+      entry("MSA Sordin Supreme PRO-X/L active headset", "Sordin"),
+      entry("MSA ACH TC-2001 MICH Series helmet", "TC-2001"),
+      entry("Kalashnikov AKMS 7.62x39 assault rifle (AKMSP)", "AKMS NV"),
+      entry("AKMS FAB Defense M4-AKMS P stock adapter", "AKMS P"),
+      entry("F-1 hand grenade", "F-1"),
+      entry("AR-15 F1 Firearms Skeletonized Style 1 pistol grip", "F1 St1"),
+      entry("M.U.L.E. stimulant injector", "M.U.L.E."),
+      entry("Sacred Amulet", "Amulet"),
+    ]);
+    const typesOf = (item: { name: string }) => types[item.name];
+    for (const options of [{}, { typesOf }]) {
+      const msa = matchItemReference(catalog, "MSA", options);
+      expect(msa).toMatchObject({ status: "ambiguous" });
+      // Still a candidate, but after everything made by MSA.
+      expect(msa).toMatchObject({ candidates: [expect.stringMatching(/^MSA/), expect.stringMatching(/^MSA/), "Transcript of conversation with Ms. A."] });
+      expect(matchItemReference(catalog, "AKMSP", options)).toMatchObject({ status: "found", item: { name: "Kalashnikov AKMS 7.62x39 assault rifle (AKMSP)" } });
+      // Letters inside another item's word name nothing.
+      expect(matchItemReference(catalog, "MULE", options)).toMatchObject({ status: "found", item: { name: "M.U.L.E. stimulant injector" } });
+    }
+    // A part made by "F1 Firearms" doesn't take the grenade's name.
+    expect(matchItemReference(catalog, "F1", { typesOf })).toMatchObject({ status: "found", item: { name: "F-1 hand grenade" } });
+    // Something else whose short name has the word leaves both to the caller.
+    const masks = indexCatalog([
+      entry("F-1 hand grenade", "F-1"),
+      ...Array.from({ length: 9 }, (_, at) => entry(`DevTac Ronin Crown Plate (${at})`, "Ronin F1")),
+    ]);
+    expect(matchItemReference(masks, "F1", { typesOf })).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["F-1 hand grenade"]) });
+  });
+
   it("resolves one word of one weapon's short name to it when everything else that word matches is a part (\"FAMAS\")", () => {
     const famasParts = ["FAMAS folding bipod", "FAMAS G2 PGM rail", "FAMAS G2 cheek rest", "FAMAS PGMP upper assembly", "FAMAS G2 5.56x45 488mm barrel", "FAMAS G2 early-type upper assembly", "FAMAS G2 Ops Solutions bottom mount", "FAMAS RDS Vortex long suppressor mount", "FAMAS G2 5.56x45 flash hider"];
     const types: Record<string, string[]> = {
