@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { getGroupItems, getItemDetail, getItemFacets, getItemUses, getQuestList, TarkovUpstreamError, type ItemFacets } from "@/app/lib/api/tarkov-server";
 import type { CatalogItem } from "@/app/lib/cache/types";
 import { listCatalog, searchCatalog, suggestNames } from "@/app/lib/search/filter-catalog";
-import { matchItemReference, type ItemMatch, type MatchKind } from "@/app/lib/search/item-reference";
+import { matchItemReference, rejectionOf, type ItemMatch, type MatchKind } from "@/app/lib/search/item-reference";
 import { describeInexact, echo, fuzzyBudget, isInexact, SKIPPED_NOTE, unmatchedMessage } from "./item-match";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { formatGroupPriceList } from "@/app/lib/item-groups/format";
@@ -221,7 +221,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
     async ({ item, gameMode, include }, { read, noteSubject }) => {
       const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
       const match = matchItemReference(index, item, { typesOf: typesIn(facets) });
-      if (match.status !== "found") throw new InputError(unmatchedMessage(item, match), unmatchedDetails(match));
+      if (match.status !== "found") throw new InputError(unmatchedMessage(item, match), unmatchedDetails(match), rejectionOf(match));
       noteSubject({ kind: "item", id: match.item.id });
       const slug = match.item.normalizedName;
       const detail = await read(() =>

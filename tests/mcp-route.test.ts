@@ -253,6 +253,8 @@ describe("MCP endpoint", () => {
     expect(JSON.parse(ambiguous.result.content[1].text!)).toEqual({
       error: { code: "invalid_input", retryable: false, details: { candidates: expect.arrayContaining(["Test Rifle", "Test Key", "Test Mod"]) } },
     });
+    const logged = JSON.parse(String(vi.mocked(console.info).mock.calls.at(-1)![0]));
+    expect(logged).toMatchObject({ event: "mcp_tool_call", tool: "get_item", rejection: { reason: "ambiguous", offered: 3 } });
   });
 
   it("prices item lists with counts, totals, and the Discord text the item groups page copies", async () => {
@@ -1555,14 +1557,22 @@ describe("MCP endpoint", () => {
   it("logs one line per tool call", async () => {
     await call("search_items", { query: "rifle", gameMode: "pve" });
     await call("get_item", { item: "zzzz qqqq" });
-    const lines = vi
+    await call("search_items", {});
+    const raw = vi
       .mocked(console.info)
-      .mock.calls.map(([line]) => JSON.parse(String(line)))
-      .filter((entry) => entry.event === "mcp_tool_call");
+      .mock.calls.map(([line]) => String(line))
+      .filter((line) => line.includes('"mcp_tool_call"'));
+    const lines = raw.map((line) => JSON.parse(line));
     expect(lines).toEqual([
       expect.objectContaining({ tool: "search_items", gameMode: "pve", outcome: "ok", stale: false }),
-      expect.objectContaining({ tool: "get_item", gameMode: "regular", outcome: "input_error" }),
+      // An input error says why it refused the reference, and how many names it offered back.
+      expect.objectContaining({ tool: "get_item", gameMode: "regular", outcome: "input_error", rejection: { reason: "not_found", offered: 0 } }),
+      // One that refused no reference says so.
+      expect.objectContaining({ tool: "search_items", outcome: "input_error", rejection: { reason: "other", offered: null } }),
     ]);
+    expect(lines[0]).not.toHaveProperty("rejection");
+    // Never the reference itself.
+    expect(raw.join("\n")).not.toMatch(/zzzz|qqqq/);
   });
 
   it("flags cached data when tarkov.dev is down", async () => {

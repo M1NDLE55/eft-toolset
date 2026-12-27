@@ -407,4 +407,20 @@ describe("quest references in progress and raid briefings", () => {
     expect(() => resolveQuest(list, "Chemical quest")).toThrow(/Several quests match "Chemical quest": Chemical - Part 1;/);
     expect(matchQuest(rows, "Chemical quest")).toMatch(/matches several quests/);
   });
+
+  it("tells the log why get_quest refused a quest, without the quest's name", async () => {
+    const refusal = (reference: string) => {
+      try {
+        resolveQuest(list, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("Chemical quest")).toEqual({ reason: "ambiguous", offered: expect.any(Number) });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    await caller().fail("get_quest", { quest: "No Such Quest" });
+    const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).find((entry) => entry.includes('"get_quest"'))!;
+    expect(JSON.parse(line)).toMatchObject({ outcome: "input_error", rejection: { reason: "not_found", offered: 0 } });
+    expect(line).not.toContain("No Such Quest");
+  });
 });

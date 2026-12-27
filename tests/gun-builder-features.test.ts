@@ -861,6 +861,22 @@ describe("gun-builder name resolution", () => {
     expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
   });
 
+  it("tells the log why a weapon was refused: several match, or none", () => {
+    const guns = [
+      { id: "mp7a1", name: "HK MP7A1 4.6x30 submachine gun", shortName: "MP7A1" },
+      { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
+    ] as unknown as BuildSource["guns"];
+    const refusal = (reference: string) => {
+      try {
+        resolveWeapon({ ...source, guns }, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("MP7")).toEqual({ reason: "ambiguous", offered: 2 });
+    expect(refusal("zzzz")).toEqual({ reason: "not_found", offered: 0 });
+  });
+
   it("tolerates a typo in a weapon name and says what it assumed", async () => {
     const build = await resolveBuild(source, { weapon: "Colt M4A1 assualt rifle" });
     expect(build.weaponId).toBe("gun");

@@ -1,11 +1,25 @@
+/**
+ * Why a reference was refused, for the server's log line. It says what kind of refusal it was and
+ * how many names came back, never the reference itself.
+ */
+export interface InputRejection {
+  /** Nothing matched, or several matches were equally likely. */
+  reason: "not_found" | "ambiguous";
+  /** How many names the error offers back: the candidates, or the "Did you mean" suggestions. */
+  offered: number;
+}
+
 /** An error caused by the caller's input. Its message is safe to show to the caller. */
 export class InputError extends Error {
   /** Structured help for a caller that reads the error's JSON, such as the ways to reach a slot. */
   readonly details?: Record<string, unknown>;
+  /** Set when a reference was refused; logged in place of the reference (see runTool). */
+  readonly rejection?: InputRejection;
 
-  constructor(message: string, details?: Record<string, unknown>) {
+  constructor(message: string, details?: Record<string, unknown>, rejection?: InputRejection) {
     super(message);
     this.name = "InputError";
     if (details) this.details = details;
+    if (rejection) this.rejection = rejection;
   }
 }

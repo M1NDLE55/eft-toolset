@@ -9,7 +9,7 @@ import type {
 import type { CatalogItem } from "@/app/lib/cache/types";
 import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
-import { indexItems, matchItemReference, type CatalogIndex } from "@/app/lib/search/item-reference";
+import { indexItems, matchItemReference, rejectionOf, type CatalogIndex } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoFits, ammoOptions } from "./ammo";
@@ -63,7 +63,7 @@ class AmbiguousReferenceError extends InputError {
     /** The names the reference matched equally well. */
     readonly candidates: readonly string[]
   ) {
-    super(message);
+    super(message, undefined, { reason: "ambiguous", offered: candidates.length });
   }
 }
 
@@ -112,7 +112,9 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   }
   if (match.status === "none") {
     throw new InputError(
-      `No ${noun} matches "${reference}".${match.suggestions.length ? ` Did you mean: ${match.suggestions.join("; ")}?` : ""}`
+      `No ${noun} matches "${reference}".${match.suggestions.length ? ` Did you mean: ${match.suggestions.join("; ")}?` : ""}`,
+      undefined,
+      rejectionOf(match)
     );
   }
   const picked = candidates.find((candidate) => candidate.id === match.item.id)!;
@@ -432,7 +434,9 @@ function pickPartForSlot(
       .map((item) => item.name)
       .join("; ");
     throw new InputError(
-      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples}${allowed.length > 15 ? "; …" : ""}.`
+      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples}${allowed.length > 15 ? "; …" : ""}.`,
+      undefined,
+      error.rejection
     );
   }
 }
@@ -457,7 +461,7 @@ export async function resolveAmmo(
     return { ammo: picked, fits: ammoFits(picked.id, options), ...(notes.length ? { note: notes[0] } : {}) };
   } catch (error) {
     if (error instanceof InputError && !(error instanceof AmbiguousReferenceError)) {
-      throw new InputError(`${error.message} Use get_ammo_options to list the ammo this build accepts.`);
+      throw new InputError(`${error.message} Use get_ammo_options to list the ammo this build accepts.`, undefined, error.rejection);
     }
     throw error;
   }

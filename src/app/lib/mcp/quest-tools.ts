@@ -43,6 +43,8 @@ export type ResetQuestProgressArgs = Args<typeof resetQuestProgressInput>;
 const MAX_AVAILABLE_LISTED = 100;
 const MAX_ITEMS_LISTED = 150;
 const MAX_CANDIDATES = 10;
+/** A quest reference nothing matched; the message offers no names. */
+const NO_QUEST = { reason: "not_found", offered: 0 } as const;
 
 const questUrl = (context: ToolContext, slug: string | null) => (slug ? `${context.origin}/quests/${encodeURIComponent(slug)}` : null);
 const ref = (graph: QuestGraph, id: string) => ({ id, name: graph.byId.get(id)?.name ?? id });
@@ -92,7 +94,7 @@ function questByName(list: QuestList, wanted: string, reference: string, byFacti
   if (partial.length === 1) return partial[0];
   if (partial.length > 1) {
     const candidates = [...new Set(partial.map((quest) => quest.name))].slice(0, MAX_CANDIDATES);
-    throw new InputError(`Several quests match "${reference}": ${candidates.join("; ")}. Give the full name or id.`, { candidates });
+    throw new InputError(`Several quests match "${reference}": ${candidates.join("; ")}. Give the full name or id.`, { candidates }, { reason: "ambiguous", offered: candidates.length });
   }
   return null;
 }
@@ -108,7 +110,7 @@ function questByStems(list: QuestList, wanted: string, byFaction: ByFaction): Qu
 
 function requireQuest(list: QuestList, reference: string, faction: QuestProgress["faction"]) {
   const quest = resolveQuest(list, reference, faction);
-  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`);
+  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NO_QUEST);
   return quest;
 }
 
@@ -298,7 +300,7 @@ export function questToolHandlers(context: ToolContext) {
         if (/^[a-z0-9-]{1,120}$/.test(slug)) detail = await read(() => findQuestDetail(gameMode, slug, getQuestDetail));
         quest = detail?.quest ?? null;
       }
-      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`);
+      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NO_QUEST);
       const described = describeQuest(context, gameMode, quest, detail, list);
       if (!account) return described;
       const done = new Set(account.progress.objectives);
