@@ -201,13 +201,39 @@ describe("item reference matching", () => {
     for (const options of [{}, { typesOf }]) {
       const msa = matchItemReference(catalog, "MSA", options);
       expect(msa).toMatchObject({ status: "ambiguous" });
-      expect(JSON.stringify(msa)).not.toContain("Transcript");
+      // Still a candidate, but after everything made by MSA.
+      expect(msa).toMatchObject({ candidates: [expect.stringMatching(/^MSA/), expect.stringMatching(/^MSA/), "Transcript of conversation with Ms. A."] });
       expect(matchItemReference(catalog, "AKMSP", options)).toMatchObject({ status: "found", item: { name: "Kalashnikov AKMS 7.62x39 assault rifle (AKMSP)" } });
       // Letters inside another item's word name nothing.
       expect(matchItemReference(catalog, "MULE", options)).toMatchObject({ status: "found", item: { name: "M.U.L.E. stimulant injector" } });
     }
     // A part made by "F1 Firearms" doesn't take the grenade's name.
     expect(matchItemReference(catalog, "F1", { typesOf })).toMatchObject({ status: "found", item: { name: "F-1 hand grenade" } });
+    // Something else whose short name has the word leaves both to the caller.
+    const masks = indexCatalog([
+      entry("F-1 hand grenade", "F-1"),
+      ...Array.from({ length: 9 }, (_, at) => entry(`DevTac Ronin Crown Plate (${at})`, "Ronin F1")),
+    ]);
+    expect(matchItemReference(masks, "F1", { typesOf })).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["F-1 hand grenade"]) });
+  });
+
+  it("offers every item whose short name a word is without its separators", () => {
+    const catalog = indexCatalog([
+      entry("AR-15 HK Slim Line buttstock (Black)", "Slim Line"),
+      entry("AR-15 HK Slim Line buttstock (Tan)", "Slim Line"),
+      ...Array.from({ length: 9 }, (_, at) => entry(`HK G3 Slimline handguard (${at})`, `G3 SL${at}`)),
+      entry("M-2 Tactical Sword", "M-2"),
+      entry("M-2 Tactical Sword (Black)", "M-2"),
+      entry("Hermes RM2 case", "RM2"),
+      entry("T-Shaped plug", "T Plug"),
+      entry("Thread plug", "T-Plug"),
+    ]);
+    const slimline = matchItemReference(catalog, "Slimline");
+    expect(slimline).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["AR-15 HK Slim Line buttstock (Black)", "AR-15 HK Slim Line buttstock (Tan)"]) });
+    expect((slimline as { candidates: string[] }).candidates).toHaveLength(8);
+    // A variant is the item it is one of, and letters inside "RM2" name nothing.
+    expect(matchItemReference(catalog, "M2")).toMatchObject({ status: "found", item: { name: "M-2 Tactical Sword" } });
+    expect(matchItemReference(catalog, "TPlug")).toEqual({ status: "ambiguous", candidates: ["T-Shaped plug", "Thread plug"] });
   });
 
   it("resolves one word of one weapon's short name to it when everything else that word matches is a part (\"FAMAS\")", () => {

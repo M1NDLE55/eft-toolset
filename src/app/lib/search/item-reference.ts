@@ -143,7 +143,10 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   const unspaced = sharingShortName.length ? [] : unspacedHolders(index, normalized);
   const unspacedWeapon = options.typesOf ? weaponByUnspacedShortName(unspaced, options.typesOf, value) : null;
   if (unspacedWeapon) return unspacedWeapon;
-  if (unspaced.length === 1 && !namedAsWritten(index, normalized, unspaced[0], options.typesOf)) return { status: "found", item: unspaced[0], matchedBy: "shortName" };
+  if (unspaced.length && !namedAsWritten(index, normalized, unspaced, options.typesOf)) {
+    if (unspaced.length === 1) return { status: "found", item: unspaced[0], matchedBy: "shortName" };
+    return { status: "ambiguous", candidates: unspaced.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+  }
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
@@ -182,7 +185,7 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
       const everyMatch = search.total <= search.matches.length;
       const weaponNamed = options.typesOf && everyMatch ? weaponAmongParts(distinct, options.typesOf, value, "in the name of", matchedBy) : null;
       if (weaponNamed && isWhole(normalizeText(weaponNamed.item.shortName ?? ""))) return weaponNamed;
-      return { status: "ambiguous", candidates: distinct.slice(0, MAX_CANDIDATES).map((item) => item.name) };
+      return { status: "ambiguous", candidates: candidatesWith(unspaced, distinct.map((item) => item.name)) };
     }
   }
 
@@ -258,7 +261,10 @@ function weaponAmongParts(
 const unspacedShortNames = new WeakMap<CatalogIndex, Map<string, CatalogItem[]>>();
 const withoutSeparators = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, "");
 
-/** The items whose short name a reference is without its hyphens, spaces or dots ("AK74" for the AK-74). */
+/**
+ * The items whose short name a reference is without its hyphens, spaces or dots ("AK74" for the AK-74),
+ * a variant counting as the item it is one of.
+ */
 function unspacedHolders(index: CatalogIndex, normalized: string): CatalogItem[] {
   const key = withoutSeparators(normalized);
   // Only a reference with no separators of its own is a short name written without them.
@@ -272,7 +278,9 @@ function unspacedHolders(index: CatalogIndex, normalized: string): CatalogItem[]
     }
     unspacedShortNames.set(index, byKey);
   }
-  return uniqueByName(byKey.get(key) ?? []);
+  const holders = byKey.get(key) ?? [];
+  const baseIn = baseFinder(holders);
+  return uniqueByName(holders.map((item) => baseIn(item) ?? item));
 }
 
 /** The weapon among those holders, as its short name written in full would resolve: alone, or with only its parts. */
@@ -284,6 +292,13 @@ function weaponByUnspacedShortName(
   const [only] = holders;
   if (holders.length === 1) return typesOf(only)?.includes("gun") ? { status: "found", item: only, matchedBy: "shortName" } : null;
   return weaponByShortName(holders, typesOf, value);
+}
+
+/** The candidates for a word, always with the items whose short name it is without its separators. */
+function candidatesWith(holders: readonly CatalogItem[], names: readonly string[]) {
+  const listed = [...new Set(names)].slice(0, MAX_CANDIDATES);
+  const missing = holders.map((item) => item.name).filter((name) => !listed.includes(name)).slice(0, MAX_CANDIDATES / 2);
+  return [...listed.slice(0, MAX_CANDIDATES - missing.length), ...missing];
 }
 
 const itemTexts = new WeakMap<CatalogItem, string>();
@@ -300,10 +315,12 @@ function textOf(item: CatalogItem) {
  * separators: "MSA" is a headset's maker, not the note from "Ms. A.". Weapon parts have no such claim on
  * an item that isn't one: "F1" is the F-1 grenade, whichever pistol grips "F1 Firearms" makes.
  */
-function namedAsWritten(index: CatalogIndex, word: string, holder: CatalogItem, typesOf: MatchOptions["typesOf"]) {
+function namedAsWritten(index: CatalogIndex, word: string, holders: readonly CatalogItem[], typesOf: MatchOptions["typesOf"]) {
   const isPart = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("mods"));
   const isWhole = wholeWordTest(word);
-  return index.items.some((item) => item.name !== holder.name && (isPart(holder) || !isPart(item)) && isWhole(textOf(item)));
+  const names = new Set(holders.map((item) => item.name));
+  const onlyParts = holders.every(isPart);
+  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item)) && isWhole(textOf(item)));
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
