@@ -188,6 +188,12 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
     // Unless only one of them has it as a whole word: "ump" is the UMP, not every pump-action.
     const isWhole = wholeWordTest(normalized);
     const whole = distinct.filter((item) => isWhole(normalizeText(item.name)) || isWhole(normalizeText(item.shortName ?? "")));
+    const single = distinct.length === 1 ? distinct[0] : whole.length === 1 ? whole[0] : null;
+    // "57" is a word of the SFN-57 suppressor, and "5-7" the short name of a pistol's parts.
+    const rivals = single ? unspaced.filter((item) => item.name !== single.name && (!isPart(item, typesOf) || isPart(single, typesOf))) : [];
+    if (single && rivals.length) {
+      return { status: "ambiguous", candidates: [single, ...rivals].slice(0, MAX_CANDIDATES).map((item) => item.name) };
+    }
     if (distinct.length > MAX_ONE_WORD_MATCHES && whole.length === 1) {
       return { status: "found", item: whole[0], matchedBy, alternatives: alternativesTo(whole[0], pool) };
     }
@@ -291,15 +297,17 @@ function textOf(item: CatalogItem) {
  * The weapon a reference names by its model (matchWeapon), ahead of the parts named after it: "HK G3"
  * is the rifle, not its bipod. Several weapons it fits equally are the candidates, without their
  * parts. Contested when something other than a weapon, part or preset has those words in its name too
- * ("Spear" is a rifle, and a maker of plate carriers), so the search decides.
+ * ("Spear" is a rifle, and a maker of plate carriers), so the search decides. A calibre and class no
+ * weapon has ("9x39 SMG") is none, rather than whichever weapon looks closest, unless a part has the words.
  */
 function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<MatchOptions["typesOf"]>) {
   const found = matchWeapon(weaponsIn(index, typesOf), value);
   if (!found) return null;
-  const isWhole = weaponReferenceWords(value).map(wholeWordTest);
+  // As written and with nicknames spelled out: "Makarov" is the PM, and "PM" is in its rounds' names.
+  const isWhole = [...new Set([...weaponReferenceWords(value), ...wordsOf(value)])].map(wholeWordTest);
   const contested = index.items.some((item) => {
     const types = typesOf(item);
-    if (isWeaponOrPart(types) || types?.includes("preset")) return false;
+    if (found.status === "none" ? types?.includes("gun") : isWeaponOrPart(types) || types?.includes("preset")) return false;
     return isWhole.every((test) => test(textOf(item)));
   });
   const namesOf = (items: readonly CatalogItem[], limit: number) => items.slice(0, limit).map((item) => item.name);
@@ -307,6 +315,7 @@ function weaponNamed(index: CatalogIndex, value: string, typesOf: NonNullable<Ma
     const candidates = namesOf(found.weapons, MAX_CANDIDATES);
     return { contested, weapons: candidates, match: { status: "ambiguous", candidates } satisfies ItemMatch };
   }
+  if (found.status === "none") return { contested, weapons: [], match: { status: "none", suggestions: namesOf(found.near, MAX_ALTERNATIVES) } satisfies ItemMatch };
   const { weapon, over } = found;
   const inFull = withoutSeparators(normalizeText(weapon.shortName ?? "")) === withoutSeparators(normalizeText(value));
   const passedOver = over.length ? `, not ${namesOf(over, MAX_NAMED_PARTS).join(" or ")}` : "";
@@ -364,17 +373,18 @@ function candidatesWith(holders: readonly CatalogItem[], names: readonly string[
   return [...listed.slice(0, MAX_CANDIDATES - missing.length), ...missing];
 }
 
+const isPart = (item: CatalogItem, typesOf: MatchOptions["typesOf"]) => Boolean(typesOf?.(item)?.includes("mods"));
+
 /**
  * True when other items have the word whole, as written, so it isn't a short name missing its
  * separators: "MSA" is a headset's maker, not the note from "Ms. A.". Weapon parts have no such claim on
  * an item that isn't one: "F1" is the F-1 grenade, whichever pistol grips "F1 Firearms" makes.
  */
 function namedAsWritten(index: CatalogIndex, word: string, holders: readonly CatalogItem[], typesOf: MatchOptions["typesOf"]) {
-  const isPart = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("mods"));
   const isWhole = wholeWordTest(word);
   const names = new Set(holders.map((item) => item.name));
-  const onlyParts = holders.every(isPart);
-  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item)) && isWhole(textOf(item)));
+  const onlyParts = holders.every((item) => isPart(item, typesOf));
+  return index.items.some((item) => !names.has(item.name) && (onlyParts || !isPart(item, typesOf)) && isWhole(textOf(item)));
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
