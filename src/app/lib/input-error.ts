@@ -9,6 +9,16 @@ export interface InputRejection {
   offered: number;
 }
 
+/** Nothing has the name or id given, and the error suggests nothing. */
+export const NOT_FOUND: InputRejection = { reason: "not_found", offered: 0 };
+
+/** The rejection of an error that refuses several names: the first's reason, and the names offered for each, added up. */
+export function combinedRejection(rejections: readonly (InputRejection | undefined)[]): InputRejection | undefined {
+  const refused = rejections.filter((rejection) => rejection !== undefined);
+  if (!refused.length) return undefined;
+  return { reason: refused[0].reason, offered: refused.reduce((total, rejection) => total + rejection.offered, 0) };
+}
+
 /** An error caused by the caller's input. Its message is safe to show to the caller. */
 export class InputError extends Error {
   /** Structured help for a caller that reads the error's JSON, such as the ways to reach a slot. */

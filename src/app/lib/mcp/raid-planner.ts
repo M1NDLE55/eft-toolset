@@ -37,6 +37,7 @@ import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { createId } from "@/app/lib/id";
 import { findLandmark, landmarkNames, landmarkPlaces } from "@/app/lib/glossary/glossary";
 import type { MapConfig } from "@/app/lib/maps/types";
+import { combinedRejection, NOT_FOUND, type InputRejection } from "@/app/lib/input-error";
 import { betweenItems, InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { env as accountEnv, parseLink, userOf } from "./account-access";
 import { planObject } from "@/app/lib/durable/access";
@@ -131,6 +132,12 @@ export function createPlaceResolver(config: MapConfig, details: MapDetails | nul
   const places = details ? placesOf(details) : [];
   const area = planArea(config, details);
   const problems: string[] = [];
+  /** By problem, for those that refuse a name. */
+  const rejections = new Map<string, InputRejection>();
+  const refuse = (problem: string, rejection: InputRejection) => {
+    problems.push(problem);
+    rejections.set(problem, rejection);
+  };
   const state = { placeProblem: false, typosSkipped: false };
   const resolvedPlaces: ResolvedPlace[] = [];
   const resolved = new Map<string, GamePoint | null>();
@@ -158,7 +165,7 @@ export function createPlaceResolver(config: MapConfig, details: MapDetails | nul
     }
     if ("error" in result) {
       if (typoBudget < 0) state.typosSkipped = true;
-      problems.push(`${where}: ${result.error}`);
+      refuse(`${where}: ${result.error}`, result.rejection);
       state.placeProblem = true;
       resolved.set(entry.place, null);
       return { x: 0, z: 0 };
@@ -190,7 +197,7 @@ export function createPlaceResolver(config: MapConfig, details: MapDetails | nul
     if (warning && !warnings.includes(warning)) warnings.push(warning);
     return color;
   };
-  return { toPoint, colorOf, resolvedPlaces, problems, state, places };
+  return { toPoint, colorOf, resolvedPlaces, problems, rejections, refuse, state, places };
 }
 
 export { pointSchema, type PointInput, type ResolvedPlace };
@@ -227,9 +234,15 @@ function questStems(value: string) {
 /** How a quest was found: matched says the name differed from the one given. */
 type QuestMatch = { quest: QuestRow; approximate: boolean };
 
-function listCandidates(input: string, candidates: QuestRow[]) {
+/** Why no quest was picked, for the caller and for the log. */
+type QuestProblem = { problem: string; rejection: InputRejection };
+
+function listCandidates(input: string, candidates: QuestRow[]): QuestProblem {
   const listed = candidates.slice(0, 5).map((quest) => `${quest.name}${quest.trader ? ` (${quest.trader}, id ${quest.id})` : ` (id ${quest.id})`}`);
-  return `"${input}" matches several quests: ${listed.join("; ")}${candidates.length > 5 ? `; and ${candidates.length - 5} more` : ""}. Give the id.`;
+  return {
+    problem: `"${input}" matches several quests: ${listed.join("; ")}${candidates.length > 5 ? `; and ${candidates.length - 5} more` : ""}. Give the id.`,
+    rejection: { reason: "ambiguous", offered: listed.length },
+  };
 }
 
 /**
@@ -238,7 +251,7 @@ function listCandidates(input: string, candidates: QuestRow[]) {
  * Check), a missing "The", and close spellings, when one quest stands out, preferring quests on
  * `mapKey` when several fit.
  */
-export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): QuestMatch | string {
+export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): QuestMatch | QuestProblem {
   const trimmed = input.trim();
   const byId = quests.find((quest) => quest.id === trimmed || quest.slug === trimmed);
   if (byId) return { quest: byId, approximate: false };
@@ -287,7 +300,7 @@ export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): 
       if (chosen) return { quest: chosen, approximate: true };
     }
   }
-  return `No quest matches "${input}".`;
+  return { problem: `No quest matches "${input}".`, rejection: NOT_FOUND };
 }
 
 /** A quest name given that was read as a different one: "Checking" as Background Check. */
@@ -299,9 +312,9 @@ export type MatchedQuest = { input: string; matched: string };
  */
 export async function createQuestMatcher(read: Read, gameMode: GameMode, mapKey?: string) {
   const quests = await loadQuests(read, gameMode);
-  return (input: string): (RaidQuest & { matchedFrom?: string }) | { problem: string } => {
+  return (input: string): (RaidQuest & { matchedFrom?: string }) | QuestProblem => {
     const match = matchQuest(quests, input, mapKey);
-    if (typeof match === "string") return { problem: match };
+    if ("problem" in match) return match;
     const { quest, approximate } = match;
     return { id: quest.id, name: quest.name, trader: quest.trader, ...(approximate ? { matchedFrom: input } : {}) };
   };
@@ -322,6 +335,7 @@ export async function resolveRaidQuests(
   if (inputs.length === 0) return [];
   const match = await createQuestMatcher(read, gameMode, options.mapKey);
   const problems: string[] = [];
+  const rejections: InputRejection[] = [];
   const found: RaidQuest[] = [];
   // The first name given for each quest, so two different names for one quest can be pointed out.
   const firstInput = new Map<string, string>();
@@ -329,6 +343,7 @@ export async function resolveRaidQuests(
     const quest = match(input);
     if ("problem" in quest) {
       problems.push(`${where}[${index}]: ${quest.problem}`);
+      rejections.push(quest.rejection);
       return;
     }
     const { matchedFrom, ...entry } = quest;
@@ -342,7 +357,7 @@ export async function resolveRaidQuests(
       options.duplicates?.push(`Both "${earlier}" and "${shown}" matched ${entry.name ?? "the same quest"} (added once).`);
     }
   });
-  if (problems.length) throw new InputError(`Fix ${problems.length === 1 ? "this quest" : "these quests"}:\n- ${problems.join("\n- ")}`);
+  if (problems.length) throw new InputError(`Fix ${problems.length === 1 ? "this quest" : "these quests"}:\n- ${problems.join("\n- ")}`, undefined, combinedRejection(rejections));
   return found;
 }
 
@@ -635,7 +650,7 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
         if (needsPlaces || !(error instanceof TarkovUpstreamError || error instanceof InputError)) throw error;
         warnings.push("Map data is unavailable, so layer ids were not checked.");
       }
-      const { toPoint, colorOf, resolvedPlaces, problems, state } = createPlaceResolver(config, details, warnings);
+      const { toPoint, colorOf, resolvedPlaces, problems, rejections, state } = createPlaceResolver(config, details, warnings);
       const available = details ? new Set(getLayerGroups(details).flatMap((group) => group.options.map((option) => option.id))) : null;
       let enabledLayers = layers
         ? mapLayers(layers)
@@ -679,7 +694,9 @@ export function registerRaidPlannerTools(server: McpServer, context: ToolContext
             more > 0 ? `\n- and ${more} more.` : ""
           }${state.typosSkipped ? `\nClose spellings are only suggested for the first ${PLACE_TYPO_BUDGET} unknown names.` : ""}${
             state.placeProblem ? `\n${PLACE_HELP}` : ""
-          }`
+          }`,
+          undefined,
+          combinedRejection(listed.map((problem) => rejections.get(problem)))
         );
       }
       let autoName: string | null = null;

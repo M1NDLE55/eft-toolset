@@ -1,6 +1,6 @@
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { createId } from "@/app/lib/id";
-import { InputError } from "@/app/lib/input-error";
+import { InputError, NOT_FOUND, type InputRejection } from "@/app/lib/input-error";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { editDistance, nameWords, typoAllowance } from "@/app/lib/search/name-match";
 import { floorAt, floorName } from "./floors";
@@ -123,7 +123,9 @@ export function resolveMap(reference: string): MapConfig {
   throw new InputError(
     `${partial.length > 1 ? `"${reference}" matches several maps` : `No map matches "${reference}"`}. Maps: ${mapConfigs
       .map((config) => `${config.name} (${config.key})`)
-      .join(", ")}.`
+      .join(", ")}.`,
+    undefined,
+    { reason: partial.length > 1 ? "ambiguous" : "not_found", offered: mapConfigs.length }
   );
 }
 
@@ -368,7 +370,7 @@ export type PlaceMatch =
       /** Other places with the same name, such as the scav side of an extract. */
       others: Place[];
     }
-  | { error: string };
+  | { error: string; rejection: InputRejection };
 
 interface IndexedPlace {
   place: Place;
@@ -433,7 +435,7 @@ export function matchPlace(places: readonly Place[], input: string, options: Pla
   const meaningful = given.filter((word) => !FILLER_WORDS.has(word));
   const words = meaningful.length ? meaningful : given;
   const compact = words.join("");
-  if (!compact) return { error: `"${reference}" is not a place name.` };
+  if (!compact) return { error: `"${reference}" is not a place name.`, rejection: NOT_FOUND };
   const index = indexPlaces(places);
   const found = (group: Place[], match: "exact" | "partial" | "typo") => {
     const place = canonical(group[0]);
@@ -471,15 +473,14 @@ export function matchPlace(places: readonly Place[], input: string, options: Pla
   );
   if (partialGroups.length === 1) return found(partialGroups[0], "partial");
   if (partialGroups.length > 1) {
+    const listed = partialGroups.slice(0, 10).map((group) => label(canonical(group[0])));
     return {
-      error: `"${reference}" matches several places: ${partialGroups
-        .slice(0, 10)
-        .map((group) => label(canonical(group[0])))
-        .join("; ")}. Use the full name.`,
+      error: `"${reference}" matches several places: ${listed.join("; ")}. Use the full name.`,
+      rejection: { reason: "ambiguous", offered: listed.length },
     };
   }
 
-  if (options.typos === false || compact.length > MAX_TYPO_LENGTH) return { error: `No place is named "${reference}".` };
+  if (options.typos === false || compact.length > MAX_TYPO_LENGTH) return { error: `No place is named "${reference}".`, rejection: NOT_FOUND };
   const limit = Math.max(2, Math.ceil(compact.length / 3));
   const typoWords = words.filter((word) => word.length >= 4).slice(0, MAX_TYPO_WORDS);
   const scored = index.groups
@@ -502,6 +503,7 @@ export function matchPlace(places: readonly Place[], input: string, options: Pla
     .map((group) => label(canonical(group[0])));
   return {
     error: `No place is named "${reference}".${suggestions.length ? ` Did you mean ${suggestions.join("; ")}?` : ""}`,
+    rejection: { reason: "not_found", offered: suggestions.length },
   };
 }
 
@@ -510,7 +512,7 @@ export const PLACE_HELP =
 
 export function findPlace(places: readonly Place[], reference: string): Place {
   const result = matchPlace(places, reference);
-  if ("error" in result) throw new InputError(`${result.error} ${PLACE_HELP}`);
+  if ("error" in result) throw new InputError(`${result.error} ${PLACE_HELP}`, undefined, result.rejection);
   return result.place;
 }
 

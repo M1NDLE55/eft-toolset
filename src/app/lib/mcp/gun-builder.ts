@@ -44,6 +44,7 @@ import {
 import { buildShoppingList, formatShoppingList } from "@/app/lib/builds/shopping";
 import { computeStats, isDetailed } from "@/app/lib/builds/stats";
 import { childAt, removeMod } from "@/app/lib/builds/tree";
+import { NOT_FOUND } from "@/app/lib/input-error";
 import {
   caliberId,
   describeBuild,
@@ -1005,7 +1006,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
             const named = filterCatalog(asCatalog([...data.lookup.values()].filter(matcher)), reference, [], 50, 50).map((match) => match.id);
             const ids = new Set(named.length ? [named[0]] : []);
             if (data.lookup.has(reference.trim())) ids.add(reference.trim());
-            if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`, undefined, { reason: "not_found", offered: 0 });
+            if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`, undefined, NOT_FOUND);
             wanted = (item) => ids.has(item.id);
           }
           const within = change.slotPath ? (() => {
@@ -1018,7 +1019,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
             throw new InputError(
               `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`,
               undefined,
-              change.item ? { reason: "not_found", offered: 0 } : undefined
+              change.item ? NOT_FOUND : undefined
             );
           }
           const steps = describeRoute(root, data.lookup, route);

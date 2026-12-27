@@ -11,6 +11,7 @@ import type { QuestDetail, QuestList, QuestProgress, QuestRewards, QuestSummary 
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { matchQuestStems, questNameKey, questNameMatches, questStem } from "@/app/lib/search/quest-name";
 import { env, userOf } from "./account-access";
+import { NOT_FOUND } from "@/app/lib/input-error";
 import { InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { optionalProgress } from "./sources";
 import { toolDefiner } from "./define-tool";
@@ -43,8 +44,6 @@ export type ResetQuestProgressArgs = Args<typeof resetQuestProgressInput>;
 const MAX_AVAILABLE_LISTED = 100;
 const MAX_ITEMS_LISTED = 150;
 const MAX_CANDIDATES = 10;
-/** A quest reference nothing matched; the message offers no names. */
-const NO_QUEST = { reason: "not_found", offered: 0 } as const;
 
 const questUrl = (context: ToolContext, slug: string | null) => (slug ? `${context.origin}/quests/${encodeURIComponent(slug)}` : null);
 const ref = (graph: QuestGraph, id: string) => ({ id, name: graph.byId.get(id)?.name ?? id });
@@ -110,7 +109,7 @@ function questByStems(list: QuestList, wanted: string, byFaction: ByFaction): Qu
 
 function requireQuest(list: QuestList, reference: string, faction: QuestProgress["faction"]) {
   const quest = resolveQuest(list, reference, faction);
-  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NO_QUEST);
+  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
   return quest;
 }
 
@@ -303,7 +302,7 @@ export function questToolHandlers(context: ToolContext) {
         if (/^[a-z0-9-]{1,120}$/.test(slug)) detail = await read(() => findQuestDetail(gameMode, slug, getQuestDetail));
         quest = detail?.quest ?? null;
       }
-      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NO_QUEST);
+      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
       const described = describeQuest(context, gameMode, quest, detail, list);
       if (!account) return described;
       const done = new Set(account.progress.objectives);
@@ -383,7 +382,7 @@ export function questToolHandlers(context: ToolContext) {
             return { op: op.op, quest: requireQuest(list, op.quest!, faction).id };
           case "tick_objective":
           case "untick_objective":
-            if (!objectiveIds.has(op.objective!)) throw new InputError(`ops[${index}]: no quest has objective ${op.objective}. get_quest lists objective ids.`);
+            if (!objectiveIds.has(op.objective!)) throw new InputError(`ops[${index}]: no quest has objective ${op.objective}. get_quest lists objective ids.`, undefined, NOT_FOUND);
             return { op: op.op, objective: op.objective! };
           case "set_level":
             return { op: "set_level", level: op.level ?? null };

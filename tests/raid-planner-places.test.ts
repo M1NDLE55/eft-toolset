@@ -150,7 +150,7 @@ describe("place names", () => {
     expect(resolve("Big Red")).toBe('No place is named "Big Red".');
     expect(() => findPlace(places, "Big Red")).toThrow(/get_map_details/);
     // Without typo matching, a misspelling is simply unknown.
-    expect(matchPlace(places, "Gaet", { typos: false })).toEqual({ error: 'No place is named "Gaet".' });
+    expect(matchPlace(places, "Gaet", { typos: false })).toEqual({ error: 'No place is named "Gaet".', rejection: { reason: "not_found", offered: 0 } });
   });
 
   it("places named spawn zones at their centre, using tarkov.dev's English zone names", () => {

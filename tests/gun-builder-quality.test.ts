@@ -244,6 +244,10 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(map.rejection).toEqual({ reason: "not_found", offered: listed(map.text, /Maps with quests: (.*)\.$/, ", ") });
     const category = await refusal("search_items", { category: "zzzz" });
     expect(category.rejection).toEqual({ reason: "not_found", offered: listed(category.text, /Handbook categories: (.*?)(, and \d+ more)?\.$/, ", ") });
+    // Several names in one call: the suggestions for each.
+    const tasks = await refusal("evaluate_build", { build: { weapon: M4 }, priceSources: { completedTasks: ["Chemicall - Part 2", "zzzz"] } });
+    expect(tasks.text).toMatch(/^completedTasks has unknown tasks: "Chemicall - Part 2" \(did you mean .*\?\), "zzzz"\. /);
+    expect(tasks.rejection).toEqual({ reason: "not_found", offered: listed(tasks.text, /\(did you mean (.*?)\?\)/, " or ") });
   });
 
   it("asks which weapon a description or a split model number means, whatever its goal", TIMEOUT, async () => {
