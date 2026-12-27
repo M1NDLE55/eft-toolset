@@ -21,6 +21,9 @@ export const SNAPSHOT_RESOURCES = [
   "maps_en",
 ];
 
+/** Datasets only seasonal PVP has. */
+export const SNAPSHOT_SEASON_RESOURCES = ["season", "season_en"];
+
 /**
  * Writes a deployment snapshot of the fixtures for one mode (regular unless `mode` says), fetched `ageMs` ago, as
  * scripts/build-tarkov-snapshot.mjs does, and points the adapter at it. Returns its directory.

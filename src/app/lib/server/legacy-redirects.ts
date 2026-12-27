@@ -12,6 +12,8 @@ const MOVED: [RegExp, string][] = [
   [/^\/raid-planner\/p\/([^/]+)\/?$/, "/maps/p/$1"],
   [/^\/raid-planner\/([^/]+)\/?$/, "/maps/sketch/$1"],
   [/^\/raid-planner\/?$/, "/maps"],
+  // Never pages, but likely guesses at the season's address.
+  [/^\/season(?:al|s)\/?$/, "/season"],
 ];
 
 /**

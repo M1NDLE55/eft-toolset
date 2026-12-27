@@ -99,6 +99,39 @@ export function createTarkovFixtures(): Record<string, unknown> {
       data: { trader: { id: "trader", name: "trader-name", normalizedName: "tester" } },
     },
     traders_en: { data: { "trader-name": "Tester" } },
+    // The feed's own quirks: a start before the season's, an exclusion listed on one side only (hercules
+    // on empty), one naming a modifier that doesn't exist, and a modifier with no English yet (fresh).
+    season: {
+      data: {
+        id: "s2",
+        name: "s2 name",
+        start: Date.UTC(2026, 9, 5),
+        end: Date.UTC(2027, 5, 30, 9),
+        imageLink: "https://assets.tarkov.dev/s2-poster.webp",
+        perks: {
+          common: [{ id: "uninsured", name: "uninsured name", description: "uninsured description", points: null, exclusiveToPerks: [], imageLink: "https://elsewhere.example/x.webp" }],
+          personal: [
+            { id: "hercules", name: "hercules name", description: "hercules description", points: -6, exclusiveToPerks: ["empty", "gone"], imageLink: "https://assets.tarkov.dev/hercules.webp" },
+            { id: "empty", name: "empty name", description: "empty description", points: 2, exclusiveToPerks: [], imageLink: null },
+            { id: "market", name: "market name", description: "market description", points: 8, exclusiveToPerks: [], imageLink: null },
+            { id: "fresh", name: "fresh name", description: "fresh description", points: -1, exclusiveToPerks: ["fresh"], imageLink: null },
+          ],
+        },
+      },
+    },
+    season_en: {
+      data: {
+        "s2 name": "UNTAR CONTROL",
+        "uninsured name": "No Insurance",
+        "uninsured description": "Insurance is unavailable",
+        "hercules name": "Hercules",
+        "hercules description": "Start stronger\nand <b>faster</b>",
+        "empty name": "Zero to Hero",
+        "empty description": "Start with nothing",
+        "market name": "No Flea Market",
+        "market description": "No flea",
+      },
+    },
     tasks: {
       data: {
         tasks: {

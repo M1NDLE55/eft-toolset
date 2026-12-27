@@ -68,6 +68,7 @@ export default async function sitemap(): Promise<SitemapEntry[]> {
     { path: "/quests", priority: 0.8, changeFrequency: "weekly", lastModified: questsUpdated },
     { path: "/flea-market/pve", priority: 0.8, changeFrequency: "daily", lastModified: pveItems ?? undefined },
     { path: "/flea-market/seasonal", priority: 0.7, changeFrequency: "daily", lastModified: seasonalItems ?? undefined },
+    { path: "/season", priority: 0.8, changeFrequency: "weekly" },
     { path: "/maps", priority: 0.8, changeFrequency: "weekly" },
     { path: "/briefing", priority: 0.8, changeFrequency: "weekly" },
     { path: "/mcp", priority: 0.5, changeFrequency: "monthly" },

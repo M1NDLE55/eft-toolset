@@ -23,6 +23,7 @@ import { Route as KnightRouteImport } from './routes/knight'
 import { Route as MapsRouteRouteImport } from './routes/maps/route'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as QuestsRouteRouteImport } from './routes/quests/route'
+import { Route as SeasonRouteImport } from './routes/season'
 import { Route as AdminKnightFeedbackRouteImport } from './routes/admin/knight-feedback'
 import { Route as AdminStatsRouteImport } from './routes/admin/stats'
 import { Route as AmmoIndexRouteImport } from './routes/ammo/index'
@@ -127,6 +128,11 @@ const McpRoute = McpRouteImport.update({
 const QuestsRouteRoute = QuestsRouteRouteImport.update({
   id: '/quests',
   path: '/quests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeasonRoute = SeasonRouteImport.update({
+  id: '/season',
+  path: '/season',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminKnightFeedbackRoute = AdminKnightFeedbackRouteImport.update({
@@ -321,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
+  '/season': typeof SeasonRoute
   '/admin/knight-feedback': typeof AdminKnightFeedbackRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -364,6 +371,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
+  '/season': typeof SeasonRoute
   '/admin/knight-feedback': typeof AdminKnightFeedbackRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -416,6 +424,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/knight': typeof KnightRoute
   '/mcp': typeof McpRoute
+  '/season': typeof SeasonRoute
   '/admin/knight-feedback': typeof AdminKnightFeedbackRoute
   '/admin/stats': typeof AdminStatsRoute
   '/ammo/$caliber': typeof AmmoCaliberRoute
@@ -469,6 +478,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/knight'
     | '/mcp'
+    | '/season'
     | '/admin/knight-feedback'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -512,6 +522,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/knight'
     | '/mcp'
+    | '/season'
     | '/admin/knight-feedback'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/knight'
     | '/mcp'
+    | '/season'
     | '/admin/knight-feedback'
     | '/admin/stats'
     | '/ammo/$caliber'
@@ -615,6 +627,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   KnightRoute: typeof KnightRoute
   McpRoute: typeof McpRoute
+  SeasonRoute: typeof SeasonRoute
   AdminKnightFeedbackRoute: typeof AdminKnightFeedbackRoute
   AdminStatsRoute: typeof AdminStatsRoute
   FleaMarketPveRoute: typeof FleaMarketPveRoute
@@ -721,6 +734,13 @@ declare module '@tanstack/react-router' {
       path: '/quests'
       fullPath: '/quests'
       preLoaderRoute: typeof QuestsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/season': {
+      id: '/season'
+      path: '/season'
+      fullPath: '/season'
+      preLoaderRoute: typeof SeasonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/knight-feedback': {
@@ -1124,6 +1144,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   KnightRoute: KnightRoute,
   McpRoute: McpRoute,
+  SeasonRoute: SeasonRoute,
   AdminKnightFeedbackRoute: AdminKnightFeedbackRoute,
   AdminStatsRoute: AdminStatsRoute,
   FleaMarketPveRoute: FleaMarketPveRoute,

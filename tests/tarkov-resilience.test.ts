@@ -19,7 +19,7 @@ import { readSnapshot, setTarkovSnapshotDirForTests } from "@/app/lib/api/tarkov
 import { RENDER_TIMEOUT_MS } from "@/app/lib/api/server-render";
 import { ITEM_RENDER_STALE_WAIT_MS } from "@/app/item/detail/item-route";
 import { createTarkovFixtures } from "./fixtures/tarkov";
-import { SNAPSHOT_RESOURCES, writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
+import { SNAPSHOT_RESOURCES, SNAPSHOT_SEASON_RESOURCES, writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
 import { validationStamp } from "../scripts/validation-stamp.mjs";
 import { GAME_MODES } from "@/components/game-mode/mode";
 
@@ -27,6 +27,8 @@ import { GAME_MODES } from "@/components/game-mode/mode";
 // (from memory or the deployment's snapshot) and says so, and only fails when it has no copy at all.
 
 const RESOURCES = SNAPSHOT_RESOURCES;
+/** Every mode's datasets, and the season's, which only seasonal PVP has. */
+const DATASETS = GAME_MODES.length * RESOURCES.length + SNAPSHOT_SEASON_RESOURCES.length;
 
 type Mode = "up" | "down" | "hang" | "slow";
 
@@ -286,7 +288,7 @@ describe("refreshes", () => {
 
   it("report every dataset's state without loading anything", () => {
     const statuses = tarkovDataStatus();
-    expect(statuses).toHaveLength(GAME_MODES.length * RESOURCES.length);
+    expect(statuses).toHaveLength(DATASETS);
     expect(statuses.every((status) => status.state === "not loaded")).toBe(true);
     expect(requests()).toHaveLength(0);
   });
@@ -327,8 +329,10 @@ describe("the snapshot build script", () => {
     const manifest = await buildSnapshot(out, quiet);
     // Every dataset but the failed and the misshapen one, an item index per mode, and a map lookup
     // for each mode with maps.
-    expect(Object.keys(manifest.resources)).toHaveLength(GAME_MODES.length * RESOURCES.length - 2 + GAME_MODES.length + GAME_MODES.length - 1);
+    expect(Object.keys(manifest.resources)).toHaveLength(DATASETS - 2 + GAME_MODES.length + GAME_MODES.length - 1);
     expect(manifest.resources["pve/maps"]).toBeUndefined();
+    expect(manifest.resources["pvp-season/season"].validated).toBe(await validationStamp());
+    expect(manifest.resources["regular/season"]).toBeUndefined();
     expect(manifest.resources["pve/traders"]).toBeUndefined();
     expect(manifest.resources["pve/map-lookup"]).toBeUndefined();
     // Each dataset carries the stamp of the checks it passed, which the Worker is built with.

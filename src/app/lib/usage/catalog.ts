@@ -181,7 +181,7 @@ export const USAGE_ROUTES = [
   "/gun-builder/best/$weapon", "/gun-builder/compare", "/gun-builder/gunsmith", "/gun-builder/gunsmith/$task",
   "/gun-builder/share/$slug", "/item", "/item/$itemName", "/item-groups", "/item-groups/$group", "/join", "/keys",
   "/keys/$map", "/knight", "/maps", "/maps/$map", "/maps/p/$planId", "/maps/share/$slug", "/maps/sketch/$sketch", "/mcp",
-  "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/briefing", "/briefing/$plan", "/briefing/map/$map",
+  "/policies/disclaimer-and-use-policy", "/quests", "/quests/$slug", "/season", "/briefing", "/briefing/$plan", "/briefing/map/$map",
   "/briefing/go", "/briefing/p/$planId",
   "/s/$code",
 ] as const;
