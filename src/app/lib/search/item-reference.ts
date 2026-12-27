@@ -140,10 +140,10 @@ export function matchItemReference(index: CatalogIndex, reference: string, optio
   if (sharingShortName.length === 1) return { status: "found", item: sharingShortName[0], matchedBy: "shortName" };
   const weapon = options.typesOf ? weaponByShortName(sharingShortName, options.typesOf, value) : null;
   if (weapon) return weapon;
-  if (!sharingShortName.length) {
-    const unspaced = shortNameWithoutSeparators(index, normalized, options.typesOf, value);
-    if (unspaced) return unspaced;
-  }
+  const unspaced = sharingShortName.length ? [] : unspacedHolders(index, normalized);
+  const unspacedWeapon = options.typesOf ? weaponByUnspacedShortName(unspaced, options.typesOf, value) : null;
+  if (unspacedWeapon) return unspacedWeapon;
+  if (unspaced.length === 1 && !namedAsWritten(index, normalized, unspaced[0], options.typesOf)) return { status: "found", item: unspaced[0], matchedBy: "shortName" };
 
   const search = searchCatalog(index.items, value, { fuzzy: true, limit: SEARCH_POOL, budget: options.budget });
   if (search.matches.length === 0) {
@@ -258,20 +258,11 @@ function weaponAmongParts(
 const unspacedShortNames = new WeakMap<CatalogIndex, Map<string, CatalogItem[]>>();
 const withoutSeparators = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, "");
 
-/**
- * The item whose short name a reference is without its hyphens, spaces or dots ("AK74" is the
- * AK-74, "AKS74U" the AKS-74U), as the short name itself would resolve: one holder, or the weapon
- * among its own parts. Nothing otherwise, so the search decides as before.
- */
-function shortNameWithoutSeparators(
-  index: CatalogIndex,
-  normalized: string,
-  typesOf: MatchOptions["typesOf"],
-  value: string
-): ItemMatch | null {
+/** The items whose short name a reference is without its hyphens, spaces or dots ("AK74" for the AK-74). */
+function unspacedHolders(index: CatalogIndex, normalized: string): CatalogItem[] {
   const key = withoutSeparators(normalized);
   // Only a reference with no separators of its own is a short name written without them.
-  if (!key || key !== normalized) return null;
+  if (!key || key !== normalized) return [];
   let byKey = unspacedShortNames.get(index);
   if (!byKey) {
     byKey = new Map();
@@ -281,9 +272,38 @@ function shortNameWithoutSeparators(
     }
     unspacedShortNames.set(index, byKey);
   }
-  const holders = uniqueByName(byKey.get(key) ?? []);
-  if (holders.length === 1) return { status: "found", item: holders[0], matchedBy: "shortName" };
-  return typesOf ? weaponByShortName(holders, typesOf, value) : null;
+  return uniqueByName(byKey.get(key) ?? []);
+}
+
+/** The weapon among those holders, as its short name written in full would resolve: alone, or with only its parts. */
+function weaponByUnspacedShortName(
+  holders: readonly CatalogItem[],
+  typesOf: NonNullable<MatchOptions["typesOf"]>,
+  value: string
+): ItemMatch | null {
+  const [only] = holders;
+  if (holders.length === 1) return typesOf(only)?.includes("gun") ? { status: "found", item: only, matchedBy: "shortName" } : null;
+  return weaponByShortName(holders, typesOf, value);
+}
+
+const itemTexts = new WeakMap<CatalogItem, string>();
+
+/** An item's name and short name, normalised once. */
+function textOf(item: CatalogItem) {
+  let text = itemTexts.get(item);
+  if (text === undefined) itemTexts.set(item, (text = `${normalizeText(item.name)} ${normalizeText(item.shortName ?? "")}`));
+  return text;
+}
+
+/**
+ * True when other items have the word whole, as written, so it isn't a short name missing its
+ * separators: "MSA" is a headset's maker, not the note from "Ms. A.". Weapon parts have no such claim on
+ * an item that isn't one: "F1" is the F-1 grenade, whichever pistol grips "F1 Firearms" makes.
+ */
+function namedAsWritten(index: CatalogIndex, word: string, holder: CatalogItem, typesOf: MatchOptions["typesOf"]) {
+  const isPart = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("mods"));
+  const isWhole = wholeWordTest(word);
+  return index.items.some((item) => item.name !== holder.name && (isPart(holder) || !isPart(item)) && isWhole(textOf(item)));
 }
 
 const wordsOf = (text: string) => normalizeText(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
