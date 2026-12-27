@@ -130,21 +130,37 @@ function isWordStart(haystack: string, position: number) {
   return position === 0 || !/[a-z0-9]/.test(haystack[position - 1]);
 }
 
+/** True when the text has the word whole, not only as the start or middle of a longer one ("g3" in "hk g36"). */
+function hasWholeWord(haystack: string, word: string) {
+  for (let at = haystack.indexOf(word); at !== -1; at = haystack.indexOf(word, at + 1)) {
+    const end = at + word.length;
+    if (isWordStart(haystack, at) && (end === haystack.length || !/[a-z0-9]/.test(haystack[end]))) return true;
+  }
+  return false;
+}
+
+/**
+ * Whole numbers rank the match; a fraction below one breaks ties in favour of items holding more of
+ * the words whole, so "HK G3" ranks the G3 above the G36, whose name it also starts.
+ */
 function score(entry: IndexedItem, needle: string, tokens: string[]) {
   let total = 0;
+  let whole = 0;
   for (const token of tokens) {
     const inName = entry.name.indexOf(token);
     const inShort = entry.short.indexOf(token);
     if (inName === -1 && inShort === -1) return -1;
     if (inName !== -1 && isWordStart(entry.name, inName)) total += 4;
     if (inShort !== -1 && isWordStart(entry.short, inShort)) total += 3;
+    if (hasWholeWord(entry.name, token) || hasWholeWord(entry.short, token)) whole++;
   }
   if (entry.short === needle) total += 100;
   if (entry.name === needle) total += 120;
   if (entry.name.startsWith(needle)) total += 40;
   else if (entry.short.startsWith(needle)) total += 30;
   else if (entry.name.includes(needle)) total += 10;
-  return total;
+  // Added last, to a whole number, so items equal on both sides score exactly equal.
+  return total + whole / (tokens.length + 1);
 }
 
 /** Optimal string alignment distance, giving up once it exceeds max. */

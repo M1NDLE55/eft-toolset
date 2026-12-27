@@ -358,6 +358,10 @@ describe("quest references in progress and raid briefings", () => {
     ["st", "Stick to It"],
     ["sw", "Stick in the Wheel"],
     ["p226", "Gunsmith - P226R"],
+    // Zone quests' names end in their mode's tag, as tarkov.dev has them.
+    ["sur", "Surprise [PVE ZONE]"],
+    ["surg", "Surprise Gift [PVE ZONE]"],
+    ["bal", "Balancing - Part 1 [PVE ZONE]"],
   ].map(([id, name]) => ({ id, name, slug: id, trader: "Skier", maps: [], faction: null, requires: [] }));
   const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
@@ -382,6 +386,12 @@ describe("quest references in progress and raid briefings", () => {
     { input: "Gunsmith Part 2", id: "g2", approximate: true },
     { input: "Gunsmith Pt 2", id: "g2", approximate: true },
     { input: "Chemical P2", id: "c2", approximate: false },
+    // A zone quest by its name without the mode tag: "Surprise" isn't also Surprise Gift.
+    { input: "Surprise", id: "sur", approximate: false },
+    { input: "the Surprise quest", id: "sur", approximate: true },
+    { input: "Surprise Gift", id: "surg", approximate: false },
+    { input: "Surprise [PVE ZONE]", id: "sur", approximate: false },
+    { input: "Balancing Part 1", id: "bal", approximate: false },
   ])("resolves $input to $id in both tools", ({ input, id, approximate }) => {
     expect(resolveQuest(list, input)?.id).toBe(id);
     const result = matchQuest(rows, input);

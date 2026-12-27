@@ -13,7 +13,7 @@ import { neededByYou, neededSummary, personalQuestNeeds, priceSummary, projectDe
 import { getItemOutput, getItemPricesOutput, searchItemsOutput } from "./output-schemas";
 import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
-import { itemUrl, loadCatalogIndex, optionalProgress } from "./sources";
+import { itemUrl, loadCatalogIndex, loadItemMatching, optionalProgress } from "./sources";
 import { readItemWikiUses, type ItemWikiUses } from "@/app/lib/wiki/item-wiki";
 
 const MAX_PRICE_ITEMS = 100;
@@ -92,10 +92,12 @@ function facetFilter(facets: ItemFacets, category: string | undefined, caliber: 
         gridImageLink: null,
       }));
       const close = suggestNames(names, category, 5);
-      const listed = facets.categoryNames.slice(0, MAX_LISTED_CATEGORIES).join(", ");
+      const listed = facets.categoryNames.slice(0, MAX_LISTED_CATEGORIES);
       const more = facets.categoryNames.length - MAX_LISTED_CATEGORIES;
       throw new InputError(
-        `Unknown category "${category}". ${close.length ? `Did you mean: ${close.join("; ")}? ` : ""}Handbook categories: ${listed}${more > 0 ? `, and ${more} more` : ""}.`
+        `Unknown category "${category}". ${close.length ? `Did you mean: ${close.join("; ")}? ` : ""}Handbook categories: ${listed.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`,
+        undefined,
+        { reason: "not_found", offered: close.length + listed.length }
       );
     }
   }
@@ -108,9 +110,6 @@ function facetFilter(facets: ItemFacets, category: string | undefined, caliber: 
     return true;
   };
 }
-
-/** Each item's tarkov.dev types, so a weapon's short name means the weapon rather than its parts. */
-const typesIn = (facets: ItemFacets) => (item: CatalogItem) => facets.byId.get(item.id)?.types;
 
 /** The candidates or close names of an unmatched reference, for a caller that reads the error's JSON. */
 function unmatchedDetails(match: Exclude<ItemMatch, { status: "found" }>) {
@@ -219,8 +218,8 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
       },
     },
     async ({ item, gameMode, include }, { read, noteSubject }) => {
-      const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
-      const match = matchItemReference(index, item, { typesOf: typesIn(facets) });
+      const { index, typesOf } = await loadItemMatching(read, gameMode);
+      const match = matchItemReference(index, item, { typesOf });
       if (match.status !== "found") throw new InputError(unmatchedMessage(item, match), unmatchedDetails(match), rejectionOf(match));
       noteSubject({ kind: "item", id: match.item.id });
       const slug = match.item.normalizedName;
@@ -263,8 +262,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
       },
     },
     async ({ items, gameMode, sortBy, groupName, includeDiscordText }, { read }) => {
-      const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
-      const typesOf = typesIn(facets);
+      const { index, typesOf } = await loadItemMatching(read, gameMode);
       const unresolved: string[] = [];
       const unmatched: { input: string; reason: "ambiguous" | "not found"; candidates: string[] }[] = [];
       const fuzzy: { input: string; matched: string; matchedBy: MatchKind; note: string }[] = [];

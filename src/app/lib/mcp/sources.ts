@@ -3,10 +3,12 @@ import {
   getGunList,
   getGunPartLookup,
   getItemCatalog,
+  getItemFacets,
   getMapDetails,
   getPreset,
 } from "@/app/lib/api/tarkov-server";
 import type { BuildSource } from "@/app/lib/builds/resolve";
+import type { CatalogItem } from "@/app/lib/cache/types";
 import { itemHref } from "@/app/lib/item-links";
 import type { MapConfig } from "@/app/lib/maps/types";
 import { indexCatalog, type CatalogIndex } from "@/app/lib/search/item-reference";
@@ -28,6 +30,15 @@ export function optionalProgress(context: ToolContext, gameMode: GameMode) {
 
 export async function loadCatalogIndex(read: Read, gameMode: GameMode): Promise<CatalogIndex> {
   return indexCatalog(await read(() => getItemCatalog(gameMode)));
+}
+
+/**
+ * The catalogue with each item's tarkov.dev types, for matching names players give: with the types, a
+ * weapon's name means the weapon rather than its parts.
+ */
+export async function loadItemMatching(read: Read, gameMode: GameMode) {
+  const [index, facets] = await Promise.all([loadCatalogIndex(read, gameMode), read(() => getItemFacets(gameMode))]);
+  return { index, typesOf: (item: CatalogItem) => facets.byId.get(item.id)?.types };
 }
 
 /** Loads the part data a build needs, with loaders for presets and ammo. */

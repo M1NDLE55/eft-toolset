@@ -9,8 +9,9 @@ import type {
 import type { CatalogItem } from "@/app/lib/cache/types";
 import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
-import { indexItems, matchItemReference, rejectionOf, type CatalogIndex } from "@/app/lib/search/item-reference";
+import { indexItems, matchItemReference, rejectionOf, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
+import { matchWeapon, weaponsStarting } from "@/app/lib/search/weapon-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoFits, ammoOptions } from "./ammo";
 import { slotKey } from "./compare";
@@ -57,7 +58,7 @@ export interface ResolvedBuild {
   warnings: string[];
 }
 
-class AmbiguousReferenceError extends InputError {
+export class AmbiguousReferenceError extends InputError {
   constructor(
     message: string,
     /** The names the reference matched equally well. */
@@ -101,9 +102,10 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   noun: string,
   notes?: string[],
   plural = `${noun}s`,
-  budget?: FuzzyBudget
+  budget?: FuzzyBudget,
+  typesOf?: MatchOptions["typesOf"]
 ): T {
-  const match = matchItemReference(candidateIndex(candidates), reference, { budget });
+  const match = matchItemReference(candidateIndex(candidates), reference, { budget, typesOf });
   if (match.status === "ambiguous") {
     throw new AmbiguousReferenceError(
       `"${reference}" matches several ${plural}: ${match.candidates.join("; ")}. Use a full name or id.`,
@@ -127,44 +129,31 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   return picked;
 }
 
-/**
- * The weapon a model number names without its variant letters: the only weapon whose short name is
- * the number plus a suffix of one letter, or a letter and one more character. "M4" is the M4A1, as
- * players say (the M45A1 pistol starts with "M4" too, but as another number). Nothing when two
- * weapons fit ("MP7": MP7A1 and MP7A2), when another weapon is a variant of the one that fits, or
- * when the reference doesn't end in a digit, so a fragment of a name ("sa", "mk") is no model.
- */
-function weaponByModel<T extends { name: string; shortName: string | null }>(guns: readonly T[], reference: string) {
-  const word = normalizeText(reference);
-  if (!/^\S*\p{L}\S*\d$/u.test(word)) return null;
-  const models = guns.filter((gun) => {
-    const short = normalizeText(gun.shortName ?? "");
-    return short.startsWith(word) && /^\p{L}[\p{L}\p{N}]?$/u.test(short.slice(word.length));
-  });
-  if (models.length !== 1) return null;
-  const [model] = models;
-  const short = normalizeText(model.shortName!);
-  return guns.some((gun) => gun !== model && normalizeText(gun.name).includes(short)) ? null : model;
-}
+/** Every candidate for a build's weapon is a weapon, so its name is read as one (see weaponNamed). */
+const WEAPON_TYPES = ["gun"] as const;
+const weaponTypes = () => WEAPON_TYPES;
 
 export function resolveWeapon(
   source: Pick<BuildSource, "guns" | "lookup" | "budget">,
   reference: string,
   notes?: string[]
 ): BuildItemData {
-  let gun: BuildSource["guns"][number];
-  try {
-    gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget);
-  } catch (error) {
-    const model = error instanceof AmbiguousReferenceError ? weaponByModel(source.guns, reference) : null;
-    if (!model) throw error;
-    const others = (error as AmbiguousReferenceError).candidates.filter((name) => name !== model.name);
-    notes?.push(`"${reference.trim()}" also starts ${others.join(", ")}; read it as ${model.name} (${model.shortName}).`);
-    gun = model;
-  }
+  const gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget, weaponTypes);
   const item = source.lookup.get(gun.id);
   if (!isDetailed(item)) throw new InputError(`Weapon data for ${gun.name} is unavailable.`);
   return item;
+}
+
+/**
+ * Every weapon an ambiguous reference could mean, for narrowing by price: all it fits as a model (the
+ * error lists only the first few candidates), and all whose model it starts ("AK" for the AKS-74U).
+ */
+export function weaponsFitting(guns: BuildSource["guns"], reference: string, candidates: readonly string[]) {
+  const { items } = candidateIndex(guns);
+  const named = matchWeapon(items, reference);
+  const names = new Set(named?.status === "ambiguous" ? named.weapons.map((weapon) => weapon.name) : candidates);
+  const starting = new Set(weaponsStarting(items, reference).map((weapon) => weapon.id));
+  return guns.filter((gun) => names.has(gun.name) || starting.has(gun.id));
 }
 
 /** "Upper receiver / Muzzle" for a path of slot ids. */
@@ -287,7 +276,9 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
       throw new InputError(
         `"${segment}" matches several slots on ${item.name}: ${matches
           .map((slot) => `${slot.name} (id ${slot.id})`)
-          .join(", ")}. Use the slot id.`
+          .join(", ")}. Use the slot id.`,
+        undefined,
+        { reason: "ambiguous", offered: matches.length }
       );
     }
     let hit: SlotHit | undefined = matches[0] && { parentPath, parent: node, slot: matches[0] };
@@ -297,7 +288,9 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
         throw new InputError(
           `"${segment}" matches several slots: ${nested
             .map((entry) => `${slotLabel(root, lookup, [...entry.parentPath, entry.slot.id])} (slotPath ${JSON.stringify([...entry.parentPath, entry.slot.id])})`)
-            .join("; ")}. Give the full slotPath.`
+            .join("; ")}. Give the full slotPath.`,
+          undefined,
+          { reason: "ambiguous", offered: nested.length }
         );
       }
       hit = nested[0];
@@ -307,7 +300,8 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
         segments.at(-1)!,
         `${item.name} has no slot "${segment}", and no installed part below it has one. Its slots are: ${
           item.slots.map((slot) => `${slot.name} (${slot.nameId}, id ${slot.id})`).join(", ") || "none"
-        }. Slots in this build: ${slotTree(root, lookup).join("; ") || "none"}.`
+        }. Slots in this build: ${slotTree(root, lookup).join("; ") || "none"}.`,
+        item.slots.length
       );
     }
     ({ parentPath, parent: node } = hit);
@@ -329,9 +323,11 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
 export class SlotNotReachedError extends InputError {
   constructor(
     readonly segment: string,
-    message: string
+    message: string,
+    /** How many slots the message lists instead. */
+    offered = 0
   ) {
-    super(message);
+    super(message, undefined, { reason: "not_found", offered });
   }
 }
 
@@ -429,14 +425,11 @@ function pickPartForSlot(
     return pickByReference(allowed, reference, `part for ${slot.name}`, notes, `parts for ${slot.name}`, budget);
   } catch (error) {
     if (!(error instanceof InputError) || error instanceof AmbiguousReferenceError) throw error;
-    const examples = allowed
-      .slice(0, 15)
-      .map((item) => item.name)
-      .join("; ");
+    const examples = allowed.slice(0, 15).map((item) => item.name);
     throw new InputError(
-      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples}${allowed.length > 15 ? "; …" : ""}.`,
+      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples.join("; ")}${allowed.length > 15 ? "; …" : ""}.`,
       undefined,
-      error.rejection
+      { reason: "not_found", offered: examples.length }
     );
   }
 }
@@ -544,7 +537,7 @@ function findPresetId(weapon: BuildItemData, wanted: string) {
   if (partial.length > 1) {
     throw new AmbiguousReferenceError(
       `"${wanted}" matches several ${weapon.name} presets: ${listPresets(weapon, partial)}. Use the preset's full name, the part after the weapon name, or "default".`,
-      partial.map((preset) => preset.name)
+      partial.slice(0, MAX_LISTED_PRESETS).map((preset) => preset.name)
     );
   }
   return partial[0]?.id;
@@ -575,7 +568,9 @@ export async function resolveBuild(source: BuildSource, input: BuildInput): Prom
       if (!presetId) {
         const presets = weapon.presets ?? [];
         throw new InputError(
-          `${weapon.name} has no preset "${input.preset}".${presets.length ? ` Its presets are: ${listPresets(weapon, presets)}.` : " It has no presets."}`
+          `${weapon.name} has no preset "${input.preset}".${presets.length ? ` Its presets are: ${listPresets(weapon, presets)}.` : " It has no presets."}`,
+          undefined,
+          { reason: "not_found", offered: Math.min(presets.length, MAX_LISTED_PRESETS) }
         );
       }
       const contents = await source.loadPreset(presetId);

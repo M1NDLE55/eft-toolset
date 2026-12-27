@@ -44,7 +44,7 @@ import { InputError, type GameMode, type Read, type ToolContext } from "./contex
 import { env, mutate, parseLink, planIdOf, recordUrl, requestRef, userOf } from "./account-access";
 import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema, buildInputSchema } from "./schemas";
-import { loadBuildSource, loadCatalogIndex, loadMapDetails } from "./sources";
+import { loadBuildSource, loadItemMatching, loadMapDetails } from "./sources";
 import { echo, fuzzyBudget, isInexact } from "./item-match";
 import { briefingSummary, createPlaceResolver, createQuestMatcher, describeRaidQuests, pointSchema, type PointInput } from "./raid-planner";
 import {
@@ -116,13 +116,13 @@ export async function saveBuildTo(context: ToolContext, saveTo: { id: string; ba
 
 async function matchItems(read: Read, gameMode: GameMode, references: string[], context: ToolContext) {
   if (references.length === 0) return { names: [] as string[], itemMatches: [] as { input: string; item: string | null }[] };
-  const index = await loadCatalogIndex(read, gameMode);
+  const { index, typesOf } = await loadItemMatching(read, gameMode);
   const budget = fuzzyBudget();
   const names: string[] = [];
   const itemMatches: { input: string; item: string | null; matchedBy?: string }[] = [];
   for (const reference of references) {
     if (context.signal.aborted) break;
-    const match = matchItemReference(index, reference, { budget });
+    const match = matchItemReference(index, reference, { budget, typesOf });
     if (match.status !== "found") {
       itemMatches.push({ input: echo(reference), item: null });
       continue;
