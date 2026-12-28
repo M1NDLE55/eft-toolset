@@ -282,7 +282,7 @@ describe("Knight visual cards", () => {
     expect(tiles.length).toBeGreaterThan(0);
     expect(tiles.length).toBeLessThanOrEqual(16);
     expect(tiles.every((tile) => tile.getAttribute("loading") === "lazy")).toBe(true);
-    expect(tiles[0].getAttribute("src")).toMatch(/^https:\/\/assets\.tarkov\.dev\/maps\/customs_0\.16\/main\/2\/\d+\/\d+\.png$/);
+    expect(tiles[0].getAttribute("src")).toMatch(/^https:\/\/assets\.tarkov\.dev\/maps\/customs_26-12-18\/main\/2\/\d+\/\d+\.png$/);
     expect(frame.querySelectorAll("[data-route] polyline")).toHaveLength(2);
     expect([...frame.querySelectorAll("[data-pin]")].map((pin) => pin.getAttribute("data-pin"))).toEqual(["extract", "boss", "transit"]);
     expect(map.textContent).toContain("Reshala 33%");

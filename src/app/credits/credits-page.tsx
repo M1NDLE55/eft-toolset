@@ -39,7 +39,7 @@ const sections: { id: string; heading: string; category: string; licence: string
           <External href="https://github.com/the-hideout">The Hideout</External>. The interactive maps&apos;
           setup and place names are generated from tarkov.dev&apos;s{" "}
           <External href="https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json">maps.json</External>,
-          and item images, map tiles, and map SVGs load from assets.tarkov.dev.
+          item images and map SVGs load from assets.tarkov.dev, and map tiles from there and maps.tarkov.dev.
         </p>
         <p>
           It&apos;s a free service, so we try to be a good guest:
@@ -81,10 +81,8 @@ const sections: { id: string; heading: string; category: string; licence: string
           your plan&apos;s markings, place names and map layers are drawn on separate layers on top.
         </p>
         <p>
-          The other maps are image tiles from assets.tarkov.dev, credited on each map as tarkov.dev lists them: Shebuka
-          ({mapNames((map) => map.strategy === "tile" && map.author === "Shebuka")}),{" "}
-          <External href="https://tarkovbot.eu/">TarkovBOT.eu</External> (
-          {mapNames((map) => map.author === "TarkovBOT.eu")}), and tarkov.dev (
+          The other maps are image tiles from assets.tarkov.dev and maps.tarkov.dev, credited on each map as tarkov.dev lists them: Shebuka
+          ({mapNames((map) => map.strategy === "tile" && map.author === "Shebuka")}) and tarkov.dev (
           {mapNames((map) => map.author === "Tarkov.dev")}).
         </p>
       </>

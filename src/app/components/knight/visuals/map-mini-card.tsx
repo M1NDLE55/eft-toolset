@@ -10,7 +10,7 @@ import { OutLink, Pill, VisualCard, eyebrowClass, headerLinkClass, num } from ".
 
 /*
  * A map in a chat card, without Leaflet. Tile maps show a handful of real ground-floor tiles; SVG
- * maps (Streets, Interchange, Lighthouse, Shoreline, Terminal…) would mean fetching a multi-megabyte
+ * maps (Streets, Interchange, Lighthouse, Shoreline) would mean fetching a multi-megabyte
  * SVG per card, so they get a dark tactical grid in the map's own bounds instead. Either way the
  * route and pins go through the same projection the interactive map uses, so they land where they
  * would there.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { buildContentSecurityPolicy, HSTS_HOST_PATTERN, securityHeaders } from "@/app/lib/security/headers";
 
 describe("content security policy", () => {
@@ -23,9 +24,20 @@ describe("content security policy", () => {
   });
 
   it("loads EFT Wiki images in the browser without letting scripts or fetches reach the wiki CDN", () => {
-    expect(directives.get("img-src")).toBe("img-src 'self' data: blob: https://assets.tarkov.dev https://static.wikia.nocookie.net");
+    expect(directives.get("img-src")).toBe("img-src 'self' data: blob: https://assets.tarkov.dev https://maps.tarkov.dev https://static.wikia.nocookie.net");
     const others = Array.from(directives.values()).filter((entry) => !entry.startsWith("img-src "));
     expect(others.some((entry) => entry.includes("wikia"))).toBe(false);
+  });
+
+  it("lets every map's tiles load as images and its SVG be fetched, from exact hosts", () => {
+    const sources = (name: string) => directives.get(name)!.split(" ").slice(1);
+    for (const config of mapConfigs) {
+      for (const path of [config.tilePath, ...config.floors.map((floor) => floor.tilePath)]) {
+        if (path) expect(sources("img-src"), `${config.key} tiles`).toContain(new URL(path).origin);
+      }
+      if (config.svgPath) expect(sources("connect-src"), `${config.key} SVG`).toContain(new URL(config.svgPath).origin);
+    }
+    expect(policy).not.toContain("*");
   });
 
   it("allows the development compiler and plain HTTP LAN dev servers only outside production", () => {

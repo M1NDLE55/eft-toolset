@@ -1,4 +1,4 @@
-import { preload } from "react-dom";
+import { preconnect, preload } from "react-dom";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { MapWorkspace } from "@/app/components/maps/map-workspace";
@@ -26,6 +26,8 @@ export function MapPage({ data }: { data: MapPageData }) {
 function DrawnMapPage({ data: { mapKey, facts, guide } }: { data: DrawnMapPageData }) {
   const config = getMapConfig(mapKey)!;
   if (config.svgPath) preload(config.svgPath, { as: "fetch", crossOrigin: "anonymous" });
+  // The layout already connects to the usual asset host; some maps' tiles are on another one.
+  if (config.tilePath) preconnect(new URL(config.tilePath).origin);
   const faq = mapFaq(config.name, facts, guide);
   return (
     <>
