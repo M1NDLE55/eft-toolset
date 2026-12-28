@@ -1,0 +1,42 @@
+{
+  "title": "Who's in Charge Here",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Who's_in_Charge_Here",
+  "revisionId": 373575,
+  "lastEdited": "2026-12-28T19:57:49Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "previous": "A Package for Good People, Supply Disruptions, Empty Shelves, Shortage, Winter Stockpile"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Who's in Charge Here is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"TBA\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Locate and neutralize Kaban"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +10,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Epic)\n\"TBA\""
+    }
+  ]
+}

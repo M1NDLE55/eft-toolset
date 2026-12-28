@@ -1,8 +1,8 @@
 {
   "title": "Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Changelog",
-  "revisionId": 372828,
-  "lastEdited": "2026-12-27T15:40:43Z",
+  "revisionId": 373560,
+  "lastEdited": "2026-12-28T18:33:53Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -21,6 +21,11 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the Arena, see Arena Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov. It's not complete, and it has to be noted that the developer Battlestate Games intentionally doesn't announce every change to keep surprises for the players.\n\nThe game released on November 15, 2025 and the current game version is ."
+    },
+    {
+      "heading": "1.4.0.0.49581 (27 December 2026)",
+      "level": 2,
+      "text": "The ratio of Scavs to UNTAR operatives on locations has been adjusted. More Scavs will be spawning now. In the near future, we will also be making adjustments to UNTAR troops' hostility detection rules."
     },
     {
       "heading": "1.4.0.0.49581 (26 December 2026)",

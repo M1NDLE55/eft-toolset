@@ -1,8 +1,8 @@
 {
   "title": "Peace Begins with Me",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peace_Begins_with_Me",
-  "revisionId": 373346,
-  "lastEdited": "2026-12-27T22:53:25Z",
+  "revisionId": 373558,
+  "lastEdited": "2026-12-28T18:28:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,6 +38,11 @@
       "heading": "Rewards",
       "level": 2,
       "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 172 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"Good. I've received reports from several checkpoints. The situation is generally stabilizing, but that's not enough to put UNTAR's strategy into action. If you want more than just to survive in the city's basements, and wish to gain access to UNTAR supply channels and become a reliable contractor, be prepared to go out into the field. And remember to keep our cooperation secret.\""
+    },
+    {
+      "heading": "Failure Dialogue",
+      "level": 2,
+      "text": "\"I didn't think you'd fail the very first task. Once again: any unjustified aggression or intrusion into restricted facilities is considered a violation and will make you a target for UNTAR! If I'd known you'd make these kinds of mistakes, I wouldn't have contacted you in the first place.\""
     },
     {
       "heading": "Initial Equipment",

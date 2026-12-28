@@ -101,7 +101,7 @@ export interface WikiQuestSummary {
   trader: string | null;
   /** Map names, as the wiki gives them; empty when it names none. */
   maps: string[];
-  /** Names of the quests just before it. */
+  /** Names of the quests just before it: the wiki's page title for one that is listed here too. */
   after: string[];
   /** The game modes the wiki says it's in. */
   modes: GameMode[];
@@ -122,6 +122,8 @@ export interface WikiQuestRewards {
 export interface WikiQuest extends WikiQuestSummary {
   /** The page's address before the wiki renamed it. */
   formerSlug?: string;
+  /** Set when the wiki has another quest of the same name without the bracket: its trader, to tell them apart. */
+  namesake?: { trader: string | null };
   lastEdited: string;
   snapshotDate: string;
   /** The loyalty level its trader asks for, when the wiki gives one. */

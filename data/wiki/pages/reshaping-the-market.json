@@ -1,8 +1,8 @@
 {
   "title": "Reshaping the Market",
   "url": "https://escapefromtarkov.fandom.com/wiki/Reshaping_the_Market",
-  "revisionId": 373519,
-  "lastEdited": "2026-12-28T09:41:37Z",
+  "revisionId": 373525,
+  "lastEdited": "2026-12-28T10:45:59Z",
   "kind": "quest",
   "categories": [
     "Community Goal Quests",
@@ -41,7 +41,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid |\n| Expeditionary fuel tank | 1 000 000 | Handover item | No |\n| Metal fuel tank | 1 000 000 | Handover item | No |"
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Expeditionary fuel tank | 1,000,000 | Handover item | No | Only one of either has to be turned in to receive the rewards. |\n| Metal fuel tank | 1,000,000 | Handover item | No | Only one of either has to be turned in to receive the rewards. |\nThe first community goal is 8,000,000 liters of fuel. The Expeditionary fuel tank contributes 3 liters and the Metal fuel tank 5 liters.\n\nOnce this milestone is reached, the Flea Market will open to all players in the seasonal mode. The trading network will roll out gradually. Initially, the personal offer limit will be at a minimum, messages will expire faster, and fees will be higher. As more fuel is delivered, these conditions will improve. Depending on the player activity, the conditions may become more favorable than in PvP and PvE game modes."
     },
     {
       "heading": "Trivia",

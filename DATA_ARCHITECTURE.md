@@ -321,7 +321,10 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
 - `getQuestList` puts a mode's in `wikiQuests`. A page whose requirements say Seasonal is only in
   Seasonal PVP; any other is in every mode.
 - tarkov.dev's version wins: a quest is dropped once a task in that mode links its wiki page or has
-  its name (`isSameQuest`), and its page redirects if tarkov.dev's slug differs. Its title can then
+  its name (`isSameQuest`), and its page redirects if tarkov.dev's slug differs. A wiki title's
+  bracket isn't in the game's name, so "Shortage (Winter Drops 2027)" shares its name with the older
+  Shortage: a task with only the bare name counts when its trader is the quest's and not the
+  namesake's too. Before and after links use the full title of the quest they mean. A published title can then
   be removed from the list. When the wiki renames a page, its old title goes in the entry's `formerly`
   and the old address redirects.
 - A page in the wiki's "Community Goal Quests" category has one target for all players

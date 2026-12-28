@@ -1,8 +1,8 @@
 {
   "title": "M18 smoke grenade (Green)",
   "url": "https://escapefromtarkov.fandom.com/wiki/M18_smoke_grenade_(Green)",
-  "revisionId": 367026,
-  "lastEdited": "2026-11-02T14:24:00Z",
+  "revisionId": 373542,
+  "lastEdited": "2026-12-28T17:44:00Z",
   "kind": "item",
   "categories": [
     "Smoke grenades",
@@ -14,7 +14,7 @@
     "type": "Smoke grenade",
     "weight": "0.539 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL1, Peacekeeper LL2",
+    "trader": "Peacekeeper LL2",
     "explosion delay": "1s",
     "emission time": "90s",
     "node": "617aa4dd8166f034d57de9c5",

@@ -1,0 +1,21 @@
+{
+  "title": "Killer's knife",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Killer's_knife",
+  "revisionId": 373554,
+  "lastEdited": "2026-12-28T18:22:55Z",
+  "kind": "weapon",
+  "categories": [
+    "Melee weapons",
+    "Weapons"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Melee weapon",
+    "slot": "Melee",
+    "weight": "0.253 kg",
+    "grid": "2x1",
+    "fire modes": "Chop 24 Damage, Stab 31 Damage",
+    "range": "0.4m"
+  },
+  "sections": []
+}

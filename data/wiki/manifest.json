@@ -9,10 +9,10 @@
   },
   "topUp": {
     "api": "https://escapefromtarkov.fandom.com/api.php",
-    "fetchedAt": "2026-12-28T10:01:29.111Z",
+    "fetchedAt": "2026-12-28T20:01:34.190Z",
     "afterRevision": 370508,
-    "added": 120,
-    "changed": 567,
+    "added": 128,
+    "changed": 572,
     "heldBack": [
       {
         "title": "Classic matches",
@@ -29,25 +29,25 @@
       "Mandible"
     ]
   },
-  "snapshotDate": "2026-12-28T09:58:55Z",
+  "snapshotDate": "2026-12-28T20:00:45Z",
   "builtWith": "node scripts/build-wiki-snapshot.mjs --top-up",
-  "pages": 1038,
+  "pages": 1045,
   "kinds": {
     "character": 30,
     "container": 63,
     "game": 43,
     "key": 242,
     "location": 24,
-    "quest": 564,
+    "quest": 571,
     "skill": 60,
     "trader": 12
   },
   "redirects": 516,
-  "leftOut": 6691,
-  "pageBytes": 4955259,
-  "itemPages": 4638,
+  "leftOut": 6692,
+  "pageBytes": 4965304,
+  "itemPages": 4639,
   "itemIds": 5060,
-  "itemPageBytes": 3378666,
+  "itemPageBytes": 3379418,
   "questPagesWithImages": 296,
   "questImages": 1914,
   "imageFiles": 1599
