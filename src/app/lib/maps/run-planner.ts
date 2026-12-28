@@ -243,7 +243,7 @@ function resolvePlace(context: Pick<Context, "details" | "config" | "places">, r
   const landmark = findLandmark(context.config.key, reference);
   if (landmark) return landmark;
   const result = matchPlace(context.places, reference, { typos: true });
-  if ("error" in result) throw new InputError(`${where}: ${result.error}`);
+  if ("error" in result) throw new InputError(`${where}: ${result.error}`, undefined, result.rejection);
   return result.place;
 }
 

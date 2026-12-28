@@ -396,7 +396,7 @@ describe("quest references in progress and raid briefings", () => {
     expect(resolveQuest(list, input)?.id).toBe(id);
     const result = matchQuest(rows, input);
     expect(result).toMatchObject({ quest: { id } });
-    expect(typeof result !== "string" && Boolean(result.approximate)).toBe(approximate);
+    expect("approximate" in result && Boolean(result.approximate)).toBe(approximate);
   });
 
   it("keeps the part number even when the player omits 'Part'", () => {
@@ -405,16 +405,32 @@ describe("quest references in progress and raid briefings", () => {
 
   it("refuses to guess which part the player meant", () => {
     expect(() => resolveQuest(list, "Chemical")).toThrow(/Several quests/);
-    expect(matchQuest(rows, "Chemical")).toMatch(/matches several quests/);
+    expect(matchQuest(rows, "Chemical")).toMatchObject({ problem: expect.stringMatching(/matches several quests/), rejection: { reason: "ambiguous" } });
   });
 
   it("refuses a part number no quest has", () => {
     expect(resolveQuest(list, "Gunsmith Part 22")).toBeNull();
-    expect(matchQuest(rows, "Gunsmith Part 22")).toMatch(/No quest matches/);
+    expect(matchQuest(rows, "Gunsmith Part 22")).toMatchObject({ problem: expect.stringMatching(/No quest matches/), rejection: { reason: "not_found" } });
   });
 
   it("still refuses a name that filler words leave ambiguous", () => {
     expect(() => resolveQuest(list, "Chemical quest")).toThrow(/Several quests match "Chemical quest": Chemical - Part 1;/);
-    expect(matchQuest(rows, "Chemical quest")).toMatch(/matches several quests/);
+    expect(matchQuest(rows, "Chemical quest")).toMatchObject({ problem: expect.stringMatching(/matches several quests/) });
+  });
+
+  it("tells the log why get_quest refused a quest, without the quest's name", async () => {
+    const refusal = (reference: string) => {
+      try {
+        resolveQuest(list, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("Chemical quest")).toEqual({ reason: "ambiguous", offered: expect.any(Number) });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    await caller().fail("get_quest", { quest: "No Such Quest" });
+    const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).find((entry) => entry.includes('"get_quest"'))!;
+    expect(JSON.parse(line)).toMatchObject({ outcome: "input_error", rejection: { reason: "not_found", offered: 0 } });
+    expect(line).not.toContain("No Such Quest");
   });
 });

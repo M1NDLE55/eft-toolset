@@ -1,5 +1,6 @@
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { baseFinder, type FuzzyBudget, type RankedItem, searchCatalog, suggestNames } from "./filter-catalog";
+import type { InputRejection } from "@/app/lib/input-error";
 import { normalizeText } from "./normalize-text";
 import { matchWeapon, spelledAsNames, weaponReferenceWords, withoutArticle } from "./weapon-reference";
 
@@ -640,6 +641,13 @@ function alternativesTo(item: CatalogItem, pool: readonly CatalogItem[]) {
     .filter((other) => other.name !== item.name)
     .slice(0, MAX_ALTERNATIVES)
     .map((other) => other.name);
+}
+
+/** How an unmatched reference was refused, for the log: the kind, and how many names came back. */
+export function rejectionOf(match: Exclude<ItemMatch, { status: "found" }>): InputRejection {
+  return match.status === "ambiguous"
+    ? { reason: "ambiguous", offered: match.candidates.length }
+    : { reason: "not_found", offered: match.suggestions.length };
 }
 
 /**

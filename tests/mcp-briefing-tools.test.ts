@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { agent, setupMcp } from "./helpers/mcp";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject, userObject } from "@/app/lib/durable/access";
@@ -200,6 +200,12 @@ describe("Raid Briefings", () => {
     const refused = await knight.fail("create_raid_plan", { map: "factory", quests: ["No Such Quest", "Extra Quest"] });
     expect(refused.message).toMatch(/quests\[0\]: No quest matches "No Such Quest"/);
     expect(refused.message).toMatch(/quests\[1\]: "Extra Quest" matches several quests/);
+    // The log says why the first was refused, and counts the quests offered for all of them.
+    const rejection = () => JSON.parse(vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).findLast((entry) => entry.includes('"mcp_tool_call"'))!).rejection;
+    const offered = /matches several quests: (.*?); and \d+ more/.exec(refused.message)![1].split("; ").length;
+    expect(rejection()).toEqual({ reason: "not_found", offered });
+    await knight.fail("create_raid_plan", { map: "factory", quests: ["Extra Quest", "No Such Quest"] });
+    expect(rejection()).toEqual({ reason: "ambiguous", offered });
   });
 
   it("saves a briefing to /briefing/p/<id>, a sketch to /maps/p/<id>, and edits its quests live", async () => {

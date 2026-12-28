@@ -9,7 +9,7 @@ import type {
 import type { CatalogItem } from "@/app/lib/cache/types";
 import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
-import { indexItems, matchItemReference, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
+import { indexItems, matchItemReference, rejectionOf, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
 import { matchWeapon, weaponsDescribed, weaponsStarting } from "@/app/lib/search/weapon-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
@@ -64,7 +64,7 @@ export class AmbiguousReferenceError extends InputError {
     /** The names the reference matched equally well. */
     readonly candidates: readonly string[]
   ) {
-    super(message);
+    super(message, undefined, { reason: "ambiguous", offered: candidates.length });
   }
 }
 
@@ -117,7 +117,9 @@ function pickByReference<T extends { id: string; name: string; shortName: string
   }
   if (match.status === "none") {
     throw new InputError(
-      `No ${noun} matches "${reference}".${match.suggestions.length ? ` Did you mean: ${match.suggestions.join("; ")}?` : ""}`
+      `No ${noun} matches "${reference}".${match.suggestions.length ? ` Did you mean: ${match.suggestions.join("; ")}?` : ""}`,
+      undefined,
+      rejectionOf(match)
     );
   }
   const picked = candidates.find((candidate) => candidate.id === match.item.id)!;
@@ -253,17 +255,17 @@ const MAX_LISTED_SLOTS = 40;
 
 /** Every slot of the installed parts, as name paths, for error messages. */
 function slotTree(root: BuildNode, lookup: PartLookup) {
-  const labels: string[] = [];
+  const slots: { label: string; empty: boolean }[] = [];
   const walk = (node: BuildNode, path: string[]) => {
     for (const slot of lookup.get(node.itemId)?.slots ?? []) {
       const childPath = [...path, slot.id];
       const child = childAt(node, slot.id);
-      labels.push(`${slotLabel(root, lookup, childPath)}${child ? "" : " (empty)"}`);
+      slots.push({ label: slotLabel(root, lookup, childPath), empty: !child });
       if (child) walk(child, childPath);
     }
   };
   walk(root, []);
-  return labels.length > MAX_LISTED_SLOTS ? [...labels.slice(0, MAX_LISTED_SLOTS), "…"] : labels;
+  return { slots: slots.slice(0, MAX_LISTED_SLOTS), more: slots.length > MAX_LISTED_SLOTS };
 }
 
 /**
@@ -283,7 +285,9 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
       throw new InputError(
         `"${segment}" matches several slots on ${item.name}: ${matches
           .map((slot) => `${slot.name} (id ${slot.id})`)
-          .join(", ")}. Use the slot id.`
+          .join(", ")}. Use the slot id.`,
+        undefined,
+        { reason: "ambiguous", offered: matches.length }
       );
     }
     let hit: SlotHit | undefined = matches[0] && { parentPath, parent: node, slot: matches[0] };
@@ -293,17 +297,21 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
         throw new InputError(
           `"${segment}" matches several slots: ${nested
             .map((entry) => `${slotLabel(root, lookup, [...entry.parentPath, entry.slot.id])} (slotPath ${JSON.stringify([...entry.parentPath, entry.slot.id])})`)
-            .join("; ")}. Give the full slotPath.`
+            .join("; ")}. Give the full slotPath.`,
+          undefined,
+          { reason: "ambiguous", offered: nested.length }
         );
       }
       hit = nested[0];
     }
     if (!hit) {
+      const tree = slotTree(root, lookup);
       throw new SlotNotReachedError(
         segments.at(-1)!,
         `${item.name} has no slot "${segment}", and no installed part below it has one. Its slots are: ${
           item.slots.map((slot) => `${slot.name} (${slot.nameId}, id ${slot.id})`).join(", ") || "none"
-        }. Slots in this build: ${slotTree(root, lookup).join("; ") || "none"}.`
+        }. Slots in this build: ${[...tree.slots.map(({ label, empty }) => (empty ? `${label} (empty)` : label)), ...(tree.more ? ["…"] : [])].join("; ") || "none"}.`,
+        tree.slots.map(({ label }) => label)
       );
     }
     ({ parentPath, parent: node } = hit);
@@ -325,9 +333,11 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
 export class SlotNotReachedError extends InputError {
   constructor(
     readonly segment: string,
-    message: string
+    message: string,
+    /** The slots the message lists instead. */
+    readonly listed: readonly string[] = []
   ) {
-    super(message);
+    super(message, undefined, { reason: "not_found", offered: listed.length });
   }
 }
 
@@ -425,12 +435,11 @@ function pickPartForSlot(
     return pickByReference(allowed, reference, `part for ${slot.name}`, notes, `parts for ${slot.name}`, budget);
   } catch (error) {
     if (!(error instanceof InputError) || error instanceof AmbiguousReferenceError) throw error;
-    const examples = allowed
-      .slice(0, 15)
-      .map((item) => item.name)
-      .join("; ");
+    const examples = allowed.slice(0, 15).map((item) => item.name);
     throw new InputError(
-      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples}${allowed.length > 15 ? "; …" : ""}.`
+      `${slot.name} does not accept "${reference}". Use get_slot_options to list compatible parts. Examples: ${examples.join("; ")}${allowed.length > 15 ? "; …" : ""}.`,
+      undefined,
+      { reason: "not_found", offered: examples.length }
     );
   }
 }
@@ -455,7 +464,7 @@ export async function resolveAmmo(
     return { ammo: picked, fits: ammoFits(picked.id, options), ...(notes.length ? { note: notes[0] } : {}) };
   } catch (error) {
     if (error instanceof InputError && !(error instanceof AmbiguousReferenceError)) {
-      throw new InputError(`${error.message} Use get_ammo_options to list the ammo this build accepts.`);
+      throw new InputError(`${error.message} Use get_ammo_options to list the ammo this build accepts.`, undefined, error.rejection);
     }
     throw error;
   }
@@ -538,7 +547,7 @@ function findPresetId(weapon: BuildItemData, wanted: string) {
   if (partial.length > 1) {
     throw new AmbiguousReferenceError(
       `"${wanted}" matches several ${weapon.name} presets: ${listPresets(weapon, partial)}. Use the preset's full name, the part after the weapon name, or "default".`,
-      partial.map((preset) => preset.name)
+      partial.slice(0, MAX_LISTED_PRESETS).map((preset) => preset.name)
     );
   }
   return partial[0]?.id;
@@ -569,7 +578,9 @@ export async function resolveBuild(source: BuildSource, input: BuildInput): Prom
       if (!presetId) {
         const presets = weapon.presets ?? [];
         throw new InputError(
-          `${weapon.name} has no preset "${input.preset}".${presets.length ? ` Its presets are: ${listPresets(weapon, presets)}.` : " It has no presets."}`
+          `${weapon.name} has no preset "${input.preset}".${presets.length ? ` Its presets are: ${listPresets(weapon, presets)}.` : " It has no presets."}`,
+          undefined,
+          { reason: "not_found", offered: Math.min(presets.length, MAX_LISTED_PRESETS) }
         );
       }
       const contents = await source.loadPreset(presetId);

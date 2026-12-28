@@ -206,6 +206,54 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(result.data.weapon.name).toMatch(/^HK MP7A[12] /);
   });
 
+  it("logs why each kind of name was refused and how many names the error lists, never the name", TIMEOUT, async () => {
+    const M4 = "Colt M4A1 5.56x45 assault rifle";
+    const refusal = async (tool: string, args: Record<string, unknown>) => {
+      vi.mocked(console.info).mockClear();
+      const { isError, text } = await callTool(tool, args);
+      expect(isError, text).toBe(true);
+      const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).findLast((entry) => entry.includes('"mcp_tool_call"'))!;
+      expect(line).not.toContain("zzzz");
+      return { text, rejection: (JSON.parse(line) as { rejection: { reason: string; offered: number } }).rejection };
+    };
+    // Narrowed to the buyable weapons, it is still an ambiguous name.
+    const weapon = await refusal("optimize_build", { build: { weapon: "MP7" }, goal: "ergonomics" });
+    expect(weapon.text).toMatch(/Only these 2 weapons matching "MP7"/);
+    expect(weapon.rejection).toEqual({ reason: "ambiguous", offered: 2 });
+    // The parts listed as examples count, not the matcher's own suggestions.
+    const part = await refusal("modify_build", { build: { weapon: M4 }, changes: [{ action: "install", slotPath: ["mod_pistol_grip"], item: "zzzz" }] });
+    expect(part.rejection).toEqual({ reason: "not_found", offered: /Examples: (.*?)(; …)?\.(\n|$)/.exec(part.text)![1].split("; ").length });
+    // Matching weapons that can't be bought are neither unknown nor ambiguous.
+    const unaffordable = await refusal("optimize_build", { build: { weapon: "MP7" }, goal: "cost", priceSources: { flea: false, maxTraderLevel: 1 } });
+    expect(unaffordable.text).toMatch(/^None of the 2 weapons/);
+    expect(unaffordable.rejection).toEqual({ reason: "not_buyable", offered: 0 });
+    // The rest: as many as the error lists after its last label.
+    const listed = (text: string, label: RegExp, separator: string) => label.exec(text.split("\n")[0])![1].split(separator).filter((name) => name !== "…").length;
+    const slot = await refusal("get_slot_options", { build: { weapon: "M4A1", preset: "default" }, slotPath: ["zzzz"] });
+    expect(slot.rejection).toEqual({ reason: "not_found", offered: listed(slot.text, /Slots in this build: (.*)\.$/, "; ") });
+    // A slot reached through a part not installed: the slots listed still count, and the way there is one of them.
+    const reached = await refusal("get_slot_options", { build: { weapon: "M4A1" }, slotPath: ["mod_scope"] });
+    expect(reached.text).toMatch(/can be reached through an empty slot/);
+    expect(reached.rejection).toEqual({ reason: "not_found", offered: listed(reached.text, /Slots in this build: (.*?)\. "mod_scope"/, "; ") });
+    const preset = await refusal("evaluate_build", { build: { weapon: M4, preset: "zzzz" } });
+    expect(preset.rejection).toEqual({ reason: "not_found", offered: listed(preset.text, /Its presets are: (.*?)(; and \d+ more)?\.$/, "; ") });
+    const option = await refusal("get_slot_options", { build: { weapon: M4 }, category: "suppressor", query: "zzzz" });
+    expect(option.rejection).toEqual({ reason: "not_found", offered: 0 });
+    // A name that is known, but fits no slot of this weapon.
+    const unfit = await refusal("modify_build", { build: { weapon: M4 }, changes: [{ action: "install", slot: "suppressor", item: "PB 9x18PM sound suppressor" }] });
+    expect(unfit.rejection).toEqual({ reason: "not_found", offered: 0 });
+    const trader = await refusal("list_quests", { trader: "zzzz" });
+    expect(trader.rejection).toEqual({ reason: "not_found", offered: listed(trader.text, /Quest givers: (.*)\.$/, ", ") });
+    const map = await refusal("list_quests", { map: "zzzz" });
+    expect(map.rejection).toEqual({ reason: "not_found", offered: listed(map.text, /Maps with quests: (.*)\.$/, ", ") });
+    const category = await refusal("search_items", { category: "zzzz" });
+    expect(category.rejection).toEqual({ reason: "not_found", offered: listed(category.text, /Handbook categories: (.*?)(, and \d+ more)?\.$/, ", ") });
+    // Several names in one call: the suggestions for each.
+    const tasks = await refusal("evaluate_build", { build: { weapon: M4 }, priceSources: { completedTasks: ["Chemicall - Part 2", "zzzz"] } });
+    expect(tasks.text).toMatch(/^completedTasks has unknown tasks: "Chemicall - Part 2" \(did you mean .*\?\), "zzzz"\. /);
+    expect(tasks.rejection).toEqual({ reason: "not_found", offered: listed(tasks.text, /\(did you mean (.*?)\?\)/, " or ") });
+  });
+
   it("asks which weapon a description or a split model number means, whatever its goal", TIMEOUT, async () => {
     const refused = async (weapon: string) => {
       const { isError, text } = await callTool("optimize_build", { build: { weapon }, goal: "ergonomics" });

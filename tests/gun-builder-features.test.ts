@@ -861,6 +861,22 @@ describe("gun-builder name resolution", () => {
     expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
   });
 
+  it("tells the log why a weapon was refused: several match, or none", () => {
+    const guns = [
+      { id: "mp7a1", name: "HK MP7A1 4.6x30 submachine gun", shortName: "MP7A1" },
+      { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
+    ] as unknown as BuildSource["guns"];
+    const refusal = (reference: string) => {
+      try {
+        resolveWeapon({ ...source, guns }, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("MP7")).toEqual({ reason: "ambiguous", offered: 2 });
+    expect(refusal("zzzz")).toEqual({ reason: "not_found", offered: 0 });
+  });
+
   it("reads a weapon's short name written without its hyphens (\"AK74\") as that weapon", () => {
     const guns = [
       { id: "gun", name: "Kalashnikov AK-74 5.45x39 assault rifle", shortName: "AK-74" },

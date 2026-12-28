@@ -8,7 +8,7 @@ import {
   type PriceSourceInfo,
 } from "@/app/lib/api/tarkov-server";
 import { OptimizerBusyError } from "@/app/lib/builds/optimizer-slots";
-import { InputError } from "@/app/lib/input-error";
+import { InputError, type InputRejection } from "@/app/lib/input-error";
 import type { GameMode } from "@/components/game-mode/mode";
 import { readToolResult, storeToolResult } from "./result-cache";
 import { DomainError } from "@/app/lib/durable/sql";
@@ -88,7 +88,8 @@ export const ERROR_META_KEY = "eft-toolset/error";
  * Errors become tool errors the model can act on: a sentence, then the error object (code,
  * retryable, retryAfterSeconds) as JSON, also in _meta. Not in structuredContent: clients check
  * that against the tool's output schema even on errors. Logs one structured line per call and
- * records one anonymous usage event (no user id, no arguments).
+ * records one anonymous usage event (no user id, no arguments). An input error that refused a reference
+ * logs why (no match, or several) and how many names it offered, never the reference.
  */
 export async function runTool(
   context: ToolContext,
@@ -127,6 +128,7 @@ export async function runTool(
       },
     });
   let outcome: ToolOutcome = "ok";
+  let rejection: InputRejection | undefined;
   try {
     const hit = call.cacheKey ? readToolResult(call.cacheKey) : undefined;
     if (hit) {
@@ -142,6 +144,7 @@ export async function runTool(
     return toolResult(payload);
   } catch (error) {
     outcome = classifyError(error, context);
+    if (outcome === "input_error") rejection = (error as InputError).rejection;
     if (outcome === "crash") console.error(`MCP ${call.tool} failed (request ${context.requestId})`, error);
     if (outcome === "refused") return refusedResult(error as DomainError | RouteError);
     const retryAfterSeconds =
@@ -200,6 +203,8 @@ export async function runTool(
         stale,
         dataAgeSeconds: dataAgeMs === null ? null : Math.round(dataAgeMs / 1000),
         cached,
+        // Why an input error refused a reference, without the reference: "other" for errors that don't say.
+        ...(outcome === "input_error" ? { rejection: rejection ?? { reason: "other", offered: null } } : {}),
       })
     );
   }

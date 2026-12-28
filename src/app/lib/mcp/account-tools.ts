@@ -40,6 +40,7 @@ import {
   transferPlan,
 } from "@/app/lib/sharing/server/plan-service";
 import { fileReport } from "@/app/lib/sharing/server/report-routes";
+import { combinedRejection, NOT_FOUND } from "@/app/lib/input-error";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";
 import { env, mutate, parseLink, planIdOf, recordUrl, requestRef, userOf } from "./account-access";
 import { toolDefiner } from "./define-tool";
@@ -80,7 +81,7 @@ export async function expandBuildInput<T extends { shareLink?: string; savedBuil
   let value: BuildValue | null = null;
   if (input.savedBuildId) {
     const record = await userObject(env(), userOf(context)).record("build", input.savedBuildId);
-    if (!record || record.kind !== "build" || record.deleted) throw new InputError("No saved build has that id. list_library lists them.");
+    if (!record || record.kind !== "build" || record.deleted) throw new InputError("No saved build has that id. list_library lists them.", undefined, NOT_FOUND);
     value = record;
   } else if (input.shareLink && /\/s\/[1-9A-Za-z][A-Za-z0-9_-]{20}/.test(input.shareLink)) {
     const parsed = parseLink(input.shareLink);
@@ -105,7 +106,7 @@ export async function expandBuildInput<T extends { shareLink?: string; savedBuil
 export async function saveBuildTo(context: ToolContext, saveTo: { id: string; baseVersion?: number; requestId?: string }, build: { name: string; weaponId: string; root: BuildValue["root"]; ammoId: string | null }) {
   const userId = userOf(context);
   const record = await userObject(env(), userId).record("build", saveTo.id);
-  if (!record || record.kind !== "build") throw new InputError("No saved build has that id.");
+  if (!record || record.kind !== "build") throw new InputError("No saved build has that id.", undefined, NOT_FOUND);
   if (record.weaponId !== build.weaponId) throw new InputError("A saved build's weapon can't change; save it as a new build instead.");
   const next = { ...record, root: build.root, ...(build.ammoId ? { ammoId: build.ammoId } : { ammoId: undefined }) };
   const patch = diffBuild(record, next);
@@ -272,7 +273,7 @@ function toPlanOps(
         else if (op.insertAfter === "end") previous = ordered.at(-1)?.ord ?? null;
         else {
           const position = ordered.findIndex((waypoint) => waypoint.id === op.insertAfter);
-          if (position === -1) resolver.problems.push(`${where}: no waypoint ${op.insertAfter}.`);
+          if (position === -1) resolver.refuse(`${where}: no waypoint ${op.insertAfter}.`, NOT_FOUND);
           previous = ordered[position]?.ord ?? null;
           next = ordered[position + 1]?.ord ?? null;
         }
@@ -472,7 +473,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
           return { id: result.record.id, version: result.version, url: recordUrl(context.origin, result.record), ...(resolved.warnings.length ? { warnings: resolved.warnings } : {}) };
         }
         const record = await userObject(env(), userId).record("build", id);
-        if (!record || record.kind !== "build") throw new InputError("No saved build has that id.");
+        if (!record || record.kind !== "build") throw new InputError("No saved build has that id.", undefined, NOT_FOUND);
         const patch = diffBuild(record, { ...record, ...value, ...(value.ammoId ? {} : { ammoId: undefined }) });
         if (!patch) return { id, version: record.version, url: recordUrl(context.origin, record) };
         const result = await mutate(userId, { mutationId: requestRef(requestId), kind: "build", op: "patch", id, baseVersion: baseVersion!, patch });
@@ -492,7 +493,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
         return { id: result.record.id, version: result.version, url: recordUrl(context.origin, result.record), itemMatches: matched.itemMatches, ...(unmatched.length ? { warnings: unmatched } : {}) };
       }
       const record = await userObject(env(), userId).record("item_group", id);
-      if (!record || record.kind !== "item_group") throw new InputError("No item group has that id.");
+      if (!record || record.kind !== "item_group") throw new InputError("No item group has that id.", undefined, NOT_FOUND);
       const patch = items
         ? { ...diffGroup(record, { name: name ?? record.name, items: resolveNames(items) }) }
         : { ...(name && name !== record.name ? { name } : {}), ...(add?.length ? { add: resolveNames(add) } : {}), ...(remove?.length ? { remove: resolveNames(remove) } : {}) };
@@ -654,7 +655,7 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
         });
         return { kind: "build" as const, can: ["view", "copy"], name: decoded.name, shareLink: parsed.link, note: `A link with the build inside (${decoded.weaponId}); pass it to evaluate_build.` };
       }
-      if (parsed.kind !== "legacy-plan") throw new InputError("That invite doesn't exist.");
+      if (parsed.kind !== "legacy-plan") throw new InputError("That invite doesn't exist.", undefined, NOT_FOUND);
       const plan = await decodePlanLink(parsed.link);
       const briefing = await briefingSummary(read, gameMode, plan);
       return { kind: "raid_plan" as const, documentKind: briefing.kind, quests: briefing.quests, can: ["view", "copy"], name: plan.name, map: plan.mapKey, plan: summarizeContent(plan, briefing) };
@@ -726,10 +727,13 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
       const details = await mapDetailsFor(read, gameMode, snapshot.doc.mapKey, warnings);
       const resolver = createPlaceResolver(config, details, warnings);
       const created: { op: number; id: string }[] = [];
-      const questIds = await resolveQuestOps(read, gameMode, ops, snapshot.doc.layers, resolver.problems);
+      const questIds = await resolveQuestOps(read, gameMode, ops, snapshot.doc.layers, resolver.refuse);
       const layers = [...snapshot.doc.layers];
       const planOps = toPlanOps(snapshot.doc, ops, resolver, created, warnings, questIds, layers);
-      if (resolver.problems.length) throw new InputError(`Nothing was changed. Fix:\n- ${resolver.problems.slice(0, 20).join("\n- ")}`);
+      if (resolver.problems.length) {
+        const listed = resolver.problems.slice(0, 20);
+        throw new InputError(`Nothing was changed. Fix:\n- ${listed.join("\n- ")}`, undefined, combinedRejection(listed.map((problem) => resolver.rejections.get(problem))));
+      }
       const result = await applyPlanOps(env(), { id: userId, name: "", via: "mcp", ...(context.client ? { client: context.client } : {}) }, planId, newOperationId(), planOps);
       const after = { enabledLayers: layers };
       return {
@@ -765,7 +769,12 @@ export function registerAccountTools(server: McpServer, context: ToolContext) {
         if (!member) throw new InputError("Name the member (their key or display name).");
         const members = (await memberSnapshot(userId, planId)).members ?? [];
         const found = members.filter((entry) => entry.key === member || entry.displayName.toLowerCase() === member.toLowerCase());
-        if (found.length !== 1) throw new InputError(found.length ? "Several members have that name: use their key." : "No member has that key or name.");
+        if (found.length !== 1) {
+          throw new InputError(found.length ? "Several members have that name: use their key." : "No member has that key or name.", undefined, {
+            reason: found.length ? "ambiguous" : "not_found",
+            offered: 0,
+          });
+        }
         const outcome = await planObject(env(), planId).userForKey(userId, found[0].key);
         if (!outcome.ok) throw new DomainError(outcome.error.code, outcome.error.message);
         return outcome.value;
@@ -879,9 +888,9 @@ function summarizeContent(
 
 /**
  * The quest each add_quest/remove_quest op means. remove_quest also takes the id of a quest the
- * plan already has, even one this game mode's quest list lacks. Unmatched names go to `problems`.
+ * plan already has, even one this game mode's quest list lacks. Unmatched names go to `refuse`.
  */
-async function resolveQuestOps(read: Read, gameMode: GameMode, ops: AgentOp[], layers: readonly string[], problems: string[]) {
+async function resolveQuestOps(read: Read, gameMode: GameMode, ops: AgentOp[], layers: readonly string[], refuse: ReturnType<typeof createPlaceResolver>["refuse"]) {
   const ids = new Map<number, string>();
   if (!ops.some((op) => op.op === "add_quest" || op.op === "remove_quest")) return ids;
   const current = raidQuestIds({ enabledLayers: layers });
@@ -895,7 +904,7 @@ async function resolveQuestOps(read: Read, gameMode: GameMode, ops: AgentOp[], l
     }
     match ??= await createQuestMatcher(read, gameMode);
     const quest = match(input);
-    if ("problem" in quest) problems.push(`ops[${index}].quest: ${quest.problem}`);
+    if ("problem" in quest) refuse(`ops[${index}].quest: ${quest.problem}`, quest.rejection);
     else ids.set(index, quest.id);
   }
   return ids;

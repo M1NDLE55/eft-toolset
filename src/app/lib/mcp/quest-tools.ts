@@ -11,6 +11,7 @@ import type { QuestDetail, QuestList, QuestProgress, QuestRewards, QuestSummary 
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { matchQuestStems, questNameKey, questNameMatches, questStem } from "@/app/lib/search/quest-name";
 import { env, userOf } from "./account-access";
+import { NOT_FOUND } from "@/app/lib/input-error";
 import { InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { optionalProgress } from "./sources";
 import { toolDefiner } from "./define-tool";
@@ -92,7 +93,7 @@ function questByName(list: QuestList, wanted: string, reference: string, byFacti
   if (partial.length === 1) return partial[0];
   if (partial.length > 1) {
     const candidates = [...new Set(partial.map((quest) => quest.name))].slice(0, MAX_CANDIDATES);
-    throw new InputError(`Several quests match "${reference}": ${candidates.join("; ")}. Give the full name or id.`, { candidates });
+    throw new InputError(`Several quests match "${reference}": ${candidates.join("; ")}. Give the full name or id.`, { candidates }, { reason: "ambiguous", offered: candidates.length });
   }
   return null;
 }
@@ -108,7 +109,7 @@ function questByStems(list: QuestList, wanted: string, byFaction: ByFaction): Qu
 
 function requireQuest(list: QuestList, reference: string, faction: QuestProgress["faction"]) {
   const quest = resolveQuest(list, reference, faction);
-  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`);
+  if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
   return quest;
 }
 
@@ -254,13 +255,16 @@ export function questToolHandlers(context: ToolContext) {
       let traderName: string | undefined;
       if (trader) {
         traderName = list.traders.find((name) => normalizeText(name) === normalizeText(trader));
-        if (!traderName) throw new InputError(`Unknown trader "${trader}". Quest givers: ${list.traders.join(", ")}.`);
+        if (!traderName) throw new InputError(`Unknown trader "${trader}". Quest givers: ${list.traders.join(", ")}.`, undefined, { reason: "not_found", offered: list.traders.length });
       }
       let mapKey: string | undefined;
       if (map) {
         const wanted = normalizeText(map);
         const found = Object.values(list.maps).find((entry) => normalizeText(entry.key) === wanted || normalizeText(entry.name) === wanted || (entry.page !== null && normalizeText(entry.page) === wanted));
-        if (!found) throw new InputError(`Unknown map "${map}". Maps with quests: ${[...new Set(Object.values(list.maps).map((entry) => entry.name))].join(", ")}.`);
+        if (!found) {
+          const names = [...new Set(Object.values(list.maps).map((entry) => entry.name))];
+          throw new InputError(`Unknown map "${map}". Maps with quests: ${names.join(", ")}.`, undefined, { reason: "not_found", offered: names.length });
+        }
         mapKey = found.page ?? found.key;
       }
       const states = account ? questStates(graph, account.progress) : undefined;
@@ -298,7 +302,7 @@ export function questToolHandlers(context: ToolContext) {
         if (/^[a-z0-9-]{1,120}$/.test(slug)) detail = await read(() => findQuestDetail(gameMode, slug, getQuestDetail));
         quest = detail?.quest ?? null;
       }
-      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`);
+      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
       const described = describeQuest(context, gameMode, quest, detail, list);
       if (!account) return described;
       const done = new Set(account.progress.objectives);
@@ -378,7 +382,7 @@ export function questToolHandlers(context: ToolContext) {
             return { op: op.op, quest: requireQuest(list, op.quest!, faction).id };
           case "tick_objective":
           case "untick_objective":
-            if (!objectiveIds.has(op.objective!)) throw new InputError(`ops[${index}]: no quest has objective ${op.objective}. get_quest lists objective ids.`);
+            if (!objectiveIds.has(op.objective!)) throw new InputError(`ops[${index}]: no quest has objective ${op.objective}. get_quest lists objective ids.`, undefined, NOT_FOUND);
             return { op: op.op, objective: op.objective! };
           case "set_level":
             return { op: "set_level", level: op.level ?? null };

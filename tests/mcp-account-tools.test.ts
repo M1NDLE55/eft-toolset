@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { agent, setupMcp } from "./helpers/mcp";
 import { setWikiSnapshotDirectory } from "@/app/lib/wiki/snapshot";
 import { planObject } from "@/app/lib/durable/access";
@@ -113,6 +113,38 @@ describe("live raid plan tools", () => {
     const snapshot = await planObject(durable.env, created.planId).snapshot("user_dev_rook");
     expect(snapshot.ok && snapshot.value.doc.notes[noteId].body).toBe("No key needed");
     expect(await rook.call("report_content", { plan: created.planId, reason: "other" }).catch((error: Error) => error.message)).toMatch(/your own plan/);
+  });
+
+  it("logs why a map, place, quest, id or member was refused, never the name", async () => {
+    const knight = await agent("knight");
+    const { planId } = await knight.call<{ planId: string }>("create_raid_plan", { map: "factory", route: [{ place: "Gate" }], save: true });
+    const refusal = async (tool: string, args: Record<string, unknown>) => {
+      vi.mocked(console.info).mockClear();
+      const { message } = await knight.fail(tool, args);
+      const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).findLast((entry) => entry.includes('"mcp_tool_call"'))!;
+      expect(line).not.toMatch(/zzzz|gaet|test/i);
+      return { message, rejection: (JSON.parse(line) as { rejection?: unknown }).rejection };
+    };
+    const notFound = { reason: "not_found", offered: 0 };
+
+    const map = await refusal("create_raid_plan", { map: "zzzz" });
+    expect(map.rejection).toEqual({ reason: "not_found", offered: /Maps: (.*)\.$/.exec(map.message)![1].split(", ").length });
+    // Two places and a point off the map: the names suggested for both places.
+    const places = await refusal("create_raid_plan", { map: "factory", route: [{ place: "Gaetz" }, { x: 9999, z: 9999 }], notes: [{ at: { place: "zzzz" }, title: "Here" }] });
+    expect(places.message).toMatch(/outside Factory/);
+    expect(places.message).toMatch(/"zzzz"/);
+    const suggested = [...places.message.matchAll(/Did you mean (.*?)\?(?:\n|$)/g)].flatMap(([, names]) => names.split("; "));
+    expect(suggested.length).toBeGreaterThan(0);
+    expect(places.rejection).toEqual({ reason: "not_found", offered: suggested.length });
+    // A point off the map is no name at all.
+    expect((await refusal("create_raid_plan", { map: "factory", route: [{ x: 9999, z: 9999 }] })).rejection).toEqual({ reason: "other", offered: null });
+
+    expect((await refusal("create_raid_plan", { map: "factory", quests: ["zzzz"] })).rejection).toEqual(notFound);
+    expect((await refusal("edit_raid_plan", { plan: planId, ops: [{ op: "add_quest", quest: "zzzz" }] })).rejection).toEqual(notFound);
+    expect((await refusal("edit_raid_plan", { plan: planId, ops: [{ op: "add_waypoint", at: { x: 1, z: 1 }, insertAfter: "zzzz" }] })).rejection).toEqual(notFound);
+    expect((await refusal("manage_raid_plan", { plan: planId, action: "transfer", member: "zzzz" })).rejection).toEqual(notFound);
+    expect((await refusal("open_link", { link: `http://localhost/join#${"z".repeat(21)}` })).rejection).toEqual(notFound);
+    expect((await refusal("evaluate_build", { build: { savedBuildId: "zzzzzzzzzzzzzzzzzzzzzz" } })).rejection).toEqual(notFound);
   });
 
   it("explains how to edit a plan given its share link, an /s/ link, an invite, or its name, instead of a plan id", async () => {
