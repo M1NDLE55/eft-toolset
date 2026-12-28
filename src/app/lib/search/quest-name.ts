@@ -15,15 +15,19 @@ export function questNameKey(value: string) {
     .trim();
 }
 
+/** A zone quest's mode tag, as its key ends ("Surprise [PVE ZONE]"): not part of the quest's name. */
+const ZONE_TAG = / pv[ep] zone$/;
+
 /** Prefer exact names, then whole words ("Part 1" before "Part 10"), then substrings.
- * Callers resolve ties by faction or map. Normalize each candidate just once. */
+ * A zone quest's name is exact without its mode tag too: "Surprise" is Surprise [PVE ZONE], not
+ * also Surprise Gift [PVE ZONE]. Callers resolve ties by faction or map. Normalize each candidate just once. */
 export function questNameMatches<T extends { name: string }>(quests: readonly T[], wanted: string) {
   const exact: T[] = [];
   const whole: T[] = [];
   const partial: T[] = [];
   for (const quest of quests) {
     const name = questNameKey(quest.name);
-    if (name === wanted) exact.push(quest);
+    if (name === wanted || name.replace(ZONE_TAG, "") === wanted) exact.push(quest);
     else if (name.includes(wanted)) {
       if (` ${name} `.includes(` ${wanted} `)) whole.push(quest);
       else partial.push(quest);

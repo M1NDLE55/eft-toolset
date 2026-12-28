@@ -861,6 +861,18 @@ describe("gun-builder name resolution", () => {
     expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
   });
 
+  it("reads a weapon's short name written without its hyphens (\"AK74\") as that weapon", () => {
+    const guns = [
+      { id: "gun", name: "Kalashnikov AK-74 5.45x39 assault rifle", shortName: "AK-74" },
+      { id: "ak74m", name: "Kalashnikov AK-74M 5.45x39 assault rifle", shortName: "AK-74M" },
+      { id: "aks74u", name: "Kalashnikov AKS-74U 5.45x39 assault rifle", shortName: "AKS-74U" },
+    ] as unknown as BuildSource["guns"];
+    // Before: "No weapon matches "AK74"", with nothing to suggest.
+    expect(resolveWeapon({ ...source, guns }, "AK74").id).toBe("gun");
+    expect(resolveWeapon({ ...source, guns }, "ak-74").id).toBe("gun");
+    expect(() => resolveWeapon({ ...source, guns }, "AK75")).toThrow(/No weapon matches "AK75"/);
+  });
+
   it("tolerates a typo in a weapon name and says what it assumed", async () => {
     const build = await resolveBuild(source, { weapon: "Colt M4A1 assualt rifle" });
     expect(build.weaponId).toBe("gun");
