@@ -1,0 +1,30 @@
+{
+  "title": "Revision Military Bullet Ant goggles",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Revision_Military_Bullet_Ant_goggles",
+  "revisionId": 373485,
+  "lastEdited": "2026-12-28T06:52:23Z",
+  "kind": "item",
+  "categories": [
+    "Eyewear"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Goggles",
+    "slot": "Eyewear",
+    "weight": "0.098 kg",
+    "grid": "2x1",
+    "material": "Glass",
+    "armor": "1",
+    "armor coverage": "Eyes",
+    "durability": "20",
+    "blindness protect": "15%",
+    "penalties": "-1% Ergonomics"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Reduces the size and number of raindrops on the players' screen."
+    }
+  ]
+}

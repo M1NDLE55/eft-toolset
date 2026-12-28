@@ -1,0 +1,45 @@
+{
+  "title": "Full Disclosure",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Full_Disclosure",
+  "revisionId": 373312,
+  "lastEdited": "2026-12-27T22:08:10Z",
+  "kind": "quest",
+  "categories": [],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "previous": "Decapitate the Hydra"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Full Disclosure is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "I've tried to get the green light for the operation, but my higher-ups are demanding additional reports. Maybe they want to publish something in advance to confirm that the evacuation can be carried out safely.\nWe can't ignore potential risks to the reputation of the Blue Helmets, so we have to do everything according to the request from above.\n\nYou spend a lot of time in the field and can help UNTAR. Bring me samples of the equipment and weapons you take from Scavs.\n\nThe important thing is that none of these samples can be linked to the UN. You understand how costly it would be if our own publication were interpreted the wrong way. Everything must look authentic and leave no room for doubt."
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Find 10 Scav weapons not associated with UNTAR in raid\n  - Hand over the weapons\n- Find 10 Scav body armors not associated with UNTAR in raid\n  - Hand over the body armors\n- Find 10 Scav backpacks not associated with UNTAR in raid\n  - Hand over the backpacks\n- Find 10 Scav chest rigs or plate carriers not associated with UNTAR in raid\n  - Hand over the chest rigs or plate carriers\n- Find 10 face masks in raid\n  - Hand over the face masks"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +35,000 EXP\n- 1,893 Euros\n- 2× TerraGroup Labs access keycard\n- Unlocks purchase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper Loyalty Level 2\n- Unlocks purchase of Propital regenerative stimulant injector at Peacekeeper Loyalty Level 1\n\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "TBA"
+    }
+  ]
+}

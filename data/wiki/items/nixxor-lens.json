@@ -1,8 +1,8 @@
 {
   "title": "NIXXOR lens",
   "url": "https://escapefromtarkov.fandom.com/wiki/NIXXOR_lens",
-  "revisionId": 362821,
-  "lastEdited": "2026-10-01T22:04:55Z",
+  "revisionId": 373176,
+  "lastEdited": "2026-12-27T20:16:13Z",
   "kind": "item",
   "categories": [
     "Electronics"
@@ -13,8 +13,6 @@
     "weight": "0.15 kg",
     "grid": "1x1",
     "price": "Ref LL4",
-    "loot xp": "40",
-    "exam xp": "5",
     "node": "5d1b2ffd86f77425243e8d17",
     "ID": "item_barter_electr_lens"
   },

@@ -107,6 +107,8 @@ export interface WikiQuestSummary {
   modes: GameMode[];
   /** Only during an event. */
   event: boolean;
+  /** Set when all players work towards one shared target (the wiki's "Community Goal Quests"). */
+  communityGoal?: true;
 }
 
 export interface WikiQuestRewards {
@@ -118,6 +120,8 @@ export interface WikiQuestRewards {
 
 /** Everything the wiki says about such a quest. Wiki text is written by anyone: show it as text only. */
 export interface WikiQuest extends WikiQuestSummary {
+  /** The page's address before the wiki renamed it. */
+  formerSlug?: string;
   lastEdited: string;
   snapshotDate: string;
   /** The loyalty level its trader asks for, when the wiki gives one. */

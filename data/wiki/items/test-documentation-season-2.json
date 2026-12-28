@@ -1,0 +1,45 @@
+{
+  "title": "Test documentation (Season 2)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Test_documentation_(Season_2)",
+  "revisionId": 373364,
+  "lastEdited": "2026-12-27T23:19:15Z",
+  "kind": "item",
+  "categories": [
+    "Season 2 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.57 kg",
+    "grid": "1x2",
+    "node": "6aede7f7493dd60fdd6aec84",
+    "ID": "Item_barter_info_testing_season2"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 2."
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "See our Shoreline map."
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "See our Woods map."
+    },
+    {
+      "heading": "Icebreaker",
+      "level": 3,
+      "text": "See our Icebreaker map."
+    }
+  ]
+}

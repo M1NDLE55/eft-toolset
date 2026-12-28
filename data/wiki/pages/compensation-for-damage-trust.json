@@ -1,8 +1,8 @@
 {
   "title": "Compensation for Damage - Trust",
   "url": "https://escapefromtarkov.fandom.com/wiki/Compensation_for_Damage_-_Trust",
-  "revisionId": 368548,
-  "lastEdited": "2026-11-24T10:12:00Z",
+  "revisionId": 373521,
+  "lastEdited": "2026-12-28T09:58:55Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,6 @@
   "redirects": [],
   "infobox": {
     "given by": "Fence",
-    "LL requirement": "1",
     "previous": "See requirements"
   },
   "sections": [
@@ -22,17 +21,17 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"Hello there, mercenary. You really messed up, huh? You know what people are saying about you? you are unrealiable and not to be trusted. Simply saying, you're an idiot who shoots without thinking at everything that moves. Well, we all can't be saints, right? I'm the man who can improve your reputation. You just have to show that you wouldn't mind helping Scavs. Eliminate several PMC groups and bring me their dogtags. After that, I'll start new rumors about you, something more interesting.\""
+      "text": "\"Hello there, mercenary. You really messed up, huh? You know what people are saying about you? You are unreliable and not to be trusted. Simply saying, you're an idiot who shoots without thinking at everything that moves. Well, we all can't be saints, right? I'm the man who can improve your reputation. You just have to show that you wouldn't mind helping Scavs. Eliminate several PMC groups and bring me their dogtags. After that, I'll start new rumors about you, something more interesting.\""
     },
     {
       "heading": "Requirements",
       "level": 2,
-      "text": "- Scav karma of -1"
+      "text": "- Scav karma of -3"
     },
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Hand over the 5 found in raid BEAR PMC dogtags\n- Hand over the 5 found in raid USEC PMC dogtags"
+      "text": "- Hand over 5 found in raid BEAR PMC dogtags\n- Hand over 5 found in raid USEC PMC dogtags"
     },
     {
       "heading": "Rewards",

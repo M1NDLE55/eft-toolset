@@ -2,13 +2,18 @@ import Link from "@/app/lib/navigation/link";
 import type { WikiQuestSummary } from "@/app/lib/quests/types";
 import { Badge, heading, panel } from "./quest-bits";
 
-/** Wiki, seasonal-only and event badges of a quest only the wiki has so far. */
-export function WikiQuestBadges({ quest }: { quest: Pick<WikiQuestSummary, "modes" | "event"> }) {
+/** Wiki, seasonal-only, event and community goal badges of a quest only the wiki has so far. */
+export function WikiQuestBadges({ quest }: { quest: Pick<WikiQuestSummary, "modes" | "event" | "communityGoal"> }) {
   return (
     <>
       <Badge title="From the wiki: tarkov.dev doesn't have this quest yet">Wiki</Badge>
       {quest.modes.length === 1 && quest.modes[0] === "pvp-season" && <Badge tone="plain">Seasonal only</Badge>}
       {quest.event && <Badge tone="plain">Event</Badge>}
+      {quest.communityGoal && (
+        <Badge tone="plain" title="All players work towards one shared target">
+          Community goal
+        </Badge>
+      )}
     </>
   );
 }

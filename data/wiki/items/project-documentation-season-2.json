@@ -1,0 +1,45 @@
+{
+  "title": "Project documentation (Season 2)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Project_documentation_(Season_2)",
+  "revisionId": 373366,
+  "lastEdited": "2026-12-27T23:19:18Z",
+  "kind": "item",
+  "categories": [
+    "Season 2 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.43 kg",
+    "grid": "1x2",
+    "node": "6aede7f52510c33996f99bd6",
+    "ID": "Item_barter_info_project_season2"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 2."
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "See our Factory map."
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": "See our Reserve map."
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "See our Customs map."
+    }
+  ]
+}

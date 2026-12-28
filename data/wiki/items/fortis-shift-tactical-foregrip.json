@@ -1,8 +1,8 @@
 {
   "title": "Fortis Shift tactical foregrip",
   "url": "https://escapefromtarkov.fandom.com/wiki/Fortis_Shift_tactical_foregrip",
-  "revisionId": 353692,
-  "lastEdited": "2026-08-14T21:39:21Z",
+  "revisionId": 373003,
+  "lastEdited": "2026-12-27T19:08:49Z",
   "kind": "weapon",
   "categories": [
     "Foregrips"
@@ -10,13 +10,13 @@
   "redirects": [],
   "infobox": {
     "type": "Foregrip",
-    "weight": "0.09 kg",
+    "weight": "Black: 0.09 kg, Red: 0.096 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Black: Peacekeeper LL3",
     "ergonomics": "+12",
     "recoil": "+0",
-    "node": "59f8a37386f7747af3328f06",
-    "ID": "foregrip_all_fortis_shift"
+    "node": "59f8a37386f7747af3328f06 8cafc7768def399063014330",
+    "ID": "foregrip_all_fortis_shift foregrip_all_fortis_shift_red"
   },
   "sections": []
 }

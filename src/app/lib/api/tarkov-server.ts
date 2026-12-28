@@ -2128,7 +2128,11 @@ export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
     const mapKeys = new Set(quests.flatMap((quest) => [...quest.maps, ...quest.keys.flatMap((entry) => (entry.map ? [entry.map] : []))]));
     const wikiQuests = fromWiki
       .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks))
-      .map(({ name, slug, wikiLink, trader, maps, after, modes, event }): WikiQuestSummary => ({ name, slug, wikiLink, trader, maps, after, modes, event }));
+      .map(
+        ({ name, slug, wikiLink, trader, maps, after, modes, event, communityGoal }): WikiQuestSummary => ({
+          name, slug, wikiLink, trader, maps, after, modes, event, ...(communityGoal ? { communityGoal } : {}),
+        })
+      );
     return {
       quests,
       ...(wikiQuests.length > 0 ? { wikiQuests } : {}),

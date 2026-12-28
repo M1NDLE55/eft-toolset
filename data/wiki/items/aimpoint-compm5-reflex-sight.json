@@ -1,0 +1,23 @@
+{
+  "title": "Aimpoint CompM5 reflex sight",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Aimpoint_CompM5_reflex_sight",
+  "revisionId": 372950,
+  "lastEdited": "2026-12-27T18:44:47Z",
+  "kind": "weapon",
+  "categories": [
+    "Compact reflex sights"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Compact reflex sight",
+    "weight": "0.148 kg",
+    "grid": "1x1",
+    "zeroing": "25, 50, 100",
+    "sightrange": "150",
+    "ergonomics": "+0",
+    "modes": "1",
+    "node": "6b168e252bffe1c4f90ed59d",
+    "ID": "scope_base_aimpoint_comp_m5"
+  },
+  "sections": []
+}

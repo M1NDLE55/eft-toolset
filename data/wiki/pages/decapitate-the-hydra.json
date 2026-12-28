@@ -1,14 +1,15 @@
 {
   "title": "Decapitate the Hydra",
   "url": "https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra",
-  "revisionId": 372610,
-  "lastEdited": "2026-12-27T06:46:04Z",
+  "revisionId": 373305,
+  "lastEdited": "2026-12-27T22:01:51Z",
   "kind": "quest",
   "categories": [],
   "redirects": [],
   "infobox": {
     "given by": "Peacekeeper",
-    "previous": "Rerouting..."
+    "previous": "Rerouting...",
+    "leads to": "Full Disclosure"
   },
   "sections": [
     {

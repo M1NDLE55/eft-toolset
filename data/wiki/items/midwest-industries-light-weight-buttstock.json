@@ -1,0 +1,21 @@
+{
+  "title": "Midwest Industries Light Weight buttstock",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Midwest_Industries_Light_Weight_buttstock",
+  "revisionId": 373045,
+  "lastEdited": "2026-12-27T19:22:35Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.283 kg",
+    "grid": "2x1",
+    "ergonomics": "+17",
+    "recoil": "-20.5",
+    "node": "2a69cac7b721bdfb3491745b",
+    "ID": "stock_all_midwest_light_weight_fixed"
+  },
+  "sections": []
+}

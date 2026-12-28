@@ -1,0 +1,23 @@
+{
+  "title": "EOTech Vudu 3-9x32 SFP riflescope",
+  "url": "https://escapefromtarkov.fandom.com/wiki/EOTech_Vudu_3-9x32_SFP_riflescope",
+  "revisionId": 373436,
+  "lastEdited": "2026-12-28T01:15:34Z",
+  "kind": "weapon",
+  "categories": [
+    "Scopes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Scope",
+    "weight": "0.454 kg",
+    "grid": "2x1",
+    "zeroing": "50, 100, 150, 200, 250, 300",
+    "sightrange": "1500",
+    "ergonomics": "-3",
+    "modes": "1",
+    "node": "6b168e9ab43390c36b0b18d3",
+    "ID": "scope_base_eotech_vudu_3_9x32_sfp"
+  },
+  "sections": []
+}

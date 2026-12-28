@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - In Beast's Skin",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_In_Beast's_Skin",
-  "revisionId": 372275,
-  "lastEdited": "2026-12-26T23:03:41Z",
+  "revisionId": 373441,
+  "lastEdited": "2026-12-28T01:28:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "\"All done? Good. While you were busy with Povodyr's trials, I asked Partisan to scout the surrounding area. We haven't found any new \"marks\".\""
+      "text": "- Unlocks the End of the Line transits on Woods\n\"All done? Good. While you were busy with Povodyr's trials, I asked Partisan to scout the surrounding area. We haven't found any new \"marks\".\""
     },
     {
       "heading": "Guide",

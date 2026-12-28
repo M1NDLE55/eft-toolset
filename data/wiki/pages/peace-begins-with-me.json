@@ -1,8 +1,8 @@
 {
   "title": "Peace Begins with Me",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peace_Begins_with_Me",
-  "revisionId": 372117,
-  "lastEdited": "2026-12-26T20:11:28Z",
+  "revisionId": 373346,
+  "lastEdited": "2026-12-27T22:53:25Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Hello. Under different circumstances, you'd have to work quite hard to earn the opportunity to cooperate with me. But things are different now. I need an independent yet reliable specialist. The traders will try to recruit you to their side, but none of them can actually influence the situation in Tarkov or help people. If anyone promises to put you in touch with me, play along. You can even ask a few questions about Peacekeeper. Our cooperation must remain a secret. The UNTAR contingent has already managed to establish a foothold in the city. Things could've been much worse if some special division other than your PMCs had shown up in Tarkov. But the looters and pillagers are still preventing UNTAR from taking control of the territory. Support the peacekeeping units in the areas of the city where our troops are stationed. I'll give you a radio that'll reduce the risk of friendly fire from UN forces. But remember: in UNTAR-controlled territory, only return fire or the elimination of Scavs is permitted. In case of any ambiguity, follow the patrol's instructions over the radio. Any aggression will attract the attention of our personnel, but if your use of force is confirmed to be legitimate, you won't be attacked. Naturally, I also advise you not to test the peacekeepers' patience, enter sealed-off areas, or, above all, tamper with our cargo.\""
     },
     {
       "heading": "Requirements",
@@ -37,7 +37,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 172 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"TBA\""
+      "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 172 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"Good. I've received reports from several checkpoints. The situation is generally stabilizing, but that's not enough to put UNTAR's strategy into action. If you want more than just to survive in the city's basements, and wish to gain access to UNTAR supply channels and become a reliable contractor, be prepared to go out into the field. And remember to keep our cooperation secret.\""
     },
     {
       "heading": "Initial Equipment",

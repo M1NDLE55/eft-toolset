@@ -1,8 +1,8 @@
 {
   "title": "Woods",
   "url": "https://escapefromtarkov.fandom.com/wiki/Woods",
-  "revisionId": 372692,
-  "lastEdited": "2026-12-27T14:06:56Z",
+  "revisionId": 373457,
+  "lastEdited": "2026-12-28T02:05:48Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -55,7 +55,7 @@
     {
       "heading": "Transits",
       "level": 2,
-      "text": "| Name | Faction | Always available | Single-Use | Requirements |\n| Transit to Customs | All | yes | no | Only available 1 min after raid start |\n| Transit to Factory | All | yes | no | Only available 1 min after raid start |\n| Transit to Lighthouse | All | yes | no | Only available 1 min after raid start |\n| Transit to Reserve | All | yes | no | Only available 1 min after raid start |"
+      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Transit to Customs | All | yes | no | Only available 1 min after raid start |\n| Transit to End of the Line | All | yes | no | Only available 1 min after raid start | In the mountain bunker; Has to be unlocked through the quest The Guiding Hand - In Beast's Skin |\n| Transit to End of the Line | All | yes | no | Only available 1 min after raid start | On the mountain; Has to be unlocked through the quest The Guiding Hand - In Beast's Skin |\n| Transit to Factory | All | yes | no | Only available 1 min after raid start | |\n| Transit to Lighthouse | All | yes | no | Only available 1 min after raid start | |\n| Transit to Reserve | All | yes | no | Only available 1 min after raid start | |"
     },
     {
       "heading": "Maps",

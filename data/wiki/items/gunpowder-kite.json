@@ -1,8 +1,8 @@
 {
   "title": "Gunpowder \"Kite\"",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gunpowder_%22Kite%22",
-  "revisionId": 371116,
-  "lastEdited": "2026-12-18T22:02:17Z",
+  "revisionId": 373215,
+  "lastEdited": "2026-12-27T20:36:12Z",
   "kind": "item",
   "categories": [
     "Flammable materials"
@@ -13,8 +13,6 @@
     "weight": "0.6 kg",
     "grid": "1x2",
     "effect": "Generic loot item",
-    "loot xp": "45",
-    "exam xp": "10",
     "node": "590c5a7286f7747884343aea",
     "id": "item_other_powder"
   },

@@ -1,8 +1,8 @@
 {
   "title": "Junction Station",
   "url": "https://escapefromtarkov.fandom.com/wiki/Junction_Station",
-  "revisionId": 372500,
-  "lastEdited": "2026-12-27T03:17:28Z",
+  "revisionId": 373444,
+  "lastEdited": "2026-12-28T01:36:29Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× Gruppa 99 T30 backpack (Black)\n\"You're a real gem, bro! You found some good stuff! The manifests list plenty of ordinary goods that I can get my hands on here, too. But there's also a shipment of some highly experimental chemical protection suits. And radiation protection suits, of course.\""
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× Gruppa 99 T30 backpack (Black)\n- Unlocks End of the Line in the location selection\n\"You're a real gem, bro! You found some good stuff! The manifests list plenty of ordinary goods that I can get my hands on here, too. But there's also a shipment of some highly experimental chemical protection suits. And radiation protection suits, of course.\""
     },
     {
       "heading": "Guide",

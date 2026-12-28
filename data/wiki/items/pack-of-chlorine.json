@@ -1,8 +1,8 @@
 {
   "title": "Pack of chlorine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pack_of_chlorine",
-  "revisionId": 344972,
-  "lastEdited": "2026-05-26T13:07:56Z",
+  "revisionId": 373298,
+  "lastEdited": "2026-12-27T21:59:29Z",
   "kind": "item",
   "categories": [
     "Household goods"
@@ -12,8 +12,6 @@
     "type": "Household item",
     "weight": "0.35 kg",
     "grid": "2x1",
-    "loot xp": "25",
-    "exam xp": "10",
     "node": "5e2af02c86f7746d420957d4",
     "ID": "item_barter_household_chlorine"
   },

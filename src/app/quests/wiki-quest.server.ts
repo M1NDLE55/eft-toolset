@@ -1,7 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 import { getPublishedQuest } from "@/app/lib/api/tarkov-server";
 import { readForRender } from "@/app/lib/api/server-render";
-import { knownText, readWikiQuests, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
+import { knownText, readWikiQuests, wikiQuestMode, withoutBracket } from "@/app/lib/quests/wiki-quests";
 import type { WikiPageSection } from "@/app/lib/wiki/page-sections";
 import { readQuestWiki } from "@/app/lib/wiki/quest-wiki";
 import type { GameMode } from "@/components/game-mode/mode";
@@ -25,7 +25,11 @@ function knownSections(sections: WikiPageSection[]) {
 export async function loadWikiQuestPage(gameMode: GameMode, slug: string): Promise<WikiQuestPageData | null> {
   const quests = await readWikiQuests();
   const quest = quests.find((entry) => entry.slug === slug);
-  if (!quest) return null;
+  if (!quest) {
+    const renamed = quests.find((entry) => entry.formerSlug === slug);
+    if (renamed) throw redirect({ href: `/quests/${renamed.slug}`, statusCode: 307 });
+    return null;
+  }
   const [published, wiki] = await Promise.all([
     readForRender("Published quest", () => getPublishedQuest(wikiQuestMode(quest, gameMode), quest)),
     readQuestWiki(quest),
@@ -36,7 +40,7 @@ export async function loadWikiQuestPage(gameMode: GameMode, slug: string): Promi
     wikiQuest: quest,
     guide: knownSections(wiki?.guide ?? []),
     dialogue: knownSections(wiki?.dialogue ?? []),
-    slugs: Object.fromEntries(quests.map((entry) => [entry.name, entry.slug])),
+    slugs: Object.fromEntries(quests.flatMap((entry) => [[withoutBracket(entry.name), entry.slug], [entry.name, entry.slug]])),
     metadata: wikiQuestMetadata(quest),
   };
 }

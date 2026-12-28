@@ -1,0 +1,25 @@
+{
+  "title": "Trijicon VCOG 1-8x28 FFP riflescope",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Trijicon_VCOG_1-8x28_FFP_riflescope",
+  "revisionId": 373358,
+  "lastEdited": "2026-12-27T23:19:04Z",
+  "kind": "weapon",
+  "categories": [
+    "Scopes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Scope",
+    "weight": "0.893 kg",
+    "grid": "2x1",
+    "zeroing": "50, 100, 150, 200, 250, 300, 350, 400, 450",
+    "sightrange": "1500",
+    "ergonomics": "-3",
+    "modes": "1",
+    "loot xp": "40",
+    "exam xp": "8",
+    "node": "6b168ea25358b04f6e0bd0fe",
+    "ID": "scope_base_trijicon_vcog_1_8x28_ffp"
+  },
+  "sections": []
+}

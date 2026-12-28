@@ -1,0 +1,45 @@
+{
+  "title": "Financial documents (Season 2)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Financial_documents_(Season_2)",
+  "revisionId": 373360,
+  "lastEdited": "2026-12-27T23:19:09Z",
+  "kind": "item",
+  "categories": [
+    "Season 2 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.6 kg",
+    "grid": "1x2",
+    "node": "6aede7f3179ad57c2e08dc67",
+    "ID": "Item_barter_info_finance_season2"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 2."
+    },
+    {
+      "heading": "Customs",
+      "level": 3,
+      "text": "See our Customs map."
+    },
+    {
+      "heading": "Streets of Tarkov",
+      "level": 3,
+      "text": "See our Streets of Tarkov map."
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "See our Interchange map."
+    }
+  ]
+}
