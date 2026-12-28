@@ -1,8 +1,8 @@
 {
   "title": "Arena Events",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Events",
-  "revisionId": 367657,
-  "lastEdited": "2026-11-08T13:27:39Z",
+  "revisionId": 371783,
+  "lastEdited": "2026-12-26T10:28:28Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -14,6 +14,11 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the main game, see Events.\n\nEvents in Escape from Tarkov: Arena are limited time activities that give players new challenges, adjust gameplay & mechanics, and introduce new items that are being tested by the developers for a limited time. Some events are \"lore-oriented\" which give an insight or backstory to the Tarkov/Norvinsk region, while other events are seasonal holiday events that are done just for fun.\n\n| This section describes past events. |"
+    },
+    {
+      "heading": "SniperPoint (17 December 2026)",
+      "level": 2,
+      "text": "- Quest Forgotten treasure has been added.\n- Quest Close combat has been added.\n- Quest Confirmed kill has been added.\n- Quest Swapping weapons has been added.\n- Quest Kaleidoscope has been added."
     },
     {
       "heading": "Bloodlust (29 October 2026)",
@@ -29,6 +34,11 @@
       "heading": "Free Weekend (24 September 2026)",
       "level": 2,
       "text": "- Quest Smells Like Gunpowder has been added.\n- Quest A New Classic has been added.\n- Quest Firework has been added.\n- Quest Double Tap has been added.\n- Quest Miracle Worker has been added."
+    },
+    {
+      "heading": "Double EXP (11 September 2026)",
+      "level": 2,
+      "text": "- Until the start of Season 3, all BattlePass EXP gained from matches and daily tasks is doubled."
     },
     {
       "heading": "CheckChamber (31 July 2026)",

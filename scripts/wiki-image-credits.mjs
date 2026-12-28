@@ -29,7 +29,8 @@ export class CreditsUnavailable extends Error {
   }
 }
 
-async function apiGet(params, { fetch, userAgent, delayMs }) {
+/** One read of the wiki's API, waiting its turn when the wiki is busy; throws CreditsUnavailable when it can't be read. */
+export async function apiGet(params, { fetch, userAgent, delayMs }) {
   const url = `${WIKI_API}?${new URLSearchParams({ ...params, format: "json", formatversion: "2", maxlag: String(MAX_LAG_SECONDS) })}`;
   for (let attempt = 0; ; attempt += 1) {
     let response;

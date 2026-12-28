@@ -1,8 +1,8 @@
 {
   "title": "Team Wendy EXFIL Ballistic face shield (Coyote Brown)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Team_Wendy_EXFIL_Ballistic_face_shield_(Coyote_Brown)",
-  "revisionId": 342830,
-  "lastEdited": "2026-04-30T21:41:29Z",
+  "revisionId": 372304,
+  "lastEdited": "2026-12-26T23:14:39Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Visor",
-    "weight": "0.8 kg",
+    "weight": "0.55 kg",
     "grid": "2x1",
     "trader": "Peacekeeper LL4",
     "material": "Glass",
@@ -18,7 +18,7 @@
     "armor coverage": "Face, Eyes, Jaws",
     "durability": "45",
     "blindness protect": "10%",
-    "penalties": "-10% turn speed, -6% Ergonomics",
+    "penalties": "-4% turn speed, -6% Ergonomics",
     "BlocksEyewear": "No",
     "node": "5e01f37686f774773c6f6c15",
     "ID": "item_equipment_helmet_team_wendy_exfil_face_shield_coyote"

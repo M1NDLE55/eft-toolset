@@ -1,0 +1,26 @@
+{
+  "title": "5.7x28mm SS201",
+  "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_SS201",
+  "revisionId": 372456,
+  "lastEdited": "2026-12-27T01:50:02Z",
+  "kind": "ammo",
+  "categories": [
+    "5.7x28mm FN Ammuntion",
+    "Rounds"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Round",
+    "weight": "0.006 kg",
+    "grid": "1x1",
+    "trader": "Peacekeeper LL2",
+    "velocity": "650 m/s",
+    "damage": "55",
+    "penetration": "30",
+    "armor damage": "35",
+    "durability burn": "-10",
+    "node": "6b1fb529d53f2e7531055d06",
+    "id": "patron_57x28_ss201"
+  },
+  "sections": []
+}

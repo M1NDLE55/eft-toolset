@@ -1,0 +1,63 @@
+{
+  "title": "The Guiding Hand - The Mark",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_The_Mark",
+  "revisionId": 372349,
+  "lastEdited": "2026-12-26T23:31:51Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Lighthouse, Reserve, Shoreline",
+    "previous": "The Guiding Hand - Trails"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - The Mark is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"And how does he expect candidates for his cult to understand anything from such notes? Well, let's see what we can figure out. Looks like by \"the mark\" he means a knife with the dogtags of dead PMC soldiers, just like the one shown on the back of the note.And it's no ordinary knife, it's one of our army knives. The good old 6Kh5 was first used back in Afghanistan, though initially they were only issued to our special forces for field testing.I don't like any of this, but we can't just leave Boris and the report behind. So take care of it. You can get suitable knives from Prapor, and as for the dogtags... A hunter like you must have a few trophies lying around already.If you run into trouble, I can help you make them. Try leaving them near the exits to the mountain trails. Quite a few people get caught out there without their gear.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Stash a Killer's knife at the sandbags near the Mountain Pass exit on Lighthouse\n- Stash a Killer's knife at the red sand container near the Cliff Descent exit on Reserve\n- Stash a Killer's knife at the spruce tree next to the Climber's Trail exit on Shoreline"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 2× Tokarev SVT-40 7.62x54R rifle\n- 4× SVT-40 7.62x54R 10-round magazine\n- 4× 7.62x54mm R LPS gzh ammo pack (20 pcs)\n\"I hope you had enough trophy dogtags and didn't have to go hunting for actual \"victims\". If you start doing the same things those bastards do, what's the difference between you and them?Don't forget why you're doing this. If their base really is beneath the mountain in the nature reserve, just like the note says, we'll soon get Boris out and deal with that bunker.\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "Unlocks barter of Killer's knife at Jaeger LL1"
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Killer's knife | 3 | Stash item | No |\nIn this quest you have to stash a Killer's knife on Lighthouse, Reserve and Shoreline."
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Reserve",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": ""
+    }
+  ]
+}

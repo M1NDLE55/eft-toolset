@@ -1,0 +1,21 @@
+{
+  "title": "Insight M3X tactical flashlight",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Insight_M3X_tactical_flashlight",
+  "revisionId": 372480,
+  "lastEdited": "2026-12-27T02:45:48Z",
+  "kind": "weapon",
+  "categories": [
+    "Tactical combo devices"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Tactical combo device",
+    "weight": "0.115 kg",
+    "grid": "1x1",
+    "ergonomics": "-1",
+    "modes": "1",
+    "node": "6b1754fa829cee5aa8069b86 6b168ec12bffe1c4f90ed5a1",
+    "ID": "tactical_all_insight_m3x_fde tactical_all_insight_m3x"
+  },
+  "sections": []
+}

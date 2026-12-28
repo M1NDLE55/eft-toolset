@@ -1,0 +1,20 @@
+{
+  "title": "SPUHR A-0035 95mm rail section",
+  "url": "https://escapefromtarkov.fandom.com/wiki/SPUHR_A-0035_95mm_rail_section",
+  "revisionId": 372534,
+  "lastEdited": "2026-12-27T03:57:01Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.07 kg",
+    "grid": "1x1",
+    "ergonomics": "-0.2",
+    "node": "6adb386ecc69e2a2d50a94f9",
+    "ID": "mount_spuhr_spuhr_a0035_8x95mm"
+  },
+  "sections": []
+}

@@ -1,0 +1,20 @@
+{
+  "title": "FAMAS G2 Ops Solutions bottom mount",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_Ops_Solutions_bottom_mount",
+  "revisionId": 372629,
+  "lastEdited": "2026-12-27T07:21:17Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.075 kg",
+    "grid": "1x1",
+    "ergonomics": "-0.25",
+    "node": "6aea19c4ecdbc7c6c109bce2",
+    "ID": "mount_famas_ops_solutions_g2_bottom_mount"
+  },
+  "sections": []
+}

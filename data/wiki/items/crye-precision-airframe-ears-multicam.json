@@ -1,8 +1,8 @@
 {
   "title": "Crye Precision AirFrame Ears (MultiCam)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Crye_Precision_AirFrame_Ears_(MultiCam)",
-  "revisionId": 362101,
-  "lastEdited": "2026-09-24T19:46:44Z",
+  "revisionId": 372277,
+  "lastEdited": "2026-12-26T23:06:11Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Additional armor",
-    "weight": "1.2 kg",
+    "weight": "0.22 kg",
     "grid": "2x2",
     "trader": "Ref LL3, after unlocking it in Echo Belli crate",
     "armor": "3",

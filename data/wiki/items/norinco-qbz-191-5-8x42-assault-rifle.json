@@ -1,8 +1,8 @@
 {
   "title": "Norinco QBZ-191 5.8x42 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/Norinco_QBZ-191_5.8x42_assault_rifle",
-  "revisionId": 370414,
-  "lastEdited": "2026-12-12T01:19:02Z",
+  "revisionId": 372355,
+  "lastEdited": "2026-12-26T23:45:21Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "2.9 kg",
     "grid": "4x2",
-    "trader": "Skier LL4 after unlocking it in BattlePass Season 1",
+    "trader": "Skier LL3: Standard after completing his task Chemical - Part 4, Skier LL4: Modded variant after unlocking it in BattlePass Season 1",
     "fire modes": "Single, Full Auto",
     "sightrange": "300",
     "ergonomics": "72",
@@ -28,11 +28,6 @@
     "ID": "weapon_norinco_qbz191_58x42"
   },
   "sections": [
-    {
-      "heading": "Notes",
-      "level": 2,
-      "text": "- Cannot be listed for sale on the flea market."
-    },
     {
       "heading": "BattlePass Requirements",
       "level": 2,

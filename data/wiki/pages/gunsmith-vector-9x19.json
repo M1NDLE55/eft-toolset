@@ -1,8 +1,8 @@
 {
   "title": "Gunsmith - Vector 9x19",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gunsmith_-_Vector_9x19",
-  "revisionId": 368025,
-  "lastEdited": "2026-11-14T22:21:03Z",
+  "revisionId": 372776,
+  "lastEdited": "2026-12-27T15:12:23Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -44,7 +44,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "KRISS Vector 9x19 specifications:\n- 60 Durability\n- 48 or more ergonomics\n- 240 or less recoil\n- 300 or greater sighting range\n- A silencer\n- KRISS Vector Mk.5 modular rail\n- Tactical Dynamics Skeletonized Foregrip\n- Glock 9x19 \"Big Stick\" 33-round magazine"
+      "text": "KRISS Vector 9x19 specifications:\n- 60 Durability\n- 48 or more ergonomics\n- 240 or less recoil\n- 300 or greater sighting range\n- A silencer\n- KRISS Vector MK5 modular rail\n- Tactical Dynamics Skeletonized Foregrip\n- Glock 9x19 \"Big Stick\" 33-round magazine"
     },
     {
       "heading": "Build",
@@ -54,7 +54,7 @@
     {
       "heading": "Notes:",
       "level": 4,
-      "text": "- This build is based on a standard KRISS Vector 9x19 from Skier LL3.\n- The quest check mark is not consistent even when all requirements are met, it not being present doesn't mean the gun can't be handed over.\n\nShopping List:\nShopping List\n| Attachment | Sold By | Loyalty Level |\n| KRISS Vector Mk.5 modular rail | SkierMechanic | LL2 (Barter)LL3 |\n| Tactical Dynamics Skeletonized Foregrip | Skier | LL3 |\n| Glock 9x19 \"Big Stick\" 33-round magazine | SkierMechanic | LL3LL3 |\n| KRISS Vector 9x19 6 inch barrel | Skier | LL2 (Barter); LL3 |\n| SilencerCo Osprey 9 9x19 sound suppressor | MechanicPeacekeeper | LL1 (Barter); LL3LL3 |\n\nInspect View:\nInspect View\n\nModding Screen:\nModding Screen"
+      "text": "- This build is based on a standard KRISS Vector 9x19 from Skier LL3.\n- The quest check mark is not consistent even when all requirements are met, it not being present doesn't mean the gun can't be handed over.\n\nShopping List:\nShopping List\n| Attachment | Sold By | Loyalty Level |\n| KRISS Vector MK5 modular rail | SkierMechanic | LL2 (Barter)LL3 |\n| Tactical Dynamics Skeletonized Foregrip | Skier | LL3 |\n| Glock 9x19 \"Big Stick\" 33-round magazine | SkierMechanic | LL3LL3 |\n| KRISS Vector 9x19 6 inch barrel | Skier | LL2 (Barter); LL3 |\n| SilencerCo Osprey 9 9x19 sound suppressor | MechanicPeacekeeper | LL1 (Barter); LL3LL3 |\n\nInspect View:\nInspect View\n\nModding Screen:\nModding Screen"
     }
   ],
   "images": [

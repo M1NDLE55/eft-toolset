@@ -1,0 +1,29 @@
+{
+  "title": "IWEAPONS UNTAR body armor",
+  "url": "https://escapefromtarkov.fandom.com/wiki/IWEAPONS_UNTAR_body_armor",
+  "revisionId": 372521,
+  "lastEdited": "2026-12-27T03:35:57Z",
+  "kind": "item",
+  "categories": [
+    "Armor vests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Armor vest",
+    "slot": "Body armor",
+    "weight": "3.46 kg",
+    "grid": "3x3",
+    "trader": "Peacekeeper LL2",
+    "material": "Aramid",
+    "armor": "2",
+    "armor coverage": "Stomach, Thorax, Back, Sides, Neck, Throat",
+    "durability": "100",
+    "penalties": "-1% movement speed, -1% turn speed, -1% Ergonomics",
+    "node": "5ab8e4ed86f7742d8e50c7fa",
+    "id": "armor_un",
+    "default plates armor class": "3",
+    "default plates armor coverage": "Front Plate, Back Plate",
+    "default plates": "AR500 Legacy Plate ballistic plate"
+  },
+  "sections": []
+}

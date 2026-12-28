@@ -1,8 +1,8 @@
 {
   "title": "Customs",
   "url": "https://escapefromtarkov.fandom.com/wiki/Customs",
-  "revisionId": 363971,
-  "lastEdited": "2026-10-12T12:58:10Z",
+  "revisionId": 372703,
+  "lastEdited": "2026-12-27T14:07:31Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "A large area of industrial park land situated adjacent to the factory zone. The area houses a customs terminal, fuel storage facilities, offices, and dorms, as well as a variety of other infrastructure and buildings."
+      "text": "The main road and the Tarka River divide the industrial area surrounding the factory into three sections. Along the road are fuel oil storage facilities, warehouses, and other buildings belonging to Polikhim #16. Beyond the road, tucked away in the trees, are the former workers' dormitories. The road to the Reserve military base and the highway to the coast also run through this area. On the far side of the river lie the main customs terminal, a garage complex, and the road leading through the interchange to downtown Tarkov."
     },
     {
       "heading": "Notes",
@@ -49,7 +49,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Administration Gate | Scav | yes | no | - | |\n| Boiler Room Basement (Co-op) | All | yes | no | Scav + PMC | In the basement of the boiler building with the 2 chimneys in the construction area. |\n| Crossroads | All | yes | no | - | |\n| Dorms V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma. |\n| Gate Near Medblock | Scav | yes | no | - | |\n| Old Gas Station | All | PMC: no; Scav: yes | no | Green flares = Open for PMCs | In the basement. |\n| Railroad Passage (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Railroad to Port | Scav | yes | no | - | |\n| Railroad to Reserve | All | yes | no | - | |\n| Railroad to Tarkov | Scav | yes | no | - | |\n| Reserve Checkpoint | Scav | yes | no | - | |\n| Smugglers' Boat | All | yes | no | Note with code word Voron; Note with code word Voron | |\n| Smugglers' Bunker (ZB-1012) | All | yes | no | Note with code word Voron; Note with code word Voron | |\n| Trailer Park | All | yes | no | - | In the trees. |\n| ZB-1011 | All | yes | no | - | |\n| ZB-1013 | PMC | yes | no | Activate lever in warehouse #4 at the crane yard.; +; ZB-1013 key; Used to open the door to the extraction | In the basement of the Scav base. |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Administration Gate | Scav | yes | no | - | |\n| Boiler Room Basement (Co-op) | All | yes | no | Scav + PMC | In the basement of the boiler building with the 2 chimneys in the construction area. |\n| Crossroads | Scav | yes | no | - | |\n| Dorms V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma. |\n| Gate Near Medblock | Scav | yes | no | - | |\n| Old Gas Station | All | PMC: no; Scav: yes | no | Green flares = Open for PMCs | In the basement. |\n| Railroad Passage (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Railroad to Port | Scav | yes | no | - | |\n| Railroad to Reserve | All | yes | no | - | |\n| Railroad to Tarkov | Scav | yes | no | - | |\n| Reserve Checkpoint | Scav | yes | no | - | |\n| Smugglers' Boat | All | yes | no | Note with code word Voron; Note with code word Voron | |\n| Smugglers' Bunker (ZB-1012) | All | yes | no | Note with code word Voron; Note with code word Voron | |\n| Trailer Park | All | yes | no | - | In the trees. |\n| UN Checkpoint | PMC | yes | no | - | |\n| ZB-1011 | All | yes | no | - | |\n| ZB-1013 | PMC | yes | no | Activate lever in warehouse #4 at the crane yard.; +; ZB-1013 key; Used to open the door to the extraction | In the basement of the Scav base. |"
     },
     {
       "heading": "Transits",
@@ -64,7 +64,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

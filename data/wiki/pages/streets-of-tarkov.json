@@ -1,8 +1,8 @@
 {
   "title": "Streets of Tarkov",
   "url": "https://escapefromtarkov.fandom.com/wiki/Streets_of_Tarkov",
-  "revisionId": 369927,
-  "lastEdited": "2026-12-07T12:13:23Z",
+  "revisionId": 372695,
+  "lastEdited": "2026-12-27T14:07:11Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -25,7 +25,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "Downtown Tarkov houses banks, malls, and hotels, as well as all the other amenities a thriving metropolis could have needed."
+      "text": "Downtown Tarkov has all the hallmarks of a bustling metropolis. Primorsky Avenue cuts the district in two. To the north are the Rodina theater, an abandoned factory, the Pinewood Hotel, and a wide mall on Klimov Street. The southern half is home to several residential neighborhoods, the upscale Cardinal apartment complex, an unfinished construction site, the LexOs auto service center, and the Terracot business center."
     },
     {
       "heading": "Notes",
@@ -50,7 +50,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Cardinal Apartment Complex Parking | Scav | yes | no | - | |\n| Collapsed Crane | PMC | yes | no | - | |\n| Courtyard | PMC | no | no | Green flare = Open | |\n| Crash Site | PMC | yes | no | - | |\n| Damaged House | PMC | yes | no | - | |\n| Entrance to Catacombs | Scav | yes | no | - | |\n| Expo Checkpoint | PMC | yes | no | - | |\n| Klimov Shopping Mall Exfil | Scav | yes | no | - | On the 1st floor of the eastern staircase in the Klimov shopping mall. |\n| Klimov Street (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Near Kamchatskaya Arch | Scav | yes | no | - | In the courtyard of the museum building. |\n| Pinewood Basement (Co-Op) | All | yes | no | Scav + PMC | It the northeastern staircase of the Pinewood hotel. |\n| Primorsky Ave Taxi V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Sewer Manhole | Scav | yes | no | - | |\n| Sewer River | PMC | yes | no | - | |\n| Smugglers' Basement | All | yes | no | Note with code word Onyx; Note with code word Onyx | |\n| Stylobate Building Elevator | PMC | yes | no | - | Behind the bar on the 3rd floor of the Beluga restaurant. |\n| Ventilation Shaft | Scav | yes | no | - | |"
+      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Cardinal Parking | Scav | yes | no | - | |\n| Collapsed Crane | PMC | yes | no | - | |\n| Courtyard | PMC | no | no | Green flare = Open | |\n| Crash Site | PMC | yes | no | - | |\n| Damaged House | PMC | yes | no | - | |\n| Entrance to Catacombs | Scav | yes | no | - | |\n| UN Expo Checkpoint | PMC | yes | no | - | |\n| Klimov Shopping Mall Exfil | Scav | yes | no | - | On the 1st floor of the eastern staircase in the Klimov shopping mall. |\n| Klimov Street (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Near Kamchatskaya Arch | Scav | yes | no | - | In the courtyard of the museum building. |\n| Pinewood Basement (Co-Op) | All | yes | no | Scav + PMC | It the northeastern staircase of the Pinewood hotel. |\n| Primorsky Ave Taxi V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Sewer Manhole | Scav | yes | no | - | |\n| Sewer River | PMC | yes | no | - | |\n| Smugglers' Basement | All | yes | no | Note with code word Onyx; Note with code word Onyx | |\n| Stylobate Building Elevator | PMC | yes | no | - | Behind the bar on the 3rd floor of the Beluga restaurant. |\n| Ventilation Shaft | Scav | yes | no | - | |"
     },
     {
       "heading": "Transits",
@@ -65,7 +65,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

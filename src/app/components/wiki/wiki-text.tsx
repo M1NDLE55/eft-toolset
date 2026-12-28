@@ -92,7 +92,7 @@ export function WikiCredit({ wiki }: { wiki: WikiPageCredit }) {
       <a href={WIKI_LICENCE.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
         {WIKI_LICENCE.name}
       </a>
-      ; adapted from the dump of {wiki.snapshotDate.slice(0, 10)}.
+      ; adapted from its pages as of {wiki.snapshotDate.slice(0, 10)}.
     </p>
   );
 }

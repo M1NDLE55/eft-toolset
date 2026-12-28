@@ -1,8 +1,8 @@
 {
   "title": "Factory",
   "url": "https://escapefromtarkov.fandom.com/wiki/Factory",
-  "revisionId": 362699,
-  "lastEdited": "2026-09-29T23:42:39Z",
+  "revisionId": 372702,
+  "lastEdited": "2026-12-27T14:07:28Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The industrial estate and facilities of Chemical Plant No. 16 were rented out illegally to the TerraGroup corporation. During the advent of the Contract Wars, the plant became the scene of numerous firefights between BEAR and USEC that ultimately determined control over the industrial district of Tarkov. Later on, in the wake of the chaos, the plant facilities became a shelter for the remaining civilians, Scavs, and military operatives, including the scattered remains of the BEAR and USEC contingents."
+      "text": "The city administration leased Chemical Plant #16 to TerraGroup under questionable circumstances. Inside Polikhim's workshops, researchers developed new compounds based on the Blue Ice fuel catalyst and other TerraGroup Labs products. The materials stored at the plant made Polikhim #16 one of BEAR's main targets in Tarkov. The factory grounds consist of three production halls, a medical wing, and an administration building. Beneath them lies a sprawling network of interconnected basements."
     },
     {
       "heading": "Notes",
@@ -59,7 +59,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "2D Map",

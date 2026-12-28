@@ -1,0 +1,51 @@
+{
+  "title": "Christmas Dinner (2026)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Christmas_Dinner_(2026)",
+  "revisionId": 372736,
+  "lastEdited": "2026-12-27T14:33:50Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "For the 2024 version of this quest, see Christmas Dinner (2024).\n\nChristmas Dinner (2026) is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"How's it going my friend! Not cold, are you? Well, here's the thing... We're going to arrange a feast with our comrades-in-arms at the base, it's Christmas after all! But you know how it is in inventory warehouses. According to the records everything is there, but in reality there's only tushonka and a shitload of potatoes. We wanted to make olivier salad, maybe two bowls. And we need some booze, too. Can you get it? Just don't bring the potatoes, we have enough of it.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Hand over 5 (2 in PvP S) found in raid items: Salty Dog beef sausage\n- Hand over 5 (2 in PvP S) found in raid items: Can of green peas\n- Hand over 5 (1 in PvP S) found in raid items: Jar of DevilDog mayo\n- Hand over 1 (1 in PvP S) found in raid item: Bottle of Tarkovskaya vodka\n- Hand over 1 (1 in PvP S) found in raid item: Bottle of Dan Jackiel whiskey\n- Hand over 3 (1 in PvP S) found in raid items: Jar of pickles"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "PvP/PvE",
+      "level": 4,
+      "text": "- +10,000 EXP\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- 3× 6B45 armored rig (General Purpose, EMR)\n- 1× ASh-12 12.7x55 assault rifle\n- 3× ASh-12 12.7x55 20-round magazine\n- 7× 12.7x55mm PS12B (10 pcs)"
+    },
+    {
+      "heading": "PvP S",
+      "level": 4,
+      "text": "- +3,000 EXP\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- 1× 6B13 assault armor (Flora)\n- 1× KBP VSK-94 9x39 rifle\n- 3× 9A-91 9x39 20-round magazine\n- 3× 9x39mm SPP gs ammo pack (20 pcs)\n\"Well done! Oh and yeah, I can't invite you too, sorry. It's for old acquaintances, officers and stuff, you know? But you do deserve the reward for procuring the resources, so here you go.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in Raid |\n| Salty Dog beef sausage | PvP/PvE: 5; PvP S: 2 | Handover item | Yes |\n| Can of green peas | PvP/PvE: 5; PvP S: 2 | Handover item | Yes |\n| Jar of DevilDog mayo | PvP/PvE: 5; PvP S: 1 | Handover item | Yes |\n| Bottle of Tarkovskaya vodka | PvP/PvE: 1; PvP S: 1 | Handover item | Yes |\n| Bottle of Dan Jackiel whiskey | PvP/PvE: 1; PvP S: 1 | Handover item | Yes |\n| Jar of pickles | PvP/PvE: 3; PvP S: 1 | Handover item | Yes |"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 7.62x51 20-round magazine",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_7.62x51_20-round_magazine",
+  "revisionId": 372581,
+  "lastEdited": "2026-12-27T05:01:06Z",
+  "kind": "weapon",
+  "categories": [
+    "Magazines"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Magazine",
+    "weight": "0.226 kg",
+    "grid": "1x2",
+    "ergonomics": "-1.5",
+    "feedfailure": "Very low",
+    "capacity": "20",
+    "caliber": "7.62x51mm NATO",
+    "node": "6ad793ef3daba1113e04832c",
+    "ID": "mag_g3_hk_g3_std_762x51_20"
+  },
+  "sections": []
+}

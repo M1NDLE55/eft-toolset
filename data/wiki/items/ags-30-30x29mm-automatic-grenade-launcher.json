@@ -1,8 +1,8 @@
 {
   "title": "AGS-30 30x29mm automatic grenade launcher",
   "url": "https://escapefromtarkov.fandom.com/wiki/AGS-30_30x29mm_automatic_grenade_launcher",
-  "revisionId": 358186,
-  "lastEdited": "2026-09-08T23:32:50Z",
+  "revisionId": 371585,
+  "lastEdited": "2026-12-23T23:27:38Z",
   "kind": "weapon",
   "categories": [
     "Grenade launchers",
@@ -23,27 +23,27 @@
     {
       "heading": "Customs",
       "level": 4,
-      "text": "Check the interactive map."
+      "text": "See the interactive map."
     },
     {
       "heading": "Ground Zero",
       "level": 4,
-      "text": "Check the interactive map."
+      "text": "See the interactive map."
     },
     {
       "heading": "Reserve",
       "level": 4,
-      "text": "Check the interactive map."
+      "text": "See the interactive map."
     },
     {
       "heading": "Shoreline",
       "level": 4,
-      "text": "Check the interactive map."
+      "text": "See the interactive map."
     },
     {
       "heading": "Streets of Tarkov",
       "level": 4,
-      "text": "Check the interactive map."
+      "text": "See the interactive map."
     }
   ]
 }

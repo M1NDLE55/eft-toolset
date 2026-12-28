@@ -1,0 +1,82 @@
+{
+  "title": "The Guiding Hand - Trails",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Trails",
+  "revisionId": 372029,
+  "lastEdited": "2026-12-26T17:58:41Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Lighthouse, Woods, Customs",
+    "previous": "The Guiding Hand - Failed Retreat",
+    "leads to": "The Guiding Hand - In Beast's Skin, The Guiding Hand - The Mark, The Guiding Hand - Blind Ones, The Guiding Hand - Master of The Dark"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Trails is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"The more I look into it, the more I think Borya and the report were taken by some sick bastards, maybe even those \"witnesses\". I've never seen markings like that at their usual spots, though, and the symbols you described are different too. Either way, we need to get into these freaks' lair and bring Boris and his folder back. What was written in that bloodied message, again? \"Povodoyr will find you on the trail\"? Well, then we'll start with the trails. Look for traces of this Povodoyr in the outdoors paths and report anything you find.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Find traces of Povodoyr at the transition areas between Lighthouse and Shoreline\n- Find traces of Povodoyr at the transition areas between Lighthouse and Woods\n- Find traces of Povodoyr at the transition areas between Customs and Reserve"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 3× Aquamari water bottle with filter\n- 2× Water filter\n\"What, corpses with notes? Alright, give them here. I hope you didn't have open wounds on your palms when you pulled those notes out...\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to pick up and read 3 notes from Povodyr on Lighthouse, Woods and Customs."
+    },
+    {
+      "heading": "Lighthouse to Shoreline transit",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Woods to Lighthouse transit",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "Customs to Reserve transit",
+      "level": 3,
+      "text": ""
+    }
+  ],
+  "images": [
+    {
+      "file": "LighthouseTransitToShoreline.png",
+      "hashPath": "7/7c",
+      "caption": "Transit area marked on map",
+      "section": "Guide",
+      "subsection": "Lighthouse to Shoreline transit"
+    },
+    {
+      "file": "WoodsTransitToLighthouseMap.jpg",
+      "hashPath": "6/61",
+      "caption": "Transit area marked on map",
+      "section": "Guide",
+      "subsection": "Woods to Lighthouse transit"
+    },
+    {
+      "file": "CustomsTransitToReserveMap.png",
+      "hashPath": "1/10",
+      "caption": "Transit area marked on map",
+      "section": "Guide",
+      "subsection": "Customs to Reserve transit"
+    }
+  ]
+}

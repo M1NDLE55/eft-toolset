@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 fixed stock base",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_fixed_stock_base",
+  "revisionId": 372540,
+  "lastEdited": "2026-12-27T04:04:43Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.155 kg",
+    "grid": "2x1",
+    "ergonomics": "+1",
+    "recoil": "-1",
+    "loot xp": "5",
+    "exam xp": "10",
+    "node": "6ad79ed53daba1113e048330",
+    "ID": "stock_g3_hk_g3_fixed_stock_base"
+  },
+  "sections": []
+}

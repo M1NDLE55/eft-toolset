@@ -104,7 +104,7 @@ export function registerWikiTools(server: McpServer, context: ToolContext) {
           found: false,
           candidates,
           note,
-          credit: `Titles from the ${WIKI_NAME} (${WIKI_ORIGIN}), ${WIKI_LICENCE.name} (${WIKI_LICENCE.url}), as of its ${date} database dump.`,
+          credit: `Titles from the ${WIKI_NAME} (${WIKI_ORIGIN}), ${WIKI_LICENCE.name} (${WIKI_LICENCE.url}), as of ${date}.`,
         };
       }
 
@@ -237,7 +237,7 @@ export function inlineSection(all: WikiSection[], name: string): string | null {
 }
 
 function credit(page: WikiPageRecord, date: string) {
-  return `From "${page.title}" on the ${WIKI_NAME} (${page.url}) by its contributors (${page.url}?action=history), ${WIKI_LICENCE.name} (${WIKI_LICENCE.url}). Adapted: converted to plain text from the wiki's ${date} database dump. Non-commercial use only.`;
+  return `From "${page.title}" on the ${WIKI_NAME} (${page.url}) by its contributors (${page.url}?action=history), ${WIKI_LICENCE.name} (${WIKI_LICENCE.url}). Adapted: converted to plain text from the wiki's pages as of ${date}. Non-commercial use only.`;
 }
 
 function splitFragment(text: string): [string, string | undefined] {

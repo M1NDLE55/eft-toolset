@@ -1,0 +1,35 @@
+{
+  "title": "Vvedenskaya poster",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Vvedenskaya_poster",
+  "revisionId": 372393,
+  "lastEdited": "2026-12-27T00:21:25Z",
+  "kind": "item",
+  "categories": [
+    "Posters"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Poster",
+    "weight": "0.1 kg",
+    "grid": "2x2",
+    "node": "6b224d374527311f79d8a0b5",
+    "id": "item_barter_flyers_girl_streamer_4"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Can be installed in the Hideout."
+    },
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- On walls all over Tarkov"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "- This poster shows the content creator Appa1usa."
+    }
+  ]
+}

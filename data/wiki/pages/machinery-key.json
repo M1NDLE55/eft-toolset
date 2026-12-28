@@ -1,8 +1,8 @@
 {
   "title": "Machinery key",
   "url": "https://escapefromtarkov.fandom.com/wiki/Machinery_key",
-  "revisionId": 335858,
-  "lastEdited": "2026-02-16T17:29:19Z",
+  "revisionId": 372704,
+  "lastEdited": "2026-12-27T14:11:17Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -40,7 +40,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- Used in the Quest Background Check"
+      "text": "- This is a required location for the quest Background Check"
     },
     {
       "heading": "Key Location",
@@ -50,7 +50,7 @@
     {
       "heading": "Customs",
       "level": 3,
-      "text": "- Inside of the blue jackets in room 205 of the three-story dorms building. Guaranteed spawn every raid."
+      "text": "- In the blue jackets inside room 205 of the three-story dorms building. Guaranteed spawn every raid.\n\n- In the blue jacket inside the UNTAR tent near the \"Trailer Park\" extraction"
     },
     {
       "heading": "Lock Location",

@@ -1,8 +1,8 @@
 {
   "title": "Euros",
   "url": "https://escapefromtarkov.fandom.com/wiki/Euros",
-  "revisionId": 351430,
-  "lastEdited": "2026-08-05T22:27:54Z",
+  "revisionId": 372031,
+  "lastEdited": "2026-12-26T18:05:43Z",
   "kind": "item",
   "categories": [
     "Currency"
@@ -11,7 +11,7 @@
   "infobox": {
     "type": "Currency",
     "grid": "1x1",
-    "trader": "Skier LL1",
+    "trader": "Skier LL1, Peacekeeper LL1",
     "node": "569668774bdc2da2298b4568",
     "id": "Euro"
   },

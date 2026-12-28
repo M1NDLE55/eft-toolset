@@ -1,8 +1,8 @@
 {
   "title": "Streamer item case",
   "url": "https://escapefromtarkov.fandom.com/wiki/Streamer_item_case",
-  "revisionId": 345618,
-  "lastEdited": "2026-05-30T00:53:15Z",
+  "revisionId": 371842,
+  "lastEdited": "2026-12-26T12:15:27Z",
   "kind": "item",
   "categories": [
     "Containers & cases"
@@ -12,7 +12,7 @@
     "type": "Container",
     "weight": "7 kg",
     "grid": "3x3",
-    "effect": "Provides 88 inventory slots while only taking up 9",
+    "effect": "Provides 128 inventory slots while only taking up 9",
     "node": "66bc98a01a47be227a5e956e",
     "ID": "item_container_streamer_case"
   },
@@ -25,7 +25,7 @@
     {
       "heading": "Info",
       "level": 2,
-      "text": "The Streamer item case is a container with the purpose of saving space within the player's inventory. It provides 88 inventory slots in a 8x11 grid and only takes up 9 inventory slots itself. It can only store items required for the quest Collector from Fence."
+      "text": "The Streamer item case is a container with the purpose of saving space within the player's inventory. It provides 128 inventory slots in a 8x16 grid and only takes up 9 inventory slots itself. It can only store items required for the quest Collector from Fence."
     },
     {
       "heading": "Quest rewards",

@@ -1,0 +1,38 @@
+{
+  "title": "The Guiding Hand - Master of The Dark",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Master_of_The_Dark",
+  "revisionId": 372354,
+  "lastEdited": "2026-12-26T23:44:05Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Woods, Interchange, Lighthouse, Customs",
+    "previous": "The Guiding Hand - Trails"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Master of The Dark is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Looks like this Povodyr has forgotten how to speak properly... To become one of them, you have to \"become the master of the dark\". Well, we've been through that already. I've always said a true hunter isn't afraid of the night. You can plan a short morning excursion, but you must always be prepared to spend the night on someone else's turf and fight from an unfavorable position. The only thing that's unclear is where exactly Povodyr wants you to complete this task. Better to be safe than sorry. We're short on time, and this may be our only chance to pass you off as one of them and get you inside that facility.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 3 any target during 22:00 to 06:00 on Woods\n- Eliminate 3 any target during 22:00 to 06:00 on Interchange\n- Eliminate 3 any target during 22:00 to 06:00 on Lighthouse\n- Eliminate 3 any target during 22:00 to 06:00 on Customs"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 2× SV-98 7.62x54R bolt-action sniper rifle (variant OV)\n- 4× SV-98 7.62x54R 10-round magazine\n- 4× 7.62x54mm R LPS gzh ammo pack (20 pcs)\n\"You've turned out to be quite capable. But I reckon you'll have to go through even worse once you're inside that psychopath's base. And you'll have to get out alive, understood? I'm not about to lose you.\""
+    }
+  ]
+}

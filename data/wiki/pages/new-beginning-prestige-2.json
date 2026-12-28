@@ -1,8 +1,8 @@
 {
   "title": "New Beginning (Prestige 2)",
   "url": "https://escapefromtarkov.fandom.com/wiki/New_Beginning_(Prestige_2)",
-  "revisionId": 368413,
-  "lastEdited": "2026-11-20T23:20:59Z",
+  "revisionId": 371839,
+  "lastEdited": "2026-12-26T12:14:26Z",
   "kind": "quest",
   "categories": [
     "Quests",
@@ -40,7 +40,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| BEAR operative figurine, Den figurine, Duck figurine, Walking Tank figurine, USEC operative figurine | Any PMC figurine | 2 | Handover item | Yes |\n| Hideout Cat figurine, Elvisvista figurine, Mastichin figurine, Politician Mutkevich figurine, Ryzhy figurine, Scav figurine | Any Scav figurine | 2 | Handover item | Yes |\n| Cultist figurine, Ded Moroz figurine, Killa figurine, Reshala figurine, Tagilla figurine | Any boss figurine | 2 | Handover item | Yes |\n| BTR figurine, Fence figurine, Jaeger figurine, Lightkeeper figurine, Mechanic figurine, Peacekeeper figurine; Prapor figurine, Ragman figurine, Ref figurine, Skier figurine, Therapist figurine | Any trader figurine | 2 | Handover item | Yes |"
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| BEAR operative figurine, Den figurine, Duck figurine, Walking Tank figurine, USEC operative figurine | Any PMC figurine | 2 | Handover item | Yes |\n| Hideout Cat figurine, Elvisvista figurine, Mastichin figurine, Politician Mutkevich figurine, Ryzhy figurine, Scav figurine | Any Scav figurine | 2 | Handover item | Yes |\n| Cultist figurine, Ded Moroz figurine, Killa figurine, Reshala figurine, Tagilla figurine, Wedge figurine | Any boss figurine | 2 | Handover item | Yes |\n| BTR figurine, Fence figurine, Jaeger figurine, Lightkeeper figurine, Mechanic figurine, Peacekeeper figurine; Prapor figurine, Ragman figurine, Ref figurine, Skier figurine, Therapist figurine | Any trader figurine | 2 | Handover item | Yes |"
     }
   ]
 }

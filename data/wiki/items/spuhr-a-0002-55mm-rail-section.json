@@ -1,0 +1,20 @@
+{
+  "title": "SPUHR A-0002 55mm rail section",
+  "url": "https://escapefromtarkov.fandom.com/wiki/SPUHR_A-0002_55mm_rail_section",
+  "revisionId": 372536,
+  "lastEdited": "2026-12-27T03:59:52Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.05 kg",
+    "grid": "1x1",
+    "ergonomics": "-0.1",
+    "node": "6adb384f4dd82f241e06cbe7",
+    "ID": "mount_spuhr_spuhr_a0002_8x55mm"
+  },
+  "sections": []
+}

@@ -1,8 +1,8 @@
 {
   "title": "BTR figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/BTR_figurine",
-  "revisionId": 370468,
-  "lastEdited": "2026-12-12T19:02:08Z",
+  "revisionId": 371660,
+  "lastEdited": "2026-12-25T12:26:38Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -30,17 +30,12 @@
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- On the top floor of the black (southern) chalet\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- In the hidden drug lab\n\n- In the abandoned mountain cabin east of water treatment plant building #3."
+      "text": "- In a locker and on the ground next to a forklift in the warehouse at the freight yard in the north\n\n- On a shelf in the first bunkhouse at the \"Southern Road\" extraction\n\n- On the floor in the last bunkhouse at the \"Southern Road\" extraction\n\n- On an armchair in the cinema of the black (southern) chalet\n\n- On the top floor of the black (southern) chalet\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- In the hidden drug lab\n\n- In a blue van next to water treatment plant building #3.\n\n- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- On a metal rack in the technical building at the lighthouse peninsula territory"
     },
     {
       "heading": "Woods",
       "level": 3,
-      "text": "- In the Scav house (Scav extraction)\n\n- On a metal table in the EMERCOM camp\n\n- On a green metal table in the EMERCOM camp\n\n- In the bunker under the mountain at the stool in the hallway\n\n- In the barn in the backyard of the green house at the northeastern village\n\n- On the floor in the eastern house at the northeastern village"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025)."
+      "text": "- In the Scav house (Scav extraction)\n\n- On a metal table in the EMERCOM camp\n\n- On a green metal table in the EMERCOM camp\n\n- In the bunker under the mountain at the stool in the hallway\n\n- In the barn in the backyard of the green house at the northeastern village\n\n- In the toilet in the backyard of the green house at the northeastern village\n\n- On the floor in the eastern house at the northeastern village\n\n- Below the ironing board in the red brick house with the stables at the northeastern village"
     }
   ]
 }

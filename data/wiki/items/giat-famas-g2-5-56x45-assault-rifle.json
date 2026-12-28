@@ -1,0 +1,31 @@
+{
+  "title": "GIAT FAMAS G2 5.56x45 assault rifle",
+  "url": "https://escapefromtarkov.fandom.com/wiki/GIAT_FAMAS_G2_5.56x45_assault_rifle",
+  "revisionId": 372606,
+  "lastEdited": "2026-12-27T06:42:54Z",
+  "kind": "weapon",
+  "categories": [
+    "Assault rifles",
+    "Weapons"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Assault rifle",
+    "slot": "Primary",
+    "weight": "3.937 kg",
+    "grid": "4x2",
+    "trader": "Mechanic LL3: Modded variant after unlocking it in BattlePass Season 2",
+    "fire modes": "Single, 3-round Burst, Full Auto",
+    "sightrange": "100",
+    "ergonomics": "39",
+    "velocity": "922 m/s",
+    "range": "500 m",
+    "MOA": "1.41",
+    "Weaprecoil": "Vertical: 92, Horizontal: 255",
+    "rof": "1050",
+    "caliber": "5.56x45mm NATO",
+    "node": "6ae9b09047721861e7031565",
+    "ID": "weapon_giat_famas_g2_556x45"
+  },
+  "sections": []
+}

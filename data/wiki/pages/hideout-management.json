@@ -1,8 +1,8 @@
 {
   "title": "Hideout Management",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hideout_Management",
-  "revisionId": 368131,
-  "lastEdited": "2026-11-16T23:05:25Z",
+  "revisionId": 371448,
+  "lastEdited": "2026-12-22T01:55:33Z",
   "kind": "skill",
   "categories": [
     "Practical skills"
@@ -30,7 +30,7 @@
     {
       "heading": "Effects",
       "level": 2,
-      "text": "- Increases all percentage bonuses from Hideout zones (1% per level → +50% at Elite Level)\n- Reduces fuel, air and water filters consumption rate (0.5% per level → -25% at Elite Level)\n- Elite level: +2 slots for fuel canisters\n- Elite level: +2 slots for water filters\n- Elite level: +2 slots for air filters\n- Elite level: +2 to the storage limit of coins in a bitcoin farm"
+      "text": "- Increases all percentage bonuses from Hideout zones (1% per level → +50% at Elite Level)\n- Reduces fuel, air and water filters consumption rate (0.5% per level → -25% at Elite Level)\n- Elite level: +2 fuel canister slots\n- Elite level: +2 water filter slots\n- Elite level: +2 air filter slots\n- Elite level: +2 Bitcoin Farm storage slots"
     },
     {
       "heading": "How to raise",

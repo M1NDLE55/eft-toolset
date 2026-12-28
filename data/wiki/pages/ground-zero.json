@@ -1,8 +1,8 @@
 {
   "title": "Ground Zero",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ground_Zero",
-  "revisionId": 369936,
-  "lastEdited": "2026-12-07T12:17:41Z",
+  "revisionId": 372701,
+  "lastEdited": "2026-12-27T14:07:25Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -24,7 +24,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "The business center of Tarkov. This is where TerraGroup was headquartered. This is where it all began. The area has yet again become a hot zone since the early days of the conflict."
+      "text": "Tarkov's business district is home to TerraGroup's main office, BEAR's primary target during the Contract Wars. It was here that an experimental EMP weapon was used during the assault on the building. There's no telling how much classified data was destroyed before the assault, or what secrets might still be waiting to be uncovered in the area."
     },
     {
       "heading": "Notes",
@@ -59,7 +59,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "3D Map",

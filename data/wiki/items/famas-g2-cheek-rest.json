@@ -1,0 +1,20 @@
+{
+  "title": "FAMAS G2 cheek rest",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_cheek_rest",
+  "revisionId": 372626,
+  "lastEdited": "2026-12-27T07:15:45Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.12 kg",
+    "grid": "1x1",
+    "ergonomics": "+10",
+    "node": "6ae9b384d72a0b881d0da859",
+    "ID": "stock_famas_giat_g2_cheek"
+  },
+  "sections": []
+}

@@ -1,8 +1,8 @@
 {
   "title": "RB-KSM key",
   "url": "https://escapefromtarkov.fandom.com/wiki/RB-KSM_key",
-  "revisionId": 369460,
-  "lastEdited": "2026-12-05T12:53:53Z",
+  "revisionId": 370698,
+  "lastEdited": "2026-12-15T19:49:49Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -36,7 +36,7 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- This is a mandatory quest location for the quest Disease History."
+      "text": "- This is a required location for the quest Disease History"
     },
     {
       "heading": "Key Location",

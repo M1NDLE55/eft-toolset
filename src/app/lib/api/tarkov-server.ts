@@ -55,6 +55,8 @@ import {
   type QuestRequirement,
   type QuestRewards,
   type QuestSummary,
+  type WikiQuest,
+  type WikiQuestSummary,
   type RequirementStatus,
 } from "@/app/lib/quests/types";
 import { isItemSlug } from "@/app/lib/item-links";
@@ -68,6 +70,7 @@ import type {
   SpawnKind,
 } from "@/app/lib/types/raidPlanner";
 import { orderQuests, orderTraders } from "@/app/lib/quests/order";
+import { isSameQuest, readWikiQuests } from "@/app/lib/quests/wiki-quests";
 import { projectSeason, type RawSeason, type Season } from "@/app/lib/season/season";
 import { TARKOV_OPERATIONS, type TarkovOperation } from "./operations";
 import { regionalCache } from "./shared-cache";
@@ -2090,15 +2093,28 @@ function taskRequirements(requirements: RawTask["taskRequirements"]): QuestRequi
   });
 }
 
+/** tarkov.dev's task for a quest taken from the wiki, once it has one. */
+function publishedTask(quest: WikiQuest, tasks: TasksContext) {
+  return tasks.tasks.find((task) => task.id && isSameQuest(quest, { name: translate(task.name, tasks.translations), wikiLink: task.wikiLink }));
+}
+
+/** tarkov.dev's version of a quest taken from the wiki, which wins over the wiki's; null while it has none. */
+export async function getPublishedQuest(gameMode: GameMode, quest: WikiQuest): Promise<QuestSummary | null> {
+  const [tasks, list] = await Promise.all([loadTasks(gameMode), getQuestList(gameMode)]);
+  const task = publishedTask(quest, tasks);
+  return list.quests.find((entry) => entry.id === task?.id) ?? null;
+}
+
 /** Every task in the game mode, with the items, maps and traders it mentions. */
 export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
-  const [tasks, traderNames, items, mapNames] = await Promise.all([
+  const [tasks, traderNames, items, mapNames, fromWiki] = await Promise.all([
     loadTasks(gameMode),
     loadTraderNames(gameMode),
     loadItems(gameMode),
     loadMapNames(gameMode),
+    readWikiQuests(),
   ]);
-  return memo(`${gameMode}/quest-list`, [tasks, traderNames, items, mapNames], () => {
+  return memo(`${gameMode}/quest-list`, [tasks, traderNames, items, mapNames, fromWiki], () => {
     const slugs = questSlugs(tasks.tasks);
     const summaries = tasks.tasks.flatMap((task) =>
       task.id ? [projectQuestSummary(task as RawTask & { id: string }, slugs.get(task.id) ?? null, tasks, traderNames, items, mapNames)] : []
@@ -2110,8 +2126,12 @@ export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
       quests.flatMap((quest) => [...quest.needs.flatMap((need) => need.items), ...quest.keys.flatMap((entry) => entry.keys)])
     );
     const mapKeys = new Set(quests.flatMap((quest) => [...quest.maps, ...quest.keys.flatMap((entry) => (entry.map ? [entry.map] : []))]));
+    const wikiQuests = fromWiki
+      .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks))
+      .map(({ name, slug, wikiLink, trader, maps, after, modes, event }): WikiQuestSummary => ({ name, slug, wikiLink, trader, maps, after, modes, event }));
     return {
       quests,
+      ...(wikiQuests.length > 0 ? { wikiQuests } : {}),
       items: Object.fromEntries(Array.from(itemIds, (id) => [id, questItem(items.byId.get(id)!, items.translations)])),
       maps: Object.fromEntries(Array.from(mapNames.values()).filter((map) => mapKeys.has(map.key)).map((map) => [map.key, map])),
       traders,

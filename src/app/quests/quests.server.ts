@@ -8,6 +8,8 @@ import { loadGunsmithTasks } from "@/app/gun-builder/gunsmith/load";
 import type { GameMode } from "@/components/game-mode/mode";
 import { loadQuestDetail, loadQuestList } from "./load";
 import { questMetadata, type QuestPageData } from "./quest-page";
+import { loadWikiQuestPage } from "./wiki-quest.server";
+import type { WikiQuestPageData } from "./wiki-quest-page";
 
 class QuestsUnavailableError extends Error {
   constructor() {
@@ -35,13 +37,17 @@ export async function loadQuestExtras(detail: QuestDetail): Promise<{ wiki: Ques
 }
 
 /**
- * One quest. Unknown quests are 404s; a quest that couldn't be read in time fails the render. A
+ * One quest, or its wiki version while tarkov.dev doesn't have it. Unknown quests are 404s; a quest that couldn't be read in time fails the render. A
  * zone quest asked for under the other mode's slug redirects (temporarily) to this mode's copy.
  */
-export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<QuestPageData> {
+export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<QuestPageData | WikiQuestPageData> {
   if (!isItemSlug(slug)) throw notFound();
   const loaded = await loadQuestDetail(gameMode, slug);
-  if (loaded === null) throw notFound();
+  if (loaded === null) {
+    const fromWiki = await loadWikiQuestPage(gameMode, slug);
+    if (!fromWiki) throw notFound();
+    return fromWiki;
+  }
   if (loaded === undefined) throw new QuestsUnavailableError();
   const { detail } = loaded;
   const { quest } = detail;

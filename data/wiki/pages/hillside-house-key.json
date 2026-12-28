@@ -1,8 +1,8 @@
 {
   "title": "Hillside house key",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hillside_house_key",
-  "revisionId": 276858,
-  "lastEdited": "2024-05-05T07:53:56Z",
+  "revisionId": 370829,
+  "lastEdited": "2026-12-17T06:43:08Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -46,7 +46,7 @@
     {
       "heading": "Behind the Lock",
       "level": 2,
-      "text": "- 1x Jacket\n- 1x Sport bag\n- Loose loot (Provisions, Valuables)\n- Military Electronics spawn in the sink (Phased array element, Virtex, etc.)"
+      "text": "- 1x Jacket\n- 1x Sport bag\n- Loose loot (Provisions, Valuables)\n- Military Electronics spawn on the ground, and in the sink (Phased array element, Virtex, etc.)"
     }
   ]
 }

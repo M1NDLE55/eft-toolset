@@ -1,0 +1,21 @@
+{
+  "title": "FAMAS folding bipod",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_folding_bipod",
+  "revisionId": 372628,
+  "lastEdited": "2026-12-27T07:17:53Z",
+  "kind": "weapon",
+  "categories": [
+    "Bipods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Bipod",
+    "weight": "0.35 kg",
+    "grid": "2x1",
+    "ergonomics": "-4",
+    "recoil": "When mounted: -20",
+    "node": "6ae9b395b78a889b6a09e4fa",
+    "ID": "bipod_famas_giat_famas_g2_std"
+  },
+  "sections": []
+}

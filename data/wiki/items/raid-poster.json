@@ -1,8 +1,8 @@
 {
   "title": "Raid poster",
   "url": "https://escapefromtarkov.fandom.com/wiki/Raid_poster",
-  "revisionId": 356286,
-  "lastEdited": "2026-08-25T22:04:37Z",
+  "revisionId": 370552,
+  "lastEdited": "2026-12-13T01:32:27Z",
   "kind": "item",
   "categories": [
     "Posters"
@@ -25,11 +25,6 @@
       "heading": "Location",
       "level": 2,
       "text": "- On walls all over Tarkov"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- The poster was first obtainable during Release Twitch Drops (October 2025)."
     }
   ]
 }

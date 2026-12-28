@@ -1,8 +1,8 @@
 {
   "title": "Revision - Lighthouse",
   "url": "https://escapefromtarkov.fandom.com/wiki/Revision_-_Lighthouse",
-  "revisionId": 367740,
-  "lastEdited": "2026-11-09T00:38:36Z",
+  "revisionId": 371636,
+  "lastEdited": "2026-12-24T21:20:09Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -91,7 +91,7 @@
     {
       "file": "Revision2StrykerSeaside.png",
       "hashPath": "f/f2",
-      "caption": "Third Stryker at the shore northwest of water treatment plant building #3",
+      "caption": "Third Stryker at the shore northwest of water treatment plant building #1",
       "section": "Guide",
       "subsection": null
     }

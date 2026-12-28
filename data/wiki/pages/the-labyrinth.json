@@ -1,8 +1,8 @@
 {
   "title": "The Labyrinth",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Labyrinth",
-  "revisionId": 367816,
-  "lastEdited": "2026-11-10T13:23:23Z",
+  "revisionId": 372693,
+  "lastEdited": "2026-12-27T14:07:06Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -25,7 +25,7 @@
     {
       "heading": "Description",
       "level": 2,
-      "text": "A facility of one of TerraGroup's contractors, Knossos LLC. According to public sources, they build amusement and theme parks. However, this place looks more like a heavily fortified bunker than a new theme park."
+      "text": "A facility of one of TerraGroup's contractors, Knossos LLC. According to publicly available information, Knossos specializes in building amusement parks and themed attractions. The Labyrinth, however, looks a lot more like a reinforced bomb shelter than the latest addition to an amusement park."
     },
     {
       "heading": "Notes",
@@ -120,7 +120,7 @@
     {
       "heading": "Interactive Map",
       "level": 3,
-      "text": "Click for fullscreen. Separate map page here."
+      "text": "Separate map page here."
     },
     {
       "heading": "2D Map",

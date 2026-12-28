@@ -1,0 +1,22 @@
+{
+  "title": "HK G3 bipod",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_bipod",
+  "revisionId": 372562,
+  "lastEdited": "2026-12-27T04:28:09Z",
+  "kind": "weapon",
+  "categories": [
+    "Bipods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Bipod",
+    "weight": "0.212 kg",
+    "grid": "2x1",
+    "recoil": "When mounted: -80",
+    "loot xp": "40",
+    "exam xp": "10",
+    "node": "6adf68e383fff1ae2904848e",
+    "ID": "bipod_g3_hk_g3_std"
+  },
+  "sections": []
+}

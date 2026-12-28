@@ -1,0 +1,48 @@
+{
+  "title": "Rerouting...",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Rerouting...",
+  "revisionId": 372690,
+  "lastEdited": "2026-12-27T14:04:45Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "previous": "Lay the Cable",
+    "leads to": "Decapitate the Hydra, UNTAR Control: In and Out"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Rerouting... is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "Let's get straight to business. We've lost contact with one of the units that was reconnoitering a route for our joint operation with the Emercom. Yes, the one we've already discussed.\n\nIt's a small mobile convoy consisting of two SUVs. We lost contact with it in the northern part of the nature reserve, not far from an abandoned UNTAR checkpoint.\n\nStart your search there. Whatever happened to the unit, I need the intelligence reports they managed to collect.\n\nAnd one more thing. Aggression against peacekeepers must not go unpunished. You need to send that message to the Scavs who may have attacked the convoy. Honestly, you don't even have to look for the actual perpetrators. Any targets in that area will do."
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Locate and obtain the UNTAR mobile unit's intelligence reports on Woods\n- Hand over the item\n- Eliminate any 10 targets on Woods\n- Do not attack UNTAR officers"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +14,000 EXP\n- 1,050 Euros\n  - 1,104 Euros with Intelligence Center Level 1\n  - ??? Euros with Intelligence Center Level 2\n- 5× M67 hand grenade\n- 3× M18 smoke grenade (Green)\n- 1× Briefcase with documents (Season 2)\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| UNTAR mobile unit intelligence | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\nTBA"
+    }
+  ]
+}

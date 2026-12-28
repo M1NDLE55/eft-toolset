@@ -1,8 +1,8 @@
 {
   "title": "Batya",
   "url": "https://escapefromtarkov.fandom.com/wiki/Batya",
-  "revisionId": 366668,
-  "lastEdited": "2026-10-31T13:01:20Z",
+  "revisionId": 371139,
+  "lastEdited": "2026-12-18T23:11:12Z",
   "kind": "quest",
   "categories": [
     "Story chapters"
@@ -98,7 +98,7 @@
     {
       "heading": "Obtain more information about the Bogatyr squad",
       "level": 3,
-      "text": "To fulfill this objective, you have to pick up and read a note as well as pick up two quest items from the grave. Moreman's dogtag should be transferred to the off-raid quest inventory to not lose it in subsequent raids. It will be needed later.\n| Item name | Amount | Requirement | Find in raid |\n| Second piece of code note | 1 | Required | Yes |\n| Moreman's phone | 1 | Required | Yes |\n| Moreman's dogtag | 1 | Required | Yes |"
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Second piece of code note | 1 | Required | Yes |\n| Moreman's phone | 1 | Required | Yes |\n| Moreman's dogtag | 1 | Required | Yes |\nTo fulfill this objective, you have to pick up and read a note as well as pick up two quest items from the grave. Moreman's dogtag should be transferred to the off-raid quest inventory to not lose it in subsequent raids. It will be needed later."
     },
     {
       "heading": "Retrieve more information about the ambush from Moreman's phone",

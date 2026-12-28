@@ -1,8 +1,8 @@
 {
   "title": "Glock 17 9x19 pistol",
   "url": "https://escapefromtarkov.fandom.com/wiki/Glock_17_9x19_pistol",
-  "revisionId": 356347,
-  "lastEdited": "2026-08-26T00:17:52Z",
+  "revisionId": 372007,
+  "lastEdited": "2026-12-26T17:14:28Z",
   "kind": "weapon",
   "categories": [
     "Pistols",
@@ -14,7 +14,7 @@
     "slot": "Secondary",
     "weight": "0.877 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL1: Standard, Mechanic LL1: Stripped variant",
+    "trader": "Peacekeeper LL1",
     "fire modes": "Single",
     "sightrange": "200",
     "ergonomics": "91",
@@ -32,7 +32,7 @@
     {
       "heading": "Weapon variants",
       "level": 2,
-      "text": "| Weapon Variant |\n| Glock 17 Alpha Wolf |\n| Glock 17 Fischer |\n| Glock 17 Viper |\n| Glock 17 Spartan |\n| Glock 17 Hex |\n| Glock 17 Tac 2 |\n| Glock 17 HC |\n| Glock 17 Jackie |"
+      "text": "| Weapon Variant |\n| Glock 17 Alpha Wolf |\n| Glock 17 Fischer |\n| Glock 17 Viper |\n| Glock 17 Spartan |\n| Glock 17 Hex |\n| Glock 17 Tac 2 |\n| Glock 17 Tac HC |\n| Glock 17 Jackie |"
     }
   ]
 }

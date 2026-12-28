@@ -1,8 +1,8 @@
 {
   "title": "Arena Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Changelog",
-  "revisionId": 370326,
-  "lastEdited": "2026-12-10T12:09:11Z",
+  "revisionId": 371903,
+  "lastEdited": "2026-12-26T15:04:21Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -14,6 +14,86 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the main game, see Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov: Arena.\n\nIt entered the Closed Beta state on December 17, 2023 and the current game version is ."
+    },
+    {
+      "heading": "0.7.0.0.49595 (26 December 2026)",
+      "level": 2,
+      "text": "- Technical update"
+    },
+    {
+      "heading": "0.7.0.0.49585 (26 December 2026)",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Free Ground Zero Tactical Map",
+      "level": 3,
+      "text": "A new free Tactical Map, Ground Zero, has been added, featuring:\n- Unique tactical clothing;\n- Weapon paint kits;\n- New helmet covers;\n- Gear (helmets, body armor, chest rigs, and glasses) and weapon mods;\n- “Secure container Λ” crates for EFT: Arena;\n- Battle Points for the third BattlePass season.\n\nRewards are unlocked using Tactical Tokens, which are earned for certain actions in combat. Tokens are only valid on their corresponding map: Ground Zero tokens can't be used on The Lab, Customs, or Factory Tactical Maps, and vice versa.\n\nThe “Secure container Λ” crate can be obtained on the Ground Zero Tactical Map or as a post-match reward. More items will be added to the crate in future patches."
+    },
+    {
+      "heading": "New Arenas",
+      "level": 3,
+      "text": ""
+    },
+    {
+      "heading": "New Location: Gate",
+      "level": 4,
+      "text": "A new location, Gate, has been added for CheckPoint mode.\n\nThe second terminal of Tarkov Airport opens its doors for Arena battles. The new layout changes the familiar placement of capture points: they are now lined up along the teams' direction of movement. The main clashes take place in the center, but a flanking route lets you break through to the enemy's home point and turn the match around."
+    },
+    {
+      "heading": "Location: Floor 52",
+      "level": 4,
+      "text": "A new location, Floor 52, has been added for Last Hero mode.\n\n\"From intense firefights in tight spaces to mid-range engagements near the helipad, the new Floor 52 location offers a variety of combat scenarios, with the battle unfolding across two full levels.\""
+    },
+    {
+      "heading": "Limited-Time GunGame Mode",
+      "level": 3,
+      "text": "A limited-time GunGame mode has been added to EFT: Arena: a six-player free-for-all arms race.\n\nAll fighters start with the same weapon, but every two kills they switch to the next one right in the middle of the firefight. Fifteen stages lead from the first gun to the final challenge, where only a sword remains in your hands. Victory goes to the first player to take down an opponent with it.\n\nAt launch, the mode is available on Floor 52, with more locations to be added later."
+    },
+    {
+      "heading": "Expansion Hub",
+      "level": 3,
+      "text": "The Expansion Hub, an in-game store, is now available in EFT: Arena. It can be opened with the “Expansions” button in the main menu.\n- Available items include tactical clothing, Tactical Maps, BattlePass levels, Battle Points, BattlePass bundles from past seasons (until January 11), and other offers from Ref.\n- The store currency is TarCoin, with a balance shared with Escape from Tarkov.\n- You can now go straight to the Expansion Hub from the clothing window in Ragman's services."
+    },
+    {
+      "heading": "New Weapons",
+      "level": 3,
+      "text": "New weapons from EFT (Season 2) are available in all modes, including BlastGang:\n- GIAT FAMAS G2 5.56x45 assault rifle\n- HK G3 SEF 7.62x51 assault rifle\n- HK 417A2 7.62x51 automatic rifle\n\nThe following weapons are additionally available in BlastGang:\n- Norinco QBZ-191 5.8x42 assault rifle\n- Howa Type 20 5.56x45 assault rifle"
+    },
+    {
+      "heading": "New Weapon Tasks",
+      "level": 3,
+      "text": "W-Tasks and painting are now available for the following weapons:\n- Howa Type 20 5.56x45 assault rifle\n- Norinco QBZ-191 5.8x42 assault rifle\n- SIG MPX 9x19 submachine gun\n- CGNL NL545 (GP) 5.45x39 assault rifle\n- CGNL NL545 (DI) 5.45x39 assault rifle\n- Kalashnikov AK-308 7.62x51 assault rifle\n- Sako TRG M10 .338 LM bolt-action sniper rifle\n- Degtyarev RPDN 7.62x39 machine gun\n\nNew camouflages have also been added:\n- Weapon paint set (Golden Maze) for bolt-action rifles\n- Weapon paint set (Distorted Gold) for machine guns"
+    },
+    {
+      "heading": "Dual W-Tasks",
+      "level": 3,
+      "text": "Each W-Task subtask can now be completed in your choice of:\n- Respawn modes (CheckPoint, Last Hero);\n- Round-based modes (BlastGang, TeamFight, ShootOut).\n\nProgress is tracked in parallel, so players can earn a serial-numbered weapon in whichever mode suits them best.\n\nThe race for serial numbers is on. Join in and claim yours!"
+    },
+    {
+      "heading": "RenderStack",
+      "level": 3,
+      "text": "As part of Patch 0.7.0, graphics systems and visual effects have been brought together into a unified technology platform called RenderStack. This lays the groundwork for quickly integrating new technologies in the future:\n- Volumetric lighting: Now puts significantly less load on the CPU and GPU;\n- Environmental decals: Optimized decal rendering speed while minimizing system load;\n- Optics: Improved image quality and detail in optics while reducing FPS drops when aiming down sights;\n- Upscaling technologies: Improved the stability and image quality of NVIDIA DLSS, as well as the performance of AMD FSR 2 and FSR 3;\n- Fullscreen effects: Optimized the processing of injury, desaturation, and sharpening effects."
+    },
+    {
+      "heading": "Bot Improvements",
+      "level": 3,
+      "text": "Bot behavior is now closer to that of real players. We've fixed the issues you reported most often:\n- Instant reactions and firing immediately after turning;\n- Shooting at targets that are no longer visible;\n- Switching between opponents;\n- Getting stuck at the gates at the start of a match.\n\nBots now react and aim with a natural delay, stick to their chosen target, and act more consistently in combat. Fixed an issue where a bot's bullet dealt no damage to the body after penetrating an armor plate."
+    },
+    {
+      "heading": "Balancing Changes",
+      "level": 3,
+      "text": "The Metascore of the following items has been adjusted:\n- Ferro Concepts FCPC V5 plate carrier (Black Division): reduced to 615\n- Spiritus Systems LV-119 plate carrier (Black Division, Lightweight): reduced to 636\n- Spiritus Systems LV-119 plate carrier (Black Division, Loaded): reduced to 618\n- DevTac Ronin Face Armor (all versions): reduced to 250\n- Team Wendy EXFIL Ballistic Mandible (all versions): reduced to 378\n\nOther changes\n- 32-round magazines are no longer available for the UZI PRO submachine gun, and its Metascore has been reduced by 400.\n- Only 25-round magazines are now available for the MP9-N submachine gun.\n- Ricochet settings have been standardized for helmets and their armor components."
+    },
+    {
+      "heading": "Synchronization",
+      "level": 3,
+      "text": "Escape from Tarkov rewards earned as part of Season 2 will be available in the Arena Armory as soon as they are unlocked."
+    },
+    {
+      "heading": "Fixes",
+      "level": 3,
+      "text": "Matches and Modes\n- Fixed an issue that caused long loading times when entering and leaving a match.\n- Fixed some cases of the server crashing after a match.\n- Fixed the behavior of bots that didn't react to players.\n- Improved respawn logic in CheckPoint mode.\n- Ammo no longer causes presets to exceed the Metascore limit in BlastGang.\n- Fixed an issue that caused players to freeze when respawning at the start of a round in BlastGang.\n- Fixed team labels in custom games using ShootOut mode.\n- Fixed player outlines being offset when viewed through an optic in Spectator Mode.\n- Fixed camera sway after a player respawned in Spectator Mode.\n\nLocations\n- Added a missing gate at one of the spawns on Chop Shop.\n- Fixed the display of lighting on Bowl.\n\nWeapons and Gear\n- Fixed an issue that prevented the AK-74 PWS CQB 74 5.45x39 muzzle brake from being installed on weapons.\n- Fixed issues when firing the PKP in BlastGang.\n- Fixed an issue when painting an individual magazine in a chest rig.\n- Fixed an issue where headset and helmet compatibility depended on the order in which they were equipped.\n\nTasks and Rewards\n- Fixed an issue that caused hidden conditions of Daily and Weekly tasks to be displayed incorrectly.\n- Fixed the Battle Points purchase limit not updating correctly after a reset.\n- All tasks now fit in the task widget.\n- Fixed the display of achievements in other players' profiles.\n\nCustomization\n- Fixed the settings of some Prestige customization items.\n- Fixed the display of the watch shadow when wearing the Topographic Green shirt.\n- Fixed an issue where customization items remained locked after upgrading from the trial version of the game.\n- Fixed opening the preview of presets containing items from the first BattlePass season.\n\nInterface\n- The Tab menu now closes if it was open at the moment of death.\n- New quick access keybinds for medical items now apply without having to reopen the inventory.\n- Fixed the missing title on the custom game creation screen.\n- Weapon icons in the “Weapon Mastery” tab no longer extend beyond their cells.\n- Fixed a fee verification error when transferring items.\n- Fixed the packet loss indicator always showing 0%.\n\nVarious other minor fixes."
     },
     {
       "heading": "0.6.3.0.49246 (10 December 2026)",
@@ -1898,7 +1978,7 @@
     {
       "heading": "Battle Pass",
       "level": 3,
-      "text": "Added Battle Pass Season 0:\n- All rewards are available for free;\n- The Battle Pass contains 100+ rewards: tactical clothing, weapon camouflages, masks, balaclavas, eyewear, equipment (body armor and plate carriers), GP coins, Lega medals, and unique supply crates for EFT.\n- Rewards become available as you progress through Battle Pass and are purchased with a new currency - Battle Points;\n- Within the Battle Pass:\n  - All rewards, except for currency and crates, do not disappear with wipes and will remain on your account forever;\n  - New tactical clothing is available immediately both in Escape from Tarkov: Arena and Escape from Tarkov, including PvE mode;\n    - In Escape from Tarkov, the clothing is not displayed at Ragman and is available only in the Character tab.\n  - Items such as masks and plate carriers will become automatically available in Escape from Tarkov as trade offers from Ref:\n    - All offers from Ref will become available in PvE mode once the synchronization mechanics between EFT: Arena and PvE mode are implemented.\n- Battle Pass Season 0 will be available for 2 months with an optional extension:\n  - We will announce the end of the Battle Pass a few weeks in advance.\n- All progress, as well as the Battle Pass currency, is retained through wipes. This means that if you decide to earn Prestige in Escape from Tarkov, you will be able to continue the Battle Pass from the same progress point."
+      "text": "Added BattlePass: Season 0\n- All rewards are available for free;\n- The Battle Pass contains 100+ rewards: tactical clothing, weapon camouflages, masks, balaclavas, eyewear, equipment (body armor and plate carriers), GP coins, Lega medals, and unique supply crates for EFT.\n- Rewards become available as you progress through Battle Pass and are purchased with a new currency - Battle Points;\n- Within the Battle Pass:\n  - All rewards, except for currency and crates, do not disappear with wipes and will remain on your account forever;\n  - New tactical clothing is available immediately both in Escape from Tarkov: Arena and Escape from Tarkov, including PvE mode;\n    - In Escape from Tarkov, the clothing is not displayed at Ragman and is available only in the Character tab.\n  - Items such as masks and plate carriers will become automatically available in Escape from Tarkov as trade offers from Ref:\n    - All offers from Ref will become available in PvE mode once the synchronization mechanics between EFT: Arena and PvE mode are implemented.\n- Battle Pass Season 0 will be available for 2 months with an optional extension:\n  - We will announce the end of the Battle Pass a few weeks in advance.\n- All progress, as well as the Battle Pass currency, is retained through wipes. This means that if you decide to earn Prestige in Escape from Tarkov, you will be able to continue the Battle Pass from the same progress point."
     },
     {
       "heading": "Weapon camouflages",

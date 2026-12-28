@@ -1,8 +1,8 @@
 {
   "title": "Heavy Vests",
   "url": "https://escapefromtarkov.fandom.com/wiki/Heavy_Vests",
-  "revisionId": 368235,
-  "lastEdited": "2026-11-19T22:06:19Z",
+  "revisionId": 371442,
+  "lastEdited": "2026-12-22T01:15:36Z",
   "kind": "skill",
   "categories": [
     "Practical skills"
@@ -35,7 +35,7 @@
     {
       "heading": "Enhancement types",
       "level": 3,
-      "text": "| Skill level | Amount | Type |\n| 3-8 | 3% | Reduces incoming damage (common) |\n| 9-14 | 4% |\n| 15-20 | 5% |\n| 21-26 | 6% |\n| 27-31 | 7% |\n| 32-37 | 8% |\n| 38-42 | 9% |\n| 43-47 | 10% |\n| 48-50 | 11% |\n| 51 | 11%; 20% | Reduces incoming damage (common); Reduces incoming damage (common) |"
+      "text": "| Skill level | Amount | Type |\n| 3-8 | 3% | Reduces incoming damage (common) |\n| 9-14 | 4% |\n| 15-20 | 5% |\n| 21-26 | 6% |\n| 27-31 | 7% |\n| 32-37 | 8% |\n| 38-42 | 9% |\n| 43-47 | 10% |\n| 48-50 | 11% |\n| 51 | 11%; 20% | Reduces incoming damage (common); Reduces incoming damage (rare) |"
     },
     {
       "heading": "Effects",

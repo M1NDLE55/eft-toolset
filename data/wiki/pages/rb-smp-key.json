@@ -1,8 +1,8 @@
 {
   "title": "RB-SMP key",
   "url": "https://escapefromtarkov.fandom.com/wiki/RB-SMP_key",
-  "revisionId": 369461,
-  "lastEdited": "2026-12-05T12:53:58Z",
+  "revisionId": 371331,
+  "lastEdited": "2026-12-21T01:11:49Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -36,12 +36,12 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": "- This is a mandatory quest location for the quest Disease History."
+      "text": "- This is a required location for the quest Disease History"
     },
     {
       "heading": "Key Location",
       "level": 2,
-      "text": "- In the Common fund stash (Shturman's crate)\n- In Jackets\n- In Drawers\n- Pockets and bags of Scavs"
+      "text": "- In Jackets\n- In Drawers\n- Pockets and bags of Scavs"
     },
     {
       "heading": "Lock Location",

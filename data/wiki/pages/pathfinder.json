@@ -1,8 +1,8 @@
 {
   "title": "Pathfinder",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pathfinder",
-  "revisionId": 368157,
-  "lastEdited": "2026-11-18T17:45:23Z",
+  "revisionId": 372111,
+  "lastEdited": "2026-12-26T19:55:25Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,7 +37,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest you have to locate and visit the Interchange extractions \"Railway Exfil\", \"Emercom Checkpoint\" and \"Power Station V-Ex\"."
+      "text": "In this quest you have to locate and visit the Interchange extractions \"Railway Exfil\", \"UN Checkpoint\" and \"Power Station V-Ex\"."
     }
   ],
   "images": [
@@ -58,7 +58,7 @@
     {
       "file": "InterchangeSouthEastExit.png",
       "hashPath": "9/9d",
-      "caption": "Emercom Checkpoint extraction",
+      "caption": "UN Checkpoint extraction",
       "section": "Guide",
       "subsection": null
     },

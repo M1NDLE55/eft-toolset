@@ -1,8 +1,8 @@
 {
   "title": "Hunting Trip",
   "url": "https://escapefromtarkov.fandom.com/wiki/Hunting_Trip",
-  "revisionId": 368296,
-  "lastEdited": "2026-11-20T19:59:35Z",
+  "revisionId": 370578,
+  "lastEdited": "2026-12-13T15:45:44Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -40,6 +40,11 @@
       "heading": "Initial Equipment",
       "level": 2,
       "text": "| Item name | Amount |\n| Accuracy International AXMC .338 LM bolt-action sniper rifle | 1 |\n| Sako TRG M10 .338 LM bolt-action sniper rifle | 1 |\n| .338 Lapua Magnum FMJ | 30 |"
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "Bug: Kaban, Reshala, Shadow of Tagilla and The Wedge do not currently work for this quest."
     }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "title": "Technical documentation (Season 1)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Technical_documentation_(Season_1)",
+  "revisionId": 372178,
+  "lastEdited": "2026-12-26T21:03:08Z",
+  "kind": "item",
+  "categories": [
+    "Season 1 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.29 kg",
+    "grid": "1x2",
+    "node": "6a31830dde69ceafd805afa0",
+    "ID": "Item_barter_info_operating"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 1."
+    },
+    {
+      "heading": "Shoreline",
+      "level": 3,
+      "text": "See our Shoreline map."
+    },
+    {
+      "heading": "Woods",
+      "level": 3,
+      "text": "See our Woods map."
+    },
+    {
+      "heading": "Lighthouse",
+      "level": 3,
+      "text": "See our Lighthouse map."
+    }
+  ]
+}

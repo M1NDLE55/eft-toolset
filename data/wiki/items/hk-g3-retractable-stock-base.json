@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 retractable stock base",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_retractable_stock_base",
+  "revisionId": 372560,
+  "lastEdited": "2026-12-27T04:26:48Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.155 kg",
+    "grid": "2x1",
+    "ergonomics": "+1",
+    "recoil": "-1",
+    "loot xp": "5",
+    "exam xp": "10",
+    "node": "6ada2adc4589f70f2a014d04",
+    "ID": "stock_g3_hk_g3_retractable_stock_base"
+  },
+  "sections": []
+}

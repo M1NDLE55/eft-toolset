@@ -1,0 +1,25 @@
+{
+  "title": "HK417A2 upper receiver",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK417A2_upper_receiver",
+  "revisionId": 372471,
+  "lastEdited": "2026-12-27T02:28:15Z",
+  "kind": "weapon",
+  "categories": [
+    "Receivers and slides"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Receiver",
+    "weight": "0.269 kg",
+    "grid": "2x1",
+    "ergonomics": "+5",
+    "velocity": "+0",
+    "accuracy": "+0",
+    "recoil": "+0",
+    "Heat": "-7.1",
+    "Cooling": "+7.2",
+    "node": "6b168f039aad3d5986047629",
+    "ID": "reciever_417_hk_417a2_std"
+  },
+  "sections": []
+}

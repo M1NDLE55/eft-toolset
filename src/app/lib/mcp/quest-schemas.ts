@@ -86,17 +86,18 @@ export const listQuestsOutput = object({
   nextOffset: num.nullable(),
   progressKnown: bool.optional(),
   quests: list(object({ id: text, name: text, trader: text.nullable(), minLevel: num, maps: list(text), kappa: bool, url: text.nullable(), state: state.optional() })),
+  wikiQuests: list(object({ name: text, trader: text.nullable(), maps: list(text), url: text, wikiLink: text })).optional(),
   ...dataFields,
 });
 
 export const getQuestOutput = object({
   gameMode,
-  id: text,
+  id: text.nullable(),
   name: text,
   url: text.nullable(),
   trader: text.nullable(),
-  minLevel: num,
-  objectives: list(object({ id: text, description: text.optional(), done: bool.optional() })),
+  minLevel: num.nullable(),
+  objectives: list(object({ id: text.optional(), description: text.optional(), done: bool.optional() })),
   neededItems: list(object({ name: text, count: num, foundInRaid: bool })),
   state: state.optional(),
   ...dataFields,

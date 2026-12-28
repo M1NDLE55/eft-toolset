@@ -34,6 +34,9 @@ describe("finding a quest's detail", () => {
 
     const none = lookup({ regular: [], pve: [], "pvp-season": [] });
     expect(await findQuestDetail("regular", "missing-pve-zone", none.get)).toBeNull();
-    expect(none.asked).toEqual(["regular:missing-pve-zone", "regular:missing-pvp-zone", "pve:missing-pve-zone"]);
+    expect(none.asked).toEqual(["regular:missing-pve-zone", "regular:missing-pvp-zone", "pve:missing-pve-zone", "pvp-season:missing-pve-zone"]);
+
+    const seasonal = lookup({ regular: [], pve: [], "pvp-season": ["season-only"] });
+    expect(await findQuestDetail("regular", "season-only", seasonal.get)).toBe("pvp-season:season-only");
   });
 });

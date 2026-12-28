@@ -1,0 +1,26 @@
+{
+  "title": "Secure container Epsilon X",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Epsilon_X",
+  "revisionId": 372021,
+  "lastEdited": "2026-12-26T17:28:00Z",
+  "kind": "item",
+  "categories": [
+    "Secure containers"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Secure container",
+    "slot": "Pouch",
+    "weight": "1.1 kg",
+    "grid": "4x2",
+    "slots": "4x2 grid (8 slots)",
+    "id": "Epsilon container X"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Items inside this secure container keep their Found in Raid status even after death.\n- Only players that picked the \"Enhanced secure container\" perk receive this.\n- Can only fit:\n  - Document case\n  - Dogtag case\n  - Gingy keychain\n  - Injector case\n  - Key tool\n  - Keycard holder case\n  - S I C C organizational pouch\n  - Simple wallet\n  - WZ Wallet\n  - Loot\n  - Provisions\n  - Meds\n  - Keys, Keycards & Maps\n  - Weapon mods (Besides magazines, special scopes and some mounts)\n  - Armor plates\n  - Currency\n  - Armbands\n  - Earpieces\n  - Vanity Face cover\n  - Vanity Headwear\n  - Vanity Eyewear\n  - Melee weapons\n  - Special equipment"
+    }
+  ]
+}

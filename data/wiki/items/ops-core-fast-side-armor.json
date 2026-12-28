@@ -1,8 +1,8 @@
 {
   "title": "Ops-Core FAST Side Armor",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ops-Core_FAST_Side_Armor",
-  "revisionId": 344246,
-  "lastEdited": "2026-05-24T21:27:10Z",
+  "revisionId": 372300,
+  "lastEdited": "2026-12-26T23:13:44Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "type": "Additional armor",
-    "weight": "1.2 kg",
+    "weight": "0.21 kg",
     "grid": "2x2",
     "trader": "Peacekeeper LL3",
     "material": "Aluminium",

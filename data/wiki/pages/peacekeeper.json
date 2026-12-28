@@ -1,8 +1,8 @@
 {
   "title": "Peacekeeper",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peacekeeper",
-  "revisionId": 369176,
-  "lastEdited": "2026-11-30T01:28:17Z",
+  "revisionId": 371835,
+  "lastEdited": "2026-12-26T12:11:21Z",
   "kind": "trader",
   "categories": [
     "Traders"
@@ -17,8 +17,8 @@
     "full name": "Tadeusz Pilsudski",
     "location": "Tarkov Port District",
     "origin": "Republic of Poland",
-    "wares": "- Western/NATO Weapons - Gear - Magazines - Ammo - Grenades - Mods - Containers - Dollars",
-    "currencies": "Dollars ($)"
+    "wares": "- Western/NATO Weapons - Gear - Magazines - Ammo - Grenades - Mods - Containers",
+    "currencies": "Euros (€)"
   },
   "sections": [
     {
@@ -39,7 +39,7 @@
     {
       "heading": "Wares",
       "level": 2,
-      "text": "- Western/NATO Weapons\n- Gear\n- Magazines\n- Ammo\n- Grenades\n- Mods\n- Containers\n- Dollars"
+      "text": "- Western/NATO Weapons\n- Gear\n- Magazines\n- Ammo\n- Grenades\n- Mods\n- Containers"
     },
     {
       "heading": "Loyalty Level Requirements",

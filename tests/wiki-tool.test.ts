@@ -79,7 +79,7 @@ describe("get_wiki_page", () => {
     expect(data.content!.length).toBeLessThanOrEqual(SUMMARY_CHARS + 500);
     expect(data.sections).toContainEqual({ heading: "Strategy", level: 2, chars: expect.any(Number) });
     expect(data.credit).toBe(
-      'From "Killa" on the Escape from Tarkov Wiki (https://escapefromtarkov.fandom.com/wiki/Killa) by its contributors (https://escapefromtarkov.fandom.com/wiki/Killa?action=history), CC BY-NC-SA (https://www.fandom.com/licensing). Adapted: converted to plain text from the wiki\'s 2026-09-29 database dump. Non-commercial use only.'
+      'From "Killa" on the Escape from Tarkov Wiki (https://escapefromtarkov.fandom.com/wiki/Killa) by its contributors (https://escapefromtarkov.fandom.com/wiki/Killa?action=history), CC BY-NC-SA (https://www.fandom.com/licensing). Adapted: converted to plain text from the wiki\'s pages as of 2026-09-29. Non-commercial use only.'
     );
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
@@ -162,7 +162,7 @@ describe("get_wiki_page", () => {
     });
     expect(data.content).toBeUndefined();
     expect(data.credit).toBe(
-      "Titles from the Escape from Tarkov Wiki (https://escapefromtarkov.fandom.com), CC BY-NC-SA (https://www.fandom.com/licensing), as of its 2026-09-29 database dump."
+      "Titles from the Escape from Tarkov Wiki (https://escapefromtarkov.fandom.com), CC BY-NC-SA (https://www.fandom.com/licensing), as of 2026-09-29."
     );
 
     const nothing = await readWiki({ page: "zzqx qqzx" });

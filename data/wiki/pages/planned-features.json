@@ -1,8 +1,8 @@
 {
   "title": "Planned Features",
   "url": "https://escapefromtarkov.fandom.com/wiki/Planned_Features",
-  "revisionId": 363250,
-  "lastEdited": "2026-10-05T21:53:52Z",
+  "revisionId": 371802,
+  "lastEdited": "2026-12-26T11:52:34Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -40,7 +40,7 @@
     {
       "heading": "Gear",
       "level": 3,
-      "text": "- Binoculars\n- SPHERE Wireless Exploration Device (a camball with four integrated cameras) + its operating console\n- Throwable chemlights\n- Direct Action Battle belt with Unknown belt pad/sleeve (Functional warbelts)\n- Satphone based off the \"Iridium Extreme\" called Ebambium in-game\n- FLIR E8-XT handheld thermal infrared camera\n- Army bowler\n- Sony M-527V Microcassete Voice Recorder\n- 1PN138 Night Scope\n- C4\n- GPS\n- IMP minedetector\n- SAVI echo point - radio transmitter, radio beacon for cargo tracking\n- Ballistic shields\n- Portable Solar Generator"
+      "text": "- Binoculars\n- SPHERE Wireless Exploration Device (a camball with four integrated cameras) + its operating console\n- Throwable chemlights\n- Direct Action Battle belt with Unknown belt pad/sleeve (Functional warbelts)\n- Satphone based off the \"Iridium Extreme\" called Ebambium in-game\n- FLIR E8-XT handheld thermal infrared camera\n- Army bowler\n- Sony M-527V Microcassete Voice Recorder\n- 1PN138 Night Scope\n- C4\n- IMP minedetector\n- SAVI echo point - radio transmitter, radio beacon for cargo tracking\n- Ballistic shields\n- Portable Solar Generator"
     },
     {
       "heading": "Armbands",
@@ -75,7 +75,7 @@
     {
       "heading": "Locations",
       "level": 2,
-      "text": "- Town as DLC\n- Suburbs as DLC\n- Poisonous gas locations later contaminated by radiation\n- End of Line Event Location"
+      "text": "- Town as DLC\n- Suburbs as DLC\n- Poisonous gas locations later contaminated by radiation"
     },
     {
       "heading": "Game modes",
@@ -85,7 +85,7 @@
     {
       "heading": "Bosses",
       "level": 3,
-      "text": "- \"Heavy Killa\" Loadout/Gear set for Killa boss, consisting of modified PKM and heavy armor. will initially be added to Arena, then will appear as a randomized loadout for base-game.\n- New Boss \"Povodyr\" appearing in the End of Line location\n- 1 unrevealed boss"
+      "text": "- \"Heavy Killa\" Loadout/Gear set for Killa, consisting of a modified PKM and heavy armor. Will initially be added to Arena, then will appear as a randomized loadout for the main game."
     },
     {
       "heading": "Game mechanics",

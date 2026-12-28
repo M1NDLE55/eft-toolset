@@ -7,26 +7,40 @@
     "sha256": "c3dae7a91739046442d238580ff342eadc62d71cc14e7dac8d049974c8a6ad18",
     "lastModified": "Sat, 12 Dec 2026 21:33:08 GMT"
   },
-  "snapshotDate": "2026-12-12T21:17:07Z",
-  "builtWith": "node scripts/build-wiki-snapshot.mjs",
-  "pages": 1017,
+  "topUp": {
+    "api": "https://escapefromtarkov.fandom.com/api.php",
+    "fetchedAt": "2026-12-27T15:22:00.633Z",
+    "afterRevision": 370508,
+    "added": 93,
+    "changed": 388,
+    "heldBack": [
+      {
+        "title": "UNTAR Control: In and Out\"",
+        "reason": "stray quote in its title"
+      }
+    ],
+    "gone": []
+  },
+  "snapshotDate": "2026-12-27T15:15:22Z",
+  "builtWith": "node scripts/build-wiki-snapshot.mjs --top-up",
+  "pages": 1034,
   "kinds": {
-    "character": 29,
+    "character": 30,
     "container": 61,
-    "game": 41,
+    "game": 43,
     "key": 242,
     "location": 24,
-    "quest": 548,
+    "quest": 562,
     "skill": 60,
     "trader": 12
   },
-  "redirects": 511,
-  "leftOut": 6600,
-  "pageBytes": 4836956,
-  "itemPages": 4566,
-  "itemIds": 4517,
-  "itemPageBytes": 3324734,
-  "questPagesWithImages": 294,
-  "questImages": 1910,
+  "redirects": 516,
+  "leftOut": 6669,
+  "pageBytes": 4936977,
+  "itemPages": 4618,
+  "itemIds": 5039,
+  "itemPageBytes": 3363468,
+  "questPagesWithImages": 296,
+  "questImages": 1914,
   "imageFiles": 1599
 }

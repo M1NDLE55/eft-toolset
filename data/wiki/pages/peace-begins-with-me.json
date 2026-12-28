@@ -1,0 +1,48 @@
+{
+  "title": "Peace Begins with Me",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Peace_Begins_with_Me",
+  "revisionId": 372117,
+  "lastEdited": "2026-12-26T20:11:28Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "location": "Customs, Ground Zero, Interchange, Lighthouse, Shoreline, Streets of Tarkov, Woods",
+    "leads to": "Lay the Cable"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Peace Begins with Me is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"TBA\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse\n- Do not attack UNTAR officers"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 172 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"TBA\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "| Item name | Amount |\n| UNTAR radio | 1 |"
+    }
+  ]
+}

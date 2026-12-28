@@ -1,8 +1,8 @@
 {
   "title": "Lightkeeper figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lightkeeper_figurine",
-  "revisionId": 370320,
-  "lastEdited": "2026-12-10T11:20:45Z",
+  "revisionId": 370596,
+  "lastEdited": "2026-12-13T16:25:02Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -25,12 +25,7 @@
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- On a metal shelf at the northern seaside house\n\n- In the basement bathroom of the black (southern) chalet\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- On a bowl in the laundry room on the first floor of the blue (northern) chalet\n\n- In the stacked bunkhouse next to water treatment plant building 1\n\n- In the hidden drug lab"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025)."
+      "text": "- On a metal shelf at the northern seaside house\n\n- In the black (southern) chalet, on a shelf in the room next to the garage\n\n- In the basement bathroom of the black (southern) chalet\n\n- In the cottage north of the blue (northern) chalet, on the table next to the fridges\n\n- On a bowl in the laundry room on the first floor of the blue (northern) chalet\n\n- In the stacked bunkhouse next to water treatment plant building 1\n\n- In the hidden drug lab"
     }
   ]
 }

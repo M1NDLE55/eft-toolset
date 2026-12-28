@@ -86,8 +86,54 @@ export interface QuestSummary {
   image: string | null;
 }
 
+/** What a wiki page can still be missing for a quest. */
+export type WikiQuestPart = "map" | "objectives" | "rewards" | "guide";
+
+/**
+ * A quest only the wiki has so far, for the quest list. Kept apart from `QuestSummary`: it has no tarkov.dev id, so
+ * nothing can track, count or plan it, and what the wiki doesn't say stays unsaid. See DATA_ARCHITECTURE.md.
+ */
+export interface WikiQuestSummary {
+  name: string;
+  /** The /quests/<slug> page. */
+  slug: string;
+  wikiLink: string;
+  trader: string | null;
+  /** Map names, as the wiki gives them; empty when it names none. */
+  maps: string[];
+  /** Names of the quests just before it. */
+  after: string[];
+  /** The game modes the wiki says it's in. */
+  modes: GameMode[];
+  /** Only during an event. */
+  event: boolean;
+}
+
+export interface WikiQuestRewards {
+  /** Set when the wiki lists rewards apart, such as by game mode. */
+  heading: string | null;
+  /** `detail` lines vary the line above them (the amount with an Intelligence Center). */
+  lines: { text: string; detail: boolean }[];
+}
+
+/** Everything the wiki says about such a quest. Wiki text is written by anyone: show it as text only. */
+export interface WikiQuest extends WikiQuestSummary {
+  lastEdited: string;
+  snapshotDate: string;
+  /** The loyalty level its trader asks for, when the wiki gives one. */
+  loyaltyLevel: number | null;
+  requirements: string[];
+  leadsTo: string[];
+  objectives: { text: string; optional: boolean }[];
+  rewards: WikiQuestRewards[];
+  /** What the wiki leaves empty or marks as to be announced. */
+  unknown: WikiQuestPart[];
+}
+
 export interface QuestList {
   quests: QuestSummary[];
+  /** Quests in this mode that only the wiki has so far, in play order; left out when there are none. */
+  wikiQuests?: WikiQuestSummary[];
   /** Every item the quests' needs and keys reference. */
   items: Record<string, QuestItem>;
   maps: Record<string, QuestMap>;

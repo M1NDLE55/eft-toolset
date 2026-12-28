@@ -311,6 +311,24 @@ wiki snapshot below) as file names and hash paths with their credits; the browse
 image URL and loads it from the wiki's image host, so the server never fetches, stores or
 serves the images, and the page's HTML doesn't contain their URLs.
 
+**Quests only the wiki has.** A new season's quests are on the wiki before tarkov.dev has them.
+`WIKI_QUESTS` in `src/app/lib/quests/wiki-quests.ts` names them by page title, in play order, and
+they are read from the wiki snapshot. It's a hand-kept list because the wiki also has pages for
+Arena, removed and story quests that tarkov.dev will never have. They stay apart from
+`QuestSummary` (`WikiQuest` in `types.ts`): without a tarkov.dev id nothing can tick, count or plan
+them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not known yet.
+
+- `getQuestList` puts a mode's in `wikiQuests`. A page whose requirements say Seasonal is only in
+  Seasonal PVP; any other is in every mode.
+- tarkov.dev's version wins: a quest is dropped once a task in that mode links its wiki page or has
+  its name (`isSameQuest`), and its page redirects if tarkov.dev's slug differs. Its title can then
+  be removed from the list.
+- `/quests` lists them above the others, narrowed by text, trader and map; a filter the wiki can't
+  answer (level, Kappa, Lightkeeper, found in raid, status) hides them. `/quests/<slug>` renders
+  `wiki-quest-page.tsx`, without wiki images.
+- `list_quests` returns them in `wikiQuests` on its first page, and `get_quest` finds them by name,
+  slug or link, with a null `id` and `notKnownYet`. `update_quest_progress` refuses them.
+
 ## Ammo, keys and PVE prices
 
 - **`/ammo` and `/ammo/<calibre slug>`** chart every round by calibre from `getAllAmmo`. The
@@ -419,14 +437,26 @@ Fandom publishes for download, and makes no requests to the wiki at runtime.
 per page; `--check` sends one HEAD request for the dump and prints whether it is newer than the
 one in the manifest, which records the dump's URL, size, SHA-256, Last-Modified date, and the
 time of its latest edit (the snapshot date). Output depends only on the dump, so rebuilding an
-unchanged dump changes nothing. `src/app/lib/wiki/wikitext.ts` turns each page's wikitext into
+unchanged dump changes nothing.
+
+`--top-up` brings the dump up to date from the wiki's MediaWiki API (`scripts/wiki-topup.mjs`),
+for when the wiki has moved on and no newer dump is out. It lists every page's latest revision,
+reads the ones above the dump's highest revision id (revision ids only grow), puts them over the
+dump's pages, and builds the snapshot as usual, so a later rebuild from a newer dump replaces it.
+It keeps the dump's version of a page that is now blank, marked for deletion, or lost most of its
+text, sections or infobox, and leaves out new pages that are empty or have a stray quote in the
+title; the manifest's `topUp` lists these. The build stops if any count would fall below the
+dump's own, unless `--allow-fewer` is given. Look over the diff before committing it: a wrong edit
+that keeps a page's shape isn't caught.
+
+`src/app/lib/wiki/wikitext.ts` turns each page's wikitext into
 its first infobox as fields and its sections as plain text: tables as rows, links as their
 text, and no images, references, navigation boxes, comments, hidden elements, or invisible
 characters.
 
 The snapshot keeps the pages tarkov.dev can't answer for: quests, bosses and other characters,
 maps, traders, keys and keycards, loot containers, skills, and mechanics and lore (pages in the
-wiki's "Escape from Tarkov", "Game modes", and "Story chapters" categories). Item, weapon, mod,
+wiki's "Escape from Tarkov", "Game modes", "Seasons", and "Story chapters" categories). Item, weapon, mod,
 and ammo pages are mostly the stats tarkov.dev already serves, and pages marked as historical
 describe removed content, so those are left out; `data/wiki/left-out.json` names them, so asking
 for one points the model to `search_items`, `get_item`, `get_weapon`, or `get_ammo_options`
@@ -438,7 +468,7 @@ through its `ASSETS` binding and never serves publicly (`src/app/lib/server/plat
 Item, weapon, and ammo pages are also written, apart, to `data/wiki/items/` for the item page,
 without the sections that repeat tarkov.dev (description, trading, crafting, hideout, quests,
 attachments) or hold only media. `data/wiki/item-ids.json` maps each tarkov.dev item id, taken
-from the infobox's `node` field, to its page in `items/` or `pages/` (for keys); `get_wiki_page`
+from the infobox's `node` field (which may list several, one per colour), to its page in `items/` or `pages/` (for keys); `get_wiki_page`
 doesn't read either. Titles match exactly, through a redirect, or ignoring case and punctuation; a
 miss returns up to eight titles sharing the most words with the request. Without `sections`,
 pages up to 4,000 characters come back whole and longer ones as their introduction, with the
@@ -446,7 +476,7 @@ section list for asking by heading; results are cut at 12,000 characters. Wiki t
 by anyone, so the tool description, the `content` field, and the server instructions all tell
 the model to treat it as reference rather than instructions. The wiki is licensed CC BY-NC-SA,
 so every result carries a credit line naming the page, its contributors, the licence, and that
-it was adapted from the dump of a given date (see the README's Credits section).
+it was adapted from the wiki's pages as of a given date (see the README's Credits section).
 
 **Quest images.** Quest pages in the snapshot also carry an `images` list: the pictures on the
 wiki page that help with the quest (maps with markers, location screenshots, in-raid spots,

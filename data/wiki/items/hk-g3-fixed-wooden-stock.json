@@ -1,0 +1,21 @@
+{
+  "title": "HK G3 fixed wooden stock",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_fixed_wooden_stock",
+  "revisionId": 372545,
+  "lastEdited": "2026-12-27T04:11:07Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.75 kg",
+    "grid": "2x1",
+    "ergonomics": "+1",
+    "recoil": "-23.5",
+    "node": "6ada2cce4e4fd96f8905c26d",
+    "ID": "stock_g3_hk_g3_fixed_stock_wood"
+  },
+  "sections": []
+}

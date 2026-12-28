@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 SPUHR R-401 handguard",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_SPUHR_R-401_handguard",
+  "revisionId": 372533,
+  "lastEdited": "2026-12-27T03:53:47Z",
+  "kind": "weapon",
+  "categories": [
+    "Handguards"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Handguard",
+    "weight": "0.18 kg",
+    "grid": "3x1",
+    "ergonomics": "+7",
+    "recoil": "-1.5",
+    "Heat": "+3",
+    "Cooling": "-1.8",
+    "node": "6adb37471066eb06fd020859",
+    "ID": "handguard_g3_spuhr_r401_g3_forend"
+  },
+  "sections": []
+}

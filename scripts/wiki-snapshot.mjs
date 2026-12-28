@@ -17,13 +17,13 @@ const KEPT = [
   ["skill", (page) => page.infobox === "infobox skill" || page.categories.some((name) => /skills$/i.test(name))],
   [
     "game",
-    (page) => hasCategory(page, "Escape from Tarkov", "Escape from Tarkov: Arena", "Game modes", "Story chapters"),
+    (page) => hasCategory(page, "Escape from Tarkov", "Escape from Tarkov: Arena", "Game modes", "Story chapters", "Seasons"),
   ],
 ];
 
 // Left out of get_wiki_page, but kept for the item page under items/ (see DATA_ARCHITECTURE.md).
 const ITEM_PAGE_KINDS = new Set(["item", "weapon", "ammo"]);
-const ITEM_ID = /^[0-9a-f]{24}$/;
+const ITEM_ID = /\b[0-9a-f]{24}\b/g;
 // Item page sections that repeat what tarkov.dev serves (prices, uses, attachments) or hold only media.
 const ITEM_SECTIONS_LEFT_OUT = new Set(
   [
@@ -77,6 +77,7 @@ export function readDumpPages(xml) {
     const [linkTitle, fragment] = link.replace(/_/g, " ").split("#");
     const sameTarget = redirect && fragment?.trim() && linkTitle.trim().toLowerCase() === redirect.toLowerCase();
     pages.push({
+      pageId: Number(field(body, /<id>(\d+)<\/id>/)),
       title: field(body, /<title>([\s\S]*?)<\/title>/),
       redirect: sameTarget ? `${redirect}#${fragment.trim()}` : redirect,
       revisionId: Number(field(revision, /<id>(\d+)<\/id>/)),
@@ -131,7 +132,18 @@ function splitTarget(target) {
 
 /** Output depends only on the dump, so an unchanged dump rebuilds identically. */
 export function buildSnapshot(xml, source) {
-  const pages = readDumpPages(xml);
+  return buildSnapshotFromPages(readDumpPages(xml), source);
+}
+
+/**
+ * The snapshot of pages as readDumpPages gives them. A top-up (wiki-topup.mjs) says where they came from in
+ * `topUp`, and passes `knownImages` so quest pages gain no pictures the image credits don't cover yet.
+ *
+ * @param {ReturnType<typeof readDumpPages>} pages
+ * @param {object} source
+ * @param {{ topUp?: object, knownImages?: ReadonlySet<string> }} [options]
+ */
+export function buildSnapshotFromPages(pages, source, { topUp, knownImages } = {}) {
   const content = pages.filter((page) => !page.redirect);
   const kept = [];
   const itemPages = [];
@@ -193,7 +205,7 @@ export function buildSnapshot(xml, source) {
         sections,
       };
       if (directory === "pages" && page.kind === "quest") {
-        const shown = questImages(page.wikitext, page.title);
+        const shown = questImages(page.wikitext, page.title).filter((image) => !knownImages || knownImages.has(image.file));
         if (shown.length > 0) {
           record.images = shown;
           questPagesWithImages += 1;
@@ -205,8 +217,8 @@ export function buildSnapshot(xml, source) {
       const json = `${JSON.stringify(record, null, 2)}\n`;
       files.set(`${directory}/${file}`, json);
       bytes += Buffer.byteLength(json);
-      const id = infobox.node?.trim();
-      if (id && ITEM_ID.test(id) && !itemIds[id]) itemIds[id] = `${directory}/${file}`;
+      // A page for several colours of one item lists each one's id.
+      for (const id of infobox.node?.match(ITEM_ID) ?? []) itemIds[id] ??= `${directory}/${file}`;
       if (directory === "pages") {
         index.push({ title: page.title, file, kind: page.kind, lastEdited: page.lastEdited });
         kinds[page.kind] = (kinds[page.kind] ?? 0) + 1;
@@ -225,8 +237,9 @@ export function buildSnapshot(xml, source) {
   const manifest = {
     format: SNAPSHOT_FORMAT,
     source,
+    ...(topUp ? { topUp } : {}),
     snapshotDate,
-    builtWith: "node scripts/build-wiki-snapshot.mjs",
+    builtWith: `node scripts/build-wiki-snapshot.mjs${topUp ? " --top-up" : ""}`,
     pages: kept.length,
     kinds: sortedObject(kinds),
     redirects: Object.keys(redirects).length,

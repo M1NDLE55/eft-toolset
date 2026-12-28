@@ -1,0 +1,45 @@
+{
+  "title": "Blueprints and technical documentation (Season 1)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Blueprints_and_technical_documentation_(Season_1)",
+  "revisionId": 372173,
+  "lastEdited": "2026-12-26T21:02:54Z",
+  "kind": "item",
+  "categories": [
+    "Season 1 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.65 kg",
+    "grid": "2x2",
+    "node": "6a31824878450ec91c0ea1ae",
+    "ID": "Item_barter_info_scheme"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 1."
+    },
+    {
+      "heading": "Interchange",
+      "level": 3,
+      "text": "See our Interchange map."
+    },
+    {
+      "heading": "Factory",
+      "level": 3,
+      "text": "See our Factory map."
+    },
+    {
+      "heading": "The Labyrinth",
+      "level": 3,
+      "text": "See our The Labyrinth map."
+    }
+  ]
+}

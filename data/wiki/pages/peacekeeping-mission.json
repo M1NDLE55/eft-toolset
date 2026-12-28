@@ -1,8 +1,8 @@
 {
   "title": "Peacekeeping Mission",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peacekeeping_Mission",
-  "revisionId": 367464,
-  "lastEdited": "2026-11-03T14:43:46Z",
+  "revisionId": 372513,
+  "lastEdited": "2026-12-27T03:29:33Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -25,7 +25,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"Have you seen the news? Recently, media have been pushing the agenda that \\\"the Blue Helmets are not doing their job in Tarkov, do not follow the procedures\\\" and so forth... Those damn bastards, kurwa! I hate these journalist scumbags. We are one step away from losing financing, which, my friend, is the opposite of profitable for us. So, we need to convince the public that the helmets are actually doing what they promised to do. You must address the issue of eliminating the illegal bandit group activities but do so under the UN flag. I’ll give you the initial set of equipment you'll need, but if you lose it, don't come asking for more.\""
+      "text": "\"Have you seen the news? Recently, media have been pushing the agenda that \"the Blue Helmets are not doing their job in Tarkov, do not follow the procedures\" and so forth... Those damn bastards, kurwa! I hate these journalist scumbags. We are one step away from losing financing, which, my friend, is the opposite of profitable for us. So, we need to convince the public that the helmets are actually doing what they promised to do. You must address the issue of eliminating the illegal bandit group activities but do so under the UN flag. I’ll give you the initial set of equipment you'll need, but if you lose it, don't come asking for more.\""
     },
     {
       "heading": "Objectives",
@@ -45,7 +45,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| UNTAR helmet | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| MF-UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n\nThe specified UNTAR helmet and armor need to be worn while making the Scav kills with any of the following weapons:\n- Colt M16A1 5.56x45 assault rifle\n- Colt M16A2 5.56x45 assault rifle\n- Colt M4A1 5.56x45 assault rifle\n- FN SCAR-L 5.56x45 assault rifle\n- HK 416A5 5.56x45 assault rifle\n- HK G36 5.56x45 assault rifle\n- Howa Type 20 5.56x45 assault rifle\n- Lone Star TX-15 DML 5.56x45 carbine\n- Radian Weapons Model 1 FA 5.56x45 assault rifle\n- Steyr AUG A1 5.56x45 assault rifle\n- Steyr AUG A3 5.56x45 assault rifle"
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid | Notes |\n| UNTAR helmet | UNTAR helmet | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| MF-UNTAR body armor | MF-UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| link=IWEAPONS UNTAR body armor | IWEAPONS UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n\nThe specified UNTAR helmet and armor need to be worn while making the Scav kills with any of the following weapons:\n- Colt M16A1 5.56x45 assault rifle\n- Colt M16A2 5.56x45 assault rifle\n- Colt M4A1 5.56x45 assault rifle\n- FN SCAR-L 5.56x45 assault rifle\n- HK 416A5 5.56x45 assault rifle\n- HK G36 5.56x45 assault rifle\n- Howa Type 20 5.56x45 assault rifle\n- Lone Star TX-15 DML 5.56x45 carbine\n- Radian Weapons Model 1 FA 5.56x45 assault rifle\n- Steyr AUG A1 5.56x45 assault rifle\n- Steyr AUG A3 5.56x45 assault rifle"
     }
   ]
 }

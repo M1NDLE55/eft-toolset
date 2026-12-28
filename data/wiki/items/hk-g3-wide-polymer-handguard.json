@@ -1,0 +1,23 @@
+{
+  "title": "HK G3 Wide polymer handguard",
+  "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_Wide_polymer_handguard",
+  "revisionId": 372519,
+  "lastEdited": "2026-12-27T03:34:51Z",
+  "kind": "weapon",
+  "categories": [
+    "Handguards"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Handguard",
+    "weight": "0.19 kg",
+    "grid": "3x1",
+    "ergonomics": "+8",
+    "recoil": "-2",
+    "Heat": "+3",
+    "Cooling": "-1.8",
+    "node": "6ad793d4489aa06ff704be2a",
+    "ID": "handguard_g3_hk_g3_wide"
+  },
+  "sections": []
+}

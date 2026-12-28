@@ -1,8 +1,8 @@
 {
   "title": "HK417/G28 7.62x51 20-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417/G28_7.62x51_20-round_magazine",
-  "revisionId": 337796,
-  "lastEdited": "2026-03-06T02:18:44Z",
+  "revisionId": 372490,
+  "lastEdited": "2026-12-27T02:58:48Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -20,8 +20,8 @@
     "feedfailure": "Very low",
     "capacity": "20",
     "caliber": "7.62x51mm NATO",
-    "node": "617131a4568c120fdd29482d",
-    "ID": "mag_417_hk_417_std_762x51_20"
+    "node": "617131a4568c120fdd29482d 6b1755fd632d517d6c016fe4",
+    "ID": "mag_417_hk_417_std_762x51_20 mag_417_hk_417_std_762x51_20_blk"
   },
   "sections": []
 }

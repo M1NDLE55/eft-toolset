@@ -1,8 +1,8 @@
 {
   "title": "Prestige",
   "url": "https://escapefromtarkov.fandom.com/wiki/Prestige",
-  "revisionId": 364872,
-  "lastEdited": "2026-10-23T18:26:38Z",
+  "revisionId": 372209,
+  "lastEdited": "2026-12-26T21:26:12Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -53,7 +53,7 @@
     {
       "heading": "Prestige 6",
       "level": 3,
-      "text": "- Dogtag (Prestige 6 PvP)\n- Armband (Prestige 6)\n- \"No Limit to Perfection\" achievement\n- +1 Charisma skill level\n- 30% of achieved character skills and weapon mastering\n- 8x8 grid item transfer window\n- Chronicles of Ryzhy poster\n- Gilded ceiling Hideout ceiling style\n- Rooster Hideout shooting range target style\n- Hideout Gear Rack mannequin pose \"Praise!\"\n- Hardened PMC figurine\n- Secure container Gamma (Loui Peeton)\n- \"Hotline Tarkov\" main menu background"
+      "text": "- Dogtag (Prestige 6 PvP)\n- Armband (Prestige 6)\n- \"No Limit to Perfection\" achievement\n- +1 Charisma skill level\n- 30% of achieved character skills and weapon mastering\n- 8x8 grid item transfer window\n- Chronicles of Ryzhy poster\n- Gilded ceiling Hideout ceiling style\n- Rooster Hideout shooting range target style\n- Hideout Gear Rack mannequin pose \"Praise!\"\n- PMC Hardened figurine\n- Secure container Gamma (Loui Peeton)\n- \"Hotline Tarkov\" main menu background"
     },
     {
       "heading": "PvE rewards",
@@ -88,7 +88,7 @@
     {
       "heading": "Prestige 6",
       "level": 3,
-      "text": "- Dogtag (Prestige 6 PvE)\n- Armband (Prestige 6)\n- \"No Limit to Perfection\" achievement\n- +1 Charisma skill level\n- 50% of achieved character skills and weapon mastering\n- 8x8 grid item transfer window\n- 200× TarCoin\n- D'ya Like Dags poster\n- Gilded ceiling Hideout ceiling style\n- Scolopendra Hideout shooting range target style\n- Hideout Gear Rack mannequin pose \"Praise!\"\n- PMC Hardened figurine\n- Secure container Gamma (Balesaiga)\n- \"Hotline Tarkov\" main menu background"
+      "text": "- Dogtag (Prestige 6 PvE)\n- Armband (Prestige 6)\n- \"No Limit to Perfection\" achievement\n- +1 Charisma skill level\n- 50% of achieved character skills and weapon mastering\n- 8x8 grid item transfer window\n- 200× TarCoin\n- D'ya Like Dags poster\n- Gilded ceiling Hideout ceiling style\n- Scolopendra Hideout shooting range target style\n- Hideout Gear Rack mannequin pose \"Praise!\"\n- PMC Hardened figurine (Monochrome)\n- Secure container Gamma (Balensaiga)\n- \"Hotline Tarkov\" main menu background"
     }
   ]
 }

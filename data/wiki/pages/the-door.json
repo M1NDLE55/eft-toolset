@@ -1,8 +1,8 @@
 {
   "title": "The Door",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Door",
-  "revisionId": 368066,
-  "lastEdited": "2026-11-14T22:52:27Z",
+  "revisionId": 370646,
+  "lastEdited": "2026-12-15T15:03:20Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in Raid | Notes |\n| WI-FI Camera | 2 | Required | N/A | Can be purchased from Mechanic LL1. |\n| Rusted bloody key | 1 | Required | N/A | Unlocks the door on the fourth floor of the Klimova 16A building. |\nIn this quest you have to place two WI-FI Cameras in the Klimova 16A building on Streets of Tarkov. A Rusted bloody key is required. One has to be placed in the staircase in front of the locked door on the fourth floor, and the other one has to be placed at the heater next to the chained door in the area behind the locked door."
+      "text": "| Item name | Amount | Requirement | Find in Raid | Notes |\n| WI-FI Camera | 2 | Required | N/A | Can be purchased from Mechanic LL1. |\n| Rusted bloody key | 1 | Required | N/A | Unlocks the door on the fourth floor of the Klimova 16A building. |\nIn this quest you have to place two WI-FI Cameras in the Klimova 16A building on Streets of Tarkov. A Rusted bloody key is required. One camera has to be placed in the staircase in front of the locked door on the fourth floor, and the other one has to be placed at the heater next to the chained door in the area behind the locked door."
     }
   ],
   "images": [

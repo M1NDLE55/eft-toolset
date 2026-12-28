@@ -1,8 +1,8 @@
 {
   "title": "Peacekeeper figurine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peacekeeper_figurine",
-  "revisionId": 370469,
-  "lastEdited": "2026-12-12T19:04:04Z",
+  "revisionId": 371132,
+  "lastEdited": "2026-12-18T22:26:28Z",
   "kind": "item",
   "categories": [
     "Tarko figurines"
@@ -30,17 +30,12 @@
     {
       "heading": "Interchange",
       "level": 3,
-      "text": "- At the bottom of the OLI escalators, in a broken wooden crate"
+      "text": "- On top of a metal shelf in the \"The National\" store\n\n- At the bottom of the OLI escalators, in a broken wooden crate"
     },
     {
       "heading": "Lighthouse",
       "level": 3,
-      "text": "- On the stairs to the top floor of the black (southern) chalet\n\n- In the bunkhouse outside the southeast gate of the water treatment plant\n\n- On a bed in the sleeping quarters of water treatment plant building no. 1\n\n- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- In the hidden drug lab\n\n- On the ground next to a forklift in the warehouse at the freight yard in the north"
-    },
-    {
-      "heading": "Trivia",
-      "level": 2,
-      "text": "- This figurine was first obtainable during Release Twitch Drops (October 2025)."
+      "text": "- On the ground next to a forklift in the warehouse at the freight yard in the north, and in front of it\n\n- In the hidden drug lab\n\n- On a bed in the sleeping quarters of water treatment plant building no. 1\n\n- In the abandoned mountain cabin east of water treatment plant building #3.\n\n- In the bunkhouse outside the southeast gate of the water treatment plant\n\n- On the ground in a bunkhouse at the construction site along the main road\n\n- On a bowl in the laundry room on the first floor of the blue (northern) chalet\n\n- On the stairs to the top floor of the black (southern) chalet\n\n- On a metal rack in the technical building at the lighthouse peninsula territory"
     }
   ]
 }

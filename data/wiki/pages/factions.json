@@ -1,8 +1,8 @@
 {
   "title": "Factions",
   "url": "https://escapefromtarkov.fandom.com/wiki/Factions",
-  "revisionId": 358437,
-  "lastEdited": "2026-09-10T18:27:04Z",
+  "revisionId": 372089,
+  "lastEdited": "2026-12-26T19:27:02Z",
   "kind": "character",
   "categories": [
     "Escape from Tarkov",
@@ -54,7 +54,12 @@
     {
       "heading": "Black Division",
       "level": 2,
-      "text": "Black Division\nThe Black Division is TerraGroup's internal, highly trained special operations force."
+      "text": "Black Division\nThe Black Division is TerraGroup's internal, highly trained special operations force. Their operatives clear restricted facilities and extract TerraGroup data."
+    },
+    {
+      "heading": "UNTAR",
+      "level": 2,
+      "text": "UNTAR\nThe United Nations Tarkov is the UN Peacekeeping mission stationed around the Norvinsk region."
     }
   ]
 }

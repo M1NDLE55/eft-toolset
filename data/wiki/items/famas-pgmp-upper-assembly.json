@@ -1,0 +1,21 @@
+{
+  "title": "FAMAS PGMP upper assembly",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_PGMP_upper_assembly",
+  "revisionId": 372624,
+  "lastEdited": "2026-12-27T07:09:28Z",
+  "kind": "weapon",
+  "categories": [
+    "Receivers and slides"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Receiver",
+    "weight": "0.40 kg",
+    "grid": "2x1",
+    "ergonomics": "+11",
+    "Dura Burn": "-3",
+    "node": "6b17ea2d829cee5aa8069bb0",
+    "ID": "reciever_famas_giat_pgmp_mount_kit"
+  },
+  "sections": []
+}
