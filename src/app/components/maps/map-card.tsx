@@ -7,8 +7,11 @@ import { cn } from "@/lib/utils";
 import { focusRing } from "./ui";
 
 export function mapPreview(config: MapConfig) {
-  // One central tile at zoom 2 covers the preview without loading a tile grid.
-  return config.svgPath ?? config.tilePath?.replace("{z}/{x}/{y}", "2/1/1");
+  if (config.svgPath) return config.svgPath;
+  // One central tile at zoom 2 covers the preview without loading a tile grid. A narrow map
+  // (Icebreaker) has a single column there, so stay inside its grid.
+  const [columns, rows] = config.tileGrid?.["2"] ?? [4, 4];
+  return config.tilePath?.replace("{z}/{x}/{y}", `2/${Math.min(1, columns - 1)}/${Math.min(1, rows - 1)}`);
 }
 
 export const mapCardClass = cn(

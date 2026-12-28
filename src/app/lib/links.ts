@@ -1,3 +1,5 @@
+import { CURRENT_SEASON } from "@/app/lib/prices/seasonal-market";
+
 export type AppLink = {
   /** Short label for the header navigation. */
   text: string;
@@ -64,8 +66,12 @@ export const appLinks: AppLink[] = [
 /** Header navigation: Knight first, then the tools and the AI assistants (MCP) page. */
 export const navLinks: { text: string; href: string }[] = [...appLinks, { text: "MCP", href: "/mcp" }];
 
+/** The current season's page: on the home page and in the footer, not the header, which is full. */
+export const seasonLink = { text: CURRENT_SEASON.name, href: "/season", description: `${CURRENT_SEASON.name}'s rules, dates and modifiers, with a points calculator.` };
+
 /** Reference pages listed in the site footer next to the main tools. */
 export const guideLinks: { text: string; href: string }[] = [
+  { text: `${CURRENT_SEASON.name} modifiers`, href: seasonLink.href },
   { text: "PVE flea prices", href: "/flea-market/pve" },
   { text: "Seasonal flea prices", href: "/flea-market/seasonal" },
   { text: "Best weapon builds", href: "/gun-builder/best" },

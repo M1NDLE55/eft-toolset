@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mapPreview } from "@/app/components/maps/map-card";
 import { createMapTileLayer, isTileInGrid } from "@/app/lib/maps/tiles";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 
@@ -32,6 +33,14 @@ describe("raid planner tile grid", () => {
         expect(size![1]).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("previews every tiled map with a tile that exists, also on a map one column wide", () => {
+    for (const config of mapConfigs.filter((entry) => entry.strategy === "tile")) {
+      const [z, x, y] = mapPreview(config)!.match(/(\d+)\/(\d+)\/(\d+)\.png$/)!.slice(1).map(Number);
+      expect(isTileInGrid(config.tileGrid, { x, y, z }), config.key).toBe(true);
+    }
+    expect(mapPreview(mapConfigs.find((entry) => entry.key === "icebreaker")!)).toMatch(/\/2\/0\/1\.png$/);
   });
 
   it("filters out-of-grid tiles in the Leaflet layer", () => {

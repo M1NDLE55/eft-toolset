@@ -35,6 +35,7 @@ import { chainAfter, chainBefore, questGraph } from "@/app/lib/quests/graph";
 import { mapPageKey } from "@/app/lib/quests/maps";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { readableMobName } from "@/app/lib/maps/mob-names";
+import { untarSpawnPoints } from "@/app/lib/maps/untar-spawns";
 import { infoboxFact } from "@/app/lib/wiki/item-wiki";
 import { findItemWikiPage } from "@/app/lib/wiki/snapshot";
 import {
@@ -70,6 +71,7 @@ import type {
 } from "@/app/lib/types/raidPlanner";
 import { orderQuests, orderTraders } from "@/app/lib/quests/order";
 import { isSameQuest, readWikiQuests } from "@/app/lib/quests/wiki-quests";
+import { projectSeason, type RawSeason, type Season } from "@/app/lib/season/season";
 import { TARKOV_OPERATIONS, type TarkovOperation } from "./operations";
 import { regionalCache } from "./shared-cache";
 import {
@@ -169,7 +171,9 @@ export type Resource =
   | "hideout"
   | "hideout_en"
   | "maps"
-  | "maps_en";
+  | "maps_en"
+  | "season"
+  | "season_en";
 
 interface ResourcePolicy {
   freshMs: number;
@@ -200,7 +204,13 @@ const RESOURCE_POLICIES: Record<Resource, ResourcePolicy> = {
   tasks_en: { freshMs: SHARED_FRESH_MS, revalidateMs: RESOURCE_MAX_STALE_MS, shared: true },
   traders: { freshMs: SHARED_FRESH_MS, revalidateMs: RESOURCE_MAX_STALE_MS, shared: true },
   traders_en: { freshMs: SHARED_FRESH_MS, revalidateMs: RESOURCE_MAX_STALE_MS, shared: true },
+  season: { freshMs: SHARED_FRESH_MS, revalidateMs: RESOURCE_MAX_STALE_MS, shared: true },
+  season_en: { freshMs: SHARED_FRESH_MS, revalidateMs: RESOURCE_MAX_STALE_MS, shared: true },
 };
+
+/** The mode tarkov.dev publishes the season under; the other modes have no season files. */
+const SEASON_MODE: GameMode = "pvp-season";
+const SEASON_RESOURCES: ReadonlySet<Resource> = new Set(["season", "season_en"]);
 
 type Dictionary<T> = Record<string, T>;
 type TranslationDictionary = Dictionary<string>;
@@ -1553,6 +1563,17 @@ export async function getMapDetails(gameMode: GameMode, mapKey: string): Promise
   );
 }
 
+/** The current season and its modifiers, or null while tarkov.dev's season file has no modifiers. */
+export async function getSeason(): Promise<Season | null> {
+  const [seasonEnvelope, translationsEnvelope] = await Promise.all([
+    loadResource<RawSeason>(SEASON_MODE, "season"),
+    loadResource<TranslationDictionary>(SEASON_MODE, "season_en"),
+  ]);
+  return memo(`${SEASON_MODE}/season-projection`, [seasonEnvelope, translationsEnvelope], () =>
+    projectSeason(seasonEnvelope.data, translationsEnvelope.data, safeAssetUrl)
+  );
+}
+
 async function loadItems(gameMode: GameMode): Promise<ItemsContext> {
   const [itemsEnvelope, translationsEnvelope] = await Promise.all([
     loadPricedItems(gameMode),
@@ -2728,7 +2749,9 @@ export interface DatasetStatus {
 export function tarkovDataStatus(gameModes: readonly GameMode[] = GAME_MODES): DatasetStatus[] {
   const now = Date.now();
   return gameModes.flatMap((gameMode) =>
-    (Object.keys(RESOURCE_POLICIES) as Resource[]).map((dataset): DatasetStatus => {
+    (Object.keys(RESOURCE_POLICIES) as Resource[])
+      .filter((dataset) => gameMode === SEASON_MODE || !SEASON_RESOURCES.has(dataset))
+      .map((dataset): DatasetStatus => {
       const entry = resourceCache.get(`${gameMode}/${dataset}`);
       const policy = RESOURCE_POLICIES[dataset];
       const loaded = entry?.value !== undefined;
@@ -3591,17 +3614,16 @@ function projectMap(
   mapNameOf: (id: string) => string | undefined
 ): MapDetails {
   const spawns: MapSpawn[] = [];
+  const untar = untarSpawnPoints(raw.bosses ?? [], raw.spawns ?? []);
   for (const spawn of raw.spawns ?? []) {
     if (!spawn.position) continue;
     const kind = spawnKind(spawn.sides, spawn.categories);
-    if (!kind) continue;
+    const troops = untar.get(spawn);
     const zoneLabel = spawn.zoneName ? translations[spawn.zoneName] : undefined;
-    spawns.push({
-      zoneName: spawn.zoneName ?? null,
-      ...(zoneLabel ? { zoneLabel } : {}),
-      kind,
-      position: spawn.position,
-    });
+    const point = { zoneName: spawn.zoneName ?? null, ...(zoneLabel ? { zoneLabel } : {}), position: spawn.position };
+    if (kind && !(troops && kind === "boss")) spawns.push({ ...point, kind });
+    // UN troops are in the boss layer, beside whatever else spawns at the point.
+    if (troops) spawns.push({ ...point, kind: "boss", mobs: troops });
   }
 
   return {

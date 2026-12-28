@@ -200,6 +200,9 @@ The item prices page (`/item`) and each map page render more of the adapter's da
 same way, through `readForRender` in `src/app/lib/api/server-render.ts`: the most valuable
 items per slot, overall and among keys, and a written guide under each map (extracts,
 transits, bosses and keys). Without the data in time, they render without those sections.
+The guide is from PVP's data, or seasonal PVP's in that mode, where a season changes who spawns. Season
+2's UN troops are in tarkov.dev's boss list and their spawn points carry `season02untar*` categories;
+`src/app/lib/maps/untar-spawns.ts` joins the two, so the boss layer shows and names them.
 
 ## Best weapon builds
 
@@ -714,6 +717,8 @@ AuthKit.
 - Barter and craft relations: `/{gameMode}/barters` and `/crafts`.
 - Hideout station names: `/{gameMode}/hideout` and `_en`.
 - Raid-planner data: `/{gameMode}/maps` and `_en`.
+- The current season and its modifiers: `/pvp-season/season` and `_en`, published for that mode only
+  (see [Season page](#season-page)).
 
 External requests have a 12-second timeout, a 32 MiB response-size guard, status and
 shape validation, and a bounded resource allowlist. Upstream failures are translated to
@@ -729,6 +734,8 @@ size):
 | `tasks` | 2.1 MB | 0.27 MB | 0.18 MB | several times a day |
 | `items_en` | 1.7 MB | 0.49 MB | 0.35 MB | with game patches |
 | the other eight | 0.77 MB | 0.13 MB | 0.12 MB | barters and traders daily, the rest with patches |
+
+Seasonal PVP has two more small ones, `season` and `season_en`.
 
 The adapter asks for brotli (Node's `fetch` asks only for gzip unless told), so loading `items`
 downloads about 1.8 MB (1.9 MB gzipped), not 17 MB. Parsing it
@@ -786,6 +793,20 @@ hour, mostly 304s. A new instance revalidates the deployment snapshot instead of
 datasets unchanged since the build cost a 304, and only the ones that changed (in practice `items`,
 and `maps` or `tasks` on some days) are downloaded, in the background when the caller already has
 the snapshot's copy. While tarkov.dev is down, at most 3 requests per dataset per backoff interval.
+
+### Season page
+
+`/season` shows the current season from `season` and `season_en` (`src/app/lib/season/season.ts`),
+through the same cache, refresher and snapshot as the other shared datasets.
+
+- The feed's `start` isn't shown: Season 2's is wrong. The start is `CURRENT_SEASON` in
+  `src/app/lib/prices/seasonal-market.ts`.
+- Text with no English is left out or said to be missing; its translation key is never shown.
+- An exclusion counts both ways, though the feed sometimes lists it on one modifier only.
+- The page takes a copy of any age while tarkov.dev is down. With no copy at all it renders without
+  the modifiers and is kept only for `EDGE_TTL.behind`.
+- The points rule (a balance of zero or higher) isn't in the feed. It comes from the patch notes that
+  introduced seasons, on the wiki's Changelog page.
 
 ### Deployment snapshot
 

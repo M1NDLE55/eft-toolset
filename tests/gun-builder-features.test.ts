@@ -854,11 +854,48 @@ describe("gun-builder name resolution", () => {
       { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
     ] as unknown as BuildSource["guns"];
     const notes: string[] = [];
-    // "M4" starts both Colts' names; only the M4A1 is "M4" plus a model suffix.
+    // "M4" starts both Colts' names; only the M4A1 is an M4.
     expect(resolveWeapon({ ...source, guns }, "M4", notes).id).toBe("gun");
-    expect(notes).toEqual(['"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).']);
+    expect(notes).toEqual(['Read "M4" as the weapon Colt M4A1 5.56x45 assault rifle.']);
     // Two models of the same weapon stay a question.
     expect(() => resolveWeapon({ ...source, guns }, "MP7")).toThrow(/"MP7" matches several weapons: HK MP7A1 4\.6x30 submachine gun; HK MP7A2/);
+  });
+
+  it("tells the log why a weapon was refused: several match, or none", () => {
+    const guns = [
+      { id: "mp7a1", name: "HK MP7A1 4.6x30 submachine gun", shortName: "MP7A1" },
+      { id: "mp7a2", name: "HK MP7A2 4.6x30 submachine gun", shortName: "MP7A2" },
+    ] as unknown as BuildSource["guns"];
+    const refusal = (reference: string) => {
+      try {
+        resolveWeapon({ ...source, guns }, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("MP7")).toEqual({ reason: "ambiguous", offered: 2 });
+    expect(refusal("zzzz")).toEqual({ reason: "not_found", offered: 0 });
+  });
+
+  it("reads a weapon's short name written without its hyphens (\"AK74\") as that weapon", () => {
+    const guns = [
+      { id: "gun", name: "Kalashnikov AK-74 5.45x39 assault rifle", shortName: "AK-74" },
+      { id: "ak74m", name: "Kalashnikov AK-74M 5.45x39 assault rifle", shortName: "AK-74M" },
+      { id: "aks74u", name: "Kalashnikov AKS-74U 5.45x39 assault rifle", shortName: "AKS-74U" },
+    ] as unknown as BuildSource["guns"];
+    // Before: "No weapon matches "AK74"", with nothing to suggest.
+    expect(resolveWeapon({ ...source, guns }, "AK74").id).toBe("gun");
+    expect(resolveWeapon({ ...source, guns }, "ak-74").id).toBe("gun");
+    expect(() => resolveWeapon({ ...source, guns }, "AK75")).toThrow(/No weapon matches "AK75"/);
+  });
+
+  it("reads \"HK G3\" as the G3, not the G36 whose name it also starts", () => {
+    const guns = [
+      { id: "g36", name: "HK G36 5.56x45 assault rifle", shortName: "G36" },
+      { id: "gun", name: "HK G3 SEF 7.62x51 battle rifle", shortName: "G3" },
+    ] as unknown as BuildSource["guns"];
+    // Before: the G36, the shorter name of the two that "HK G3" starts.
+    expect(resolveWeapon({ ...source, guns }, "HK G3").id).toBe("gun");
   });
 
   it("tolerates a typo in a weapon name and says what it assumed", async () => {

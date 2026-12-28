@@ -358,6 +358,10 @@ describe("quest references in progress and raid briefings", () => {
     ["st", "Stick to It"],
     ["sw", "Stick in the Wheel"],
     ["p226", "Gunsmith - P226R"],
+    // Zone quests' names end in their mode's tag, as tarkov.dev has them.
+    ["sur", "Surprise [PVE ZONE]"],
+    ["surg", "Surprise Gift [PVE ZONE]"],
+    ["bal", "Balancing - Part 1 [PVE ZONE]"],
   ].map(([id, name]) => ({ id, name, slug: id, trader: "Skier", maps: [], faction: null, requires: [] }));
   const list = { quests: rows, items: {}, maps: {}, traders: [] } as unknown as QuestList;
 
@@ -382,11 +386,17 @@ describe("quest references in progress and raid briefings", () => {
     { input: "Gunsmith Part 2", id: "g2", approximate: true },
     { input: "Gunsmith Pt 2", id: "g2", approximate: true },
     { input: "Chemical P2", id: "c2", approximate: false },
+    // A zone quest by its name without the mode tag: "Surprise" isn't also Surprise Gift.
+    { input: "Surprise", id: "sur", approximate: false },
+    { input: "the Surprise quest", id: "sur", approximate: true },
+    { input: "Surprise Gift", id: "surg", approximate: false },
+    { input: "Surprise [PVE ZONE]", id: "sur", approximate: false },
+    { input: "Balancing Part 1", id: "bal", approximate: false },
   ])("resolves $input to $id in both tools", ({ input, id, approximate }) => {
     expect(resolveQuest(list, input)?.id).toBe(id);
     const result = matchQuest(rows, input);
     expect(result).toMatchObject({ quest: { id } });
-    expect(typeof result !== "string" && Boolean(result.approximate)).toBe(approximate);
+    expect("approximate" in result && Boolean(result.approximate)).toBe(approximate);
   });
 
   it("keeps the part number even when the player omits 'Part'", () => {
@@ -395,16 +405,32 @@ describe("quest references in progress and raid briefings", () => {
 
   it("refuses to guess which part the player meant", () => {
     expect(() => resolveQuest(list, "Chemical")).toThrow(/Several quests/);
-    expect(matchQuest(rows, "Chemical")).toMatch(/matches several quests/);
+    expect(matchQuest(rows, "Chemical")).toMatchObject({ problem: expect.stringMatching(/matches several quests/), rejection: { reason: "ambiguous" } });
   });
 
   it("refuses a part number no quest has", () => {
     expect(resolveQuest(list, "Gunsmith Part 22")).toBeNull();
-    expect(matchQuest(rows, "Gunsmith Part 22")).toMatch(/No quest matches/);
+    expect(matchQuest(rows, "Gunsmith Part 22")).toMatchObject({ problem: expect.stringMatching(/No quest matches/), rejection: { reason: "not_found" } });
   });
 
   it("still refuses a name that filler words leave ambiguous", () => {
     expect(() => resolveQuest(list, "Chemical quest")).toThrow(/Several quests match "Chemical quest": Chemical - Part 1;/);
-    expect(matchQuest(rows, "Chemical quest")).toMatch(/matches several quests/);
+    expect(matchQuest(rows, "Chemical quest")).toMatchObject({ problem: expect.stringMatching(/matches several quests/) });
+  });
+
+  it("tells the log why get_quest refused a quest, without the quest's name", async () => {
+    const refusal = (reference: string) => {
+      try {
+        resolveQuest(list, reference);
+      } catch (error) {
+        return (error as { rejection?: unknown }).rejection;
+      }
+    };
+    expect(refusal("Chemical quest")).toEqual({ reason: "ambiguous", offered: expect.any(Number) });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    await caller().fail("get_quest", { quest: "No Such Quest" });
+    const line = vi.mocked(console.info).mock.calls.map(([entry]) => String(entry)).find((entry) => entry.includes('"get_quest"'))!;
+    expect(JSON.parse(line)).toMatchObject({ outcome: "input_error", rejection: { reason: "not_found", offered: 0 } });
+    expect(line).not.toContain("No Such Quest");
   });
 });

@@ -3,8 +3,8 @@
 import Image from "@/app/lib/navigation/image";
 import Link from "@/app/lib/navigation/link";
 import { useMemo, useState } from "react";
-import { Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch, Target } from "lucide-react";
-import { appLinks } from "@/app/lib/links";
+import { CalendarDays, Crosshair, Layers, ListChecks, Map as MapIcon, Radar, ScanSearch, Target } from "lucide-react";
+import { appLinks, seasonLink } from "@/app/lib/links";
 import { ItemIcon, MarketBoardPanels, Panel, PriceChange, Rows, rowClass } from "@/app/components/item/market-panels";
 import { Rubles } from "@/app/lib/currency";
 import { bestSell } from "@/app/lib/item-price";
@@ -45,6 +45,7 @@ const toolIcons = {
   "/maps": MapIcon,
   "/briefing": Radar,
   "/quests": ListChecks,
+  "/season": CalendarDays,
 } as const;
 
 function ago(timestamp: number, now: number) {
@@ -354,7 +355,7 @@ export function QuestPanel() {
 export function ToolLinks() {
   return (
     <nav aria-label="Tools" className="grid w-full grid-cols-2 gap-x-4 border-t border-line pt-2 sm:grid-cols-4">
-      {appLinks.filter((link) => link.href !== "/knight").map((link) => {
+      {[...appLinks.filter((link) => link.href !== "/knight"), seasonLink].map((link) => {
         const Icon = toolIcons[link.href as keyof typeof toolIcons];
         return (
           <Link key={link.href} href={link.href} title={link.description}

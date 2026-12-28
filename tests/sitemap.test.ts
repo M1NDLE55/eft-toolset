@@ -83,6 +83,7 @@ describe("sitemap", () => {
       "/gun-builder/gunsmith",
       "/gun-builder/gunsmith/gunsmith-part-1",
       "/flea-market/pve",
+      "/season",
       "/credits",
       "/maps",
       "/maps/customs",

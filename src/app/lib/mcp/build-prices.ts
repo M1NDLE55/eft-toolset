@@ -49,7 +49,9 @@ function parseLevels(input: PriceInput, lookup: PartLookup) {
     const key = name.trim().toLowerCase();
     if (!known.has(key)) {
       throw new InputError(
-        `traderLevels has an unknown trader "${name}". Traders: ${[...known.values()].sort().join(", ")}.`
+        `traderLevels has an unknown trader "${name}". Traders: ${[...known.values()].sort().join(", ")}.`,
+        undefined,
+        { reason: "not_found", offered: known.size }
       );
     }
     levels[key] = level;
@@ -81,13 +83,17 @@ function parseCompletedTasks(names: readonly string[], tasks: TaskIndex): Set<st
     else unknown.push(name);
   }
   if (unknown.length) {
+    let offered = 0;
     const described = unknown.slice(0, MAX_UNKNOWN_TASKS_LISTED).map((name) => {
       const close = suggestNames(taskCatalog(tasks), name, 3);
+      offered += close.length;
       return `"${name}"${close.length ? ` (did you mean ${close.map((task) => `"${task}"`).join(" or ")}?)` : ""}`;
     });
     const more = unknown.length - described.length;
     throw new InputError(
-      `completedTasks has ${unknown.length === 1 ? "an unknown task" : "unknown tasks"}: ${described.join(", ")}${more > 0 ? `, and ${more} more` : ""}. Give tasks by their full name, such as "Chemical - Part 2", or id.`
+      `completedTasks has ${unknown.length === 1 ? "an unknown task" : "unknown tasks"}: ${described.join(", ")}${more > 0 ? `, and ${more} more` : ""}. Give tasks by their full name, such as "Chemical - Part 2", or id.`,
+      undefined,
+      { reason: "not_found", offered }
     );
   }
   return expandCompleted(tasks, ids);

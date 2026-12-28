@@ -25,6 +25,7 @@ import { reconstructPresetTree } from "@/app/lib/builds/presets";
 import { presetParts } from "@/app/lib/builds/purchase";
 import { effectivePrice, offerLabel, traderLabel } from "@/app/lib/builds/price";
 import {
+  AmbiguousReferenceError,
   asCatalog,
   collectPaths,
   installPart,
@@ -33,6 +34,7 @@ import {
   resolveBuild,
   resolveSlotPath,
   resolveWeapon,
+  weaponsFitting,
   routesToSlot,
   SlotNotReachedError,
   slotLabel,
@@ -42,6 +44,7 @@ import {
 import { buildShoppingList, formatShoppingList } from "@/app/lib/builds/shopping";
 import { computeStats, isDetailed } from "@/app/lib/builds/stats";
 import { childAt, removeMod } from "@/app/lib/builds/tree";
+import { NOT_FOUND } from "@/app/lib/input-error";
 import {
   caliberId,
   describeBuild,
@@ -144,7 +147,9 @@ function slotOrRoutes(root: BuildNode, lookup: PartLookup, slotPath: readonly st
     const how = `install ${first.parts[0].name} in ${first.slot} (slotPath ${JSON.stringify(first.slotPath)})${first.thenSlot ? `, then a part in its ${first.thenSlot} slot` : ""}`;
     throw new InputError(
       `${error.message} "${error.segment}" can be reached through an empty slot: for example ${how}, with modify_build. details.emptySlots lists the ways.`,
-      { emptySlots }
+      { emptySlots },
+      // The slots the message lists, and any more that details.emptySlots does.
+      { reason: "not_found", offered: error.listed.length + emptySlots.filter(({ slot }) => !error.listed.includes(slot)).length }
     );
   }
 }
@@ -551,7 +556,10 @@ function categoryOptions(
     .filter((row) => !options.buyableOnly || row.totalPriceRUB !== null);
   if (rows.length === 0) {
     throw new InputError(
-      `No ${kind.replace("_", " ")}${options.buyableOnly ? " that the price sources sell" : ""} fits this build${options.query ? ` matching "${options.query}"` : ""}.`
+      `No ${kind.replace("_", " ")}${options.buyableOnly ? " that the price sources sell" : ""} fits this build${options.query ? ` matching "${options.query}"` : ""}.`,
+      undefined,
+      // Without a name in the request, none was refused.
+      options.query?.trim() ? { reason: routes.length ? "not_buyable" : "not_found", offered: 0 } : undefined
     );
   }
   const price = (row: (typeof rows)[number]) => row.totalPriceRUB ?? Number.POSITIVE_INFINITY;
@@ -599,13 +607,8 @@ export function resolveWeaponForPricing(
   try {
     return resolveWeapon(data, reference, notes);
   } catch (error) {
-    if (!(error instanceof InputError) || !/matches several weapons/i.test(error.message)) throw error;
-    const wanted = normalizeText(reference).split(/\s+/).filter(Boolean);
-    if (!wanted.length) throw error;
-    const matches = data.guns.filter((gun) => {
-      const words = `${normalizeText(gun.name)} ${normalizeText(gun.shortName ?? "")}`.split(/\s+/).filter(Boolean);
-      return wanted.every((token) => words.some((word) => word === token || word.startsWith(token)));
-    });
+    if (!(error instanceof AmbiguousReferenceError)) throw error;
+    const matches = weaponsFitting(data.guns, reference, error.candidates);
     if (!matches.length) throw error;
     const buyable = matches.filter((gun) => {
       const item = data.lookup.get(gun.id);
@@ -627,12 +630,17 @@ export function resolveWeaponForPricing(
         );
         return pick;
       }
-      const list = buyable.slice(0, 10).map((gun) => gun.name).join("; ");
+      const listed = buyable.slice(0, 10).map((gun) => gun.name);
       throw new InputError(
-        `Only these ${buyable.length} weapons matching "${reference}" are buyable under these price sources: ${list}. Say the list is filtered to what the player can buy, then pick the obvious one or ask; use a full name or id.`
+        `Only these ${buyable.length} weapons matching "${reference}" are buyable under these price sources: ${listed.join("; ")}. Say the list is filtered to what the player can buy, then pick the obvious one or ask; use a full name or id.`,
+        undefined,
+        { reason: "ambiguous", offered: listed.length }
       );
     }
-    throw new InputError(`None of the ${matches.length} weapons matching "${reference}" can be bought under these price sources.`);
+    throw new InputError(`None of the ${matches.length} weapons matching "${reference}" can be bought under these price sources.`, undefined, {
+      reason: "not_buyable",
+      offered: 0,
+    });
   }
 }
 
@@ -999,7 +1007,7 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
             const named = filterCatalog(asCatalog([...data.lookup.values()].filter(matcher)), reference, [], 50, 50).map((match) => match.id);
             const ids = new Set(named.length ? [named[0]] : []);
             if (data.lookup.has(reference.trim())) ids.add(reference.trim());
-            if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`);
+            if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`, undefined, NOT_FOUND);
             wanted = (item) => ids.has(item.id);
           }
           const within = change.slotPath ? (() => {
@@ -1010,7 +1018,9 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           const route = pickRoute(routes, kind);
           if (!route) {
             throw new InputError(
-              `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`
+              `No ${kind.replace("_", " ")}${change.item ? ` matching "${change.item}"` : ""} fits this build${within ? " under slotPath" : ""}. List what fits with get_slot_options and category "${kind}".`,
+              undefined,
+              change.item ? NOT_FOUND : undefined
             );
           }
           const steps = describeRoute(root, data.lookup, route);

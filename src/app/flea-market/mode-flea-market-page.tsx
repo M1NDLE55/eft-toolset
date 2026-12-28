@@ -6,7 +6,8 @@ import { JsonLd, breadcrumbList, faqPage } from "@/app/components/seo/json-ld";
 import type { PriceHighlights } from "@/app/lib/api/tarkov-server";
 import { UseModeButton } from "@/components/game-mode/use-mode-button";
 import { FaqSection } from "@/app/components/seo/faq-section";
-import { PageHeader } from "@/app/components/global/page-header";
+import { PAGE_TEXT, PageHeader } from "@/app/components/global/page-header";
+import { CURRENT_SEASON } from "@/app/lib/prices/seasonal-market";
 import { cn } from "@/lib/utils";
 import { CURRENCY_NAME } from "@/app/lib/item-price";
 
@@ -150,6 +151,13 @@ export function ModeFleaMarketPage({ mode, highlights }: { mode: FleaMarketMode;
           </>
         }
       >
+        {mode === "pvp-season" && (
+          <p className={PAGE_TEXT}>
+            <Link href="/season" className="text-accent-hi underline underline-offset-2">
+              {CURRENT_SEASON.name}&apos;s dates, rules and modifiers
+            </Link>
+          </p>
+        )}
         <nav aria-label="Flea market modes" className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
           {MARKET_MODES.map((entry) => {
             const active = entry.mode === mode;

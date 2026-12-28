@@ -19,7 +19,7 @@ import { echo, fuzzyBudget, isInexact, SKIPPED_NOTE } from "./item-match";
 import { createImportLinkOutput } from "./output-schemas";
 import { toolDefiner } from "./define-tool";
 import { buildInputSchema, gameModeSchema } from "./schemas";
-import { loadBuildSource, loadCatalogIndex } from "./sources";
+import { loadBuildSource, loadItemMatching } from "./sources";
 
 /** Notes about individual item-group inputs, and build warnings, listed in one reply. */
 const MAX_ITEM_NOTES = 20;
@@ -66,7 +66,7 @@ export function registerImportLinkTools(server: McpServer, context: ToolContext)
       const itemMatches: { group: string; input: string; item: string | null; matchedBy?: MatchKind }[] = [];
 
       if (itemGroups.length > 0) {
-        const index = await loadCatalogIndex(read, gameMode);
+        const { index, typesOf } = await loadItemMatching(read, gameMode);
         const budget = fuzzyBudget();
         const matches = new Map<string, ItemMatch>();
         // Notes about single items stop after a few; itemMatches still lists every input.
@@ -81,7 +81,7 @@ export function registerImportLinkTools(server: McpServer, context: ToolContext)
           const names: string[] = [];
           for (const reference of group.items) {
             await betweenItems(context.signal);
-            const match = matches.get(reference) ?? matchItemReference(index, reference, { budget });
+            const match = matches.get(reference) ?? matchItemReference(index, reference, { budget, typesOf });
             matches.set(reference, match);
             const input = echo(reference);
             if (match.status !== "found") {

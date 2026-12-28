@@ -16,6 +16,7 @@ import type {
   RawTraderOffer,
   Resource,
 } from "./tarkov-server";
+import type { RawSeasonPerk } from "../season/season";
 
 // The shape checks a tarkov.dev dataset passes where it enters: each tarkov.dev response (the
 // adapter's own requests and the refresher's), and each copy the deployment snapshot is built from.
@@ -69,6 +70,18 @@ export function validateResourceData(resource: Resource, data: unknown): boolean
       return dictionary(data, isRawNamedEntity);
     case "hideout":
       return dictionary(data, isRawHideoutStation);
+    case "season":
+      return (
+        isRecord(data) &&
+        [data.id, data.name, data.imageLink].every(optionalShortString) &&
+        [data.start, data.end].every(optionalFiniteNumber) &&
+        optional(data.perks, (perks) =>
+          isRecord(perks) &&
+          optionalArray(perks.common, isRawSeasonPerk) &&
+          optionalArray(perks.personal, isRawSeasonPerk)
+        )
+      );
+    case "season_en":
     case "items_en":
     case "tasks_en":
     case "traders_en":
@@ -291,6 +304,16 @@ function isRawNamedEntity(value: unknown): value is RawNamedEntity {
   return (
     isRecord(value) &&
     [value.id, value.name, value.normalizedName].every(optionalShortString)
+  );
+}
+
+function isRawSeasonPerk(value: unknown): value is RawSeasonPerk {
+  return (
+    isRecord(value) &&
+    isShortString(value.id) &&
+    [value.name, value.description, value.imageLink].every(optionalShortString) &&
+    optionalFiniteNumber(value.points) &&
+    optionalStringArray(value.exclusiveToPerks)
   );
 }
 

@@ -48,6 +48,10 @@ export const RESOURCES = [
   "maps",
   "maps_en",
 ];
+/** Datasets tarkov.dev publishes for seasonal PVP only. */
+export const SEASON_RESOURCES = ["season", "season_en"];
+/** The datasets a mode has. */
+export const resourcesOf = (mode) => (mode === "pvp-season" ? [...RESOURCES, ...SEASON_RESOURCES] : RESOURCES);
 export const MANIFEST_VERSION = 1;
 export const ITEM_INDEX = "item-index";
 
@@ -110,7 +114,7 @@ export async function buildSnapshot(out, log = console) {
   const previous = await readManifest(out);
   const stamp = await validationStamp();
   const resources = {};
-  const jobs = MODES.flatMap((mode) => RESOURCES.map((resource) => ({ mode, resource })));
+  const jobs = MODES.flatMap((mode) => resourcesOf(mode).map((resource) => ({ mode, resource })));
   let failed = 0;
   const deadline = AbortSignal.timeout(DEADLINE_MS);
   async function run({ mode, resource }) {
@@ -186,7 +190,7 @@ async function readCopy(out, mode, resource) {
  */
 async function stampKeptCopies(out, resources, stamp, log) {
   for (const mode of MODES) {
-    for (const resource of RESOURCES) {
+    for (const resource of resourcesOf(mode)) {
       const entry = resources[`${mode}/${resource}`];
       if (!entry || entry.validated === stamp) continue;
       delete entry.validated;
