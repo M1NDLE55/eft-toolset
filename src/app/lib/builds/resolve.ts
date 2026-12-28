@@ -226,6 +226,16 @@ function slotMatches(item: BuildItemData, segment: string): ModSlotDef[] {
   return tiers.find((matches) => matches.length > 0) ?? [];
 }
 
+/**
+ * Whether a slot goes by a name id or name ("mod_tactical", "Tactical"), whichever number it carries
+ * ("mod_tactical_001", "mod_tactical001"). Never by its id, which means that slot and no other.
+ */
+export function isSlotNamed(slot: ModSlotDef, name: string) {
+  const needle = normalizeText(name);
+  const unnumbered = (nameId: string) => normalizeText(nameId).replace(/_?\d+$/, "");
+  return normalizeText(slot.name) === needle || unnumbered(slot.nameId) === unnumbered(needle);
+}
+
 interface ResolvedSlot {
   parentPath: string[];
   parent: BuildNode;
@@ -441,6 +451,30 @@ function pickPartForSlot(
       undefined,
       { reason: "not_found", offered: examples.length }
     );
+  }
+}
+
+/**
+ * The parts a reference means among all that some slot of this name takes, on any part: one, the
+ * several it fits equally (with the error that lists them), or none.
+ */
+export function partsForSlotNamed(lookup: PartLookup, slotName: string, reference: string, budget?: FuzzyBudget) {
+  const ids = new Set<string>();
+  for (const item of lookup.values()) {
+    for (const slot of item.slots) if (isSlotNamed(slot, slotName)) for (const id of slot.allowedItemIds) ids.add(id);
+  }
+  const candidates = [...ids].flatMap((id) => lookup.get(id) ?? []);
+  const notes: string[] = [];
+  try {
+    const part = pickByReference(candidates, reference, "part", notes, undefined, budget);
+    return { matches: (item: BuildItemData | undefined) => item?.id === part.id, note: notes[0] };
+  } catch (error) {
+    if (error instanceof AmbiguousReferenceError) {
+      const names = new Set(error.candidates);
+      return { matches: (item: BuildItemData | undefined) => item !== undefined && names.has(item.name), ambiguous: error };
+    }
+    if (error instanceof InputError) return null;
+    throw error;
   }
 }
 

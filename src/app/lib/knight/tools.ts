@@ -490,9 +490,9 @@ const isLink = (value: string) => /^https?:\/\//.test(value) || /\/s\/|#b=|#p=|\
 
 const SLOT_IDS: [RegExp, string][] = [
   [/scope|optic|sight(?!.*(rear|front))|red ?dot|holo/i, "mod_scope"], [/rear/i, "mod_sight_rear"], [/front/i, "mod_sight_front"],
-  [/muzzle|suppress|silenc|brake|comp|flash/i, "mod_muzzle"], [/pistol ?grip/i, "mod_pistol_grip"], [/fore ?grip|vertical grip|grip/i, "mod_foregrip"],
+  [/muzzle|suppress|silenc|brake|comp|flash(?! ?light)/i, "mod_muzzle"], [/pistol ?grip/i, "mod_pistol_grip"], [/fore ?grip|vertical grip|grip/i, "mod_foregrip"],
   [/stock|buffer/i, "mod_stock"], [/hand ?guard|rail/i, "mod_handguard"], [/barrel/i, "mod_barrel"], [/mag/i, "mod_magazine"],
-  [/mount/i, "mod_mount"], [/tactical|flashlight|laser/i, "mod_tactical"], [/gas/i, "mod_gas_block"], [/dust|receiver|upper/i, "mod_reciever"],
+  [/mount/i, "mod_mount"], [/tactical|flash ?light|laser/i, "mod_tactical"], [/gas/i, "mod_gas_block"], [/dust|receiver|upper/i, "mod_reciever"],
   [/charg|handle/i, "mod_charge"],
 ];
 const slotId = (slot: string) => (/^mod_/.test(slot) ? slot : SLOT_IDS.find(([pattern]) => pattern.test(slot))?.[1]);

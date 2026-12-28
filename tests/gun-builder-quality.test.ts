@@ -470,6 +470,26 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expect(result.data.conflicts).toEqual([]);
   });
 
+  it("modify_build puts a part in the slot of that name that takes it, and refuses one that is unclear or has no free slot", TIMEOUT, async () => {
+    const MPX = { weapon: "SIG MPX 9x19 submachine gun", preset: "default" };
+    const install = async (slotPath: string[], item: string, build: Record<string, unknown> = MPX) => {
+      const result = await callTool("modify_build", { build, changes: [{ action: "install", slotPath, item }], gameMode: "pve" });
+      return result.isError ? result.text.split("\n")[0] : result.data.applied![0];
+    };
+    expect(await install(["mod_tactical"], "Steiner LAS/TAC 2 tactical flashlight")).toMatch(/^Installed Steiner LAS\/TAC 2 tactical flashlight in Receiver \/ Handguard \/ Mount \/ Tactical for /);
+    // Several flashlights fit the name: it lists them rather than picking one.
+    expect(await install(["mod_tactical"], "SureFire")).toMatch(/^"SureFire" matches several (?:parts|parts for Tactical): .*; /);
+    // No such part, and a part for another kind of slot.
+    expect(await install(["mod_tactical"], "zzzz")).toMatch(/^"mod_tactical" matches several slots: /);
+    expect(await install(["mod_tactical"], "Yankee Hill Annihilator multi-caliber flash hider")).toMatch(/^"mod_tactical" matches several slots: /);
+    // It needs a buffer tube in place of the stock that is on: whoever asks decides that.
+    expect(await install(["mod_stock"], "AR-15 Magpul PRS GEN3 stock (Black)")).toMatch(/^Stock does not accept|^"mod_stock" matches several slots: /);
+    // A slot id, or a path, is that slot and no other.
+    const tactical = "58a56f0186f774651703584d";
+    expect(await install([tactical], "Steiner LAS/TAC 2 tactical flashlight")).toMatch(/^Tactical does not accept/);
+    expect(await install(["mod_reciever", "mod_tactical"], "Steiner LAS/TAC 2 tactical flashlight")).toMatch(/^Tactical does not accept/);
+  });
+
   it("modify_build still needs an item or a kind of part to install", TIMEOUT, async () => {
     const result = await callTool("modify_build", {
       build: { weapon: "AK-74N", preset: "default" },

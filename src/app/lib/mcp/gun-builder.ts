@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { MODE_LABEL } from "@/components/game-mode/mode";
 import { getPreset } from "@/app/lib/api/tarkov-server";
-import type { BuildItemData, BuildNode, PriceSources } from "@/app/lib/types/gunBuilder";
+import type { BuildItemData, BuildNode, ModSlotDef, PriceSources } from "@/app/lib/types/gunBuilder";
 import { filterCatalog } from "@/app/lib/search/filter-catalog";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoOptions } from "@/app/lib/builds/ammo";
 import { diffBuildTrees, statDeltas } from "@/app/lib/builds/compare";
-import { conflictReason, installedOutside } from "@/app/lib/builds/conflicts";
+import { conflictReason, installedOutside, placedParts } from "@/app/lib/builds/conflicts";
 import {
   isCarrier,
   isSuppressor,
@@ -29,7 +29,9 @@ import {
   asCatalog,
   collectPaths,
   installPart,
+  isSlotNamed,
   itemName,
+  partsForSlotNamed,
   resolveAmmo,
   resolveBuild,
   resolveSlotPath,
@@ -193,6 +195,7 @@ const MAX_ROUTE_PARTS = 4;
 const MAX_ROUTE_CANDIDATES = 400;
 
 interface RouteStep {
+  slot: ModSlotDef;
   slotPath: string[];
   item: BuildItemData;
   priceRUB: number | null;
@@ -212,20 +215,21 @@ interface PartRoute {
 interface Chain {
   price: number;
   priced: boolean;
-  links: { slotId: string; item: BuildItemData }[];
+  links: { slot: ModSlotDef; item: BuildItemData }[];
 }
 
 /**
  * Every way to fit a matching part into the build: straight into a slot, or on the mounts,
  * rails or muzzle adapters it needs, through any slot of the build (an empty one, or one whose
- * part the route replaces). Keeps the cheapest route per part.
+ * part the route replaces). Keeps the cheapest route per part, of those `accepts` allows.
  */
 function findPartRoutes(
   root: BuildNode,
   lookup: PartLookup,
   matches: (item: BuildItemData) => boolean,
   sources: PriceSources,
-  within: string[] | null
+  within: string[] | null,
+  accepts: (route: PartRoute) => boolean = () => true
 ): PartRoute[] {
   const priceOf = (item: BuildItemData) => effectivePrice(item, sources);
   const chainMemo = new Map<string, Map<string, Chain>>();
@@ -251,13 +255,13 @@ function findPartRoutes(
             (chain.priced !== previous.priced ? chain.priced : chain.price < previous.price || (chain.price === previous.price && chain.links.length < previous.links.length));
           if (better) result.set(target, chain);
         };
-        if (matches(part)) offer({ price: price ?? 0, priced: price !== null, links: [{ slotId: slot.id, item: part }] });
+        if (matches(part)) offer({ price: price ?? 0, priced: price !== null, links: [{ slot, item: part }] });
         else if (part.slots.length && (isCarrier(part, slot.nameId) || slot.nameId.startsWith("mod_muzzle"))) {
           for (const sub of chainsFrom(part, depth + 1).values()) {
             offer({
               price: (price ?? 0) + sub.price,
               priced: price !== null && sub.priced,
-              links: [{ slotId: slot.id, item: part }, ...sub.links],
+              links: [{ slot, item: part }, ...sub.links],
             });
           }
         }
@@ -268,6 +272,7 @@ function findPartRoutes(
 
   const best = new Map<string, PartRoute>();
   const consider = (route: PartRoute) => {
+    if (!accepts(route)) return;
     const previous = best.get(route.target.id);
     const rank = (entry: PartRoute) => [entry.conflict ? 1 : 0, entry.totalPriceRUB === null ? 1 : 0, entry.replaces ? 1 : 0, entry.totalPriceRUB ?? 0, entry.steps.length];
     if (!previous) return best.set(route.target.id, route);
@@ -304,11 +309,11 @@ function findPartRoutes(
             ? [...chainsFrom(part, 1).values()].map((sub) => ({ price: (price ?? 0) + sub.price, priced: price !== null && sub.priced, links: sub.links }))
             : [];
         for (const chain of chains) {
-          const steps: RouteStep[] = [{ slotPath, item: part, priceRUB: price }];
+          const steps: RouteStep[] = [{ slot, slotPath, item: part, priceRUB: price }];
           let at = slotPath;
           for (const link of chain.links) {
-            at = [...at, link.slotId];
-            steps.push({ slotPath: at, item: link.item, priceRUB: priceOf(link.item) });
+            at = [...at, link.slot.id];
+            steps.push({ slot: link.slot, slotPath: at, item: link.item, priceRUB: priceOf(link.item) });
           }
           const conflict = steps.map((step) => conflictReason(step.item, step.slotPath.at(-1)!, installed, lookup)).find(Boolean) ?? null;
           consider({
@@ -350,6 +355,62 @@ function pickRoute(routes: PartRoute[], category: PartCategory): PartRoute | nul
   const usable = routes.filter((route) => !route.conflict && route.totalPriceRUB !== null);
   const pool = usable.length ? usable : routes.filter((route) => !route.conflict);
   return pool.toSorted((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+/**
+ * Installs a named part in the slot a slotPath gives. A lone slot name ("mod_tactical") often fits
+ * several slots of a build, or one that doesn't take this part, or none until a rail is on; a caller
+ * who knows only the kind of slot can't do better. The part itself then says where it goes: an empty
+ * slot of that name, on the mounts it needs, at the least cost. Anything that would replace a part or
+ * conflict with one stays the caller's decision, so the slot's own error stands.
+ */
+function installNamedPart(
+  root: BuildNode,
+  lookup: PartLookup,
+  slotPath: readonly string[],
+  reference: string,
+  sources: PriceSources,
+  budget: BuildSource["budget"]
+): { root: BuildNode; applied: string } {
+  try {
+    const installed = installPart(root, lookup, slotPath, reference, budget);
+    return {
+      root: installed.root,
+      applied: `Installed ${installed.part.name} in ${installed.label}${installed.replaced ? ` (replacing ${itemName(lookup, installed.replaced.itemId)})` : ""}${installed.conflict ? `. Warning: ${installed.conflict}.` : "."}${installed.note ? ` ${installed.note}` : ""}`,
+    };
+  } catch (error) {
+    if (!(error instanceof InputError) || error instanceof AmbiguousReferenceError || slotPath.length !== 1) throw error;
+    const [slotName] = slotPath;
+    const named = partsForSlotNamed(lookup, slotName, reference, budget);
+    if (!named) throw error;
+    // Asked for again, as when an edit repeats the last one: no second flashlight on the next rail.
+    const placed = named.ambiguous ? undefined : placedParts(root).find(({ node }) => named.matches(lookup.get(node.itemId)));
+    if (placed) return { root, applied: `${itemName(lookup, placed.node.itemId)} is already in ${slotLabel(root, lookup, placed.path)}.` };
+    const routes = findPartRoutes(
+      root,
+      lookup,
+      named.matches,
+      sources,
+      null,
+      (route) => !route.replaces && !route.conflict && route.steps.some((step) => isSlotNamed(step.slot, slotName))
+    );
+    if (!routes.length) throw error;
+    if (named.ambiguous) throw named.ambiguous;
+    const { root: next, applied } = applyRoute(root, lookup, routes[0]);
+    return { root: next, applied: `${applied}${named.note ? ` ${named.note}` : ""}` };
+  }
+}
+
+/** Installs a route's parts, and says what went where and for how much. */
+function applyRoute(root: BuildNode, lookup: PartLookup, route: PartRoute) {
+  const steps = describeRoute(root, lookup, route);
+  const via = steps.slice(0, -1).map((step) => `${step.name} in ${step.slot}`);
+  const replaced = route.replaces ? ` (replacing ${itemName(lookup, route.replaces.itemId)})` : "";
+  const total = route.totalPriceRUB === null ? "; a part in it has no price from the price sources" : ` for ${formatRoubles(route.totalPriceRUB)} in all`;
+  return {
+    root: installRoute(root, lookup, route),
+    applied: `Installed ${route.target.name} in ${steps.at(-1)!.slot}${via.length ? `, on ${via.join(", then ")}` : ""}${replaced}${total}.`,
+  };
 }
 
 /** A route's parts with the slots they go in, labelled as in the build once they're installed. */
@@ -421,7 +482,7 @@ const buildChangeInput = z
     action: z
       .enum(["install", "remove", "fill_required", "set_ammo", "clear_ammo"])
       .describe(
-        "install: put item in slotPath, replacing what is there and keeping attachments that fit; or give slot to fit the best buyable one with its mounts (item picks the part, slotPath the place). remove: empty slotPath. fill_required: fill empty required slots and an empty magazine slot (only under slotPath, if given) with the cheapest parts. set_ammo: load item. clear_ammo: unload."
+        "install: put item in slotPath, replacing what is there and keeping attachments that fit (a lone slot name that is unclear finds an empty one for item, with mounts); or give slot to fit the best buyable one with its mounts (item picks the part, slotPath the place). remove: empty slotPath. fill_required: fill empty required slots and an empty magazine slot (only under slotPath, if given) with the cheapest parts. set_ammo: load item. clear_ammo: unload."
       ),
     slotPath: slotPathSchema.optional(),
     item: itemReference.optional().describe("Part or ammo id or name."),
@@ -1023,20 +1084,13 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
               change.item ? NOT_FOUND : undefined
             );
           }
-          const steps = describeRoute(root, data.lookup, route);
-          root = installRoute(root, data.lookup, route);
-          const via = steps.slice(0, -1).map((step) => `${step.name} in ${step.slot}`);
-          const replaced = route.replaces ? ` (replacing ${itemName(data.lookup, route.replaces.itemId)})` : "";
-          const total = route.totalPriceRUB === null ? "; a part in it has no price from the price sources" : ` for ${formatRoubles(route.totalPriceRUB)} in all`;
-          applied.push(
-            `Installed ${route.target.name} in ${steps.at(-1)!.slot}${via.length ? `, on ${via.join(", then ")}` : ""}${replaced}${total}.`
-          );
-        } else if (change.action === "install") {
-          const installed = installPart(root, data.lookup, change.slotPath!, change.item!, data.budget);
+          const installed = applyRoute(root, data.lookup, route);
           root = installed.root;
-          applied.push(
-            `Installed ${installed.part.name} in ${installed.label}${installed.replaced ? ` (replacing ${itemName(data.lookup, installed.replaced.itemId)})` : ""}${installed.conflict ? `. Warning: ${installed.conflict}.` : "."}${installed.note ? ` ${installed.note}` : ""}`
-          );
+          applied.push(installed.applied);
+        } else if (change.action === "install") {
+          const installed = installNamedPart(root, data.lookup, change.slotPath!, change.item!, priceSources, data.budget);
+          root = installed.root;
+          applied.push(installed.applied);
         } else if (change.action === "remove") {
           const target = resolveSlotPath(root, data.lookup, change.slotPath);
           const path = [...target.parentPath, target.slot.id];
