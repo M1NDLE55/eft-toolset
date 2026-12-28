@@ -3,6 +3,7 @@ import { InputError } from "@/app/lib/input-error";
 import type { QuestList, WikiQuest, WikiQuestPart, WikiQuestSummary } from "@/app/lib/quests/types";
 import { readWikiQuests, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
 import { questNameKey } from "@/app/lib/search/quest-name";
+import { COMMUNITY_GOAL_NOTE } from "@/app/lib/wiki/community-goal";
 import { WIKI_LICENCE, WIKI_NAME } from "@/app/lib/wiki/wiki-url";
 import type { GameMode, ToolContext } from "./context";
 
@@ -68,6 +69,7 @@ export function listedWikiQuest(context: ToolContext, quest: WikiQuestSummary) {
     maps: quest.maps,
     ...(quest.after.length ? { after: quest.after } : {}),
     ...(quest.event ? { event: true } : {}),
+    ...(quest.communityGoal ? { communityGoal: true } : {}),
     url: `${context.origin}/quests/${quest.slug}`,
     wikiLink: quest.wikiLink,
   };
@@ -84,6 +86,7 @@ export function describeWikiQuest(context: ToolContext, gameMode: GameMode, ques
     trader: quest.trader,
     minLevel: null,
     ...(quest.event ? { event: true } : {}),
+    ...(quest.communityGoal ? { communityGoal: COMMUNITY_GOAL_NOTE } : {}),
     gameModes: quest.modes,
     wikiLink: quest.wikiLink,
     maps: quest.maps,

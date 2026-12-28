@@ -1,8 +1,8 @@
 {
   "title": "BattlePass",
   "url": "https://escapefromtarkov.fandom.com/wiki/BattlePass",
-  "revisionId": 372189,
-  "lastEdited": "2026-12-26T21:06:47Z",
+  "revisionId": 373428,
+  "lastEdited": "2026-12-28T00:57:08Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -22,7 +22,22 @@
     {
       "heading": "Season 2: UNTAR Control",
       "level": 2,
-      "text": "The free period for this BattlePass started on December 26, 2026."
+      "text": "The free period for this BattlePass started on December 26, 2026. It contains 50 free levels."
+    },
+    {
+      "heading": "Progression",
+      "level": 3,
+      "text": "To progress through this BattlePass, TerraGroup documentation needs to be found during raids or obtained from daily operational tasks. Each reward requires turning in specific types of documentation to unlock. This type of loot works like quest items, meaning every player can pick it up, even if someone else has already done so. These items can be found while playing as either a PMC or Scav in every game mode.\n\nDocumentation comes in several different types, each tied to specific locations:\n| Name | Locations |\n| Blueprints and technical documentation (Season 2) | Factory, Interchange, The Labyrinth |\n| Financial documents (Season 2) | End of the Line, Customs, Interchange, Streets of Tarkov |\n| Medical documents (Season 2) | Ground Zero, Icebreaker, The Lab, The Labyrinth |\n| PMC personnel files (Season 2) | Icebreaker, Lighthouse, Reserve |\n| Project documentation (Season 2) | Customs, Factory, Reserve |\n| Technical documentation (Season 2) | End of the Line, Lighthouse, Shoreline, Woods |\n| Test documentation (Season 2) | Icebreaker, Shoreline, Woods |\n| User documentation (Season 2) | End of the Line, Ground Zero, Streets of Tarkov, The Lab |\n\nThere are also Classified documents which can be bought in the Expansion Hub and used in place of any other documentation type.\n\nIt is also possible to exchange any 5 documentation for 1 documentation of choice."
+    },
+    {
+      "heading": "Limits",
+      "level": 3,
+      "text": "Up to 25 documents can be found each day before they reset. You can locate the amount of documents still available to collect on the BattlePass screen under the documents section on the right hand side. If you collect 10 documents in the PvE game mode and then switch to the seasonal game mode, you may only collect 15 documents until you reach your limit for the day. Documents obtained from daily operational tasks do not contribute to the limits.\n\nThe daily limits are:\n- Seasonal game mode: 25 documents\n- PvP game mode: 10 documents\n- PvE game mode: 10 documents"
+    },
+    {
+      "heading": "Rewards",
+      "level": 3,
+      "text": "A total of 499 pieces of documentation are required to claim every reward. However, the specific types needed for each reward differ between players. All but one reward on a page must be claimed before it is possible to claim anything on the next page.\n\n| Level | Icon | Name | Type | Price |\n| 1; Page 1 | Dogtag | New UN dogtag | Dogtag | 1 |\n| 2 | TarCoin | TarCoin ×50 | Currency | 1 |\n| 3 | United Nations poster | United Nations poster | Poster | 1 |\n| 4 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 1 |\n| 5 | | UNTAR Ceiling | Hideout customization | 1 |\n| 6; Page 2 | Canadian Upper | Canadian Upper | Tactical clothing | 9 |\n| 7 | | \"Enemy\" hunting target | Hideout customization | 5 |\n| 8 | Three Out of the Box poster | Three Out of the Box poster | Poster | 5 |\n| 9 | TarCoin | TarCoin ×50 | Currency | 4 |\n| 10 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 4 |\n| 11; Page 3 | | UNTAR Floor | Hideout customization | 10 |\n| 12 | Canadian Lower | Canadian Lower | Tactical clothing | 7 |\n| 13 | | Absolutely Not a Mask | Mannequin pose | 5 |\n| 14 | TarCoin | TarCoin ×50 | Currency | 5 |\n| 15; Page 4 | Wildsteer Wing-Tactic GIGN knife | Wildsteer Wing-Tactic GIGN knife | Melee weapon | 10 |\n| 16 | Dogtag | Old UN dogtag | Dogtag | 7 |\n| 17 | Povodyr poster | Povodyr poster | Poster | 7 |\n| 18 | TarCoin | TarCoin ×50 | Currency | 6 |\n| 19 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 5 |\n| 20; Page 5 | Veteran Upper | Veteran Upper | Tactical clothing | 15 |\n| 21 | | \"Heart\" hunting target | Hideout customization | 12 |\n| 22 | TarCoin | TarCoin ×50 | Currency | 11 |\n| 23 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 5 |\n| 24 | BEAR poster | BEAR poster | Poster | 5 |\n| 25; Page 6 | | Serpent | PMC Face | 15 |\n| 26 | TarCoin | TarCoin ×50 | Currency | 13 |\n| 27 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 10 |\n| 28 | GIAT FAMAS G2 5.56x45 assault rifle | GIAT FAMAS G2 5.56x45 assault rifle | Trade offer | 11 |\n| 29; Page 7 | Dogtag | Metal UN dogtag | Dogtag | 13 |\n| 30 | Veteran Lower | Veteran Lower | Tactical clothing | 16 |\n| 31 | TarCoin | TarCoin ×50 | Currency | 6 |\n| 32 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 6 |\n| 33 | Serpent poster | Serpent poster | Poster | 6 |\n| 34; Page 8 | | UNTAR Operation | Main menu background | 18 |\n| 35 | Service of Peace Bas-relief | Service of Peace Bas-relief | Poster | 5 |\n| 36 | | \"Defender\" hunting target | Hideout customization | 12 |\n| 37 | TarCoin | TarCoin ×50 | Currency | 9 |\n| 38 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 6 |\n| 39; Page 9 | | Showcase | Mannequin pose | 7 |\n| 40 | Ferro Concepts FCPC V5 Plate Carrier (Black) | Ferro Concepts FCPC V5 Plate Carrier (Black) | Trade offer | 7 |\n| 41 | | UNTAR Walls | Hideout customization | 20 |\n| 42 | TarCoin | TarCoin ×50 | Currency | 20 |\n| 43 | UNTAR gear crate | UNTAR gear crate | Reward loot container | 13 |\n| 44; Page 10 | | antiUNTAR Walls | Hideout customization | 19 |\n| 45 | | Ponomarev | PMC Face | 21 |\n| 46 | Dogtag | UNTAR dogtag | Dogtag | 16 |\n| 47 | TarCoin | TarCoin ×100 | Currency | 11 |\n| 48; Page 11 | HK G3 SEF 7.62x51 battle rifle | HK G3 SEF 7.62x51 battle rifle | Trade offer | 23 |\n| 49 | | Serpent (Eyepatch) | PMC Face | 29 |\n| 50 | | Ponomarev (After Battle) | PMC Face | 25 |"
     },
     {
       "heading": "Season 1: KORD BREACH",
@@ -37,7 +52,7 @@
     {
       "heading": "Limits",
       "level": 3,
-      "text": "Up to 40 documents can be found each day before they reset. You can locate the amount of documents still available to collect on the BattlePass screen under the documents section on the right hand side. If you collect 15 documents in the PvE game mode and then switch to the seasonal game mode, you may only collect 25 documents until you reach your limit for the day. Documents obtained from daily operational tasks do not contribute to the limits.\n\nThe daily limits are:\n- Seasonal game mode: 40 documents\n- PvP game mode: 25 documents\n- PvE game mode: 15 documents"
+      "text": "Up to 15 documents can be found each day before they reset. You can locate the amount of documents still available to collect on the BattlePass screen under the documents section on the right hand side. If you collect 8 documents in the PvE game mode and then switch to the seasonal game mode, you may only collect 7 documents until you reach your limit for the day. Documents obtained from daily operational tasks do not contribute to the limits.\n\nThe daily limits are:\n- Seasonal game mode: 15 documents\n- PvP game mode: 15 documents\n- PvE game mode: 15 documents"
     },
     {
       "heading": "Rewards",

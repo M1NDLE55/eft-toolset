@@ -1,8 +1,8 @@
 {
   "title": "Peacekeeping Mission",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peacekeeping_Mission",
-  "revisionId": 372513,
-  "lastEdited": "2026-12-27T03:29:33Z",
+  "revisionId": 373387,
+  "lastEdited": "2026-12-27T23:46:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -40,12 +40,12 @@
     {
       "heading": "Initial Equipment",
       "level": 2,
-      "text": "| Icon | Item name | Amount | Notes |\n| UNTAR helmet | UNTAR helmet | 1 | Needs to be worn while making kills |\n| MF-UNTAR body armor | MF-UNTAR body armor | 1 | Needs to be worn while making kills |\n| Colt M4A1 5.56x45 assault rifle | Colt M4A1 5.56x45 assault rifle | 1 | |\n| AR-15 5.56x45 Magpul PMAG 30 GEN M3 STANAG 30-round magazine | AR-15 5.56x45 Magpul PMAG 30 GEN M3 STANAG 30-round magazine (Black) | 3 | |"
+      "text": "| Icon | Item name | Amount |\n| USGI PASGT helmet (UNTAR) | USGI PASGT helmet (UNTAR) | 1 |\n| MF-UNTAR body armor | MF-UNTAR body armor | 1 |\n| Colt M4A1 5.56x45 assault rifle | Colt M4A1 5.56x45 assault rifle | 1 |\n| AR-15 5.56x45 Magpul PMAG 30 GEN M3 STANAG 30-round magazine | AR-15 5.56x45 Magpul PMAG 30 GEN M3 STANAG 30-round magazine (Black) | 3 |"
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid | Notes |\n| UNTAR helmet | UNTAR helmet | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| MF-UNTAR body armor | MF-UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| link=IWEAPONS UNTAR body armor | IWEAPONS UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n\nThe specified UNTAR helmet and armor need to be worn while making the Scav kills with any of the following weapons:\n- Colt M16A1 5.56x45 assault rifle\n- Colt M16A2 5.56x45 assault rifle\n- Colt M4A1 5.56x45 assault rifle\n- FN SCAR-L 5.56x45 assault rifle\n- HK 416A5 5.56x45 assault rifle\n- HK G36 5.56x45 assault rifle\n- Howa Type 20 5.56x45 assault rifle\n- Lone Star TX-15 DML 5.56x45 carbine\n- Radian Weapons Model 1 FA 5.56x45 assault rifle\n- Steyr AUG A1 5.56x45 assault rifle\n- Steyr AUG A3 5.56x45 assault rifle"
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| USGI PASGT helmet (UNTAR) | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| Ops-Core FAST XP High Cut helmet (UNTAR) | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| MF-UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n| IWEAPONS UNTAR body armor | As many as needed | Required | N/A | Worn by the player while eliminating Scavs |\n\nThe specified UNTAR equipment must be worn while making the Scav kills with any of the following weapons:\n- Colt M16A1 5.56x45 assault rifle\n- Colt M16A2 5.56x45 assault rifle\n- Colt M4A1 5.56x45 assault rifle\n- Desert Tech MDR 5.56x45 assault rifle\n- FN SCAR-L 5.56x45 assault rifle\n- FN SCAR-L 5.56x45 assault rifle (FDE)\n- GIAT FAMAS G2 5.56x45 assault rifle\n- HK 416A5 5.56x45 assault rifle\n- HK 416A5 5.56x45 assault rifle (RAL 8000)\n- HK G36 5.56x45 assault rifle\n- Howa Type 20 5.56x45 assault rifle\n- Lone Star TX-15 DML 5.56x45 carbine\n- Radian Weapons Model 1 FA 5.56x45 assault rifle\n- Steyr AUG A1 5.56x45 assault rifle\n- Steyr AUG A3 5.56x45 assault rifle\n- Steyr AUG A3 5.56x45 assault rifle (Black)"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "title": "Pack of Vita juice",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pack_of_Vita_juice",
-  "revisionId": 265364,
-  "lastEdited": "2024-01-14T07:26:16Z",
+  "revisionId": 373493,
+  "lastEdited": "2026-12-28T07:01:31Z",
   "kind": "item",
   "categories": [
     "Drinks"
@@ -13,6 +13,7 @@
     "weight": "1 kg",
     "grid": "1x2",
     "price": "₽400",
+    "trader": "Therapist LL1",
     "effect": "Energy: +8, Hydration: +28",
     "use time": "4s",
     "node": "57513fcc24597720a31c09a6",

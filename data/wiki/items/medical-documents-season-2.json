@@ -1,0 +1,50 @@
+{
+  "title": "Medical documents (Season 2)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Medical_documents_(Season_2)",
+  "revisionId": 373361,
+  "lastEdited": "2026-12-27T23:19:10Z",
+  "kind": "item",
+  "categories": [
+    "Season 2 BattlePass documents"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "BattlePass documents",
+    "weight": "0.26 kg",
+    "grid": "1x2",
+    "node": "6aede7f95a386fe500765966",
+    "ID": "Item_barter_info_medicine_season2"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used to unlock rewards from BattlePass Season 2."
+    },
+    {
+      "heading": "Icebreaker",
+      "level": 3,
+      "text": "See our Icebreaker map."
+    },
+    {
+      "heading": "The Lab",
+      "level": 3,
+      "text": "See our The Lab map."
+    },
+    {
+      "heading": "Ground Zero",
+      "level": 3,
+      "text": "See our Ground Zero map."
+    },
+    {
+      "heading": "The Labyrinth",
+      "level": 3,
+      "text": "See our Labyrinth map."
+    }
+  ]
+}

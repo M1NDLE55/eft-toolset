@@ -1,8 +1,8 @@
 {
   "title": "End of the Line",
   "url": "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
-  "revisionId": 372714,
-  "lastEdited": "2026-12-27T14:17:48Z",
+  "revisionId": 373456,
+  "lastEdited": "2026-12-28T02:05:03Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -30,7 +30,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- This location can initially only be entered through transiting from Woods after unlocking it in the quest The Guiding Hand - Invitation. The transits are located at the bunker doors on the mountain.\n- Direct access from the location selection requires a Tunnel map, which is only found on the location."
+      "text": "- This location can initially only be entered through transiting from Woods after unlocking it in the quest The Guiding Hand - In Beast's Skin. Only one person amongst a lobby-made group needs to have the transit unlocked to activate it for all members of the group.\n\n- Direct access from the location selection screen is unlocked upon completing the quest Junction Station, and requires a Tunnel map."
     },
     {
       "heading": "Features",
@@ -55,7 +55,12 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": ""
+      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Flooded Basement | PMC | yes | no | Sink the water level inside the train station control room.; No backpack equipped. | Located at the bottom of a staircase inside a small tunnel that can be accessed from one of the truck logistic area corners. |\n| Povodyr's pass | PMC | yes | no | /Povodyr's map; Povodyr's map | Located at the top of the middle staircase at the ladder. |"
+    },
+    {
+      "heading": "Transits",
+      "level": 2,
+      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Transit to Woods | All | yes | no | Only available 1 min after raid start | At the top floor of the facility |"
     },
     {
       "heading": "Maps",

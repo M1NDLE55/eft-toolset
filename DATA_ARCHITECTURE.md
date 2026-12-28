@@ -322,7 +322,11 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
   Seasonal PVP; any other is in every mode.
 - tarkov.dev's version wins: a quest is dropped once a task in that mode links its wiki page or has
   its name (`isSameQuest`), and its page redirects if tarkov.dev's slug differs. Its title can then
-  be removed from the list.
+  be removed from the list. When the wiki renames a page, its old title goes in the entry's `formerly`
+  and the old address redirects.
+- A page in the wiki's "Community Goal Quests" category has one target for all players
+  (`src/app/lib/wiki/community-goal.ts`). Its page, its list row, `get_quest` and `get_wiki_page` say
+  so, and its guide marks the shared amounts as everyone's.
 - `/quests` lists them above the others, narrowed by text, trader and map; a filter the wiki can't
   answer (level, Kappa, Lightkeeper, found in raid, status) hides them. `/quests/<slug>` renders
   `wiki-quest-page.tsx`, without wiki images.

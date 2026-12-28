@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
+import { COMMUNITY_GOAL_NOTE, isCommunityGoal } from "@/app/lib/wiki/community-goal";
 import {
   findLeftOutPage,
   findWikiPage,
@@ -110,7 +111,7 @@ export function registerWikiTools(server: McpServer, context: ToolContext) {
 
       const all = pageSections(wiki.page);
       const whole = all.reduce((total, section) => total + section.text.length, 0) <= WHOLE_PAGE_CHARS;
-      const notes: string[] = [];
+      const notes: string[] = isCommunityGoal(wiki.page) ? [COMMUNITY_GOAL_NOTE] : [];
       let wanted = sections ?? (fragment ? [fragment] : undefined);
       let inline: { heading: string; text: string } | null = null;
       if (!wanted && wiki.redirectedFrom) {

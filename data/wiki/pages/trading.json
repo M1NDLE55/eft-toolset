@@ -1,8 +1,8 @@
 {
   "title": "Trading",
   "url": "https://escapefromtarkov.fandom.com/wiki/Trading",
-  "revisionId": 371836,
-  "lastEdited": "2026-12-26T12:11:49Z",
+  "revisionId": 373169,
+  "lastEdited": "2026-12-27T20:14:48Z",
   "kind": "trader",
   "categories": [
     "Characters",
@@ -33,7 +33,7 @@
     {
       "heading": "Bartering",
       "level": 2,
-      "text": "All traders in Escape from Tarkov (with the exception of Fence) offer items for Barter as opposed to buying the items with money alone.\nThese trades often allow the player to obtain higher level gear at lower loyalty levels, or to trade a number of cheap items for a more valuable item to be used or sold at a profit.\nMost of these valuable trades are heavily limited per trader reset, so be sure to check in after reset for your favorite trades!\n\nEach available trade is listed on the individual items pages involved and all available trades are summarized on the barter trades page.\nan example trade in Tarkov would be:\n\n| Bars A-2607 95Kh18 knife x2; Bars A-2607 95Kh18 knife; +; ER FULCRUM BAYONET x1; ER FULCRUM BAYONET | → | Peacekeeper; Peacekeeper LL1 | → | HK MP5 9x19 submachine gun (Navy 3 Round Burst); HK MP5 9x19 submachine gun (Navy 3 Round Burst) |\n\nThis trade is with Peacekeeper at LL1. You may exchange 2 of your Bars A-2607 95Kh18 knives and 1 ER FULCRUM BAYONET for 1 MP5"
+      "text": "All traders in Escape from Tarkov (with the exception of Fence) offer items for Barter as opposed to buying the items with money alone.\nThese trades often allow the player to obtain higher level gear at lower loyalty levels, or to trade a number of cheap items for a more valuable item to be used or sold at a profit.\n\nEach available trade is listed on the individual items pages involved and all available trades are summarized on the barter trades page."
     },
     {
       "heading": "Flea Market",

@@ -1,17 +1,17 @@
 {
   "title": "Ops-Core FAST XP High Cut helmet (Urban Tan)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ops-Core_FAST_XP_High_Cut_helmet_(Urban_Tan)",
-  "revisionId": 372330,
-  "lastEdited": "2026-12-26T23:24:26Z",
+  "revisionId": 373407,
+  "lastEdited": "2026-12-28T00:12:28Z",
   "kind": "item",
   "categories": [
     "Headwear"
   ],
   "redirects": [],
   "infobox": {
-    "weight": "0.9 kg",
     "type": "Helmet",
     "slot": "Headwear",
+    "weight": "1.275 kg",
     "grid": "2x2",
     "trader": "Peacekeeper LL4 after completing his task Samples",
     "material": "Combined materials",

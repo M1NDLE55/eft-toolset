@@ -1,6 +1,7 @@
 import type { GameMode } from "@/components/game-mode/mode";
 import { GAME_MODES } from "@/components/game-mode/mode";
 import { questNameKey } from "@/app/lib/search/quest-name";
+import { isCommunityGoal } from "@/app/lib/wiki/community-goal";
 import { findWikiPage, parseWikiLink, wikiSnapshotDate, type WikiPageRecord } from "@/app/lib/wiki/snapshot";
 import type { WikiSection } from "@/app/lib/wiki/wikitext";
 import { MAP_NAMES } from "./display";
@@ -9,15 +10,18 @@ import type { WikiQuest, WikiQuestPart, WikiQuestRewards } from "./types";
 /**
  * Quests in the game that tarkov.dev doesn't have yet, by wiki page title, each line in play order. They're read
  * from the wiki snapshot, and one gives way by itself once tarkov.dev has the quest (see `isSameQuest`), so a title
- * can stay here until someone tidies up. A title without a quest page in the snapshot is skipped.
+ * can stay here until someone tidies up. A title without a quest page in the snapshot is skipped. When the wiki
+ * renames a page, its old title goes in `formerly`, so the old address redirects.
  */
-const WIKI_QUESTS: { title: string; event?: true }[] = [
+const WIKI_QUESTS: { title: string; formerly?: string; event?: true }[] = [
   // Season 2 (patch 1.4.0.0, December 2026).
   { title: "Peace Begins with Me" },
   { title: "Lay the Cable" },
   { title: "Rerouting..." },
   { title: "Decapitate the Hydra" },
-  { title: "UNTAR Control: In and Out" },
+  { title: "Full Disclosure" },
+  { title: "In and Out (UNTAR Control)", formerly: "UNTAR Control: In and Out" },
+  { title: "Reshaping the Market" },
   { title: "The Guiding Hand - Failed Retreat" },
   { title: "The Guiding Hand - Trails" },
   { title: "The Guiding Hand - In Beast's Skin" },
@@ -107,7 +111,7 @@ export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event 
   const unknown: WikiQuestPart[] = [];
   if (maps.length === 0) unknown.push("map");
   if (objectives.length === 0) unknown.push("objectives");
-  if (rewards.length === 0 || hasUnknown(text("rewards"))) unknown.push("rewards");
+  if (rewards.length === 0 || hasUnknown(knownText(text("rewards")))) unknown.push("rewards");
   if (!guide.trim() || guide.split("\n").some(isPlaceholder)) unknown.push("guide");
   return {
     name: page.title,
@@ -118,6 +122,7 @@ export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event 
     after: entries(page.infobox.previous),
     modes: SEASONAL_ONLY.test(requirements) ? ["pvp-season"] : [...GAME_MODES],
     event,
+    ...(isCommunityGoal(page) ? { communityGoal: true } : {}),
     lastEdited: page.lastEdited,
     snapshotDate,
     loyaltyLevel: Number.isInteger(loyalty) && loyalty > 0 ? loyalty : null,
@@ -137,9 +142,11 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
   try {
     const snapshotDate = await wikiSnapshotDate();
     if (loaded?.snapshotDate === snapshotDate) return loaded.quests;
-    const pages = await Promise.all(WIKI_QUESTS.map(async ({ title, event }) => ({ found: await findWikiPage(title), title, event })));
-    const quests = pages.flatMap(({ found, title, event }) =>
-      found?.page.kind === "quest" && found.page.title === title ? [wikiQuestFrom(found.page, snapshotDate, event)] : []
+    const pages = await Promise.all(WIKI_QUESTS.map(async (entry) => ({ ...entry, found: await findWikiPage(entry.title) })));
+    const quests = pages.flatMap(({ found, title, formerly, event }) =>
+      found?.page.kind === "quest" && found.page.title === title
+        ? [{ ...wikiQuestFrom(found.page, snapshotDate, event), ...(formerly ? { formerSlug: questSlug(formerly) } : {}) }]
+        : []
     );
     loaded = { snapshotDate, quests };
     return quests;
@@ -150,7 +157,8 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
 }
 
 /** The wiki tells pages apart with a bracket ("Christmas Dinner (2026)") that the game's name doesn't have. */
-const plainName = (title: string) => questNameKey(title.replace(/\s*\([^)]*\)$/, ""));
+export const withoutBracket = (title: string) => title.replace(/\s*\([^)]*\)$/, "");
+const plainName = (title: string) => questNameKey(withoutBracket(title));
 
 /** Whether a tarkov.dev task is the wiki's quest: it links the quest's page, or has its name. */
 export function isSameQuest(quest: Pick<WikiQuest, "name">, task: { name: string; wikiLink?: string | null }) {

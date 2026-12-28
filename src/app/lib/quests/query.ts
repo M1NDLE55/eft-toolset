@@ -123,7 +123,8 @@ function isWikiQuest(value: unknown): boolean {
     list(quest.maps, isText) &&
     list(quest.after, isText) &&
     list(quest.modes, isGameMode) &&
-    typeof quest.event === "boolean"
+    typeof quest.event === "boolean" &&
+    (quest.communityGoal === undefined || quest.communityGoal === true)
   );
 }
 

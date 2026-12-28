@@ -1,0 +1,52 @@
+{
+  "title": "Reshaping the Market",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Reshaping_the_Market",
+  "revisionId": 373519,
+  "lastEdited": "2026-12-28T09:41:37Z",
+  "kind": "quest",
+  "categories": [
+    "Community Goal Quests",
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Reshaping the Market is a community goal Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You surely understand that UNTAR's mission in Tarkov and keeping its checkpoints combat-ready require considerable logistical resources. We've taken control of Ragman's trading network and the transport used to operate it. The market is dead at the moment, but I know many mercenaries rely on it. In all honesty, we have no objection to the free movement of goods within the blockade perimeter ourselves. The first thing we need to get the market back up and running is fuel. A lot of it. If you want access to the market, bring me whatever you can find. You're not the only one working on this task, so we hope trade will soon be available again. But this time, the proceeds won't just disappear into that Armenian's accounts...\nFlea Market will remain unavailable even after completing the task if you have selected the No Flea Market seasonal modifier.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Hand over the item: Expeditionary fuel tank (100% resource)\n- Hand over the item: Metal fuel tank (100% resource)"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- Unlocks the Flea market for everyone playing the Seasonal mode\n- Unlocks achievement Peace Market\n\"???\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Expeditionary fuel tank | 1 000 000 | Handover item | No |\n| Metal fuel tank | 1 000 000 | Handover item | No |"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "This is a community goal quest. The current progress can be found here."
+    }
+  ]
+}

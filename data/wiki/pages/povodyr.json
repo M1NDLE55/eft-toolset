@@ -1,8 +1,8 @@
 {
   "title": "Povodyr",
   "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr",
-  "revisionId": 371800,
-  "lastEdited": "2026-12-26T10:50:50Z",
+  "revisionId": 373462,
+  "lastEdited": "2026-12-28T02:34:37Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -27,7 +27,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": ""
+      "text": "- Povodyr and his followers have different health values than PMCs and Scavs.\n\nPovodyr:\n| Stats |\n| Head: 120; Thorax: 225; Stomach: 165; Arms: 120 each; Legs: 120 each; Total: 990 |\n\nFollower:\n| Stats |\n| Head: 45; Thorax: 130; Stomach: 110; Arms: 90 each; Legs: 100 each; Total: 665 |\n\n- Instead of the typical 4 single slot pockets, he has 5 triple slot pockets, bringing their total space to 15 slots."
     },
     {
       "heading": "Quests",
@@ -42,7 +42,7 @@
     {
       "heading": "Behavior",
       "level": 2,
-      "text": "The Followers fight cautiously from cover, while Povodyr himself moves stealthily through the living quarters."
+      "text": "The followers fight cautiously from cover, while Povodyr himself moves stealthily through the living quarters."
     },
     {
       "heading": "Followers",

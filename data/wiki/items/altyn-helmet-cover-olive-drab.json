@@ -1,8 +1,8 @@
 {
   "title": "Altyn helmet cover (Olive Drab)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Altyn_helmet_cover_(Olive_Drab)",
-  "revisionId": 372266,
-  "lastEdited": "2026-12-26T23:00:06Z",
+  "revisionId": 373075,
+  "lastEdited": "2026-12-27T19:35:24Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -12,6 +12,7 @@
     "type": "Vanity helmet mod",
     "weight": "0.07 kg",
     "grid": "1x1",
+    "trader": "Ragman LL3",
     "node": "6a82dcf00e3db08b8b0af104",
     "ID": "item_equipment_helme_altyn_style_cover_od_bp_04"
   },

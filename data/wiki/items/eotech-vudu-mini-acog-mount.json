@@ -1,0 +1,20 @@
+{
+  "title": "EOTech Vudu Mini-ACOG mount",
+  "url": "https://escapefromtarkov.fandom.com/wiki/EOTech_Vudu_Mini-ACOG_mount",
+  "revisionId": 372968,
+  "lastEdited": "2026-12-27T18:52:10Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.05 kg",
+    "grid": "1x1",
+    "ergonomics": "-1",
+    "node": "6b168e58450fe2a5f4060098",
+    "ID": "mount_all_eotech_mini_acog_mount"
+  },
+  "sections": []
+}

@@ -10,6 +10,7 @@ import { WikiCredit, WikiSections } from "@/app/components/wiki/wiki-text";
 import type { WikiQuest } from "@/app/lib/quests/types";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { QUEST_HUB_NAME } from "@/app/lib/seo/quests";
+import { COMMUNITY_GOAL_NOTE } from "@/app/lib/wiki/community-goal";
 import type { WikiPageSection } from "@/app/lib/wiki/page-sections";
 import { MODE_LABEL, type GameMode } from "@/components/game-mode/mode";
 import { ServerQuestModeNote } from "@/components/game-mode/server-mode-note";
@@ -21,7 +22,7 @@ export interface WikiQuestPageData {
   wikiQuest: WikiQuest;
   guide: WikiPageSection[];
   dialogue: WikiPageSection[];
-  /** The other wiki quests' page slugs by name, to link the ones before and after. */
+  /** The other wiki quests' page slugs by name, with and without its bracket, to link the ones before and after. */
   slugs: Record<string, string>;
   metadata: Metadata;
 }
@@ -131,6 +132,7 @@ export function WikiQuestPage({ data }: { data: WikiQuestPageData }) {
       />
 
       <Section id="objectives" title="Objectives">
+        {quest.communityGoal && <p className={`${panel} px-3 py-2 text-sm text-ink`}>{COMMUNITY_GOAL_NOTE}</p>}
         {quest.objectives.length > 0 ? (
           <ol className={`${panel} divide-y divide-raised-2`}>
             {quest.objectives.map((objective, index) => (

@@ -1,0 +1,45 @@
+{
+  "title": "Briefcase with documents (Season 2)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Briefcase_with_documents_(Season_2)",
+  "revisionId": 373378,
+  "lastEdited": "2026-12-27T23:25:29Z",
+  "kind": "container",
+  "categories": [
+    "Loot Containers"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Pickupable Loot Container",
+    "weight": "2 kg",
+    "grid": "2x2",
+    "node": "6aede7fbb7967b4f540fd89d",
+    "ID": "item_container_briefcase_season2"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Briefcase with documents (Season 2) (Briefcase S2) is a pickupable Loot Container in Escape from Tarkov."
+    },
+    {
+      "heading": "Description",
+      "level": 2,
+      "text": "An unremarkable, inexpensive briefcase containing documents clearly never meant for anyone else's eyes. It seems one TerraGroup employee decided to hide important papers in the most obvious place possible – where no one would ever think to look."
+    },
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Can only be opened outside of a raid\n- Cannot be listed for sale on the flea market\n- Destroyed after unpacking (Right-click \"unpack\")"
+    },
+    {
+      "heading": "Quest rewards",
+      "level": 2,
+      "text": "- 1 can be obtained as a quest reward from Rerouting..."
+    },
+    {
+      "heading": "Loot Table",
+      "level": 2,
+      "text": "Each briefcase contains 3 random ."
+    }
+  ]
+}

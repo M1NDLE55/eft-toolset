@@ -1,0 +1,20 @@
+{
+  "title": "Aimpoint Micro LRP QD mount",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Aimpoint_Micro_LRP_QD_mount",
+  "revisionId": 372941,
+  "lastEdited": "2026-12-27T18:41:14Z",
+  "kind": "weapon",
+  "categories": [
+    "Mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Mount",
+    "weight": "0.05 kg",
+    "grid": "1x1",
+    "ergonomics": "+1",
+    "node": "6b168e0a5358b04f6e0bd0f9",
+    "ID": "mount_all_aimpoint_micro_lrp_qd_mount"
+  },
+  "sections": []
+}

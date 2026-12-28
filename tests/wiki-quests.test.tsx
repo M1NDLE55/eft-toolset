@@ -9,11 +9,12 @@ import type { ToolContext } from "@/app/lib/mcp/context";
 import { filterWikiQuests } from "@/app/lib/quests/filters";
 import { isQuestList } from "@/app/lib/quests/query";
 import { isSameQuest, knownText, readWikiQuests, wikiQuestFrom } from "@/app/lib/quests/wiki-quests";
+import { markSharedAmounts } from "@/app/lib/wiki/community-goal";
 import type { WikiPageRecord } from "@/app/lib/wiki/snapshot";
 import { loadQuestPage } from "@/app/quests/quests.server";
 import { WikiQuestPage } from "@/app/quests/wiki-quest-page";
 import { GameModeProvider } from "@/components/game-mode/context";
-import { setupMcp } from "./helpers/mcp";
+import { agent, setupMcp } from "./helpers/mcp";
 import { createQuestFixtures } from "./fixtures/tarkov";
 
 vi.mock("@/app/gun-builder/gunsmith/load", () => ({ loadGunsmithTasks: async () => [] }));
@@ -70,6 +71,51 @@ describe("reading a quest from its wiki page", () => {
   });
 });
 
+describe("a community goal", () => {
+  it("marks only the shared targets of an item table as everyone's", () => {
+    const table = "| Item name | Amount | Requirement |\n| Metal fuel tank | 1 000 000 | Handover item |\n| BEAR Buddy plush toy | 1 | Handover item |";
+    expect(markSharedAmounts(table)).toBe(table.replace("1 000 000", "1 000 000 from all players together"));
+    expect(markSharedAmounts("| Name | Price |\n| Fuel | 50 000 |")).toBe("| Name | Price |\n| Fuel | 50 000 |");
+  });
+
+  it("is told by the wiki's category, and a quoted placeholder after the rewards doesn't make them unknown", () => {
+    const page = { ...wikiPage([["Rewards", 2, '- Unlocks the Flea market\n"???"']]), categories: ["Quests", "Community Goal Quests"] };
+    const quest = wikiQuestFrom(page, "2026-12-28T00:00:00Z");
+    expect(quest.communityGoal).toBe(true);
+    expect(quest.unknown).not.toContain("rewards");
+    expect(wikiQuestFrom(wikiPage([]), "2026-12-28T00:00:00Z")).not.toHaveProperty("communityGoal");
+  });
+
+  it("reads as a shared target on its page, in the list and in the quest and wiki tools", async () => {
+    setupMcp(createQuestFixtures());
+    const name = "Reshaping the Market";
+    expect((await getQuestList("regular")).wikiQuests?.map((quest) => quest.name)).not.toContain(name);
+    const list = await getQuestList("pvp-season");
+    expect(isQuestList(list)).toBe(true);
+    const listed = list.wikiQuests!.filter((quest) => quest.name === name);
+    expect(listed).toMatchObject([{ trader: "Peacekeeper", modes: ["pvp-season"], communityGoal: true }]);
+    expect(renderToStaticMarkup(<WikiQuestRows quests={listed} />)).toContain("Community goal");
+
+    const data = await loadQuestPage("pvp-season", "reshaping-the-market");
+    if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+    const html = renderToStaticMarkup(
+      <GameModeProvider>
+        <WikiQuestPage data={data} />
+      </GameModeProvider>
+    );
+    expect(html).toContain("all players work towards one shared target");
+    expect(html.match(/1 000 000/g)).toHaveLength(2);
+    expect(html.match(/1 000 000 from all players together/g)).toHaveLength(2);
+
+    const { call } = await agent();
+    const found = await call<{ neededItems: unknown[]; communityGoal: string }>("get_quest", { quest: name, gameMode: "pvp-season" });
+    expect(found.neededItems).toEqual([]);
+    expect(found.communityGoal).toContain("one shared target");
+    expect(JSON.stringify(found)).not.toMatch(/1[ ,.]?000[ ,.]?000/);
+    expect((await call<{ note: string }>("get_wiki_page", { page: name, sections: ["Guide"] })).note).toContain("one shared target");
+  });
+});
+
 describe("wiki quests beside tarkov.dev's", () => {
   const context: ToolContext = { origin: "http://localhost", signal: new AbortController().signal, requestId: "test" };
   const read = <T,>(work: () => Promise<T>) => work();
@@ -100,13 +146,20 @@ describe("wiki quests beside tarkov.dev's", () => {
     await expect(loadQuestPage("regular", trails.slug)).rejects.toMatchObject({ options: { href: `/quests/${slug}` } });
   });
 
+  it("redirects a renamed page's old address, and links quests named without their bracket", async () => {
+    await expect(loadQuestPage("pvp-season", "untar-control-in-and-out")).rejects.toMatchObject({ options: { href: "/quests/in-and-out-untar-control" } });
+    const data = await loadQuestPage("pvp-season", "rerouting");
+    if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+    expect(data.wikiQuest.leadsTo.map((name) => data.slugs[name])).toEqual(["decapitate-the-hydra", "in-and-out-untar-control"]);
+  });
+
   it("narrows by text, trader and map, and hides under filters the wiki can't answer", async () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
     expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "Junction Station"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station"]);
-    expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["UNTAR Control: In and Out"]);
+    expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (UNTAR Control)"]);
     expect(names({ kappa: true })).toEqual([]);
     expect(names({ states: ["available"] })).toEqual([]);
   });

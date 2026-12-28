@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - Invitation",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Invitation",
-  "revisionId": 372463,
-  "lastEdited": "2026-12-27T01:58:47Z",
+  "revisionId": 373450,
+  "lastEdited": "2026-12-28T01:50:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -63,9 +63,9 @@
   ],
   "images": [
     {
-      "file": "Hindsight_Bunker_Entrance.png",
-      "hashPath": "6/61",
-      "caption": "Inside the scav bunker near the village",
+      "file": "Hindsight_Bunker_Map.png",
+      "hashPath": "3/34",
+      "caption": "Entrance to bunker transit marked on map",
       "section": "Guide",
       "subsection": "Use the transit from Woods to End of the Line"
     }

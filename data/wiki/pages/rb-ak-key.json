@@ -1,8 +1,8 @@
 {
   "title": "RB-AK key",
   "url": "https://escapefromtarkov.fandom.com/wiki/RB-AK_key",
-  "revisionId": 315830,
-  "lastEdited": "2025-07-16T00:07:38Z",
+  "revisionId": 373112,
+  "lastEdited": "2026-12-27T19:51:09Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -62,7 +62,7 @@
     {
       "heading": "Trading",
       "level": 2,
-      "text": "| Canister with purified water x2; Canister with purified water; +; Water filter x2; Water filter | → | Therapist; Therapist LL3 | → | RB-AK key; RB-AK key |"
+      "text": "| Canister with purified water x2; Canister with purified water; +; Medical bloodset x4; Medical bloodset | → | Therapist; Therapist LL3 | → | RB-AK key; RB-AK key |"
     }
   ]
 }

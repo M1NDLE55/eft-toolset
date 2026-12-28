@@ -1,0 +1,20 @@
+{
+  "title": "MP9 Haga Defense 1913 stock adapter",
+  "url": "https://escapefromtarkov.fandom.com/wiki/MP9_Haga_Defense_1913_stock_adapter",
+  "revisionId": 373031,
+  "lastEdited": "2026-12-27T19:18:30Z",
+  "kind": "weapon",
+  "categories": [
+    "Stocks & chassis"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Stock",
+    "weight": "0.12 kg",
+    "grid": "1x1",
+    "ergonomics": "-1",
+    "node": "6af43801dcae4d9b620ec81d",
+    "ID": "stock_mp9_haga_defense_1913_folding_adapter"
+  },
+  "sections": []
+}

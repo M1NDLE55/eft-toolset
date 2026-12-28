@@ -9,37 +9,45 @@
   },
   "topUp": {
     "api": "https://escapefromtarkov.fandom.com/api.php",
-    "fetchedAt": "2026-12-27T15:22:00.633Z",
+    "fetchedAt": "2026-12-28T10:01:29.111Z",
     "afterRevision": 370508,
-    "added": 93,
-    "changed": 388,
+    "added": 120,
+    "changed": 567,
     "heldBack": [
       {
-        "title": "UNTAR Control: In and Out\"",
-        "reason": "stray quote in its title"
+        "title": "Classic matches",
+        "reason": "shrank from 1754 to 810 characters"
+      },
+      {
+        "title": "Mosin Rifle sniper carbine stock",
+        "reason": "shrank from 661 to 330 characters"
       }
     ],
-    "gone": []
+    "gone": [
+      "TK Fast MT",
+      "RAC",
+      "Mandible"
+    ]
   },
-  "snapshotDate": "2026-12-27T15:15:22Z",
+  "snapshotDate": "2026-12-28T09:58:55Z",
   "builtWith": "node scripts/build-wiki-snapshot.mjs --top-up",
-  "pages": 1034,
+  "pages": 1038,
   "kinds": {
     "character": 30,
-    "container": 61,
+    "container": 63,
     "game": 43,
     "key": 242,
     "location": 24,
-    "quest": 562,
+    "quest": 564,
     "skill": 60,
     "trader": 12
   },
   "redirects": 516,
-  "leftOut": 6669,
-  "pageBytes": 4936977,
-  "itemPages": 4618,
-  "itemIds": 5039,
-  "itemPageBytes": 3363468,
+  "leftOut": 6691,
+  "pageBytes": 4955259,
+  "itemPages": 4638,
+  "itemIds": 5060,
+  "itemPageBytes": 3378666,
   "questPagesWithImages": 296,
   "questImages": 1914,
   "imageFiles": 1599

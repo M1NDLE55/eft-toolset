@@ -1,0 +1,17 @@
+{
+  "title": "PASGT BEST Protection BPV Railband PM mount",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_BEST_Protection_BPV_Railband_PM_mount",
+  "revisionId": 373192,
+  "lastEdited": "2026-12-27T20:23:23Z",
+  "kind": "item",
+  "categories": [],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet mount",
+    "weight": "0.260 kg",
+    "grid": "2x1",
+    "trader": "Peacekeeper LL1",
+    "penalties": "-0,25% turn speed, +0% ergonomics, +0% movement speed,"
+  },
+  "sections": []
+}

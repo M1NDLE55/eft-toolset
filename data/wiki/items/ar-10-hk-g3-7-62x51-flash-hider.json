@@ -1,0 +1,23 @@
+{
+  "title": "AR-10 HK G3 7.62x51 flash hider",
+  "url": "https://escapefromtarkov.fandom.com/wiki/AR-10_HK_G3_7.62x51_flash_hider",
+  "revisionId": 373019,
+  "lastEdited": "2026-12-27T19:13:46Z",
+  "kind": "weapon",
+  "categories": [
+    "Flash hiders & muzzle brakes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Flash hider/muzzle brake",
+    "weight": "0.23 kg",
+    "grid": "1x1",
+    "ergonomics": "-5",
+    "accuracy": "+3",
+    "recoil": "-10",
+    "Heat": "-1",
+    "node": "6ad9f5180d1305d1e0005860",
+    "ID": "muzzle_ar10_hk_g3_hk91_762x51"
+  },
+  "sections": []
+}

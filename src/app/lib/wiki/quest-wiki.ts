@@ -1,3 +1,4 @@
+import { isCommunityGoal, markSharedAmounts } from "./community-goal";
 import { groupWikiSections, type WikiPageSection } from "./page-sections";
 import { findWikiPage, parseWikiLink, readImageCredits, wikiSnapshotDate, type WikiPageImage, type WikiPageRecord } from "./snapshot";
 import { wikiPageUrl } from "./wiki-url";
@@ -73,7 +74,8 @@ export async function readQuestWiki(quest: { wikiLink: string | null; name: stri
   try {
     const page = await findQuestPage(quest.wikiLink, quest.name);
     if (!page) return null;
-    const sections = groupWikiSections(page.sections, LEFT_OUT);
+    const own = isCommunityGoal(page) ? page.sections.map((section) => ({ ...section, text: markSharedAmounts(section.text) })) : page.sections;
+    const sections = groupWikiSections(own, LEFT_OUT);
     return {
       title: page.title,
       url: page.url,

@@ -1,0 +1,25 @@
+{
+  "title": "USGI PASGT helmet (Olive Drab)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/USGI_PASGT_helmet_(Olive_Drab)",
+  "revisionId": 373308,
+  "lastEdited": "2026-12-27T22:06:18Z",
+  "kind": "item",
+  "categories": [],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet",
+    "slot": "Headwear",
+    "weight": "1.65 kg",
+    "grid": "2x2",
+    "trader": "Peacekeeper LL1",
+    "material": "Aramid",
+    "armor": "3",
+    "armor coverage": "Head top, Nape, Ears",
+    "durability": "45",
+    "RicochetChance": "High",
+    "penalties": "+0% movement speed, -2% turn speed, -1% Ergonomics, Low sound reduction",
+    "BlocksEyewear": "No",
+    "BlocksFaceCover": "No"
+  },
+  "sections": []
+}
