@@ -10,7 +10,7 @@ export const EDGE_TTL_HEADER = "X-EFT-Edge-TTL";
 export const EDGE_TTL = {
   /** Prices are the content: item prices, PVE flea market, ammo, map keys. Open pages get newer prices pushed (live-prices.ts). */
   prices: 300,
-  /** A priced page asked for a price version it couldn't be rendered from yet: kept only until it can. */
+  /** A page rendered without the data it wants (a price version not out yet, the season with tarkov.dev down): kept only until it can have it. */
   behind: 15,
   /**
    * Item pages. Their prices are pushed to the open page (live-prices.ts) and aren't marked up for
@@ -21,7 +21,7 @@ export const EDGE_TTL = {
   marketHistory: 900,
   /** Best and Gunsmith builds: picked by price, so a build can change when prices do. */
   builds: 21_600,
-  /** Quests, the keys hub, raid-planner maps, the sitemap. */
+  /** Quests, the keys hub, raid-planner maps, the season, the sitemap. */
   daily: 86_400,
   /** Pages whose HTML depends only on the code: kept until the next deployment, a year at most. */
   static: 31_536_000,

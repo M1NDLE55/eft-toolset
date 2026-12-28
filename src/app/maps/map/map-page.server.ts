@@ -5,27 +5,30 @@ import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { getUndrawnMap, undrawnMapCoverage, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import { buildMapGuide, isNamedBoss, mapDescription, mapGuideFacts } from "@/app/lib/seo/map";
 import { mapPageTitle, undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
+import type { GameMode } from "@/components/game-mode/mode";
 import type { MapPageData } from "./map-page";
 import type { UndrawnMapPageData } from "./undrawn-map-page";
 
 /**
- * A map page. The guide is written in English from the PVP data (extracts, bosses and keys rarely
- * differ by mode); it fails the render rather than cache the map without its guide.
+ * A map page. The guide is written in English from the PVP data, as extracts, bosses and keys rarely
+ * differ by mode, except in seasonal PVP: a season adds and removes bosses and other spawns. It fails
+ * the render rather than cache the map without its guide.
  */
-export async function loadMapPage(mapKey: string): Promise<MapPageData> {
+export async function loadMapPage(gameMode: GameMode, mapKey: string): Promise<MapPageData> {
   const map = getMapConfig(mapKey);
   if (!map) {
     const undrawn = getUndrawnMap(mapKey);
     if (undrawn) return loadUndrawnMapPage(undrawn);
     throw notFound();
   }
-  const details = await requireForRender("Map guide", () => getMapDetails("regular", map.key));
+  const details = await requireForRender("Map guide", () => getMapDetails(gameMode === "pvp-season" ? gameMode : "regular", map.key));
   if (!details) throw notFound();
   const guide = buildMapGuide(details);
   const title = mapPageTitle(map.name);
   const description = mapDescription(map.name, details, guide);
   return {
     kind: "drawn",
+    gameMode,
     mapKey: map.key,
     facts: mapGuideFacts(details),
     guide,

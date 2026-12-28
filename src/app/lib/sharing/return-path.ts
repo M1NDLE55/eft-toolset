@@ -19,6 +19,7 @@ export const RETURN_PATH_PREFIXES = [
   "/ammo",
   "/keys",
   "/flea-market",
+  "/season",
   "/mcp",
   "/knight",
   "/credits",
