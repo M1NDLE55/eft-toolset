@@ -177,8 +177,8 @@ describe("item reference matching", () => {
     expect(matchItemReference(weapons, "AK74M", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74M 5.45x39 assault rifle" } });
     // One holder needs no item types.
     expect(matchItemReference(weapons, "Carbat")).toMatchObject({ status: "found", item: { name: "Car battery" }, matchedBy: "shortName" });
-    // A reference with separators of its own reads as before.
-    expect(matchItemReference(weapons, "AK 74", { typesOf })).toEqual(matchItemReference(weapons, "AK 74"));
+    // Spaced differently from its hyphen, it is the same short name.
+    expect(matchItemReference(weapons, "AK 74", { typesOf })).toMatchObject({ status: "found", item: { name: "Kalashnikov AK-74 5.45x39 assault rifle" }, matchedBy: "shortName" });
   });
 
   it("keeps what a word names as written ahead of a short name that only has it without its separators", () => {
@@ -216,6 +216,25 @@ describe("item reference matching", () => {
       ...Array.from({ length: 9 }, (_, at) => entry(`DevTac Ronin Crown Plate (${at})`, "Ronin F1")),
     ]);
     expect(matchItemReference(masks, "F1", { typesOf })).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(["F-1 hand grenade"]) });
+  });
+
+  it("asks between weapons that match equally, but takes one the others only add to", () => {
+    const flares = ["Red", "Green", "Yellow", "Special Yellow"].map((colour) => `RSP-30 reactive signal cartridge (${colour})`);
+    const catalog = indexCatalog([...flares.map((name, at) => entry(name, `Flare${at}`)), entry("RSP-30 signal poster (Red)", "Poster")]);
+    const typesOf = (item: { name: string }) => (flares.includes(item.name) ? ["gun"] : []);
+    // Before: the red one, the first of four.
+    const any = matchItemReference(catalog, "RSP-30 reactive signal", { typesOf });
+    expect(any).toMatchObject({ status: "ambiguous", candidates: expect.arrayContaining(flares.slice(0, 3)) });
+    expect(matchItemReference(catalog, "RSP-30 reactive yellow", { typesOf })).toMatchObject({ status: "found", item: { name: flares[2] } });
+  });
+
+  it("takes the round over its ammo pack when the calibre starts with a dot", () => {
+    const rounds = indexCatalog([
+      entry(".366 TKM AP-M", "AP-M"),
+      entry(".366 TKM AP-M ammo pack (20 pcs)", "AP-M"),
+    ]);
+    expect(matchItemReference(rounds, "AP-M")).toMatchObject({ status: "found", item: { name: ".366 TKM AP-M" } });
+    expect(matchItemReference(rounds, "APM")).toMatchObject({ status: "found", item: { name: ".366 TKM AP-M" } });
   });
 
   it("offers those items too when just one other item has the word whole", () => {
@@ -272,7 +291,7 @@ describe("item reference matching", () => {
       item: expect.objectContaining({ name: "GIAT FAMAS G2 5.56x45 assault rifle" }),
       matchedBy: "search",
       alternatives: expect.any(Array),
-      assumed: '"FAMAS" is also in the name of FAMAS G2 PGM rail, FAMAS folding bipod, FAMAS G2 cheek rest and 6 more parts; chose the weapon, GIAT FAMAS G2 5.56x45 assault rifle.',
+      assumed: 'Read "FAMAS" as the weapon GIAT FAMAS G2 5.56x45 assault rifle.',
     });
     // Without item types, as before.
     expect(matchItemReference(catalog, "FAMAS")).toMatchObject({ status: "ambiguous" });
@@ -280,6 +299,46 @@ describe("item reference matching", () => {
     expect(matchItemReference(catalog, "6.8x51", { typesOf })).toMatchObject({ status: "ambiguous" });
     // A word of the weapon's long name only (a maker) isn't what players call it.
     expect(matchItemReference(catalog, "Armament", { typesOf })).toMatchObject({ status: "ambiguous" });
+  });
+
+  it("resolves a weapon's name start that its parts' names also start to the weapon (\"HK G3\" is the G3, not its bipod)", () => {
+    const types: Record<string, string[]> = {
+      "HK G3 SEF 7.62x51 battle rifle": ["gun"],
+      "HK G3 bipod": ["mods"],
+      "HK G3 cocking handle": ["mods"],
+      "HK G36 5.56x45 assault rifle": ["gun"],
+      "HK G36 bipod": ["mods"],
+      "HK G36 5.56x45 flash hider": ["mods"],
+      "Steyr AUG A1 5.56x45 assault rifle": ["gun"],
+      "Steyr AUG A3 5.56x45 assault rifle": ["gun"],
+      "Steyr AUG A1 charging handle": ["mods"],
+    };
+    const catalog = indexCatalog([
+      entry("HK G3 bipod", "G3"),
+      entry("HK G3 cocking handle", "G3 CH"),
+      entry("HK G3 SEF 7.62x51 battle rifle", "G3"),
+      entry("HK G36 bipod", "G36"),
+      entry("HK G36 5.56x45 flash hider", "G36 FH"),
+      entry("HK G36 5.56x45 assault rifle", "G36"),
+      entry("Steyr AUG A1 charging handle", "AUG A1 CH"),
+      entry("Steyr AUG A1 5.56x45 assault rifle", "AUG A1"),
+      entry("Steyr AUG A3 5.56x45 assault rifle", "AUG A3"),
+    ]);
+    const typesOf = (item: { name: string }) => types[item.name];
+    // Before, the shortest of the tied names won: the bipods.
+    expect(matchItemReference(catalog, "HK G3", { typesOf })).toEqual({
+      status: "found",
+      item: expect.objectContaining({ name: "HK G3 SEF 7.62x51 battle rifle" }),
+      matchedBy: "search",
+      alternatives: [],
+      assumed: 'Read "HK G3" as the weapon HK G3 SEF 7.62x51 battle rifle.',
+    });
+    expect(matchItemReference(catalog, "HK G36", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 5.56x45 assault rifle" } });
+    // A part's own name is still the part's.
+    expect(matchItemReference(catalog, "HK G36 bipod", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 bipod" }, matchedBy: "name" });
+    expect(matchItemReference(catalog, "G36 flash hider", { typesOf })).toMatchObject({ status: "found", item: { name: "HK G36 5.56x45 flash hider" } });
+    // Two weapons it fits equally are the candidates, without their parts. Before, a part was guessed.
+    expect(matchItemReference(catalog, "Steyr AUG", { typesOf })).toEqual({ status: "ambiguous", candidates: ["Steyr AUG A1 5.56x45 assault rifle", "Steyr AUG A3 5.56x45 assault rifle"] });
   });
 
   it("lists the weapons a shared short name most plausibly means, not only the parts that carry it", () => {

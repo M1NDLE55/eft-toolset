@@ -193,6 +193,47 @@ describe("gun builder quality on real tarkov.dev data", () => {
     expectBuyable(build);
   });
 
+  it("narrows weapons named without their hyphens (\"Saiga12\") to the buyable ones too", TIMEOUT, async () => {
+    const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", { build: { weapon: "Saiga12" }, goal: "cost" });
+    expect(result.isError, result.text).toBe(false);
+    expect(result.data.weapon.name).toMatch(/^Saiga-12K/);
+    expect((result.data.warnings ?? []).join(" ")).toMatch(/"Saiga12" matched/);
+  });
+
+  it("narrows \"MP 7\" to the MP7s, not every MP whose calibre starts with 7", TIMEOUT, async () => {
+    const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", { build: { weapon: "MP 7" }, goal: "cost" });
+    expect(result.isError, result.text).toBe(false);
+    expect(result.data.weapon.name).toMatch(/^HK MP7A[12] /);
+  });
+
+  it("asks which weapon a description or a split model number means, whatever its goal", TIMEOUT, async () => {
+    const refused = async (weapon: string) => {
+      const { isError, text } = await callTool("optimize_build", { build: { weapon }, goal: "ergonomics" });
+      expect(isError, text).toBe(true);
+      return text.split("\n")[0];
+    };
+    // Before: the Glock 17, the first of the tied pistols.
+    expect(await refused("9x19 pistol")).toMatch(/buyable under these price sources: .*Beretta M9A3 9x19 pistol/);
+    expect(await refused("9x19 pistol")).not.toContain("UZI PRO Pistol");
+    // Before: the UZI PRO SMG, the one with SMG in its name.
+    expect((await refused("9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("9x19 submachine gun"));
+    expect((await refused("IWI 9x19 SMG")).replaceAll("9x19 SMG", "9x19 submachine gun")).toBe(await refused("IWI 9x19 submachine gun"));
+    expect((await refused("the IWI 9 mm SMG")).replaceAll("the IWI 9 mm SMG", "IWI 9x19 submachine gun")).toBe(await refused("IWI 9x19 submachine gun"));
+    // Before: the PP-9 Klin and the .45 Vector, the closest names to a bare calibre.
+    expect(await refused("9 mm")).toMatch(/buyable under these price sources: .*; /);
+    expect(await refused("45ACP")).toMatch(/buyable under these price sources: .*; /);
+    // Before: the UZI PRO Pistol, an SMG.
+    const pistol = await callTool("evaluate_build", { build: { weapon: "IWI 9x19 pistol" } });
+    expect(pistol.isError, pistol.text).toBe(true);
+    expect(pistol.text).toMatch(/^No weapon matches "IWI 9x19 pistol"\..*IWI UZI 9x19 submachine gun/);
+    // Before: the cheapest Glock, a pistol.
+    const rifle = await callTool("optimize_build", { build: { weapon: "Glock rifle" }, goal: "cost" });
+    expect(rifle.isError, rifle.text).toBe(true);
+    expect(rifle.text).toMatch(/^No weapon matches "Glock rifle"\..*Glock 17/);
+    // Before, "M 16" offered the SCAR-Ls (Mk 16) as well.
+    expect((await refused("M 16")).replaceAll("M 16", "M16")).toBe(await refused("M16"));
+  });
+
   it("builds the M4A1 for \"M4\" in PvE, as Knight asks, instead of refusing it as the M4A1 or the M45A1 pistol", TIMEOUT, async () => {
     const result = await callTool<BuildResult & { warnings?: string[] }>("optimize_build", {
       build: { weapon: "M4", preset: "default" },
@@ -202,7 +243,7 @@ describe("gun builder quality on real tarkov.dev data", () => {
     });
     expect(result.isError, result.text).toBe(false);
     expect(result.data.weapon.name).toBe("Colt M4A1 5.56x45 assault rifle");
-    expect(result.data.warnings).toContain('"M4" also starts Colt M45A1 .45 ACP pistol; read it as Colt M4A1 5.56x45 assault rifle (M4A1).');
+    expect(result.data.warnings).toContain('Read "M4" as the weapon Colt M4A1 5.56x45 assault rifle.');
     expectPlayable(result.data);
   });
 
