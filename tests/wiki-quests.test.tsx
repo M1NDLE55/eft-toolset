@@ -433,7 +433,7 @@ describe("the End of the Line quests after Invitation", () => {
   it.each([
     ["Risk Management", "Peacekeeper", "NODE-3 facility server"],
     ["Suspicious Med History", "Therapist", "NODE-3 patient medical records"],
-  ])("shows %s in every mode, with the items tarkov.dev doesn't have as the wiki names them", async (name, trader, item) => {
+  ])("shows %s in every mode, with its quest item as the wiki names it", async (name, trader, item) => {
     setupMcp(createQuestFixtures());
     const { call } = await agent();
     for (const mode of ["regular", "pve", "pvp-season"] as const) {
