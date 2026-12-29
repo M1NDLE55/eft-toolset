@@ -120,6 +120,9 @@ function formatRoubles(value: number) {
   return `${Math.round(value).toLocaleString("en-US")} RUB`;
 }
 
+/** Parts listed when a name is several of a kind that fit a build. */
+const MAX_FITTING_NAMED = 8;
+
 /** Cheapest parts named per route in a slot error. */
 const ROUTE_PARTS = 3;
 
@@ -1063,6 +1066,8 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           const kind = change.slot;
           const matcher = categoryMatcher(kind);
           let wanted: ((item: BuildItemData) => boolean) | null = null;
+          // Every part of this kind the name fits, best first: "Hexagon" is a suppressor for the SKS, and for other guns.
+          let sharingName: string[] = [];
           if (change.item) {
             const reference = change.item;
             const named = filterCatalog(asCatalog([...data.lookup.values()].filter(matcher)), reference, [], 50, 50).map((match) => match.id);
@@ -1070,12 +1075,25 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
             if (data.lookup.has(reference.trim())) ids.add(reference.trim());
             if (!ids.size) throw new InputError(`No ${kind.replace("_", " ")} matches "${reference}".`, undefined, NOT_FOUND);
             wanted = (item) => ids.has(item.id);
+            sharingName = named.slice(1);
           }
           const within = change.slotPath ? (() => {
             const target = resolveSlotPath(root, data.lookup, change.slotPath!);
             return [...target.parentPath, target.slot.id];
           })() : null;
-          const routes = findPartRoutes(root, data.lookup, wanted ? (item) => matcher(item) && wanted(item) : matcher, priceSources, within);
+          let routes = findPartRoutes(root, data.lookup, wanted ? (item) => matcher(item) && wanted(item) : matcher, priceSources, within);
+          if (!routes.length && sharingName.length) {
+            // The best match doesn't fit this gun, but another part of that name may.
+            const others = new Set(sharingName);
+            routes = findPartRoutes(root, data.lookup, (item) => others.has(item.id), priceSources, within);
+            if (routes.length > 1) {
+              const fitting = routes.map((entry) => entry.target.name).slice(0, MAX_FITTING_NAMED);
+              throw new InputError(`"${change.item}" matches several parts that fit this build: ${fitting.join("; ")}. Use a full name or id.`, undefined, {
+                reason: "ambiguous",
+                offered: fitting.length,
+              });
+            }
+          }
           const route = pickRoute(routes, kind);
           if (!route) {
             throw new InputError(

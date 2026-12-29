@@ -11,7 +11,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 import { InputError } from "@/app/lib/input-error";
 import { indexItems, matchItemReference, rejectionOf, type CatalogIndex, type MatchOptions } from "@/app/lib/search/item-reference";
 import type { FuzzyBudget } from "@/app/lib/search/filter-catalog";
-import { matchWeapon, weaponsDescribed, weaponsStarting } from "@/app/lib/search/weapon-reference";
+import { matchWeapon, weaponsDescribed, weaponsNear, weaponsStarting } from "@/app/lib/search/weapon-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoFits, ammoOptions } from "./ammo";
 import { slotKey } from "./compare";
@@ -136,6 +136,24 @@ function pickByReference<T extends { id: string; name: string; shortName: string
 const WEAPON_TYPES = ["gun"] as const;
 const weaponTypes = () => WEAPON_TYPES;
 
+/** What a caller can do about a weapon nothing resembles: it may not be in the game, and a class lists what is. */
+const NO_WEAPON_HELP = 'The game may not have it. A calibre and class, such as "5.56x45 assault rifle", lists the weapons it does have.';
+
+/** pickByReference among the weapons. A name that is no weapon's offers those its words come close to, or says how to find one. */
+function pickWeapon(source: Pick<BuildSource, "guns" | "budget">, weapons: readonly CatalogItem[], reference: string, notes?: string[]) {
+  try {
+    return pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget, weaponTypes);
+  } catch (error) {
+    if (!(error instanceof InputError) || error.rejection?.reason !== "not_found") throw error;
+    const near = weaponsNear(weapons, reference).slice(0, MAX_DESCRIBED).map((weapon) => weapon.name);
+    if (near.length) {
+      throw new InputError(`No weapon matches "${reference}". Did you mean: ${near.join("; ")}?`, undefined, { reason: "not_found", offered: near.length });
+    }
+    if (error.rejection.offered) throw error;
+    throw new InputError(`${error.message} ${NO_WEAPON_HELP}`, undefined, error.rejection);
+  }
+}
+
 export function resolveWeapon(
   source: Pick<BuildSource, "guns" | "lookup" | "budget">,
   reference: string,
@@ -146,7 +164,7 @@ export function resolveWeapon(
   const isExact = index.byId.has(reference.trim()) || index.byName.has(name) || index.byShortName.has(name);
   const described = isExact ? [] : weaponsDescribed(index.items, reference);
   if (described.length) throw ambiguousReference(reference, "weapons", described.slice(0, MAX_DESCRIBED).map((weapon) => weapon.name));
-  const gun = pickByReference(source.guns, reference, "weapon", notes, undefined, source.budget, weaponTypes);
+  const gun = pickWeapon(source, index.items, reference, notes);
   const item = source.lookup.get(gun.id);
   if (!isDetailed(item)) throw new InputError(`Weapon data for ${gun.name} is unavailable.`);
   return item;

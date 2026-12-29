@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogEntry, CatalogItem } from "@/app/lib/cache/types";
 import { indexCatalog, matchItemReference } from "@/app/lib/search/item-reference";
-import { matchWeapon, weaponsDescribed, weaponsStarting } from "@/app/lib/search/weapon-reference";
+import { matchWeapon, weaponsDescribed, weaponsNear, weaponsStarting } from "@/app/lib/search/weapon-reference";
 
 // Names and short names as tarkov.dev gives them.
 const WEAPONS: [name: string, shortName: string][] = [
@@ -365,5 +365,31 @@ describe("rounds and parts by calibre and model number", () => {
     expect(found("G36 mount")).toBe("HK G36 sight mount");
     expect(found("870 stock")).toBe("M870 SPS polymer stock");
     expect(found("CompM4 mount")).toBe("Aimpoint CompM4/PRO LRP mount");
+  });
+});
+
+describe("weapons near a name that is none", () => {
+  const near = (reference: string) => weaponsNear(weapons, reference).map((weapon) => weapon.shortName);
+
+  it("reads the words that do name a weapon, the most of them first", () => {
+    expect(near("suppressed M4")).toEqual(["M4A1"]);
+    expect(near("Desert Tech MDR meta")).toEqual(["MDR", "MDR"]);
+    expect(near("MP5SD")).toEqual(["MP5"]);
+  });
+
+  it("is empty for a name it can read, and for one nothing is like", () => {
+    expect(near("M4A1")).toEqual([]);
+    expect(near("Galil")).toEqual([]);
+    expect(near("M249")).toEqual([]);
+  });
+
+  it("reads AR as the class only where every candidate is a weapon", () => {
+    expect(matchWeapon(weapons, "AR")).toBeNull();
+    expect(weaponsDescribed(weapons, "AR").every((weapon) => weapon.name.includes("assault rifle"))).toBe(true);
+    expect(weaponsDescribed(weapons, "AR").length).toBeGreaterThan(1);
+  });
+
+  it("knows the Krinkov", () => {
+    expect(matchWeapon(weapons, "Krinkov")).toMatchObject({ status: "found", weapon: { shortName: "AKS-74U" } });
   });
 });

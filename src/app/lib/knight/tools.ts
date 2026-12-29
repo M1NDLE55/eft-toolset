@@ -679,22 +679,40 @@ export function isTrustedItemMatch(data: unknown): boolean {
 /** Unmatched glossary terms checked against the item catalog, per lookup_term call. */
 const MAX_TERM_ITEM_CHECKS = 3;
 
+/** What terms are in the item catalog: the ones that confidently name an item, and the ones several items share. */
+interface TermItems {
+  named: { term: string; item: string }[];
+  several: { term: string; candidates: string[] }[];
+}
+
 /**
- * The terms that confidently name an item, each with the item's name. One get_item_prices call
- * checks them all: it lists names that match no single item as unmatched, where get_item would fail,
- * so a term that turns out not to be an item answers the check rather than failing a tool call.
+ * Checks terms against the item catalog. One get_item_prices call checks them all: it lists names
+ * that match no single item as unmatched, where get_item would fail, so a term that turns out not to
+ * be an item answers the check rather than failing a tool call.
  */
-export async function itemsNamed(session: KnightSession, terms: readonly string[]): Promise<{ term: string; item: string }[]> {
-  if (!terms.length) return [];
+async function checkTerms(session: KnightSession, terms: readonly string[]): Promise<TermItems> {
+  if (!terms.length) return { named: [], several: [] };
   const result = await read(session, "get_item_prices", { items: terms, gameMode: session.gameMode });
-  if (!result.ok) return [];
+  if (!result.ok) return { named: [], several: [] };
   const rows: { inputs?: unknown; name?: unknown }[] = Array.isArray(result.data?.rows) ? result.data.rows : [];
   const inexact: { input?: unknown; matchedBy?: unknown }[] = Array.isArray(result.data?.fuzzyMatches) ? result.data.fuzzyMatches : [];
-  return terms.flatMap((term) => {
+  const unmatched: { input?: unknown; reason?: unknown; candidates?: unknown }[] = Array.isArray(result.data?.unmatched) ? result.data.unmatched : [];
+  const named = terms.flatMap((term) => {
     const row = rows.find((entry) => Array.isArray(entry.inputs) && entry.inputs.includes(term));
     const matchedBy = inexact.find((entry) => entry.input === term)?.matchedBy;
     return row && typeof row.name === "string" && isTrustedItemMatch({ matchedBy }) ? [{ term, item: row.name }] : [];
   });
+  const several = terms.flatMap((term) => {
+    const miss = unmatched.find((entry) => entry.input === term && entry.reason === "ambiguous");
+    const candidates = Array.isArray(miss?.candidates) ? miss.candidates.filter((name): name is string => typeof name === "string") : [];
+    return candidates.length ? [{ term, candidates }] : [];
+  });
+  return { named, several };
+}
+
+/** The terms that confidently name an item, each with the item's name. */
+export async function itemsNamed(session: KnightSession, terms: readonly string[]): Promise<TermItems["named"]> {
+  return (await checkTerms(session, terms)).named;
 }
 
 /** Boss not on queried map: bossElsewhere already holds every real map and spawn chance. */
@@ -816,8 +834,13 @@ async function runTool(session: KnightSession, name: string, a: any, repairs: st
       const unmatched: string[] = result.ok && Array.isArray(result.data?.results)
         ? result.data.results.filter((entry: any) => entry?.match === "none" && typeof entry.input === "string").map((entry: any) => entry.input).slice(0, MAX_TERM_ITEM_CHECKS)
         : [];
-      const items = await itemsNamed(session, unmatched);
-      if (items.length) return fromOutcome(session, result, ["lookup_term", "get_item_prices"], {}, { items, itemNote: "These terms are items: call get_item for prices and uses." });
+      const { named: items, several } = await checkTerms(session, unmatched);
+      if (items.length || several.length) {
+        return fromOutcome(session, result, ["lookup_term", "get_item_prices"], {}, {
+          ...(items.length ? { items, itemNote: "These terms are items: call get_item for prices and uses." } : {}),
+          ...(several.length ? { severalItems: several, severalNote: "Several items match each of these terms, so get_item refuses the term: list the candidates and ask which, or call get_item with one's full name." } : {}),
+        });
+      }
       const allMissed = result.ok && unmatched.length > 0 && !hasGlossaryMatch(result.data);
       return fromOutcome(session, result, ["lookup_term"], {}, allMissed ? { hint: "Not in the glossary or item catalog. If it's a mechanic, lore, quest, or map, try wiki_page, quests, or map_details." } : {});
     }

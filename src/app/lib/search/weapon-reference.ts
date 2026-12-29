@@ -51,7 +51,12 @@ const NICKNAMES = new Map([
   ["g18c", "glock 18c"],
   ["g19x", "glock 19x"],
   ["deagle", "desert eagle"],
+  ["ak-47", "akm"],
+  ["ak47", "akm"],
+  ["ak 47", "akm"],
   ["aksu", "aks-74u"],
+  ["krink", "aks-74u"],
+  ["krinkov", "aks-74u"],
   ["fal", "sa58"],
   ["fn fal", "sa58"],
   ["makarov", "pm"],
@@ -524,6 +529,43 @@ export function weaponsDescribed(weapons: readonly CatalogItem[], reference: str
   if (matchWeapon(weapons, reference)) return [];
   const units = weaponReferenceWords(reference);
   if (units.length && units.every((unit) => FILLER.has(unit))) return withoutFinishes(weapons.flatMap((weapon) => weaponWords(weapon) ?? [])).map((words) => words.weapon);
-  const described = matchWeapon(weapons, `${reference} gun`);
+  // Among weapons "AR" is the class, not the start of "Arms".
+  const isAssaultRifle = units.length > 0 && units.every((unit) => /^ars?$/.test(unit));
+  const described = matchWeapon(weapons, isAssaultRifle ? "assault rifle" : `${reference} gun`);
   return described?.status === "ambiguous" ? described.weapons : [];
+}
+
+/** A model's words without their last number or letters: "mp5sd" is "mp5", then "mp". One letter names nothing. */
+function modelStems(unit: string) {
+  const parts = unit.match(/\p{L}+|[^\p{L}]+/gu) ?? [];
+  return parts.map((_, at) => parts.slice(0, parts.length - 1 - at).join("")).filter((stem) => stem.length > 1).slice(0, MAX_RUN);
+}
+
+/**
+ * The weapons to suggest for a reference that names none: those the most of its adjacent words name
+ * ("suppressed M4" is the M4A1, "AK-15" the AKs), else those a word names without its ending ("MP5SD"
+ * is the MP5s). Empty for a weapon the game has nothing like ("Galil").
+ */
+export function weaponsNear(weapons: readonly CatalogItem[], reference: string): CatalogItem[] {
+  const units = weaponReferenceWords(reference);
+  if (!units.length || units.length > MAX_UNITS || matchWeapon(weapons, reference)) return [];
+  const read = (texts: readonly string[]) => {
+    const near = texts.flatMap((text) => {
+      const match = matchWeapon(weapons, text);
+      if (match?.status === "found") return [match.weapon];
+      if (match) return match.status === "ambiguous" ? match.weapons : [];
+      return /^ars?$/.test(text) ? weaponsDescribed(weapons, text) : [];
+    });
+    return [...new Set(near)];
+  };
+  for (let length = Math.min(units.length, MAX_RUN); length > 0; length--) {
+    const near = read(units.flatMap((_, start) => (start + length <= units.length ? [units.slice(start, start + length).join(" ")] : [])));
+    if (near.length) return near;
+  }
+  const stems = units.map(modelStems);
+  for (let cut = 0; cut < Math.max(...stems.map((all) => all.length)); cut++) {
+    const near = read(stems.flatMap((all) => all[cut] ?? []));
+    if (near.length) return near;
+  }
+  return [];
 }
