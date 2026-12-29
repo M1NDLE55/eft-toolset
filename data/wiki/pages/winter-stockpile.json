@@ -1,0 +1,48 @@
+{
+  "title": "Winter Stockpile",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Winter_Stockpile",
+  "revisionId": 373580,
+  "lastEdited": "2026-12-28T19:58:32Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "previous": "Undesirable Elements",
+    "leads to": "Who's in Charge Here"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Winter Stockpile is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"TBA\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Hand over any 5 found in raid canned food"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "TBA"
+    }
+  ]
+}

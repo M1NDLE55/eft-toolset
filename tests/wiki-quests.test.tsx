@@ -29,6 +29,8 @@ const wikiPage = (sections: [string, number, string][], infobox: Record<string, 
     sections: sections.map(([heading, level, text]) => ({ heading, level, text })),
   }) as unknown as WikiPageRecord;
 
+const wikiUrl = (title: string) => `https://escapefromtarkov.fandom.com/wiki/${title}`;
+
 describe("reading a quest from its wiki page", () => {
   it("says what isn't known instead of guessing", () => {
     const quest = wikiQuestFrom(
@@ -57,10 +59,31 @@ describe("reading a quest from its wiki page", () => {
   });
 
   it("matches tarkov.dev's version by name or wiki link", () => {
-    const quest = { name: "Christmas Dinner (2026)" };
-    expect(isSameQuest(quest, { name: "Christmas Dinner" })).toBe(true);
-    expect(isSameQuest(quest, { name: "Other", wikiLink: "https://escapefromtarkov.fandom.com/wiki/Christmas_Dinner_(2026)" })).toBe(true);
-    expect(isSameQuest(quest, { name: "Other", wikiLink: "https://example.com/x" })).toBe(false);
+    const quest = { name: "Christmas Dinner (2026)", trader: "Prapor" };
+    const trader = "Prapor";
+    expect(isSameQuest(quest, { name: "Christmas Dinner", trader })).toBe(true);
+    expect(isSameQuest(quest, { name: "Christmas Dinner", trader: null })).toBe(true);
+    expect(isSameQuest(quest, { name: "Christmas Dinner", trader, wikiLink: wikiUrl("Christmas_Dinner") })).toBe(true);
+    expect(isSameQuest(quest, { name: "Other", trader: "Skier", wikiLink: wikiUrl("Christmas_Dinner_(2026)") })).toBe(true);
+    expect(isSameQuest(quest, { name: "Other", trader, wikiLink: "https://example.com/x" })).toBe(false);
+    const renamed = { name: "In and Out (UNTAR Control)", trader, formerSlug: "in-and-out-season-2" };
+    expect(isSameQuest(renamed, { name: "In and Out", trader, wikiLink: wikiUrl("In_and_Out_(Season_2)") })).toBe(true);
+  });
+
+  it("doesn't match another quest that only shares the name without its bracket", () => {
+    const dinner = { name: "Christmas Dinner (2026)", trader: "Prapor" };
+    expect(isSameQuest(dinner, { name: "Christmas Dinner", trader: "Prapor", wikiLink: wikiUrl("Christmas_Dinner_(2024)") })).toBe(false);
+    expect(isSameQuest(dinner, { name: "Christmas Dinner", trader: "Skier" })).toBe(false);
+
+    const shortage = { name: "Shortage (Winter Drops 2027)", trader: "Ragman", namesake: { trader: "Therapist" } };
+    expect(isSameQuest(shortage, { name: "Shortage", trader: "Therapist", wikiLink: wikiUrl("Shortage") })).toBe(false);
+    expect(isSameQuest(shortage, { name: "Shortage", trader: null })).toBe(false);
+    // tarkov.dev has the event quest: by its own link, its full name, or its trader even if linked by name.
+    expect(isSameQuest(shortage, { name: "Shortage", trader: "Ragman", wikiLink: wikiUrl("Shortage_(Winter_Drops_2027)") })).toBe(true);
+    expect(isSameQuest(shortage, { name: "Shortage (Winter Drops 2027)", trader: null })).toBe(true);
+    expect(isSameQuest(shortage, { name: "Shortage", trader: "Ragman", wikiLink: wikiUrl("Shortage") })).toBe(true);
+    // The same trader gives both: only the link or the full name can tell.
+    expect(isSameQuest({ ...shortage, namesake: { trader: "Ragman" } }, { name: "Shortage", trader: "Ragman", wikiLink: wikiUrl("Shortage") })).toBe(false);
   });
 
   it("finds every listed quest in the shipped snapshot, each with its own address", async () => {
@@ -104,8 +127,9 @@ describe("a community goal", () => {
       </GameModeProvider>
     );
     expect(html).toContain("all players work towards one shared target");
-    expect(html.match(/1 000 000/g)).toHaveLength(2);
-    expect(html.match(/1 000 000 from all players together/g)).toHaveLength(2);
+    // The wiki has written the amount with spaces and with commas.
+    expect(html.match(/\b1[ ,]000[ ,]000\b/g)).toHaveLength(2);
+    expect(html.match(/\b1[ ,]000[ ,]000 from all players together/g)).toHaveLength(2);
 
     const { call } = await agent();
     const found = await call<{ neededItems: unknown[]; communityGoal: string }>("get_quest", { quest: name, gameMode: "pvp-season" });
@@ -151,6 +175,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     const data = await loadQuestPage("pvp-season", "rerouting");
     if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
     expect(data.wikiQuest.leadsTo.map((name) => data.slugs[name])).toEqual(["decapitate-the-hydra", "in-and-out-untar-control"]);
+    expect(data.wikiQuest.leadsTo).toEqual(["Decapitate the Hydra", "In and Out (UNTAR Control)"]);
   });
 
   it("narrows by text, trader and map, and hides under filters the wiki can't answer", async () => {
@@ -158,7 +183,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
     expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "Junction Station"]);
-    expect(names({ trader: "Ragman" })).toEqual(["Junction Station"]);
+    expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "Shortage (Winter Drops 2027)"]);
     expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (UNTAR Control)"]);
     expect(names({ kappa: true })).toEqual([]);
     expect(names({ states: ["available"] })).toEqual([]);
@@ -197,5 +222,109 @@ describe("wiki quests beside tarkov.dev's", () => {
     expect(html).toContain("the wiki has no guide for this quest");
     expect(html).toContain('href="https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra"');
     expect(html).not.toMatch(/TBA|\?\?\?/);
+  });
+});
+
+describe("the Winter Drops 2027 quests beside tarkov.dev's older Shortage", () => {
+  const CHAIN = [
+    ["Undesirable Elements", "Peacekeeper"],
+    ["A Package for Good People", "Peacekeeper"],
+    ["Supply Disruptions", "Prapor"],
+    ["Empty Shelves", "Therapist"],
+    ["Shortage (Winter Drops 2027)", "Ragman"],
+    ["Winter Stockpile", "Jaeger"],
+    ["Who's in Charge Here", "Peacekeeper"],
+  ];
+  const EVENT_SHORTAGE = "Shortage (Winter Drops 2027)";
+  const EVENT_SLUG = "shortage-winter-drops-2027";
+  const middle = CHAIN.slice(1, -1).map(([name]) => name);
+
+  /** tarkov.dev with the older Shortage, and with the event's too once it's published. */
+  function setup({ published }: { published: boolean }) {
+    const fixtures = createQuestFixtures() as Record<string, { data: Record<string, Record<string, unknown>> }>;
+    Object.assign(fixtures.traders.data, { therapist: { id: "therapist", name: "therapist-name" }, ragman: { id: "ragman", name: "ragman-name" } });
+    Object.assign(fixtures.traders_en.data, { "therapist-name": "Therapist", "ragman-name": "Ragman" });
+    // Both link by name, as tarkov.dev may.
+    const shortage = { name: "shortage-name", wikiLink: wikiUrl("Shortage"), normalizedName: "shortage", objectives: [] };
+    Object.assign(fixtures.tasks.data.tasks, {
+      older: { ...shortage, id: "older", trader: "therapist" },
+      ...(published ? { event: { ...shortage, id: "event", trader: "ragman" } } : {}),
+    });
+    Object.assign(fixtures.tasks_en.data, { "shortage-name": "Shortage" });
+    setupMcp(fixtures);
+  }
+
+  async function page(slug: string) {
+    const data = await loadQuestPage("pvp-season", slug);
+    if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+    const html = renderToStaticMarkup(
+      <GameModeProvider>
+        <WikiQuestPage data={data} />
+      </GameModeProvider>
+    );
+    return { data, html };
+  }
+
+  it("lists all seven in play order, for Seasonal only, as event quests", async () => {
+    setup({ published: false });
+    const list = await getQuestList("pvp-season");
+    const names = CHAIN.map(([name]) => name);
+    const listed = list.wikiQuests!.filter((quest) => names.includes(quest.name));
+    expect(listed.map((quest) => [quest.name, quest.trader])).toEqual(CHAIN);
+    expect(listed.every((quest) => quest.event && quest.modes.join() === "pvp-season")).toBe(true);
+    expect(listed[0].after).toEqual(["Peace Begins with Me"]);
+    expect(listed.slice(1, -1).every((quest) => quest.after.join() === "Undesirable Elements")).toBe(true);
+    expect(listed.at(-1)!.after).toEqual(middle);
+    const rows = renderToStaticMarkup(<WikiQuestRows quests={listed} />);
+    expect(rows.match(/>Event</g)).toHaveLength(7);
+    expect(rows.match(/>Seasonal only</g)).toHaveLength(7);
+    expect((await getQuestList("regular")).wikiQuests?.some((quest) => names.includes(quest.name))).toBe(false);
+  });
+
+  it("links the event's Shortage from the quests around it, and asks for the Twitch stream", async () => {
+    setup({ published: false });
+    const first = await page("undesirable-elements");
+    expect(first.data.wikiQuest.leadsTo).toEqual(middle);
+    expect(first.html).toMatch(/15 minutes/);
+    expect(first.html).toMatch(/Twitch/);
+    for (const { html } of [first, await page("whos-in-charge-here")]) {
+      expect(html).toContain(`href="/quests/${EVENT_SLUG}"`);
+      expect(html).not.toContain('href="/quests/shortage"');
+      expect(html).not.toMatch(/TBA/);
+    }
+    expect((await page(EVENT_SLUG)).data.wikiQuest).toMatchObject({ name: EVENT_SHORTAGE, after: ["Undesirable Elements"], leadsTo: ["Who's in Charge Here"] });
+  });
+
+  it("keeps the older Shortage at its address and under its name", async () => {
+    setup({ published: false });
+    const older = await loadQuestPage("pvp-season", "shortage");
+    expect("detail" in older && older.detail.quest).toMatchObject({ id: "older", trader: "Therapist", slug: "shortage" });
+
+    const { call } = await agent();
+    const get = (quest: string) => call<Record<string, unknown>>("get_quest", { quest, gameMode: "pvp-season" });
+    for (const quest of ["Shortage", "the Shortage quest", "http://localhost/quests/shortage"]) {
+      expect(await get(quest), quest).toMatchObject({ id: "older", trader: "Therapist" });
+    }
+    for (const quest of [EVENT_SHORTAGE, "shortage winter drops 2027", EVENT_SLUG, wikiUrl("Shortage_(Winter_Drops_2027)")]) {
+      expect(await get(quest), quest).toMatchObject({ id: null, name: EVENT_SHORTAGE, trader: "Ragman", event: true });
+    }
+    const first = await get("Undesirable Elements");
+    expect(first.unlocks).toEqual(middle.map((name) => ({ name })));
+    expect(JSON.stringify(first.requirements)).toMatch(/Twitch for 15 minutes/);
+    expect((await get("Who's in Charge Here")).requires).toEqual(middle.map((name) => ({ name })));
+    expect(await call("list_quests", { gameMode: "pvp-season", query: "shortage" })).toMatchObject({
+      quests: [{ id: "older" }],
+      wikiQuests: [{ name: EVENT_SHORTAGE, after: ["Undesirable Elements"], event: true }],
+    });
+  });
+
+  it("gives way once tarkov.dev has the event's Shortage, and sends its address there, not to the older one", async () => {
+    setup({ published: true });
+    const list = await getQuestList("pvp-season");
+    expect(list.wikiQuests!.map((quest) => quest.name)).not.toContain(EVENT_SHORTAGE);
+    expect(list.wikiQuests!.map((quest) => quest.name)).toContain("Winter Stockpile");
+    const slugOf = (id: string) => list.quests.find((quest) => quest.id === id)!.slug;
+    expect(slugOf("event")).not.toBe(slugOf("older"));
+    await expect(loadQuestPage("pvp-season", EVENT_SLUG)).rejects.toMatchObject({ options: { href: `/quests/${slugOf("event")}` } });
   });
 });

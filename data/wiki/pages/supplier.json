@@ -1,8 +1,8 @@
 {
   "title": "Supplier",
   "url": "https://escapefromtarkov.fandom.com/wiki/Supplier",
-  "revisionId": 366067,
-  "lastEdited": "2026-10-28T01:01:45Z",
+  "revisionId": 373524,
+  "lastEdited": "2026-12-28T10:38:08Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -31,7 +31,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Skier Rep +0.1\n- 450 Euros\n  - 472 Euros Intelligence Center Level 1\n  - 517 Euros with Intelligence Center Level 2\n\"Good shit, gonna continue working together. Here's your reward.\""
+      "text": "Seasonal change: the quest rewards 550 Dollars (578 with Intelligence Center Level 1, 632 with level 2) instead of the 450 Euros.\n- +3,000 EXP\n- Skier Rep +0.1\n- 450 Euros\n  - 472 Euros Intelligence Center Level 1\n  - 517 Euros with Intelligence Center Level 2\n\"Good shit, gonna continue working together. Here's your reward.\""
     },
     {
       "heading": "Guide",

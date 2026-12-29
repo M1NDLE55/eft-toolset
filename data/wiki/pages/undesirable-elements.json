@@ -1,0 +1,48 @@
+{
+  "title": "Undesirable Elements",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Undesirable_Elements",
+  "revisionId": 373581,
+  "lastEdited": "2026-12-28T20:00:45Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "previous": "Peace Begins with Me",
+    "leads to": "A Package for Good People, Supply Disruptions, Empty Shelves, Shortage, Winter Stockpile"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Undesirable Elements is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"TBA\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode.\n- Watch any livestream in the Escape from Tarkov category on Twitch for 15 minutes."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 30 Scavs while using 5.56x45 caliber weapons"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Rare)\n\"Now that's what I call professional work! Here, you've earned it.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to kill 30 Scavs using any weapon firing the 5.56x45mm NATO caliber."
+    }
+  ]
+}

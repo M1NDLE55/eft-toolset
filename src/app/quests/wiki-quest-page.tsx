@@ -22,7 +22,7 @@ export interface WikiQuestPageData {
   wikiQuest: WikiQuest;
   guide: WikiPageSection[];
   dialogue: WikiPageSection[];
-  /** The other wiki quests' page slugs by name, with and without its bracket, to link the ones before and after. */
+  /** The other wiki quests' page slugs by name, to link the ones before and after. */
   slugs: Record<string, string>;
   metadata: Metadata;
 }

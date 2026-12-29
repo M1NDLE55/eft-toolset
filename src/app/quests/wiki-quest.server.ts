@@ -1,7 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 import { getPublishedQuest } from "@/app/lib/api/tarkov-server";
 import { readForRender } from "@/app/lib/api/server-render";
-import { knownText, readWikiQuests, wikiQuestMode, withoutBracket } from "@/app/lib/quests/wiki-quests";
+import { knownText, readWikiQuests, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
 import type { WikiPageSection } from "@/app/lib/wiki/page-sections";
 import { readQuestWiki } from "@/app/lib/wiki/quest-wiki";
 import type { GameMode } from "@/components/game-mode/mode";
@@ -40,7 +40,7 @@ export async function loadWikiQuestPage(gameMode: GameMode, slug: string): Promi
     wikiQuest: quest,
     guide: knownSections(wiki?.guide ?? []),
     dialogue: knownSections(wiki?.dialogue ?? []),
-    slugs: Object.fromEntries(quests.flatMap((entry) => [[withoutBracket(entry.name), entry.slug], [entry.name, entry.slug]])),
+    slugs: Object.fromEntries(quests.map((entry) => [entry.name, entry.slug])),
     metadata: wikiQuestMetadata(quest),
   };
 }

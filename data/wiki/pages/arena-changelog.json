@@ -1,8 +1,8 @@
 {
   "title": "Arena Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Changelog",
-  "revisionId": 371903,
-  "lastEdited": "2026-12-26T15:04:21Z",
+  "revisionId": 373559,
+  "lastEdited": "2026-12-28T18:33:00Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -14,6 +14,11 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the main game, see Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov: Arena.\n\nIt entered the Closed Beta state on December 17, 2023 and the current game version is ."
+    },
+    {
+      "heading": "0.7.0.0.49626 (28 December 2026)",
+      "level": 2,
+      "text": "- Technical update"
     },
     {
       "heading": "0.7.0.0.49595 (26 December 2026)",

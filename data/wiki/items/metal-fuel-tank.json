@@ -1,8 +1,8 @@
 {
   "title": "Metal fuel tank",
   "url": "https://escapefromtarkov.fandom.com/wiki/Metal_fuel_tank",
-  "revisionId": 372707,
-  "lastEdited": "2026-12-27T14:14:07Z",
+  "revisionId": 373527,
+  "lastEdited": "2026-12-28T10:48:32Z",
   "kind": "item",
   "categories": [
     "Flammable materials"
@@ -51,6 +51,11 @@
       "heading": "Quest rewards",
       "level": 2,
       "text": "- 1 can be obtained as a quest reward from The Survivalist Path - Thrifty"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "Contains 5 liters of fuel when full."
     }
   ]
 }

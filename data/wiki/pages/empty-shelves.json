@@ -1,0 +1,48 @@
+{
+  "title": "Empty Shelves",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Empty_Shelves",
+  "revisionId": 373576,
+  "lastEdited": "2026-12-28T19:58:06Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Therapist",
+    "previous": "Undesirable Elements",
+    "leads to": "Who's in Charge Here"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Empty Shelves is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"TBA\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Hand over any 10 found in raid medicine items"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to hand over any 10 found in raid meds or medical supplies to Therapist. Stimulants aren't accepted."
+    }
+  ]
+}

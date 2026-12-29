@@ -1,8 +1,8 @@
 {
   "title": "Expeditionary fuel tank",
   "url": "https://escapefromtarkov.fandom.com/wiki/Expeditionary_fuel_tank",
-  "revisionId": 373092,
-  "lastEdited": "2026-12-27T19:41:46Z",
+  "revisionId": 373526,
+  "lastEdited": "2026-12-28T10:48:10Z",
   "kind": "item",
   "categories": [
     "Flammable materials"
@@ -56,6 +56,11 @@
       "heading": "Shoreline",
       "level": 3,
       "text": "- At the gas station"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "Contains 3 liters of fuel when full."
     }
   ]
 }

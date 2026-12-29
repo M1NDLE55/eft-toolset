@@ -31,6 +31,14 @@ const WIKI_QUESTS: { title: string; formerly?: string; event?: true }[] = [
   { title: "The Guiding Hand - Invitation" },
   { title: "Junction Station" },
   { title: "Christmas Dinner (2026)", event: true },
+  // Winter Drops 2027: the middle five are side by side.
+  { title: "Undesirable Elements", event: true },
+  { title: "A Package for Good People", event: true },
+  { title: "Supply Disruptions", event: true },
+  { title: "Empty Shelves", event: true },
+  { title: "Shortage (Winter Drops 2027)", event: true },
+  { title: "Winter Stockpile", event: true },
+  { title: "Who's in Charge Here", event: true },
 ];
 
 const SEASONAL_ONLY = /must be playing in the seasonal mode/i;
@@ -134,6 +142,31 @@ export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event 
   };
 }
 
+/** The wiki tells pages apart with a bracket ("Christmas Dinner (2026)") that the game's name doesn't have. */
+export const withoutBracket = (title: string) => title.replace(/\s*\([^)]*\)$/, "");
+const plainName = (title: string) => questNameKey(withoutBracket(title));
+
+/** The other quest whose page has this title without its bracket: "Shortage" for "Shortage (Winter Drops 2027)". */
+async function findNamesake(title: string): Promise<WikiQuest["namesake"]> {
+  const plain = withoutBracket(title);
+  if (plain === title) return undefined;
+  const page = (await findWikiPage(plain))?.page;
+  if (page?.kind !== "quest" || questNameKey(page.title) !== questNameKey(plain)) return undefined;
+  return { trader: entries(page.infobox["given by"])[0] ?? null };
+}
+
+/**
+ * The full title of the quest a before or after link means: the wiki leaves the bracket out of those. When another
+ * quest has the bare name, it only means this one if this one links back; otherwise the name stays as the wiki has it.
+ */
+function linkedName(quests: WikiQuest[], from: WikiQuest, name: string, back: "after" | "leadsTo") {
+  if (quests.some((quest) => quest.name === name)) return name;
+  const sameName = quests.filter((quest) => plainName(quest.name) === questNameKey(name));
+  const linkingBack = sameName.filter((quest) => quest[back].some((other) => [questNameKey(from.name), plainName(from.name)].includes(questNameKey(other))));
+  const meant = linkingBack.length > 0 ? linkingBack : sameName.filter((quest) => !quest.namesake);
+  return meant.length === 1 ? meant[0].name : name;
+}
+
 let loaded: { snapshotDate: string; quests: WikiQuest[] } | null = null;
 const NONE: WikiQuest[] = [];
 
@@ -142,12 +175,19 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
   try {
     const snapshotDate = await wikiSnapshotDate();
     if (loaded?.snapshotDate === snapshotDate) return loaded.quests;
-    const pages = await Promise.all(WIKI_QUESTS.map(async (entry) => ({ ...entry, found: await findWikiPage(entry.title) })));
-    const quests = pages.flatMap(({ found, title, formerly, event }) =>
+    const pages = await Promise.all(
+      WIKI_QUESTS.map(async (entry) => ({ ...entry, found: await findWikiPage(entry.title), namesake: await findNamesake(entry.title) }))
+    );
+    const read = pages.flatMap(({ found, title, formerly, event, namesake }): WikiQuest[] =>
       found?.page.kind === "quest" && found.page.title === title
-        ? [{ ...wikiQuestFrom(found.page, snapshotDate, event), ...(formerly ? { formerSlug: questSlug(formerly) } : {}) }]
+        ? [{ ...wikiQuestFrom(found.page, snapshotDate, event), ...(formerly ? { formerSlug: questSlug(formerly) } : {}), ...(namesake ? { namesake } : {}) }]
         : []
     );
+    const quests = read.map((quest) => ({
+      ...quest,
+      after: quest.after.map((name) => linkedName(read, quest, name, "leadsTo")),
+      leadsTo: quest.leadsTo.map((name) => linkedName(read, quest, name, "after")),
+    }));
     loaded = { snapshotDate, quests };
     return quests;
   } catch (error) {
@@ -156,22 +196,31 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
   }
 }
 
-/** The wiki tells pages apart with a bracket ("Christmas Dinner (2026)") that the game's name doesn't have. */
-export const withoutBracket = (title: string) => title.replace(/\s*\([^)]*\)$/, "");
-const plainName = (title: string) => questNameKey(withoutBracket(title));
-
-/** Whether a tarkov.dev task is the wiki's quest: it links the quest's page, or has its name. */
-export function isSameQuest(quest: Pick<WikiQuest, "name">, task: { name: string; wikiLink?: string | null }) {
-  if (task.wikiLink) {
-    try {
-      const title = parseWikiLink(task.wikiLink)?.title;
-      if (title && questNameKey(title) === questNameKey(quest.name)) return true;
-    } catch {
-      // A link to another site: go by the name.
-    }
+/**
+ * Whether a tarkov.dev task is the wiki's quest: it links the quest's page, or has its name. The name without its
+ * bracket can be another quest's too, so it doesn't count when the task links a page with another bracket ("Christmas
+ * Dinner (2024)") or has another trader, nor, where the wiki has another quest of that name, unless the trader tells
+ * them apart. A link to the bare name decides nothing: tarkov.dev may link by name.
+ */
+export function isSameQuest(
+  quest: Pick<WikiQuest, "name" | "trader" | "namesake" | "formerSlug">,
+  task: { name: string; trader: string | null; wikiLink?: string | null }
+) {
+  let linked: string | undefined;
+  try {
+    linked = task.wikiLink ? parseWikiLink(task.wikiLink)?.title : undefined;
+  } catch {
+    // A link to another site: go by the name.
   }
+  if (linked && (questNameKey(linked) === questNameKey(quest.name) || questSlug(linked) === quest.formerSlug)) return true;
   const name = questNameKey(task.name);
-  return name === questNameKey(quest.name) || name === plainName(quest.name);
+  if (name === questNameKey(quest.name)) return true;
+  if (name !== plainName(quest.name) || (linked && withoutBracket(linked) !== linked)) return false;
+  const trader = task.trader && questNameKey(task.trader);
+  const giver = quest.trader && questNameKey(quest.trader);
+  if (trader && giver && trader !== giver) return false;
+  if (!quest.namesake) return true;
+  return Boolean(trader && giver && quest.namesake.trader && questNameKey(quest.namesake.trader) !== giver);
 }
 
 /** The mode to show a quest in: the visitor's when the quest is in it, else one it is in. */

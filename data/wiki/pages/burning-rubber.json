@@ -1,8 +1,8 @@
 {
   "title": "Burning Rubber",
   "url": "https://escapefromtarkov.fandom.com/wiki/Burning_Rubber",
-  "revisionId": 366068,
-  "lastEdited": "2026-10-28T01:03:01Z",
+  "revisionId": 373523,
+  "lastEdited": "2026-12-28T10:37:19Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,12 +32,12 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Skier Rep +0.1\n- 450 Euros\n  - 472 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"Alright, the guy told me you showed up and did everything fine.\""
+      "text": "Seasonal change: the quest rewards 550 Dollars (578 with Intelligence Center Level 1, 632 with level 2) instead of the 450 Euros.\n- +3,000 EXP\n- Skier Rep +0.1\n- 450 Euros\n  - 472 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"Alright, the guy told me you showed up and did everything fine.\""
     },
     {
       "heading": "Initial Equipment",
       "level": 2,
-      "text": "| Item name | Amount | Notes |\n| Roubles | 20,000 | Required to pay the driver for the extraction. |"
+      "text": "Seasonal change: the initial equipment is 200 Euros instead.\n| Item name | Amount | Notes |\n| Roubles | 20,000 | Required to pay the driver for the extraction. |"
     },
     {
       "heading": "Guide",

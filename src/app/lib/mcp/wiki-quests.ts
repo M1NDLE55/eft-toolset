@@ -1,7 +1,7 @@
 import { getPublishedQuest } from "@/app/lib/api/tarkov-server";
 import { InputError } from "@/app/lib/input-error";
 import type { QuestList, WikiQuest, WikiQuestPart, WikiQuestSummary } from "@/app/lib/quests/types";
-import { readWikiQuests, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
+import { readWikiQuests, wikiQuestMode, withoutBracket } from "@/app/lib/quests/wiki-quests";
 import { questNameKey } from "@/app/lib/search/quest-name";
 import { COMMUNITY_GOAL_NOTE } from "@/app/lib/wiki/community-goal";
 import { WIKI_LICENCE, WIKI_NAME } from "@/app/lib/wiki/wiki-url";
@@ -43,7 +43,7 @@ export async function findWikiQuest(list: QuestList, gameMode: GameMode, referen
     found = quests.filter((quest) =>
       match === "partial"
         ? ` ${questNameKey(quest.name)} `.includes(` ${wanted} `)
-        : [quest.name.replace(/\s*\([^)]*\)$/, ""), quest.name.split(" - ").slice(1).join(" - ")].some((name) => name && questNameKey(name) === wanted)
+        : [withoutBracket(quest.name), quest.name.split(" - ").slice(1).join(" - ")].some((name) => name && questNameKey(name) === wanted)
     );
   }
   if (found.length > 1) {

@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - Invitation",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Invitation",
-  "revisionId": 373450,
-  "lastEdited": "2026-12-28T01:50:01Z",
+  "revisionId": 373557,
+  "lastEdited": "2026-12-28T18:27:58Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 2× Grizzly medical kit\n- 2× Surv12 field surgical kit\n\"I see... If even Borya couldn't make it, then these freaks really do have their own way of doing things. Show me what you found and give me a moment to take it all in. Don't disappear yet, we've got a lot to figure out.\""
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 2× Grizzly medical kit\n- 2× Surv12 field surgical kit\n- Unlocks End of the Line in the location selection\n\"I see... If even Borya couldn't make it, then these freaks really do have their own way of doing things. Show me what you found and give me a moment to take it all in. Don't disappear yet, we've got a lot to figure out.\""
     },
     {
       "heading": "Guide",

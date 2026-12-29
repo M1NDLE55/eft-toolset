@@ -2094,14 +2094,17 @@ function taskRequirements(requirements: RawTask["taskRequirements"]): QuestRequi
 }
 
 /** tarkov.dev's task for a quest taken from the wiki, once it has one. */
-function publishedTask(quest: WikiQuest, tasks: TasksContext) {
-  return tasks.tasks.find((task) => task.id && isSameQuest(quest, { name: translate(task.name, tasks.translations), wikiLink: task.wikiLink }));
+function publishedTask(quest: WikiQuest, tasks: TasksContext, traderNames: Map<string, string>) {
+  return tasks.tasks.find((task) => {
+    const trader = (task.trader && traderNames.get(task.trader)) || null;
+    return task.id && isSameQuest(quest, { name: translate(task.name, tasks.translations), trader, wikiLink: task.wikiLink });
+  });
 }
 
 /** tarkov.dev's version of a quest taken from the wiki, which wins over the wiki's; null while it has none. */
 export async function getPublishedQuest(gameMode: GameMode, quest: WikiQuest): Promise<QuestSummary | null> {
-  const [tasks, list] = await Promise.all([loadTasks(gameMode), getQuestList(gameMode)]);
-  const task = publishedTask(quest, tasks);
+  const [tasks, traderNames, list] = await Promise.all([loadTasks(gameMode), loadTraderNames(gameMode), getQuestList(gameMode)]);
+  const task = publishedTask(quest, tasks, traderNames);
   return list.quests.find((entry) => entry.id === task?.id) ?? null;
 }
 
@@ -2127,7 +2130,7 @@ export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
     );
     const mapKeys = new Set(quests.flatMap((quest) => [...quest.maps, ...quest.keys.flatMap((entry) => (entry.map ? [entry.map] : []))]));
     const wikiQuests = fromWiki
-      .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks))
+      .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks, traderNames))
       .map(
         ({ name, slug, wikiLink, trader, maps, after, modes, event, communityGoal }): WikiQuestSummary => ({
           name, slug, wikiLink, trader, maps, after, modes, event, ...(communityGoal ? { communityGoal } : {}),
