@@ -1,0 +1,43 @@
+{
+  "title": "Suspicious Med History",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Suspicious_Med_History",
+  "revisionId": 373902,
+  "lastEdited": "2026-12-29T16:31:44Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Therapist",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Invitation"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Suspicious Med History is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Hello. As far as I know, you have gained access to an underground TerraGroup laboratory somewhere in Priozersk. Previously, we discovered suspicious equipment lists indicating that supplies had been sent to an unknown facility somewhere within the city limits... I believe this is the complex you've found.The medical wing's equipment makes this laboratory one of the most advanced and self-sufficient medical facilities in Tarkov. But I don't understand why they needed it.The surviving medical records may explain the reason behind such extensive equipment. I'm interested in the employees' diagnoses and causes of death. Would you help me gather this information?\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Hand over the found in raid item: 6 NODE-3 patient medical records"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× LBT-2670 Slim Field Med Pack (Black)\n\"Let's see... Oncology, radiation-induced cataracts, and even cases of chronic radiation sickness. This is interesting. The employees must have been aware of all the risks and wouldn't have neglected protective equipment or safety protocols. That means that at some point, they were forced to work in a great hurry and bypass established procedures, leading to violations and simple human errors. Someone was very eager to have this research completed as quickly as possible, and was willing to pay for the results not only with resources, but with human lives. If you help me collect more data and radioprotectors, I may be able to salvage something useful from this tragedy.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest, you have to find documents that spawns on End of the Line"
+    }
+  ]
+}

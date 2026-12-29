@@ -1,0 +1,43 @@
+{
+  "title": "Illegal Logging (2026)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Illegal_Logging_(2026)",
+  "revisionId": 373897,
+  "lastEdited": "2026-12-29T16:26:49Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "Customs, Lighthouse, Shoreline, Woods",
+    "previous": "Holiday Beyond the Means"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "For the 2024 version of this quest, see Illegal Logging (2024).\n\nIllegal Logging (2026) is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You know what hasn't changed since the peace times? This whole Christmas mess. Everyone's stocking up on groceries like it's the last time. And even normal-looking people get the stupid idea of cutting down a live tree in the forest for their celebrations. These savages can't even tell the difference between a 200-year-old juniper and the weeds in their backyards. So they come into my woods at night in groups. I can't shoot them all by myself. I need help. You seem like an alright kid, and you're a good shot, too. Can you help me save this nature reserve?\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 5 Scavs in the forest area during 22:00-10:00 on Woods\n- Eliminate 5 Scavs in the forest area during 22:00-10:00 on Shoreline\n- Eliminate 5 Scavs in the forest area during 22:00-10:00 on Lighthouse\n- Eliminate 5 Scavs in the forest area during 22:00-10:00 on Customs"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× HK G3 SEF 7.62x51 battle rifle\n- 3× HK G3 7.62x51 20-round magazine\n- 4× 7.62x51mm M80 ammo pack (20 pcs)\n- Unlocks craft for HK G3 SEF 7.62x51 battle rifle at Christmas Tree\n\"Good, good! Now they'll think ten times before going to my forest for Christmas trees. Just go to IDEA for your stupid plastic ones. They have no business in my nature reserve.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "All areas covered with trees count for the kills."
+    }
+  ]
+}
