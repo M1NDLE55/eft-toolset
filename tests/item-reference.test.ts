@@ -422,4 +422,15 @@ describe("item reference matching", () => {
     expect(matchItemReference(keys, "red card for the labs please")).toMatchObject({ status: "none" });
     expect(matchItemReference(keys, "the gas analyzer that my friend told me to find somewhere")).toMatchObject({ status: "none" });
   });
+
+  it("counts a preset as its item, even when the item's name ends in a bracket", () => {
+    const carrier = "ECLiPSE RBAV-AF plate carrier (Ranger Green)";
+    const typesOf = (item: { name: string }) => (item.name.endsWith(" Default") ? ["preset"] : ["armor"]);
+    const own = indexCatalog([carrier, `${carrier} Default`].map((name) => entry(name, null)));
+    expect(matchItemReference(own, "eclipse", { typesOf })).toMatchObject({ status: "found", item: { name: carrier } });
+    // Two carriers are still two, and so are two that only differ inside the bracket.
+    const other = "ECLiPSE RBAV-AF plate carrier (Ranger Green Dark)";
+    const two = indexCatalog([carrier, `${carrier} Default`, other, `${other} Default`].map((name) => entry(name, null)));
+    expect(matchItemReference(two, "eclipse", { typesOf })).toEqual({ status: "ambiguous", candidates: [carrier, other] });
+  });
 });

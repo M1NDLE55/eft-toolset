@@ -200,7 +200,7 @@ function matchAsWritten(index: CatalogIndex, value: string, options: MatchOption
   }
   const matches = kindFirst ? sameKindFirst(search.matches, normalized) : search.matches;
   const pool = matches.map((match) => match.item);
-  const baseIn = baseFinder(pool);
+  const headOf = headFinder(pool, typesOf);
   const matchedBy = search.fuzzy ? "fuzzy" : "search";
 
   // The items with the best claim: every item sharing the short name, or the top-scoring tie.
@@ -208,14 +208,14 @@ function matchAsWritten(index: CatalogIndex, value: string, options: MatchOption
     sharingShortName.length > 1
       ? sharingShortName
       : matches.filter((match) => match.score === matches[0].score).map((match) => match.item);
-  const resolved = uniqueByName(contenders.map((item) => baseIn(item) ?? item));
+  const resolved = uniqueByName(contenders.map(headOf));
   const oneWord = !normalized.includes(" ");
 
   // One word that only partly matches several distinct items ("injector", "folder") names none
   // of them, even when one ranks higher: "folder" starts one item's name, but the player may
   // mean the Intelligence folder just as well.
   if (oneWord && sharingShortName.length === 0) {
-    const distinct = uniqueByName(pool.map((item) => baseIn(item) ?? item));
+    const distinct = uniqueByName(pool.map(headOf));
     // Unless only one of them has it as a whole word: "ump" is the UMP, not every pump-action.
     const isWhole = wholeWordTest(normalized);
     const whole = distinct.filter((item) => isWhole(normalizeText(item.name)) || isWhole(normalizeText(item.shortName ?? "")));
@@ -270,6 +270,21 @@ function matchAsWritten(index: CatalogIndex, value: string, options: MatchOption
   const tied = isWeapon(resolved[0]) ? resolved.filter((item, at) => at === 0 || (isWeapon(item) && !addsToFirst(item))) : [];
   if (tied.length > 1) return { status: "ambiguous", candidates: tied.slice(0, MAX_CANDIDATES).map((item) => item.name) };
   return { status: "found", item: resolved[0], matchedBy, alternatives: alternativesTo(resolved[0], pool) };
+}
+
+/**
+ * What an item in the pool counts as: the item it is a variant, pack, preset or part of, when that is
+ * there too. A preset is named after its item, even one whose name ends in a bracket ("ECLiPSE RBAV-AF
+ * plate carrier (Ranger Green) Default"), which baseFinder reads no further than its last word.
+ */
+function headFinder(pool: readonly CatalogItem[], typesOf: MatchOptions["typesOf"]) {
+  const baseIn = baseFinder(pool);
+  const isPreset = (item: CatalogItem) => Boolean(typesOf?.(item)?.includes("preset"));
+  const owners = typesOf ? pool.filter((item) => !isPreset(item)).sort((a, b) => b.name.length - a.name.length) : [];
+  return (item: CatalogItem) => {
+    const owned = isPreset(item) ? (owners.find((owner) => item.name.startsWith(`${owner.name} `)) ?? item) : item;
+    return baseIn(owned) ?? owned;
+  };
 }
 
 /** Parts named in a weapon match's note; the rest are counted. */
