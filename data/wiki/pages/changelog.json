@@ -1,8 +1,8 @@
 {
   "title": "Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Changelog",
-  "revisionId": 373560,
-  "lastEdited": "2026-12-28T18:33:53Z",
+  "revisionId": 373723,
+  "lastEdited": "2026-12-29T09:15:13Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -21,6 +21,31 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the Arena, see Arena Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov. It's not complete, and it has to be noted that the developer Battlestate Games intentionally doesn't announce every change to keep surprises for the players.\n\nThe game released on November 15, 2025 and the current game version is ."
+    },
+    {
+      "heading": "1.4.0.1.49629 (29 December 2026)",
+      "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "UNTAR hostility rules",
+      "level": 3,
+      "text": "Updated the hostility detection rules for UNTAR forces.\n\nNow, any PMC who commits an aggressive act, such as shooting or throwing a grenade, is considered a legitimate target for PMCs for a short period of time. This status also applies to all members of their group.\n\nTemporary UNTAR hostility during the check is still active. Without a UNTAR radio, any kill still makes PMCs hostile to UNTAR."
+    },
+    {
+      "heading": "End of the Line",
+      "level": 3,
+      "text": "Increased the amount and variety of loot on the location in all game modes."
+    },
+    {
+      "heading": "Other changes in seasonal mode",
+      "level": 3,
+      "text": "- Quick reaction force now only attacks PMCs who are hostile to UNTAR or approach within 3 meters;\n- Quick reaction force operatives no longer go prone during close-quarters combat;\n- Quick reaction force operatives are now less vulnerable when moving toward a trespasser in a restricted area;\n- Fixed decals on the doors and trunks of UNTAR vehicles remaining in place when the door is opened;\n- Fixed the ability to open a detached door on an UNTAR SUV;\n- The bonuses of Kleptomaniac and Fast Crafting are now only displayed in the tooltips of their associated skills;\n- Fixed a PMC spawn in the trailer park area on Customs that resulted in an instant raid completion;\n- Fixed an issue where Juice Time did not trigger when drinking certain types of juice;\n- Fixed an issue where the names of global modifiers blended into the background on the character screen;\n- Fixed text color on the seasonal rewards screen."
+    },
+    {
+      "heading": "Fixes",
+      "level": 3,
+      "text": "- Fixed a freeze while loading into a raid, including after reconnecting;\n- Fixed a bug that made it impossible to aim down sights in a raid in some cases;\n- Fixed a softlock when reloading a magazine while simultaneously loading a cartridge in the inventory;\n- Fixed ballistics calculations after a bullet hits armor;\n- Reduced the number of situations where bots incorrectly identified the player's faction in voice lines;\n- Fixed missing body fall sound when killing a bot;\n- Fixed acoustics in room 305 of the health resort on Shoreline;\n- Restored lens reflections on optics;\n- The FELIN visor is now displayed correctly through thermal scopes;\n- Fixed incorrect arm bending during FAMAS animations on the loading screen;\n- Refined the first-person glove material for the \"Veteran\" upper;\n- Fixed the head material for the Ponomarev appearance and its clipping with masks;\n- Fixed an issue causing an error when starting a craft in the Christmas Tree in some cases;\n- Fixed Battle Pass reward icons shrinking during the claim animation."
     },
     {
       "heading": "1.4.0.0.49581 (27 December 2026)",

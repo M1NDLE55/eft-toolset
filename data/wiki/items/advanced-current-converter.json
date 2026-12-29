@@ -1,8 +1,8 @@
 {
   "title": "Advanced current converter",
   "url": "https://escapefromtarkov.fandom.com/wiki/Advanced_current_converter",
-  "revisionId": 321221,
-  "lastEdited": "2025-11-14T21:27:32Z",
+  "revisionId": 373729,
+  "lastEdited": "2026-12-29T10:11:40Z",
   "kind": "item",
   "categories": [
     "Electronics"
@@ -26,6 +26,11 @@
     },
     {
       "heading": "The Lab",
+      "level": 3,
+      "text": "- Electronics spawns"
+    },
+    {
+      "heading": "End of the Line",
       "level": 3,
       "text": "- Electronics spawns"
     },

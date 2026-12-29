@@ -1,0 +1,39 @@
+{
+  "title": "Photo Op",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Photo_Op",
+  "revisionId": 373797,
+  "lastEdited": "2026-12-29T15:16:02Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Stolen Presents",
+    "leads to": "The Collector"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Photo Op is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"The sponsors decided they need a photo for the holidays. You know the kind: them in tuxedos, the four best gladiators next to them, everyone smiling, blood wiped off. They'll hang it over a fireplace somewhere across the border. The viewers are already betting on who makes the shot. I need you in it: be in the top four when the match ends. Nobody photographs fifth place. Nobody even remembers it.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Claim at least 4th place in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +24,000 EXP\n- 400,000 Roubles\n- 45 GP coins\n- 4 Battle Points"
+    }
+  ]
+}

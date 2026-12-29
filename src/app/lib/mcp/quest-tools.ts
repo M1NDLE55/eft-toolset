@@ -15,7 +15,7 @@ import { NOT_FOUND } from "@/app/lib/input-error";
 import { InputError, round, type GameMode, type Read, type ToolContext } from "./context";
 import { optionalProgress } from "./sources";
 import { toolDefiner } from "./define-tool";
-import { describeWikiQuest, findWikiQuest, listedWikiQuest, refuseWikiQuestProgress } from "./wiki-quests";
+import { describeWikiQuest, findWikiQuest, listedWikiQuest, publishedWikiQuestSlug, refuseWikiQuestProgress } from "./wiki-quests";
 import {
   getQuestInput,
   getQuestOutput,
@@ -292,8 +292,9 @@ export function questToolHandlers(context: ToolContext) {
       };
     },
 
-    async get_quest({ quest: reference, gameMode }: GetQuestArgs, { read }: { read: Read }) {
+    async get_quest({ quest: asked, gameMode }: GetQuestArgs, { read }: { read: Read }) {
       const [list, account] = await Promise.all([loadList(read, gameMode), optionalProgress(context, gameMode)]);
+      const reference = (await read(() => publishedWikiQuestSlug(gameMode, asked))) ?? asked;
       const graph = questGraph(list.quests);
       const named = await findWikiQuest(list, gameMode, reference, "exact");
       if (named) return describeWikiQuest(context, gameMode, named);
@@ -310,7 +311,7 @@ export function questToolHandlers(context: ToolContext) {
         if (/^[a-z0-9-]{1,120}$/.test(slug)) detail = await read(() => findQuestDetail(gameMode, slug, getQuestDetail));
         quest = detail?.quest ?? null;
       }
-      if (!quest) throw new InputError(`No quest matches "${reference.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
+      if (!quest) throw new InputError(`No quest matches "${asked.trim()}". list_quests searches by name.`, undefined, NOT_FOUND);
       const described = describeQuest(context, gameMode, quest, detail, list);
       if (!account) return described;
       const done = new Set(account.progress.objectives);

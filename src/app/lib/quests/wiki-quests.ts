@@ -31,6 +31,7 @@ const WIKI_QUESTS: { title: string; formerly?: string; event?: true }[] = [
   { title: "The Guiding Hand - Invitation" },
   { title: "Junction Station" },
   { title: "Christmas Dinner (2026)", event: true },
+  { title: "Cheer Up (2026)", event: true },
   // Winter Drops 2027: the middle five are side by side.
   { title: "Undesirable Elements", event: true },
   { title: "A Package for Good People", event: true },

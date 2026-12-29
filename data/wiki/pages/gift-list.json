@@ -1,0 +1,39 @@
+{
+  "title": "Gift List",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Gift_List",
+  "revisionId": 373795,
+  "lastEdited": "2026-12-29T15:15:46Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Unwrap on the Run",
+    "leads to": "Stolen Presents"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Gift List is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You've learned how to rip the wrapping, now let's go down the whole list. Every new gun is a gift from the sponsors. Well, \"from the sponsors\"… Like hell. It's from my warehouse, but I sold it to them as gifts. They pay, you unwrap, everyone's happy. The list is long: marksman rifles, a machine gun, assault rifles, a carabine, SMGs, pistols, and shotguns to finish. Show every gift in action: fifteen bodies for each item. The warehouse has to be empty by the thirty-first, so don't drag it out.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 15 enemies with marksman rifles in GunGame mode\n- Eliminate 15 enemies with machine guns in GunGame mode\n- Eliminate 15 enemies with assault rifles in GunGame mode\n- Eliminate 15 enemies with assault carabines in GunGame mode\n- Eliminate 15 enemies with SMGs in GunGame mode\n- Eliminate 15 enemies with pistols in GunGame mode\n- Eliminate 15 enemies with shotguns in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +18,000 EXP\n- 300,000 Roubles\n- 35 GP coins\n- 1× Christmas tree ornament (Silver)\n- 3 Battle Points"
+    }
+  ]
+}

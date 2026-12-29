@@ -1,8 +1,8 @@
 {
   "title": "Arena Events",
   "url": "https://escapefromtarkov.fandom.com/wiki/Arena_Events",
-  "revisionId": 371783,
-  "lastEdited": "2026-12-26T10:28:28Z",
+  "revisionId": 373738,
+  "lastEdited": "2026-12-29T13:26:10Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov: Arena"
@@ -13,7 +13,12 @@
     {
       "heading": "Introduction",
       "level": 1,
-      "text": "For the main game, see Events.\n\nEvents in Escape from Tarkov: Arena are limited time activities that give players new challenges, adjust gameplay & mechanics, and introduce new items that are being tested by the developers for a limited time. Some events are \"lore-oriented\" which give an insight or backstory to the Tarkov/Norvinsk region, while other events are seasonal holiday events that are done just for fun.\n\n| This section describes past events. |"
+      "text": "For the main game, see Events.\n\nEvents in Escape from Tarkov: Arena are limited time activities that give players new challenges, adjust gameplay & mechanics, and introduce new items that are being tested by the developers for a limited time. Some events are \"lore-oriented\" which give an insight or backstory to the Tarkov/Norvinsk region, while other events are seasonal holiday events that are done just for fun."
+    },
+    {
+      "heading": "GunGame (26 December 2026)",
+      "level": 2,
+      "text": "- Olivier salad box, Tangerine, and a Bottle of Tarkovskaya vodka can be randomly added to player's inventory at a respawns and round start.\n- Quest Weapons Program: Premiere has been added.\n- Quest Snowball has been added.\n- Quest Party Poppers has been added.\n- Quest Unwrap on the Run has been added.\n- Quest Gift List has been added.\n- Quest Stolen Presents has been added.\n- Quest Photo Op has been added.\n- Quest The Collector has been added.\n- Quest Star on Top has been added.\n- Quest Headliner has been added.\n- New game mode \"GunGame\" has been added.\n  - Available maps are Floor 52, Chop Shop, and Bay 5; the exact map cannot be directly selected when looking for a match.\n\n| This section describes past events. |"
     },
     {
       "heading": "SniperPoint (17 December 2026)",

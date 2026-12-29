@@ -1,8 +1,8 @@
 {
   "title": "Season 2: UNTAR Control",
   "url": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
-  "revisionId": 373562,
-  "lastEdited": "2026-12-28T18:53:33Z",
+  "revisionId": 373809,
+  "lastEdited": "2026-12-29T15:22:43Z",
   "kind": "game",
   "categories": [
     "Seasons"
@@ -26,7 +26,7 @@
     {
       "heading": "Global Modifiers",
       "level": 3,
-      "text": "| Name | Effect |\n| No Insurance | Insurance is unavailable |\n| Supply Shortage | Tarkov is experiencing shortages of food, medical supplies, large backpacks, and explosives |\n| UNTAR Control | UN troops appear throughout Tarkov. They're hostile toward all Scavs and PMCs who break the new rules; UN troops control various areas across locations |\n| Peace Market | Flea Market becomes available to all players after completing a new global task; Minimal restrictions on listing items |\n| Tough Times | Access to extracts is limited; At the start of the season, the Player Scav respawn timer is significantly increased |\n| Smart PMCs | Skill progression speed is increased by 25% |"
+      "text": "| Name | Effect |\n| No Insurance | Insurance is unavailable |\n| Supply Shortage | Tarkov is experiencing shortages of food, medical supplies, large backpacks, and explosives |\n| UNTAR Control | UN troops appear throughout Tarkov. They're hostile toward all Scavs and PMCs who break the new rules; UN troops control various areas across locations |\n| Peace Market | Flea Market becomes available to all players after completing a new global task; Minimal restrictions on listing items can be achieved by completing additional goals in Reshaping the Market global quest |\n| Tough Times | Access to extracts is limited; At the start of the season, the Player Scav respawn timer is significantly increased |\n| Smart PMCs | Skill progression speed is increased by 25% |"
     },
     {
       "heading": "Personal Positive Modifiers",
@@ -46,7 +46,7 @@
     {
       "heading": "Seasonal Quests",
       "level": 2,
-      "text": "- Peace Begins with Me\n- Lay the Cable\n- Rerouting...\n- Decapitate the Hydra\n- In and Out (UNTAR Control)\n- Full Disclosure"
+      "text": "- Reshaping the Market\n- Peace Begins with Me\n- Lay the Cable\n- Rerouting...\n- Decapitate the Hydra\n- In and Out (UNTAR Control)\n- Full Disclosure"
     },
     {
       "heading": "Seasonal Rewards",

@@ -1,0 +1,39 @@
+{
+  "title": "Snowball",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Snowball",
+  "revisionId": 373792,
+  "lastEdited": "2026-12-29T15:15:23Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Weapons Program: Premiere",
+    "leads to": "Party Poppers"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Snowball is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"The premiere went over well, but the crowd wants more than just you breathing. They want somebody who picks up speed and never slows down. Like a snowball, just with a gun. You die, five seconds later you're back in business, fair enough. But I need one run with no smoke breaks: drop three and don't kick the bucket once. Painkillers are on the house, I'm pouring them like champagne. Take as much as you want, no hangover. Yet.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 3 enemies within one life in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +12,000 EXP\n- 150,000 Roubles\n- 20 GP coins\n- 1× Christmas tree ornament (Red)\n- 2 Battle Points"
+    }
+  ]
+}

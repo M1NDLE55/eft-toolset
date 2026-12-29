@@ -1,8 +1,8 @@
 {
   "title": "Supply Disruptions",
   "url": "https://escapefromtarkov.fandom.com/wiki/Supply_Disruptions",
-  "revisionId": 373577,
-  "lastEdited": "2026-12-28T19:58:14Z",
+  "revisionId": 373805,
+  "lastEdited": "2026-12-29T15:18:11Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Hey there, soldier. Listen up, here's the deal. An ammo convoy got stuck somewhere outside Norvinsk, the road's snowed in, and we haven't had any contact with them for over two days now. And I've got customers, nervous ones, and they need something to shoot with. Bring me some ammo, five packs or so. Five-four-five, seven-six-two or the rifle stuff, fifty-four R, makes no difference to me, it'll all sell. Go one, don't drag your feet.\""
     },
     {
       "heading": "Requirements",
@@ -37,12 +37,12 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"Now that's more like it! At least I'll have something to keep people happy while they dig that convoy out. Well done, soldier, you really helped me out. Here, you've earned it.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "TBA"
+      "text": "In this quest you have to hand over any five to Prapor from either the 5.45x39mm, 7.62x39mm, or 7.62x54mmR calibers."
     }
   ]
 }

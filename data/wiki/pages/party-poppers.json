@@ -1,0 +1,39 @@
+{
+  "title": "Party Poppers",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Party_Poppers",
+  "revisionId": 373793,
+  "lastEdited": "2026-12-29T15:15:29Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Snowball",
+    "leads to": "Unwrap on the Run"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Party Poppers is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"No fireworks this year. None. Everything got snapped up back in November, and what was left went for such prices it's easier to just clap your hands. So you're the fireworks. No aiming, no ceremony: shoot from the hip and let it pop. I need fifty bodies, the crowd won't settle for less. Don't spare the ammo: the louder it gets, the more people watch. A holiday is noise. So make some noise!\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 50 enemies with point fire in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +15,000 EXP\n- 200,000 Roubles\n- 25 GP coins\n- 2 Battle Points"
+    }
+  ]
+}

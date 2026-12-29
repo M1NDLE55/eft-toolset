@@ -1,8 +1,8 @@
 {
   "title": "UNTAR",
   "url": "https://escapefromtarkov.fandom.com/wiki/UNTAR",
-  "revisionId": 373544,
-  "lastEdited": "2026-12-28T17:49:16Z",
+  "revisionId": 373614,
+  "lastEdited": "2026-12-28T21:20:44Z",
   "kind": "character",
   "categories": [
     "Factions"
@@ -15,12 +15,12 @@
     {
       "heading": "Introduction",
       "level": 1,
-      "text": "The United Nations Tarkov (UNTAR) is the UN Peacekeeping mission and a faction in Escape from Tarkov."
+      "text": "\"The situation in Tarkov began to spiral out of control as the corruption scandal surrounding TerraGroup unfolded. Given the Norvinsk Region's special status, the military was forced to work alongside UN representatives to maintain control of the city. The UNTAR mission was subsequently established by a separate decree. Its objectives include maintaining security, assisting EMERCOM with the evacuation of civilians, and providing humanitarian aid to those left behind.\" (In game description)\n\nThe United Nations Tarkov (UNTAR) is a faction in Escape from Tarkov."
     },
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- UNTAR soldiers have different health values than PMCs and Scavs.\n| Stats |\n| Head: 35; Thorax: 160; Stomach: 130; Arms: 100 each; Legs: 110 each; Total: 745 |\n- Instead of the typical 4 single slot pockets, they have 5 double slots pockets, bringing their total space to 10 slots."
+      "text": "- Killing UNTAR soldiers as a Scav does not carry any penalties towards your Scav karma.\n- UNTAR soldiers have different health values than PMCs and Scavs.\n| Stats |\n| Head: 35; Thorax: 160; Stomach: 130; Arms: 100 each; Legs: 110 each; Total: 745 |\n- Instead of the typical 4 single slot pockets, they have 5 double slots pockets, bringing their total space to 10 slots."
     },
     {
       "heading": "Location",
@@ -53,7 +53,7 @@
       "text": ""
     },
     {
-      "heading": "Follower Equipment",
+      "heading": "Equipment",
       "level": 2,
       "text": "Note that the primary weapons and helmets can have numerous mod variations and those shown below are examples.\n\nWeapons:\n| Weapon | Ammunition | Mods |\n| Remington Model 700 7.62x51 bolt-action sniper rifle | 7.62x51mm M80A1 | M700 AI AT AICS polymer chassis; M700 7.62x51 AI AICS 10-round magazine; Harris S-BRM 6-9\" Bipod; Leupold Mark 4 MR/T TS-30A2 2.5-8x36 30mm riflescope; AR-10 Precision Armanent M11 Severe-Duty 7.62x51 muzzle brake |\n| Steyr AUG A1 5.56x45 assault rifle | 5.56x45mm M856A1 | MeproLight Mepro M21 reflex sight |\n| Colt M16A2 5.56x45 assault rifle | 5.56x45mm M855A1 | MeproLight Mepro M21 reflex sight |\n| HK 416A5 5.56x45 assault rifle | 5.56x45mm M856A1 | KAC vertical foregrip; Harris S-BRM 6-9\" Bipod; Trijicon VCOG 1-8x28 FFP riflescope |\n| Mossberg 590A1 12ga pump-action shotgun | 12/70 8.5mm Magnum buckshot | Aimpoint CompM5 reflex sight; M590 Magpul MOE forend; M590 Magpul SGA stock |\n| Remington Model 870 12ga pump-action shotgun | 12/70 AP-20 armor-piercing slug | M870 FAB Defense AGR-870 pistol grip; AR-15 FAB Defense GL-CORE buttstock |\n| IWI UZI 9x19 submachine gun | File:9x19mm Pst gzh | MeproLight Mepro M21 reflex sight; Magpul RVG foregrip |\n| HK MP5 9x19 submachine gun (Navy 3 Round Burst) | File:9x19mm Pst gzh | MeproLight Mepro M21 reflex sight |\n| Beretta M9A3 9x19 pistol | 9x19mm FMJ M882 | |\n| Glock 17 9x19 pistol | 9x19mm FMJ M882 | |\n| Model 7290 Flash Bang grenade |\n| ER FULCRUM BAYONET |\n\nEarpieces:\n| Earpiece |\n| Peltor ComTac II headset (OD Green) |\n| Peltor Tactical Sport headset |\n| Walker's Razor Digital headset |\n| OPSMEN Earmor M32 headset |\n| MSA Sordin Supreme PRO-X/L headset |\n\nHeadwear:\n| Headwear | Mods | Armor Class |\n| USGI PASGT helmet (UNTAR) | - | - |\n| UNTAR beret | - | - |\n\nArmor:\n| Armor | Armor Class |\n| Interceptor OTV body armor (UCP) | 4 |\n| MF-UNTAR body armor | 3 |\n| IWEAPONS UNTAR body armor | 3 |\n\nChest rigs:\n| Chest rig | Armor Class |\n| LBT-1961A Load Bearing Chest Rig (MAS Grey) | - |\n| Velocity Systems MPPV Multi-Purpose Patrol Vest (Wolf Grey) | - |\n| BlackHawk! Commando chest harness (Desert Tan) | - |\n| Haley Strategic D3CRX Chest Harness (Ranger Green) | - |\n\nBackpacks:\n| Backpack |\n| LBT-8005A Day Pack backpack (MultiCam Black) |\n\nItems:\n| Item |\n| IFAK individual first aid kit |\n| AFAK tactical individual first aid kit |\n| CAT hemostatic tourniquet |"
     },

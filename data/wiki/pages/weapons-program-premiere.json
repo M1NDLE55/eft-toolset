@@ -1,0 +1,38 @@
+{
+  "title": "Weapons Program: Premiere",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Weapons_Program:_Premiere",
+  "revisionId": 373791,
+  "lastEdited": "2026-12-29T15:14:36Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "leads to": "Snowball"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Weapons Program: Premiere is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Come in, gladiator. I'd offer you a tangerine, but I ate the last one myself. Shortages. Listen up. The VIPs ordered a holiday program for the New Year's broadcast, and I came up with one. It's called GunGame. Everyone gets one gun: drop two guys, then go get the next one. Fourteen guns from bottom to top, like a tree, and instead of a start on top, a sword. Premiere's tonight, and I need a live fighter on stage, not furniture. Go shoot some people.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Play a match in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +8,000 EXP\n- 100,000 Roubles\n- 15 GP coins\n- 1 Battle Points"
+    }
+  ]
+}

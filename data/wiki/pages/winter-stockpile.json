@@ -1,8 +1,8 @@
 {
   "title": "Winter Stockpile",
   "url": "https://escapefromtarkov.fandom.com/wiki/Winter_Stockpile",
-  "revisionId": 373580,
-  "lastEdited": "2026-12-28T19:58:32Z",
+  "revisionId": 373584,
+  "lastEdited": "2026-12-28T20:06:14Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Ah, it's you. Come in, have a seat. It's a fierce winter this year, the snow is waist-deep, and there's no real hunting to be done: the animals have gone deep into the forest. And I still have people to feed, the ones hiding in the woods from all this slaughter. We should stock up on canned food before things get really tight. Beef stew, fish, sprats, whatever you can find. Just get it in raid, with your own hands, I'll feel better about it that way.\""
     },
     {
       "heading": "Requirements",
@@ -37,7 +37,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"Thank you kindly. Now we'll make it to spring, and by then the animals will be back, too. You're a good person, not like those marauders. Here, this will come in handy.\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "End of the Line",
   "url": "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
-  "revisionId": 373555,
-  "lastEdited": "2026-12-28T18:26:45Z",
+  "revisionId": 373608,
+  "lastEdited": "2026-12-28T20:58:44Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -14,7 +14,8 @@
     "prev": "Woods",
     "next": "Woods",
     "enemies": "Povodyr",
-    "players": "4-8"
+    "players": "4-8",
+    "duration": "40 minutes"
   },
   "sections": [
     {
@@ -55,7 +56,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Flooded Basement | PMC | yes | no | Sink the water level inside the train station control room.; No backpack equipped. | Located at the bottom of a staircase inside a small tunnel that can be accessed from one of the truck logistic area corners. |\n| Povodyr's pass | PMC | yes | no | /Povodyr's map; Povodyr's map | Located at the top of the middle staircase at the ladder. |"
+      "text": "| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Flooded Basement | PMC | yes | no | Sink the water level inside the train station control room.; No backpack equipped. | Located at the bottom of a staircase inside a small tunnel that can be accessed from one of the truck logistic area corners. |\n| Povodyr's Path | PMC | yes | no | /Povodyr's map; Povodyr's map | Located at the top of the middle staircase at the ladder. |"
     },
     {
       "heading": "Transits",

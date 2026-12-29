@@ -1,8 +1,8 @@
 {
   "title": "Junction Station",
   "url": "https://escapefromtarkov.fandom.com/wiki/Junction_Station",
-  "revisionId": 373556,
-  "lastEdited": "2026-12-28T18:27:29Z",
+  "revisionId": 373775,
+  "lastEdited": "2026-12-29T14:55:54Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest, you have to find a document that spawn in the facility basement, on a train locomotive located next to the stairs to the research facility."
+      "text": "In this quest, you have to find a document that spawn in the facility basement, on a train locomotive located next to the stairs to the research facility. There are multiple spawns."
     }
   ]
 }

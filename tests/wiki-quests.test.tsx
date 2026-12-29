@@ -10,7 +10,7 @@ import { filterWikiQuests } from "@/app/lib/quests/filters";
 import { isQuestList } from "@/app/lib/quests/query";
 import { isSameQuest, knownText, readWikiQuests, wikiQuestFrom } from "@/app/lib/quests/wiki-quests";
 import { markSharedAmounts } from "@/app/lib/wiki/community-goal";
-import type { WikiPageRecord } from "@/app/lib/wiki/snapshot";
+import { findLeftOutPage, findWikiPage, type WikiPageRecord } from "@/app/lib/wiki/snapshot";
 import { loadQuestPage } from "@/app/quests/quests.server";
 import { WikiQuestPage } from "@/app/quests/wiki-quest-page";
 import { GameModeProvider } from "@/components/game-mode/context";
@@ -326,5 +326,88 @@ describe("the Winter Drops 2027 quests beside tarkov.dev's older Shortage", () =
     const slugOf = (id: string) => list.quests.find((quest) => quest.id === id)!.slug;
     expect(slugOf("event")).not.toBe(slugOf("older"));
     await expect(loadQuestPage("pvp-season", EVENT_SLUG)).rejects.toMatchObject({ options: { href: `/quests/${slugOf("event")}` } });
+  });
+});
+
+describe("the Christmas quests, which tarkov.dev has for Seasonal only", () => {
+  const DINNER = "Christmas Dinner (2026)";
+  const CHEER = "Cheer Up (2026)";
+  const CHRISTMAS = /^(Christmas Dinner|Cheer Up)/;
+
+  /** tarkov.dev's Seasonal tasks with both quests, linked by their bare names, and the other modes' without them. */
+  function setup() {
+    setupMcp({});
+    const plain = createQuestFixtures() as Record<string, { data: Record<string, Record<string, unknown>> }>;
+    const seasonal = structuredClone(plain);
+    for (const { traders, traders_en: names } of [plain, seasonal]) {
+      traders.data.prapor = { id: "prapor", name: "prapor-name" };
+      names.data["prapor-name"] = "Prapor" as never;
+    }
+    const task = { trader: "prapor", objectives: [] };
+    Object.assign(seasonal.tasks.data.tasks, {
+      dinner: { ...task, id: "dinner", name: "dinner-name", wikiLink: wikiUrl("Christmas_Dinner"), normalizedName: "christmas-dinner" },
+      cheer: { ...task, id: "cheer", name: "cheer-name", wikiLink: wikiUrl("Cheer_Up"), normalizedName: "cheer-up" },
+    });
+    Object.assign(seasonal.tasks_en.data, { "dinner-name": "Christmas Dinner", "cheer-name": "Cheer Up" });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const path = new URL(String(input)).pathname.split("/");
+      const fixture = (path.includes("pvp-season") ? seasonal : plain)[path.at(-1)!];
+      return fixture ? new Response(JSON.stringify(fixture)) : new Response("missing", { status: 404 });
+    });
+  }
+
+  const listed = async (mode: "regular" | "pve" | "pvp-season") => {
+    const list = await getQuestList(mode);
+    const names = (quests: { name: string }[] = []) => quests.map((quest) => quest.name).filter((name) => CHRISTMAS.test(name));
+    return { tarkovDev: names(list.quests).toSorted(), wiki: names(list.wikiQuests) };
+  };
+
+  it("doesn't take the wiki's historical Cheer Up for a namesake", async () => {
+    // Same name, same trader: the task's bare name would no longer count if this page were in the snapshot.
+    expect(await findWikiPage("Cheer Up")).toBeNull();
+    expect(await findLeftOutPage("Cheer Up")).toEqual({ title: "Cheer Up", kind: "historical" });
+    const cheer = (await readWikiQuests()).find((quest) => quest.name === CHEER)!;
+    expect(cheer).toMatchObject({ trader: "Prapor", event: true, modes: ["regular", "pve", "pvp-season"], after: [DINNER] });
+    expect(cheer.namesake).toBeUndefined();
+    expect(isSameQuest(cheer, { name: "Cheer Up", trader: "Prapor", wikiLink: wikiUrl("Cheer_Up") })).toBe(true);
+  });
+
+  it("lists each once in every mode: tarkov.dev's in Seasonal, the wiki's in PVP and PVE", async () => {
+    setup();
+    expect(await listed("pvp-season")).toEqual({ tarkovDev: ["Cheer Up", "Christmas Dinner"], wiki: [] });
+    for (const mode of ["regular", "pve"] as const) expect(await listed(mode)).toEqual({ tarkovDev: [], wiki: [DINNER, CHEER] });
+  });
+
+  it("sends the wiki versions' addresses to tarkov.dev's pages in Seasonal only, and links them to each other", async () => {
+    setup();
+    for (const [slug, other, published] of [
+      ["christmas-dinner-2026", "cheer-up-2026", "christmas-dinner"],
+      ["cheer-up-2026", "christmas-dinner-2026", "cheer-up"],
+    ]) {
+      await expect(loadQuestPage("pvp-season", slug)).rejects.toMatchObject({ options: { href: `/quests/${published}` } });
+      for (const mode of ["regular", "pve"] as const) {
+        const data = await loadQuestPage(mode, slug);
+        if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+        const html = renderToStaticMarkup(
+          <GameModeProvider>
+            <WikiQuestPage data={data} />
+          </GameModeProvider>
+        );
+        expect([...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1])).toEqual([other]);
+        expect(html).not.toMatch(/TBA|\?\?\?/);
+      }
+    }
+  });
+
+  it("answers get_quest the same way, by either version's name or address", async () => {
+    setup();
+    const { call } = await agent();
+    const get = (quest: string, gameMode: string) => call<Record<string, unknown>>("get_quest", { quest, gameMode });
+    for (const quest of ["Cheer Up", CHEER, "cheer-up-2026", "http://localhost/quests/cheer-up-2026", wikiUrl("Cheer_Up_(2026)")]) {
+      expect(await get(quest, "pvp-season"), quest).toMatchObject({ id: "cheer", name: "Cheer Up" });
+      for (const mode of ["regular", "pve"]) expect(await get(quest, mode), quest).toMatchObject({ id: null, name: CHEER, requires: [{ name: DINNER }] });
+    }
+    expect(await get("christmas-dinner-2026", "pvp-season")).toMatchObject({ id: "dinner" });
+    expect(await get("christmas-dinner-2026", "pve")).toMatchObject({ id: null, name: DINNER, unlocks: [{ name: CHEER }] });
   });
 });
