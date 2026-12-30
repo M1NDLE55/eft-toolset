@@ -1,0 +1,25 @@
+{
+  "title": "Case with Ragman's goods",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Case_with_Ragman's_goods",
+  "revisionId": 374000,
+  "lastEdited": "2026-12-29T18:44:41Z",
+  "kind": "item",
+  "categories": [
+    "Quest Items"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Quest item",
+    "weight": "9.3 kg",
+    "grid": "4x4",
+    "node": "6b1476bd0403e5faa9011923",
+    "id": "item_case_ragfair_eol"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest No One Walks Away from This Business"
+    }
+  ]
+}

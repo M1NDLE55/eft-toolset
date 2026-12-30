@@ -1,8 +1,8 @@
 {
   "title": "UNV DLOC-IRD sight mount",
   "url": "https://escapefromtarkov.fandom.com/wiki/UNV_DLOC-IRD_sight_mount",
-  "revisionId": 333204,
-  "lastEdited": "2026-01-29T17:01:16Z",
+  "revisionId": 374202,
+  "lastEdited": "2026-12-29T23:20:34Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,7 +12,7 @@
     "type": "Mount",
     "weight": "0.113 kg",
     "grid": "1x1",
-    "price": "₽5,680",
+    "trader": "Jaeger LL1",
     "ergonomics": "-1",
     "node": "5a1ead28fcdbcb001912fa9f",
     "ID": "mount_all_unv_dloc_ird"

@@ -1,8 +1,8 @@
 {
   "title": "EOTech Vudu 3-9x32 SFP riflescope",
   "url": "https://escapefromtarkov.fandom.com/wiki/EOTech_Vudu_3-9x32_SFP_riflescope",
-  "revisionId": 373436,
-  "lastEdited": "2026-12-28T01:15:34Z",
+  "revisionId": 374243,
+  "lastEdited": "2026-12-29T23:49:29Z",
   "kind": "weapon",
   "categories": [
     "Scopes"
@@ -12,6 +12,7 @@
     "type": "Scope",
     "weight": "0.454 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL4",
     "zeroing": "50, 100, 150, 200, 250, 300",
     "sightrange": "1500",
     "ergonomics": "-3",

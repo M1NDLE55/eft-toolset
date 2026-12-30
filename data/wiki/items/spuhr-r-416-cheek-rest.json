@@ -1,8 +1,8 @@
 {
   "title": "SPUHR R-416 cheek rest",
   "url": "https://escapefromtarkov.fandom.com/wiki/SPUHR_R-416_cheek_rest",
-  "revisionId": 372556,
-  "lastEdited": "2026-12-27T04:22:59Z",
+  "revisionId": 374301,
+  "lastEdited": "2026-12-30T00:13:41Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.04 kg",
     "grid": "2x1",
+    "trader": "Mechanic LL4",
     "ergonomics": "+3",
     "recoil": "+0",
     "node": "6adb436c1066eb06fd02085f",

@@ -1,0 +1,26 @@
+{
+  "title": "Benelli M3 Super 90 12ga Toni System 8-shell magazine",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Benelli_M3_Super_90_12ga_Toni_System_8-shell_magazine",
+  "revisionId": 374108,
+  "lastEdited": "2026-12-29T20:16:53Z",
+  "kind": "weapon",
+  "categories": [
+    "Magazines"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Magazine",
+    "weight": "0.25 kg",
+    "grid": "2x1",
+    "ergonomics": "-1",
+    "checkaccuracy": "No",
+    "feedfailure": "Very low",
+    "capacity": "8",
+    "caliber": "12/70",
+    "loot xp": "20",
+    "exam xp": "2",
+    "node": "6af5eeed7e912a046d056b89",
+    "ID": "mag_m3_tonisystem_magazine_extension_w_cap_12g_8"
+  },
+  "sections": []
+}

@@ -1,8 +1,8 @@
 {
   "title": "HK417 7.62x51 13 inch barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_7.62x51_13_inch_barrel",
-  "revisionId": 357311,
-  "lastEdited": "2026-09-01T11:29:20Z",
+  "revisionId": 374357,
+  "lastEdited": "2026-12-30T00:34:22Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "1.02 kg",
     "grid": "3x1",
-    "trader": "Jaeger LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-15",
     "velocity": "-6.3",
     "MOA": "2.06",

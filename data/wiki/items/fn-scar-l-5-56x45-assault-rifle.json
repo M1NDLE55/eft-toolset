@@ -1,8 +1,8 @@
 {
   "title": "FN SCAR-L 5.56x45 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/FN_SCAR-L_5.56x45_assault_rifle",
-  "revisionId": 364313,
-  "lastEdited": "2026-10-13T13:46:46Z",
+  "revisionId": 374484,
+  "lastEdited": "2026-12-30T02:22:44Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.289 kg",
     "grid": "5x2",
-    "trader": "Peacekeeper LL3: LB variant, Peacekeeper LL3: FDE variant, Mechanic LL2: Stripped FDE variant, Peacekeeper LL2: FDE CQC variant, after completing his task Wet Job - Part 2, Ref LL3: Contract Wars variant",
+    "trader": "Peacekeeper LL2: FDE CQC variant, after completing his task Wet Job - Part 2, Peacekeeper LL3: Black LB variant, Peacekeeper LL3: FDE variant, Ref LL3: Contract Wars variant",
     "fire modes": "Single, Full Auto",
     "sightrange": "300",
     "ergonomics": "43",

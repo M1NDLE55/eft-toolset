@@ -1,8 +1,8 @@
 {
   "title": "TOZ-106 20ga bolt-action shotgun",
   "url": "https://escapefromtarkov.fandom.com/wiki/TOZ-106_20ga_bolt-action_shotgun",
-  "revisionId": 362212,
-  "lastEdited": "2026-09-26T14:04:35Z",
+  "revisionId": 374201,
+  "lastEdited": "2026-12-29T23:20:29Z",
   "kind": "weapon",
   "categories": [
     "Shotguns",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "2.715 kg",
     "grid": "4x1",
-    "trader": "Skier LL1, Jaeger LL1",
+    "trader": "Jaeger LL1",
     "fire modes": "Single",
     "sightrange": "100",
     "ergonomics": "73",

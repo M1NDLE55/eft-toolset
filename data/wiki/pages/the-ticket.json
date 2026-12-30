@@ -1,8 +1,8 @@
 {
   "title": "The Ticket",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Ticket",
-  "revisionId": 372219,
-  "lastEdited": "2026-12-26T21:36:36Z",
+  "revisionId": 374056,
+  "lastEdited": "2026-12-29T19:29:40Z",
   "kind": "quest",
   "categories": [
     "Story chapters",
@@ -46,7 +46,7 @@
     {
       "heading": "If you accept Mr. Kerman's offer and agree to find evidence on TerraGroup",
       "level": 3,
-      "text": "- Talk to Mr. Kerman\n- Agree to find dirt on TerraGroup for Mr. Kerman\n- Obtain Intelligence Center level 3\nIf player failed to obtain the major evidence from They Are Already Here\n- Don't waste the second chance from Mr. Kerman\nIf player received the major evidence from They Are Already Here\n- Deliver the 8 major TerraGroup evidence to Mr. Kerman\n  - (Optional) Deliver the 36 minor TerraGroup evidence to Mr. Kerman\n- Negotiate with Mr. Kerman\n- Confirm with Mr. Kerman that all the evidence has been delivered\n- Wait for Mr. Kerman's trusted contact to get in touch\n- Talk to Fence\n- Reach 4.0 reputation with Fence\n- Complete Fence's assignments\n- Keep the standing with Fence above 4.0\n- Extract through the Friendship Bridge (Co-Op) on Woods\n- Note: The objective in the PvE mode is to eliminate 5 PMC operatives on Interchange in one raid without killing Scavs instead.\n- Extract through the Scav Lands (Co-Op) on Reserve\n- Note: The objective in the PvE mode is to eliminate 5 PMC operatives on Shoreline in one raid without killing Scavs instead.\n- Reach 0.4 standing with BTR Driver\n- Tell Fence that the assignment is complete\n- Obtain Solar Power level 1"
+      "text": "- Talk to Mr. Kerman\n- Agree to find dirt on TerraGroup for Mr. Kerman\n- Obtain Intelligence Center level 3\nIf player failed to obtain the major evidence from They Are Already Here\n- Don't waste the second chance from Mr. Kerman\nIf player received the major evidence from They Are Already Here\n- Deliver the 8 major TerraGroup evidence to Mr. Kerman\n  - (Optional) Deliver the 36 minor TerraGroup evidence to Mr. Kerman\n- Negotiate with Mr. Kerman\n- Confirm with Mr. Kerman that all the evidence has been delivered\n- Wait for Mr. Kerman's trusted contact to get in touch\n- Talk to Fence\n- Reach 4.0 reputation with Fence\n- Complete Fence's assignment\n- Keep the reputation with Fence above 4.0\n- Eliminate 5 PMC operatives in one raid on Interchange\n- Eliminate 5 PMC operatives in one raid on Shoreline\n- Tell Fence that the assignment is complete\n- Reach 0.4 reputation with BTR Driver\n- Obtain Solar Power level 1"
     },
     {
       "heading": "If you accept Mr. Kerman's offer and agree to find evidence on TerraGroup, but refuse to hand in more than 2 major evidence",

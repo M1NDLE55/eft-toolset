@@ -1,8 +1,8 @@
 {
   "title": "HK417 Adjustable Buttstock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_Adjustable_Buttstock",
-  "revisionId": 270151,
-  "lastEdited": "2024-02-08T19:58:16Z",
+  "revisionId": 374403,
+  "lastEdited": "2026-12-30T02:01:38Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.907 kg",
     "grid": "2x1",
-    "trader": "Jaeger LL4",
+    "trader": "Peacekeeper LL4",
     "ergonomics": "+6",
     "recoil": "-23",
     "loot xp": "10",

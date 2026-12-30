@@ -4,6 +4,7 @@ import { isItemSlug } from "@/app/lib/item-links";
 import { getKeyCounts } from "@/app/lib/reference/keys";
 import { readQuestWiki, type QuestWiki } from "@/app/lib/wiki/quest-wiki";
 import type { QuestDetail } from "@/app/lib/quests/types";
+import { readWikiQuests } from "@/app/lib/quests/wiki-quests";
 import { loadGunsmithTasks } from "@/app/gun-builder/gunsmith/load";
 import type { GameMode } from "@/components/game-mode/mode";
 import { loadQuestDetail, loadQuestList } from "./load";
@@ -37,7 +38,7 @@ export async function loadQuestExtras(detail: QuestDetail): Promise<{ wiki: Ques
 }
 
 /**
- * One quest, or its wiki version while tarkov.dev doesn't have it. Unknown quests are 404s; a quest that couldn't be read in time fails the render. A
+ * One quest, or its wiki version while tarkov.dev doesn't have it, or only has it for another mode. Unknown quests are 404s; a quest that couldn't be read in time fails the render. A
  * zone quest asked for under the other mode's slug redirects (temporarily) to this mode's copy.
  */
 export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<QuestPageData | WikiQuestPageData> {
@@ -51,6 +52,10 @@ export async function loadQuestPage(gameMode: GameMode, slug: string): Promise<Q
   if (loaded === undefined) throw new QuestsUnavailableError();
   const { detail } = loaded;
   const { quest } = detail;
+  if (detail.gameMode !== gameMode && (await readWikiQuests()).some((entry) => entry.slug === slug && entry.modes.includes(gameMode))) {
+    const fromWiki = await loadWikiQuestPage(gameMode, slug);
+    if (fromWiki) return fromWiki;
+  }
   if (quest.slug && quest.slug !== slug) throw redirect({ href: `/quests/${quest.slug}`, statusCode: 307 });
 
   const [{ wiki, buildPage }, keyMaps, questList] = await Promise.all([

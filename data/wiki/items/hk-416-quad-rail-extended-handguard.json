@@ -1,8 +1,8 @@
 {
   "title": "HK 416 Quad Rail Extended handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416_Quad_Rail_Extended_handguard",
-  "revisionId": 349195,
-  "lastEdited": "2026-08-03T22:06:53Z",
+  "revisionId": 374495,
+  "lastEdited": "2026-12-30T02:25:43Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.54 kg",
     "grid": "3x1",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+19",
     "recoil": "+0",
     "Heat": "-1.5",

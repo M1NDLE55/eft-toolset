@@ -1,8 +1,8 @@
 {
   "title": "SOK-12 rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/SOK-12_rear_sight",
-  "revisionId": 302196,
-  "lastEdited": "2025-01-05T23:34:23Z",
+  "revisionId": 374325,
+  "lastEdited": "2026-12-30T00:26:41Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -13,7 +13,7 @@
     "weight": "0.003 kg",
     "grid": "1x1",
     "price": "₽400",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "sightrange": "100",
     "ergonomics": "+0",
     "accuracy": "+0",

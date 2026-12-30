@@ -1,8 +1,8 @@
 {
   "title": "CMS surgical kit",
   "url": "https://escapefromtarkov.fandom.com/wiki/CMS_surgical_kit",
-  "revisionId": 373137,
-  "lastEdited": "2026-12-27T20:01:33Z",
+  "revisionId": 374353,
+  "lastEdited": "2026-12-30T00:33:19Z",
   "kind": "item",
   "categories": [
     "Injury treatment"
@@ -12,7 +12,7 @@
     "type": "Injury treatment",
     "weight": "0.4 kg",
     "grid": "2x1",
-    "trader": "Jaeger LL2",
+    "trader": "Therapist LL3",
     "use time": "16s",
     "effect": "Removes: (1) destroyed body part per use.",
     "storage_medcase": "Yes",

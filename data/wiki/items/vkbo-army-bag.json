@@ -1,8 +1,8 @@
 {
   "title": "VKBO army bag",
   "url": "https://escapefromtarkov.fandom.com/wiki/VKBO_army_bag",
-  "revisionId": 347942,
-  "lastEdited": "2026-07-16T16:33:31Z",
+  "revisionId": 374343,
+  "lastEdited": "2026-12-30T00:31:01Z",
   "kind": "item",
   "categories": [
     "Backpacks"
@@ -13,7 +13,7 @@
     "slot": "Backpack",
     "weight": "0.96 kg",
     "grid": "3x4",
-    "trader": "Prapor LL1, Jaeger LL1",
+    "trader": "Prapor LL1",
     "penalties": "-1% movement speed, +0% turn speed, -1% Ergonomics",
     "slots": "4x2 grid (8 slots)",
     "node": "5ab8ee7786f7742d8f33f0b9",

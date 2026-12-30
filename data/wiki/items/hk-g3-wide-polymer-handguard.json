@@ -1,8 +1,8 @@
 {
   "title": "HK G3 Wide polymer handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_Wide_polymer_handguard",
-  "revisionId": 372519,
-  "lastEdited": "2026-12-27T03:34:51Z",
+  "revisionId": 374246,
+  "lastEdited": "2026-12-29T23:57:41Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,6 +12,7 @@
     "type": "Handguard",
     "weight": "0.19 kg",
     "grid": "3x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+8",
     "recoil": "-2",
     "Heat": "+3",

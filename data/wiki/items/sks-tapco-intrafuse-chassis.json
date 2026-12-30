@@ -1,8 +1,8 @@
 {
   "title": "SKS TAPCO Intrafuse chassis",
   "url": "https://escapefromtarkov.fandom.com/wiki/SKS_TAPCO_Intrafuse_chassis",
-  "revisionId": 340824,
-  "lastEdited": "2026-04-22T08:15:42Z",
+  "revisionId": 374421,
+  "lastEdited": "2026-12-30T02:05:00Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Chassis",
     "weight": "0.75 kg",
     "grid": "3x1",
-    "trader": "Mechanic LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+10",
     "recoil": "-15",
     "Heat": "+3.4",

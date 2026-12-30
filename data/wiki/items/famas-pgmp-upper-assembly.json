@@ -1,8 +1,8 @@
 {
   "title": "FAMAS PGMP upper assembly",
   "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_PGMP_upper_assembly",
-  "revisionId": 372624,
-  "lastEdited": "2026-12-27T07:09:28Z",
+  "revisionId": 374270,
+  "lastEdited": "2026-12-30T00:05:55Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,6 +12,7 @@
     "type": "Receiver",
     "weight": "0.40 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+11",
     "Dura Burn": "-3",
     "node": "6b17ea2d829cee5aa8069bb0",

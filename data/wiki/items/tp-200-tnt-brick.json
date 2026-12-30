@@ -1,8 +1,8 @@
 {
   "title": "TP-200 TNT brick",
   "url": "https://escapefromtarkov.fandom.com/wiki/TP-200_TNT_brick",
-  "revisionId": 362443,
-  "lastEdited": "2026-09-29T14:50:43Z",
+  "revisionId": 374232,
+  "lastEdited": "2026-12-29T23:41:24Z",
   "kind": "item",
   "categories": [
     "Flammable materials"
@@ -12,6 +12,7 @@
     "type": "Flammable materials",
     "weight": "0.2 kg",
     "grid": "1x1",
+    "trader": "Prapor LL2",
     "effect": "Generic loot item",
     "loot xp": "10",
     "exam xp": "20",

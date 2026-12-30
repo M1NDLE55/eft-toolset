@@ -1,8 +1,8 @@
 {
   "title": "HK 416 5.56x45 11 inch barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416_5.56x45_11_inch_barrel",
-  "revisionId": 340861,
-  "lastEdited": "2026-04-22T08:38:07Z",
+  "revisionId": 374492,
+  "lastEdited": "2026-12-30T02:25:35Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.615 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-4",
     "velocity": "-8",
     "MOA": "2.41",

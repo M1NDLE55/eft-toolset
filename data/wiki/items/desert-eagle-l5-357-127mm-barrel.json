@@ -1,8 +1,8 @@
 {
   "title": "Desert Eagle L5 .357 127mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desert_Eagle_L5_.357_127mm_barrel",
-  "revisionId": 312139,
-  "lastEdited": "2025-04-25T11:42:11Z",
+  "revisionId": 374349,
+  "lastEdited": "2026-12-30T00:32:49Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.336 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-2",
     "MOA": "8.94",
     "recoil": "-2",

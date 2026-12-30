@@ -1,8 +1,8 @@
 {
   "title": "HK G3 Haga Defense 1913 stock adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_Haga_Defense_1913_stock_adapter",
-  "revisionId": 372566,
-  "lastEdited": "2026-12-27T04:30:36Z",
+  "revisionId": 374311,
+  "lastEdited": "2026-12-30T00:18:36Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.069 kg",
     "grid": "2x1",
+    "trader": "Mechanic LL3",
     "ergonomics": "+1",
     "recoil": "-1",
     "node": "6ada2dc70d1305d1e0005878",

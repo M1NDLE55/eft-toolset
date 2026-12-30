@@ -1,10 +1,12 @@
 {
   "title": "USGI PASGT helmet (Olive Drab)",
   "url": "https://escapefromtarkov.fandom.com/wiki/USGI_PASGT_helmet_(Olive_Drab)",
-  "revisionId": 373633,
-  "lastEdited": "2026-12-28T23:34:53Z",
+  "revisionId": 374060,
+  "lastEdited": "2026-12-29T19:34:05Z",
   "kind": "item",
-  "categories": [],
+  "categories": [
+    "Headwear"
+  ],
   "redirects": [],
   "infobox": {
     "type": "Helmet",
@@ -19,7 +21,9 @@
     "RicochetChance": "High",
     "penalties": "+0% movement speed, -2% turn speed, -1% Ergonomics, Low sound reduction",
     "BlocksEyewear": "No",
-    "BlocksFaceCover": "No"
+    "BlocksFaceCover": "No",
+    "node": "6ae1d9fd18e64747350f6566",
+    "id": "item_equipment_helmet_pasgt_green_s2"
   },
   "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "Zenit Klesch-2U tactical flashlight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Zenit_Klesch-2U_tactical_flashlight",
-  "revisionId": 352816,
-  "lastEdited": "2026-08-09T21:33:07Z",
+  "revisionId": 374522,
+  "lastEdited": "2026-12-30T02:29:02Z",
   "kind": "weapon",
   "categories": [
     "Tactical combo devices"
@@ -12,7 +12,7 @@
     "type": "Tactical combo device",
     "weight": "0.259 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-2",
     "modes": "1",
     "node": "5b3a337e5acfc4704b4a19a0",

@@ -1,0 +1,44 @@
+{
+  "title": "Strategic Reserve - Reconnaissance",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Strategic_Reserve_-_Reconnaissance",
+  "revisionId": 373919,
+  "lastEdited": "2026-12-29T17:05:31Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Invitation",
+    "leads to": "Strategic Reserve - Bunker"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Strategic Reserve - Reconnaissance is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Howdy, soldier! I was told you managed to get inside that old bunker in the woods. The facility is clearly Soviet-era, and it doesn't matter that TerraGroup later bought some part of it. As I understand it, there's a whole railway station down there, with tunnels leading off in every direction. And if that's the case, there could be connections to other critically important facilities. So I need you to get me some kind of plan or layout of those tunnels. Maybe you've already got one on you, eh? Naturally, I won't be asking you to do it for free.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Find the item in raid: 3 Tunnel map\n- Hand over the found items"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× KBP VSK-94 9x39 rifle\n- 3× 9A-91 9x39 20-round magazine\n- 60× 9x39mm SP-5 gs\n\"Right, got it. Think I've heard a thing or two about that bunker, but back then I didn't believe anyone could've built something that massive in the forest without anyone knowing. The Soviet engineers sure knew how to build things, huh!\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Tunnel map | 3 | Handover item | Yes |\nIn this quest, you have to find a multiple Tunnel map that spawns in End of the Line"
+    }
+  ]
+}

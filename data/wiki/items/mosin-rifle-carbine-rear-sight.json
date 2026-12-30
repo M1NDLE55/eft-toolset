@@ -1,8 +1,8 @@
 {
   "title": "Mosin Rifle carbine rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Mosin_Rifle_carbine_rear_sight",
-  "revisionId": 211307,
-  "lastEdited": "2022-09-20T11:08:39Z",
+  "revisionId": 374342,
+  "lastEdited": "2026-12-30T00:30:58Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -13,7 +13,7 @@
     "weight": "0.15 kg",
     "grid": "1x1",
     "price": "₽800",
-    "trader": "Prapor LL1, Jaeger LL1",
+    "trader": "Prapor LL1",
     "ergonomics": "+0",
     "sightrange": "600",
     "accuracy": "+0",

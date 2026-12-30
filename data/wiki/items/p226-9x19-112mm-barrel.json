@@ -1,8 +1,8 @@
 {
   "title": "P226 9x19 112mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/P226_9x19_112mm_barrel",
-  "revisionId": 340624,
-  "lastEdited": "2026-04-21T09:09:32Z",
+  "revisionId": 374408,
+  "lastEdited": "2026-12-30T02:02:38Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.18 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL1",
+    "trader": "Peacekeeper LL1",
     "ergonomics": "-2",
     "velocity": "-2",
     "MOA": "10.31",

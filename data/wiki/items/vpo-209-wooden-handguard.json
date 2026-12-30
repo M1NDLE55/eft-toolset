@@ -1,8 +1,8 @@
 {
   "title": "VPO-209 wooden handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/VPO-209_wooden_handguard",
-  "revisionId": 340747,
-  "lastEdited": "2026-04-22T07:13:40Z",
+  "revisionId": 374321,
+  "lastEdited": "2026-12-30T00:26:28Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.26 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+10",
     "recoil": "+0",
     "Heat": "+5.4",

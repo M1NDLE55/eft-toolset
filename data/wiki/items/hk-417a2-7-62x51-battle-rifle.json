@@ -1,8 +1,8 @@
 {
   "title": "HK 417A2 7.62x51 battle rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_417A2_7.62x51_battle_rifle",
-  "revisionId": 372469,
-  "lastEdited": "2026-12-27T02:23:29Z",
+  "revisionId": 374290,
+  "lastEdited": "2026-12-30T00:11:27Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.312 kg",
     "grid": "5x2",
-    "trader": "Peacekeeper LL4: Standard,",
+    "trader": "Peacekeeper LL4: Standard, Mechanic LL4: Modded variant",
     "fire modes": "Single, Full Auto",
     "sightrange": "300",
     "ergonomics": "63",

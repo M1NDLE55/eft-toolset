@@ -1,8 +1,8 @@
 {
   "title": "HK G3 7.62x51 National Magazine 30-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_7.62x51_National_Magazine_30-round_magazine",
-  "revisionId": 372586,
-  "lastEdited": "2026-12-27T05:02:30Z",
+  "revisionId": 374312,
+  "lastEdited": "2026-12-30T00:18:39Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,6 +12,7 @@
     "type": "Magazine",
     "weight": "0.36 kg",
     "grid": "1x3",
+    "trader": "Mechanic LL3",
     "ergonomics": "-6",
     "feedfailure": "Very low",
     "capacity": "30",

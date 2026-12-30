@@ -1,8 +1,8 @@
 {
   "title": "Glock 19X rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Glock_19X_rear_sight",
-  "revisionId": 356366,
-  "lastEdited": "2026-08-26T00:28:42Z",
+  "revisionId": 374491,
+  "lastEdited": "2026-12-30T02:25:32Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -12,7 +12,7 @@
     "type": "Iron sight",
     "weight": "0.008 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "sightrange": "200",
     "ergonomics": "+0",
     "accuracy": "+0",

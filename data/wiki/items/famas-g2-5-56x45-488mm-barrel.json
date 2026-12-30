@@ -1,8 +1,8 @@
 {
   "title": "FAMAS G2 5.56x45 488mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_5.56x45_488mm_barrel",
-  "revisionId": 372630,
-  "lastEdited": "2026-12-27T07:31:42Z",
+  "revisionId": 374272,
+  "lastEdited": "2026-12-30T00:06:34Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,6 +12,7 @@
     "type": "Barrel",
     "weight": "0.85 kg",
     "grid": "3x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-27",
     "MOA": "1.41",
     "recoil": "-10.5",

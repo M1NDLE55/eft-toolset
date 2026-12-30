@@ -1,8 +1,8 @@
 {
   "title": "HK G3 wooden handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_wooden_handguard",
-  "revisionId": 372530,
-  "lastEdited": "2026-12-27T03:49:15Z",
+  "revisionId": 374256,
+  "lastEdited": "2026-12-29T23:58:42Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,6 +12,7 @@
     "type": "Handguard",
     "weight": "0.19 kg",
     "grid": "3x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+0",
     "recoil": "-3",
     "Heat": "+3",

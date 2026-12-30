@@ -1,8 +1,8 @@
 {
   "title": "FAMAS RDS Vortex long suppressor mount",
   "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_RDS_Vortex_long_suppressor_mount",
-  "revisionId": 372613,
-  "lastEdited": "2026-12-27T06:52:41Z",
+  "revisionId": 374313,
+  "lastEdited": "2026-12-30T00:19:12Z",
   "kind": "weapon",
   "categories": [
     "Muzzle adapters"
@@ -12,6 +12,7 @@
     "type": "Muzzle adapter",
     "weight": "0.12 kg",
     "grid": "1x1",
+    "trader": "Mechanic LL3",
     "ergonomics": "-1",
     "node": "6b17565fee50e98bc80d8bc5",
     "ID": "muzzle_famas_rds_vortex_long_suppressor_mount"

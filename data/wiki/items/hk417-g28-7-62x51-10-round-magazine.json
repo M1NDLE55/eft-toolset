@@ -1,8 +1,8 @@
 {
   "title": "HK417/G28 7.62x51 10-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417/G28_7.62x51_10-round_magazine",
-  "revisionId": 372341,
-  "lastEdited": "2026-12-26T23:27:54Z",
+  "revisionId": 374358,
+  "lastEdited": "2026-12-30T00:34:26Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.10 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+5",
     "checkaccuracy": "1",
     "checkmodifier": "-50",

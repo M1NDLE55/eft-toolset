@@ -1,0 +1,27 @@
+{
+  "title": "AN/AVS-6&9 NVG mount (PASGT)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/AN/AVS-6%269_NVG_mount_(PASGT)",
+  "revisionId": 374062,
+  "lastEdited": "2026-12-29T19:39:40Z",
+  "kind": "weapon",
+  "categories": [
+    "Helmet mods",
+    "Helmet mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet mount",
+    "weight": "0.114 kg",
+    "grid": "1x1",
+    "ergonomics": "-1",
+    "node": "6ae1df856a31ff35ce07edbc",
+    "ID": "nvg_usgi_an_avs_69_pasgt"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
+}

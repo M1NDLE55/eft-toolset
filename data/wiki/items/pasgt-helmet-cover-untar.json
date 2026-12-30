@@ -1,0 +1,25 @@
+{
+  "title": "PASGT helmet cover (UNTAR)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_helmet_cover_(UNTAR)",
+  "revisionId": 374026,
+  "lastEdited": "2026-12-29T19:06:18Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Vanity helmet mod",
+    "weight": "0.13 kg",
+    "grid": "1x1",
+    "node": "6b083f5ce57ee2c15b027fc8",
+    "ID": "item_equipment_helmet_pasgt_cover_un"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- This item does not provide any additional armor"
+    }
+  ]
+}

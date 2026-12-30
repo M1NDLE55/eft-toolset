@@ -1,8 +1,8 @@
 {
   "title": "SPUHR R-415 stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/SPUHR_R-415_stock",
-  "revisionId": 372554,
-  "lastEdited": "2026-12-27T04:20:26Z",
+  "revisionId": 374300,
+  "lastEdited": "2026-12-30T00:13:38Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.154 kg",
     "grid": "2x1",
+    "trader": "Mechanic LL4",
     "ergonomics": "+10",
     "recoil": "-24.5",
     "node": "6adb434e0e217d1b0509593e",

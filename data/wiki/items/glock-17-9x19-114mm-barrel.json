@@ -1,8 +1,8 @@
 {
   "title": "Glock 17 9x19 114mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/Glock_17_9x19_114mm_barrel",
-  "revisionId": 340776,
-  "lastEdited": "2026-04-22T07:29:32Z",
+  "revisionId": 374415,
+  "lastEdited": "2026-12-30T02:03:06Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -13,7 +13,7 @@
     "weight": "0.18 kg",
     "grid": "1x1",
     "price": "₽1,560",
-    "trader": "Mechanic LL1",
+    "trader": "Peacekeeper LL1",
     "ergonomics": "-2",
     "velocity": "-2",
     "MOA": "11.69",

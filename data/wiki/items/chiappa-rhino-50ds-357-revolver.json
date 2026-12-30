@@ -1,8 +1,8 @@
 {
   "title": "Chiappa Rhino 50DS .357 revolver",
   "url": "https://escapefromtarkov.fandom.com/wiki/Chiappa_Rhino_50DS_.357_revolver",
-  "revisionId": 362924,
-  "lastEdited": "2026-10-03T10:59:36Z",
+  "revisionId": 374355,
+  "lastEdited": "2026-12-30T00:33:45Z",
   "kind": "weapon",
   "categories": [
     "Revolvers",
@@ -14,7 +14,7 @@
     "slot": "Secondary",
     "weight": "0.902 kg",
     "grid": "2x1",
-    "trader": "Jaeger LL2: Standard, Skier LL2: Tactical variant",
+    "trader": "Skier LL2: Standard",
     "fire modes": "Single action, Double action",
     "sightrange": "200",
     "ergonomics": "82",

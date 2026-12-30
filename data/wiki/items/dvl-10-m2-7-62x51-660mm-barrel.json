@@ -1,8 +1,8 @@
 {
   "title": "DVL-10 M2 7.62x51 660mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/DVL-10_M2_7.62x51_660mm_barrel",
-  "revisionId": 356559,
-  "lastEdited": "2026-08-26T02:56:51Z",
+  "revisionId": 374206,
+  "lastEdited": "2026-12-29T23:21:55Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "2.88 kg",
     "grid": "4x1",
-    "trader": "Skier LL3",
+    "trader": "Jaeger LL3",
     "ergonomics": "-35",
     "velocity": "+11",
     "accuracy": "+10",

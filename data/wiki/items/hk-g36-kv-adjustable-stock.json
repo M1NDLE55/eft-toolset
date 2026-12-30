@@ -1,8 +1,8 @@
 {
   "title": "HK G36 KV adjustable stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G36_KV_adjustable_stock",
-  "revisionId": 337863,
-  "lastEdited": "2026-03-07T06:36:07Z",
+  "revisionId": 374453,
+  "lastEdited": "2026-12-30T02:12:16Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.907 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "+10",
     "recoil": "-22",
     "node": "622f14e899892a7f9e08f6c5",

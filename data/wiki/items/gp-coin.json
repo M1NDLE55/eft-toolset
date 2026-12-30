@@ -1,8 +1,8 @@
 {
   "title": "GP coin",
   "url": "https://escapefromtarkov.fandom.com/wiki/GP_coin",
-  "revisionId": 372246,
-  "lastEdited": "2026-12-26T22:41:07Z",
+  "revisionId": 374539,
+  "lastEdited": "2026-12-30T02:59:22Z",
   "kind": "item",
   "categories": [
     "Currency"
@@ -24,7 +24,7 @@
     {
       "heading": "Quest rewards",
       "level": 2,
-      "text": "- 2 can be obtained as a quest reward from Chumming\n- 5 can be obtained as a quest reward from The Huntsman Path - Crooked Cop\n- 20 can be obtained as a quest reward from The Huntsman Path - Relentless\n- All quests from Ref provide varying amounts based on the player's Intelligence center level"
+      "text": "- 20 can be obtained as a quest reward from The Huntsman Path - Relentless\n- 100 can be obtained as a quest reward from The Huntsman Path - Sadist\n- All quests from Ref provide varying amounts"
     },
     {
       "heading": "Trivia",

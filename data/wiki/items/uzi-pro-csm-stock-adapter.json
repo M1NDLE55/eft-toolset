@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO CSM stock adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_CSM_stock_adapter",
-  "revisionId": 306730,
-  "lastEdited": "2025-03-17T04:31:41Z",
+  "revisionId": 374518,
+  "lastEdited": "2026-12-30T02:28:51Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.04 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-1",
     "recoil": "+0",
     "node": "669cf78806768ff39504fc1c",

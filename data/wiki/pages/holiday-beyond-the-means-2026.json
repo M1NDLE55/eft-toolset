@@ -1,8 +1,8 @@
 {
   "title": "Holiday Beyond the Means (2026)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Holiday_Beyond_the_Means_(2026)",
-  "revisionId": 373885,
-  "lastEdited": "2026-12-29T16:13:10Z",
+  "revisionId": 373914,
+  "lastEdited": "2026-12-29T16:40:16Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,8 @@
   "redirects": [],
   "infobox": {
     "given by": "Skier",
-    "previous": "Cheer Up"
+    "previous": "Cheer Up",
+    "leads to": "Illegal Logging"
   },
   "sections": [
     {

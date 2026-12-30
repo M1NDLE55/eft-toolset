@@ -1,0 +1,23 @@
+{
+  "title": "MP9-N A3 Industries angled foregrip",
+  "url": "https://escapefromtarkov.fandom.com/wiki/MP9-N_A3_Industries_angled_foregrip",
+  "revisionId": 374094,
+  "lastEdited": "2026-12-29T20:06:02Z",
+  "kind": "weapon",
+  "categories": [
+    "Foregrips"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Foregrip",
+    "weight": "0.045 kg",
+    "grid": "1x1",
+    "ergonomics": "+10",
+    "recoil": "-0.5",
+    "loot xp": "10",
+    "exam xp": "6",
+    "node": "6af43887678d745e020c1f20",
+    "ID": "foregrip_mp9_a3_industries_angled_foregrip"
+  },
+  "sections": []
+}

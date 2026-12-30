@@ -11,6 +11,7 @@ import { isQuestList } from "@/app/lib/quests/query";
 import { isSameQuest, knownText, readWikiQuests, wikiQuestFrom } from "@/app/lib/quests/wiki-quests";
 import { markSharedAmounts } from "@/app/lib/wiki/community-goal";
 import { findLeftOutPage, findWikiPage, type WikiPageRecord } from "@/app/lib/wiki/snapshot";
+import { wikitextToPage } from "@/app/lib/wiki/wikitext";
 import { loadQuestPage } from "@/app/quests/quests.server";
 import { WikiQuestPage } from "@/app/quests/wiki-quest-page";
 import { GameModeProvider } from "@/components/game-mode/context";
@@ -56,6 +57,42 @@ describe("reading a quest from its wiki page", () => {
     expect(quest).toMatchObject({ trader: null, objectives: [], rewards: [], modes: ["regular", "pve", "pvp-season"] });
     expect(quest.unknown).toEqual(["map", "objectives", "rewards", "guide"]);
     expect(knownText('"TBA"\nReal line\nTBA')).toBe("Real line");
+  });
+
+  it("reads a page with spaces around its markup and its dialogue in a blockquote", () => {
+    const wikitext = [
+      "",
+      "{{Infobox quest",
+      "|given by        = [[Peacekeeper]]",
+      "|location        = ",
+      "|previous        = [[First]]",
+      "|leads to        = [[Third]]",
+      "}}",
+      "== Dialogue ==",
+      "<blockquote> First line. ",
+      "",
+      "Second line.</blockquote>",
+      "== Requirements ==",
+      "",
+      "* Must be playing in the [[Season 2: UNTAR Control|Seasonal mode]].",
+      "== Objectives ==",
+      "* Find 10 [[weapons]] on [[Reserve]]",
+      "** Hand over the weapons",
+      "",
+      "*",
+      "== Rewards ==",
+      "* +35,000 [[Experience|EXP]]",
+      "*",
+      "{{quote|TBA}}",
+      "== Guide ==",
+      "TBA",
+    ].join("\n");
+    const page = { ...wikiPage([]), ...wikitextToPage(wikitext, "Test Quest") };
+    const quest = wikiQuestFrom(page, "2026-12-30T00:00:00Z");
+    expect(quest).toMatchObject({ trader: "Peacekeeper", maps: ["Reserve"], after: ["First"], leadsTo: ["Third"], modes: ["pvp-season"], unknown: ["guide"] });
+    expect(quest.objectives.map((objective) => objective.text)).toEqual(["Find 10 weapons on Reserve", "Hand over the weapons"]);
+    expect(quest.rewards.flatMap((group) => group.lines.map((line) => line.text))).toEqual(["+35,000 EXP"]);
+    expect(page.sections.find((section) => section.heading === "Dialogue")?.text).toBe("First line.\n\nSecond line.");
   });
 
   it("matches tarkov.dev's version by name or wiki link", () => {
@@ -182,8 +219,8 @@ describe("wiki quests beside tarkov.dev's", () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
-    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "Junction Station", "Risk Management", "Suspicious Med History"]);
-    expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "Shortage (Winter Drops 2027)"]);
+    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance"]);
+    expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
     expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (UNTAR Control)"]);
     expect(names({ kappa: true })).toEqual([]);
     expect(names({ states: ["available"] })).toEqual([]);
@@ -329,6 +366,31 @@ describe("the Winter Drops 2027 quests beside tarkov.dev's older Shortage", () =
   });
 });
 
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+/** tarkov.dev with these quests, each with its trader and linked by its name, in Seasonal but not in the other modes. */
+function publishInSeasonal(published: string[][]) {
+  setupMcp({});
+  const plain = createQuestFixtures() as Record<string, { data: Record<string, Record<string, unknown>> }>;
+  const seasonal = structuredClone(plain);
+  for (const { traders, traders_en: names } of [plain, seasonal]) {
+    for (const trader of new Set(published.map((entry) => entry[1]))) {
+      traders.data[trader] = { id: trader, name: `${trader}-name` };
+      Object.assign(names.data, { [`${trader}-name`]: trader });
+    }
+  }
+  for (const [name, trader] of published) {
+    const id = slugOf(name);
+    seasonal.tasks.data.tasks[id] = { id, trader, name: `${id}-name`, wikiLink: wikiUrl(name.replaceAll(" ", "_")), normalizedName: id, objectives: [] };
+    Object.assign(seasonal.tasks_en.data, { [`${id}-name`]: name });
+  }
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const path = new URL(String(input)).pathname.split("/");
+    const fixture = (path.includes("pvp-season") ? seasonal : plain)[path.at(-1)!];
+    return fixture ? new Response(JSON.stringify(fixture)) : new Response("missing", { status: 404 });
+  });
+}
+
 describe("the Christmas quests, which tarkov.dev has for Seasonal only", () => {
   // In play order, each with its trader.
   const CHAIN = [
@@ -339,32 +401,10 @@ describe("the Christmas quests, which tarkov.dev has for Seasonal only", () => {
   ];
   const NAMES = CHAIN.map(([name]) => name);
   const wikiName = (name: string) => `${name} (2026)`;
-  const slugOf = (name: string) => name.toLowerCase().replaceAll(" ", "-");
   /** The wiki version just before a quest, as its page names it. */
   const before = (name: string) => NAMES.slice(0, NAMES.indexOf(name)).slice(-1).map(wikiName);
 
-  /** tarkov.dev's Seasonal tasks with the four, linked by their bare names, and the other modes' without them. */
-  function setup() {
-    setupMcp({});
-    const plain = createQuestFixtures() as Record<string, { data: Record<string, Record<string, unknown>> }>;
-    const seasonal = structuredClone(plain);
-    for (const { traders, traders_en: names } of [plain, seasonal]) {
-      for (const trader of new Set(CHAIN.map((entry) => entry[1]))) {
-        traders.data[trader] = { id: trader, name: `${trader}-name` };
-        Object.assign(names.data, { [`${trader}-name`]: trader });
-      }
-    }
-    for (const [name, trader] of CHAIN) {
-      const id = slugOf(name);
-      seasonal.tasks.data.tasks[id] = { id, trader, name: `${id}-name`, wikiLink: wikiUrl(name.replaceAll(" ", "_")), normalizedName: id, objectives: [] };
-      Object.assign(seasonal.tasks_en.data, { [`${id}-name`]: name });
-    }
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const path = new URL(String(input)).pathname.split("/");
-      const fixture = (path.includes("pvp-season") ? seasonal : plain)[path.at(-1)!];
-      return fixture ? new Response(JSON.stringify(fixture)) : new Response("missing", { status: 404 });
-    });
-  }
+  const setup = () => publishInSeasonal(CHAIN);
 
   const listed = async (mode: "regular" | "pve" | "pvp-season") => {
     const list = await getQuestList(mode);
@@ -433,15 +473,19 @@ describe("the End of the Line quests after Invitation", () => {
   it.each([
     ["Risk Management", "Peacekeeper", "NODE-3 facility server"],
     ["Suspicious Med History", "Therapist", "NODE-3 patient medical records"],
-  ])("shows %s in every mode, with its quest item as the wiki names it", async (name, trader, item) => {
+    ["Strategic Reserve - Reconnaissance", "Prapor", "Tunnel map"],
+    // The wiki's trader may be a slip, so whoever its page names is the one to show.
+    ["The Guiding Hand - Price of Scientific Discovery", null, "Povodyr"],
+  ])("shows %s in every mode, with what it asks for as the wiki names it", async (name, giver, item) => {
     setupMcp(createQuestFixtures());
+    const trader = giver ?? (await findWikiPage(name))!.page.infobox["given by"];
     const { call } = await agent();
     for (const mode of ["regular", "pve", "pvp-season"] as const) {
       expect((await getQuestList(mode)).wikiQuests!.filter((quest) => quest.name === name)).toMatchObject([{ trader, maps: ["End of the Line"], event: false }]);
       const found = await call<{ objectives: unknown[] }>("get_quest", { quest: name, gameMode: mode });
       expect(found).toMatchObject({ id: null, trader, requires: [{ name: "The Guiding Hand - Invitation" }], neededItems: [] });
       expect(JSON.stringify(found.objectives)).toContain(item);
-      const data = await loadQuestPage(mode, name.toLowerCase().replaceAll(" ", "-"));
+      const data = await loadQuestPage(mode, slugOf(name));
       if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
       const html = renderToStaticMarkup(
         <GameModeProvider>
@@ -453,5 +497,50 @@ describe("the End of the Line quests after Invitation", () => {
     }
     const invitation = await call<{ unlocks: unknown[] }>("get_quest", { quest: "The Guiding Hand - Invitation", gameMode: "pve" });
     expect(invitation.unlocks).toContainEqual({ name });
+  });
+});
+
+describe("No One Walks Away from This Business, which tarkov.dev has for Seasonal only", () => {
+  const name = "No One Walks Away from This Business";
+  const slug = slugOf(name);
+
+  it("shows once in every mode: tarkov.dev's in Seasonal, the wiki's in PVP and PVE", async () => {
+    publishInSeasonal([[name, "Ragman"]]);
+    const { call } = await agent();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const published = mode === "pvp-season";
+      const list = await getQuestList(mode);
+      expect(list.quests.filter((quest) => quest.name === name)).toHaveLength(published ? 1 : 0);
+      expect(list.wikiQuests!.filter((quest) => quest.name === name)).toMatchObject(published ? [] : [{ trader: "Ragman", maps: ["Customs", "Shoreline"], event: false }]);
+
+      const found = await call<{ quests: unknown[]; wikiQuests?: unknown[] }>("list_quests", { gameMode: mode, query: name });
+      expect([...found.quests, ...(found.wikiQuests ?? [])]).toMatchObject([{ name, trader: "Ragman" }]);
+      for (const quest of [name, slug, wikiUrl(name.replaceAll(" ", "_"))]) {
+        expect(await call("get_quest", { quest, gameMode: mode }), quest).toMatchObject(published ? { id: slug, name } : { id: null, name, loyaltyLevel: 2 });
+      }
+      // Both have the same address, so there is nothing to redirect.
+      expect("wikiQuest" in (await loadQuestPage(mode, slug))).toBe(!published);
+    }
+  });
+});
+
+describe("the links before and after a quest", () => {
+  it("lead to the quest they name, and a quest without a page stays plain text", async () => {
+    setupMcp(createQuestFixtures());
+    const quests = await readWikiQuests();
+    for (const { slug } of quests) {
+      const data = await loadQuestPage("pvp-season", slug);
+      if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+      const quest = { ...data.wikiQuest, leadsTo: [...data.wikiQuest.leadsTo, "A Quest Without a Page"] };
+      const html = renderToStaticMarkup(
+        <GameModeProvider>
+          <WikiQuestPage data={{ ...data, wikiQuest: quest }} />
+        </GameModeProvider>
+      );
+      const links = [...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1]);
+      const named = [...quest.after, ...quest.leadsTo];
+      expect(links, slug).toEqual(named.flatMap((name) => quests.find((other) => other.name === name)?.slug ?? []));
+      expect(html).toContain(">A Quest Without a Page<");
+    }
   });
 });

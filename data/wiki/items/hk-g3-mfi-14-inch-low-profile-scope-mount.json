@@ -1,8 +1,8 @@
 {
   "title": "HK G3 MFI 14 inch low-profile scope mount",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_MFI_14_inch_low-profile_scope_mount",
-  "revisionId": 372570,
-  "lastEdited": "2026-12-27T04:39:30Z",
+  "revisionId": 374310,
+  "lastEdited": "2026-12-30T00:18:34Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,6 +12,7 @@
     "type": "Mount",
     "weight": "0.095 kg",
     "grid": "2x1",
+    "trader": "Mechanic LL3",
     "ergonomics": "-2",
     "node": "6b192b7f763dd57f6706f340",
     "ID": "mount_g3_mfi_long_low_profile_14_inch"

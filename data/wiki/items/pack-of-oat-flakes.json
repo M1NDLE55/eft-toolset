@@ -1,8 +1,8 @@
 {
   "title": "Pack of oat flakes",
   "url": "https://escapefromtarkov.fandom.com/wiki/Pack_of_oat_flakes",
-  "revisionId": 373836,
-  "lastEdited": "2026-12-29T15:45:46Z",
+  "revisionId": 374198,
+  "lastEdited": "2026-12-29T23:20:10Z",
   "kind": "item",
   "categories": [
     "Food"
@@ -12,7 +12,7 @@
     "type": "Food",
     "weight": "0.4 kg",
     "grid": "1x2",
-    "price": "₽1,425",
+    "trader": "Jaeger LL1",
     "effect": "Energy: +40, Hydration: -13",
     "use time": "6s",
     "node": "57347d90245977448f7b7f65",

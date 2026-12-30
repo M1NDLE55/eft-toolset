@@ -1,8 +1,8 @@
 {
   "title": "HK G3 Slimline polymer handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_Slimline_polymer_handguard",
-  "revisionId": 372524,
-  "lastEdited": "2026-12-27T03:41:43Z",
+  "revisionId": 374245,
+  "lastEdited": "2026-12-29T23:57:35Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,6 +12,7 @@
     "type": "Handguard",
     "weight": "0.17 kg",
     "grid": "3x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+6",
     "recoil": "-2",
     "Heat": "+3",

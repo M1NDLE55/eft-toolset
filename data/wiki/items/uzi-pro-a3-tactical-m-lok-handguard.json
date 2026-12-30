@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO A3 Tactical M-LOK handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_A3_Tactical_M-LOK_handguard",
-  "revisionId": 342715,
-  "lastEdited": "2026-04-30T20:58:00Z",
+  "revisionId": 374462,
+  "lastEdited": "2026-12-30T02:15:20Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.08 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+9",
     "recoil": "+0",
     "Heat": "-1.7",

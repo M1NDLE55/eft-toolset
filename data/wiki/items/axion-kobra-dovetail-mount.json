@@ -1,8 +1,8 @@
 {
   "title": "Axion Kobra dovetail mount",
   "url": "https://escapefromtarkov.fandom.com/wiki/Axion_Kobra_dovetail_mount",
-  "revisionId": 340719,
-  "lastEdited": "2026-04-22T06:41:13Z",
+  "revisionId": 374331,
+  "lastEdited": "2026-12-30T00:27:02Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,7 +12,7 @@
     "type": "Mount",
     "weight": "0.043 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "-3",
     "node": "591ee00d86f774592f7b841e",
     "ID": "mount_dovetail_aksion_kobra"

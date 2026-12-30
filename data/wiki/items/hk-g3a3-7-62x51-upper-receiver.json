@@ -1,8 +1,8 @@
 {
   "title": "HK G3A3 7.62x51 upper receiver",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3A3_7.62x51_upper_receiver",
-  "revisionId": 372514,
-  "lastEdited": "2026-12-27T03:30:49Z",
+  "revisionId": 374257,
+  "lastEdited": "2026-12-29T23:58:46Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,6 +12,7 @@
     "type": "Receiver",
     "weight": "1.732 kg",
     "grid": "3x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+5",
     "velocity": "+0",
     "accuracy": "+0",

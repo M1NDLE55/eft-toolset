@@ -1,8 +1,8 @@
 {
   "title": "AK Hexagon Reactor 5.45x39 muzzle brake",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_Hexagon_Reactor_5.45x39_muzzle_brake",
-  "revisionId": 337789,
-  "lastEdited": "2026-03-06T02:14:43Z",
+  "revisionId": 374504,
+  "lastEdited": "2026-12-30T02:28:00Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.095 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-4",
     "accuracy": "+0",
     "recoil": "-8",

@@ -1,8 +1,8 @@
 {
   "title": "FAMAS G2 PGM rail",
   "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_PGM_rail",
-  "revisionId": 372622,
-  "lastEdited": "2026-12-27T07:05:06Z",
+  "revisionId": 374285,
+  "lastEdited": "2026-12-30T00:10:08Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,6 +12,7 @@
     "type": "Mount",
     "weight": "0.09 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL1",
     "ergonomics": "-1",
     "node": "6aec478e796cf49b7e07bb36",
     "ID": "mount_famas_noname_pgm_g2_picatinny_rail"

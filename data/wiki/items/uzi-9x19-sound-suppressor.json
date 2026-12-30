@@ -1,8 +1,8 @@
 {
   "title": "UZI 9x19 sound suppressor",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_9x19_sound_suppressor",
-  "revisionId": 337986,
-  "lastEdited": "2026-03-08T00:30:07Z",
+  "revisionId": 374465,
+  "lastEdited": "2026-12-30T02:15:29Z",
   "kind": "weapon",
   "categories": [
     "Suppressors"
@@ -12,7 +12,7 @@
     "type": "Suppressor",
     "weight": "0.68 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-10",
     "velocity": "+0.8",
     "recoil": "-5",

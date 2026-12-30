@@ -1,8 +1,8 @@
 {
   "title": "Desert Eagle .357 9-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desert_Eagle_.357_9-round_magazine",
-  "revisionId": 338842,
-  "lastEdited": "2026-03-18T08:11:51Z",
+  "revisionId": 374348,
+  "lastEdited": "2026-12-30T00:32:47Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.18 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-1",
     "checkaccuracy": "1",
     "feedfailure": "Very low",

@@ -1,8 +1,8 @@
 {
   "title": "Desert Eagle L6 pistol slide",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desert_Eagle_L6_pistol_slide",
-  "revisionId": 297134,
-  "lastEdited": "2024-11-26T15:12:51Z",
+  "revisionId": 374509,
+  "lastEdited": "2026-12-30T02:28:13Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,7 +12,7 @@
     "type": "Slide",
     "weight": "0.43 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "+4",
     "velocity": "+0",
     "accuracy": "+0",

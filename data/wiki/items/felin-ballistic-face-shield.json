@@ -1,0 +1,33 @@
+{
+  "title": "FELIN ballistic face shield",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FELIN_ballistic_face_shield",
+  "revisionId": 374242,
+  "lastEdited": "2026-12-29T23:48:58Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Visor",
+    "weight": "0.5 kg",
+    "grid": "2x1",
+    "trader": "Peacekeeper LL4",
+    "material": "Glass",
+    "armor": "3",
+    "armor coverage": "Face, Eyes, Jaws",
+    "durability": "42",
+    "blindness protect": "10%",
+    "penalties": "-4% turn speed, -5% Ergonomics",
+    "BlocksEyewear": "No",
+    "node": "6b080502033a07f1b40ffd09",
+    "id": "item_equipment_visiere_pare_balles_fellin"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
+}

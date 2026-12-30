@@ -1,8 +1,8 @@
 {
   "title": "BelOMO PK-06 reflex sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/BelOMO_PK-06_reflex_sight",
-  "revisionId": 318094,
-  "lastEdited": "2025-09-07T19:26:11Z",
+  "revisionId": 374317,
+  "lastEdited": "2026-12-30T00:25:21Z",
   "kind": "weapon",
   "categories": [
     "Compact reflex sights"
@@ -12,7 +12,7 @@
     "type": "Compact reflex sight",
     "weight": "0.09 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL1",
+    "trader": "Prapor LL1",
     "zeroing": "25, 50, 100",
     "sightrange": "100",
     "ergonomics": "+0",

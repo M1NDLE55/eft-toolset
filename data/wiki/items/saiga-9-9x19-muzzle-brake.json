@@ -1,8 +1,8 @@
 {
   "title": "Saiga-9 9x19 muzzle brake",
   "url": "https://escapefromtarkov.fandom.com/wiki/Saiga-9_9x19_muzzle_brake",
-  "revisionId": 321637,
-  "lastEdited": "2025-11-16T18:45:19Z",
+  "revisionId": 374323,
+  "lastEdited": "2026-12-30T00:26:33Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -13,7 +13,7 @@
     "weight": "0.07 kg",
     "grid": "1x1",
     "price": "₽500",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "-1",
     "accuracy": "+0",
     "recoil": "-5",

@@ -1,8 +1,8 @@
 {
   "title": "Ops-Core FAST Visor",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ops-Core_FAST_Visor",
-  "revisionId": 372301,
-  "lastEdited": "2026-12-26T23:13:59Z",
+  "revisionId": 374047,
+  "lastEdited": "2026-12-29T19:23:45Z",
   "kind": "item",
   "categories": [
     "Helmet mods"
@@ -20,8 +20,8 @@
     "penalties": "+0% turn speed, +0% Ergonomics",
     "BlocksEyewear": "No",
     "trader": "Peacekeeper LL3, Ragman LL2",
-    "node": "5a16b672fcdbcb001912fa83",
-    "id": "helmet_ops_core_fast_visor"
+    "node": "5a16b672fcdbcb001912fa83 6afc4e5465e3a0910e0a0436",
+    "id": "helmet_ops_core_fast_visor item_equipment_helmet_opsCore_fast_visor_fg_s2"
   },
   "sections": []
 }

@@ -1,8 +1,8 @@
 {
   "title": "Desert Eagle .50 AE 7-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desert_Eagle_.50_AE_7-round_magazine",
-  "revisionId": 338843,
-  "lastEdited": "2026-03-18T08:12:35Z",
+  "revisionId": 374396,
+  "lastEdited": "2026-12-30T01:52:37Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.18 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL3, Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-1",
     "checkaccuracy": "1",
     "feedfailure": "Very low",

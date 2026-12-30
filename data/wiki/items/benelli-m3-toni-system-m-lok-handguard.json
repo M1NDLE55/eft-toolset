@@ -1,0 +1,23 @@
+{
+  "title": "Benelli M3 Toni System M-LOK handguard",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Benelli_M3_Toni_System_M-LOK_handguard",
+  "revisionId": 374099,
+  "lastEdited": "2026-12-29T20:10:22Z",
+  "kind": "weapon",
+  "categories": [
+    "Handguards"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Handguard",
+    "weight": "0.2 kg",
+    "grid": "2x1",
+    "ergonomics": "+13",
+    "recoil": "+0",
+    "Heat": "+2",
+    "Cooling": "-1",
+    "node": "6af5cc8aa90f14786b0ce037",
+    "ID": "handguard_m3_tonisystem_forend_mlok"
+  },
+  "sections": []
+}

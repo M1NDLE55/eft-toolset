@@ -1,8 +1,8 @@
 {
   "title": "Remington Tactical Choke 12ga",
   "url": "https://escapefromtarkov.fandom.com/wiki/Remington_Tactical_Choke_12ga",
-  "revisionId": 337349,
-  "lastEdited": "2026-03-05T21:42:26Z",
+  "revisionId": 374205,
+  "lastEdited": "2026-12-29T23:21:34Z",
   "kind": "weapon",
   "categories": [
     "Muzzle adapters"
@@ -12,7 +12,7 @@
     "type": "Muzzle adapter",
     "weight": "0.023 kg",
     "grid": "1x1",
-    "trader": "Skier LL2",
+    "trader": "Jaeger LL2",
     "ergonomics": "+0",
     "accuracy": "+5",
     "recoil": "-5",

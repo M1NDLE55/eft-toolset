@@ -1,8 +1,8 @@
 {
   "title": "RDS Vortex CF-22C 5.56x45 sound suppressor",
   "url": "https://escapefromtarkov.fandom.com/wiki/RDS_Vortex_CF-22C_5.56x45_sound_suppressor",
-  "revisionId": 372615,
-  "lastEdited": "2026-12-27T06:55:14Z",
+  "revisionId": 374296,
+  "lastEdited": "2026-12-30T00:13:28Z",
   "kind": "weapon",
   "categories": [
     "Suppressors"
@@ -12,6 +12,7 @@
     "type": "Suppressor",
     "weight": "0.50 kg",
     "grid": "2x1",
+    "trader": "Mechanic LL4",
     "ergonomics": "-13",
     "velocity": "+0.7",
     "recoil": "-7",

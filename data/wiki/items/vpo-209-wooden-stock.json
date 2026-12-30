@@ -1,8 +1,8 @@
 {
   "title": "VPO-209 wooden stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/VPO-209_wooden_stock",
-  "revisionId": 337445,
-  "lastEdited": "2026-03-05T22:56:36Z",
+  "revisionId": 374320,
+  "lastEdited": "2026-12-30T00:26:25Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -13,7 +13,7 @@
     "weight": "0.45 kg",
     "grid": "2x1",
     "price": "₽1,830",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+3",
     "recoil": "-21",
     "node": "59e89d0986f77427600d226e",

@@ -1,8 +1,8 @@
 {
   "title": "RSP-30 reactive signal cartridge (Red)",
   "url": "https://escapefromtarkov.fandom.com/wiki/RSP-30_reactive_signal_cartridge_(Red)",
-  "revisionId": 358622,
-  "lastEdited": "2026-09-10T22:40:53Z",
+  "revisionId": 374364,
+  "lastEdited": "2026-12-30T01:22:01Z",
   "kind": "ammo",
   "categories": [
     "Handheld flares",
@@ -26,7 +26,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Cannot be listed for sale on the flea market.\n- Firing this flare into the sky will call in an airdrop and illuminate the surrounding area for 20 seconds after ignition\n- (Unavailable on Ground Zero, Factory, The Lab, The Labyrinth, Terminal, Icebreaker)\n\n- The flare is not lootable from players and persists upon death as long as it is placed in a special item slot."
+      "text": "- Cannot be listed for sale on the flea market.\n- Firing this flare into the sky will call in an airdrop and illuminate the surrounding area for 20 seconds after ignition\n- (Unavailable on Ground Zero, Factory, The Lab, The Labyrinth, Terminal, Icebreaker, End of the Line)\n\n- The flare is not lootable from players and persists upon death as long as it is placed in a special item slot."
     },
     {
       "heading": "Location",

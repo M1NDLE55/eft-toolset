@@ -1,8 +1,8 @@
 {
   "title": "SOK-12 polymer handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/SOK-12_polymer_handguard",
-  "revisionId": 340631,
-  "lastEdited": "2026-04-21T09:14:05Z",
+  "revisionId": 374326,
+  "lastEdited": "2026-12-30T00:26:46Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -13,7 +13,7 @@
     "weight": "0.18 kg",
     "grid": "1x1",
     "price": "₽1,400",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+13",
     "Heat": "+2.5",
     "Cooling": "-2.2",

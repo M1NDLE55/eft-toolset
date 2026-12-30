@@ -1,8 +1,8 @@
 {
   "title": "HK 416 Enhanced Buffer Tube",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416_Enhanced_Buffer_Tube",
-  "revisionId": 340870,
-  "lastEdited": "2026-04-22T08:43:24Z",
+  "revisionId": 374494,
+  "lastEdited": "2026-12-30T02:25:41Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.162 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-1.5",
     "recoil": "-0.5",
     "Dura Burn": "-2",

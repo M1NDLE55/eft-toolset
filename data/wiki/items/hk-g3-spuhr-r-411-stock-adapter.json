@@ -1,8 +1,8 @@
 {
   "title": "HK G3 SPUHR R-411 stock adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_SPUHR_R-411_stock_adapter",
-  "revisionId": 372550,
-  "lastEdited": "2026-12-27T04:16:58Z",
+  "revisionId": 374294,
+  "lastEdited": "2026-12-30T00:13:21Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.09 kg",
     "grid": "1x1",
+    "trader": "Mechanic LL4",
     "ergonomics": "-1.5",
     "recoil": "+0",
     "node": "6ada2e0f673791873d02ff83",

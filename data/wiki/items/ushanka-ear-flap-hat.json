@@ -1,8 +1,8 @@
 {
   "title": "Ushanka ear flap hat",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ushanka_ear_flap_hat",
-  "revisionId": 346762,
-  "lastEdited": "2026-06-13T21:05:16Z",
+  "revisionId": 374230,
+  "lastEdited": "2026-12-29T23:39:58Z",
   "kind": "item",
   "categories": [
     "Headwear"
@@ -13,6 +13,7 @@
     "slot": "Headwear",
     "weight": "0.35 kg",
     "grid": "2x2",
+    "trader": "Ragman LL1",
     "BlocksEyewear": "No",
     "BlocksFaceCover": "No",
     "node": "59e7708286f7742cbd762753",

@@ -1,8 +1,8 @@
 {
   "title": "FN P90 5.7x28 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/FN_P90_5.7x28_flash_hider",
-  "revisionId": 337651,
-  "lastEdited": "2026-03-06T00:44:34Z",
+  "revisionId": 374487,
+  "lastEdited": "2026-12-30T02:25:22Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -13,7 +13,7 @@
     "weight": "0.1 kg",
     "grid": "1x1",
     "price": "₽1,600",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-0.5",
     "accuracy": "+0",
     "recoil": "-5",

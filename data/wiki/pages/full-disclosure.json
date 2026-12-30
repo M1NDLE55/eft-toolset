@@ -1,14 +1,17 @@
 {
   "title": "Full Disclosure",
   "url": "https://escapefromtarkov.fandom.com/wiki/Full_Disclosure",
-  "revisionId": 373312,
-  "lastEdited": "2026-12-27T22:08:10Z",
+  "revisionId": 374152,
+  "lastEdited": "2026-12-29T22:07:51Z",
   "kind": "quest",
-  "categories": [],
+  "categories": [
+    "Quests"
+  ],
   "redirects": [],
   "infobox": {
     "given by": "Peacekeeper",
-    "previous": "Decapitate the Hydra"
+    "previous": "Decapitate the Hydra",
+    "leads to": "Vanguard"
   },
   "sections": [
     {
@@ -34,7 +37,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +35,000 EXP\n- 1,893 Euros\n- 2× TerraGroup Labs access keycard\n- Unlocks purchase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper Loyalty Level 2\n- Unlocks purchase of Propital regenerative stimulant injector at Peacekeeper Loyalty Level 1\n\n\"TBA\""
+      "text": "- +35,000 EXP\n- 1,893 Euros\n- 2× TerraGroup Labs access keycard\n- Unlocks purchase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper Loyalty Level 3\n- Unlocks purchase of Propital regenerative stimulant injector at Peacekeeper Loyalty Level 1\n\n\"TBA\""
     },
     {
       "heading": "Guide",

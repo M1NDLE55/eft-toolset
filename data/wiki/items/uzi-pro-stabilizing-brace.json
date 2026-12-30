@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO Stabilizing Brace",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_Stabilizing_Brace",
-  "revisionId": 306729,
-  "lastEdited": "2025-03-17T04:30:47Z",
+  "revisionId": 374460,
+  "lastEdited": "2026-12-30T02:15:14Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.381 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+6",
     "recoil": "-13",
     "node": "668032ba74b8f2050c0b917d",

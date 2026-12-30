@@ -1,8 +1,8 @@
 {
   "title": "HK417 Patrol handguard with flip-up front sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_Patrol_handguard_with_flip-up_front_sight",
-  "revisionId": 372475,
-  "lastEdited": "2026-12-27T02:30:19Z",
+  "revisionId": 374239,
+  "lastEdited": "2026-12-29T23:47:18Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.32 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL3",
+    "trader": "Mechanic LL3: Green brown, Peacekeeper LL4: Black",
     "ergonomics": "+16",
     "recoil": "+0",
     "Cooling": "+5.6",

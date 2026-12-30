@@ -1,8 +1,8 @@
 {
   "title": "HK MP7A1 stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_MP7A1_stock",
-  "revisionId": 341685,
-  "lastEdited": "2026-04-26T20:56:31Z",
+  "revisionId": 374503,
+  "lastEdited": "2026-12-30T02:26:20Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.2 kg",
     "grid": "2x1",
-    "price": "₽2,100",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+3",
     "recoil": "-12",
     "node": "5bcf0213d4351e0085327c17",

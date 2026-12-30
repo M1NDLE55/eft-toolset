@@ -1,8 +1,8 @@
 {
   "title": "Cheer Up (2026)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Cheer_Up_(2026)",
-  "revisionId": 373863,
-  "lastEdited": "2026-12-29T16:04:07Z",
+  "revisionId": 374197,
+  "lastEdited": "2026-12-29T23:07:56Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,8 @@
   "redirects": [],
   "infobox": {
     "given by": "Prapor",
-    "previous": "Christmas Dinner"
+    "previous": "Christmas Dinner",
+    "leads to": "Holiday Beyond the Means"
   },
   "sections": [
     {
@@ -31,7 +32,17 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- Unlocks craft for Grizzly medical kit at Christmas Tree\n- Unlocks craft for M.U.L.E. stimulant injector at Christmas Tree\n- Unlocks craft for Trimadol stimulant injector at Christmas Tree\n- Unlocks craft for ETG-change regenerative stimulant injector at Christmas Tree\n- Unlocks craft for SJ6 TGLabs combat stimulant injector at Christmas Tree\n- Unlocks craft for Custom Guns NL545 (GP) 5.45x39 assault rifle at Christmas Tree\n- Unlocks craft for Stich Profi Stich Defense mod.2 plate carrier (MultiCam) at Christmas Tree\n- Unlocks craft for Kalashnikov AK-308 7.62x51 assault rifle at Christmas Tree\n- Unlocks craft for AS VAL MOD.4 9x39 special assault rifle at Christmas Tree\n- Unlocks craft for TKPD 9.3x64 carbine at Christmas Tree\n- Unlocks craft for Sudak-Tudak marine repair kit at Christmas Tree\n- Unlocks craft for Mystery Ranch Terraframe backpack (Olive Drab) at Christmas Tree\n\"Well, there you go, that's something! There's still time, maybe you'll get some friends together. Here's a little something to keep your spirits up, so to speak.\""
+      "text": ""
+    },
+    {
+      "heading": "PvP/PvE",
+      "level": 4,
+      "text": "- +10,000 EXP\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- Unlocks craft for Grizzly medical kit at Christmas Tree\n- Unlocks craft for M.U.L.E. stimulant injector at Christmas Tree\n- Unlocks craft for Trimadol stimulant injector at Christmas Tree\n- Unlocks craft for ETG-change regenerative stimulant injector at Christmas Tree\n- Unlocks craft for SJ6 TGLabs combat stimulant injector at Christmas Tree\n- Unlocks craft for Custom Guns NL545 (GP) 5.45x39 assault rifle at Christmas Tree\n- Unlocks craft for Stich Profi Stich Defense mod.2 plate carrier (MultiCam) at Christmas Tree\n- Unlocks craft for Kalashnikov AK-308 7.62x51 assault rifle at Christmas Tree\n- Unlocks craft for AS VAL MOD.4 9x39 special assault rifle at Christmas Tree\n- Unlocks craft for TKPD 9.3x64 carbine at Christmas Tree\n- Unlocks craft for Sudak-Tudak marine repair kit at Christmas Tree\n- Unlocks craft for Mystery Ranch Terraframe backpack (Olive Drab) at Christmas Tree"
+    },
+    {
+      "heading": "PvP S",
+      "level": 4,
+      "text": "- +10,000 EXP\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- Unlocks craft for Salewa first aid kit at Christmas Tree\n- Unlocks craft for 2A2-(b-TG) stimulant injector at Christmas Tree\n- Unlocks craft for AHF1-M stimulant injector at Christmas Tree\n- Unlocks craft for Adrenaline injector at Christmas Tree\n- Unlocks craft for SJ12 TGLabs combat stimulant injector at Christmas Tree\n- Unlocks craft for SPRTN Elaphros ballistic plate at Christmas Tree\n- Unlocks craft for SV-98 7.62x54R bolt-action sniper rifle at Christmas Tree\n- Unlocks craft for SR-2M Veresk 9x21 submachine gun at Christmas Tree\n- Unlocks craft for Mystery Ranch Terraframe backpack (Olive Drab) at Christmas Tree\n\"Well, there you go, that's something! There's still time, maybe you'll get some friends together. Here's a little something to keep your spirits up, so to speak.\"\n\nRU:Точка опоры (2026)"
     }
   ]
 }

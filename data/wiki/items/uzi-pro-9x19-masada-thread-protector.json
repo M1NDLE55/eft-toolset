@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO 9x19 Masada thread protector",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_9x19_Masada_thread_protector",
-  "revisionId": 337977,
-  "lastEdited": "2026-03-08T00:26:27Z",
+  "revisionId": 374464,
+  "lastEdited": "2026-12-30T02:15:26Z",
   "kind": "weapon",
   "categories": [
     "Muzzle adapters"
@@ -12,7 +12,7 @@
     "type": "Muzzle adapter",
     "weight": "0.085 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+2",
     "Dura Burn": "-2.4",
     "node": "668670f52a2296a8d909963c",

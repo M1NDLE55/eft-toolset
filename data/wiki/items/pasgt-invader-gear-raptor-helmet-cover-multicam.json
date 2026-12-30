@@ -1,0 +1,25 @@
+{
+  "title": "PASGT Invader Gear Raptor helmet cover (MultiCam)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_Invader_Gear_Raptor_helmet_cover_(MultiCam)",
+  "revisionId": 374018,
+  "lastEdited": "2026-12-29T19:02:48Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Vanity helmet mod",
+    "weight": "0.13 kg",
+    "grid": "1x1",
+    "node": "6ae1dc8abb677bf1cb064003",
+    "ID": "item_equipment_helmet_pasgt_cover_mc_arena"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- This item does not provide any additional armor"
+    }
+  ]
+}
