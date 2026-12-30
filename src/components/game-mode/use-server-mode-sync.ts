@@ -9,7 +9,8 @@ export { MODE_LABEL };
 
 /**
  * For data the server rendered for one game mode: when the visitor's mode differs, render the
- * page again on the server, which reads the mode from the cookie the provider keeps in sync.
+ * page again on the server, which reads the mode from the cookie the provider keeps in sync. Picking
+ * another mode while one is still loading loads again, for the mode picked last.
  */
 export function useServerModeSync(rendered: GameMode) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function useServerModeSync(rendered: GameMode) {
     // Let the provider write the game mode cookie first.
     const timer = window.setTimeout(() => router.refresh(), 0);
     return () => window.clearTimeout(timer);
-  }, [switching, router]);
+  }, [switching, current, router]);
 
   return { switching, current };
 }
