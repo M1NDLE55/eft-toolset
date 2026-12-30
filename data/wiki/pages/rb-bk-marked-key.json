@@ -1,8 +1,8 @@
 {
   "title": "RB-BK marked key",
   "url": "https://escapefromtarkov.fandom.com/wiki/RB-BK_marked_key",
-  "revisionId": 363037,
-  "lastEdited": "2026-10-03T14:47:31Z",
+  "revisionId": 373869,
+  "lastEdited": "2026-12-29T16:07:18Z",
   "kind": "key",
   "categories": [
     "Keys"
@@ -57,11 +57,6 @@
       "heading": "Behind the Lock",
       "level": 2,
       "text": "- Loose loot (multiple very rare Valuables, Weapons, Containers, Currency, Keycards)"
-    },
-    {
-      "heading": "Trading",
-      "level": 2,
-      "text": "| RB-VO marked key x1; RB-VO marked key (used); +; RB-PKPM marked key x1; RB-PKPM marked key (used); +; RB-BK marked key x1; RB-BK marked key (used) | → | Jaeger; Jaeger LL3 | → | Dorm room 314 marked key; Dorm room 314 marked key |"
     }
   ]
 }

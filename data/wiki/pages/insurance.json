@@ -1,8 +1,8 @@
 {
   "title": "Insurance",
   "url": "https://escapefromtarkov.fandom.com/wiki/Insurance",
-  "revisionId": 369933,
-  "lastEdited": "2026-12-07T12:16:13Z",
+  "revisionId": 373609,
+  "lastEdited": "2026-12-28T21:13:55Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -18,7 +18,7 @@
     {
       "heading": "Insurers",
       "level": 2,
-      "text": "Except for raids in The Lab, The Labyrinth and on Icebreaker, make sure to always insure the gear you go out with using the insurance screen, just before entering the lobby. You can click on the \"Insure All\" button to make sure that you select all of your belongings. To confirm, press the \"Insure\" button just above \"Ready\".\nYou can choose to insure with Prapor, Therapist, or Jaeger:\n- Prapor returns insured items after 12–20 hours. You have 7 days (168h) to collect the returned items.\n- Therapist returns insured items after 6–10 hours. You have 10 days (240h) to collect the returned items.\n- Jaeger returns insured items after 1–2 hours. You have 1 day (24h) to collect the returned items.\n\nHigher loyalty levels with the respective traders offer a discount on the fee.\n\nIt is also possible to insure items directly in your stash by simply right clicking on the item, and then selecting \"Insure\". You can then select which insurer to use. It should be noted that if you insure a container, everything inside that container will also be insured as well. This can be used as a quick method of insuring multiple weapons, mods, or other items all at once. Any items insured using this method will show up in the pre-raid insurance screen."
+      "text": "Except for raids in The Lab, in The Labyrinth, on Icebreaker and on End of the Line, make sure to always insure the gear you go out with using the insurance screen, just before entering the lobby. You can click on the \"Insure All\" button to make sure that you select all of your belongings. To confirm, press the \"Insure\" button just above \"Ready\".\nYou can choose to insure with Prapor, Therapist, or Jaeger:\n- Prapor returns insured items after 12–20 hours. You have 7 days (168h) to collect the returned items.\n- Therapist returns insured items after 6–10 hours. You have 10 days (240h) to collect the returned items.\n- Jaeger returns insured items after 1–2 hours. You have 1 day (24h) to collect the returned items.\n\nHigher loyalty levels with the respective traders offer a discount on the fee.\n\nIt is also possible to insure items directly in your stash by simply right clicking on the item, and then selecting \"Insure\". You can then select which insurer to use. It should be noted that if you insure a container, everything inside that container will also be insured as well. This can be used as a quick method of insuring multiple weapons, mods, or other items all at once. Any items insured using this method will show up in the pre-raid insurance screen."
     },
     {
       "heading": "Insurance modifiers",
@@ -48,7 +48,7 @@
     {
       "heading": "Locations",
       "level": 3,
-      "text": "- Insurers will not bring back items lost in The Lab, The Labyrinth and on Icebreaker."
+      "text": "- Insurers will not bring back items lost in The Lab, in The Labyrinth, on Icebreaker and on End of the Line."
     },
     {
       "heading": "Uninsurable Items",

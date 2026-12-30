@@ -1,15 +1,16 @@
 {
   "title": "Christmas Dinner (2026)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Christmas_Dinner_(2026)",
-  "revisionId": 372736,
-  "lastEdited": "2026-12-27T14:33:50Z",
+  "revisionId": 373850,
+  "lastEdited": "2026-12-29T15:59:15Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
   "redirects": [],
   "infobox": {
-    "given by": "Prapor"
+    "given by": "Prapor",
+    "leads to": "Cheer Up"
   },
   "sections": [
     {

@@ -1,0 +1,39 @@
+{
+  "title": "Unwrap on the Run",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Unwrap_on_the_Run",
+  "revisionId": 373794,
+  "lastEdited": "2026-12-29T15:15:38Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Party Poppers",
+    "leads to": "Gift List"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Unwrap on the Run is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You made your noise, now give me pace. Ever seen kids open presents? Paper everywhere, they haven't even looked at the first one and they're already grabbing the second. That's how I want you to work: by the time a viewer reaches for his glass, you've already got two on the floor. Ten seconds per pair, and I need five pairs. That's what people watch the stream for. Come on, rip that wrapping.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 2 enemies within 10 seconds in GunGame mode 5 times"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +17,000 EXP\n- 250,000 Roubles\n- 20 GP coins\n- 1× Christmas tree ornament (Red)\n- 3 Battle Points"
+    }
+  ]
+}

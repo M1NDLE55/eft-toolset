@@ -1,0 +1,29 @@
+{
+  "title": "Tunnel map",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Tunnel_map",
+  "revisionId": 373751,
+  "lastEdited": "2026-12-29T14:06:46Z",
+  "kind": "item",
+  "categories": [
+    "Info items"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Map",
+    "weight": "0.27 kg",
+    "grid": "2x1",
+    "effect": "Required to access End of the Line from the selection menu"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Allow entering End of the Line from the selection menu."
+    },
+    {
+      "heading": "End of the Line",
+      "level": 3,
+      "text": "- On Povodyr"
+    }
+  ]
+}

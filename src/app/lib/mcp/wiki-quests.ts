@@ -56,6 +56,18 @@ export async function findWikiQuest(list: QuestList, gameMode: GameMode, referen
   return elsewhere && (await getPublishedQuest(wikiQuestMode(quest, gameMode), quest)) ? null : quest;
 }
 
+/**
+ * tarkov.dev's slug for a wiki quest it has since published, when the reference is the wiki version's slug, link or
+ * full name; null otherwise. The quest page redirects those the same way.
+ */
+export async function publishedWikiQuestSlug(gameMode: GameMode, reference: string): Promise<string | null> {
+  const page = (linkedPage(reference) ?? reference).trim();
+  const wanted = questNameKey(page);
+  if (!wanted) return null;
+  const quest = (await readWikiQuests()).find((entry) => entry.slug === page.toLowerCase() || questNameKey(entry.name) === wanted);
+  return quest ? ((await getPublishedQuest(wikiQuestMode(quest, gameMode), quest))?.slug ?? null) : null;
+}
+
 /** Progress is kept by tarkov.dev's ids: say so, rather than complete a quest with a similar name. */
 export async function refuseWikiQuestProgress(list: QuestList, gameMode: GameMode, reference: string) {
   const quest = await findWikiQuest(list, gameMode, reference, "exact");

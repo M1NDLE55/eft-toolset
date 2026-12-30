@@ -1,0 +1,39 @@
+{
+  "title": "Stolen Presents",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Stolen_Presents",
+  "revisionId": 373796,
+  "lastEdited": "2026-12-29T15:15:54Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Gift List",
+    "leads to": "Photo Op"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Stolen Presents is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You've unwrapped your own presents, now go after everyone else's. A bullet is just work. Cold steel is a show. Get up close, look a man in the eye, and take his holiday away. The crowd pays better for someone else's humiliation than for blood, trust me. Everyone's at home chopping salad, and you'll be chopping your rivals. It's not theft, it's redistribution. Go take their presents.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 3 enemies with melee weapons in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +20,000 EXP\n- 350,000 Roubles\n- 40 GP coins\n- 1× Christmas tree ornament (Red)\n- 3 Battle Points"
+    }
+  ]
+}

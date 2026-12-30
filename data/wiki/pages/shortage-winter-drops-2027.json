@@ -1,8 +1,8 @@
 {
   "title": "Shortage (Winter Drops 2027)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Shortage_(Winter_Drops_2027)",
-  "revisionId": 373579,
-  "lastEdited": "2026-12-28T19:58:26Z",
+  "revisionId": 373807,
+  "lastEdited": "2026-12-29T15:18:53Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Oh, hey there! Listen, I got something for you. People are snatching up my backpacks like hotcakes: it's winter, everyone's heading out on raids, and they all need somewhere to stash their loot. And my shelves are empty, like, totally bare. Bring me seven backpacks, but only from raids, I don't need any resold stuff off the flea market. Any kind will do, as long as they're in one piece. Deal?\""
     },
     {
       "heading": "Requirements",
@@ -37,7 +37,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"Now that's what I call service! Customers are already lining up, these'll be gone in a day. You really saved my ass, bro. Here, you've earned it.\""
     }
   ]
 }

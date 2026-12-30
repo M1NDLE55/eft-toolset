@@ -1,0 +1,38 @@
+{
+  "title": "Headliner",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Headliner",
+  "revisionId": 373801,
+  "lastEdited": "2026-12-29T15:16:33Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Star on Top"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Headliner is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Last job of the year. On the thirty-first, people are coming to the Arena to unwind: drink, eat, put down a few stacks. Before the feast they want one final brawl, the kind that lets all those freaks sit down at the table without shame. You're the headliner. Plenty of bodies, clean headshots. Nobody wants to watch a sluggish scuffle. Pull it off, and you'll see in the New Year with money in your pocket.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 75 enemies with headshots in GunGame mode\n- Eliminate 150 enemies in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +40,000 EXP\n- 800,000 Roubles\n- 80 GP coins\n- 1× Morbus crate\n- 1× Panacea crate\n- 2× Secure Container Λ\n- 2× Christmas tree ornament (Red)\n- 2× Christmas tree ornament (Silver)\n- 2× Christmas tree ornament (Violet)\n- Unlocks Zaebtsa hat (Hunter's Dream) in the Armory\n- Unlocks Weapon paint set (Northern Spirit) in the Armory\n- Unlocks achievement Weapons Program"
+    }
+  ]
+}

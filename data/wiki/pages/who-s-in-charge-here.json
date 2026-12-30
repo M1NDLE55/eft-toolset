@@ -1,8 +1,8 @@
 {
   "title": "Who's in Charge Here",
   "url": "https://escapefromtarkov.fandom.com/wiki/Who's_in_Charge_Here",
-  "revisionId": 373575,
-  "lastEdited": "2026-12-28T19:57:49Z",
+  "revisionId": 373621,
+  "lastEdited": "2026-12-28T22:07:55Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -21,7 +21,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Mercenary, I have news. Remember those guys who were getting in the way of my business? I talked to the right people and found out who is behind them. Kaban. Heard of him? He's hold up in the Lexos car dealership on the Streets of Tarkov, has surrounded himself with guards and snipers, and thinks the whole district belongs to him now. As long as he's alive, there will be no peace: you take out one bunch of locals and new ones show up. Get rid of him, and the matter will be closed once and for all. I know it's dangerous, so the pay is appropriate.\""
     },
     {
       "heading": "Requirements",

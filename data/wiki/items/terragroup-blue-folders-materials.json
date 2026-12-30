@@ -1,8 +1,8 @@
 {
   "title": "TerraGroup \"Blue Folders\" materials",
   "url": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_%22Blue_Folders%22_materials",
-  "revisionId": 369160,
-  "lastEdited": "2026-11-30T00:05:18Z",
+  "revisionId": 373620,
+  "lastEdited": "2026-12-28T21:38:49Z",
   "kind": "item",
   "categories": [
     "Info items"
@@ -13,7 +13,7 @@
     "weight": "0.33 kg",
     "grid": "1x2",
     "node": "6389c8c5dbfd5e4b95197e6b",
-    "ID": "item_barter_info_tgdocs"
+    "ID": "item_barter_info_docs_tg"
   },
   "sections": [
     {

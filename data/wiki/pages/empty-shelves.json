@@ -1,8 +1,8 @@
 {
   "title": "Empty Shelves",
   "url": "https://escapefromtarkov.fandom.com/wiki/Empty_Shelves",
-  "revisionId": 373576,
-  "lastEdited": "2026-12-28T19:58:06Z",
+  "revisionId": 373806,
+  "lastEdited": "2026-12-29T15:18:37Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"Hello. I'm glad you stopped by. I have a request for you, and I'm afraid it's very urgent. We're almost out of medical supplies: people with wounds and frostbite are being brought to me all the time, and I have practically nothing left to treat them with. Bring me anything you find in your raids: bandages, tourniquets, first aid kits, painkillers. Anything at all will do right now. Only please, make sure it comes from raids and not from the market: i have no way of knowing where and how the things they sell there were stored.\""
     },
     {
       "heading": "Requirements",
@@ -37,7 +37,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"TBA\""
+      "text": "- +3,000 EXP\n- 2× Twitch UNTAR CONTROL 2027 case (Common)\n\"Thank you so much. This will be enough to hold out until the supplies arrive. You can't even imagine how many people this will help. Here, take this, it's the least I can do for you.\""
     },
     {
       "heading": "Guide",

@@ -1,0 +1,39 @@
+{
+  "title": "The Collector",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Collector",
+  "revisionId": 373798,
+  "lastEdited": "2026-12-29T15:16:14Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Ref",
+    "location": "Arena",
+    "previous": "Photo Op",
+    "leads to": "Star on Top"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "For the Escape from Tarkov quest, see Collector.\n\nThe Collector is a Quest in Escape from Tarkov Arena."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Everyone pays off their debts before New Year's, heard that? Well someone's coming to collect from you. Whoever climbs to the very top already thinks he's won, and people have put good money on him. He's coming for your win like a debt collector, except instead of paperwork he's got a sword. Give him a proper welcome. Don't chicken out and back off, and the odds are yours.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate an enemy armed with the APOK Tactical Wasteland Gladius in GunGame mode"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +26,000 EXP\n- 450,000 Roubles\n- 50 GP coins\n- 1× Christmas tree ornament (Violet)\n- 4 Battle Points"
+    }
+  ]
+}

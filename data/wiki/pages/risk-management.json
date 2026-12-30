@@ -1,0 +1,43 @@
+{
+  "title": "Risk Management",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Risk_Management",
+  "revisionId": 373901,
+  "lastEdited": "2026-12-29T16:30:56Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Invitation"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Risk Management is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Hello. According to my information, you've gained access to one of TerraGroup's mothballed facilities in the nature reserve. You may not understand how much the data stored there is worth. One of our important partners has demanded that as much data as possible be evacuated from the facility before other looters or mercenaries gain access to the bunker. I need servers marked \"NODE-3\". You should look for them in the TerraGroup research block. As always, if you attempt to hack the servers or draw attention to this contract, no payment will be made. I need a professional contractor for this job, you understand.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Find the item in raid: 2 NODE-3 facility server\n- Hand over the found items"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 1,650 Euros\n  - 1,732 Euros with Intelligence Center Level 1\n  - 1,897 Euros with Intelligence Center Level 2\n- 1× HK G36 5.56x45 assault rifle\n- 3× HK G36 5.56x45 30-round magazine\n- 60× 5.56x45mm M855A1\n\"I hope this is really everything you managed to find. Payment has already been transferred, you can collect your reward. It would be best not to discuss this matter with anyone. If there's a leak, I'll know about it.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest, you have to find a servers across the terragroup research facility."
+    }
+  ]
+}

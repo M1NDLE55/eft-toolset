@@ -1,8 +1,8 @@
 {
   "title": "A Package for Good People",
   "url": "https://escapefromtarkov.fandom.com/wiki/A_Package_for_Good_People",
-  "revisionId": 373578,
-  "lastEdited": "2026-12-28T19:58:20Z",
+  "revisionId": 373804,
+  "lastEdited": "2026-12-29T15:17:45Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -22,7 +22,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"TBA\""
+      "text": "\"My friend, I have a very lucrative deal coming together. There are some good people who need to outfit one of their guys to UN standard. No questions asked, just business. I need and HK G36 with a SilencerCo Hybrid 46 supressor, a Walther MRS reflex sight, and a black Magpul RVG foregrip, so it looks respectable and works quietly. Plus a set of gear: an UNTAR helmet and body armor. My warehouse is empty after everything that's happened, so you'll have to look around. Find it all, and I'll pay well, as always.\""
     },
     {
       "heading": "Requirements",
@@ -37,12 +37,22 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- 3× Twitch UNTAR CONTROL 2027 case (Rare)\n\"TBA\""
+      "text": "- +3,000 EXP\n- 3× Twitch UNTAR CONTROL 2027 case (Rare)\n\"Oh, excellent rifle, and the armor is in good shape, too. The good people will be happy, and that means so am I. Here is your cut. I think you and I will be doing a lot more business together.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "TBA"
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| USGI PASGT helmet (UNTAR); or; Ops-Core FAST XP High Cut helmet (UNTAR) | USGI PASGT helmet (UNTAR); or; Ops-Core FAST XP High Cut helmet (UNTAR) | 1 | Handover item | No |\n| MF-UNTAR body armor; or; IWEAPONS UNTAR body armor | MF-UNTAR body armor; or; IWEAPONS UNTAR body armor | 1 | Handover item | No |\n| HK G36 5.56x45 assault rifle | HK G36 5.56x45 assault rifle | 1 | Handover item | No |"
+    },
+    {
+      "heading": "Builds",
+      "level": 2,
+      "text": "This is one example of many possible configurations."
+    },
+    {
+      "heading": "Notes:",
+      "level": 4,
+      "text": "- This build is based on the G36 variant C from Peacekeeper LL2.\nHK G36 5.56x45 assault rifle\n\nShopping List:\nShopping List\n| Icon | Attachment | Sold By | Loyalty Level |\n| SilencerCo Hybrid 46 Direct Thread Mount adapter | SilencerCo Hybrid 46 Direct Thread Mount adapter | MechanicPeacekeeper | LL1 (Barter); LL2LL2 |\n| SilencerCo Hybrid 46 multi-caliber sound suppressor | SilencerCo Hybrid 46 multi-caliber sound suppressor | PeacekeeperMechanic | LL2LL2 (Barter) |\n| Magpul RVG foregrip | Magpul RVG foregrip (Black) | Skier | LL2 |\n| Walther MRS reflex sight | Walther MRS reflex sight | Skier | LL1 |\n\nInspect View:\nInspect View\n\nModding Screen:\nModding Screen"
     }
   ]
 }
