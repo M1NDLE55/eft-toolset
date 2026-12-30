@@ -67,8 +67,8 @@ server function sets the same on its own response for client-side navigations. T
 such GET responses in the data centre's Cache API, keyed by the deployment, the visitor's
 `eft-game-mode` cookie and the URL. Within its time a copy is served as it is; for a week after,
 it is served while a fresh copy renders in the background (`waitUntil`), and a failed re-render
-keeps the old copy. Visitors get the `Cache-Control` the old site sent (`s-maxage=<n>,
-stale-while-revalidate=…`). A page's permanent redirect (an item's old name link) is kept for a
+keeps the old copy. Visitors get `Cache-Control: max-age=0, must-revalidate`: one URL answers for
+every game mode, so a copy the browser reused could be another mode's. A page's permanent redirect (an item's old name link) is kept for a
 week; its 404 for at most ten minutes and never served stale, so an item tarkov.dev adds gets its
 page soon after. Other statuses, and any response that sets a cookie, are never stored; one that
 sets a cookie is sent as `private, no-store`. The dev server always renders afresh.
@@ -136,7 +136,9 @@ keeps in step with its stored setting (`src/app/lib/server/request-mode.ts`). Ea
 function loads the page's data for that mode, on the server for the first render and through a
 server-function request on a client navigation, so each mode is cached apart and crawlers, which
 have no cookie, get PVP. When a visitor switches mode, `useServerModeSync` reloads the route's data
-(`router.invalidate()`), which the server reads for the new cookie. The old `/pve/...` URLs, which
+(`router.invalidate()`), which the server reads for the new cookie; picking another mode before that
+has loaded starts it again for the newest one. The browser's server-function requests skip its own
+cache (`src/start.ts`). The old `/pve/...` URLs, which
 were internal copies of these pages, redirect to the page (308).
 ### New deploys and open pages
 

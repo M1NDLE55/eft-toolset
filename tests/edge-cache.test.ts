@@ -53,7 +53,7 @@ function page(body: string, seconds = 300) {
 }
 
 describe("the edge page cache", () => {
-  it("renders once, then serves the copy with the old site's Cache-Control and none of its own headers", async () => {
+  it("renders once, then serves the copy with none of its own headers, for the browser to ask again each time", async () => {
     const render = vi.fn(page("<p>one</p>"));
     const first = await servePage(new Request("https://www.eft-toolset.com/item"), ctx, render);
     await settle();
@@ -64,7 +64,7 @@ describe("the edge page cache", () => {
       [first, "MISS"],
       [second, "HIT"],
     ] as const) {
-      expect(response.headers.get("Cache-Control")).toBe("s-maxage=300, stale-while-revalidate=31535700");
+      expect(response.headers.get("Cache-Control")).toBe("max-age=0, must-revalidate");
       expect(response.headers.get("X-EFT-Cache")).toBe(status);
       expect(response.headers.get("X-EFT-Edge-TTL")).toBeNull();
       expect(response.headers.get("CF-Cache-Status")).toBeNull();
@@ -155,7 +155,7 @@ describe("the edge page cache", () => {
     const url = "https://www.eft-toolset.com/item/new-item";
     const first = await servePage(new Request(url), ctx, render, { page: true });
     expect(first.status).toBe(404);
-    expect(first.headers.get("Cache-Control")).toBe(`s-maxage=${EDGE_TTL.notFound}`);
+    expect(first.headers.get("Cache-Control")).toBe("max-age=0, must-revalidate");
     await settle();
     expect((await servePage(new Request(url), ctx, render, { page: true })).headers.get("X-EFT-Cache")).toBe("HIT");
     expect(render).toHaveBeenCalledTimes(1);

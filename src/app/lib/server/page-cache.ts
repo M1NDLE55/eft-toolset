@@ -35,7 +35,7 @@ interface Lifetime {
   ttl: number;
   /** Then served stale, while refreshed, for this long. */
   stale: number;
-  /** Whether the client gets Cache-Control set as for an ISR page. */
+  /** Whether the client gets BROWSER_CACHE_CONTROL when the response has no Cache-Control. */
   page: boolean;
 }
 
@@ -100,9 +100,16 @@ function storedLifetime(response: Response): Lifetime {
 }
 
 /**
+ * What a browser may do with a page or server-function read kept at the edge: ask again each time.
+ * One URL answers for every game mode (by cookie), so a copy the browser reused, stale-while-revalidate
+ * included, could be the mode the visitor just left.
+ */
+const BROWSER_CACHE_CONTROL = "max-age=0, must-revalidate";
+
+/**
  * The response as the client gets it: the internal headers removed and, for a page kept at the edge,
- * Cache-Control as the old site sent it (a 404 without stale-while-revalidate, as it's never served
- * stale). One that sets a cookie is marked private, so no cache after this one keeps it either.
+ * BROWSER_CACHE_CONTROL unless it sets its own. One that sets a cookie is marked private, so no cache
+ * after this one keeps it either.
  */
 function forClient(response: Response, lifetime: Lifetime | null, result: CacheResult) {
   const headers = new Headers(response.headers);
@@ -110,10 +117,7 @@ function forClient(response: Response, lifetime: Lifetime | null, result: CacheR
   headers.delete(RENDERED_AT_HEADER);
   headers.delete(STALE_HEADER);
   if (!lifetime && setsCookie(response)) headers.set("Cache-Control", "private, no-store");
-  else if (lifetime?.page && !headers.has("Cache-Control")) {
-    const staleWhileRevalidate = lifetime.stale > 0 ? `, stale-while-revalidate=${31_536_000 - lifetime.ttl}` : "";
-    headers.set("Cache-Control", `s-maxage=${lifetime.ttl}${staleWhileRevalidate}`);
-  }
+  else if (lifetime?.page && !headers.has("Cache-Control")) headers.set("Cache-Control", BROWSER_CACHE_CONTROL);
   if (lifetime) headers.set("X-EFT-Cache", result);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
