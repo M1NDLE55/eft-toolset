@@ -1,8 +1,8 @@
 {
   "title": "UZI 9x19 409mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_9x19_409mm_barrel",
-  "revisionId": 343218,
-  "lastEdited": "2026-05-03T21:21:34Z",
+  "revisionId": 374424,
+  "lastEdited": "2026-12-30T02:05:08Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.288 kg",
     "grid": "3x1",
-    "trader": "Mechanic LL1",
+    "trader": "Skier LL1",
     "ergonomics": "-10",
     "velocity": "+6",
     "MOA": "1.72",

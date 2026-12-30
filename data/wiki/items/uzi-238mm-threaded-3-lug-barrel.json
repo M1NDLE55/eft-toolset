@@ -1,8 +1,8 @@
 {
   "title": "UZI 238mm threaded 3-lug barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_238mm_threaded_3-lug_barrel",
-  "revisionId": 343216,
-  "lastEdited": "2026-05-03T21:21:24Z",
+  "revisionId": 374466,
+  "lastEdited": "2026-12-30T02:15:32Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.128 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-4",
     "velocity": "-1",
     "MOA": "4.74",

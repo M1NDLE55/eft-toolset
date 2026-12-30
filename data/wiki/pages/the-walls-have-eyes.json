@@ -1,8 +1,8 @@
 {
   "title": "The Walls Have Eyes",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Walls_Have_Eyes",
-  "revisionId": 370665,
-  "lastEdited": "2026-12-15T18:56:36Z",
+  "revisionId": 374217,
+  "lastEdited": "2026-12-29T23:33:41Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Skier Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n- 3× Xenomorph sealing foam\n- Unlocks barter for 12/70 RIP ammo pack (5 pcs) at Skier LL2\n\"Awesome, thanks for the help.\""
+      "text": "- +10,000 EXP\n- Skier Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n- 3× Xenomorph sealing foam\n- Unlocks purchase of 12/70 RIP ammo pack (5 pcs) at Skier LL2\n\"Awesome, thanks for the help.\""
     },
     {
       "heading": "Initial Equipment",

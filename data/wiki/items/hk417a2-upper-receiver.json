@@ -1,8 +1,8 @@
 {
   "title": "HK417A2 upper receiver",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417A2_upper_receiver",
-  "revisionId": 372471,
-  "lastEdited": "2026-12-27T02:28:15Z",
+  "revisionId": 374238,
+  "lastEdited": "2026-12-29T23:44:03Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,6 +12,7 @@
     "type": "Receiver",
     "weight": "0.269 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL4",
     "ergonomics": "+5",
     "velocity": "+0",
     "accuracy": "+0",

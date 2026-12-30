@@ -1,8 +1,8 @@
 {
   "title": "Magnum Research Desert Eagle L6 .50 AE pistol",
   "url": "https://escapefromtarkov.fandom.com/wiki/Magnum_Research_Desert_Eagle_L6_.50_AE_pistol",
-  "revisionId": 344045,
-  "lastEdited": "2026-05-17T16:45:10Z",
+  "revisionId": 374510,
+  "lastEdited": "2026-12-30T02:28:16Z",
   "kind": "weapon",
   "categories": [
     "Pistols",
@@ -14,7 +14,7 @@
     "slot": "Secondary",
     "weight": "1.755 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "fire modes": "Single",
     "sightrange": "200",
     "ergonomics": "69",

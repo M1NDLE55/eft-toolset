@@ -1,8 +1,8 @@
 {
   "title": "HK MP5 B&T TL-99 aluminum handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_MP5_B%26T_TL-99_aluminum_handguard",
-  "revisionId": 340787,
-  "lastEdited": "2026-04-22T07:35:55Z",
+  "revisionId": 374451,
+  "lastEdited": "2026-12-30T02:12:11Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -13,7 +13,7 @@
     "weight": "0.278 kg",
     "grid": "2x1",
     "price": "₽12,200",
-    "trader": "Mechanic LL2",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "+13",
     "recoil": "+0",
     "Heat": "+2",

@@ -1,8 +1,8 @@
 {
   "title": "SA58 Holland Type rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/SA58_Holland_Type_rear_sight",
-  "revisionId": 300355,
-  "lastEdited": "2024-12-30T14:55:10Z",
+  "revisionId": 374514,
+  "lastEdited": "2026-12-30T02:28:32Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -13,7 +13,7 @@
     "weight": "0.09 kg",
     "grid": "1x1",
     "price": "₽470",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "sightrange": "500",
     "ergonomics": "+0",
     "accuracy": "+0",

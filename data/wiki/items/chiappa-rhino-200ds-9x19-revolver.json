@@ -1,8 +1,8 @@
 {
   "title": "Chiappa Rhino 200DS 9x19 revolver",
   "url": "https://escapefromtarkov.fandom.com/wiki/Chiappa_Rhino_200DS_9x19_revolver",
-  "revisionId": 340909,
-  "lastEdited": "2026-04-22T21:42:16Z",
+  "revisionId": 374330,
+  "lastEdited": "2026-12-30T00:26:57Z",
   "kind": "weapon",
   "categories": [
     "Revolvers",
@@ -14,7 +14,7 @@
     "slot": "Secondary",
     "weight": "0.713 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "fire modes": "Single action, Double action",
     "sightrange": "200",
     "ergonomics": "97",

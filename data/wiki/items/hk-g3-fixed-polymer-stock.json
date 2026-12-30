@@ -1,8 +1,8 @@
 {
   "title": "HK G3 fixed polymer stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_fixed_polymer_stock",
-  "revisionId": 372543,
-  "lastEdited": "2026-12-27T04:07:49Z",
+  "revisionId": 374250,
+  "lastEdited": "2026-12-29T23:58:14Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.68 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+5",
     "recoil": "-21.5",
     "node": "6ad79ef7c30239f4be07c8f1 6b2159618ae6bd64dd021bf2",

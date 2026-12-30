@@ -1,8 +1,8 @@
 {
   "title": "SOK-12 AK-style stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/SOK-12_AK-style_stock",
-  "revisionId": 302195,
-  "lastEdited": "2025-01-05T23:32:14Z",
+  "revisionId": 374328,
+  "lastEdited": "2026-12-30T00:26:51Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.35 kg",
     "grid": "2x1",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+6",
     "recoil": "-24",
     "node": "57616ca52459773c69055192",

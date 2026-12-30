@@ -1,0 +1,31 @@
+{
+  "title": "UNTAR radio",
+  "url": "https://escapefromtarkov.fandom.com/wiki/UNTAR_radio",
+  "revisionId": 374389,
+  "lastEdited": "2026-12-30T01:47:19Z",
+  "kind": "item",
+  "categories": [
+    "Special equipment"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Special item",
+    "weight": "0.35 kg",
+    "grid": "1x1",
+    "price": "Peacekeeper LL1, after accepting his task Peace Begins with Me",
+    "node": "6b1ee1fec5f32a044908fe95",
+    "id": "Item_spec_radio_UN_s02"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market, be sold to traders or destroyed.\n- This item is not lootable from players and can only be placed in a special item slot."
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "Easter eggs and References: The item is modeled after the \"H4855 Personal Role Radio\"."
+    }
+  ]
+}

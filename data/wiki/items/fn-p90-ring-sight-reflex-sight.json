@@ -1,8 +1,8 @@
 {
   "title": "FN P90 Ring Sight reflex sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/FN_P90_Ring_Sight_reflex_sight",
-  "revisionId": 230773,
-  "lastEdited": "2023-03-12T14:20:15Z",
+  "revisionId": 374488,
+  "lastEdited": "2026-12-30T02:25:24Z",
   "kind": "weapon",
   "categories": [
     "Reflex sights"
@@ -13,7 +13,7 @@
     "weight": "0.297 kg",
     "grid": "1x1",
     "price": "₽15,500",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "zeroing": "50, 100, 150, 200",
     "sightrange": "200",
     "ergonomics": "-1",

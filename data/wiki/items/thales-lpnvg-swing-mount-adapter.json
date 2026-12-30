@@ -1,0 +1,21 @@
+{
+  "title": "Thales LPNVG swing mount adapter",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Thales_LPNVG_swing_mount_adapter",
+  "revisionId": 374286,
+  "lastEdited": "2026-12-30T00:10:29Z",
+  "kind": "weapon",
+  "categories": [
+    "Helmet mods",
+    "Helmet mounts"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet mount",
+    "weight": "0.055 kg",
+    "grid": "1x1",
+    "trader": "Peacekeeper LL1",
+    "node": "6b08046322775665db0d2543",
+    "ID": "nvg_thales_lpnvg_swing_mount_adapter"
+  },
+  "sections": []
+}

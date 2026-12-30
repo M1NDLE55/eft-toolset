@@ -1,8 +1,8 @@
 {
   "title": "HK G3 AIM Sports Tri-Rail handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_AIM_Sports_Tri-Rail_handguard",
-  "revisionId": 372528,
-  "lastEdited": "2026-12-27T03:47:37Z",
+  "revisionId": 374315,
+  "lastEdited": "2026-12-30T00:20:53Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,6 +12,7 @@
     "type": "Handguard",
     "weight": "0.25 kg",
     "grid": "3x1",
+    "trader": "Mechanic LL2",
     "ergonomics": "+4",
     "recoil": "-1.55",
     "Heat": "-1.5",

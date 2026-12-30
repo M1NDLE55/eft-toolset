@@ -1,8 +1,8 @@
 {
   "title": "Remington Model 870 12ga pump-action shotgun",
   "url": "https://escapefromtarkov.fandom.com/wiki/Remington_Model_870_12ga_pump-action_shotgun",
-  "revisionId": 362958,
-  "lastEdited": "2026-10-03T11:26:46Z",
+  "revisionId": 374199,
+  "lastEdited": "2026-12-29T23:20:17Z",
   "kind": "weapon",
   "categories": [
     "Shotguns",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.276 kg",
     "grid": "5x1",
-    "trader": "Skier LL1",
+    "trader": "Jaeger LL1",
     "fire modes": "Single",
     "sightrange": "100",
     "ergonomics": "54",

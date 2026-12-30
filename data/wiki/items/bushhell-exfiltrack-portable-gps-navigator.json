@@ -1,0 +1,31 @@
+{
+  "title": "Bushhell ExfilTrack Portable GPS Navigator",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Bushhell_ExfilTrack_Portable_GPS_Navigator",
+  "revisionId": 374390,
+  "lastEdited": "2026-12-30T01:48:15Z",
+  "kind": "item",
+  "categories": [
+    "Special equipment"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Special item",
+    "weight": "0.27 kg",
+    "grid": "1x1",
+    "trader": "Ragman LL1",
+    "node": "6b0c1d4a64f2b83e5e03d3f8",
+    "id": "item_spec_gps_exfilTrack"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- The GPS is not lootable from players and persists upon death as long as it is placed in a special item slot."
+    },
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- The GPS must be placed in a special item slot to be functional.\n  - GPS signals are jammed on these locations: The Lab, The Labyrinth, End of the Line, Icebreaker and Terminal.\n- Using the \"Check time\" keybind (Default: O) displays the direction and distance to the default extraction in the bottom right corner of the screen.\n\n  - By right-clicking the GPS in the inventory, it can be set to navigate to an extraction, a BTR stop, or quests involving GPS signals."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "Airdrop crate",
   "url": "https://escapefromtarkov.fandom.com/wiki/Airdrop_crate",
-  "revisionId": 362731,
-  "lastEdited": "2026-09-30T20:53:43Z",
+  "revisionId": 374368,
+  "lastEdited": "2026-12-30T01:23:58Z",
   "kind": "container",
   "categories": [
     "Loot Containers"
@@ -39,7 +39,7 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "Airdrops are available on all locations aside from Ground Zero, Factory, The Lab, The Labyrinth, Terminal and Icebreaker."
+      "text": "Airdrops are available on all locations aside from Ground Zero, Factory, The Lab, The Labyrinth, Terminal, Icebreaker and End of the Line."
     },
     {
       "heading": "Types",

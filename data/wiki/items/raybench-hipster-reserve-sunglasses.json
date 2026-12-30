@@ -1,8 +1,8 @@
 {
   "title": "RayBench Hipster Reserve sunglasses",
   "url": "https://escapefromtarkov.fandom.com/wiki/RayBench_Hipster_Reserve_sunglasses",
-  "revisionId": 356965,
-  "lastEdited": "2026-08-30T10:19:41Z",
+  "revisionId": 374229,
+  "lastEdited": "2026-12-29T23:39:49Z",
   "kind": "item",
   "categories": [
     "Eyewear"
@@ -13,6 +13,7 @@
     "slot": "Eyewear",
     "weight": "0.08 kg",
     "grid": "2x1",
+    "trader": "Ragman LL1",
     "blindness protect": "25%",
     "node": "5aa2b9aee5b5b00015693121",
     "id": "glasses_Rayban"

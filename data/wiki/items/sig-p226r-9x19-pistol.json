@@ -1,8 +1,8 @@
 {
   "title": "SIG P226R 9x19 pistol",
   "url": "https://escapefromtarkov.fandom.com/wiki/SIG_P226R_9x19_pistol",
-  "revisionId": 352586,
-  "lastEdited": "2026-08-09T19:52:12Z",
+  "revisionId": 374433,
+  "lastEdited": "2026-12-30T02:06:06Z",
   "kind": "weapon",
   "categories": [
     "Pistols",
@@ -14,7 +14,7 @@
     "slot": "Secondary",
     "weight": "0.802 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL1: Standard, Mechanic LL1: Stripped variant",
+    "trader": "Peacekeeper LL1: Standard",
     "fire modes": "Single",
     "sightrange": "200",
     "ergonomics": "83.5",

@@ -1,8 +1,8 @@
 {
   "title": "Lobaev Arms DVL-10 7.62x51 bolt-action sniper rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lobaev_Arms_DVL-10_7.62x51_bolt-action_sniper_rifle",
-  "revisionId": 362265,
-  "lastEdited": "2026-09-26T16:58:02Z",
+  "revisionId": 374212,
+  "lastEdited": "2026-12-29T23:24:23Z",
   "kind": "weapon",
   "categories": [
     "Bolt-action rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "5.068 kg",
     "grid": "5x2",
-    "trader": "Skier LL3: Urbana variant after completing his task Long Road",
+    "trader": "Jaeger LL3: Urbana variant after completing Skier's task Long Road",
     "fire modes": "Single",
     "sightrange": "100",
     "ergonomics": "49.5",

@@ -1,8 +1,8 @@
 {
   "title": "HK G3 7.62x51 X Products X-91 50-round drum magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_7.62x51_X_Products_X-91_50-round_drum_magazine",
-  "revisionId": 372589,
-  "lastEdited": "2026-12-27T05:05:01Z",
+  "revisionId": 374306,
+  "lastEdited": "2026-12-30T00:16:10Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,6 +12,7 @@
     "type": "Magazine",
     "weight": "1.02 kg",
     "grid": "1x2",
+    "trader": "Mechanic LL4",
     "ergonomics": "-1.5",
     "checkmodifier": "+13",
     "loadmodifier": "+9",

@@ -1,8 +1,8 @@
 {
   "title": "M870 12ga 508mm barrel with a fixed sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/M870_12ga_508mm_barrel_with_a_fixed_sight",
-  "revisionId": 329266,
-  "lastEdited": "2025-12-24T16:36:05Z",
+  "revisionId": 374204,
+  "lastEdited": "2026-12-29T23:21:31Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "1.455 kg",
     "grid": "3x1",
-    "trader": "Skier LL2",
+    "trader": "Jaeger LL2",
     "ergonomics": "-7",
     "velocity": "+5.4",
     "MOA": "18.91",

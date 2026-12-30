@@ -1,8 +1,8 @@
 {
   "title": "AR-15 HK BLITZ 5.56x45 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_HK_BLITZ_5.56x45_flash_hider",
-  "revisionId": 337787,
-  "lastEdited": "2026-03-06T02:13:43Z",
+  "revisionId": 374486,
+  "lastEdited": "2026-12-30T02:25:19Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.085 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "-3",
     "accuracy": "+1",
     "recoil": "-10",

@@ -1,8 +1,8 @@
 {
   "title": "HK417 9 inch Quad Rail handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_9_inch_Quad_Rail_handguard",
-  "revisionId": 372477,
-  "lastEdited": "2026-12-27T02:40:28Z",
+  "revisionId": 374241,
+  "lastEdited": "2026-12-29T23:48:34Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,6 +12,7 @@
     "type": "Handguard",
     "weight": "0.35 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL4",
     "ergonomics": "+17",
     "recoil": "+0",
     "Cooling": "+5.6",

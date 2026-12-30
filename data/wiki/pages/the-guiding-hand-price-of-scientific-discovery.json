@@ -1,0 +1,48 @@
+{
+  "title": "The Guiding Hand - Price of Scientific Discovery",
+  "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Price_of_Scientific_Discovery",
+  "revisionId": 374142,
+  "lastEdited": "2026-12-29T20:51:47Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Invitation"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "The Guiding Hand - Price of Scientific Discovery is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I've read through those papers. The Rostekhnadzor inspections were legitimate, and they knew exactly what was going on. There's an old nuclear reactor in that bunker. TerraGroup somehow arranged to take control of it and built their own facility there. It looks like the research conducted there was what caused the nature reserve to start dying... They wanted to shut it down, but for some reason they didn't. Or maybe they simply didn't have time. The second folder contains some kind of internal directive from their management, apparently issued right after the Contract Wars began. They wanted to evacuate everyone except the engineers, seal all the blast doors, and switch the reactor to minimum power. If the reactor really is almost shut down, then the nature reserve is no longer in danger. But I'm not letting this go. We need to find out what those scientists were trying to achieve that made them willing to destroy the very region they were working in. Search their laboratory complex and see if any documents were left behind after the scientists were evacuated. And don't go easy on those Povodyr followers if you run into them.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 5 Povodyr's followers\n- Search the laboratory lobby on End of the Line\n- Search the laboratory checkpoint on End of the Line\n- Search the laboratory operating room on End of the Line\n- Locate and obtain a clue about where the documents might be\n- Hand over the found clue"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 1× S I C C organizational pouch\n\"Well, I'll be! I need a moment to think this over. Put the kettle on, will you?\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Note to Pyotr | 1 | Handover item | Yes |\nIn this quest you have to kill 5 Povodyr's followers within End of the Line, visit 3 differents places across the laboratory and find a note to hand over."
+    },
+    {
+      "heading": "Locate and obtain a clue about where the documents might be",
+      "level": 3,
+      "text": "The note is located in the hand of the dead scientist inside the Operating Room (R8)."
+    }
+  ]
+}

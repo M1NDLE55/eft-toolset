@@ -1,0 +1,26 @@
+{
+  "title": "MP9 9x19 compact sound suppressor",
+  "url": "https://escapefromtarkov.fandom.com/wiki/MP9_9x19_compact_sound_suppressor",
+  "revisionId": 374087,
+  "lastEdited": "2026-12-29T20:02:49Z",
+  "kind": "weapon",
+  "categories": [
+    "Suppressors"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Suppressor",
+    "weight": "0.25 kg",
+    "grid": "2x1",
+    "ergonomics": "-6",
+    "velocity": "+0.8",
+    "recoil": "-1.9",
+    "Dura Burn": "+39",
+    "Heat": "+15",
+    "loot xp": "15",
+    "exam xp": "4",
+    "node": "6af4384c8d173372210382c8 6b16bbc35358b04f6e0bd13b",
+    "ID": "silencer_mp9_bt_compact_supressor_9x19 silencer_mp9_bt_compact_supressor_9x19_fde"
+  },
+  "sections": []
+}

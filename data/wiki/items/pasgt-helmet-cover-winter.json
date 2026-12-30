@@ -1,0 +1,25 @@
+{
+  "title": "PASGT helmet cover (Winter)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_helmet_cover_(Winter)",
+  "revisionId": 374031,
+  "lastEdited": "2026-12-29T19:07:50Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Vanity helmet mod",
+    "weight": "0.13 kg",
+    "grid": "1x1",
+    "node": "6b083f7b132e3333ac09f3db",
+    "ID": "item_equipment_helmet_pasgt_cover_winter_arena"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- This item does not provide any additional armor"
+    }
+  ]
+}

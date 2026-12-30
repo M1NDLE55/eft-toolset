@@ -1,0 +1,29 @@
+{
+  "title": "PASGT Armor USA Vigard-N3A ballistic face shield (Save Your Eyes)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_Armor_USA_Vigard-N3A_ballistic_face_shield_(Save_Your_Eyes)",
+  "revisionId": 374041,
+  "lastEdited": "2026-12-29T19:15:26Z",
+  "kind": "item",
+  "categories": [
+    "Headwear"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet",
+    "slot": "Headwear",
+    "weight": "1.44 kg",
+    "grid": "2x1",
+    "material": "Glass",
+    "armor": "4",
+    "armor coverage": "Head top, Jaw, Ears",
+    "durability": "70",
+    "RicochetChance": "Medium",
+    "penalties": "+0% movement speed, -5% turn speed, -3% Ergonomics, High sound reduction",
+    "BlocksHeadset": "No",
+    "BlocksEyewear": "Yes",
+    "BlocksFaceCover": "No",
+    "node": "6ae1e9c95a224983790a4a0f",
+    "id": "item_equipment_helmet_pasgt_visor_taped_arena"
+  },
+  "sections": []
+}

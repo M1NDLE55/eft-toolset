@@ -1,0 +1,20 @@
+{
+  "title": "Benelli M3 Super 90 Toni System TLA-1 charging handle",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Benelli_M3_Super_90_Toni_System_TLA-1_charging_handle",
+  "revisionId": 374111,
+  "lastEdited": "2026-12-29T20:18:36Z",
+  "kind": "weapon",
+  "categories": [
+    "Charging handles"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Charging handle",
+    "weight": "0.025 kg",
+    "grid": "1x1",
+    "ergonomics": "+9",
+    "node": "6af5eed5a90f14786b0ce03b",
+    "ID": "charge_m3_tonisystem_tla1_handle"
+  },
+  "sections": []
+}

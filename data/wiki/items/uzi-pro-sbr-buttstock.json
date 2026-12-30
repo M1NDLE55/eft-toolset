@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO SBR buttstock",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_SBR_buttstock",
-  "revisionId": 330626,
-  "lastEdited": "2026-01-02T02:18:45Z",
+  "revisionId": 374461,
+  "lastEdited": "2026-12-30T02:15:17Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.454 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+8",
     "recoil": "-15",
     "node": "66867310f3734a938b077f79",

@@ -322,7 +322,8 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
   Seasonal PVP; any other is in every mode.
 - tarkov.dev's version wins: a quest is dropped once a task in that mode links its wiki page or has
   its name (`isSameQuest`), and its page redirects if tarkov.dev's slug differs (`get_quest` takes the
-  wiki version's address and full name for it too). A wiki title's
+  wiki version's address and full name for it too). In a mode tarkov.dev doesn't have it for, the wiki's
+  version still shows, also at the same address. A wiki title's
   bracket isn't in the game's name, so "Shortage (Winter Drops 2027)" shares its name with the older
   Shortage: a task with only the bare name counts when its trader is the quest's and not the
   namesake's too. Before and after links use the full title of the quest they mean. A published title can then

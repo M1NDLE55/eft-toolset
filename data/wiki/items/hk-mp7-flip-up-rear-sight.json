@@ -1,8 +1,8 @@
 {
   "title": "HK MP7 flip-up rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_MP7_flip-up_rear_sight",
-  "revisionId": 238439,
-  "lastEdited": "2023-07-11T16:54:10Z",
+  "revisionId": 374501,
+  "lastEdited": "2026-12-30T02:26:08Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -12,6 +12,7 @@
     "type": "Iron sight",
     "weight": "0.14 kg",
     "grid": "1x1",
+    "trader": "Peacekeeper LL3",
     "sightrange": "300",
     "ergonomics": "+0",
     "accuracy": "+0",

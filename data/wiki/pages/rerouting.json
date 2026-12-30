@@ -1,8 +1,8 @@
 {
   "title": "Rerouting...",
   "url": "https://escapefromtarkov.fandom.com/wiki/Rerouting...",
-  "revisionId": 373534,
-  "lastEdited": "2026-12-28T16:05:36Z",
+  "revisionId": 374157,
+  "lastEdited": "2026-12-29T22:27:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -43,7 +43,7 @@
     {
       "heading": "Failure Dialogue",
       "level": 2,
-      "text": "\"TBD\""
+      "text": "\"Are you testing my patience? You were supposed to send a message to those bandits in the woods, not carry out an act of sabotage! This kind of contract performance is simply unacceptable.\""
     },
     {
       "heading": "Guide",

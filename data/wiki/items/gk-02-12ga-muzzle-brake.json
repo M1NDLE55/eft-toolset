@@ -1,8 +1,8 @@
 {
   "title": "GK-02 12ga muzzle brake",
   "url": "https://escapefromtarkov.fandom.com/wiki/GK-02_12ga_muzzle_brake",
-  "revisionId": 302199,
-  "lastEdited": "2025-01-05T23:34:46Z",
+  "revisionId": 374351,
+  "lastEdited": "2026-12-30T00:32:55Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.233 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-1",
     "accuracy": "+0",
     "recoil": "-10",

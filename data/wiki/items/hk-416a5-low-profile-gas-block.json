@@ -1,8 +1,8 @@
 {
   "title": "HK 416A5 low profile gas block",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416A5_low_profile_gas_block",
-  "revisionId": 216270,
-  "lastEdited": "2022-12-09T15:58:22Z",
+  "revisionId": 374454,
+  "lastEdited": "2026-12-30T02:12:18Z",
   "kind": "weapon",
   "categories": [
     "Gas blocks"
@@ -13,7 +13,7 @@
     "weight": "0.12 kg",
     "grid": "1x1",
     "price": "₽2,600",
-    "trader": "Mechanic LL2",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "+0",
     "recoil": "+0",
     "Heat": "-0.5",

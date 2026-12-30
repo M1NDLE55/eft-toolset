@@ -1,8 +1,8 @@
 {
   "title": "Molot Arms VPO-209 .366 TKM carbine",
   "url": "https://escapefromtarkov.fandom.com/wiki/Molot_Arms_VPO-209_.366_TKM_carbine",
-  "revisionId": 341022,
-  "lastEdited": "2026-04-22T23:38:25Z",
+  "revisionId": 374336,
+  "lastEdited": "2026-12-30T00:28:49Z",
   "kind": "weapon",
   "categories": [
     "Assault carbines",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.235 kg",
     "grid": "5x2",
-    "trader": "Skier LL1: Standard, Jaeger LL1: Standard, Mechanic LL2: Stripped variant",
+    "trader": "Skier LL1: Standard, Mechanic LL2: Stripped variant",
     "fire modes": "Single",
     "sightrange": "300",
     "ergonomics": "54",

@@ -1,8 +1,8 @@
 {
   "title": "HK417 E2 buttstock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_E2_buttstock",
-  "revisionId": 270159,
-  "lastEdited": "2024-02-08T20:02:02Z",
+  "revisionId": 374262,
+  "lastEdited": "2026-12-30T00:02:45Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.39 kg",
     "grid": "2x1",
-    "trader": "Jaeger LL4",
+    "trader": "Peacekeeper LL4: Black, Green brown",
     "ergonomics": "+4",
     "recoil": "-23",
     "loot xp": "10",

@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Leapers UTG Low Profile A2 front sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Leapers_UTG_Low_Profile_A2_front_sight",
-  "revisionId": 327063,
-  "lastEdited": "2025-12-07T05:32:03Z",
+  "revisionId": 374416,
+  "lastEdited": "2026-12-30T02:03:09Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -13,7 +13,7 @@
     "weight": "0.176 kg",
     "grid": "1x1",
     "price": "₽600",
-    "trader": "Mechanic LL1",
+    "trader": "Peacekeeper LL1",
     "sightrange": "600",
     "ergonomics": "-0.5",
     "node": "55d4af3a4bdc2d972f8b456f",

@@ -1,8 +1,8 @@
 {
   "title": "Trijicon VCOG 1-8x28 FFP riflescope",
   "url": "https://escapefromtarkov.fandom.com/wiki/Trijicon_VCOG_1-8x28_FFP_riflescope",
-  "revisionId": 373358,
-  "lastEdited": "2026-12-27T23:19:04Z",
+  "revisionId": 374234,
+  "lastEdited": "2026-12-29T23:42:16Z",
   "kind": "weapon",
   "categories": [
     "Scopes"
@@ -12,6 +12,7 @@
     "type": "Scope",
     "weight": "0.893 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL4",
     "zeroing": "50, 100, 150, 200, 250, 300, 350, 400, 450",
     "sightrange": "1500",
     "ergonomics": "-3",

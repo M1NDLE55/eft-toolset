@@ -1,8 +1,8 @@
 {
   "title": "RPD 7.62x51 DS Arms Belgian Style Muzzle Brake",
   "url": "https://escapefromtarkov.fandom.com/wiki/RPD_7.62x51_DS_Arms_Belgian_Style_Muzzle_Brake",
-  "revisionId": 343305,
-  "lastEdited": "2026-05-05T19:00:02Z",
+  "revisionId": 374511,
+  "lastEdited": "2026-12-30T02:28:19Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.064 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-2.5",
     "accuracy": "+3",
     "recoil": "-12",

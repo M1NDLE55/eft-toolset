@@ -1,8 +1,8 @@
 {
   "title": "HK417 E1 Extended Charging Handle",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_E1_Extended_Charging_Handle",
-  "revisionId": 372498,
-  "lastEdited": "2026-12-27T03:06:09Z",
+  "revisionId": 374240,
+  "lastEdited": "2026-12-29T23:48:24Z",
   "kind": "weapon",
   "categories": [
     "Charging handles"
@@ -12,6 +12,7 @@
     "type": "Charging handle",
     "weight": "0.041 kg",
     "grid": "1x1",
+    "trader": "Peacekeeper LL4: Black",
     "ergonomics": "+1",
     "node": "61702d8a67085e45ef140b24 6b17558d632d517d6c016fe0",
     "ID": "charge_417_hk_e1_extended_charging_handle charge_417_hk_e1_extended_charging_handle_blk"

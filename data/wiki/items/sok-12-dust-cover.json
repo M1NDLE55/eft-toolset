@@ -1,8 +1,8 @@
 {
   "title": "SOK-12 dust cover",
   "url": "https://escapefromtarkov.fandom.com/wiki/SOK-12_dust_cover",
-  "revisionId": 344125,
-  "lastEdited": "2026-05-21T10:01:22Z",
+  "revisionId": 374327,
+  "lastEdited": "2026-12-30T00:26:49Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -13,7 +13,7 @@
     "weight": "0.12 kg",
     "grid": "2x1",
     "price": "₽1,200",
-    "trader": "Jaeger LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+2",
     "velocity": "+0",
     "accuracy": "+0",

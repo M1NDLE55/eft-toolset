@@ -1,8 +1,8 @@
 {
   "title": "UZI handguard with foregrip",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_handguard_with_foregrip",
-  "revisionId": 342729,
-  "lastEdited": "2026-04-30T21:02:40Z",
+  "revisionId": 374458,
+  "lastEdited": "2026-12-30T02:15:08Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.18 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+7",
     "recoil": "-1",
     "Heat": "+1.6",

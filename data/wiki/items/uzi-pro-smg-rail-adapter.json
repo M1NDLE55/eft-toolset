@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO SMG rail adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_SMG_rail_adapter",
-  "revisionId": 305468,
-  "lastEdited": "2025-02-08T21:58:42Z",
+  "revisionId": 374519,
+  "lastEdited": "2026-12-30T02:28:53Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,7 +12,7 @@
     "type": "Mount",
     "weight": "0.07 kg",
     "grid": "1x1",
-    "trader": "Mechanic LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-1",
     "recoil": "+0",
     "Heat": "+3.2",

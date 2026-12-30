@@ -1,8 +1,8 @@
 {
   "title": "HK G3 bipod",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_bipod",
-  "revisionId": 372562,
-  "lastEdited": "2026-12-27T04:28:09Z",
+  "revisionId": 374259,
+  "lastEdited": "2026-12-29T23:59:12Z",
   "kind": "weapon",
   "categories": [
     "Bipods"
@@ -12,6 +12,7 @@
     "type": "Bipod",
     "weight": "0.212 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL3",
     "recoil": "When mounted: -80",
     "loot xp": "40",
     "exam xp": "10",

@@ -1,8 +1,8 @@
 {
   "title": "FAMAS G2 early-type upper assembly",
   "url": "https://escapefromtarkov.fandom.com/wiki/FAMAS_G2_early-type_upper_assembly",
-  "revisionId": 372618,
-  "lastEdited": "2026-12-27T07:00:01Z",
+  "revisionId": 374271,
+  "lastEdited": "2026-12-30T00:06:24Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,6 +12,7 @@
     "type": "Receiver",
     "weight": "0.35 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+13",
     "Dura Burn": "-3",
     "node": "6ae9b318b78a889b6a09e4f6",

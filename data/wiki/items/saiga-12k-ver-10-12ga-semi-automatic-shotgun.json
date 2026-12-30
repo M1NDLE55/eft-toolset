@@ -1,8 +1,8 @@
 {
   "title": "Saiga-12K ver.10 12ga semi-automatic shotgun",
   "url": "https://escapefromtarkov.fandom.com/wiki/Saiga-12K_ver.10_12ga_semi-automatic_shotgun",
-  "revisionId": 373014,
-  "lastEdited": "2026-12-27T19:12:39Z",
+  "revisionId": 374347,
+  "lastEdited": "2026-12-30T00:32:23Z",
   "kind": "weapon",
   "categories": [
     "Shotguns",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.6 kg",
     "grid": "5x2",
-    "trader": "Jaeger LL2",
+    "trader": "Skier LL1",
     "fire modes": "Single",
     "sightrange": "100",
     "ergonomics": "61",

@@ -1,0 +1,31 @@
+{
+  "title": "FELIN face shield",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FELIN_face_shield",
+  "revisionId": 374266,
+  "lastEdited": "2026-12-30T00:05:06Z",
+  "kind": "item",
+  "categories": [],
+  "redirects": [],
+  "infobox": {
+    "type": "Visor",
+    "weight": "0.4 kg",
+    "grid": "2x1",
+    "trader": "Peacekeeper LL3",
+    "material": "Glass",
+    "armor": "2",
+    "armor coverage": "Face, Eyes, Jaws",
+    "durability": "36",
+    "blindness protect": "10%",
+    "penalties": "+0% turn speed, -3% Ergonomics",
+    "BlocksEyewear": "No",
+    "node": "6b0804ea2e1a0fad0a0028ff",
+    "id": "item_equipment_face_shield_fellin"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
+}

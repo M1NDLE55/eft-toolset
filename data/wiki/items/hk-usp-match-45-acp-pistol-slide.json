@@ -1,8 +1,8 @@
 {
   "title": "HK USP Match .45 ACP pistol slide",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_USP_Match_.45_ACP_pistol_slide",
-  "revisionId": 356373,
-  "lastEdited": "2026-08-26T00:32:44Z",
+  "revisionId": 374443,
+  "lastEdited": "2026-12-30T02:11:47Z",
   "kind": "weapon",
   "categories": [
     "Receivers and slides"
@@ -12,7 +12,7 @@
     "type": "Slide",
     "weight": "0.45 kg",
     "grid": "2x1",
-    "trader": "Mechanic LL2",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "+3",
     "velocity": "+0",
     "accuracy": "+0",

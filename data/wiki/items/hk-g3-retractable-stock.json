@@ -1,8 +1,8 @@
 {
   "title": "HK G3 retractable stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_retractable_stock",
-  "revisionId": 372564,
-  "lastEdited": "2026-12-27T04:28:36Z",
+  "revisionId": 374254,
+  "lastEdited": "2026-12-29T23:58:37Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.101 kg",
     "grid": "2x1",
+    "trader": "Peacekeeper LL3",
     "ergonomics": "+12",
     "recoil": "-18.5",
     "loot xp": "5",

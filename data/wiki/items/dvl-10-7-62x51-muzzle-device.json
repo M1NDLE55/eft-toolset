@@ -1,8 +1,8 @@
 {
   "title": "DVL-10 7.62x51 muzzle device",
   "url": "https://escapefromtarkov.fandom.com/wiki/DVL-10_7.62x51_muzzle_device",
-  "revisionId": 263392,
-  "lastEdited": "2024-01-07T20:00:10Z",
+  "revisionId": 374214,
+  "lastEdited": "2026-12-29T23:25:16Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,8 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.105 kg",
     "grid": "1x1",
-    "price": "₽5,200",
-    "trader": "Skier LL4",
+    "trader": "Jaeger LL4",
     "ergonomics": "-3",
     "velocity": "+0",
     "accuracy": "+0",

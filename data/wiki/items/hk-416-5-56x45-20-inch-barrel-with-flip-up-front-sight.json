@@ -1,8 +1,8 @@
 {
   "title": "HK 416 5.56x45 20 inch barrel with flip-up front sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416_5.56x45_20_inch_barrel_with_flip-up_front_sight",
-  "revisionId": 340864,
-  "lastEdited": "2026-04-22T08:39:33Z",
+  "revisionId": 374530,
+  "lastEdited": "2026-12-30T02:34:29Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "1.2 kg",
     "grid": "4x1",
-    "trader": "Mechanic LL4",
+    "trader": "Peacekeeper LL4",
     "ergonomics": "-30",
     "velocity": "+5",
     "MOA": "1.1",

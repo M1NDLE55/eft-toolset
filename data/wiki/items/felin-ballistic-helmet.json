@@ -1,0 +1,35 @@
+{
+  "title": "FELIN ballistic helmet",
+  "url": "https://escapefromtarkov.fandom.com/wiki/FELIN_ballistic_helmet",
+  "revisionId": 374131,
+  "lastEdited": "2026-12-29T20:35:14Z",
+  "kind": "item",
+  "categories": [
+    "Headwear"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Helmet",
+    "slot": "Headwear",
+    "weight": "1.710 kg",
+    "grid": "2x2",
+    "trader": "Peacekeeper LL3",
+    "material": "Combined materials",
+    "armor": "4",
+    "armor coverage": "Head top, Nape, ears",
+    "durability": "54",
+    "RicochetChance": "High",
+    "penalties": "-1% movement speed, -1% turn speed, -2% Ergonomics, No sound reduction",
+    "BlocksEyewear": "No",
+    "BlocksFaceCover": "No",
+    "node": "6b080526e5dcda6c9c0fc909",
+    "id": "item_equipment_helmet_felin"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    }
+  ]
+}

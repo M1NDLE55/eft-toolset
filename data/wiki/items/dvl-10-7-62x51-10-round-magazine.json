@@ -1,8 +1,8 @@
 {
   "title": "DVL-10 7.62x51 10-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/DVL-10_7.62x51_10-round_magazine",
-  "revisionId": 360839,
-  "lastEdited": "2026-09-20T12:14:12Z",
+  "revisionId": 374203,
+  "lastEdited": "2026-12-29T23:21:29Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -13,7 +13,7 @@
     "weight": "0.5 kg",
     "grid": "1x1",
     "price": "₽4,500",
-    "trader": "Skier LL2",
+    "trader": "Jaeger LL2",
     "ergonomics": "-0.5",
     "checkaccuracy": "No",
     "feedfailure": "Very low",

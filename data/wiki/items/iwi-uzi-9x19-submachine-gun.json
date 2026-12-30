@@ -1,8 +1,8 @@
 {
   "title": "IWI UZI 9x19 submachine gun",
   "url": "https://escapefromtarkov.fandom.com/wiki/IWI_UZI_9x19_submachine_gun",
-  "revisionId": 356400,
-  "lastEdited": "2026-08-26T00:45:16Z",
+  "revisionId": 374434,
+  "lastEdited": "2026-12-30T02:06:57Z",
   "kind": "weapon",
   "categories": [
     "Submachine guns",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.753 kg",
     "grid": "3x2",
-    "trader": "Peacekeeper LL1, Mechanic LL1",
+    "trader": "Skier LL1",
     "fire modes": "Single, Full Auto",
     "sightrange": "100",
     "ergonomics": "77",

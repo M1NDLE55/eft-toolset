@@ -1,8 +1,8 @@
 {
   "title": "Aimpoint CompM5 reflex sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Aimpoint_CompM5_reflex_sight",
-  "revisionId": 372950,
-  "lastEdited": "2026-12-27T18:44:47Z",
+  "revisionId": 374274,
+  "lastEdited": "2026-12-30T00:06:52Z",
   "kind": "weapon",
   "categories": [
     "Compact reflex sights"
@@ -12,6 +12,7 @@
     "type": "Compact reflex sight",
     "weight": "0.148 kg",
     "grid": "1x1",
+    "trader": "Peacekeeper LL3",
     "zeroing": "25, 50, 100",
     "sightrange": "150",
     "ergonomics": "+0",

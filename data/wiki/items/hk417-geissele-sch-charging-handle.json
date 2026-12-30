@@ -1,8 +1,8 @@
 {
   "title": "HK417 Geissele SCH charging handle",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417_Geissele_SCH_charging_handle",
-  "revisionId": 372495,
-  "lastEdited": "2026-12-27T03:04:57Z",
+  "revisionId": 374302,
+  "lastEdited": "2026-12-30T00:15:00Z",
   "kind": "weapon",
   "categories": [
     "Charging handles"
@@ -12,6 +12,7 @@
     "type": "Charging handle",
     "weight": "0.045 kg",
     "grid": "1x1",
+    "trader": "Mechanic LL4: Black, DDC",
     "ergonomics": "+2",
     "node": "6b168dd72a79bae6880d2ced 6b17553c6413308ff1095e91",
     "ID": "charge_417_geissele_sch charge_417_geissele_sch_ddc"

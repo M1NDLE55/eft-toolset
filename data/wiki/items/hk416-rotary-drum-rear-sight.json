@@ -1,8 +1,8 @@
 {
   "title": "HK416 rotary drum rear sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK416_rotary_drum_rear_sight",
-  "revisionId": 372487,
-  "lastEdited": "2026-12-27T02:55:13Z",
+  "revisionId": 374277,
+  "lastEdited": "2026-12-30T00:08:21Z",
   "kind": "weapon",
   "categories": [
     "Iron sights"
@@ -12,6 +12,7 @@
     "type": "Iron sight",
     "weight": "0.09 kg",
     "grid": "1x1",
+    "trader": "Peacekeeper LL2",
     "sightrange": "300",
     "ergonomics": "+0",
     "accuracy": "+0",

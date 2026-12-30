@@ -1,0 +1,25 @@
+{
+  "title": "PASGT Invader Gear Raptor helmet cover (Black)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/PASGT_Invader_Gear_Raptor_helmet_cover_(Black)",
+  "revisionId": 374023,
+  "lastEdited": "2026-12-29T19:04:52Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Vanity helmet mod",
+    "weight": "0.13 kg",
+    "grid": "1x1",
+    "node": "6ae1dc32a8a4d06de40ac0f8",
+    "ID": "item_equipment_helmet_pasgt_cover_black_arena"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- This item does not provide any additional armor"
+    }
+  ]
+}

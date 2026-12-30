@@ -1,8 +1,8 @@
 {
   "title": "HK G3 PTR G3-33 buffer tube adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_G3_PTR_G3-33_buffer_tube_adapter",
-  "revisionId": 372548,
-  "lastEdited": "2026-12-27T04:14:37Z",
+  "revisionId": 374309,
+  "lastEdited": "2026-12-30T00:18:31Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,6 +12,7 @@
     "type": "Stock",
     "weight": "0.08 kg",
     "grid": "1x1",
+    "trader": "Mechanic LL3",
     "ergonomics": "-1.5",
     "recoil": "+0",
     "node": "6ada2d868089c97d6d033fad",

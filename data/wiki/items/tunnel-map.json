@@ -1,28 +1,30 @@
 {
   "title": "Tunnel map",
   "url": "https://escapefromtarkov.fandom.com/wiki/Tunnel_map",
-  "revisionId": 373751,
-  "lastEdited": "2026-12-29T14:06:46Z",
+  "revisionId": 374400,
+  "lastEdited": "2026-12-30T01:59:30Z",
   "kind": "item",
   "categories": [
     "Info items"
   ],
   "redirects": [],
   "infobox": {
-    "type": "Map",
+    "type": "Info item",
     "weight": "0.27 kg",
     "grid": "2x1",
-    "effect": "Required to access End of the Line from the selection menu"
+    "effect": "Allows access to the End of the Line location from the location selection screen a single time.",
+    "node": "6b0845d2e75ad38c4d093c41",
+    "id": "item_barter_info_end_of_line_map"
   },
   "sections": [
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Allow entering End of the Line from the selection menu."
+      "text": "- Will be consumed upon entering End of the Line from the location selection screen.\n  - When playing in a group, all players need their own."
     },
     {
-      "heading": "End of the Line",
-      "level": 3,
+      "heading": "Location",
+      "level": 2,
       "text": "- On Povodyr"
     }
   ]

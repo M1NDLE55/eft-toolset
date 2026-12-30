@@ -1,8 +1,8 @@
 {
   "title": "12/70 RIP ammo pack (5 pcs)",
   "url": "https://escapefromtarkov.fandom.com/wiki/12/70_RIP_ammo_pack_(5_pcs)",
-  "revisionId": 367127,
-  "lastEdited": "2026-11-02T23:08:23Z",
+  "revisionId": 374223,
+  "lastEdited": "2026-12-29T23:35:52Z",
   "kind": "ammo",
   "categories": [
     "Ammo packs"
@@ -11,7 +11,7 @@
   "infobox": {
     "weight": "0.01 kg",
     "grid": "1x1",
-    "trader": "Jaeger LL4",
+    "trader": "Skier LL2, after completing his task The Walls Have Eyes",
     "node": "5c1127d0d174af29be75cf68",
     "ID": "item_ammo_box_12g_5_rip"
   },
