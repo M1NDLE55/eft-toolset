@@ -4,6 +4,7 @@ import { MODE_LABEL } from "@/components/game-mode/mode";
 import { getPreset } from "@/app/lib/api/tarkov-server";
 import type { BuildItemData, BuildNode, ModSlotDef, PriceSources } from "@/app/lib/types/gunBuilder";
 import { filterCatalog } from "@/app/lib/search/filter-catalog";
+import { MAX_CANDIDATES } from "@/app/lib/search/item-reference";
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { ammoOptions } from "@/app/lib/builds/ammo";
 import { diffBuildTrees, statDeltas } from "@/app/lib/builds/compare";
@@ -26,20 +27,26 @@ import { presetParts } from "@/app/lib/builds/purchase";
 import { effectivePrice, offerLabel, traderLabel } from "@/app/lib/builds/price";
 import {
   AmbiguousReferenceError,
+  AmbiguousSlotError,
+  ambiguousReference,
   asCatalog,
   collectPaths,
   installPart,
   isSlotNamed,
   itemName,
   partsForSlotNamed,
+  pathOf,
+  pickAmongSlots,
   resolveAmmo,
   resolveBuild,
   resolveSlotPath,
+  resolveSlotToEmpty,
   resolveWeapon,
   weaponsFitting,
   routesToSlot,
   SlotNotReachedError,
   slotLabel,
+  slotsNamed,
   type BuildSource,
   type PartLookup,
 } from "@/app/lib/builds/resolve";
@@ -365,7 +372,8 @@ function pickRoute(routes: PartRoute[], category: PartCategory): PartRoute | nul
  * several slots of a build, or one that doesn't take this part, or none until a rail is on; a caller
  * who knows only the kind of slot can't do better. The part itself then says where it goes: an empty
  * slot of that name, on the mounts it needs, at the least cost. Anything that would replace a part or
- * conflict with one stays the caller's decision, so the slot's own error stands.
+ * conflict with one stays the caller's decision, so the slot's own error stands. Slots of that name
+ * stacked on one another (a foregrip on a rail in the foregrip slot) are one slot, whose part it replaces.
  */
 function installNamedPart(
   root: BuildNode,
@@ -375,33 +383,66 @@ function installNamedPart(
   sources: PriceSources,
   budget: BuildSource["budget"]
 ): { root: BuildNode; applied: string } {
-  try {
-    const installed = installPart(root, lookup, slotPath, reference, budget);
+  const install = (path: readonly string[], item: string, readAs?: string) => {
+    const installed = installPart(root, lookup, path, item, budget);
+    const note = readAs ?? installed.note;
     return {
       root: installed.root,
-      applied: `Installed ${installed.part.name} in ${installed.label}${installed.replaced ? ` (replacing ${itemName(lookup, installed.replaced.itemId)})` : ""}${installed.conflict ? `. Warning: ${installed.conflict}.` : "."}${installed.note ? ` ${installed.note}` : ""}`,
+      applied: `Installed ${installed.part.name} in ${installed.label}${installed.replaced ? ` (replacing ${itemName(lookup, installed.replaced.itemId)})` : ""}${installed.conflict ? `. Warning: ${installed.conflict}.` : "."}${note ? ` ${note}` : ""}`,
     };
+  };
+  try {
+    return install(slotPath, reference);
   } catch (error) {
     if (!(error instanceof InputError) || error instanceof AmbiguousReferenceError || slotPath.length !== 1) throw error;
     const [slotName] = slotPath;
     const named = partsForSlotNamed(lookup, slotName, reference, budget);
-    if (!named) throw error;
-    // Asked for again, as when an edit repeats the last one: no second flashlight on the next rail.
-    const placed = named.ambiguous ? undefined : placedParts(root).find(({ node }) => named.matches(lookup.get(node.itemId)));
-    if (placed) return { root, applied: `${itemName(lookup, placed.node.itemId)} is already in ${slotLabel(root, lookup, placed.path)}.` };
-    const routes = findPartRoutes(
-      root,
-      lookup,
-      named.matches,
-      sources,
-      null,
-      (route) => !route.replaces && !route.conflict && route.steps.some((step) => isSlotNamed(step.slot, slotName))
-    );
-    if (!routes.length) throw error;
-    if (named.ambiguous) throw named.ambiguous;
-    const { root: next, applied } = applyRoute(root, lookup, routes[0]);
-    return { root: next, applied: `${applied}${named.note ? ` ${named.note}` : ""}` };
+    if (named) {
+      // Asked for again, as when an edit repeats the last one: no second flashlight on the next rail.
+      const placed = named.ambiguous ? undefined : placedParts(root).find(({ node }) => named.matches(lookup.get(node.itemId)));
+      if (placed) return { root, applied: `${itemName(lookup, placed.node.itemId)} is already in ${slotLabel(root, lookup, placed.path)}.` };
+      const routes = findPartRoutes(
+        root,
+        lookup,
+        named.matches,
+        sources,
+        null,
+        (route) => !route.replaces && !route.conflict && route.steps.some((step) => isSlotNamed(step.slot, slotName))
+      );
+      if (routes.length) {
+        const only = named.ambiguous ? onlyFitting(root, lookup, slotName, reference, named, routes) : null;
+        const { root: next, applied } = applyRoute(root, lookup, only?.route ?? routes[0]);
+        const note = only?.note ?? named.note;
+        return { root: next, applied: `${applied}${note ? ` ${note}` : ""}` };
+      }
+    }
+    if (!(error instanceof AmbiguousSlotError)) throw error;
+    const picked = pickAmongSlots(root, lookup, error, reference, budget);
+    return install(picked.slotPath, picked.partId, picked.note);
   }
+}
+
+/**
+ * The one part of a name several share that this build can take in a slot of that name. Throws with those
+ * it can take when there are more, so a sight is not offered for a flashlight's slot it doesn't fit.
+ */
+function onlyFitting(
+  root: BuildNode,
+  lookup: PartLookup,
+  slotName: string,
+  reference: string,
+  named: { matches: (item: BuildItemData | undefined) => boolean; ambiguous?: AmbiguousReferenceError },
+  routes: readonly PartRoute[]
+) {
+  // Parts that would replace one count too: which to use is still the caller's decision.
+  const ids = new Set([...routes.map((route) => route.target.id), ...slotsNamed(root, lookup, slotName).flatMap((slot) => slot.allowedItemIds)]);
+  const names = [...new Set([...ids].flatMap((id) => lookup.get(id) ?? []).filter(named.matches).map((item) => item.name))];
+  if (names.length > 1) throw ambiguousReference(reference, "parts that fit this build", names);
+  // A list cut short may leave out others that fit, and one of similar spelling isn't what was named.
+  const target = asCatalog([routes[0].target])[0];
+  const isNamed = filterCatalog([target], reference, [], 1, 1).length > 0;
+  if (named.ambiguous!.candidates.length >= MAX_CANDIDATES || !isNamed) throw named.ambiguous;
+  return { route: routes[0], note: `"${reference}" was read as ${names[0]}, the only part of that name that fits.` };
 }
 
 /** Installs a route's parts, and says what went where and for how much. */
@@ -1110,10 +1151,10 @@ export function registerGunBuilderTools(server: McpServer, context: ToolContext)
           root = installed.root;
           applied.push(installed.applied);
         } else if (change.action === "remove") {
-          const target = resolveSlotPath(root, data.lookup, change.slotPath);
-          const path = [...target.parentPath, target.slot.id];
-          const label = slotLabel(root, data.lookup, path);
-          if (target.current) {
+          const target = resolveSlotToEmpty(root, data.lookup, change.slotPath);
+          const path = target ? pathOf(target) : [];
+          const label = target ? slotLabel(root, data.lookup, path) : `Every "${change.slotPath.at(-1)}" slot`;
+          if (target?.current) {
             applied.push(`Removed ${itemName(data.lookup, target.current.itemId)} from ${label}.`);
             root = removeMod(root, path);
           } else {

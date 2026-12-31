@@ -71,7 +71,7 @@ export class AmbiguousReferenceError extends InputError {
 /** Weapons named when a reference describes many; the rest are found by narrowing it. */
 const MAX_DESCRIBED = 8;
 
-const ambiguousReference = (reference: string, plural: string, candidates: readonly string[]) =>
+export const ambiguousReference = (reference: string, plural: string, candidates: readonly string[]) =>
   new AmbiguousReferenceError(`"${reference}" matches several ${plural}: ${candidates.join("; ")}. Use a full name or id.`, candidates);
 
 export function asCatalog(items: readonly { id: string; name: string; shortName: string | null }[]): CatalogItem[] {
@@ -254,7 +254,7 @@ export function isSlotNamed(slot: ModSlotDef, name: string) {
   return normalizeText(slot.name) === needle || unnumbered(slot.nameId) === unnumbered(needle);
 }
 
-interface ResolvedSlot {
+export interface ResolvedSlot {
   parentPath: string[];
   parent: BuildNode;
   slot: ModSlotDef;
@@ -277,6 +277,39 @@ function nestedSlotMatches(node: BuildNode, path: string[], lookup: PartLookup, 
   };
   walk(node, path);
   return hits;
+}
+
+/** A slot name several slots of the build go by, with each of them, outermost first. */
+export class AmbiguousSlotError extends InputError {
+  constructor(
+    root: BuildNode,
+    lookup: PartLookup,
+    readonly segment: string,
+    readonly slots: readonly ResolvedSlot[]
+  ) {
+    const listed = slots.map((entry) => {
+      const path = pathOf(entry);
+      const holds = entry.current ? `holding ${itemName(lookup, entry.current.itemId)}` : "empty";
+      return `${slotLabel(root, lookup, path)} (slotPath ${JSON.stringify(path)}), ${holds}`;
+    });
+    super(`"${segment}" matches several slots: ${listed.join("; ")}. Give the full slotPath.`, undefined, { reason: "ambiguous", offered: slots.length });
+  }
+}
+
+/** The path of slot ids from the weapon down to a slot. */
+export const pathOf = (entry: Pick<ResolvedSlot, "parentPath" | "slot">) => [...entry.parentPath, entry.slot.id];
+
+/**
+ * Whether slots listed outermost first each hang off a part in the one before, as a foregrip's slot
+ * does on a rail that is itself in a foregrip slot. They are one place on the gun, not several.
+ */
+const areStacked = (slots: readonly ResolvedSlot[]) =>
+  slots.every((entry, at) => at === 0 || pathOf(slots[at - 1]).every((id, depth) => entry.parentPath[depth] === id));
+
+/** Every slot of the installed parts that goes by a name (isSlotNamed). */
+export function slotsNamed(root: BuildNode, lookup: PartLookup, name: string): ModSlotDef[] {
+  const slots = lookup.get(root.itemId)?.slots ?? [];
+  return [...slots.filter((slot) => isSlotNamed(slot, name)), ...Object.values(root.slots).flatMap((child) => slotsNamed(child, lookup, name))];
 }
 
 const MAX_LISTED_SLOTS = 40;
@@ -309,27 +342,14 @@ export function resolveSlotPath(root: BuildNode, lookup: PartLookup, segments: r
     const item = lookup.get(node.itemId);
     if (!isDetailed(item)) throw new InputError(`Part data for ${node.itemId} is unavailable.`);
     const matches = slotMatches(item, segment);
+    const withCurrent = (entry: SlotHit): ResolvedSlot => ({ ...entry, current: childAt(entry.parent, entry.slot.id) });
     if (matches.length > 1) {
-      throw new InputError(
-        `"${segment}" matches several slots on ${item.name}: ${matches
-          .map((slot) => `${slot.name} (id ${slot.id})`)
-          .join(", ")}. Use the slot id.`,
-        undefined,
-        { reason: "ambiguous", offered: matches.length }
-      );
+      throw new AmbiguousSlotError(root, lookup, segment, matches.map((slot) => withCurrent({ parentPath, parent: node, slot })));
     }
     let hit: SlotHit | undefined = matches[0] && { parentPath, parent: node, slot: matches[0] };
     if (!hit) {
       const nested = nestedSlotMatches(node, parentPath, lookup, segment);
-      if (nested.length > 1) {
-        throw new InputError(
-          `"${segment}" matches several slots: ${nested
-            .map((entry) => `${slotLabel(root, lookup, [...entry.parentPath, entry.slot.id])} (slotPath ${JSON.stringify([...entry.parentPath, entry.slot.id])})`)
-            .join("; ")}. Give the full slotPath.`,
-          undefined,
-          { reason: "ambiguous", offered: nested.length }
-        );
-      }
+      if (nested.length > 1) throw new AmbiguousSlotError(root, lookup, segment, nested.map(withCurrent));
       hit = nested[0];
     }
     if (!hit) {
@@ -493,6 +513,43 @@ export function partsForSlotNamed(lookup: PartLookup, slotName: string, referenc
     }
     if (error instanceof InputError) return null;
     throw error;
+  }
+}
+
+/**
+ * Where a named part goes among the slots a name fits. The part is looked up in what they take between
+ * them, so a name none of them takes is refused as that, not with a choice of slots that can't help.
+ * Stacked slots (areStacked) are one place: the slot that takes the part, or the innermost when several
+ * do, which leaves the part it hangs off on. A mount on a mount is still a mount, so between those, as
+ * between slots on different parts, the caller has to say.
+ */
+export function pickAmongSlots(root: BuildNode, lookup: PartLookup, error: AmbiguousSlotError, reference: string, budget?: FuzzyBudget) {
+  const innermost = error.slots.at(-1)!;
+  const allowedItemIds = [...new Set(error.slots.flatMap((entry) => entry.slot.allowedItemIds))];
+  const notes: string[] = [];
+  const part = pickPartForSlot({ ...innermost.slot, allowedItemIds }, lookup, reference, notes, budget);
+  if (!areStacked(error.slots)) throw error;
+  const taking = error.slots.filter((entry) => entry.slot.allowedItemIds.includes(part.id));
+  if (taking.length > 1 && isMountSlot(innermost.slot)) throw new AmbiguousSlotError(root, lookup, error.segment, taking);
+  return { slotPath: pathOf(taking.at(-1)!), partId: part.id, note: notes[0] };
+}
+
+const isMountSlot = (slot: ModSlotDef) => slot.nameId.startsWith("mod_mount");
+
+/**
+ * The slot a remove means. A lone name several slots go by is the one with a part in it, or the innermost of
+ * stacked ones (see pickAmongSlots): the foregrip, not the rail it is on. Null when all are empty.
+ */
+export function resolveSlotToEmpty(root: BuildNode, lookup: PartLookup, slotPath: readonly string[]): ResolvedSlot | null {
+  try {
+    return resolveSlotPath(root, lookup, slotPath);
+  } catch (error) {
+    if (!(error instanceof AmbiguousSlotError) || slotPath.length !== 1) throw error;
+    const filled = error.slots.filter((entry) => entry.current);
+    if (!filled.length) return null;
+    const innermost = filled.at(-1)!;
+    if (filled.length === 1 || (areStacked(filled) && !isMountSlot(innermost.slot))) return innermost;
+    throw new AmbiguousSlotError(root, lookup, error.segment, filled);
   }
 }
 

@@ -418,6 +418,15 @@ function rewriteMcpToolNames(text: string): string {
     .replace(/\bTry search_items with fewer or different words\./g, "Try get_item with a shorter name, or if it isn't an item try lookup_term, quests, map_details, or wiki_page.");
 }
 
+const SEVERAL_SLOTS_HINT = "Send the change again with the slot value of the one meant; if that isn't clear, ask which by its name and what it holds, never by the value.";
+
+/** An error listing slots by slotPath, with each path as a slot value build_gun takes (see slotPathOf). */
+const slotsToSend = (text: string) =>
+  text
+    .split("\n")[0]
+    .replace(/slotPath \["([0-9a-f",]+)"\]/g, (_, ids: string) => `slot "${ids.split('","').join("/")}"`)
+    .replace(" Give the full slotPath.", "");
+
 function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTools: string[], shape: ShapeOptions = {}, extra: Record<string, unknown> = {}): ToolResult {
   if ("staged" in outcome && outcome.staged) return stagedResult([outcome], mcpTools);
   if (outcome.ok) {
@@ -425,7 +434,9 @@ function fromOutcome(session: KnightSession, outcome: McpOutcome | Call, mcpTool
     const body = outcome.data && typeof outcome.data === "object" && !Array.isArray(outcome.data) ? { ...notes, ...(shapeForModel(outcome.data, session.links, shape) as object) } : outcome.data ?? outcome.text;
     return { content: JSON.stringify(body), status: "ok", mcpTools, raw: outcome.data };
   }
-  const message = rewriteMcpToolNames(rewriteDevOrigins(outcome.text, session.links.site)).slice(0, 1200);
+  const full = rewriteMcpToolNames(rewriteDevOrigins(outcome.text, session.links.site));
+  if (/matches several slots/.test(full)) return { content: JSON.stringify({ error: slotsToSend(full), hint: SEVERAL_SLOTS_HINT }), status: "ambiguous", mcpTools };
+  const message = full.slice(0, 1200);
   if (isAmbiguous(message)) return { content: JSON.stringify({ error: message.split("\n")[0], hint: "Multiple matches: list the options and ask which." }), status: "ambiguous", mcpTools };
   const status = outcome.errorCode === "invalid_input" ? "arg_error" : "error";
   return { content: JSON.stringify({ error: message, ...(status === "error" ? { code: outcome.errorCode } : {}), ...extra }), status, mcpTools };
@@ -489,13 +500,16 @@ const list = (value: unknown): string[] => (Array.isArray(value) ? value : typeo
 const isLink = (value: string) => /^https?:\/\//.test(value) || /\/s\/|#b=|#p=|\/gun-builder\/|\/maps\/|\/briefing\//.test(value);
 
 const SLOT_IDS: [RegExp, string][] = [
-  [/scope|optic|sight(?!.*(rear|front))|red ?dot|holo/i, "mod_scope"], [/rear/i, "mod_sight_rear"], [/front/i, "mod_sight_front"],
+  [/scope|optic|^(?!.*(?:rear|front)).*sight|red ?dot|holo/i, "mod_scope"], [/rear/i, "mod_sight_rear"], [/front/i, "mod_sight_front"],
   [/muzzle|suppress|silenc|brake|comp|flash(?! ?light)/i, "mod_muzzle"], [/pistol ?grip/i, "mod_pistol_grip"], [/fore ?grip|vertical grip|grip/i, "mod_foregrip"],
   [/stock|buffer/i, "mod_stock"], [/hand ?guard|rail/i, "mod_handguard"], [/barrel/i, "mod_barrel"], [/mag/i, "mod_magazine"],
   [/mount/i, "mod_mount"], [/tactical|flash ?light|laser/i, "mod_tactical"], [/gas/i, "mod_gas_block"], [/dust|receiver|upper/i, "mod_reciever"],
   [/charg|handle/i, "mod_charge"],
 ];
 const slotId = (slot: string) => (/^mod_/.test(slot) ? slot : SLOT_IDS.find(([pattern]) => pattern.test(slot))?.[1]);
+
+/** The slot path in a value from an earlier error (see slotsToSend): slot ids from the weapon down. */
+const slotPathOf = (slot: string) => (/^[0-9a-f]{24}(?:\/[0-9a-f]{24})*$/.test(slot) ? slot.split("/") : undefined);
 
 /** Kinds of part modify_build and get_slot_options find anywhere on a build, with the mounts they need. */
 type PartKind = "suppressor" | "optic" | "red_dot" | "holo" | "lpvo" | "scope";
@@ -1140,9 +1154,12 @@ function buildChange(change: any): Record<string, unknown> {
   const kind = slot && action === "install" ? partKind(slot) : undefined;
   // A named part for an optic kind may be any sight ("scope": "EOTech XPS3"), so it's found as an optic.
   if (kind) return { action, slot: item && kind !== "suppressor" ? "optic" : kind, ...(item ? { item } : {}) };
-  const id = slot ? slotId(slot) : undefined;
-  if (action !== "set_ammo" && slot && !id) throw new ToolInputError(`Unknown slot "${slot}".`);
-  return { action, ...(id ? { slotPath: [id] } : {}), ...(item ? { item } : {}) };
+  // A bare "grip" is the foregrip, unless the part says it's a pistol grip.
+  const named = slot && /^grip$/i.test(slot) && item && /pistol ?grip/i.test(item) ? "pistol grip" : slot;
+  const id = named ? slotId(named) : undefined;
+  const slotPath = (slot && slotPathOf(slot)) ?? (id ? [id] : undefined);
+  if (action !== "set_ammo" && slot && !slotPath) throw new ToolInputError(`Unknown slot "${slot}".`);
+  return { action, ...(slotPath ? { slotPath } : {}), ...(item ? { item } : {}) };
 }
 
 // ---------- weapon_and_ammo ----------
