@@ -1,8 +1,8 @@
 {
   "title": "Lighthouse",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lighthouse",
-  "revisionId": 372698,
-  "lastEdited": "2026-12-27T14:07:18Z",
+  "revisionId": 374831,
+  "lastEdited": "2026-12-31T01:49:33Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -55,7 +55,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Armored Train | All | yes | no | - | /Arrives between 20 and 15 minutes left in the raid.; Honks twice on arrival.; Stays for 7 min.; Honks once 1 min before departure.; Honks twice on closing doors. |\n| Hideout Under the Landing Stage | Scav | yes | no | - | |\n| Industrial Zone Gates | Scav | yes | no | - | |\n| Mountain Pass | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| UN Checkpoint North | PMC | yes | no | - | |\n| Passage by the Lake | All | yes | no | Minefield map (Lighthouse); Minefield map (Lighthouse) | Item handover location |\n| Path to Shoreline | All | yes | no | - | |\n| Road to Reserve V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Hideout at the Grotto | Scav | yes | no | - | |\n| Side Tunnel (Co-Op) | All | yes | no | Scav + PMC | The extraction zone is inside a room to the left after entering the tunnel. |\n| Southern Road | PMC | yes | no | - | |\n| Southern Road Landslide | Scav | yes | no | - | |"
+      "text": "Seasonal change: the fee for vehicle extractions is 200 Euros and co-op extractions are disabled.\nTo locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Armored Train | All | yes | no | - | /Arrives between 20 and 15 minutes left in the raid.; Honks twice on arrival.; Stays for 7 min.; Honks once 1 min before departure.; Honks twice on closing doors. |\n| Hideout Under the Landing Stage | Scav | yes | no | - | |\n| Industrial Zone Gates | Scav | yes | no | - | |\n| Mountain Pass | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| UN Checkpoint North | PMC | yes | no | - | |\n| Passage by the Lake | All | yes | no | Minefield map (Lighthouse); Minefield map (Lighthouse) | Item handover location |\n| Path to Shoreline | All | yes | no | - | |\n| Road to Reserve V-Ex | PMC | no | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Hideout at the Grotto | Scav | yes | no | - | |\n| Side Tunnel (Co-Op) | All | yes | no | Scav + PMC | The extraction zone is inside a room to the left after entering the tunnel. |\n| Southern Road | PMC | yes | no | - | |\n| Southern Road Landslide | Scav | yes | no | - | |"
     },
     {
       "heading": "Transits",

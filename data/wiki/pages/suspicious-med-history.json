@@ -1,8 +1,8 @@
 {
   "title": "Suspicious Med History",
   "url": "https://escapefromtarkov.fandom.com/wiki/Suspicious_Med_History",
-  "revisionId": 373902,
-  "lastEdited": "2026-12-29T16:31:44Z",
+  "revisionId": 374922,
+  "lastEdited": "2026-12-31T13:02:22Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,7 +37,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest, you have to find documents that spawns on End of the Line"
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| NODE-3 patient medical records | 6 | Handover item | Yes | N/A |\nIn this quest, you have to find documents that spawns on End of the Line"
     }
   ]
 }

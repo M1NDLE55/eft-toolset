@@ -1,8 +1,8 @@
 {
   "title": "Killer's knife",
   "url": "https://escapefromtarkov.fandom.com/wiki/Killer's_knife",
-  "revisionId": 373554,
-  "lastEdited": "2026-12-28T18:22:55Z",
+  "revisionId": 374848,
+  "lastEdited": "2026-12-31T10:12:16Z",
   "kind": "weapon",
   "categories": [
     "Melee weapons",
@@ -17,5 +17,11 @@
     "fire modes": "Chop 24 Damage, Stab 31 Damage",
     "range": "0.4m"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- Povodyr"
+    }
+  ]
 }

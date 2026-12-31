@@ -1,0 +1,25 @@
+{
+  "title": "NODE-3 patient medical records",
+  "url": "https://escapefromtarkov.fandom.com/wiki/NODE-3_patient_medical_records",
+  "revisionId": 374923,
+  "lastEdited": "2026-12-31T13:04:06Z",
+  "kind": "item",
+  "categories": [
+    "Info items"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Info items",
+    "weight": "0.280 kg",
+    "grid": "1x2",
+    "node": "6b107659bb418733390b35a5",
+    "ID": "item_barter_info_medical_file"
+  },
+  "sections": [
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- End of the Line"
+    }
+  ]
+}

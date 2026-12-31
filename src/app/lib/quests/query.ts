@@ -124,7 +124,8 @@ function isWikiQuest(value: unknown): boolean {
     list(quest.after, isText) &&
     list(quest.modes, isGameMode) &&
     typeof quest.event === "boolean" &&
-    (quest.communityGoal === undefined || quest.communityGoal === true)
+    (quest.communityGoal === undefined || quest.communityGoal === true) &&
+    (quest.formerly === undefined || list(quest.formerly, isText))
   );
 }
 

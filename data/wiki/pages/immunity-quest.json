@@ -1,8 +1,8 @@
 {
   "title": "Immunity (quest)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Immunity_(quest)",
-  "revisionId": 366061,
-  "lastEdited": "2026-10-28T00:51:00Z",
+  "revisionId": 374702,
+  "lastEdited": "2026-12-30T23:08:06Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- Fence Rep +0.02\n- 1,150 Euros\n  - 1,208 Euros with Intelligence Center Level 1\n  - 1,323 Euros with Intelligence Center Level 2\n- 5× XTG-12 antidote injector\n\"You survived the poisoning? Now I'll try to get some information from your blood samples and get in touch with the right people. Either way, you've already earned your reward.\""
+      "text": "- +28,000 EXP\n- Fence Rep +0.02\n- 113,000 Roubles\n  - 118,650 Roubles with Intelligence center Level 1\n  - 129,950 Roubles with Intelligence center Level 2\n- 260 Dollars\n  - 273 Dollars with Intelligence Center Level 1\n  - 299 Dollars with Intelligence Center Level 2\n- 5× XTG-12 antidote injector\n\"You survived the poisoning? Now I'll try to get some information from your blood samples and get in touch with the right people. Either way, you've already earned your reward.\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "Demonstration Model",
   "url": "https://escapefromtarkov.fandom.com/wiki/Demonstration_Model",
-  "revisionId": 367844,
-  "lastEdited": "2026-11-11T14:00:33Z",
+  "revisionId": 374742,
+  "lastEdited": "2026-12-30T23:46:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- Peacekeeper Rep +0.75\n- 1,900 Dollars\n  - 1,995 Dollars with Intelligence Center Level 1\n  - 2,185 Dollars with Intelligence Center Level 2\n\"I have already been informed of how you performed. The order from my partners has been confirmed.\""
+      "text": "- +28,000 EXP\n- Peacekeeper Rep +0.75\n- 1,650 Euros\n  - 1,733 Euros with Intelligence Center Level 1\n  - 1,898 Euros with Intelligence Center Level 2\n\"I have already been informed of how you performed. The order from my partners has been confirmed.\""
     },
     {
       "heading": "Guide",

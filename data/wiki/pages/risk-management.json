@@ -1,8 +1,8 @@
 {
   "title": "Risk Management",
   "url": "https://escapefromtarkov.fandom.com/wiki/Risk_Management",
-  "revisionId": 373901,
-  "lastEdited": "2026-12-29T16:30:56Z",
+  "revisionId": 374898,
+  "lastEdited": "2026-12-31T12:42:00Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,7 +37,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest, you have to find a servers across the terragroup research facility."
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| NODE-3 facility server | 2 | Handover item | Yes | N/A |\nIn this quest, you have to find a servers across the terragroup research facility."
     }
   ]
 }

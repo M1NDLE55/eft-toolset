@@ -1,8 +1,8 @@
 {
   "title": "Changelog",
   "url": "https://escapefromtarkov.fandom.com/wiki/Changelog",
-  "revisionId": 373723,
-  "lastEdited": "2026-12-29T09:15:13Z",
+  "revisionId": 374664,
+  "lastEdited": "2026-12-30T19:39:07Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -21,6 +21,16 @@
       "heading": "Introduction",
       "level": 1,
       "text": "For the Arena, see Arena Changelog.\n\nThis page contains a collection of official patch notes for Escape from Tarkov. It's not complete, and it has to be noted that the developer Battlestate Games intentionally doesn't announce every change to keep surprises for the players.\n\nThe game released on November 15, 2025 and the current game version is ."
+    },
+    {
+      "heading": "1.4.0.1.49629 (30 December 2026)",
+      "level": 2,
+      "text": "Balancing changes have been made in the seasonal mode of Escape from Tarkov:\n- Lega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier."
+    },
+    {
+      "heading": "1.4.0.1.49629 (30 December 2026)",
+      "level": 2,
+      "text": "In seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh."
     },
     {
       "heading": "1.4.0.1.49629 (29 December 2026)",

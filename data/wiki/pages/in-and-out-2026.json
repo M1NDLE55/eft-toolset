@@ -1,0 +1,48 @@
+{
+  "title": "In and Out (2026)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/In_and_Out_(2026)",
+  "revisionId": 374818,
+  "lastEdited": "2026-12-31T01:02:02Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "location": "Reserve",
+    "previous": "Rerouting..."
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "In and Out is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Got a little job for you, mate. Dead easy. There are still places in Tarkov the UNTAR boys are too scared to set foot in. Reserve, for starters. Glukhar won't let them set up a checkpoint there, not a chance. The blue nutters aren't too keen on the idea either, especially with all the food and weapons left at the base. And right now, food's worth more than guns. Anyway, Peacekeeper's asked me to get everything ready for a quiet little operation. They'll go in along a route we've sorted, spend five minutes checking the warehouses they need, then get the hell out. The Pole's main concern is making sure there aren't any headlines about UN troops looting Russian State Reserve warehouses. All you need to do is leave the right keys in that bunker for the lads and scout a route through the minefield. Apparently there's still a path from the Contract Wars that the USECs cleared with their vehicles.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Stash an RB-PSP1 key or RB-PSP2 key in the lockers between the PSP Warehouse on Reserve\n- Stash an RB-PSV1 key or RB-PSV2 key in the yellow forklift near the PSV2 Warehouse on Reserve\n- Survive and extract from Reserve through the Exit to Woods"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +35,000 EXP\n- ???,??? Roubles\n  - ???,??? Roubles with Intelligence Center Level 1\n  - ???,??? Roubles with Intelligence Center Level 2\n- 2x HighCom Trooper TFO body armor (MultiCam)\n\"TBA\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "title": "Vanguard",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Vanguard",
+  "revisionId": 374927,
+  "lastEdited": "2026-12-31T13:55:47Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "location": "Customs, Interchange, Shoreline, Streets of Tarkov",
+    "previous": "Full Disclosure",
+    "leads to": "Radio Silence"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Vanguard is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"We've sent our reports to the higher-ups. Now all that's left is the final security check of the route. If the operation by UNTAR and the Emercom is successful, most of the civilians still hiding in various parts of Tarkov will be evacuated from the city. So we want to use every resource available to ensure the evacuation is safe. You must check every area along the evacuation route and clear it of potential threats. Only the final result matters now, so you can use whatever means you see fit to get the job done.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 10 Scavs on Interchange or Streets of Tarkov\n- Eliminate 7 Scavs on Customs\n- Eliminate 7 Scavs on Shoreline"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +35,000 EXP\n- 1,800 Euros\n  - 1,890 Euros with Intelligence Center Level 1\n  - 2,070 Euros with Intelligence Center Level 2\n- 1× Intelligence folder\n- 1× Topographic survey maps\n- Unlocks purchase of SJ1 TGLabs combat stimulant injector at Peacekeeper LL1\n- Unlocks purchase of Grizzly medical kit at Peacekeeper LL1\n\"Almost there. I won't be able to involve you in the operation itself, because we don't want any private contractors accidentally appearing on camera. So before the operation begins, I'll have just one important order left for you. You'll be able to carry it out without crossing paths with the peacekeeping units or rescue teams.\""
+    }
+  ]
+}

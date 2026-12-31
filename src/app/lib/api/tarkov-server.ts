@@ -2132,8 +2132,8 @@ export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
     const wikiQuests = fromWiki
       .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks, traderNames))
       .map(
-        ({ name, slug, wikiLink, trader, maps, after, modes, event, communityGoal }): WikiQuestSummary => ({
-          name, slug, wikiLink, trader, maps, after, modes, event, ...(communityGoal ? { communityGoal } : {}),
+        ({ name, slug, wikiLink, trader, maps, after, modes, event, communityGoal, formerly }): WikiQuestSummary => ({
+          name, slug, wikiLink, trader, maps, after, modes, event, ...(communityGoal ? { communityGoal } : {}), ...(formerly ? { formerly } : {}),
         })
       );
     return {
