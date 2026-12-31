@@ -137,3 +137,121 @@ describe("a suppressor named by its make", () => {
     expect(refusals()).toEqual([{ tool: "modify_build", reason: "ambiguous", offered: 2 }]);
   });
 });
+
+describe("a slot name several slots of the gun go by", () => {
+  const RAIL = "Magpul M-LOK 4.1 inch rail";
+  const FOREGRIP = "Zenit RK-6 tactical foregrip";
+  const LIGHT = "Steiner LAS/TAC 2 tactical flashlight";
+  const LASER = "NcSTAR Tactical Blue Laser";
+
+  /** A chat with an MPX built whose handguard has a rail in its foregrip slot, and a foregrip on that. */
+  async function mpxWithForegrip() {
+    const ask = chat();
+    expect((await ask("build_gun", { weapon: "MPX", goal: "cost" })).status).toBe("ok");
+    const change = async (action: string, slot: string, item?: string) => ask("build_gun", { weapon: "MPX", changes: [{ action, slot, ...(item ? { item } : {}) }] });
+    for (const [slot, item] of [["handguard", "MPX Midwest Industries 14 inch M-LOK handguard"], ["foregrip", RAIL], ["foregrip", FOREGRIP]]) {
+      const { status, body } = await change("install", slot, item);
+      expect(status, JSON.stringify(body.error)).toBe("ok");
+    }
+    expect(refusals()).toEqual([]);
+    return change;
+  }
+  const names = (body: { parts: { name: string }[] }) => body.parts.map((part) => part.name);
+
+  it("puts the pistol grip Gunsmith - MPX asks for on the pistol grip when the slot is only \"grip\"", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("install", "grip", "AR-15 Tactical Dynamics Skeletonized pistol grip");
+    expect(status, body.error).toBe("ok");
+    expect(names(body)).toEqual(expect.arrayContaining(["AR-15 Tactical Dynamics Skeletonized pistol grip", FOREGRIP]));
+    expect(refusals()).toEqual([]);
+  });
+
+  it("swaps the foregrip on a rail, and keeps the rail", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("install", "foregrip", "Tactical Dynamics Skeletonized Foregrip");
+    expect(status, body.error).toBe("ok");
+    expect(names(body)).toEqual(expect.arrayContaining(["Tactical Dynamics Skeletonized Foregrip", RAIL]));
+    expect(names(body)).not.toContain(FOREGRIP);
+    expect(refusals()).toEqual([]);
+  });
+
+  it("puts a foregrip that needs no rail in the rail's place", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("install", "foregrip", "BCM GUNFIGHTER MOD 3 M-LOK foregrip (Black)");
+    expect(status, body.error).toBe("ok");
+    expect(names(body)).toContain("BCM GUNFIGHTER MOD 3 M-LOK foregrip (Black)");
+    expect(names(body)).not.toContain(RAIL);
+  });
+
+  it("still asks which part a name means there, with names that work", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("install", "foregrip", "RVG");
+    expect(status).toBe("ambiguous");
+    expect(body.error).toContain("Magpul RVG foregrip (FDE); Magpul RVG foregrip (Black)");
+    expect((await change("install", "foregrip", "Magpul RVG foregrip (Black)")).status).toBe("ok");
+  });
+
+  it("takes the foregrip off its rail, not the rail", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("remove", "foregrip");
+    expect(status, body.error).toBe("ok");
+    expect(body.applied).toEqual([expect.stringMatching(/^Removed Zenit RK-6 tactical foregrip from /)]);
+    expect(names(body)).toContain(RAIL);
+  });
+
+  it("asks which of two lights to take off, and takes the slot it gave as the answer", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const none = await change("remove", "flashlight");
+    expect(none.status, none.body.error).toBe("ok");
+    expect(none.body.applied).toEqual(['Every "mod_tactical" slot was already empty.']);
+    for (const item of [LIGHT, LASER]) expect((await change("install", "tactical", item)).status).toBe("ok");
+    const { status, body } = await change("remove", "flashlight");
+    expect(status).toBe("ambiguous");
+    expect(body.error).toContain(`holding ${LIGHT}`);
+    expect(body.error).toContain(`holding ${LASER}`);
+    expect(body.error).not.toContain("slotPath");
+    expect(refusals()).toEqual([{ tool: "modify_build", reason: "ambiguous", offered: 2 }]);
+    const slot = new RegExp(`\\(slot "([0-9a-f/]+)"\\), holding ${LASER}`).exec(body.error)![1];
+    const removed = await change("remove", slot);
+    expect(removed.status, removed.body.error).toBe("ok");
+    expect(names(removed.body)).toContain(LIGHT);
+    expect(names(removed.body)).not.toContain(LASER);
+  });
+
+  it("says when no slot of that name takes the part, rather than asking which slot", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const { status, body } = await change("install", "tactical", "Yankee Hill Annihilator multi-caliber flash hider");
+    expect(status).toBe("arg_error");
+    expect(body.error).toMatch(/^Tactical does not accept "Yankee Hill Annihilator/);
+  });
+
+  it("reads \"rear sight\" and \"front sight\" as the iron sights, not the optic", TIMEOUT, async () => {
+    const change = await mpxWithForegrip();
+    const rear = await change("install", "rear sight", "KAC Folding rear sight");
+    expect(rear.status, rear.body.error).toBe("ok");
+    expect(rear.body.applied).toEqual([expect.stringMatching(/^Installed KAC Folding rear sight in Receiver \/ Rear Sight/)]);
+    const front = await change("install", "front sight", "KAC Folding front sight");
+    expect(front.status, front.body.error).toBe("ok");
+    expect(names(front.body)).toEqual(expect.arrayContaining(["KAC Folding rear sight", "KAC Folding front sight"]));
+  });
+});
+
+describe("a name several parts share, for a slot", () => {
+  it("fits the only one of them the Vector takes there, and says so", TIMEOUT, async () => {
+    const ask = chat();
+    expect((await ask("build_gun", { weapon: "Vector 9x19" })).status).toBe("ok");
+    const { status, body } = await ask("build_gun", { weapon: "Vector 9x19", changes: [{ action: "install", slot: "tactical", item: "NcSTAR" }] });
+    expect(status, body.error).toBe("ok");
+    expect(body.parts.map((part: { name: string }) => part.name)).toContain("NcSTAR Tactical Blue Laser");
+    expect(refusals()).toEqual([]);
+  });
+
+  it("asks between the ones that fit, leaving out the sight that doesn't", TIMEOUT, async () => {
+    const ask = chat();
+    expect((await ask("build_gun", { weapon: "Vector 9x19" })).status).toBe("ok");
+    const { status, body } = await ask("build_gun", { weapon: "Vector 9x19", changes: [{ action: "install", slot: "tactical", item: "Steiner" }] });
+    expect(status).toBe("ambiguous");
+    expect(body.error).toContain("Steiner LAS/TAC 2 tactical flashlight");
+    expect(body.error).not.toContain("reflex sight");
+  });
+});

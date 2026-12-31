@@ -478,10 +478,10 @@ describe("gun builder quality on real tarkov.dev data", () => {
     };
     expect(await install(["mod_tactical"], "Steiner LAS/TAC 2 tactical flashlight")).toMatch(/^Installed Steiner LAS\/TAC 2 tactical flashlight in Receiver \/ Handguard \/ Mount \/ Tactical for /);
     // Several flashlights fit the name: it lists them rather than picking one.
-    expect(await install(["mod_tactical"], "SureFire")).toMatch(/^"SureFire" matches several (?:parts|parts for Tactical): .*; /);
-    // No such part, and a part for another kind of slot.
-    expect(await install(["mod_tactical"], "zzzz")).toMatch(/^"mod_tactical" matches several slots: /);
-    expect(await install(["mod_tactical"], "Yankee Hill Annihilator multi-caliber flash hider")).toMatch(/^"mod_tactical" matches several slots: /);
+    expect(await install(["mod_tactical"], "SureFire")).toMatch(/^"SureFire" matches several parts(?: for Tactical| that fit this build)?: .*; /);
+    // No such part, and a part for another kind of slot: no choice of slot would help.
+    expect(await install(["mod_tactical"], "zzzz")).toMatch(/^Tactical does not accept "zzzz"/);
+    expect(await install(["mod_tactical"], "Yankee Hill Annihilator multi-caliber flash hider")).toMatch(/^Tactical does not accept/);
     // It needs a buffer tube in place of the stock that is on: whoever asks decides that.
     expect(await install(["mod_stock"], "AR-15 Magpul PRS GEN3 stock (Black)")).toMatch(/^Stock does not accept|^"mod_stock" matches several slots: /);
     // A slot id, or a path, is that slot and no other.

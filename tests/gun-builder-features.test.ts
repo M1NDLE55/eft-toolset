@@ -745,7 +745,7 @@ describe("slot paths", () => {
 
   it("lists where an ambiguous or unknown slot name lives", () => {
     expect(() => resolveSlotPath(root, data, ["Scope"])).toThrow(
-      /"Scope" matches several slots: Receiver \/ Scope \(slotPath \["rec","u-scope"\]\); Receiver \/ Rear sight \/ Scope/
+      /"Scope" matches several slots: Receiver \/ Scope \(slotPath \["rec","u-scope"\]\), empty; Receiver \/ Rear sight \/ Scope/
     );
     expect(() => resolveSlotPath(root, data, ["Muzzle"])).toThrow(/Slots in this build: Receiver; Receiver \/ Scope \(empty\)/);
   });

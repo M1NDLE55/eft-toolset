@@ -46,7 +46,8 @@ export interface MatchOptions {
 }
 
 const MAX_ALTERNATIVES = 5;
-const MAX_CANDIDATES = 8;
+/** Names an ambiguous match lists at most. */
+export const MAX_CANDIDATES = 8;
 const SEARCH_POOL = 60;
 /**
  * A one-word partial match resolves only when it matches this many distinct items or fewer,
