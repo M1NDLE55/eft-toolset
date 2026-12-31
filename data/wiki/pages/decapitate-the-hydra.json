@@ -1,8 +1,8 @@
 {
   "title": "Decapitate the Hydra",
   "url": "https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra",
-  "revisionId": 374076,
-  "lastEdited": "2026-12-29T19:53:00Z",
+  "revisionId": 374599,
+  "lastEdited": "2026-12-30T13:33:47Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Locate and Neutralize any 3 Bosses"
+      "text": "- Locate and neutralize any 3 Bosses"
     },
     {
       "heading": "Rewards",
@@ -42,7 +42,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "TBA"
+      "text": "In this quest you need to eliminate any 3 Bosses, excluding Santa Claus."
     }
   ]
 }

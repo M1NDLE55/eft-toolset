@@ -58,8 +58,9 @@ export function filterQuests(
 }
 
 /**
- * The mode's quests that only the wiki has so far, by trader, map, and text in the name, trader or map. The other filters ask what the wiki
- * can't answer yet (level, Kappa, found-in-raid needs, where the player stands), so with one set none are listed.
+ * The mode's quests that only the wiki has so far, by trader, map, and text in the name (or a former one), trader or
+ * map. The other filters ask what the wiki can't answer yet (level, Kappa, found-in-raid needs, where the player
+ * stands), so with one set none are listed.
  */
 export function filterWikiQuests(list: Pick<QuestList, "maps" | "wikiQuests">, filter: QuestFilter): WikiQuestSummary[] {
   const { minLevel, maxLevel, kappa, lightkeeper, foundInRaid, states } = filter;
@@ -74,6 +75,6 @@ export function filterWikiQuests(list: Pick<QuestList, "maps" | "wikiQuests">, f
     (quest) =>
       (!filter.trader || quest.trader === filter.trader) &&
       (!filter.map || quest.maps.some((map) => mapNames.has(map))) &&
-      (!text || [quest.name, quest.trader, ...quest.maps].some((value) => value && normalizeText(value).includes(text)))
+      (!text || [quest.name, ...(quest.formerly ?? []), quest.trader, ...quest.maps].some((value) => value && normalizeText(value).includes(text)))
   );
 }

@@ -1,0 +1,25 @@
+{
+  "title": "Rostekhnadzor report",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Rostekhnadzor_report",
+  "revisionId": 374874,
+  "lastEdited": "2026-12-31T11:59:23Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.092 kg",
+    "grid": "1x1",
+    "node": "6b1034229f76a381cf0c9670",
+    "ID": "item_info_note_report_end_of_line"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Invitation"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Boris's final recording",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Boris's_final_recording",
+  "revisionId": 374869,
+  "lastEdited": "2026-12-31T11:50:35Z",
+  "kind": "item",
+  "categories": [
+    "Audio tapes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Audio tape",
+    "weight": "0.065 kg",
+    "grid": "1x1",
+    "duration": "01:29",
+    "node": "6b142e7ff4af5a7adb04ba95",
+    "ID": "item_info_EoL_recorder_tape_boris03"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Invitation"
+    },
+    {
+      "heading": "Transcript",
+      "level": 3,
+      "text": "Boris: Looks like this is my last one.\n\nBoris: I couldn't get out. All the doors are locked, and with these hallucinations, I can't even find my way around the floor anymore...\n\nBoris: It's only during the rituals with Povodyr that my mind becomes clearer.\n\nBoris: So my brain's already been fried by that chemical shit too... To sum it, I'm out of options.\n\nBoris: Today they're taking me to be initiated by the th... \"Three Sisters\". If I tell their whole fucking cult to go fuck themselves once and for all, they'll finally end me right there.\n\nBoris: I can't get broken now...\n\nBoris: ...so I can die a human being.\n\nBoris: Fuck's sake.\n\nBoris: I'll hide the folder in the control room on the way there. Hopefully Jaeger will send someone else."
+    }
+  ]
+}

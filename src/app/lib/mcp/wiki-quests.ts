@@ -1,7 +1,7 @@
 import { getPublishedQuest } from "@/app/lib/api/tarkov-server";
 import { InputError } from "@/app/lib/input-error";
 import type { QuestList, WikiQuest, WikiQuestPart, WikiQuestSummary } from "@/app/lib/quests/types";
-import { readWikiQuests, wikiQuestMode, withoutBracket } from "@/app/lib/quests/wiki-quests";
+import { readWikiQuests, wasCalled, wikiQuestMode, withoutBracket } from "@/app/lib/quests/wiki-quests";
 import { questNameKey } from "@/app/lib/search/quest-name";
 import { COMMUNITY_GOAL_NOTE } from "@/app/lib/wiki/community-goal";
 import { WIKI_LICENCE, WIKI_NAME } from "@/app/lib/wiki/wiki-url";
@@ -27,9 +27,14 @@ function linkedPage(reference: string) {
   }
 }
 
+/** Whether a page's slug or title is the quest's, now or before a rename. */
+const isPageOf = (quest: WikiQuest, page: string) =>
+  quest.slug === page.toLowerCase() || questNameKey(quest.name) === questNameKey(page) || wasCalled(quest, page);
+
 /**
- * The wiki quest a reference names. "exact": its slug, link, name, or the name without its line ("Blind Ones") or
- * year. "partial": the only one with the text in its name. A quest in another mode is found too, unless tarkov.dev has it.
+ * The wiki quest a reference names. "exact": its slug, link or name, now or before a rename, or the name without its
+ * line ("Blind Ones") or year. "partial": the only one with the text in its name. A quest in another mode is found
+ * too, unless tarkov.dev has it.
  */
 export async function findWikiQuest(list: QuestList, gameMode: GameMode, reference: string, match: "exact" | "partial"): Promise<WikiQuest | null> {
   const page = (linkedPage(reference) ?? reference).trim();
@@ -37,12 +42,12 @@ export async function findWikiQuest(list: QuestList, gameMode: GameMode, referen
   if (!wanted) return null;
   const here = new Set(list.wikiQuests?.map((quest) => quest.slug));
   const quests = (await readWikiQuests()).filter((quest) => here.has(quest.slug) || !quest.modes.includes(gameMode));
-  const full = quests.find((quest) => quest.slug === page.toLowerCase() || questNameKey(quest.name) === wanted);
+  const full = quests.find((quest) => isPageOf(quest, page));
   let found = full ? [full] : [];
   if (!full && !list.quests.some((quest) => questNameKey(quest.name) === wanted)) {
     found = quests.filter((quest) =>
       match === "partial"
-        ? ` ${questNameKey(quest.name)} `.includes(` ${wanted} `)
+        ? [quest.name, ...(quest.formerly ?? [])].some((name) => ` ${questNameKey(name)} `.includes(` ${wanted} `))
         : [withoutBracket(quest.name), quest.name.split(" - ").slice(1).join(" - ")].some((name) => name && questNameKey(name) === wanted)
     );
   }
@@ -62,9 +67,8 @@ export async function findWikiQuest(list: QuestList, gameMode: GameMode, referen
  */
 export async function publishedWikiQuestSlug(gameMode: GameMode, reference: string): Promise<string | null> {
   const page = (linkedPage(reference) ?? reference).trim();
-  const wanted = questNameKey(page);
-  if (!wanted) return null;
-  const quest = (await readWikiQuests()).find((entry) => entry.slug === page.toLowerCase() || questNameKey(entry.name) === wanted);
+  if (!questNameKey(page)) return null;
+  const quest = (await readWikiQuests()).find((entry) => isPageOf(entry, page));
   return quest ? ((await getPublishedQuest(wikiQuestMode(quest, gameMode), quest))?.slug ?? null) : null;
 }
 

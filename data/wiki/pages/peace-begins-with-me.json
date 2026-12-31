@@ -1,8 +1,8 @@
 {
   "title": "Peace Begins with Me",
   "url": "https://escapefromtarkov.fandom.com/wiki/Peace_Begins_with_Me",
-  "revisionId": 373558,
-  "lastEdited": "2026-12-28T18:28:01Z",
+  "revisionId": 374689,
+  "lastEdited": "2026-12-30T22:38:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "given by": "Peacekeeper",
-    "location": "Customs, Ground Zero, Interchange, Lighthouse, Shoreline, Streets of Tarkov, Woods",
+    "location": "Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline, Lighthouse",
     "leads to": "Lay the Cable"
   },
   "sections": [
@@ -32,12 +32,12 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse\n- Do not attack UNTAR officers"
+      "text": "- Eliminate 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse\n  - (Optional) Purchase and equip a UNTAR radio\n- Do not attack UNTAR officers"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 172 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"Good. I've received reports from several checkpoints. The situation is generally stabilizing, but that's not enough to put UNTAR's strategy into action. If you want more than just to survive in the city's basements, and wish to gain access to UNTAR supply channels and become a reliable contractor, be prepared to go out into the field. And remember to keep our cooperation secret.\""
+      "text": "- +8,000 EXP\n- 150 Euros\n  - 158 Euros with Intelligence Center Level 1\n  - 173 Euros with Intelligence Center Level 2\n- 1× Colt M4A1 5.56x45 assault rifle\n- 3× AR-15 5.56x45 Colt STANAG 30-round magazine\n- 120× 5.56x45mm M855\n\"Good. I've received reports from several checkpoints. The situation is generally stabilizing, but that's not enough to put UNTAR's strategy into action. If you want more than just to survive in the city's basements, and wish to gain access to UNTAR supply channels and become a reliable contractor, be prepared to go out into the field. And remember to keep our cooperation secret.\""
     },
     {
       "heading": "Failure Dialogue",
@@ -47,7 +47,12 @@
     {
       "heading": "Initial Equipment",
       "level": 2,
-      "text": "| Item name | Amount |\n| UNTAR radio | 1 |"
+      "text": "Unlocks purchase of UNTAR radio at Peacekeeper LL1."
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "Kill 5 Scavs on Ground Zero, Interchange, Streets of Tarkov, Customs, Woods, Shoreline or Lighthouse without attacking any UNTAR soldiers. Attacking any UNTAR soldiers will fail and auto restart the quest."
     }
   ]
 }

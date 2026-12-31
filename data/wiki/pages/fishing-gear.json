@@ -1,8 +1,8 @@
 {
   "title": "Fishing Gear",
   "url": "https://escapefromtarkov.fandom.com/wiki/Fishing_Gear",
-  "revisionId": 367443,
-  "lastEdited": "2026-11-03T14:24:39Z",
+  "revisionId": 374728,
+  "lastEdited": "2026-12-30T23:44:40Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n\"My contacts received everything they needed. Good job, will be glad to work with you more, mercenary.\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n\"My contacts received everything they needed. Good job, will be glad to work with you more, mercenary.\""
     },
     {
       "heading": "Initial Equipment",

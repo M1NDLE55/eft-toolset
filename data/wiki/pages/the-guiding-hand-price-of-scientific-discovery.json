@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - Price of Scientific Discovery",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Price_of_Scientific_Discovery",
-  "revisionId": 374142,
-  "lastEdited": "2026-12-29T20:51:47Z",
+  "revisionId": 374886,
+  "lastEdited": "2026-12-31T12:26:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,11 +38,6 @@
       "heading": "Guide",
       "level": 2,
       "text": "| Item name | Amount | Requirement | Find in raid |\n| Note to Pyotr | 1 | Handover item | Yes |\nIn this quest you have to kill 5 Povodyr's followers within End of the Line, visit 3 differents places across the laboratory and find a note to hand over."
-    },
-    {
-      "heading": "Locate and obtain a clue about where the documents might be",
-      "level": 3,
-      "text": "The note is located in the hand of the dead scientist inside the Operating Room (R8)."
     }
   ]
 }

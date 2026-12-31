@@ -1,0 +1,25 @@
+{
+  "title": "Note about a mark",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Note_about_a_mark",
+  "revisionId": 374858,
+  "lastEdited": "2026-12-31T11:31:01Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.002 kg",
+    "grid": "1x1",
+    "node": "6b0843309a948e17c30168dc",
+    "ID": "item_info_note_povodyr_challenge_knifes"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Trails"
+    }
+  ]
+}

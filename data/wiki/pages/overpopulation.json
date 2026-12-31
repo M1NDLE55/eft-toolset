@@ -1,8 +1,8 @@
 {
   "title": "Overpopulation",
   "url": "https://escapefromtarkov.fandom.com/wiki/Overpopulation",
-  "revisionId": 367706,
-  "lastEdited": "2026-11-08T23:55:09Z",
+  "revisionId": 374744,
+  "lastEdited": "2026-12-30T23:46:29Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- Peacekeeper Rep +0.75\n- 1,900 Dollars\n  - 1,995 Dollars with Intelligence Center Level 1\n  - 2,185 Dollars with Intelligence Center Level 2\n\"My observers have already informed me of your work, mercenary. I believe you have earned a generous reward.\""
+      "text": "- +28,000 EXP\n- Peacekeeper Rep +0.75\n- 1,650 Euros\n  - 1,733 Euros with Intelligence Center Level 1\n  - 1,898 Euros with Intelligence Center Level 2\n\"My observers have already informed me of your work, mercenary. I believe you have earned a generous reward.\""
     },
     {
       "heading": "Guide",

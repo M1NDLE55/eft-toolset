@@ -24,12 +24,15 @@ export interface QuestWiki {
   images: QuestWikiPageImage[];
 }
 
-// tarkov.dev serves these (objectives, rewards, requirements), or they hold nothing worth reading.
+// tarkov.dev serves these (objectives, rewards, requirements; some pages leave out the s), or they hold nothing worth reading.
 const LEFT_OUT = new Set([
   "introduction",
   "description",
+  "objective",
   "objectives",
+  "reward",
   "rewards",
+  "requirement",
   "requirements",
   "see also",
   "gallery",

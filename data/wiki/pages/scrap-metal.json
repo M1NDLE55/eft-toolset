@@ -1,8 +1,8 @@
 {
   "title": "Scrap Metal",
   "url": "https://escapefromtarkov.fandom.com/wiki/Scrap_Metal",
-  "revisionId": 367445,
-  "lastEdited": "2026-11-03T14:25:54Z",
+  "revisionId": 374733,
+  "lastEdited": "2026-12-30T23:44:55Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n\"Good, my people are receiving the signal. I hope the tanks are still intact.\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n\"Good, my people are receiving the signal. I hope the tanks are still intact.\""
     },
     {
       "heading": "Guide",

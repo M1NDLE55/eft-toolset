@@ -9,10 +9,10 @@
   },
   "topUp": {
     "api": "https://escapefromtarkov.fandom.com/api.php",
-    "fetchedAt": "2026-12-30T05:33:17.655Z",
+    "fetchedAt": "2026-12-31T14:11:10.659Z",
     "afterRevision": 370508,
-    "added": 178,
-    "changed": 829,
+    "added": 192,
+    "changed": 921,
     "heldBack": [
       {
         "title": "Mosin Rifle sniper carbine stock",
@@ -25,25 +25,25 @@
       "Mandible"
     ]
   },
-  "snapshotDate": "2026-12-30T03:06:36Z",
+  "snapshotDate": "2026-12-31T14:05:18Z",
   "builtWith": "node scripts/build-wiki-snapshot.mjs --top-up",
-  "pages": 1063,
+  "pages": 1065,
   "kinds": {
     "character": 30,
     "container": 63,
     "game": 43,
     "key": 242,
     "location": 24,
-    "quest": 589,
+    "quest": 591,
     "skill": 60,
     "trader": 12
   },
-  "redirects": 516,
-  "leftOut": 6723,
-  "pageBytes": 5015215,
-  "itemPages": 4666,
-  "itemIds": 5090,
-  "itemPageBytes": 3400144,
+  "redirects": 517,
+  "leftOut": 6734,
+  "pageBytes": 5028035,
+  "itemPages": 4678,
+  "itemIds": 5100,
+  "itemPageBytes": 3407882,
   "questPagesWithImages": 297,
   "questImages": 1916,
   "imageFiles": 1599
