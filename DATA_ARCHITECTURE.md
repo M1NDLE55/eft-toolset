@@ -210,7 +210,7 @@ The guide is from PVP's data, or seasonal PVP's in that mode, where a season cha
 
 tarkov.dev lists extracts but not what most of them need, so `src/app/lib/maps/extract-rules.ts` holds
 that by hand, following the Extractions table on each map's wiki page; the run planner and
-`get_map_details` read it. Season 2 has co-op extracts disabled while tarkov.dev still lists them, so
+`get_map_details` read it, and a map with no drawing shows its notes on its page. Season 2 has co-op extracts disabled while tarkov.dev still lists them, so
 `getMapDetails` moves them from `extracts` to `disabledExtracts` in seasonal PVP (`coopExtracts` in
 `CURRENT_SEASON`, `src/app/lib/prices/seasonal-market.ts`): the map, its guide, the planner and the
 tools leave them out, and the guide, the planner and `get_map_details` say why.

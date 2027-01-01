@@ -37,7 +37,19 @@ function TransferText({ item }: { item: NonNullable<MapExtract["transferItem"]> 
   );
 }
 
-export function ExtractList({ title, extracts }: { title: string; extracts: MapExtract[] }) {
+/**
+ * Extracts with what each takes. That sits beside the name where it fits, and wraps below it in full where
+ * it doesn't. `noteFor` gives a need the data doesn't list.
+ */
+export function ExtractList({
+  title,
+  extracts,
+  noteFor,
+}: {
+  title: string;
+  extracts: MapExtract[];
+  noteFor?: (extract: MapExtract) => string | null;
+}) {
   if (extracts.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
@@ -45,16 +57,15 @@ export function ExtractList({ title, extracts }: { title: string; extracts: MapE
         {title} <span className="text-ink-dim">· {extracts.length}</span>
       </h3>
       <ul className={`${panel} divide-y divide-raised-2 text-sm`}>
-        {extracts.map((extract) => (
-          <li key={extract.id} className="flex items-baseline justify-between gap-3 px-3 py-1.5">
-            <span className="text-ink">{extract.name}</span>
-            {extract.transferItem && (
-              <span className="shrink-0 text-xs text-ink-muted">
-                <TransferText item={extract.transferItem} />
-              </span>
-            )}
-          </li>
-        ))}
+        {extracts.map((extract) => {
+          const need = extract.transferItem ? <TransferText item={extract.transferItem} /> : noteFor?.(extract);
+          return (
+            <li key={extract.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-1.5">
+              <span className="min-w-0 text-ink">{extract.name}</span>
+              {need && <span className="min-w-0 text-xs text-ink-muted">{need}</span>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

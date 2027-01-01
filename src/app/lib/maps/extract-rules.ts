@@ -17,7 +17,7 @@ import type { GameMode } from "@/components/game-mode/mode";
 // already burning at the extract show it is open in that raid, which is up to chance ("burning").
 
 export type Availability = "always" | "chance" | "conditional";
-export type Requirement = "flare" | "key" | "paid" | "power" | "switch" | "coop" | "item" | "no_backpack" | "paracord" | "transit";
+export type Requirement = "flare" | "key" | "paid" | "power" | "switch" | "coop" | "item" | "no_backpack" | "water_drained" | "paracord" | "transit";
 
 export interface ExtractRule {
   availability: Availability;
@@ -156,6 +156,10 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   icebreaker: {
     Helicopter: { availability: "conditional", requires: ["flare", "paid"], note: "Fire a green flare in the zone to call the helicopter, then pay for the ride." },
   },
+  // Povodyr's Path needs only Povodyr's map, which its data already lists as the item to hand over.
+  "end-of-the-line": {
+    "Flooded Basement": { availability: "conditional", requires: ["water_drained", "no_backpack"], note: "Sink the water level in the train station control room. No backpack." },
+  },
 };
 
 function ruleKey(name: string) {
@@ -207,6 +211,11 @@ export function extractAvailability(
  */
 export function isDisabledExtract(gameMode: GameMode, name: string) {
   return gameMode === "pvp-season" && !CURRENT_SEASON.coopExtracts && /co-?op/i.test(name);
+}
+
+/** The curated reminder of what an extract needs, if it has one. */
+export function curatedNote(mapKey: string, name: string) {
+  return ruleIndex.get(mapKey)?.get(ruleKey(name))?.note ?? null;
 }
 
 /** "always", "chance", or "conditional (flare)", for notes. */

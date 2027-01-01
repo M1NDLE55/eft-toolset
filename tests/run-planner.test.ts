@@ -207,6 +207,7 @@ describe("extract rules", () => {
     for (const name of ["Cellars", "Med Tent Gate"]) expect(rule("factory", name), name).toMatchObject({ availability: "conditional", requires: ["key"] });
     for (const name of ["Hangar Gate", "Parking Gate", "Sewage Conduit"]) expect(rule("the-lab", name), name).toMatchObject({ availability: "conditional", requires: ["switch"] });
     expect(rule("the-lab", "Ventilation Shaft").requires).toEqual(["no_backpack"]);
+    expect(rule("end-of-the-line", "Flooded Basement")).toMatchObject({ availability: "conditional", requires: ["water_drained", "no_backpack"], note: expect.stringMatching(/train station control room\. No backpack/) });
     expect(rule("the-labyrinth", "The Way Up")).toMatchObject({ availability: "conditional", note: expect.stringMatching(/15 minutes/) });
     const streets = await map("streets-of-tarkov");
     expect(extractAvailability("streets-of-tarkov", { name: "Stylobate Building Elevator", faction: "pmc" }, streets).availability).toBe("always");

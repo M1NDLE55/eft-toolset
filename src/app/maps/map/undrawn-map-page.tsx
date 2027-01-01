@@ -9,14 +9,15 @@ import { ExtractList, TransitList } from "@/app/components/maps/map-guide";
 import { formatChance, isNamedBoss, type MapGuide, type MapKey } from "@/app/lib/seo/map";
 import { plural } from "@/app/lib/seo/format";
 import { undrawnMapCoverageText, type FloorPlan, type LootContainerCount, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import { curatedNote } from "@/app/lib/maps/extract-rules";
 import { FloorPlanFigure } from "@/app/components/maps/floor-plan";
-import type { MapBoss, MapTransit } from "@/app/lib/types/raidPlanner";
+import type { MapBoss, MapExtract, MapTransit } from "@/app/lib/types/raidPlanner";
 
 /**
  * A map tarkov.dev has raid data for but no drawing (End of the Line): the facts the data has, read on
  * the server from the PVP data, in place of the interactive map. Nothing here says where anything
  * is, and nothing says an extract is always open: tarkov.dev doesn't say what an extract needs
- * beyond an item to hand over.
+ * beyond an item to hand over, so the rest comes from the curated rules (extract-rules.ts).
  */
 export interface UndrawnMapPageData {
   kind: "undrawn";
@@ -53,6 +54,7 @@ function escortText(boss: MapBoss) {
 
 export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
   const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, lootContainers, coverage, floorPlan } = data;
+  const noteFor = (extract: MapExtract) => curatedNote(mapKey, extract.name);
   const lock = allLocksAreDoors ? "locked door" : "lock";
   const facts = [players ? `${players} players` : null, raidDuration ? `${raidDuration}-minute raids` : null].filter(Boolean);
   return (
@@ -121,9 +123,9 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
               {name} extracts
             </h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ExtractList title="PMC extracts" extracts={extracts.pmc} />
+              <ExtractList title="PMC extracts" extracts={extracts.pmc} noteFor={noteFor} />
               <ExtractList title="Scav extracts" extracts={extracts.scav} />
-              <ExtractList title="PMC and Scav" extracts={extracts.shared} />
+              <ExtractList title="PMC and Scav" extracts={extracts.shared} noteFor={noteFor} />
             </div>
           </section>
         )}

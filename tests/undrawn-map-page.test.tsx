@@ -96,7 +96,10 @@ describe("a map page with no drawing yet", () => {
     expect(html).toMatch(/Needs <a [^>]*href="\/item\/povodyrs-map"[^>]*>Povodyr&#x27;s map</);
     expect(html).toContain("PMC and Scav");
     expect(html).toContain("Flooded Basement");
-    // Nothing says what an extract needs beyond the data's item.
+    // What the wiki says it needs, which the data doesn't have.
+    expect(html).toMatch(/Flooded Basement<\/span><span[^>]*>Sink the water level in the train station control room\. No backpack\.</);
+    // A need takes as many lines as it has to rather than running past its column.
+    expect(html).not.toMatch(/shrink-0[^>]*>(Needs|Sink)/);
     expect(html).not.toMatch(/always|no requirements/i);
     expect(html).toContain("End of the Line transits");
     expect(html).toContain("Transit to Woods");
