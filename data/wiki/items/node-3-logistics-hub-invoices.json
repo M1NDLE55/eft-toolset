@@ -1,0 +1,25 @@
+{
+  "title": "NODE-3 logistics hub invoices",
+  "url": "https://escapefromtarkov.fandom.com/wiki/NODE-3_logistics_hub_invoices",
+  "revisionId": 374887,
+  "lastEdited": "2026-12-31T12:30:41Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.130 kg",
+    "grid": "1x2",
+    "node": "6b1033978c74d72161075212",
+    "ID": "item_quest_packinglist_end_of_line"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest Junction Station"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "Povodyr",
   "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr",
-  "revisionId": 373610,
-  "lastEdited": "2026-12-28T21:14:51Z",
+  "revisionId": 374843,
+  "lastEdited": "2026-12-31T04:30:00Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -27,7 +27,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Povodyr and his followers have different health values than PMCs and Scavs.\n\nPovodyr:\n| Stats |\n| Head: 120; Thorax: 225; Stomach: 165; Arms: 120 each; Legs: 120 each; Total: 990 |\n\nFollower:\n| Stats |\n| Head: 45; Thorax: 130; Stomach: 110; Arms: 90 each; Legs: 100 each; Total: 665 |\n\n- Instead of the typical 4 single slot pockets, he has 5 triple slot pockets, bringing their total space to 15 slots."
+      "text": "- Povodyr and his followers have different health values than PMCs and Scavs.\n\nPovodyr:\n| Stats |\n| Head: 120; Thorax: 225; Stomach: 165; Arms: 120 each; Legs: 120 each; Total: 990 |\n\nFollower:\n| Stats |\n| Head: 45; Thorax: 130; Stomach: 110; Arms: 90 each; Legs: 100 each; Total: 665 |\n\n- Instead of the typical 4 single slot pockets, Povodyr has 5 triple slot pockets, bringing their total space to 15 slots.\n- Instead of the typical 4 single slot pockets, Povodyr's followers have 5 double slots pockets, bringing their total space to 10 slots."
     },
     {
       "heading": "Quests",
@@ -57,12 +57,12 @@
     {
       "heading": "Equipment",
       "level": 2,
-      "text": "- Benelli M3 Super 90 12ga dual-mode shotgun"
+      "text": "Note that the primary weapons and helmets can have numerous mod variations and those shown below are examples. Povodyr can spawn with two primary weapons.\n\nWeapons:\n| Weapon | Ammunition | Mods |\n| B&T MP9-N 9x19 submachine gun | 9x19mm PBP gzh | Zenit Klesch-2P flashlight with laser; MP9-N A3 Industries angled foregrip; MP9 Haga Defense 1913 stock adapter with MPX/MCX PMM ULSS stock; Aimpoint CompM5 reflex sight |\n| Benelli M3 Super 90 12ga dual-mode shotgun | 12/70 AP-20 armor-piercing slug | Benelli M3 Toni System TST polymer stock; Benelli M3 Toni System M-LOK handguard; Toni System Tactical Barrel Clamp with SureFire M600 Ultra Scout Light; Hexagon 12K 12ga sound suppressor; EOTech EXPS3-0 holographic sight (Tan) |\n| Killer's knife |\n| VOG-25 Khattabka improvised hand grenade |\n\nFace cover:\n| Name |\n| Povodyr's half-mask |\n\nChest rigs:\n| Chest rig | Armor Class |\n| WARTECH TV-110 plate carrier (Black) | 5 |\n\nItems:\n| Item |\n| CALOK-B hemostatic applicator |\n| SJ12 TGLabs combat stimulant injector |\n| AHF1-M stimulant injector |\n| eTG-change regenerative stimulant injector |\n| Tunnel map |\n| Povodyr's key |\n| Blank RFID keycard |"
     },
     {
       "heading": "Follower Equipment",
       "level": 2,
-      "text": ""
+      "text": "Note that the primary weapons and helmets can have numerous mod variations and those shown below are examples.\n\nWeapons:\n| Weapon | Ammunition | Mods |\n| AS VAL 9x39 special assault rifle | 9x39mm PAB-9 gs; 9x39mm SPP gs | ELCAN SpecterDR 1x/4x scope; Stark SE-5 Express Forward foregrip; Zenit Klesch-2P flashlight with laser; AR-15 FAB Defense GLR-16-S stock; AK CSS knurled charging handle; VSS/VAL 9x39 30-round magazine |\n| MPS Auto Assault-12 Gen 1 12ga automatic shotgun | 12/70 flechette |\n| PP-19-01 Vityaz 9x19 submachine gun | 9x19mm AP 6.3 | AK Custom Arms ST-EF 74 skeleton stock extension; Zenit Klesch-2P flashlight with laser; Aimpoint Micro H-2 reflex sight; AK TDI AKM-L handguard; BCM GUNFIGHTER MOD 3 M-LOK foregrip (Black) |\n| IWI UZI 9x19 submachine gun | 9x19mm AP 6.3 | Trijicon RMR reflex sight; Zenit Klesch-2P flashlight with laser; Rotor 43 9x19 sound suppressor; SIG Sauer Thin Side-Folding Stock |\n| HK MP7A1 4.6x30 submachine gun | 4.6x30mm FMJ SX | Aimpoint PRO reflex sight; Zenit Klesch-2P flashlight with laser; HK MP7 4.6x30 40-round magazine |\n| FN P90 5.7x28 submachine gun | 5.7x28mm SS190 | EOTech XPS3-0 holographic sight; Zenit Klesch-2P flashlight with laser; FN P90 Attenuator 5.7x28 sound suppressor |\n| ER FULCRUM BAYONET |\n| SOG Voodoo Hawk tactical tomahawk |\n| VOG-25 Khattabka improvised hand grenade |\n\nFace cover:\n| Name |\n| Lower half-mask |\n\nArmor:\n| Armor | Armor Class |\n| NPP KlASS Korund-VM body armor (Black) | 5 |\n| NFM THOR Concealable Reinforced Vest body armor | 4 |\n\nChest rigs:\n| Chest rig |\n| Azimut SS Zhuk chest harness (Black) |\n| Haley Strategic D3CRX Chest Harness (Black) |\n| Dynaforce Triton M43-A chest harness (Black) |\n\nItems:\n| Item |\n| CALOK-B hemostatic applicator |\n| SJ12 TGLabs combat stimulant injector |\n| AHF1-M stimulant injector |\n| eTG-change regenerative stimulant injector |\n| Perfotoran (Blue Blood) stimulant injector |\nVarious rare Electronics"
     },
     {
       "heading": "Gallery",

@@ -11,16 +11,18 @@ import type { WikiQuest, WikiQuestPart, WikiQuestRewards } from "./types";
  * Quests in the game that tarkov.dev doesn't have yet, by wiki page title, each line in play order. They're read
  * from the wiki snapshot, and one gives way by itself once tarkov.dev has the quest (see `isSameQuest`), so a title
  * can stay here until someone tidies up. A title without a quest page in the snapshot is skipped. When the wiki
- * renames a page, its old title goes in `formerly`, so the old address redirects.
+ * renames a page, its old title is added to `formerly`, so the old address redirects and the old name still finds it.
  */
-const WIKI_QUESTS: { title: string; formerly?: string; event?: true }[] = [
+const WIKI_QUESTS: { title: string; formerly?: string[]; event?: true }[] = [
   // Season 2 (patch 1.4.0.0, December 2026).
   { title: "Peace Begins with Me" },
   { title: "Lay the Cable" },
   { title: "Rerouting..." },
   { title: "Decapitate the Hydra" },
   { title: "Full Disclosure" },
-  { title: "In and Out (UNTAR Control)", formerly: "UNTAR Control: In and Out" },
+  { title: "Vanguard" },
+  { title: "Radio Silence" },
+  { title: "In and Out (2026)", formerly: ["UNTAR Control: In and Out", "In and Out (UNTAR Control)"] },
   { title: "Reshaping the Market" },
   { title: "The Guiding Hand - Failed Retreat" },
   { title: "The Guiding Hand - Trails" },
@@ -62,6 +64,10 @@ function questSlug(title: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Whether the wiki's page had this title, or our page this slug, before a rename. */
+export const wasCalled = (quest: Pick<WikiQuest, "formerly">, reference: string) =>
+  Boolean(quest.formerly?.some((title) => questSlug(title) === questSlug(reference)));
+
 const isPlaceholder = (text: string) => PLACEHOLDER.test(text.trim());
 
 /** Wiki text without the lines that only say nobody has written it yet. */
@@ -91,9 +97,10 @@ function listLines(text: string) {
   });
 }
 
-/** The section with that heading, then its subsections. */
+/** The section with that heading (some pages have "Requirement" for "Requirements"), then its subsections. */
 function sectionsUnder(page: WikiPageRecord, heading: string): WikiSection[] {
-  const start = page.sections.findIndex((section) => section.heading.trim().toLowerCase() === heading);
+  const headings = [heading, heading.replace(/s$/, "")];
+  const start = page.sections.findIndex((section) => headings.includes(section.heading.trim().toLowerCase()));
   if (start < 0) return [];
   const rest = page.sections.slice(start + 1);
   const end = rest.findIndex((section) => section.level <= page.sections[start].level);
@@ -102,9 +109,9 @@ function sectionsUnder(page: WikiPageRecord, heading: string): WikiSection[] {
 
 const hasUnknown = (text: string) => text.includes("???");
 
-/** "??? Euros" says there's an amount nobody has written down yet: keep the reward, and say so. */
+/** "??? Euros" or "???,??? Roubles" says there's an amount nobody has written down yet: keep the reward, and say so. */
 function rewardText(text: string) {
-  return hasUnknown(text) ? `${text.replace(/\?{3,}\s*/g, "").trim()} (amount not known yet)` : text;
+  return hasUnknown(text) ? `${text.replace(/\?{3,}(?:[,. ]\?{3,})*\s*/g, "").trim()} (amount not known yet)` : text;
 }
 
 export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event = false): WikiQuest {
@@ -188,7 +195,7 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
     );
     const read = pages.flatMap(({ found, title, formerly, event, namesake }): WikiQuest[] =>
       found?.page.kind === "quest" && found.page.title === title
-        ? [{ ...wikiQuestFrom(found.page, snapshotDate, event), ...(formerly ? { formerSlug: questSlug(formerly) } : {}), ...(namesake ? { namesake } : {}) }]
+        ? [{ ...wikiQuestFrom(found.page, snapshotDate, event), ...(formerly ? { formerly } : {}), ...(namesake ? { namesake } : {}) }]
         : []
     );
     const quests = read.map((quest) => ({
@@ -211,7 +218,7 @@ export async function readWikiQuests(): Promise<WikiQuest[]> {
  * them apart. A link to the bare name decides nothing: tarkov.dev may link by name.
  */
 export function isSameQuest(
-  quest: Pick<WikiQuest, "name" | "trader" | "namesake" | "formerSlug">,
+  quest: Pick<WikiQuest, "name" | "trader" | "namesake" | "formerly">,
   task: { name: string; trader: string | null; wikiLink?: string | null }
 ) {
   let linked: string | undefined;
@@ -220,7 +227,7 @@ export function isSameQuest(
   } catch {
     // A link to another site: go by the name.
   }
-  if (linked && (questNameKey(linked) === questNameKey(quest.name) || questSlug(linked) === quest.formerSlug)) return true;
+  if (linked && (questNameKey(linked) === questNameKey(quest.name) || wasCalled(quest, linked))) return true;
   const name = questNameKey(task.name);
   if (name === questNameKey(quest.name)) return true;
   if (name !== plainName(quest.name) || (linked && withoutBracket(linked) !== linked)) return false;

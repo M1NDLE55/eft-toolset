@@ -331,8 +331,8 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
   bracket isn't in the game's name, so "Shortage (Winter Drops 2027)" shares its name with the older
   Shortage: a task with only the bare name counts when its trader is the quest's and not the
   namesake's too. Before and after links use the full title of the quest they mean. A published title can then
-  be removed from the list. When the wiki renames a page, its old title goes in the entry's `formerly`
-  and the old address redirects.
+  be removed from the list. When the wiki renames a page, its old title is added to the entry's
+  `formerly`: the old address redirects, and the search and quest tools still find it by the old name.
 - A page in the wiki's "Community Goal Quests" category has one target for all players
   (`src/app/lib/wiki/community-goal.ts`). Its page, its list row, `get_quest` and `get_wiki_page` say
   so, and its guide marks the shared amounts as everyone's.

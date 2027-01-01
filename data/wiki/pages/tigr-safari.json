@@ -1,8 +1,8 @@
 {
   "title": "Tigr Safari",
   "url": "https://escapefromtarkov.fandom.com/wiki/Tigr_Safari",
-  "revisionId": 367444,
-  "lastEdited": "2026-11-03T14:25:10Z",
+  "revisionId": 374724,
+  "lastEdited": "2026-12-30T23:38:39Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 550 Dollars\n  - 578 Dollars with Intelligence Center Level 1\n  - 632 Dollars with Intelligence Center Level 2\n\"I trust you did not discuss this operation with the local authorities? Great. Here is your reward.\""
+      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 450 Euros\n  - 473 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"I trust you did not discuss this operation with the local authorities? Great. Here is your reward.\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "Chemical Experiments",
   "url": "https://escapefromtarkov.fandom.com/wiki/Chemical_Experiments",
-  "revisionId": 367455,
-  "lastEdited": "2026-11-03T14:32:44Z",
+  "revisionId": 374716,
+  "lastEdited": "2026-12-30T23:37:44Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 550 Dollars\n  - 578 Dollars with Intelligence Center Level 1\n  - 632 Dollars with Intelligence Center Level 2\n\"Excellent. The local has sent his gratitude.\""
+      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 450 Euros\n  - 473 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"Excellent. The local has sent his gratitude.\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "Eagle Eye",
   "url": "https://escapefromtarkov.fandom.com/wiki/Eagle_Eye",
-  "revisionId": 367446,
-  "lastEdited": "2026-11-03T14:26:26Z",
+  "revisionId": 374727,
+  "lastEdited": "2026-12-30T23:44:09Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n\"Your promptness is amazing, great job! Hand in both the disks, please. Marvelous, here's your reward.\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n\"Your promptness is amazing, great job! Hand in both the disks, please. Marvelous, here's your reward.\""
     },
     {
       "heading": "Guide",

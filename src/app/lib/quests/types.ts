@@ -109,6 +109,8 @@ export interface WikiQuestSummary {
   event: boolean;
   /** Set when all players work towards one shared target (the wiki's "Community Goal Quests"). */
   communityGoal?: true;
+  /** The page's titles before the wiki renamed it. */
+  formerly?: string[];
 }
 
 export interface WikiQuestRewards {
@@ -120,8 +122,6 @@ export interface WikiQuestRewards {
 
 /** Everything the wiki says about such a quest. Wiki text is written by anyone: show it as text only. */
 export interface WikiQuest extends WikiQuestSummary {
-  /** The page's address before the wiki renamed it. */
-  formerSlug?: string;
   /** Set when the wiki has another quest of the same name without the bracket: its trader, to tell them apart. */
   namesake?: { trader: string | null };
   lastEdited: string;

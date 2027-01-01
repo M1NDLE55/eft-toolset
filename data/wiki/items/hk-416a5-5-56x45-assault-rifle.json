@@ -1,8 +1,8 @@
 {
   "title": "HK 416A5 5.56x45 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416A5_5.56x45_assault_rifle",
-  "revisionId": 357609,
-  "lastEdited": "2026-09-01T21:26:05Z",
+  "revisionId": 374825,
+  "lastEdited": "2026-12-31T01:10:20Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.819 kg",
     "grid": "5x2",
-    "trader": "Peacekeeper LL3: Black, after completing his task Weapons Circulation, Peacekeeper LL4: Green brown, Mechanic LL4: Stripped black variant",
+    "trader": "Peacekeeper LL3: Black, after completing his task Weapons Circulation, Peacekeeper LL4: Green brown",
     "fire modes": "Single, Full Auto",
     "sightrange": "300",
     "ergonomics": "70.5",

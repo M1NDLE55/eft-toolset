@@ -95,6 +95,18 @@ describe("reading a quest from its wiki page", () => {
     expect(page.sections.find((section) => section.heading === "Dialogue")?.text).toBe("First line.\n\nSecond line.");
   });
 
+  it("reads headings written without their s", () => {
+    const quest = wikiQuestFrom(
+      wikiPage([
+        ["Requirement", 2, "- Must be playing in the Seasonal mode."],
+        ["Objective", 2, "- Eliminate 5 Scavs on Customs"],
+        ["Reward", 2, "- +100 EXP"],
+      ]),
+      "2026-12-31T00:00:00Z"
+    );
+    expect(quest).toMatchObject({ modes: ["pvp-season"], maps: ["Customs"], objectives: [{ text: "Eliminate 5 Scavs on Customs" }], rewards: [{ lines: [{ text: "+100 EXP" }] }] });
+  });
+
   it("matches tarkov.dev's version by name or wiki link", () => {
     const quest = { name: "Christmas Dinner (2026)", trader: "Prapor" };
     const trader = "Prapor";
@@ -103,8 +115,10 @@ describe("reading a quest from its wiki page", () => {
     expect(isSameQuest(quest, { name: "Christmas Dinner", trader, wikiLink: wikiUrl("Christmas_Dinner") })).toBe(true);
     expect(isSameQuest(quest, { name: "Other", trader: "Skier", wikiLink: wikiUrl("Christmas_Dinner_(2026)") })).toBe(true);
     expect(isSameQuest(quest, { name: "Other", trader, wikiLink: "https://example.com/x" })).toBe(false);
-    const renamed = { name: "In and Out (UNTAR Control)", trader, formerSlug: "in-and-out-season-2" };
-    expect(isSameQuest(renamed, { name: "In and Out", trader, wikiLink: wikiUrl("In_and_Out_(Season_2)") })).toBe(true);
+    const renamed = { name: "In and Out (2026)", trader, formerly: ["Season 2: In and Out", "In and Out (Season 2)"] };
+    for (const link of ["In_and_Out_(2026)", "In_and_Out_(Season_2)", "Season_2:_In_and_Out"]) {
+      expect(isSameQuest(renamed, { name: "Other", trader: "Skier", wikiLink: wikiUrl(link) }), link).toBe(true);
+    }
   });
 
   it("doesn't match another quest that only shares the name without its bracket", () => {
@@ -126,7 +140,8 @@ describe("reading a quest from its wiki page", () => {
   it("finds every listed quest in the shipped snapshot, each with its own address", async () => {
     const quests = await readWikiQuests();
     expect(quests.map((quest) => quest.name)).toEqual(expect.arrayContaining(["Peace Begins with Me", "The Guiding Hand - Invitation", "Christmas Dinner (2026)"]));
-    expect(new Set(quests.map((quest) => quest.slug)).size).toBe(quests.length);
+    const addresses = quests.flatMap((quest) => [quest.slug, ...(quest.formerly ?? []).map(slugOf)]);
+    expect(new Set(addresses).size).toBe(addresses.length);
     expect(quests.every((quest) => quest.trader && quest.objectives.length > 0)).toBe(true);
   });
 });
@@ -207,12 +222,11 @@ describe("wiki quests beside tarkov.dev's", () => {
     await expect(loadQuestPage("regular", trails.slug)).rejects.toMatchObject({ options: { href: `/quests/${slug}` } });
   });
 
-  it("redirects a renamed page's old address, and links quests named without their bracket", async () => {
-    await expect(loadQuestPage("pvp-season", "untar-control-in-and-out")).rejects.toMatchObject({ options: { href: "/quests/in-and-out-untar-control" } });
+  it("links quests named without their bracket", async () => {
     const data = await loadQuestPage("pvp-season", "rerouting");
     if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
-    expect(data.wikiQuest.leadsTo.map((name) => data.slugs[name])).toEqual(["decapitate-the-hydra", "in-and-out-untar-control"]);
-    expect(data.wikiQuest.leadsTo).toEqual(["Decapitate the Hydra", "In and Out (UNTAR Control)"]);
+    expect(data.wikiQuest.leadsTo.map((name) => data.slugs[name])).toEqual(["decapitate-the-hydra", "in-and-out-2026"]);
+    expect(data.wikiQuest.leadsTo).toEqual(["Decapitate the Hydra", "In and Out (2026)"]);
   });
 
   it("narrows by text, trader and map, and hides under filters the wiki can't answer", async () => {
@@ -221,7 +235,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
     expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
-    expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (UNTAR Control)"]);
+    expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (2026)"]);
     expect(names({ kappa: true })).toEqual([]);
     expect(names({ states: ["available"] })).toEqual([]);
   });
@@ -248,14 +262,17 @@ describe("wiki quests beside tarkov.dev's", () => {
 
     const data = await loadQuestPage("regular", "decapitate-the-hydra");
     if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+    // The parts the wiki hasn't written yet, whatever its page says by now.
+    const unwritten = wikiQuestFrom(wikiPage([["Rewards", 2, "- ??? Euros\n- ???,??? Roubles"]]), "2026-12-31T00:00:00Z");
     const html = renderToStaticMarkup(
       <GameModeProvider>
-        <WikiQuestPage data={data} />
+        <WikiQuestPage data={{ ...data, wikiQuest: { ...data.wikiQuest, rewards: unwritten.rewards }, guide: [] }} />
       </GameModeProvider>
     );
     expect(html).toMatch(/<h1[^>]*>.*Decapitate the Hydra/s);
     expect(html).toContain("Only in Seasonal");
-    expect(html).toContain("Euros (amount not known yet)");
+    expect(html).toContain(">Euros (amount not known yet)");
+    expect(html).toContain(">Roubles (amount not known yet)");
     expect(html).toContain("the wiki has no guide for this quest");
     expect(html).toContain('href="https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra"');
     expect(html).not.toMatch(/TBA|\?\?\?/);
@@ -366,7 +383,7 @@ describe("the Winter Drops 2027 quests beside tarkov.dev's older Shortage", () =
   });
 });
 
-const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
 
 /** tarkov.dev with these quests, each with its trader and linked by its name, in Seasonal but not in the other modes. */
 function publishInSeasonal(published: string[][]) {
@@ -520,6 +537,77 @@ describe("No One Walks Away from This Business, which tarkov.dev has for Seasona
       }
       // Both have the same address, so there is nothing to redirect.
       expect("wikiQuest" in (await loadQuestPage(mode, slug))).toBe(!published);
+    }
+  });
+});
+
+describe("In and Out (2026), which the wiki has renamed twice", () => {
+  const name = "In and Out (2026)";
+  const slug = "in-and-out-2026";
+  const FORMER = ["UNTAR Control: In and Out", "In and Out (UNTAR Control)"];
+  const MODES = ["regular", "pve", "pvp-season"] as const;
+
+  it("redirects both earlier addresses in every mode", async () => {
+    setupMcp(createQuestFixtures());
+    for (const mode of MODES) {
+      for (const old of ["untar-control-in-and-out", "in-and-out-untar-control"]) {
+        await expect(loadQuestPage(mode, old), old).rejects.toMatchObject({ options: { href: `/quests/${slug}` } });
+      }
+    }
+  });
+
+  it("is found by its old names, slugs and links, as by the new ones", async () => {
+    setupMcp(createQuestFixtures());
+    const { call } = await agent();
+    for (const mode of MODES) {
+      for (const title of [name, ...FORMER]) {
+        for (const quest of [title, slugOf(title), wikiUrl(title.replaceAll(" ", "_"))]) {
+          expect(await call("get_quest", { quest, gameMode: mode }), quest).toMatchObject({ id: null, name, trader: "Peacekeeper", gameModes: ["pvp-season"], requires: [{ name: "Rerouting..." }] });
+        }
+        const listed = await call<{ wikiQuests?: unknown[] }>("list_quests", { gameMode: mode, query: title });
+        expect(listed.wikiQuests ?? [], title).toMatchObject(mode === "pvp-season" ? [{ name, url: expect.stringMatching(`/quests/${slug}$`) }] : []);
+      }
+    }
+    expect(isQuestList(await getQuestList("pvp-season"))).toBe(true);
+  });
+
+  it("isn't the wiki's historical 2024 quest, which Prapor gave", async () => {
+    const older = "In and Out (2024)";
+    expect(await findWikiPage(older)).toBeNull();
+    expect(await findLeftOutPage(older)).toEqual({ title: older, kind: "historical" });
+    const quest = (await readWikiQuests()).find((entry) => entry.name === name)!;
+    for (const link of ["In_and_Out", "In_and_Out_(2024)"]) {
+      expect(isSameQuest(quest, { name: "In and Out", trader: "Prapor", wikiLink: wikiUrl(link) }), link).toBe(false);
+    }
+    expect(isSameQuest(quest, { name: "In and Out", trader: "Peacekeeper", wikiLink: wikiUrl("In_and_Out_(2024)") })).toBe(false);
+    expect(isSameQuest(quest, { name: "In and Out", trader: "Peacekeeper", wikiLink: wikiUrl("In_and_Out") })).toBe(true);
+  });
+
+  it("gives way to tarkov.dev's, also when asked by an old name", async () => {
+    publishInSeasonal([["In and Out", "Peacekeeper"]]);
+    expect((await getQuestList("pvp-season")).wikiQuests!.map((quest) => quest.name)).not.toContain(name);
+    await expect(loadQuestPage("pvp-season", slug)).rejects.toMatchObject({ options: { href: "/quests/in-and-out" } });
+    const { call } = await agent();
+    for (const quest of [name, ...FORMER]) expect(await call("get_quest", { quest, gameMode: "pvp-season" }), quest).toMatchObject({ id: "in-and-out" });
+  });
+});
+
+describe("the Season 2 quests after Decapitate the Hydra", () => {
+  it.each([
+    ["Full Disclosure", "Decapitate the Hydra", null],
+    ["Vanguard", "Full Disclosure", ["Customs", "Interchange", "Shoreline", "Streets of Tarkov"]],
+    ["Radio Silence", "Vanguard", ["Customs", "Interchange", "Streets of Tarkov"]],
+  ])("shows %s once, for Seasonal only, linked with %s", async (name, before, maps) => {
+    setupMcp(createQuestFixtures());
+    const { call } = await agent();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const once = mode === "pvp-season" ? 1 : 0;
+      const listed = (await getQuestList(mode)).wikiQuests!.filter((quest) => quest.name === name);
+      expect(listed).toHaveLength(once);
+      if (maps) for (const quest of listed) expect(quest.maps.toSorted()).toEqual(maps);
+      expect((await call<{ wikiQuests?: unknown[] }>("list_quests", { gameMode: mode, query: name })).wikiQuests ?? []).toHaveLength(once);
+      expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({ id: null, name, trader: "Peacekeeper", gameModes: ["pvp-season"], requires: [{ name: before }] });
+      expect(await call("get_quest", { quest: before, gameMode: mode })).toMatchObject({ unlocks: [{ name }] });
     }
   });
 });

@@ -1,8 +1,8 @@
 {
   "title": "Your Car Needs a Service",
   "url": "https://escapefromtarkov.fandom.com/wiki/Your_Car_Needs_a_Service",
-  "revisionId": 367724,
-  "lastEdited": "2026-11-09T00:29:46Z",
+  "revisionId": 374739,
+  "lastEdited": "2026-12-30T23:45:14Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n- 2× Military flash drive\n- Unlocks purchase of M67 hand grenade at Peacekeeper LL3\n\"This information would be good leverage in the negotiations. It turns out that someone with the nickname Kaban was operating there during the attack. A sincere thank you from the Blue Helmets!\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n- 2× Military flash drive\n- Unlocks purchase of M67 hand grenade at Peacekeeper LL3\n\"This information would be good leverage in the negotiations. It turns out that someone with the nickname Kaban was operating there during the attack. A sincere thank you from the Blue Helmets!\""
     },
     {
       "heading": "Initial Equipment",

@@ -1,0 +1,25 @@
+{
+  "title": "A.P.'s order",
+  "url": "https://escapefromtarkov.fandom.com/wiki/A.P.'s_order",
+  "revisionId": 374881,
+  "lastEdited": "2026-12-31T12:07:26Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.090 kg",
+    "grid": "1x1",
+    "node": "6a55f339fe4be93a04090acc",
+    "ID": "item_info_note_end_of_line_AP_errand"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Invitation"
+    }
+  ]
+}

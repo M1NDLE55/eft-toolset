@@ -1,7 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 import { getPublishedQuest } from "@/app/lib/api/tarkov-server";
 import { readForRender } from "@/app/lib/api/server-render";
-import { knownText, readWikiQuests, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
+import { knownText, readWikiQuests, wasCalled, wikiQuestMode } from "@/app/lib/quests/wiki-quests";
 import type { WikiPageSection } from "@/app/lib/wiki/page-sections";
 import { readQuestWiki } from "@/app/lib/wiki/quest-wiki";
 import type { GameMode } from "@/components/game-mode/mode";
@@ -26,7 +26,7 @@ export async function loadWikiQuestPage(gameMode: GameMode, slug: string): Promi
   const quests = await readWikiQuests();
   const quest = quests.find((entry) => entry.slug === slug);
   if (!quest) {
-    const renamed = quests.find((entry) => entry.formerSlug === slug);
+    const renamed = quests.find((entry) => wasCalled(entry, slug));
     if (renamed) throw redirect({ href: `/quests/${renamed.slug}`, statusCode: 307 });
     return null;
   }

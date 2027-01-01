@@ -1,13 +1,15 @@
 {
   "title": "Rerouting...",
   "url": "https://escapefromtarkov.fandom.com/wiki/Rerouting...",
-  "revisionId": 374157,
-  "lastEdited": "2026-12-29T22:27:24Z",
+  "revisionId": 374814,
+  "lastEdited": "2026-12-31T00:55:24Z",
   "kind": "quest",
   "categories": [
     "Quests"
   ],
-  "redirects": [],
+  "redirects": [
+    "Rerouting"
+  ],
   "infobox": {
     "given by": "Peacekeeper",
     "location": "Woods",

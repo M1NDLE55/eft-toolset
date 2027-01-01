@@ -1,0 +1,19 @@
+{
+  "title": "NODE-3 facility server",
+  "url": "https://escapefromtarkov.fandom.com/wiki/NODE-3_facility_server",
+  "revisionId": 374901,
+  "lastEdited": "2026-12-31T12:47:07Z",
+  "kind": "item",
+  "categories": [
+    "Electronics"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Electronics",
+    "weight": "12.2 kg",
+    "grid": "4x4",
+    "node": "6b1033978c74d72161075212",
+    "ID": "item_barter_electr_server_endofline"
+  },
+  "sections": []
+}

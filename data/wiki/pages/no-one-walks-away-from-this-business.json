@@ -1,8 +1,8 @@
 {
   "title": "No One Walks Away from This Business",
   "url": "https://escapefromtarkov.fandom.com/wiki/No_One_Walks_Away_from_This_Business",
-  "revisionId": 374127,
-  "lastEdited": "2026-12-29T20:32:03Z",
+  "revisionId": 374659,
+  "lastEdited": "2026-12-30T17:59:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -28,7 +28,7 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Mark the Trailer Park extract with an MS2000 Marker on Customs\n- Mark the Road to Customs extract with an MS2000 Marker on Shoreline\n- Locate and obtain Ragman's case marked by the GPS\n- Hand over the case\n- Eliminate 10 Scavs at the cottage village on Shoreline"
+      "text": "- Mark the Trailer Park extract with an MS2000 Marker on Customs\n- Mark the Road to Customs extract with an MS2000 Marker on Shoreline\n- Locate and obtain Ragman's case marked by the GPS\n- Hand over the case\n- Eliminate 10 Scavs on Shoreline"
     },
     {
       "heading": "Rewards",
@@ -53,7 +53,7 @@
     {
       "heading": "Shoreline objectives",
       "level": 3,
-      "text": "Mark the \"UN Checkpoint\" extraction with a an MS2000 Marker.\n\nPick up the Case with Ragman's goods from the locked cottage. A Cottage back door key is required to enter it.\n\nKill 10 Scavs in the specified area."
+      "text": "Mark the \"UN Checkpoint\" extraction with a an MS2000 Marker.\n\nPick up the Case with Ragman's goods from the locked cottage. A Cottage back door key is required to enter it."
     }
   ],
   "images": [

@@ -1,8 +1,8 @@
 {
   "title": "Beyond the Red Meat",
   "url": "https://escapefromtarkov.fandom.com/wiki/Beyond_the_Red_Meat",
-  "revisionId": 367411,
-  "lastEdited": "2026-11-03T13:15:31Z",
+  "revisionId": 374794,
+  "lastEdited": "2026-12-31T00:34:03Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Skier Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n\"A journal, huh? That's fine, I guess.\""
+      "text": "- +10,000 EXP\n- Skier Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n\"A journal, huh? That's fine, I guess.\""
     },
     {
       "heading": "Guide",
