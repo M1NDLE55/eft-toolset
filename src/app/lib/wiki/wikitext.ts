@@ -284,7 +284,8 @@ function tableRows(lines: string[]) {
   const cleaned = rows.map((entry) => entry.cells.map(cellText));
   const iconOnly = rows.map((entry) => entry.cells.map((cell) => ICON_ONLY.test(stripTags(cell))));
   const width = Math.max(0, ...cleaned.map((cells) => cells.length));
-  const bodyIndexes = rows.flatMap((entry, index) => (entry.header ? [] : [index]));
+  // A note across the whole table, as one cell, says nothing about which columns hold anything.
+  const bodyIndexes = rows.flatMap((entry, index) => (entry.header || (entry.cells.length === 1 && width > 1) ? [] : [index]));
   const body = bodyIndexes.length > 0 ? bodyIndexes : rows.map((_, index) => index);
   const repeatsNeighbour = (row: number, column: number) =>
     iconOnly[row][column] &&
