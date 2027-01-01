@@ -19,7 +19,7 @@ export const GUN_BUILDER_DESCRIPTION =
 
 export const MAPS_TITLE = "Tarkov Interactive Maps: Extracts, Spawns, Keys & Loot";
 export const MAPS_DESCRIPTION =
-  "Interactive maps of every Escape from Tarkov location with extracts, transits, spawns, bosses, keys and loot. Draw routes, arrows and notes right on the map, save them as sketches and share them with a link.";
+  "Interactive Escape from Tarkov maps with extracts, transits, spawns, bosses, keys and loot. Draw routes, arrows and notes right on the map, save them as sketches and share them with a link.";
 
 // "Raid planner" and "quest planner" are what people search for; Raid Briefing is the tool's name on the page.
 export const BRIEFING_TITLE = "Tarkov Raid Planner: Your Quests by Map, Keys & Items";
