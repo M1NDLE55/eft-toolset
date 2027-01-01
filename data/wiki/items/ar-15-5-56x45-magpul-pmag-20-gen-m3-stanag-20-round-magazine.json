@@ -1,8 +1,8 @@
 {
   "title": "AR-15 5.56x45 Magpul PMAG 20 GEN M3 STANAG 20-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_5.56x45_Magpul_PMAG_20_GEN_M3_STANAG_20-round_magazine",
-  "revisionId": 337329,
-  "lastEdited": "2026-03-05T21:18:10Z",
+  "revisionId": 375004,
+  "lastEdited": "2026-12-31T18:02:52Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.125 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL1",
+    "trader": "Mechanic LL1",
     "ergonomics": "+3",
     "checkaccuracy": "No",
     "checkmodifier": "-25",

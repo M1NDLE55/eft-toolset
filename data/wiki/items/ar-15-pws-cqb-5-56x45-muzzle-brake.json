@@ -1,8 +1,8 @@
 {
   "title": "AR-15 PWS CQB 5.56x45 muzzle brake",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_PWS_CQB_5.56x45_muzzle_brake",
-  "revisionId": 337423,
-  "lastEdited": "2026-03-05T22:45:41Z",
+  "revisionId": 375118,
+  "lastEdited": "2026-12-31T19:05:06Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,8 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.2 kg",
     "grid": "1x1",
-    "price": "₽8,300",
-    "trader": "Skier LL3, Peacekeeper LL4",
+    "trader": "Skier LL3",
     "ergonomics": "-4.5",
     "velocity": "+0",
     "accuracy": "+0",

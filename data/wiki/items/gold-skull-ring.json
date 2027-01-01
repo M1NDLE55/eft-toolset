@@ -1,8 +1,8 @@
 {
   "title": "Gold skull ring",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gold_skull_ring",
-  "revisionId": 373829,
-  "lastEdited": "2026-12-29T15:40:27Z",
+  "revisionId": 374936,
+  "lastEdited": "2026-12-31T16:04:36Z",
   "kind": "item",
   "categories": [
     "Valuables"
@@ -25,6 +25,11 @@
       "heading": "Quest rewards",
       "level": 2,
       "text": "- 1 can be obtained as a quest reward from The Invisible Hand"
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "- Easter eggs and References: This is a reference to the content creator BreakinSkullz."
     }
   ]
 }

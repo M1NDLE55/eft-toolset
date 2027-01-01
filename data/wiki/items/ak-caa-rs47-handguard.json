@@ -1,8 +1,8 @@
 {
   "title": "AK CAA RS47 handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_CAA_RS47_handguard",
-  "revisionId": 340611,
-  "lastEdited": "2026-04-21T08:58:14Z",
+  "revisionId": 375050,
+  "lastEdited": "2026-12-31T18:14:28Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.22 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+14",
     "recoil": "+0",
     "Heat": "+3.2",

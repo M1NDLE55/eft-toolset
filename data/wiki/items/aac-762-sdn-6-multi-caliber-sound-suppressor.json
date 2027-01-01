@@ -1,8 +1,8 @@
 {
   "title": "AAC 762-SDN-6 multi-caliber sound suppressor",
   "url": "https://escapefromtarkov.fandom.com/wiki/AAC_762-SDN-6_multi-caliber_sound_suppressor",
-  "revisionId": 340767,
-  "lastEdited": "2026-04-22T07:24:07Z",
+  "revisionId": 375096,
+  "lastEdited": "2026-12-31T19:01:15Z",
   "kind": "weapon",
   "categories": [
     "Suppressors"
@@ -12,7 +12,7 @@
     "type": "Suppressor",
     "weight": "0.567 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL4, Ref LL4",
+    "trader": "Mechanic LL4, Ref LL4",
     "ergonomics": "-24",
     "velocity": "+0.8",
     "recoil": "-5",

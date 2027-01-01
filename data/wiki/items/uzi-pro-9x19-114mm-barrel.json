@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO 9x19 114mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_9x19_114mm_barrel",
-  "revisionId": 343212,
-  "lastEdited": "2026-05-03T21:20:05Z",
+  "revisionId": 375045,
+  "lastEdited": "2026-12-31T18:14:10Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.131 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL2",
+    "trader": "Skier LL2",
     "ergonomics": "-1",
     "velocity": "-3",
     "MOA": "7.73",

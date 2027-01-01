@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - Trails",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_Trails",
-  "revisionId": 374864,
-  "lastEdited": "2026-12-31T11:36:15Z",
+  "revisionId": 375276,
+  "lastEdited": "2026-12-31T21:58:54Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Note about a mark | 1 | Required | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n| Note about the blind ones | 1 | Required | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n| Note about a path in the night | 1 | Required | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\nIn this quest you have to pick up and read 3 notes from Povodyr on Lighthouse, Woods and Customs."
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Note about a mark | 1 | Required | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n| Note about the blind ones | 1 | Required | Yes |\n| Note about a path in the night | 1 | Required | Yes |\nIn this quest you have to pick up and read 3 notes from Povodyr on Lighthouse, Woods and Customs."
     },
     {
       "heading": "Lighthouse to Shoreline transit",

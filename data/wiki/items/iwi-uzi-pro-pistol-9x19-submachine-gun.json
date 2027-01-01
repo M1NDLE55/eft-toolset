@@ -1,8 +1,8 @@
 {
   "title": "IWI UZI PRO Pistol 9x19 submachine gun",
   "url": "https://escapefromtarkov.fandom.com/wiki/IWI_UZI_PRO_Pistol_9x19_submachine_gun",
-  "revisionId": 340939,
-  "lastEdited": "2026-04-22T22:00:01Z",
+  "revisionId": 375048,
+  "lastEdited": "2026-12-31T18:14:19Z",
   "kind": "weapon",
   "categories": [
     "Submachine guns",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "1.66 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL2",
+    "trader": "Skier LL2",
     "fire modes": "Single, Full Auto",
     "sightrange": "100",
     "ergonomics": "80",

@@ -1,8 +1,8 @@
 {
   "title": "M700 Magpul Pro 700 folding stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/M700_Magpul_Pro_700_folding_stock",
-  "revisionId": 293315,
-  "lastEdited": "2024-09-30T04:51:49Z",
+  "revisionId": 375151,
+  "lastEdited": "2026-12-31T19:15:35Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.4 kg",
     "grid": "2x1",
-    "trader": "Skier LL3",
+    "trader": "Mechanic LL3",
     "ergonomics": "+20",
     "recoil": "-18",
     "loot xp": "10",

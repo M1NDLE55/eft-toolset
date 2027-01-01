@@ -1,8 +1,8 @@
 {
   "title": "AK 7.62x39 Molot Arms 75-round drum magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_7.62x39_Molot_Arms_75-round_drum_magazine",
-  "revisionId": 357645,
-  "lastEdited": "2026-09-04T22:19:46Z",
+  "revisionId": 375133,
+  "lastEdited": "2026-12-31T19:09:54Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.9 kg",
     "grid": "2x2",
-    "trader": "Prapor LL3 after completing his task Getting Some Air",
+    "trader": "Skier LL3 after completing Prapor's task Getting Some Air",
     "ergonomics": "-10",
     "checkaccuracy": "No",
     "checkmodifier": "+20",

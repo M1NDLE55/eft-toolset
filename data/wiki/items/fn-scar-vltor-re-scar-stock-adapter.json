@@ -1,8 +1,8 @@
 {
   "title": "FN SCAR Vltor RE-SCAR Stock Adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/FN_SCAR_Vltor_RE-SCAR_Stock_Adapter",
-  "revisionId": 340387,
-  "lastEdited": "2026-04-20T14:44:21Z",
+  "revisionId": 375095,
+  "lastEdited": "2026-12-31T18:59:41Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.29 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL4: Black, Patriot Brown",
+    "trader": "Mechanic LL4: Black, Patriot Brown",
     "ergonomics": "-2",
     "recoil": "-0.5",
     "Dura Burn": "-2",

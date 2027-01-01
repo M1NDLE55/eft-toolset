@@ -1,8 +1,8 @@
 {
   "title": "PK Hexagon DTKP 7.62x54 sound suppressor",
   "url": "https://escapefromtarkov.fandom.com/wiki/PK_Hexagon_DTKP_7.62x54_sound_suppressor",
-  "revisionId": 357280,
-  "lastEdited": "2026-09-01T10:27:20Z",
+  "revisionId": 375134,
+  "lastEdited": "2026-12-31T19:10:21Z",
   "kind": "weapon",
   "categories": [
     "Suppressors"
@@ -12,7 +12,7 @@
     "type": "Suppressor",
     "weight": "0.99 kg",
     "grid": "2x1",
-    "trader": "Prapor LL4",
+    "trader": "Skier LL4",
     "ergonomics": "-19",
     "velocity": "+1.1",
     "accuracy": "+1",

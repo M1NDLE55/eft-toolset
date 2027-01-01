@@ -1,8 +1,8 @@
 {
   "title": "AR-10 Desert Tech 7.62x51 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-10_Desert_Tech_7.62x51_flash_hider",
-  "revisionId": 358332,
-  "lastEdited": "2026-09-09T20:13:18Z",
+  "revisionId": 375085,
+  "lastEdited": "2026-12-31T18:28:26Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.2 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Skier LL3",
     "ergonomics": "-2",
     "accuracy": "+1",
     "recoil": "-7",

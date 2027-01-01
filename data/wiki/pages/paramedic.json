@@ -1,8 +1,8 @@
 {
   "title": "Paramedic",
   "url": "https://escapefromtarkov.fandom.com/wiki/Paramedic",
-  "revisionId": 365685,
-  "lastEdited": "2026-10-27T23:54:53Z",
+  "revisionId": 375440,
+  "lastEdited": "2027-01-01T13:14:37Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -38,7 +38,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Paramedic's GPhone X | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n\nIn this quest you have to find the ambulance paramedic's smartphone on Streets of Tarkov and extract with it through the \"Primorsky Ave Taxi V-Ex\" extraction while it is in your in-raid quest inventory. The taxi extraction with the phone does not need to be done in the same raid that you found the phone. The phone can be located at one of eight ambulances across the location."
+      "text": "| The \"extract\" objective cannot currently be completed in the Seasonal game mode. |\n| Item name | Amount | Requirement | Find in raid | Notes |\n| Paramedic's GPhone X | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\n\nIn this quest you have to find the ambulance paramedic's smartphone on Streets of Tarkov and extract with it through the \"Primorsky Ave Taxi V-Ex\" extraction while it is in your in-raid quest inventory. The taxi extraction with the phone does not need to be done in the same raid that you found the phone. The phone can be located at one of eight ambulances across the location."
     },
     {
       "heading": "First spawn",

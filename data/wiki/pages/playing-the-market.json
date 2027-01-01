@@ -1,8 +1,8 @@
 {
   "title": "Playing the Market",
   "url": "https://escapefromtarkov.fandom.com/wiki/Playing_the_Market",
-  "revisionId": 368040,
-  "lastEdited": "2026-11-14T22:31:07Z",
+  "revisionId": 374977,
+  "lastEdited": "2026-12-31T17:42:05Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -11,8 +11,8 @@
   "infobox": {
     "given by": "Mechanic",
     "location": "Factory",
-    "LL requirement": "2",
-    "LL quests": "5"
+    "LL requirement": "1",
+    "LL quests": "3"
   },
   "sections": [
     {
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Mechanic Rep +0.25\n- 165,000 Roubles\n  - 173,250 Roubles with Intelligence Center Level 1\n  - 189,750 Roubles with Intelligence Center Level 2\n- 2× Metal spare parts\n- Unlocks purchase of Ammunition case at Mechanic LL2\n\"You're quicker than I expected. Nicely done. I'm almost finished with the cooling system on my end.\""
+      "text": "- +3,000 EXP\n- Mechanic Rep +0.1\n- 80,000 Roubles\n  - 84,000 Roubles with Intelligence Center Level 1\n  - 92,000 Roubles with Intelligence Center Level 2\n- 2× Bundle of wires\n- Unlocks barter for Ammunition case at Mechanic LL1\n\"You're quicker than I expected. Nicely done. I'm almost finished with the cooling system on my end.\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "Povodyr",
   "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr",
-  "revisionId": 374843,
-  "lastEdited": "2026-12-31T04:30:00Z",
+  "revisionId": 375484,
+  "lastEdited": "2027-01-01T18:36:56Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -27,7 +27,7 @@
     {
       "heading": "Notes",
       "level": 2,
-      "text": "- Povodyr and his followers have different health values than PMCs and Scavs.\n\nPovodyr:\n| Stats |\n| Head: 120; Thorax: 225; Stomach: 165; Arms: 120 each; Legs: 120 each; Total: 990 |\n\nFollower:\n| Stats |\n| Head: 45; Thorax: 130; Stomach: 110; Arms: 90 each; Legs: 100 each; Total: 665 |\n\n- Instead of the typical 4 single slot pockets, Povodyr has 5 triple slot pockets, bringing their total space to 15 slots.\n- Instead of the typical 4 single slot pockets, Povodyr's followers have 5 double slots pockets, bringing their total space to 10 slots."
+      "text": "- Povodyr's footsteps make absolutely no noise.\n- Povodyr and his followers have different health values than PMCs and Scavs.\n\nPovodyr:\n| Stats |\n| Head: 120; Thorax: 225; Stomach: 165; Arms: 120 each; Legs: 120 each; Total: 990 |\n\nFollower:\n| Stats |\n| Head: 45; Thorax: 130; Stomach: 110; Arms: 90 each; Legs: 100 each; Total: 665 |\n\n- Instead of the typical 4 single slot pockets, he has 5 triple slot pockets, bringing their total space to 15 slots.\n- Instead of the typical 4 single slot pockets, his followers have 5 double slots pockets, bringing their total space to 10 slots."
     },
     {
       "heading": "Quests",
@@ -37,12 +37,12 @@
     {
       "heading": "Location",
       "level": 2,
-      "text": "Povodyr can be found in the upper levels of the bunker on the End of the Line location."
+      "text": "Povodyr can be found on the End of the Line location. He and his guards spawn on the top floor."
     },
     {
       "heading": "Behavior",
       "level": 2,
-      "text": "The followers fight cautiously from cover, while Povodyr himself moves stealthily through the living quarters."
+      "text": "Povodyr creates phantoms of himself, and he as well as his guards can teleport."
     },
     {
       "heading": "Followers",
@@ -57,7 +57,7 @@
     {
       "heading": "Equipment",
       "level": 2,
-      "text": "Note that the primary weapons and helmets can have numerous mod variations and those shown below are examples. Povodyr can spawn with two primary weapons.\n\nWeapons:\n| Weapon | Ammunition | Mods |\n| B&T MP9-N 9x19 submachine gun | 9x19mm PBP gzh | Zenit Klesch-2P flashlight with laser; MP9-N A3 Industries angled foregrip; MP9 Haga Defense 1913 stock adapter with MPX/MCX PMM ULSS stock; Aimpoint CompM5 reflex sight |\n| Benelli M3 Super 90 12ga dual-mode shotgun | 12/70 AP-20 armor-piercing slug | Benelli M3 Toni System TST polymer stock; Benelli M3 Toni System M-LOK handguard; Toni System Tactical Barrel Clamp with SureFire M600 Ultra Scout Light; Hexagon 12K 12ga sound suppressor; EOTech EXPS3-0 holographic sight (Tan) |\n| Killer's knife |\n| VOG-25 Khattabka improvised hand grenade |\n\nFace cover:\n| Name |\n| Povodyr's half-mask |\n\nChest rigs:\n| Chest rig | Armor Class |\n| WARTECH TV-110 plate carrier (Black) | 5 |\n\nItems:\n| Item |\n| CALOK-B hemostatic applicator |\n| SJ12 TGLabs combat stimulant injector |\n| AHF1-M stimulant injector |\n| eTG-change regenerative stimulant injector |\n| Tunnel map |\n| Povodyr's key |\n| Blank RFID keycard |"
+      "text": "Note that the primary weapons and helmets can have numerous mod variations and those shown below are examples. Povodyr can spawn with two primary weapons.\n\nWeapons:\n| Weapon | Ammunition | Mods |\n| B&T MP9-N 9x19 submachine gun | 9x19mm PBP gzh | Zenit Klesch-2P flashlight with laser; MP9-N A3 Industries angled foregrip; MP9 Haga Defense 1913 stock adapter with MPX/MCX PMM ULSS stock; Aimpoint CompM5 reflex sight |\n| Benelli M3 Super 90 12ga dual-mode shotgun | 12/70 AP-20 armor-piercing slug | Benelli M3 Toni System TST polymer stock; Benelli M3 Toni System M-LOK handguard; Toni System Tactical Barrel Clamp with SureFire M600 Ultra Scout Light; Hexagon 12K 12ga sound suppressor; EOTech EXPS3-0 holographic sight (Tan) |\n| Killer's knife |\n| VOG-25 Khattabka improvised hand grenade |\n\nFace cover:\n| Name |\n| Povodyr's half-mask |\n\nChest rigs:\n| Chest rig | Armor Class |\n| WARTECH TV-110 plate carrier (Black) | 5 |\n\nItems:\n| Item |\n| CALOK-B hemostatic applicator |\n| SJ12 TGLabs combat stimulant injector |\n| AHF1-M stimulant injector |\n| eTG-change regenerative stimulant injector |\n| Tunnel map |\n| Povodyr's key |\n| Povodyr's map |\n| Blank RFID keycard |"
     },
     {
       "heading": "Follower Equipment",

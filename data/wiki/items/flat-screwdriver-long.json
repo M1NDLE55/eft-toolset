@@ -1,8 +1,8 @@
 {
   "title": "Flat screwdriver (Long)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Flat_screwdriver_(Long)",
-  "revisionId": 351192,
-  "lastEdited": "2026-08-05T18:58:52Z",
+  "revisionId": 375355,
+  "lastEdited": "2027-01-01T01:45:10Z",
   "kind": "item",
   "categories": [
     "Tools"
@@ -12,8 +12,6 @@
     "type": "Tool",
     "weight": "0.35 kg",
     "grid": "1x2",
-    "loot xp": "10",
-    "exam xp": "2",
     "node": "5d4042a986f7743185265463",
     "ID": "item_barter_tools_screwdriver_flat_long"
   },

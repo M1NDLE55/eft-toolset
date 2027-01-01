@@ -233,9 +233,9 @@ describe("wiki quests beside tarkov.dev's", () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
-    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance"]);
+    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
-    expect(names({ map: "reserve", trader: "Peacekeeper" })).toEqual(["In and Out (2026)"]);
+    expect(names({ map: "reserve", trader: "Skier" })).toEqual(["In and Out (2026)"]);
     expect(names({ kappa: true })).toEqual([]);
     expect(names({ states: ["available"] })).toEqual([]);
   });
@@ -517,6 +517,50 @@ describe("the End of the Line quests after Invitation", () => {
   });
 });
 
+describe("the Strategic Reserve quests after Reconnaissance", () => {
+  const RECONNAISSANCE = "Strategic Reserve - Reconnaissance";
+  const BUNKER = "Strategic Reserve - Bunker";
+  const PERIMETER = "Strategic Reserve - Securing the Perimeter";
+  // The wiki names it, but has no page for it yet.
+  const COMMS_CHECK = "Strategic Reserve - Comms Check";
+  const REPORT = "RSC-1 garrison report";
+
+  it.each([
+    [BUNKER, RECONNAISSANCE, PERIMETER, "Inspect the RUAF checkpoint on End of the Line"],
+    [PERIMETER, BUNKER, COMMS_CHECK, "Eliminate 10 PMC operatives on End of the Line"],
+  ])("shows %s once in every mode, between the quests the wiki names", async (name, before, after, objective) => {
+    setupMcp(createQuestFixtures());
+    const { call } = await agent();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const listed = (await getQuestList(mode)).wikiQuests!.map((quest) => quest.name);
+      expect(listed.filter((entry) => entry === name)).toHaveLength(1);
+      expect(listed.indexOf(name)).toBe(listed.indexOf(before) + 1);
+      expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({
+        id: null, trader: "Prapor", maps: ["End of the Line"], gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: before }], unlocks: [{ name: after }], neededItems: [],
+      });
+      expect(await call("get_quest", { quest: before, gameMode: mode })).toMatchObject({ unlocks: [{ name }] });
+
+      const data = await loadQuestPage(mode, slugOf(name));
+      if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+      const html = renderToStaticMarkup(
+        <GameModeProvider>
+          <WikiQuestPage data={data} />
+        </GameModeProvider>
+      );
+      expect(html).toContain(objective);
+      const links = [...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1]);
+      expect(links).toEqual([before, after].filter((entry) => entry !== COMMS_CHECK).map(slugOf));
+      expect(html).toContain(`>${after}<`);
+      // The wiki's completion text for Securing the Perimeter is still to be written, and the report has no page to link.
+      expect(html).not.toMatch(/TBD|TBA/);
+      expect(html.includes(REPORT)).toBe(name === BUNKER);
+      expect(html).not.toMatch(/href="[^"]*(RSC|garrison|comms)/i);
+    }
+    expect(await findWikiPage(COMMS_CHECK)).toBeNull();
+    expect(await findWikiPage(REPORT)).toBeNull();
+  });
+});
+
 describe("No One Walks Away from This Business, which tarkov.dev has for Seasonal only", () => {
   const name = "No One Walks Away from This Business";
   const slug = slugOf(name);
@@ -562,7 +606,7 @@ describe("In and Out (2026), which the wiki has renamed twice", () => {
     for (const mode of MODES) {
       for (const title of [name, ...FORMER]) {
         for (const quest of [title, slugOf(title), wikiUrl(title.replaceAll(" ", "_"))]) {
-          expect(await call("get_quest", { quest, gameMode: mode }), quest).toMatchObject({ id: null, name, trader: "Peacekeeper", gameModes: ["pvp-season"], requires: [{ name: "Rerouting..." }] });
+          expect(await call("get_quest", { quest, gameMode: mode }), quest).toMatchObject({ id: null, name, trader: "Skier", gameModes: ["pvp-season"], requires: [{ name: "Rerouting..." }] });
         }
         const listed = await call<{ wikiQuests?: unknown[] }>("list_quests", { gameMode: mode, query: title });
         expect(listed.wikiQuests ?? [], title).toMatchObject(mode === "pvp-season" ? [{ name, url: expect.stringMatching(`/quests/${slug}$`) }] : []);
@@ -579,12 +623,12 @@ describe("In and Out (2026), which the wiki has renamed twice", () => {
     for (const link of ["In_and_Out", "In_and_Out_(2024)"]) {
       expect(isSameQuest(quest, { name: "In and Out", trader: "Prapor", wikiLink: wikiUrl(link) }), link).toBe(false);
     }
-    expect(isSameQuest(quest, { name: "In and Out", trader: "Peacekeeper", wikiLink: wikiUrl("In_and_Out_(2024)") })).toBe(false);
-    expect(isSameQuest(quest, { name: "In and Out", trader: "Peacekeeper", wikiLink: wikiUrl("In_and_Out") })).toBe(true);
+    expect(isSameQuest(quest, { name: "In and Out", trader: "Skier", wikiLink: wikiUrl("In_and_Out_(2024)") })).toBe(false);
+    expect(isSameQuest(quest, { name: "In and Out", trader: "Skier", wikiLink: wikiUrl("In_and_Out") })).toBe(true);
   });
 
   it("gives way to tarkov.dev's, also when asked by an old name", async () => {
-    publishInSeasonal([["In and Out", "Peacekeeper"]]);
+    publishInSeasonal([["In and Out", "Skier"]]);
     expect((await getQuestList("pvp-season")).wikiQuests!.map((quest) => quest.name)).not.toContain(name);
     await expect(loadQuestPage("pvp-season", slug)).rejects.toMatchObject({ options: { href: "/quests/in-and-out" } });
     const { call } = await agent();

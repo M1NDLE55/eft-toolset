@@ -1,0 +1,44 @@
+{
+  "title": "Strategic Reserve - Securing the Perimeter",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Strategic_Reserve_-_Securing_the_Perimeter",
+  "revisionId": 375536,
+  "lastEdited": "2027-01-01T21:00:53Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "Strategic Reserve - Bunker",
+    "leads to": "Strategic Reserve - Comms Check"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Strategic Reserve - Securing the Perimeter is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Wanna serve the Motherland? Hey come on, where are you going? Hold on! It's honest work, and there's payment. Too many people already know about that bunker with the reactor. So your former merc buddies are rushing in to loot our Soviet heritage. Yes, you can't get to the reactor, but that's only for now! And there's bound to be plenty of useful or dangerous cargo left at the railway station, which I don't want lying around on the surface or falling into the wrong hands. The bunker was sealed for a reason, and all this activity from those mercenaries inside creates nothing but risks. So we need to thin out the number of your uninvited guests in there. Is that clear?\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 10 PMC operatives on End of the Line"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 1× RPK-16 5.45x39 light machine gun\n- 2× RPK-16 5.45x39 95-round drum magazine\n- 2× 5.45x39mm PS gs ammo pack (120 pcs)\n\"TBD\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to kill 10 PMCs operative inside End of the Line"
+    }
+  ]
+}

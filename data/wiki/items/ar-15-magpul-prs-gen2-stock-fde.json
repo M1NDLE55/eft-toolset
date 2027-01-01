@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Magpul PRS GEN2 stock (FDE)",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Magpul_PRS_GEN2_stock_(FDE)",
-  "revisionId": 344156,
-  "lastEdited": "2026-05-22T09:05:44Z",
+  "revisionId": 375109,
+  "lastEdited": "2026-12-31T19:01:55Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.79 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "+3",
     "accuracy": "+5",
     "recoil": "-23.5",

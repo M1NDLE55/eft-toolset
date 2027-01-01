@@ -1,8 +1,8 @@
 {
   "title": "End of the Line",
   "url": "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
-  "revisionId": 373608,
-  "lastEdited": "2026-12-28T20:58:44Z",
+  "revisionId": 375501,
+  "lastEdited": "2027-01-01T20:40:50Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -15,7 +15,7 @@
     "next": "Woods",
     "enemies": "Povodyr",
     "players": "4-8",
-    "duration": "40 minutes"
+    "duration": "45 minutes"
   },
   "sections": [
     {
@@ -51,7 +51,7 @@
     {
       "heading": "Boss",
       "level": 2,
-      "text": "| Name | Location | Notable equipment | Followers |\n| Povodyr | ? | ? | ? |"
+      "text": "| Name | Location | Notable equipment | Followers |\n| Povodyr | On the top floor | Povodyr's half-mask; WARTECH TV-110 plate carrier (Black); Povodyr's key; Povodyr's map | 2 heavily armed and armored guards |"
     },
     {
       "heading": "Extractions",
@@ -66,6 +66,16 @@
     {
       "heading": "Maps",
       "level": 2,
+      "text": ""
+    },
+    {
+      "heading": "Interactive Map",
+      "level": 3,
+      "text": "Separate map page here."
+    },
+    {
+      "heading": "2D Map",
+      "level": 3,
       "text": ""
     },
     {

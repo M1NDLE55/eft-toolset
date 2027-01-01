@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Daniel Defense RIS II 9.5 lower handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Daniel_Defense_RIS_II_9.5_lower_handguard",
-  "revisionId": 342359,
-  "lastEdited": "2026-04-29T00:40:53Z",
+  "revisionId": 375003,
+  "lastEdited": "2026-12-31T18:02:39Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.12 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL1: Black, Coyote Brown",
+    "trader": "Mechanic LL1: Black, Coyote Brown",
     "ergonomics": "+7.5",
     "recoil": "+0",
     "Heat": "-0.8",

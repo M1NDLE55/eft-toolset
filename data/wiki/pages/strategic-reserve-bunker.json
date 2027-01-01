@@ -1,0 +1,44 @@
+{
+  "title": "Strategic Reserve - Bunker",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Strategic_Reserve_-_Bunker",
+  "revisionId": 375505,
+  "lastEdited": "2027-01-01T20:48:37Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "Strategic Reserve - Reconnaissance",
+    "leads to": "Strategic Reserve - Securing the Perimeter"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Strategic Reserve - Bunker is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I've studied that map you got for me. Tell me, do you even understand why we call the military base Reserve? Yeah, that's what I thought! That base doesn't exist on its own, it's connected to a few government facilities. There was a railway connection to that bunker of yours in the woods, and, most importantly, a Rosrezerv Storage Complex. You've never seen storage facilities that big in your life. Stockpiles of just about everything you could possibly store, in case of a complete fucking disaster. I reckon they made active use of that warehouse at first, during the Contract Wars. Then they probably mothballed it when the army withdrew from the military base. So even if there are blast doors leading to that complex, I doubt anyone can open them. But here's what I was thinking: there must also be an underground passage to RSC from your forest bunker, right? There must've been a checkpoint there, too. The only question is what happened to it and where exactly that passage is. And that's your mission. Recon the area and find me some information from the army checkpoint, if it's still there.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Inspect the RUAF checkpoint on End of the Line\n- Locate and obtain the report from the garrison that leads to RSC-1\n- Hand over the found item"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× SSO Attack 2 raid backpack (Khaki)\n\"Found the report? So you got the job done, good.Looks like our guys kept that corridor leading to RSC even after the reactor was transferred to TerraGroup and they built their laboratory complex. I wonder how they all managed to coexist in one bunker: scientists, engineers, TerraGroup security, soldiers, logistics personnel...Anyway, after the Contract Wars began, a lot of humanitarian supplies were unloaded through that entrance and sent by rail to EMERCOM camps. Later, when the blockade was imposed, the checkpoint was abandoned, and they withdrew through RSC toward the military base.And later, the base itself was abandoned and handed over to BEARs. And, well, you know the rest. So there's a huge warehouse full of the things Tarkov needs most somewhere between the forest bunker and the military base, but every door leading there is sealed. Though who the hell knows, maybe some crafty Scavs or cultists found a crack and got inside from the surface...\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| RSC-1 garrison report | 1 | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. | Yes |\nIn this quest, you have to find a document in End of the Line and hand it over to Prapor."
+    }
+  ]
+}

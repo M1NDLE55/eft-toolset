@@ -1,8 +1,8 @@
 {
   "title": "Zenit 2D flashlight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Zenit_2D_flashlight",
-  "revisionId": 284053,
-  "lastEdited": "2024-08-03T18:19:51Z",
+  "revisionId": 375127,
+  "lastEdited": "2026-12-31T19:08:16Z",
   "kind": "weapon",
   "categories": [
     "Flashlights"
@@ -12,7 +12,7 @@
     "type": "Flashlight",
     "weight": "0.25 kg",
     "grid": "1x1",
-    "trader": "Prapor LL4",
+    "trader": "Skier LL2",
     "ergonomics": "-2",
     "modes": "1",
     "node": "646f62fee779812413011ab7",

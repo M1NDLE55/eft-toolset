@@ -1,8 +1,8 @@
 {
   "title": "UZI 9x19 259mm barrel",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_9x19_259mm_barrel",
-  "revisionId": 343217,
-  "lastEdited": "2026-05-03T21:21:31Z",
+  "revisionId": 375015,
+  "lastEdited": "2026-12-31T18:05:02Z",
   "kind": "weapon",
   "categories": [
     "Barrels"
@@ -12,7 +12,7 @@
     "type": "Barrel",
     "weight": "0.288 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL1",
+    "trader": "Skier LL1",
     "ergonomics": "-4",
     "velocity": "+1",
     "MOA": "4.4",

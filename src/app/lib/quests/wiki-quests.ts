@@ -36,6 +36,8 @@ const WIKI_QUESTS: { title: string; formerly?: string[]; event?: true }[] = [
   { title: "Risk Management" },
   { title: "Suspicious Med History" },
   { title: "Strategic Reserve - Reconnaissance" },
+  { title: "Strategic Reserve - Bunker" },
+  { title: "Strategic Reserve - Securing the Perimeter" },
   { title: "No One Walks Away from This Business" },
   { title: "Christmas Dinner (2026)", event: true },
   { title: "Cheer Up (2026)", event: true },
