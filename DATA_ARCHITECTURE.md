@@ -149,10 +149,12 @@ past the service worker and the HTTP cache), or for its own entry script when th
 name the file (Safari). Vite names the entry by its content and it names every other chunk, so it
 stands for the build. A 404 means a newer version replaced the page's: the page lets go of the
 service worker, drops its kept pages and reloads once, straight from the network, onto the current
-version (`src/app/lib/stale-build.ts`). That happens at most once per build in a browser tab
-(marked in sessionStorage, or in the window's name when storage is blocked). A page that is still
-that build after the reload shows the usual connection error and Try Again. A file that is still
-there, or no answer, means the connection, and the page recovers as before: it fetches the chunk
+version (`src/app/lib/stale-build.ts`). A reload that brings back the same build isn't repeated (the
+build is marked in sessionStorage, or in the window's name when storage is blocked): that page shows
+the usual connection error and Try Again. The mark counts only on a page a reload loaded. In a tab
+that has already reloaded, Back can bring up the old build's page again from the browser's own cache;
+that page still gets its one reload. A file that is still there, or no answer, means the
+connection, and the page recovers as before: it fetches the chunk
 once more by itself (the map by a fresh URL, a page's own code by reloading), after waiting until the
 site answers again, up to ten seconds, so that try doesn't fail inside the same dropped connection
 (`untilSiteAnswers`). The stale-build reload is recorded
