@@ -2,7 +2,7 @@ import { notFound } from "@tanstack/react-router";
 import { getMapDetails } from "@/app/lib/api/tarkov-server";
 import { requireForRender } from "@/app/lib/api/server-render";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
-import { getUndrawnMap, undrawnMapCoverage, type UndrawnMap } from "@/app/lib/maps/undrawn";
+import { countLootContainers, getUndrawnMap, undrawnMapCoverage, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import { buildMapGuide, isNamedBoss, mapDescription, mapGuideFacts } from "@/app/lib/seo/map";
 import { mapPageTitle, undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
 import type { GameMode } from "@/components/game-mode/mode";
@@ -42,7 +42,7 @@ export async function loadMapPage(gameMode: GameMode, mapKey: string): Promise<M
   };
 }
 
-/** A map with no drawing yet: its facts, bosses, extracts, transits and keys, from the same PVP data. */
+/** A map with no drawing yet: its facts, bosses, extracts, transits, keys and loot containers, from the same PVP data. */
 async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> {
   const details = await requireForRender("Map guide", () => getMapDetails("regular", map.key));
   if (!details) throw notFound();
@@ -73,6 +73,7 @@ async function loadUndrawnMapPage(map: UndrawnMap): Promise<UndrawnMapPageData> 
     keys,
     keylessLocks,
     allLocksAreDoors: details.locks.every((lock) => lock.lockType === "door"),
+    lootContainers: countLootContainers(details.lootContainers),
     coverage,
     floorPlan: map.floorPlan ?? null,
     metadata: {

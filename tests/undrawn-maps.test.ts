@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getMapConfig } from "@/app/lib/maps/maps-config";
 import { resolveMap } from "@/app/lib/maps/resolve";
-import { findUndrawnMap, getUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps } from "@/app/lib/maps/undrawn";
+import { countLootContainers, findUndrawnMap, getUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps } from "@/app/lib/maps/undrawn";
 
 describe("maps with no drawing yet", () => {
   it("lists End of the Line until tarkov.dev's drawn-map config has it", () => {
@@ -21,6 +21,18 @@ describe("maps with no drawing yet", () => {
   it("refuses plans on it with a reason instead of 'no map matches'", () => {
     expect(() => resolveMap("End of the Line")).toThrow(/End of the Line has no drawn map yet/);
     expect(resolveMap("customs").key).toBe("customs");
+  });
+
+  it("counts loot containers by displayed name, most common first", () => {
+    const named = (...names: string[]) => names.map((typeName) => ({ typeName }));
+    expect(countLootContainers([])).toEqual([]);
+    // tarkov.dev has several types called "Weapon box"; a tie goes by name.
+    expect(countLootContainers(named("Safe", "Weapon box", "Drawer", "Weapon box", "Jacket", "Drawer", "Weapon box"))).toEqual([
+      { name: "Weapon box", count: 3 },
+      { name: "Drawer", count: 2 },
+      { name: "Jacket", count: 1 },
+      { name: "Safe", count: 1 },
+    ]);
   });
 
   describe("what tarkov.dev has and lacks", () => {
@@ -55,11 +67,16 @@ describe("maps with no drawing yet", () => {
       expect(undrawnMapCoverageText("End of the Line", coverage)).toBe(
         "tarkov.dev has published End of the Line's raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet"
       );
-      // Loot arriving leaves only the drawing.
-      expect(undrawnMapCoverage({ ...bare, lootContainers: [{ typeId: "crate", typeName: "Crate", position: at }] }).missing).toEqual([
-        "map drawing",
-        "extracts",
-      ]);
+    });
+
+    it("names loot containers once they're out, and counts only the drawing as missing", () => {
+      const crate = { typeId: "crate", typeName: "Crate", position: at };
+      const coverage = undrawnMapCoverage({ ...bare, extracts: [extract("Flooded Basement", "shared")], lootContainers: [crate, crate] });
+      expect(coverage).toEqual({ has: ["raid details", "bosses", "an extract", "loot containers"], missing: ["map drawing"] });
+      expect(undrawnMapCoverageText("End of the Line", coverage)).toBe(
+        "tarkov.dev has published End of the Line's raid details, bosses, an extract and loot containers, but no map drawing yet"
+      );
+      expect(undrawnMapCoverage({ ...bare, lootContainers: [crate] }).has).toContain("a loot container");
     });
 
     it("says only that it's missing when the data has nothing else", () => {

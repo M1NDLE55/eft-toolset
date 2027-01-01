@@ -202,7 +202,7 @@ const build = {
 
 const position = { x: maybeNum, z: maybeNum, y: maybeNum.optional(), level: text };
 const named = (extra: z.ZodRawShape = {}) => list(object({ name: maybeText, ...position, ...extra })).optional();
-/** On a map with no drawing (drawnMap false), extracts, transits and locks come without a position. */
+/** On a map with no drawing (drawnMap false), extracts, transits, locks and loot containers come without a position. */
 const maybePlaced = { x: maybeNum.optional(), z: maybeNum.optional(), y: maybeNum.optional(), level: text.optional() };
 const maybeNamed = (extra: z.ZodRawShape = {}) => list(object({ name: maybeText, ...maybePlaced, ...extra })).optional();
 
@@ -500,7 +500,7 @@ export const getMapDetailsOutput = result({
   }),
   stationaryWeapons: named(),
   lootContainerTotal: num.optional(),
-  lootContainers: list(object({ type: text, ...position })).optional(),
+  lootContainers: list(object({ type: text, count: num.optional().describe("With drawnMap false: how many of the type there are."), ...maybePlaced })).optional(),
   nextLootOffset: maybeNum.optional(),
 });
 
