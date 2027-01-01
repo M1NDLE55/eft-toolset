@@ -22,8 +22,9 @@ const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(
 
 // Mobs tarkov.dev lists with the bosses: real spawns, but not what players mean by a map's bosses.
 // Santa Claus is the holiday event's gift-giver, listed at 100% on most maps; a guard group (End
-// of the Line's Povodyr Guard) spawns on its own but is no boss, and neither are Season 2's UN troops.
-const NOT_A_BOSS = /^(raider|rogue|infected\b|cultist$|sniper|scav|bloodhound|untar\b|santa claus$)|\bguard$/i;
+// of the Line's Povodyr Follower, once Povodyr Guard) spawns on its own but is no boss, and neither
+// are Season 2's UN troops.
+const NOT_A_BOSS = /^(raider|rogue|infected\b|cultist$|sniper|scav|bloodhound|untar\b|santa claus$)|\b(guard|follower)$/i;
 
 export function isNamedBoss(boss: Pick<MapBoss, "name">) {
   return !NOT_A_BOSS.test(boss.name);

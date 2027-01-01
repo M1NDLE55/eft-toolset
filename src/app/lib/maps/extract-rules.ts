@@ -3,10 +3,12 @@ import { nameWords } from "@/app/lib/search/name-match";
 
 // Whether a PMC can count on an extract. tarkov.dev lists extracts but not what they need, so the
 // known ones are curated here by map key and the extract's English name (as tarkov.dev spells it;
-// tests check every name against the bundled data). Anything else is read from its data: an item
-// to hand over, a switch named after it, or "(Flare)" / "(Co-op)" / "V-Ex" in its name.
+// tests check every name is in the bundled data for some game mode). Anything else is read from its
+// data: an item to hand over, a switch named after it, or "(Flare)" / "(Co-op)" / "V-Ex" in its name.
 // Season 2 (December 2026) renamed some extracts; a rule follows its extract by tarkov.dev's id and
-// position, so the old name is noted beside the new one.
+// position, so the old name is noted beside the new one. Seasonal PVP has its own extracts: its cars
+// are the same ones under a "UN" name, paid in euros, and some other extracts are only in it or not in it.
+// A rule stays while any mode has its extract.
 
 export type Availability = "always" | "chance" | "conditional";
 export type Requirement = "flare" | "key" | "paid" | "power" | "coop" | "item" | "no_backpack" | "paracord" | "transit";
@@ -28,6 +30,7 @@ const chance: ExtractRule = { availability: "chance", note: "Open in some raids 
 const flare: ExtractRule = { availability: "conditional", requires: ["flare"], note: "Fire a flare in the zone." };
 const coop: ExtractRule = { availability: "conditional", requires: ["coop"], note: "Needs a Scav to extract with you." };
 const paid: ExtractRule = { availability: "conditional", requires: ["paid"], note: "Pay for the car; it leaves on a timer." };
+const climb: ExtractRule = { availability: "conditional", requires: ["paracord", "item"], note: "Paracord and a Red Rebel, no armour." };
 const power: ExtractRule = { availability: "conditional", requires: ["power"], note: "Needs the power on." };
 const item = (note: string): ExtractRule => ({ availability: "conditional", requires: ["item"], note });
 const key = (note: string): ExtractRule => ({ availability: "conditional", requires: ["key"], note });
@@ -39,12 +42,12 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "UN Checkpoint": always,
     "Trailer Park": always,
     "ZB-1011": always,
-    "RUAF Roadblock": chance,
     "Smugglers' Boat": item("Hand over the code-word note."),
     "Smugglers' Bunker (ZB-1012)": item("Hand over the code-word note."),
     "Old Gas Station": flare,
     "Railroad Passage (Flare)": flare,
     "Dorms V-Ex": paid,
+    "UN Dorms V-Ex": paid,
     "ZB-1013": { availability: "conditional", requires: ["power", "key"], note: "Power on (ZB-013 switch) and the bunker key." },
     "Boiler Room Basement (Co-op)": coop,
   },
@@ -57,6 +60,7 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "Power Line Passage (Flare)": flare,
     "Friendship Bridge (Co-Op)": coop,
     "Bridge V-Ex": paid,
+    "UN Bridge V-Ex": paid,
     "Railway Bridge to Tarkov": item("Hand over the minefield map."),
   },
   shoreline: {
@@ -65,12 +69,13 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "UN Checkpoint": always,
     "Pier Boat": chance,
     "Road to North V-Ex": paid,
+    "UN Road to North V-Ex": paid,
     "Mountain Bunker": item("Hand over the code-word note."),
     "Smugglers' Path (Co-op)": coop,
-    "Cliff Descent": { availability: "conditional", requires: ["paracord", "item"], note: "Paracord and a Red Rebel, no armour." },
+    "Climber's Trail": climb,
   },
   reserve: {
-    "Cliff Descent": { availability: "conditional", requires: ["paracord", "item"], note: "Paracord and a Red Rebel, no armour." },
+    "Cliff Descent": climb,
     "D-2": power,
     "Bunker Hermetic Door": power,
     "Sewer Manhole": { availability: "conditional", requires: ["no_backpack"], note: "No backpack." },
@@ -83,6 +88,7 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "UN Checkpoint": always,
     "Railway Exfil": always,
     "Power Station V-Ex": paid,
+    "UN Power Station V-Ex": paid,
     "Saferoom Exfil": { availability: "conditional", requires: ["power", "key"], note: "Power on and the saferoom unlocked." },
     "Scav Camp (Co-Op)": coop,
     "Path to River (Flare)": flare,
@@ -90,11 +96,13 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   "streets-of-tarkov": {
     "Klimov Street (Flare)": flare,
     "Primorsky Ave Taxi V-Ex": paid,
+    "UN Primorsky V-Ex": paid,
     "Smugglers' Basement": item("Hand over the code-word note."),
     "Pinewood Basement (Co-Op)": coop,
   },
   lighthouse: {
     "Path to Shoreline": always,
+    "Mountain Pass": climb,
     "Armored Train": { availability: "chance", note: "The train arrives late in the raid and leaves on a timer." },
     "Side Tunnel (Co-Op)": coop,
     "Passage by the Lake": item("Hand over the minefield map."),
@@ -117,6 +125,7 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "Emercom Checkpoint": always,
     "Mira Ave (Flare)": flare,
     "Police Cordon V-Ex": paid,
+    "UN Police Cordon V-Ex": paid,
     "Tartowers Sales Office": item("Hand over the code-word note."),
     "Scav Checkpoint (Co-op)": coop,
     "Pinewood Basement (Co-Op)": coop,

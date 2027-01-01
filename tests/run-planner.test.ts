@@ -144,28 +144,68 @@ describe("loot classes", () => {
 });
 
 describe("extract rules", () => {
-  it("names only extracts the bundled data has, in every game mode", async () => {
-    const missing: string[] = [];
-    for (const gameMode of ["regular", "pve", "pvp-season"] as const) {
-      for (const [key, rules] of Object.entries(EXTRACT_RULES)) {
+  const MODES = ["regular", "pve", "pvp-season"] as const;
+  const CURRENCY = /rouble|dollar|euro/gi;
+
+  // A season swaps some extracts for its own, so a rule may name one that only some modes have.
+  it("names only extracts the bundled data has, in at least one game mode", async () => {
+    const names = new Set<string>();
+    for (const gameMode of MODES) {
+      for (const key of Object.keys(EXTRACT_RULES)) {
         const details = await getMapDetails(gameMode, key);
-        const names = new Set((details?.extracts ?? []).filter((entry) => entry.faction !== "scav").map((entry) => entry.name));
-        for (const name of Object.keys(rules)) if (!names.has(name)) missing.push(`${gameMode} ${key}: ${name}`);
+        for (const entry of details?.extracts ?? []) if (entry.faction !== "scav") names.add(`${key}: ${entry.name}`);
       }
     }
+    const missing = Object.entries(EXTRACT_RULES).flatMap(([key, rules]) => Object.keys(rules).map((name) => `${key}: ${name}`).filter((label) => !names.has(label)));
     expect(missing).toEqual([]);
+  });
+
+  it.each(MODES)("reads exactly the extracts that charge money as paid, in %s, and names no other currency", async (gameMode) => {
+    const cars: string[] = [];
+    for (const { key } of mapConfigs) {
+      const details = await getMapDetails(gameMode, key);
+      for (const entry of details?.extracts ?? []) {
+        if (entry.faction === "scav") continue;
+        const currency = entry.transferItem?.name.match(CURRENCY)?.[0].toLowerCase();
+        const rule = extractAvailability(key, entry, details);
+        const label = `${key}: ${entry.name}`;
+        expect(rule.requires?.includes("paid") ?? false, label).toBe(Boolean(currency));
+        if (!currency) continue;
+        expect(rule.availability, label).toBe("conditional");
+        for (const named of rule.note?.match(CURRENCY) ?? []) expect(named.toLowerCase(), label).toBe(currency);
+        if (/V-Ex/.test(entry.name)) cars.push(label);
+      }
+    }
+    expect(cars).not.toEqual([]);
+  });
+
+  it("reads a season's car as it does the usual one", () => {
+    const car = (name: string, currency: string) => extractAvailability("customs", { name, faction: "pmc", transferItem: { name: currency, count: 100 } });
+    expect(car("UN Dorms V-Ex", "Euros")).toMatchObject({ availability: "conditional", requires: ["paid"], source: "curated" });
+    expect(car("UN Dorms V-Ex", "Euros")).toEqual(car("Dorms V-Ex", "Roubles"));
+    // Lighthouse's car has no rule in any mode, so it's read from the data.
+    expect(extractAvailability("lighthouse", { name: "UN Road to Reserve V-Ex", faction: "pmc", transferItem: { name: "Euros", count: 100 } })).toEqual({
+      availability: "conditional",
+      requires: ["paid"],
+      source: "inferred",
+    });
   });
 
   it("classifies Customs' extracts", async () => {
     const customs = await map("customs");
     const rule = (name: string) => extractAvailability("customs", customs.extracts.find((entry) => entry.name === name && entry.faction !== "scav")!, customs);
     for (const name of ["ZB-1011", "UN Checkpoint", "Trailer Park"]) expect(rule(name).availability, name).toBe("always");
-    expect(rule("RUAF Roadblock").availability).toBe("chance");
     expect(rule("Old Gas Station")).toMatchObject({ availability: "conditional", requires: ["flare"] });
     expect(rule("Dorms V-Ex")).toMatchObject({ availability: "conditional", requires: ["paid"] });
     expect(rule("ZB-1013")).toMatchObject({ availability: "conditional", requires: ["power", "key"] });
     expect(rule("Boiler Room Basement (Co-op)")).toMatchObject({ availability: "conditional", requires: ["coop"] });
     expect(rule("Smugglers' Boat")).toMatchObject({ availability: "conditional", requires: ["item"] });
+    // Only Scavs have the RUAF Roadblock since Season 2.
+    expect(extractAvailability("customs", { name: "RUAF Roadblock", faction: "scav" })).toMatchObject({ availability: "conditional", source: "inferred" });
+    expect(extractAvailability("shoreline", { name: "Pier Boat", faction: "pmc" }).availability).toBe("chance");
+    for (const [key, name] of [["shoreline", "Climber's Trail"], ["lighthouse", "Mountain Pass"], ["reserve", "Cliff Descent"]]) {
+      expect(extractAvailability(key, { name, faction: "pmc" }), name).toMatchObject({ availability: "conditional", requires: ["paracord", "item"] });
+    }
     // Not curated: read from the data.
     expect(extractAvailability("customs", { name: "Somewhere (Flare)", faction: "pmc" })).toMatchObject({ availability: "conditional", requires: ["flare"], source: "inferred" });
     expect(extractAvailability("customs", { name: "Car", faction: "pmc", transferItem: { name: "Roubles", count: 5000 } })).toMatchObject({ requires: ["paid"] });

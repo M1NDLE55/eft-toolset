@@ -532,6 +532,34 @@ describe("a map with no drawing yet", () => {
     }
   });
 
+  it("counts its loot containers by type, filtered on request, with no positions", async () => {
+    const fixtures = briefingFixtures();
+    const { maps } = fixtures.maps.data as unknown as { maps: Record<string, Record<string, unknown>> };
+    const { lootContainers } = fixtures.maps.data as unknown as { lootContainers: Record<string, unknown> };
+    // Two types share a name, as tarkov.dev's weapon boxes do.
+    const types = { boxA: ["weapon-box-a", "box-name"], boxB: ["weapon-box-b", "box-name"], safe: ["safe", "safe-name"] };
+    for (const [id, [normalizedName, name]] of Object.entries(types)) lootContainers[id] = { id, normalizedName, name };
+    Object.assign(fixtures.maps_en.data, { "box-name": "Weapon box", "safe-name": "Safe" });
+    maps.endOfTheLine.lootContainers = ["safe", "boxA", "boxB"].map((lootContainer, x) => ({ lootContainer, position: { x, y: 0, z: 0 } }));
+    durable = setupMcp(fixtures);
+    const knight = await agent("knight");
+    type Loot = { lootContainerTotal?: number; lootContainers?: unknown[]; extracts?: unknown; note: string };
+    const details = (args: Record<string, unknown>) => knight.call<Loot>("get_map_details", { map: "End of the Line", ...args });
+
+    const all = await details({ sections: ["lootContainers"] });
+    expect(all.lootContainerTotal).toBe(3);
+    expect(all.lootContainers).toEqual([{ type: "Weapon box", count: 2 }, { type: "Safe", count: 1 }]);
+    expect(all.extracts).toBeUndefined();
+    expect(all.note).toContain("a locked door and loot containers, but no map drawing yet");
+    // A filter asks for the section by itself, and takes a plural or a loot class.
+    for (const type of ["safe", "safes", "high value"]) {
+      const safes = await details({ lootContainerTypes: [type] });
+      expect(safes, type).toMatchObject({ lootContainerTotal: 1, lootContainers: [{ type: "Safe", count: 1 }] });
+    }
+    expect(await details({ lootContainerTypes: ["jacket"] })).toMatchObject({ lootContainerTotal: 0, lootContainers: [] });
+    expect((await details({})).lootContainers).toBeUndefined();
+  });
+
   it("finds Povodyr from another map by either spelling, and lists the map", async () => {
     const knight = await agent("knight");
     for (const boss of ["Povodyr", "povadyr"]) {

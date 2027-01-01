@@ -228,6 +228,7 @@ describe("map SEO copy", () => {
     expect(mapFaq("Customs", withSanta, guide)[1].answer).toMatch(/^Reshala \(38% spawn chance\)\. /);
     expect(isNamedBoss({ name: "Povodyr" })).toBe(true);
     expect(isNamedBoss({ name: "Povodyr Guard" })).toBe(false);
+    expect(isNamedBoss({ name: "Povodyr Follower" })).toBe(false);
     expect(isNamedBoss({ name: "UNTAR QRF" })).toBe(false);
     expect(isNamedBoss({ name: "Reshala" })).toBe(true);
   });
