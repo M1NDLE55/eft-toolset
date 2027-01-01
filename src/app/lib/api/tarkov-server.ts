@@ -35,6 +35,7 @@ import { chainAfter, chainBefore, questGraph } from "@/app/lib/quests/graph";
 import { mapPageKey } from "@/app/lib/quests/maps";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { readableMobName } from "@/app/lib/maps/mob-names";
+import { isDisabledExtract } from "@/app/lib/maps/extract-rules";
 import { untarSpawnPoints } from "@/app/lib/maps/untar-spawns";
 import { infoboxFact } from "@/app/lib/wiki/item-wiki";
 import { findItemWikiPage } from "@/app/lib/wiki/snapshot";
@@ -1547,7 +1548,7 @@ export async function getMapDetails(gameMode: GameMode, mapKey: string): Promise
   if (!raw) return null;
   const translations = translationsEnvelope.data;
   const allMaps = mapsEnvelope.data.maps ?? {};
-  return projectMap(
+  const details = projectMap(
     mapKey,
     raw,
     translations,
@@ -1561,6 +1562,14 @@ export async function getMapDetails(gameMode: GameMode, mapKey: string): Promise
       return name && Object.hasOwn(translations, name) ? translations[name] : undefined;
     }
   );
+  // Left out here, so the map, its guide, the raid planner and the tools all leave them out.
+  const disabled = details.extracts.filter((extract) => isDisabledExtract(gameMode, extract.name));
+  if (disabled.length === 0) return details;
+  return {
+    ...details,
+    extracts: details.extracts.filter((extract) => !disabled.includes(extract)),
+    disabledExtracts: disabled.map(({ name, faction, position }) => ({ name, faction, position })),
+  };
 }
 
 /** The current season and its modifiers, or null while tarkov.dev's season file has no modifiers. */

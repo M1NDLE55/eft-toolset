@@ -1,5 +1,7 @@
 import type { MapDetails, MapExtract } from "@/app/lib/types/raidPlanner";
 import { nameWords } from "@/app/lib/search/name-match";
+import { CURRENT_SEASON } from "@/app/lib/prices/seasonal-market";
+import type { GameMode } from "@/components/game-mode/mode";
 
 // Whether a PMC can count on an extract. tarkov.dev lists extracts but not what they need, so the
 // known ones are curated here by map key and the extract's English name (as tarkov.dev spells it;
@@ -9,9 +11,13 @@ import { nameWords } from "@/app/lib/search/name-match";
 // position, so the old name is noted beside the new one. Seasonal PVP has its own extracts: its cars
 // are the same ones under a "UN" name, paid in euros, and some other extracts are only in it or not in it.
 // A rule stays while any mode has its extract.
+//
+// What each extract needs follows the wiki's Extractions tables. Two kinds involve green flares: where
+// the wiki says to shoot one, the player fires it ("flare"); where it says "Green flares = Open", flares
+// already burning at the extract show it is open in that raid, which is up to chance ("burning").
 
 export type Availability = "always" | "chance" | "conditional";
-export type Requirement = "flare" | "key" | "paid" | "power" | "coop" | "item" | "no_backpack" | "paracord" | "transit";
+export type Requirement = "flare" | "key" | "paid" | "power" | "switch" | "coop" | "item" | "no_backpack" | "paracord" | "transit";
 
 export interface ExtractRule {
   availability: Availability;
@@ -26,12 +32,13 @@ export interface ExtractAvailability extends ExtractRule {
 }
 
 const always: ExtractRule = { availability: "always" };
-const chance: ExtractRule = { availability: "chance", note: "Open in some raids only." };
+const burning: ExtractRule = { availability: "chance", note: "Open only in raids where green flares are burning at it." };
 const flare: ExtractRule = { availability: "conditional", requires: ["flare"], note: "Fire a flare in the zone." };
 const coop: ExtractRule = { availability: "conditional", requires: ["coop"], note: "Needs a Scav to extract with you." };
 const paid: ExtractRule = { availability: "conditional", requires: ["paid"], note: "Pay for the car; it leaves on a timer." };
 const climb: ExtractRule = { availability: "conditional", requires: ["paracord", "item"], note: "Paracord and a Red Rebel, no armour." };
 const power: ExtractRule = { availability: "conditional", requires: ["power"], note: "Needs the power on." };
+const lever = (note: string): ExtractRule => ({ availability: "conditional", requires: ["switch"], note });
 const item = (note: string): ExtractRule => ({ availability: "conditional", requires: ["item"], note });
 const key = (note: string): ExtractRule => ({ availability: "conditional", requires: ["key"], note });
 
@@ -44,7 +51,7 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     "ZB-1011": always,
     "Smugglers' Boat": item("Hand over the code-word note."),
     "Smugglers' Bunker (ZB-1012)": item("Hand over the code-word note."),
-    "Old Gas Station": flare,
+    "Old Gas Station": burning,
     "Railroad Passage (Flare)": flare,
     "Dorms V-Ex": paid,
     "UN Dorms V-Ex": paid,
@@ -56,7 +63,9 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     // Were UN Roadblock and Northern UN Roadblock.
     "UN Roadblock South": always,
     "UN Roadblock North": always,
-    "ZB-014": key("Needs the ZB-014 key."),
+    "RUAF Gate": burning,
+    "ZB-014": key("Open only in raids where green flares are burning at it, and needs the ZB-014 key."),
+    "ZB-016": burning,
     "Power Line Passage (Flare)": flare,
     "Friendship Bridge (Co-Op)": coop,
     "Bridge V-Ex": paid,
@@ -67,7 +76,7 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
     Tunnel: always,
     // Was Road to Customs.
     "UN Checkpoint": always,
-    "Pier Boat": chance,
+    "Pier Boat": burning,
     "Road to North V-Ex": paid,
     "UN Road to North V-Ex": paid,
     "Mountain Bunker": item("Hand over the code-word note."),
@@ -95,6 +104,14 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   },
   "streets-of-tarkov": {
     "Klimov Street (Flare)": flare,
+    "Collapsed Crane": always,
+    "Crash Site": always,
+    "Damaged House": always,
+    "UN Expo Checkpoint": always,
+    "Sewer River": always,
+    Courtyard: burning,
+    // Its name reads as needing power, but the wiki lists no requirement.
+    "Stylobate Building Elevator": always,
     "Primorsky Ave Taxi V-Ex": paid,
     "UN Primorsky V-Ex": paid,
     "Smugglers' Basement": item("Hand over the code-word note."),
@@ -110,16 +127,18 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   factory: {
     "Gate 3": always,
     "Gate 0": always,
+    Cellars: key("Needs the Factory emergency exit key."),
+    "Med Tent Gate": key("Needs the Factory emergency exit key."),
     "Smugglers' Passage": item("Hand over the code-word note."),
   },
   "the-lab": {
-    "Ventilation Shaft": { availability: "conditional", requires: ["no_backpack", "power"], note: "No backpack; power on." },
-    "Hangar Gate": power,
-    "Parking Gate": power,
+    "Ventilation Shaft": { availability: "conditional", requires: ["no_backpack"], note: "No backpack." },
+    "Hangar Gate": lever("Open the gate from cabin B24."),
+    "Parking Gate": lever("Open the gate from room Y21."),
     "Medical Block Elevator": power,
     "Main Elevator": power,
     "Cargo Elevator": power,
-    "Sewage Conduit": power,
+    "Sewage Conduit": lever("Drain the water with the switch in room B1."),
   },
   "ground-zero": {
     "Emercom Checkpoint": always,
@@ -132,9 +151,10 @@ export const EXTRACT_RULES: Record<string, Record<string, ExtractRule>> = {
   },
   "the-labyrinth": {
     "Ariadne's Path": key("Needs the Ariadne symbol key."),
+    "The Way Up": { availability: "conditional", note: "Opens 15 minutes into the raid." },
   },
   icebreaker: {
-    Helicopter: paid,
+    Helicopter: { availability: "conditional", requires: ["flare", "paid"], note: "Fire a green flare in the zone to call the helicopter, then pay for the ride." },
   },
 };
 
@@ -179,6 +199,14 @@ export function extractAvailability(
   if (requires.length) return { availability: "conditional", requires, source: "inferred" };
   if (extract.faction === "scav") return { availability: "conditional", note: "Scav-only extract.", source: "inferred" };
   return { availability: "always", source: "inferred" };
+}
+
+/**
+ * Whether a season has turned an extract off though tarkov.dev still lists it: co-op extracts, in a
+ * season without them (CURRENT_SEASON). PVP and PVE keep theirs.
+ */
+export function isDisabledExtract(gameMode: GameMode, name: string) {
+  return gameMode === "pvp-season" && !CURRENT_SEASON.coopExtracts && /co-?op/i.test(name);
 }
 
 /** "always", "chance", or "conditional (flare)", for notes. */

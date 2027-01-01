@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown, KeyRound } from "lucide-react";
 import type { MapConfig } from "@/app/lib/maps/types";
 import type { MapExtract, MapTransit } from "@/app/lib/types/raidPlanner";
 import { isItemSlug } from "@/app/lib/item-links";
-import { formatChance, isNamedBoss, mapIntro, type MapGuide as Guide, type MapGuideFacts } from "@/app/lib/seo/map";
+import { formatChance, isNamedBoss, list, mapIntro, type MapGuide as Guide, type MapGuideFacts } from "@/app/lib/seo/map";
 import type { FaqEntry } from "@/app/lib/seo/item";
 import { formatRoubles, plural } from "@/app/lib/seo/format";
 import { FaqSection } from "@/app/components/seo/faq-section";
@@ -129,6 +129,11 @@ export function MapGuide({
               <ExtractList title="Scav extracts" extracts={guide.extracts.scav} />
               <ExtractList title="PMC and Scav" extracts={guide.extracts.shared} />
             </div>
+            {guide.disabledExtracts.length > 0 && (
+              <p className="text-xs text-ink-muted">
+                Co-op extracts are disabled in Seasonal, so {list(guide.disabledExtracts)} {guide.disabledExtracts.length === 1 ? "isn't" : "aren't"} listed or on the map.
+              </p>
+            )}
           </section>
         )}
 

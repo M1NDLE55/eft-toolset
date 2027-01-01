@@ -208,6 +208,13 @@ The guide is from PVP's data, or seasonal PVP's in that mode, where a season cha
 2's UN troops are in tarkov.dev's boss list and their spawn points carry `season02untar*` categories;
 `src/app/lib/maps/untar-spawns.ts` joins the two, so the boss layer shows and names them.
 
+tarkov.dev lists extracts but not what most of them need, so `src/app/lib/maps/extract-rules.ts` holds
+that by hand, following the Extractions table on each map's wiki page; the run planner and
+`get_map_details` read it. Season 2 has co-op extracts disabled while tarkov.dev still lists them, so
+`getMapDetails` moves them from `extracts` to `disabledExtracts` in seasonal PVP (`coopExtracts` in
+`CURRENT_SEASON`, `src/app/lib/prices/seasonal-market.ts`): the map, its guide, the planner and the
+tools leave them out, and the guide, the planner and `get_map_details` say why.
+
 ## Best weapon builds
 
 `/gun-builder/best` lists every weapon in the main classes (assault rifles to pistols), and
@@ -1094,14 +1101,18 @@ so it costs no extra requests to tarkov.dev except the daily check on a quiet da
   added.
 - **Reading it.** `GET /api/prices/history?mode=<mode>&item=<id>` asks the mode's refresher
   (`marketHistory` over RPC) and answers the item's recordings, oldest first. It is kept at the edge
-  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss.
+  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss. In
+  seasonal PVP it goes back no further than the current season's opening (`historyStart`, from
+  `CURRENT_SEASON` in `src/app/lib/prices/seasonal-market.ts`), as the season before had its own
+  economy. Earlier recordings are left out of the answer, not deleted, and go with the 30-day limit.
 - **On the item page.** The "Price history" card draws the lowest flea listing (the best trader sell
   for items never listed) over the last day, week or month, ending at the page's live price. Only
   recordings in the mode's current flea currency are drawn as flea prices (`marketPointsIn`), so
   rouble and euro listings never share a line. The
   per-device history (`src/app/lib/price-history.ts`, IndexedDB) still records what this browser saw,
-  for the "since your last visit" badges on the home page and item groups; seasonal PVP's moved to a
-  new key when its flea changed to euros, so those badges never compare across currencies.
+  for the "since your last visit" badges on the home page and item groups; seasonal PVP's is kept
+  under a key for each season (`CURRENT_SEASON.number`), so those badges never compare across seasons
+  or currencies.
 
 Each game mode is recorded separately, by its own refresher. tarkov.dev also publishes a per-item
 history (`/{mode}/prices/{id}`), which this doesn't use.

@@ -458,6 +458,9 @@ export async function describeMap(
   const bosses = wanted.has("bosses") ? describeBosses(config, details, bossQuery) : undefined;
   const bossSearch = bosses && bossQuery ? await searchBoss(context, read, gameMode, details, name, dataKey, bossQuery, bosses.length > 0) : null;
 
+  const disabledNames = wanted.has("extracts") ? [...new Set((details.disabledExtracts ?? []).map((extract) => extract.name))] : [];
+  const disabledNote = disabledNames.length ? `Co-op extracts are disabled in Seasonal, so these can't be used: ${disabledNames.join(", ")}.` : null;
+
   const listed = (["spawns", "locks", "lootContainers"] as const).filter((section) => wanted.has(section));
   const rowsPerSection = Math.floor(MAX_LISTED_ROWS / Math.max(1, listed.length));
 
@@ -503,6 +506,7 @@ export async function describeMap(
       : {}),
     ...(bosses ? { bosses } : {}),
     ...(bossSearch ?? {}),
+    ...(disabledNote ? { note: bossSearch ? `${bossSearch.note} ${disabledNote}` : disabledNote } : {}),
     ...(wanted.has("areas")
       ? {
           areas: lockAreas(details).map((area) => ({

@@ -11,6 +11,8 @@ export interface MapKey {
 
 export interface MapGuide {
   extracts: Record<MapExtract["faction"], MapExtract[]>;
+  /** Names of extracts the current season has turned off. */
+  disabledExtracts: string[];
   bosses: MapBoss[];
   keys: MapKey[];
   /** Locks with no key, such as doors that need power or a switch. */
@@ -84,7 +86,8 @@ export function buildMapGuide(details: MapDetails): MapGuide {
   }
 
   const bosses = mergeBosses(details.bosses ?? []);
-  return { extracts, bosses, keys: Array.from(keys.values()).sort(byName), keylessLocks, powerLocks };
+  const disabledExtracts = Array.from(new Set((details.disabledExtracts ?? []).map((extract) => extract.name))).sort();
+  return { extracts, disabledExtracts, bosses, keys: Array.from(keys.values()).sort(byName), keylessLocks, powerLocks };
 }
 
 export function formatChance(chance: number) {
