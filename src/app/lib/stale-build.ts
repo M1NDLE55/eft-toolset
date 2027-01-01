@@ -151,8 +151,10 @@ export function claimStaleBuildReload(build: string): boolean {
   }
 }
 
-/** Forgets this tab's reload marks. For tests. */
+/** Forgets this tab's reload marks and what this document did, as a new tab does. For tests. */
 export function resetStaleBuildReloads() {
+  reloading = false;
+  restored = false;
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith(RELOAD_KEY)) sessionStorage.removeItem(key);
   } catch {
@@ -238,10 +240,50 @@ export function handOverChunkErrors(target: Window = window) {
   });
 }
 
+/** This document has started its reload for a missing chunk. */
+let reloading = false;
+/** This document came back from the back/forward cache, so it is older than the tab's last reload. */
+let restored = false;
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    restored = true;
+    reloading = false;
+  });
+}
+
+/**
+ * Whether an automatic reload may be what loaded this document. It always gives a page of navigation
+ * type "reload"; Back, a link and a typed address don't. Unknown counts as yes.
+ */
+function mayComeFromReload(): boolean {
+  if (restored) return false;
+  try {
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    return !navigation || navigation.type === "reload";
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Whether this page may reload to replace its missing chunk. The build's mark (claimStaleBuildReload)
+ * stops a reload that brought the same build back from repeating. But Back can bring up an old page
+ * again from the browser's own cache, without asking the site, in a tab that has reloaded since. No
+ * reload loaded that page, so it gets its own: what comes next is a page a reload loaded, which the
+ * mark does stop.
+ */
+function claimChunkReload(build: string): boolean {
+  const claimed = claimStaleBuildReload(build) || (!reloading && hasClaimedStaleBuildReload(build) && !mayComeFromReload());
+  if (claimed) reloading = true;
+  return claimed;
+}
+
 export type StaleBuildRecovery =
   /** The page is reloading onto the current version; show it loading. */
   | "reloading"
-  /** The file is gone but this build already had its reload in this tab: show the error. */
+  /** The file is gone but the reload for it already happened (claimChunkReload): show the error. */
   | "gone"
   /** Not an old version's missing file, or it couldn't tell: the usual recovery. */
   | "none";
@@ -249,9 +291,9 @@ export type StaleBuildRecovery =
 const checks = new WeakMap<object, Promise<StaleBuildRecovery>>();
 
 /**
- * For a chunk that didn't download: when this page's version has been replaced, reloads once (per
- * build, per tab) onto the current one, calling `onReload` first so it can be recorded. Asked again
- * for the same error (an error page remounting), it answers from the first check.
+ * For a chunk that didn't download: when this page's version has been replaced, reloads once
+ * (claimChunkReload) onto the current one, calling `onReload` first so it can be recorded. Asked
+ * again for the same error (an error page remounting), it answers from the first check.
  */
 export function recoverFromStaleBuild(error: unknown, onReload: () => void): Promise<StaleBuildRecovery> {
   if (pageErrorKind(error) !== "chunk_load") return Promise.resolve("none");
@@ -261,7 +303,7 @@ export function recoverFromStaleBuild(error: unknown, onReload: () => void): Pro
   const check = (async (): Promise<StaleBuildRecovery> => {
     if (!(await isStaleBuild(error))) return "none";
     const build = pageBuild() ?? failedChunkUrl(error) ?? "unknown";
-    if (!claimStaleBuildReload(build)) return "gone";
+    if (!claimChunkReload(build)) return "gone";
     onReload();
     void reloadFromNetwork();
     return "reloading";

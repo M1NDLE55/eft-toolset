@@ -309,6 +309,20 @@ describe("a page from an earlier deploy whose code is gone", () => {
     expect(errorKinds()).toEqual(["chunk_load"]);
   });
 
+  it("reloads an old page Back brought up again, though the tab had its reload before", async () => {
+    sessionStorage.setItem("eft:stale-build-reload:/assets/index-AAAAaaaa.js", "1");
+    const navigation = vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "back_forward" } as unknown as PerformanceEntry]);
+    try {
+      await renderPage("/page/old-tab", vi.fn().mockRejectedValue(goneError()));
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(text()).toContain("Loading");
+      expect(text()).not.toContain("ERROR");
+      expect(errorKinds()).toEqual(["stale_build"]);
+    } finally {
+      navigation.mockRestore();
+    }
+  });
+
   // Safari doesn't name the script (so the second try is the import again): the page's entry is asked for.
   const safariError = () => new TypeError("Importing a module script failed.");
 
