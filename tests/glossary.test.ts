@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { getMapDetails } from "@/app/lib/api/tarkov-server";
+import { serveBundledSnapshot } from "./fixtures/tarkov-snapshot";
 import {
   ALL_ENTRIES,
   ANCHOR_KINDS,
@@ -69,6 +71,25 @@ describe("glossary data", () => {
         expect(entry.position!.z, label).toBeCloseTo(found!.z, 1);
       }
     }
+  });
+
+  it("names only extracts the map still has, for who can use them", async () => {
+    serveBundledSnapshot();
+    const FACTIONS: Record<string, string> = { PMC: "pmc", Scav: "scav", "PMC and Scav": "shared" };
+    const missing: string[] = [];
+    for (const key of new Set([...Object.keys(labels), ...GLOSSARY.flatMap((entry) => (entry.map ? [entry.map] : []))])) {
+      const extracts = (await getMapDetails("regular", key))?.extracts ?? [];
+      for (const label of (labels as Record<string, { name: string; meaning: string }[]>)[key] ?? []) {
+        for (const [, faction, name] of label.meaning.matchAll(/The nearest (PMC and Scav|PMC|Scav) extract, (.+?), is /g)) {
+          if (!extracts.some((extract) => extract.name === name && extract.faction === FACTIONS[faction])) missing.push(`${key}, ${label.name}: ${faction} ${name}`);
+        }
+      }
+      for (const entry of GLOSSARY) {
+        if (entry.map === key && entry.at?.kind === "extract" && !extracts.some((extract) => extract.name === entry.at!.name)) missing.push(`${key}: ${entry.term}`);
+      }
+    }
+    vi.restoreAllMocks();
+    expect(missing).toEqual([]);
   });
 
   it("covers the jargon players use most", () => {
