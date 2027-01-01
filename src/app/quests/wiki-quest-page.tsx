@@ -7,6 +7,7 @@ import { chip, empty, heading, panel } from "@/app/components/quests/quest-bits"
 import { WikiQuestBadges } from "@/app/components/quests/wiki-quest-rows";
 import { JsonLd, breadcrumbList } from "@/app/components/seo/json-ld";
 import { WikiCredit, WikiSections } from "@/app/components/wiki/wiki-text";
+import { itemHref } from "@/app/lib/item-links";
 import type { WikiQuest } from "@/app/lib/quests/types";
 import type { Metadata } from "@/app/lib/seo/metadata";
 import { QUEST_HUB_NAME } from "@/app/lib/seo/quests";
@@ -22,6 +23,8 @@ export interface WikiQuestPageData {
   wikiQuest: WikiQuest;
   guide: WikiPageSection[];
   dialogue: WikiPageSection[];
+  /** The items it needs that have a page here, to link them in the objectives. */
+  items: { name: string; normalizedName: string | null }[];
   /** The other wiki quests' page slugs by name, to link the ones before and after. */
   slugs: Record<string, string>;
   metadata: Metadata;
@@ -76,8 +79,31 @@ function QuestNames({ names, slugs, none }: { names: string[]; slugs: Record<str
   );
 }
 
+/** An objective with the items it names linked to their pages, not to the rundown: that one counts only tarkov.dev's quests, so it would say no quest needs them. */
+function ObjectiveText({ text, items }: { text: string; items: WikiQuestPageData["items"] }) {
+  const parts: ReactNode[] = [];
+  let rest = text;
+  while (rest) {
+    const lower = rest.toLowerCase();
+    const found = items
+      .map((item) => ({ item, at: lower.indexOf(item.name.toLowerCase()) }))
+      .filter(({ at }) => at >= 0)
+      .sort((a, b) => a.at - b.at || b.item.name.length - a.item.name.length)[0];
+    if (!found) break;
+    const end = found.at + found.item.name.length;
+    parts.push(
+      rest.slice(0, found.at),
+      <Link key={parts.length} href={itemHref(found.item)} className="text-accent-hi underline-offset-2 hover:underline">
+        {rest.slice(found.at, end)}
+      </Link>
+    );
+    rest = rest.slice(end);
+  }
+  return [...parts, rest];
+}
+
 export function WikiQuestPage({ data }: { data: WikiQuestPageData }) {
-  const { gameMode, wikiQuest: quest, guide, dialogue, slugs } = data;
+  const { gameMode, wikiQuest: quest, guide, dialogue, items, slugs } = data;
   const credit = { title: quest.name, url: quest.wikiLink, snapshotDate: quest.snapshotDate };
   const label = "text-3xs font-bold uppercase tracking-widest text-ink-low";
   const modes = quest.modes.map((mode) => MODE_LABEL[mode]).join(", ");
@@ -137,7 +163,7 @@ export function WikiQuestPage({ data }: { data: WikiQuestPageData }) {
           <ol className={`${panel} divide-y divide-raised-2`}>
             {quest.objectives.map((objective, index) => (
               <li key={index} className="px-3 py-2 text-sm text-ink">
-                {objective.text}
+                <ObjectiveText text={objective.text} items={items} />
                 {objective.optional && <span className="text-ink-low"> (optional)</span>}
               </li>
             ))}
