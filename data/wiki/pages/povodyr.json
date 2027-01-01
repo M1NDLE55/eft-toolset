@@ -1,8 +1,8 @@
 {
   "title": "Povodyr",
   "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr",
-  "revisionId": 375484,
-  "lastEdited": "2027-01-01T18:36:56Z",
+  "revisionId": 375560,
+  "lastEdited": "2027-01-01T21:35:41Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -42,7 +42,7 @@
     {
       "heading": "Behavior",
       "level": 2,
-      "text": "Povodyr creates phantoms of himself, and he as well as his guards can teleport."
+      "text": "Povodyr and his followers can teleport, and he can create phantoms of his followers."
     },
     {
       "heading": "Followers",

@@ -233,7 +233,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
-    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter"]);
+    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Break the Leash", "Clear Your Head", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter", "Strategic Reserve - Comms Check"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
     expect(names({ map: "reserve", trader: "Skier" })).toEqual(["In and Out (2026)"]);
     expect(names({ kappa: true })).toEqual([]);
@@ -521,13 +521,13 @@ describe("the Strategic Reserve quests after Reconnaissance", () => {
   const RECONNAISSANCE = "Strategic Reserve - Reconnaissance";
   const BUNKER = "Strategic Reserve - Bunker";
   const PERIMETER = "Strategic Reserve - Securing the Perimeter";
-  // The wiki names it, but has no page for it yet.
   const COMMS_CHECK = "Strategic Reserve - Comms Check";
   const REPORT = "RSC-1 garrison report";
 
   it.each([
     [BUNKER, RECONNAISSANCE, PERIMETER, "Inspect the RUAF checkpoint on End of the Line"],
     [PERIMETER, BUNKER, COMMS_CHECK, "Eliminate 10 PMC operatives on End of the Line"],
+    [COMMS_CHECK, PERIMETER, null, "in the medical unit duty room on End of the Line"],
   ])("shows %s once in every mode, between the quests the wiki names", async (name, before, after, objective) => {
     setupMcp(createQuestFixtures());
     const { call } = await agent();
@@ -536,7 +536,7 @@ describe("the Strategic Reserve quests after Reconnaissance", () => {
       expect(listed.filter((entry) => entry === name)).toHaveLength(1);
       expect(listed.indexOf(name)).toBe(listed.indexOf(before) + 1);
       expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({
-        id: null, trader: "Prapor", maps: ["End of the Line"], gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: before }], unlocks: [{ name: after }], neededItems: [],
+        id: null, trader: "Prapor", maps: ["End of the Line"], gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: before }], unlocks: after ? [{ name: after }] : [], neededItems: [],
       });
       expect(await call("get_quest", { quest: before, gameMode: mode })).toMatchObject({ unlocks: [{ name }] });
 
@@ -549,15 +549,74 @@ describe("the Strategic Reserve quests after Reconnaissance", () => {
       );
       expect(html).toContain(objective);
       const links = [...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1]);
-      expect(links).toEqual([before, after].filter((entry) => entry !== COMMS_CHECK).map(slugOf));
-      expect(html).toContain(`>${after}<`);
+      expect(links).toEqual([before, after].filter((entry) => entry !== null).map(slugOf));
+      if (!after) expect(html).toContain("The wiki names no quest after it.");
       // The wiki's completion text for Securing the Perimeter is still to be written, and the report has no page to link.
       expect(html).not.toMatch(/TBD|TBA/);
       expect(html.includes(REPORT)).toBe(name === BUNKER);
-      expect(html).not.toMatch(/href="[^"]*(RSC|garrison|comms)/i);
+      expect(html).not.toMatch(/href="[^"]*(RSC|garrison)/i);
     }
-    expect(await findWikiPage(COMMS_CHECK)).toBeNull();
     expect(await findWikiPage(REPORT)).toBeNull();
+  });
+
+  it("links the Radio repeater Comms Check needs in the modes that have the item", async () => {
+    const withRepeater = createQuestFixtures() as Record<string, { data: Record<string, unknown> }>;
+    (withRepeater.items.data.items as Record<string, unknown>).repeater = { id: "63a0b2eabea67a6d93009e52", name: "repeater-name", shortName: "repeater-name", normalizedName: "radio-repeater", types: ["noFlea"] };
+    withRepeater.items_en.data["repeater-name"] = "Radio repeater";
+    for (const [fixtures, links] of [[withRepeater, 3], [createQuestFixtures(), 0]] as const) {
+      setupMcp(fixtures);
+      for (const mode of ["regular", "pve", "pvp-season"] as const) {
+        const data = await loadQuestPage(mode, slugOf(COMMS_CHECK));
+        if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+        const html = renderToStaticMarkup(
+          <GameModeProvider>
+            <WikiQuestPage data={data} />
+          </GameModeProvider>
+        );
+        expect(html.match(/<a [^>]*href="\/item\/radio-repeater"[^>]*>Radio repeater<\/a> in the /g) ?? []).toHaveLength(links);
+        expect(html.replace(/<[^>]+>/g, "")).toContain("Install a Radio repeater in the control room on End of the Line");
+        expect(html).toContain("Radio repeater · 3 · ");
+      }
+    }
+  });
+});
+
+describe("the quests after Price of Scientific Discovery", () => {
+  const before = "The Guiding Hand - Price of Scientific Discovery";
+
+  it.each([
+    ["Break the Leash", "Jaeger", ["No Knock Entry"], "Locate and neutralize Povodyr"],
+    ["Clear Your Head", "Prapor", [], "followers with light machine guns on End of the Line"],
+  ])("shows %s once in every mode, linked both ways with the quest before it", async (name, trader, after, objective) => {
+    setupMcp(createQuestFixtures());
+    const { call } = await agent();
+    const render = async (mode: "regular" | "pve" | "pvp-season", quest: string) => {
+      const data = await loadQuestPage(mode, slugOf(quest));
+      if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+      return renderToStaticMarkup(
+        <GameModeProvider>
+          <WikiQuestPage data={data} />
+        </GameModeProvider>
+      );
+    };
+    const questLinks = (html: string) => [...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1]);
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const listed = (await getQuestList(mode)).wikiQuests!.map((quest) => quest.name);
+      expect(listed.filter((entry) => entry === name)).toHaveLength(1);
+      expect(listed.slice(listed.indexOf(before) + 1).slice(0, 2)).toEqual(["Break the Leash", "Clear Your Head"]);
+      expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({
+        id: null, trader, maps: ["End of the Line"], gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: before }], unlocks: after.map((entry) => ({ name: entry })), neededItems: [],
+      });
+      const html = await render(mode, name);
+      expect(html).toContain(objective);
+      for (const entry of after) expect(html).toContain(`>${entry}<`);
+      expect(html).not.toMatch(/TBD|TBA/);
+      expect(questLinks(html)).toEqual([slugOf(before)]);
+      // The wiki names one more quest after it, which has no page yet, so it stays plain text.
+      const previous = await render(mode, before);
+      expect(questLinks(previous)).toEqual(["The Guiding Hand - Invitation", "Break the Leash", "Clear Your Head"].map(slugOf));
+      expect(previous).toContain(">The Guiding Hand - Last Trump Card<");
+    }
   });
 });
 

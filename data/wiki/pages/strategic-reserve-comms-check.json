@@ -1,0 +1,48 @@
+{
+  "title": "Strategic Reserve - Comms Check",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Strategic_Reserve_-_Comms_Check",
+  "revisionId": 375566,
+  "lastEdited": "2027-01-01T21:47:45Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "Strategic Reserve - Securing the Perimeter"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Strategic Reserve - Comms Check is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I need you again, warrior. Remember when I told you about RSC? That bunker with the government's rainy-day supplies. I did some digging and found out there are definitely some passages leading into that bunker. I'm not gonna make you search for them. I'll gather some reliable guys, both soldiers and techies, and have them search the whole place for a way in. But that kind of work requires coordination and reliable communications. That's where you come in. You're the only person I've got who knows their way around that bunker. My guys have put together some repeaters to boost the signal. Install them so the signal reaches all the way from the surface down to the parking lot, where you brought me that report from the RUAF checkpoint. And don't worry, I'll make it worth your while!\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Install a Radio repeater in the control room on End of the Line\n- Install a Radio repeater in the storage room near the laboratory checkpoint on End of the Line\n- Install a Radio repeater in the medical unit duty room on End of the Line"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× 6B13 assault armor (Flora)\n\"The important thing is that nobody finds those repeaters and that the batteries don't run out at the worst possible moment. You checked the batteries before installing them, right, soldier? Damn right you did. Or else...\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "Unlocks craft for Radio repeater at Workbench level 1\n| Item name | Amount | Notes |\n| Radio repeater | 3 | Placed item |"
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid |\n| Radio repeater | 3 | This item is placed on the designated spots. When placed, the item is removed from the players' inventory.; Can be crafted in the Hideout (Workbench lv. 1). | Yes |\nIn this quest you have to place 3 radio repeaters in different locations on End of the Line."
+    }
+  ]
+}
