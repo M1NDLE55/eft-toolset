@@ -1,0 +1,51 @@
+{
+  "title": "Povodyr's key",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr's_key",
+  "revisionId": 375614,
+  "lastEdited": "2027-01-02T00:12:31Z",
+  "kind": "key",
+  "categories": [
+    "Keys"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Key",
+    "weight": "0.01 kg",
+    "grid": "1x1",
+    "usage": "Unlocks Povodyr's door on End of the Line.",
+    "storage_wallet": "No",
+    "storage_keytool": "Yes",
+    "storage_doccase": "Yes",
+    "storage_sicc": "Yes",
+    "storage_securecont": "Yes",
+    "node": "6b0cdddbc894c2293f00fe40",
+    "ID": "item_key_povadir_eol"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Povodyr's key (Povodyr) is a Key in Escape from Tarkov."
+    },
+    {
+      "heading": "Description",
+      "level": 2,
+      "text": "A key that can be used to open doors locked by Povodyr inside the NODE-3 facility."
+    },
+    {
+      "heading": "Key Location",
+      "level": 2,
+      "text": "- On Povodyr"
+    },
+    {
+      "heading": "Lock Location",
+      "level": 2,
+      "text": "Door on the sixth floor."
+    },
+    {
+      "heading": "Behind the Lock",
+      "level": 2,
+      "text": "A staircase with access to all floors besides the trainyard."
+    }
+  ]
+}

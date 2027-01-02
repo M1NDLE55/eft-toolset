@@ -6,6 +6,7 @@ import type { ComposedItem } from "@/app/lib/cache/types";
 import { formatMoney, Rubles } from "@/app/lib/currency";
 import { summarizeNeeds, taskUses, type QuestIdentity, type TaskNeed } from "@/app/lib/item-needs";
 import { FLEA_MARKET, LOOT_ONLY, bestBuy, bestSell, fleaBuyBasis, offerPriceText, sellSourceLabel } from "@/app/lib/item-price";
+import { WikiQuestNote } from "@/app/components/item/wiki-quest-note";
 
 /** How many quests, upgrades or maps to list before "+N more". */
 export const SHOWN = 3;
@@ -139,7 +140,7 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
         )}
       </div>
       {others.length === 0 && upgrades.length === 0 ? (
-        <p className="text-sm text-ink-muted">{current ? "Nothing else." : "No quest or hideout upgrade needs it."}</p>
+        !item.wikiQuests?.length && <p className="text-sm text-ink-muted">{current ? "Nothing else." : "No quest or hideout upgrade needs it."}</p>
       ) : (
         <>
           {others.length > 0 && (
@@ -176,6 +177,7 @@ function Needs({ item, quest }: { item: ComposedItem; quest: QuestIdentity | nul
           )}
         </>
       )}
+      <WikiQuestNote quests={item.wikiQuests} />
     </section>
   );
 }

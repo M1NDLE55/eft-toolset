@@ -23,7 +23,7 @@ export interface WikiQuestPageData {
   wikiQuest: WikiQuest;
   guide: WikiPageSection[];
   dialogue: WikiPageSection[];
-  /** The items it needs that have a page here, to link them in the objectives. */
+  /** The items it names that have a page here, to link them in the objectives. */
   items: { name: string; normalizedName: string | null }[];
   /** The other wiki quests' page slugs by name, to link the ones before and after. */
   slugs: Record<string, string>;
@@ -79,7 +79,7 @@ function QuestNames({ names, slugs, none }: { names: string[]; slugs: Record<str
   );
 }
 
-/** An objective with the items it names linked to their pages, not to the rundown: that one counts only tarkov.dev's quests, so it would say no quest needs them. */
+/** An objective with the items it names linked to their pages. */
 function ObjectiveText({ text, items }: { text: string; items: WikiQuestPageData["items"] }) {
   const parts: ReactNode[] = [];
   let rest = text;

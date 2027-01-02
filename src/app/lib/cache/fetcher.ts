@@ -266,6 +266,17 @@ function isComposedItem(value: unknown): value is ComposedItem {
     Array.isArray(item.hideoutSlots) &&
     item.hideoutSlots.length <= 1_000 &&
     item.hideoutSlots.every((entry) => isStationLevel(entry) && isFiniteNumber(entry.slots)) &&
+    (item.wikiQuests === undefined ||
+      (Array.isArray(item.wikiQuests) &&
+        item.wikiQuests.length <= 1_000 &&
+        item.wikiQuests.every(
+          (quest) =>
+            typeof quest?.name === "string" &&
+            quest.name.length <= 500 &&
+            typeof quest.slug === "string" &&
+            isItemSlug(quest.slug) &&
+            (quest.trader === null || typeof quest.trader === "string")
+        ))) &&
     Array.isArray(item.bartersUsing) &&
     item.bartersUsing.length <= 5_000 &&
     item.bartersUsing.every(isBarter) &&

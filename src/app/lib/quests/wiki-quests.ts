@@ -33,6 +33,7 @@ const WIKI_QUESTS: { title: string; formerly?: string[]; event?: true }[] = [
   { title: "The Guiding Hand - Invitation" },
   { title: "The Guiding Hand - Price of Scientific Discovery" },
   { title: "Break the Leash" },
+  { title: "No Knock Entry" },
   { title: "Clear Your Head" },
   { title: "Junction Station" },
   { title: "Risk Management" },
@@ -112,6 +113,23 @@ function sectionsUnder(page: WikiPageRecord, heading: string): WikiSection[] {
   return [page.sections[start], ...(end < 0 ? rest : rest.slice(0, end))];
 }
 
+/** The names under "Item name" in a section's tables; a cell can hold several ("A; or; B"). */
+function tableItemNames(text: string) {
+  const names: string[] = [];
+  let column = -1;
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("|")) {
+      column = -1;
+      continue;
+    }
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    const heading = cells.findIndex((cell) => cell.toLowerCase() === "item name");
+    if (heading >= 0) column = heading;
+    else if (column >= 0) names.push(...(cells[column] ?? "").split(";").map((name) => name.trim()).filter((name) => name && name.toLowerCase() !== "or" && !isPlaceholder(name)));
+  }
+  return names;
+}
+
 const hasUnknown = (text: string) => text.includes("???");
 
 /** "??? Euros" or "???,??? Roubles" says there's an amount nobody has written down yet: keep the reward, and say so. */
@@ -135,6 +153,7 @@ export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event 
   const maps = located.length > 0 ? located : MAPS.filter((map) => objectives.some((objective) => objective.text.includes(` on ${map}`) || objective.text.includes(` from ${map}`)));
   const loyalty = Number(page.infobox["LL requirement"]);
   const guide = text("guide");
+  const rewardSections = new Set(sectionsUnder(page, "rewards"));
 
   const unknown: WikiQuestPart[] = [];
   if (maps.length === 0) unknown.push("map");
@@ -157,6 +176,7 @@ export function wikiQuestFrom(page: WikiPageRecord, snapshotDate: string, event 
     requirements: listLines(requirements).map((line) => line.text),
     leadsTo: entries(page.infobox["leads to"]),
     objectives,
+    itemNames: [...new Set(page.sections.flatMap((section) => (rewardSections.has(section) ? [] : tableItemNames(section.text))))],
     rewards,
     unknown,
   };
@@ -241,6 +261,41 @@ export function isSameQuest(
   if (trader && giver && trader !== giver) return false;
   if (!quest.namesake) return true;
   return Boolean(trader && giver && quest.namesake.trader && questNameKey(quest.namesake.trader) !== giver);
+}
+
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+/** Takes a whole name out of the text, everywhere it stands; null when it isn't there. */
+function withoutName(text: string, name: string): string | null {
+  let rest = text;
+  let found = false;
+  for (let at = rest.indexOf(name); at >= 0; at = rest.indexOf(name, at + 1)) {
+    const end = at + name.length;
+    if (LETTER_OR_DIGIT.test(rest[at - 1] ?? "") || LETTER_OR_DIGIT.test(rest[end] ?? "")) continue;
+    found = true;
+    rest = rest.slice(0, at) + "\n".repeat(name.length) + rest.slice(end);
+  }
+  return found ? rest : null;
+}
+
+/**
+ * The items a wiki quest names, by their full name, in its objectives or its page's item tables. Being named doesn't
+ * say how many it takes, or that it takes any: an item can be a key, a tool or one of several that will do. Where a
+ * name holds a shorter one, only the longer counts.
+ */
+export function itemsNamedBy<T extends { name: string }>(quest: Pick<WikiQuest, "objectives" | "itemNames">, items: readonly T[]): T[] {
+  const listed = new Set(quest.itemNames.map((name) => name.toLowerCase()));
+  let text = quest.objectives.map((objective) => objective.text).join("\n").toLowerCase();
+  const candidates = items
+    .map((item) => ({ item, name: item.name.toLowerCase() }))
+    .filter(({ name }) => name && (listed.has(name) || text.includes(name)));
+  const named = new Set<string>();
+  for (const name of [...new Set(candidates.map((entry) => entry.name))].sort((a, b) => b.length - a.length)) {
+    const rest = withoutName(text, name);
+    if (rest !== null) text = rest;
+    if (rest !== null || listed.has(name)) named.add(name);
+  }
+  return candidates.filter((entry) => named.has(entry.name)).map((entry) => entry.item);
 }
 
 /** The mode to show a quest in: the visitor's when the quest is in it, else one it is in. */

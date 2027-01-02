@@ -1,4 +1,4 @@
-import type { CachedTask, CachedTaskObjective, ItemUses } from "@/app/lib/cache/types";
+import type { CachedTask, CachedTaskObjective, ItemUses, ItemWikiQuest } from "@/app/lib/cache/types";
 
 /** Objective types that take the item away: handed over, planted, sold, or used as a marker. */
 const CONSUMING_OBJECTIVES = new Set(["giveItem", "plantItem", "sellItem", "mark"]);
@@ -53,6 +53,8 @@ export interface ItemNeeds {
   hideoutSlots: number;
   /** Tasks that use the item without taking it, or accept other items instead. */
   otherTaskCount: number;
+  /** Quests only the wiki has so far that name the item. They're in no total: how many they take isn't worked out. */
+  wikiQuests: ItemWikiQuest[];
   summary: string;
 }
 
@@ -92,7 +94,8 @@ export function summarizeNeeds(uses: ItemUses): ItemNeeds | null {
     0
   );
   const hideoutSlots = uses.hideoutSlots.reduce((total, entry) => total + entry.slots, 0);
-  if (forTasks === 0 && forHideout === 0 && hideoutSlots === 0 && otherTaskCount === 0) return null;
+  const wikiQuests = uses.wikiQuests ?? [];
+  if (forTasks === 0 && forHideout === 0 && hideoutSlots === 0 && otherTaskCount === 0 && wikiQuests.length === 0) return null;
 
   const total = forTasks + forHideout;
   const foundInRaid = taskFir + hideoutFir;
@@ -107,6 +110,9 @@ export function summarizeNeeds(uses: ItemUses): ItemNeeds | null {
   if (otherTaskCount > 0) {
     parts.push(`not counted: ${plural(otherTaskCount, "task")} using it or accepting other items`);
   }
+  if (wikiQuests.length > 0) {
+    parts.push(`not counted: mentioned in ${wikiQuests.map((quest) => quest.name).join(", ")} (only on the wiki so far)`);
+  }
   const head = total > 0 ? `${total} needed${fir(foundInRaid)}: ` : "";
   return {
     total,
@@ -117,6 +123,7 @@ export function summarizeNeeds(uses: ItemUses): ItemNeeds | null {
     upgradeCount: uses.hideoutRequirements.length,
     hideoutSlots,
     otherTaskCount,
+    wikiQuests,
     summary: head + parts.join("; "),
   };
 }

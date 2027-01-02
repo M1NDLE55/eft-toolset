@@ -255,9 +255,11 @@ export const getItemOutput = result({
   sellTo: list(offer).describe("Traders and the lowest flea listing (before its fee), highest first."),
   needed,
   neededByYou: neededByYou.describe("Signed in: needed, less the user's completed quests; hideout counts in full."),
+  wikiQuests: object({ quests: list(object({ name: text, trader: maybeText, url: text })), note: text })
+    .optional(),
   wikiNotes: object({ lines: list(text), asOf: text, note: text })
     .optional()
-    .describe("The item's EFT Wiki Notes and Usage lines: uses needed misses, such as transit fares."),
+    .describe("EFT Wiki Notes and Usage lines: uses needed misses, such as transit fares."),
   usedInTasks: list(
     object({
       name: text,
@@ -301,10 +303,12 @@ export const getItemPricesOutput = result({
       needed,
       neededByYou,
       usedInTasks: list(text),
+      wikiQuests: list(text).optional(),
       wikiNotes: list(text).optional().describe("Up to four of the item's EFT Wiki Notes and Usage lines."),
     })
   ),
-  wikiNotesNote: text.optional().describe("What the rows' wikiNotes are and how to weigh them."),
+  wikiQuestsNote: text.optional(),
+  wikiNotesNote: text.optional().describe("How to weigh the rows' wikiNotes."),
   fuzzyMatches: list(object({ input: text, matched: text, matchedBy, note: text }))
     .optional()
     .describe("Inputs matched by search, typo, or assumption."),

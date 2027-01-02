@@ -1,8 +1,8 @@
 {
   "title": "Clear Your Head",
   "url": "https://escapefromtarkov.fandom.com/wiki/Clear_Your_Head",
-  "revisionId": 375576,
-  "lastEdited": "2027-01-01T22:01:37Z",
+  "revisionId": 375657,
+  "lastEdited": "2027-01-02T01:15:02Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,7 +37,7 @@
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest you have to eliminate 10 Povodyr's followers with Light Machine Guns."
+      "text": "In this quest you have to eliminate 10 Povodyr's followers with light machine guns."
     }
   ]
 }

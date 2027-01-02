@@ -1,5 +1,5 @@
 import type { ForeignCurrency } from "@/app/lib/prices/flea-currency";
-import { getGroupItems, getMapDetails } from "@/app/lib/api/tarkov-server";
+import { getGroupItems, getMapDetails, getWikiQuestsByItem } from "@/app/lib/api/tarkov-server";
 import type { GameMode } from "@/components/game-mode/mode";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { bestBuy, bestSell } from "@/app/lib/item-price";
@@ -19,7 +19,7 @@ export interface MapKeyRow {
   buyForeign?: { amount: number; currency: ForeignCurrency };
   /** Best sell price, after the flea fee (traders only where the flea trades in another currency). */
   sellPrice: number | null;
-  /** Tasks that use the key. */
+  /** Tasks that use the key, then quests only the wiki has so far that name it. */
   tasks: string[];
 }
 
@@ -27,6 +27,8 @@ export interface MapKeys {
   key: string;
   name: string;
   keys: MapKeyRow[];
+  /** Page slugs of the quests in `tasks` that only the wiki has so far, by name. */
+  wikiQuestSlugs: Record<string, string>;
 }
 
 /** Every key that opens a lock on the map, with prices and the tasks that need it. */
@@ -36,12 +38,15 @@ export async function getMapKeys(gameMode: GameMode, mapKey: string): Promise<Ma
   const details = await getMapDetails(gameMode, mapKey);
   if (!details) return null;
   const guide = buildMapGuide(details);
-  const items = await getGroupItems(gameMode, guide.keys.map((key) => key.name));
+  const [items, wikiQuests] = await Promise.all([getGroupItems(gameMode, guide.keys.map((key) => key.name)), getWikiQuestsByItem(gameMode)]);
+  const wikiQuestSlugs: Record<string, string> = {};
   const byName = new Map(items.map((item) => [item.name, item]));
   const keys = guide.keys.map((key): MapKeyRow => {
     const item = byName.get(key.name);
     const buy = item ? bestBuy(item) : null;
     const sell = item ? bestSell(item) : null;
+    const fromWiki = (item && wikiQuests.get(item.id)) ?? [];
+    for (const quest of fromWiki) wikiQuestSlugs[quest.name] = quest.slug;
     return {
       name: key.name,
       slug: key.normalizedName && isItemSlug(key.normalizedName) ? key.normalizedName : null,
@@ -51,11 +56,11 @@ export async function getMapKeys(gameMode: GameMode, mapKey: string): Promise<Ma
       buySource: buy ? buy.vendor.name : null,
       ...(buy?.currency && buy.price !== undefined ? { buyForeign: { amount: buy.price, currency: buy.currency } } : {}),
       sellPrice: sell?.price ?? null,
-      tasks: Array.from(new Set(item?.usedInTasks.map((task) => task.name) ?? [])),
+      tasks: Array.from(new Set([...(item?.usedInTasks ?? []), ...fromWiki].map((quest) => quest.name))),
     };
   });
   keys.sort((a, b) => (b.buyPrice ?? b.sellPrice ?? 0) - (a.buyPrice ?? a.sellPrice ?? 0) || a.name.localeCompare(b.name));
-  return { key: config.key, name: config.name, keys };
+  return { key: config.key, name: config.name, keys, wikiQuestSlugs };
 }
 
 export interface MapKeyIndexEntry {

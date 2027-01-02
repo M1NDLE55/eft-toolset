@@ -1,8 +1,8 @@
 {
   "title": "Povodyr",
   "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr",
-  "revisionId": 375560,
-  "lastEdited": "2027-01-01T21:35:41Z",
+  "revisionId": 375635,
+  "lastEdited": "2027-01-02T00:34:15Z",
   "kind": "character",
   "categories": [
     "Bosses"
@@ -32,17 +32,17 @@
     {
       "heading": "Quests",
       "level": 2,
-      "text": ""
+      "text": "- Povodyr needs to be killed for the quest Break the Leash."
     },
     {
       "heading": "Location",
       "level": 2,
-      "text": "Povodyr can be found on the End of the Line location. He and his guards spawn on the top floor."
+      "text": "Povodyr can be found on the End of the Line location. He and his guards spawn on the second floor in the residential block."
     },
     {
       "heading": "Behavior",
       "level": 2,
-      "text": "Povodyr and his followers can teleport, and he can create phantoms of his followers."
+      "text": "The followers fight cautiously from cover, while Povodyr himself moves stealthily through the living quarters."
     },
     {
       "heading": "Followers",

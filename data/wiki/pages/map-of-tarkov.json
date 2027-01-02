@@ -1,8 +1,8 @@
 {
   "title": "Map of Tarkov",
   "url": "https://escapefromtarkov.fandom.com/wiki/Map_of_Tarkov",
-  "revisionId": 374935,
-  "lastEdited": "2026-12-31T15:11:13Z",
+  "revisionId": 375659,
+  "lastEdited": "2027-01-02T02:11:45Z",
   "kind": "game",
   "categories": [
     "Escape from Tarkov"
@@ -31,7 +31,7 @@
     {
       "heading": "Location selection",
       "level": 2,
-      "text": "Most maps are initially locked in the location selection and get unlocked by progressing through the story chapter Tour. A red skull icon indicates the guaranteed presence of a boss at that location.\n\nFile:Map of Tarkov.png\nrect 57 103 229 126 Icebreaker\nrect 543 57 695 91 The Lab\nrect 593 112 786 139 Ground Zero\nrect 524 204 783 230 Streets of Tarkov\nrect 515 410 705 434 Interchange\nrect 429 331 566 356 Customs\nrect 365 291 497 316 Factory\nrect 356 172 474 197 Woods\nrect 278 370 412 396 Reserve\nrect 90 338 263 363 Lighthouse\nrect 167 460 325 482 Shoreline\nrect 396 460 188 435 The Labyrinth\nrect 216 566 361 608 Terminal"
+      "text": "Most maps are initially locked in the location selection and get unlocked by progressing through the story chapter Tour. A red skull icon indicates the guaranteed presence of a boss at that location.\n\nFile:Map of Tarkov.png\nrect 54 100 221 126 Icebreaker\nrect 536 57 690 87 The Lab\nrect 314 120 578 150 End of the Line\nrect 591 110 778 136 Ground Zero\nrect 520 202 775 228 Streets of Tarkov\nrect 510 408 700 432 Interchange\nrect 422 327 558 354 Customs\nrect 361 288 487 316 Factory\nrect 352 169 463 196 Woods\nrect 273 367 402 394 Reserve\nrect 85 336 256 363 Lighthouse\nrect 159 453 320 482 Shoreline\nrect 207 564 357 592 Terminal"
     },
     {
       "heading": "Location specific features",
