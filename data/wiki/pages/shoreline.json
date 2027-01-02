@@ -1,8 +1,8 @@
 {
   "title": "Shoreline",
   "url": "https://escapefromtarkov.fandom.com/wiki/Shoreline",
-  "revisionId": 372696,
-  "lastEdited": "2026-12-27T14:07:13Z",
+  "revisionId": 374832,
+  "lastEdited": "2026-12-31T01:49:37Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -54,7 +54,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Admin Basement | Scav | yes | no | - | |\n| Climber's Trail | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| East Wing Gym Entrance | Scav | yes | no | - | |\n| Lighthouse | Scav | yes | no | - | |\n| Mountain Bunker | All | yes | no | Note with code word Heartbeat; Note with code word Heartbeat | |\n| Path to Lighthouse | PMC | yes | no | - | |\n| Pier Boat | PMC | no | no | Green flare = Open | |\n| Railway Bridge | PMC | yes | no | - | |\n| Road to Customs | Scav | yes | no | - | |\n| Road to North V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Ruined Road | Scav | yes | no | - | |\n| Smugglers' Path (Co-op) | All | yes | no | Scav + PMC | |\n| Tunnel | PMC | yes | no | - | |\n| UN Checkpoint | PMC | yes | no | - | |"
+      "text": "Seasonal change: the fee for vehicle extractions is 200 Euros and co-op extractions are disabled.\nTo locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Admin Basement | Scav | yes | no | - | |\n| Climber's Trail | PMC | yes | no | Red Rebel ice pick; Paracord; No armor vest equipped | |\n| East Wing Gym Entrance | Scav | yes | no | - | |\n| Lighthouse | Scav | yes | no | - | |\n| Mountain Bunker | All | yes | no | Note with code word Heartbeat; Note with code word Heartbeat | |\n| Path to Lighthouse | PMC | yes | no | - | |\n| Pier Boat | PMC | no | no | Green flare = Open | |\n| Railway Bridge | PMC | yes | no | - | |\n| Road to Customs | Scav | yes | no | - | |\n| Road to North V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Ruined Road | Scav | yes | no | - | |\n| Smugglers' Path (Co-op) | All | yes | no | Scav + PMC | |\n| Tunnel | PMC | yes | no | - | |\n| UN Checkpoint | PMC | yes | no | - | |"
     },
     {
       "heading": "Transits",

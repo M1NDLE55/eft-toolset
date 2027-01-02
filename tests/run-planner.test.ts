@@ -11,6 +11,7 @@ import { EXTRACT_RULES, extractAvailability } from "@/app/lib/maps/extract-rules
 import { lootClusters, resolveLootTypes } from "@/app/lib/maps/loot-classes";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
 import { mapCompass, planRun, stashSummary, type RunPlan } from "@/app/lib/maps/run-planner";
+import { buildMapGuide } from "@/app/lib/seo/map";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { writeFixtureSnapshot } from "./fixtures/wiki";
 import { durableEnv } from "./helpers/durable-env";
@@ -144,28 +145,118 @@ describe("loot classes", () => {
 });
 
 describe("extract rules", () => {
-  it("names only extracts the bundled data has, in every game mode", async () => {
-    const missing: string[] = [];
-    for (const gameMode of ["regular", "pve", "pvp-season"] as const) {
-      for (const [key, rules] of Object.entries(EXTRACT_RULES)) {
+  const MODES = ["regular", "pve", "pvp-season"] as const;
+  const CURRENCY = /rouble|dollar|euro/gi;
+
+  // A season swaps some extracts for its own, so a rule may name one that only some modes have.
+  it("names only extracts the bundled data has, in at least one game mode", async () => {
+    const names = new Set<string>();
+    for (const gameMode of MODES) {
+      for (const key of Object.keys(EXTRACT_RULES)) {
         const details = await getMapDetails(gameMode, key);
-        const names = new Set((details?.extracts ?? []).filter((entry) => entry.faction !== "scav").map((entry) => entry.name));
-        for (const name of Object.keys(rules)) if (!names.has(name)) missing.push(`${gameMode} ${key}: ${name}`);
+        for (const entry of details?.extracts ?? []) if (entry.faction !== "scav") names.add(`${key}: ${entry.name}`);
       }
     }
+    const missing = Object.entries(EXTRACT_RULES).flatMap(([key, rules]) => Object.keys(rules).map((name) => `${key}: ${name}`).filter((label) => !names.has(label)));
     expect(missing).toEqual([]);
   });
+
+  it.each(MODES)("reads exactly the extracts that charge money as paid, in %s, and names no other currency", async (gameMode) => {
+    const cars: string[] = [];
+    for (const { key } of mapConfigs) {
+      const details = await getMapDetails(gameMode, key);
+      for (const entry of details?.extracts ?? []) {
+        if (entry.faction === "scav") continue;
+        const currency = entry.transferItem?.name.match(CURRENCY)?.[0].toLowerCase();
+        const rule = extractAvailability(key, entry, details);
+        const label = `${key}: ${entry.name}`;
+        expect(rule.requires?.includes("paid") ?? false, label).toBe(Boolean(currency));
+        if (!currency) continue;
+        expect(rule.availability, label).toBe("conditional");
+        for (const named of rule.note?.match(CURRENCY) ?? []) expect(named.toLowerCase(), label).toBe(currency);
+        if (/V-Ex/.test(entry.name)) cars.push(label);
+      }
+    }
+    expect(cars).not.toEqual([]);
+  });
+
+  it("reads a season's car as it does the usual one", () => {
+    const car = (name: string, currency: string) => extractAvailability("customs", { name, faction: "pmc", transferItem: { name: currency, count: 100 } });
+    expect(car("UN Dorms V-Ex", "Euros")).toMatchObject({ availability: "conditional", requires: ["paid"], source: "curated" });
+    expect(car("UN Dorms V-Ex", "Euros")).toEqual(car("Dorms V-Ex", "Roubles"));
+    // Lighthouse's car has no rule in any mode, so it's read from the data.
+    expect(extractAvailability("lighthouse", { name: "UN Road to Reserve V-Ex", faction: "pmc", transferItem: { name: "Euros", count: 100 } })).toEqual({
+      availability: "conditional",
+      requires: ["paid"],
+      source: "inferred",
+    });
+  });
+
+  it("reads extracts that open by chance as shown by burning flares, not as open or as needing a shot", () => {
+    const rule = (key: string, name: string) => extractAvailability(key, { name, faction: "pmc" });
+    for (const [key, name] of [["customs", "Old Gas Station"], ["woods", "RUAF Gate"], ["woods", "ZB-016"], ["shoreline", "Pier Boat"], ["streets-of-tarkov", "Courtyard"]]) {
+      expect(rule(key, name), name).toEqual({ availability: "chance", note: expect.stringMatching(/green flares are burning/), source: "curated" });
+    }
+    // Needs both the flares and its key.
+    expect(rule("woods", "ZB-014")).toMatchObject({ availability: "conditional", requires: ["key"], note: expect.stringMatching(/green flares are burning.*ZB-014 key/) });
+  });
+
+  it("follows the wiki's requirements where the data has none, or a name suggests another", async () => {
+    const rule = (key: string, name: string) => extractAvailability(key, { name, faction: "pmc" });
+    expect(rule("icebreaker", "Helicopter")).toMatchObject({ availability: "conditional", requires: ["flare", "paid"], note: expect.not.stringMatching(/car/) });
+    for (const name of ["Cellars", "Med Tent Gate"]) expect(rule("factory", name), name).toMatchObject({ availability: "conditional", requires: ["key"] });
+    for (const name of ["Hangar Gate", "Parking Gate", "Sewage Conduit"]) expect(rule("the-lab", name), name).toMatchObject({ availability: "conditional", requires: ["switch"] });
+    expect(rule("the-lab", "Ventilation Shaft").requires).toEqual(["no_backpack"]);
+    expect(rule("end-of-the-line", "Flooded Basement")).toMatchObject({ availability: "conditional", requires: ["water_drained", "no_backpack"], note: expect.stringMatching(/train station control room\. No backpack/) });
+    expect(rule("the-labyrinth", "The Way Up")).toMatchObject({ availability: "conditional", note: expect.stringMatching(/15 minutes/) });
+    const streets = await map("streets-of-tarkov");
+    expect(extractAvailability("streets-of-tarkov", { name: "Stylobate Building Elevator", faction: "pmc" }, streets).availability).toBe("always");
+  });
+
+  it("leaves co-op extracts out in Seasonal only, where the season has them disabled", async () => {
+    const coop = (details: MapDetails) => details.extracts.filter((entry) => /co-?op/i.test(entry.name)).map((entry) => entry.name);
+    // A mode at a time, so each mode's files are read once.
+    const perMode = async (gameMode: (typeof MODES)[number]) => {
+      const maps = new Map<string, MapDetails>();
+      for (const { key } of mapConfigs) {
+        const details = await getMapDetails(gameMode, key);
+        if (details) maps.set(key, details);
+      }
+      return maps;
+    };
+    const usual = await perMode("regular");
+    const pve = await perMode("pve");
+    const seasonal = await perMode("pvp-season");
+    let found = 0;
+    for (const [key, details] of seasonal) {
+      const names = coop(usual.get(key)!);
+      found += names.length;
+      expect(usual.get(key)!.disabledExtracts, key).toBeUndefined();
+      expect(coop(pve.get(key)!), key).toEqual(names);
+      expect(coop(details), key).toEqual([]);
+      expect((details.disabledExtracts ?? []).map((entry) => entry.name).sort(), key).toEqual(names.sort());
+      const guide = buildMapGuide(details);
+      expect([...guide.extracts.pmc, ...guide.extracts.shared, ...guide.extracts.scav].some((entry) => /co-?op/i.test(entry.name)), key).toBe(false);
+      expect(guide.disabledExtracts, key).toEqual([...new Set(names)].sort());
+    }
+    expect(found).toBeGreaterThan(5);
+  }, 30_000);
 
   it("classifies Customs' extracts", async () => {
     const customs = await map("customs");
     const rule = (name: string) => extractAvailability("customs", customs.extracts.find((entry) => entry.name === name && entry.faction !== "scav")!, customs);
     for (const name of ["ZB-1011", "UN Checkpoint", "Trailer Park"]) expect(rule(name).availability, name).toBe("always");
-    expect(rule("RUAF Roadblock").availability).toBe("chance");
-    expect(rule("Old Gas Station")).toMatchObject({ availability: "conditional", requires: ["flare"] });
+    expect(rule("Old Gas Station").availability).toBe("chance");
+    expect(rule("Railroad Passage (Flare)")).toMatchObject({ availability: "conditional", requires: ["flare"] });
     expect(rule("Dorms V-Ex")).toMatchObject({ availability: "conditional", requires: ["paid"] });
     expect(rule("ZB-1013")).toMatchObject({ availability: "conditional", requires: ["power", "key"] });
     expect(rule("Boiler Room Basement (Co-op)")).toMatchObject({ availability: "conditional", requires: ["coop"] });
     expect(rule("Smugglers' Boat")).toMatchObject({ availability: "conditional", requires: ["item"] });
+    // Only Scavs have the RUAF Roadblock since Season 2.
+    expect(extractAvailability("customs", { name: "RUAF Roadblock", faction: "scav" })).toMatchObject({ availability: "conditional", source: "inferred" });
+    for (const [key, name] of [["shoreline", "Climber's Trail"], ["lighthouse", "Mountain Pass"], ["reserve", "Cliff Descent"]]) {
+      expect(extractAvailability(key, { name, faction: "pmc" }), name).toMatchObject({ availability: "conditional", requires: ["paracord", "item"] });
+    }
     // Not curated: read from the data.
     expect(extractAvailability("customs", { name: "Somewhere (Flare)", faction: "pmc" })).toMatchObject({ availability: "conditional", requires: ["flare"], source: "inferred" });
     expect(extractAvailability("customs", { name: "Car", faction: "pmc", transferItem: { name: "Roubles", count: 5000 } })).toMatchObject({ requires: ["paid"] });
@@ -247,8 +338,49 @@ describe("planRun", () => {
     });
     expect(run.primary.waypoints.map((waypoint) => waypoint.label)).toEqual(expect.arrayContaining(["Fortress", "Mark the tanker"]));
     expect(run.primary.extract.name).toBe("Old Gas Station");
-    expect(run.primary.warnings.join(" ")).toMatch(/conditional \(flare\)/);
+    expect(run.primary.warnings.join(" ")).toMatch(/Old Gas Station is chance: Open only in raids where green flares are burning/);
     expect(() => planRun(customs, { start: { place: "Nowhere at all" } })).toThrow(/start.place/);
+  });
+});
+
+describe("planRun in Seasonal", () => {
+  it.each([
+    ["interchange", "Scav Camp (Co-Op)"],
+    ["interchange", "Scav Camp"],
+    ["customs", "Boiler Room Basement"],
+  ])("never ends on %s at the disabled %s, and says why", async (key, place) => {
+    const usual = planRun(await map(key), { end: { place } }).primary;
+    expect(usual.extract.name).toMatch(/co-op/i);
+    const seasonal = planRun((await getMapDetails("pvp-season", key))!, { end: { place } }).primary;
+    expect(seasonal.extract.name).not.toMatch(/co-?op/i);
+    expect(seasonal.extract.availability).toBe("always");
+    expect(seasonal.warnings.join(" ")).toMatch(/is a co-op extract, which are disabled in Seasonal/);
+  });
+
+  it("still ends at a working extract named as the end", async () => {
+    const customs = (await getMapDetails("pvp-season", "customs"))!;
+    const plan = planRun(customs, { end: { place: "ZB-1011" } }).primary;
+    expect(plan.extract.name).toBe("ZB-1011");
+    expect(plan.warnings.join(" ")).not.toMatch(/disabled/);
+  });
+});
+
+describe("get_map_details in Seasonal", () => {
+  it("keeps what a boss search says beside it", async () => {
+    const { call } = await agent("planner");
+    const found = await call<{ note: string }>("get_map_details", { map: "customs", sections: ["extracts"], boss: "Killa", gameMode: "pvp-season" });
+    expect(found.note).toMatch(/Killa.*Co-op extracts are disabled in Seasonal/);
+  });
+
+  it("names the disabled extracts apart from the ones to use", async () => {
+    const { call } = await agent("planner");
+    type Details = { extracts: { name: string }[]; note?: string };
+    const seasonal = await call<Details>("get_map_details", { map: "customs", sections: ["extracts"], gameMode: "pvp-season" });
+    expect(seasonal.note).toBe("Co-op extracts are disabled in Seasonal, so these can't be used: Boiler Room Basement (Co-op).");
+    expect(seasonal.extracts.map((entry) => entry.name)).not.toContain("Boiler Room Basement (Co-op)");
+    const usual = await call<Details>("get_map_details", { map: "customs", sections: ["extracts"] });
+    expect(usual.note).toBeUndefined();
+    expect(usual.extracts.map((entry) => entry.name)).toContain("Boiler Room Basement (Co-op)");
   });
 });
 

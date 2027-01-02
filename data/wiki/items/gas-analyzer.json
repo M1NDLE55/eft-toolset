@@ -1,8 +1,8 @@
 {
   "title": "Gas analyzer",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gas_analyzer",
-  "revisionId": 373693,
-  "lastEdited": "2026-12-29T00:27:51Z",
+  "revisionId": 375312,
+  "lastEdited": "2027-01-01T00:57:34Z",
   "kind": "item",
   "categories": [
     "Electronics"
@@ -14,8 +14,6 @@
     "grid": "1x2",
     "price": "₽17,500",
     "effect": "Generic loot item",
-    "loot xp": "50",
-    "exam xp": "10",
     "node": "590a3efd86f77437d351a25b",
     "id": "item_electr_gasanalyzer"
   },

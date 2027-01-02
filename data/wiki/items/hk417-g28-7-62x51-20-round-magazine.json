@@ -1,8 +1,8 @@
 {
   "title": "HK417/G28 7.62x51 20-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK417/G28_7.62x51_20-round_magazine",
-  "revisionId": 374244,
-  "lastEdited": "2026-12-29T23:56:21Z",
+  "revisionId": 375117,
+  "lastEdited": "2026-12-31T19:04:47Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.16 kg",
     "grid": "1x2",
-    "trader": "Peacekeeper LL3: Black, Peacekeeper LL4: Green brown",
+    "trader": "Peacekeeper LL3: Black, Green brown",
     "ergonomics": "-1",
     "checkaccuracy": "1",
     "checkmodifier": "-10",

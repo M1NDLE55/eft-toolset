@@ -1,8 +1,8 @@
 {
   "title": "Geissele SMR HK long rail",
   "url": "https://escapefromtarkov.fandom.com/wiki/Geissele_SMR_HK_long_rail",
-  "revisionId": 358329,
-  "lastEdited": "2026-09-09T20:11:35Z",
+  "revisionId": 375058,
+  "lastEdited": "2026-12-31T18:20:35Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -12,7 +12,7 @@
     "type": "Mount",
     "weight": "0.07 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Mechanic LL3",
     "ergonomics": "-0.2",
     "node": "6a157e31b507e45a68038d88",
     "ID": "mount_smrhk_geissele_long_rail_section"

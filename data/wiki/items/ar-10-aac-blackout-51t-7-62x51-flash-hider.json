@@ -1,8 +1,8 @@
 {
   "title": "AR-10 AAC Blackout 51T 7.62x51 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-10_AAC_Blackout_51T_7.62x51_flash_hider",
-  "revisionId": 304914,
-  "lastEdited": "2025-01-31T14:41:18Z",
+  "revisionId": 375100,
+  "lastEdited": "2026-12-31T19:01:26Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -13,7 +13,7 @@
     "weight": "0.122 kg",
     "grid": "1x1",
     "price": "₽5,840",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "-1",
     "accuracy": "+3",
     "recoil": "-5",

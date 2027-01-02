@@ -1,8 +1,8 @@
 {
   "title": "AK Magpul Zhukov-U handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_Magpul_Zhukov-U_handguard",
-  "revisionId": 342029,
-  "lastEdited": "2026-04-28T00:15:16Z",
+  "revisionId": 375153,
+  "lastEdited": "2026-12-31T19:17:32Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.31 kg",
     "grid": "2x1",
-    "trader": "Skier LL4: Black, FDE, Plum",
+    "trader": "Mechanic LL4: Black, FDE, Plum",
     "ergonomics": "+18.5",
     "recoil": "+0",
     "Heat": "+7.2",

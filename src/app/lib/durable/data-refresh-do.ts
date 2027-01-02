@@ -14,6 +14,7 @@ import {
 import { fetchPriceRows, fetchSharedDataset, isSharedResource, SHARED_REFRESH_MS, type SharedResource } from "@/app/lib/api/tarkov-server";
 import { PRICE_SOCKET_EXPIRED, type PriceUpdate } from "@/app/lib/prices/live-protocol";
 import { isForeignCurrency } from "@/app/lib/prices/flea-currency";
+import { historyStart } from "@/app/lib/prices/seasonal-market";
 import { migrate, type Migration } from "./sql";
 import {
   isMarketItemId,
@@ -198,11 +199,14 @@ export class DataRefreshDO extends DurableObject<Env> {
     };
   }
 
-  /** An item's recorded prices over the last 30 days, oldest first. */
+  /** An item's recorded prices over the last 30 days, oldest first; in seasonal PVP, only the current season's. */
   async marketHistory(gameMode: GameMode, itemId: string): Promise<MarketPoint[]> {
     this.bind(gameMode);
     if (!isMarketItemId(itemId)) return [];
-    const since = marketBucket(Date.now() - MARKET_HISTORY_WINDOW_MS);
+    const oldest = Date.now() - MARKET_HISTORY_WINDOW_MS;
+    const start = historyStart(gameMode, oldest);
+    // An hour the season opened partway through may hold prices from before it.
+    const since = start > oldest ? Math.ceil(start / MARKET_HISTORY_BUCKET_MS) : marketBucket(oldest);
     return this.ctx.storage.sql
       .exec<{ bucket: number; low: number | null; avg24h: number | null; offers: number | null; trader: number | null; currency: string | null }>(
         "SELECT bucket, low, avg24h, offers, trader, currency FROM market_history WHERE item = ? AND bucket >= ? ORDER BY bucket",

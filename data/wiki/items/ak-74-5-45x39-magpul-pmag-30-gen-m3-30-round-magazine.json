@@ -1,8 +1,8 @@
 {
   "title": "AK-74 5.45x39 Magpul PMAG 30 GEN M3 30-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK-74_5.45x39_Magpul_PMAG_30_GEN_M3_30-round_magazine",
-  "revisionId": 341676,
-  "lastEdited": "2026-04-26T20:55:33Z",
+  "revisionId": 375028,
+  "lastEdited": "2026-12-31T18:09:01Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.2 kg",
     "grid": "1x2",
-    "trader": "Peacekeeper LL2",
+    "trader": "Mechanic LL2: Black, FDE",
     "ergonomics": "-1",
     "checkaccuracy": "No",
     "checkmodifier": "-10",

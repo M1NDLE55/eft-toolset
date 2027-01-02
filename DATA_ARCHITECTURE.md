@@ -149,10 +149,12 @@ past the service worker and the HTTP cache), or for its own entry script when th
 name the file (Safari). Vite names the entry by its content and it names every other chunk, so it
 stands for the build. A 404 means a newer version replaced the page's: the page lets go of the
 service worker, drops its kept pages and reloads once, straight from the network, onto the current
-version (`src/app/lib/stale-build.ts`). That happens at most once per build in a browser tab
-(marked in sessionStorage, or in the window's name when storage is blocked). A page that is still
-that build after the reload shows the usual connection error and Try Again. A file that is still
-there, or no answer, means the connection, and the page recovers as before: it fetches the chunk
+version (`src/app/lib/stale-build.ts`). A reload that brings back the same build isn't repeated (the
+build is marked in sessionStorage, or in the window's name when storage is blocked): that page shows
+the usual connection error and Try Again. The mark counts only on a page a reload loaded. In a tab
+that has already reloaded, Back can bring up the old build's page again from the browser's own cache;
+that page still gets its one reload. A file that is still there, or no answer, means the
+connection, and the page recovers as before: it fetches the chunk
 once more by itself (the map by a fresh URL, a page's own code by reloading), after waiting until the
 site answers again, up to ten seconds, so that try doesn't fail inside the same dropped connection
 (`untilSiteAnswers`). The stale-build reload is recorded
@@ -205,6 +207,13 @@ transits, bosses and keys). Without the data in time, they render without those 
 The guide is from PVP's data, or seasonal PVP's in that mode, where a season changes who spawns. Season
 2's UN troops are in tarkov.dev's boss list and their spawn points carry `season02untar*` categories;
 `src/app/lib/maps/untar-spawns.ts` joins the two, so the boss layer shows and names them.
+
+tarkov.dev lists extracts but not what most of them need, so `src/app/lib/maps/extract-rules.ts` holds
+that by hand, following the Extractions table on each map's wiki page; the run planner and
+`get_map_details` read it, and a map with no drawing shows its notes on its page. Season 2 has co-op extracts disabled while tarkov.dev still lists them, so
+`getMapDetails` moves them from `extracts` to `disabledExtracts` in seasonal PVP (`coopExtracts` in
+`CURRENT_SEASON`, `src/app/lib/prices/seasonal-market.ts`): the map, its guide, the planner and the
+tools leave them out, and the guide, the planner and `get_map_details` say why.
 
 ## Best weapon builds
 
@@ -329,8 +338,8 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
   bracket isn't in the game's name, so "Shortage (Winter Drops 2027)" shares its name with the older
   Shortage: a task with only the bare name counts when its trader is the quest's and not the
   namesake's too. Before and after links use the full title of the quest they mean. A published title can then
-  be removed from the list. When the wiki renames a page, its old title goes in the entry's `formerly`
-  and the old address redirects.
+  be removed from the list. When the wiki renames a page, its old title is added to the entry's
+  `formerly`: the old address redirects, and the search and quest tools still find it by the old name.
 - A page in the wiki's "Community Goal Quests" category has one target for all players
   (`src/app/lib/wiki/community-goal.ts`). Its page, its list row, `get_quest` and `get_wiki_page` say
   so, and its guide marks the shared amounts as everyone's.
@@ -1092,14 +1101,18 @@ so it costs no extra requests to tarkov.dev except the daily check on a quiet da
   added.
 - **Reading it.** `GET /api/prices/history?mode=<mode>&item=<id>` asks the mode's refresher
   (`marketHistory` over RPC) and answers the item's recordings, oldest first. It is kept at the edge
-  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss.
+  for 15 minutes (`EDGE_TTL.marketHistory`) and counted against the web rate limit on a miss. In
+  seasonal PVP it goes back no further than the current season's opening (`historyStart`, from
+  `CURRENT_SEASON` in `src/app/lib/prices/seasonal-market.ts`), as the season before had its own
+  economy. Earlier recordings are left out of the answer, not deleted, and go with the 30-day limit.
 - **On the item page.** The "Price history" card draws the lowest flea listing (the best trader sell
   for items never listed) over the last day, week or month, ending at the page's live price. Only
   recordings in the mode's current flea currency are drawn as flea prices (`marketPointsIn`), so
   rouble and euro listings never share a line. The
   per-device history (`src/app/lib/price-history.ts`, IndexedDB) still records what this browser saw,
-  for the "since your last visit" badges on the home page and item groups; seasonal PVP's moved to a
-  new key when its flea changed to euros, so those badges never compare across currencies.
+  for the "since your last visit" badges on the home page and item groups; seasonal PVP's is kept
+  under a key for each season (`CURRENT_SEASON.number`), so those badges never compare across seasons
+  or currencies.
 
 Each game mode is recorded separately, by its own refresher. tarkov.dev also publishes a per-item
 history (`/{mode}/prices/{id}`), which this doesn't use.

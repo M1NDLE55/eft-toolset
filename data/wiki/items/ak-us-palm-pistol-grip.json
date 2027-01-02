@@ -1,8 +1,8 @@
 {
   "title": "AK US Palm pistol grip",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_US_Palm_pistol_grip",
-  "revisionId": 342008,
-  "lastEdited": "2026-04-28T00:02:19Z",
+  "revisionId": 375097,
+  "lastEdited": "2026-12-31T19:01:18Z",
   "kind": "weapon",
   "categories": [
     "Pistol grips"
@@ -12,7 +12,7 @@
     "type": "Pistol grip",
     "weight": "0.09 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "+5",
     "recoil": "-1.5",
     "node": "5c6bf4aa2e2216001219b0ae",

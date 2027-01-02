@@ -231,6 +231,11 @@ function questStems(value: string) {
   return nameWords(questNameKey(value)).filter((word) => !QUEST_FILLER.has(word)).map(questStem);
 }
 
+/** The numbers in a name, in words or apart: "P226R" has 226. */
+function numbersIn(value: string): string[] {
+  return value.match(/\d+/g) ?? [];
+}
+
 /** How a quest was found: matched says the name differed from the one given. */
 type QuestMatch = { quest: QuestRow; approximate: boolean };
 
@@ -291,7 +296,13 @@ export function matchQuest(quests: QuestRow[], input: string, mapKey?: string): 
   const compact = nameWords(trimmed).join("");
   if (compact.length >= 4) {
     const allowance = typoAllowance(compact.length);
+    // A number is never a typo of another: "Gunsmith P22" isn't Gunsmith - P226R, nor "Part 3" Part 2.
+    const numbers = numbersIn(trimmed);
     const close = quests
+      .filter((quest) => {
+        const own = numbersIn(quest.name);
+        return numbers.every((number) => own.includes(number));
+      })
       .map((quest) => ({ quest, gap: editDistance(compact, nameWords(quest.name).filter((word) => !QUEST_FILLER.has(word)).join(""), allowance) }))
       .filter((entry) => entry.gap <= allowance);
     if (close.length) {

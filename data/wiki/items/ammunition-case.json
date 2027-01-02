@@ -1,8 +1,8 @@
 {
   "title": "Ammunition case",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ammunition_case",
-  "revisionId": 373098,
-  "lastEdited": "2026-12-27T19:44:41Z",
+  "revisionId": 374979,
+  "lastEdited": "2026-12-31T17:42:38Z",
   "kind": "item",
   "categories": [
     "Containers & cases"
@@ -12,7 +12,7 @@
     "type": "Container",
     "weight": "0.508 kg",
     "grid": "2x2",
-    "trader": "Mechanic LL2, after completing his task Playing the Market, Ref LL2",
+    "trader": "Mechanic LL2, after completing his task The Courier, Ref LL2",
     "effect": "Provides 49 inventory slots while only taking up 4",
     "node": "5aafbde786f774389d0cbc0f",
     "id": "item_container_ammo"

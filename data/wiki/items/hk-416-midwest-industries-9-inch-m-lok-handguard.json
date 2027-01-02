@@ -1,8 +1,8 @@
 {
   "title": "HK 416 Midwest Industries 9 inch M-LOK handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/HK_416_Midwest_Industries_9_inch_M-LOK_handguard",
-  "revisionId": 344122,
-  "lastEdited": "2026-05-21T07:00:48Z",
+  "revisionId": 375206,
+  "lastEdited": "2026-12-31T20:05:00Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.28 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "+15.5",
     "recoil": "+0",
     "Heat": "-1.4",

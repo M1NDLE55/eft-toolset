@@ -1,8 +1,8 @@
 {
   "title": "AKM/AK-74 Magpul Zhukov-S stock",
   "url": "https://escapefromtarkov.fandom.com/wiki/AKM/AK-74_Magpul_Zhukov-S_stock",
-  "revisionId": 352845,
-  "lastEdited": "2026-08-09T21:40:31Z",
+  "revisionId": 375098,
+  "lastEdited": "2026-12-31T19:01:20Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.425 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "+15",
     "recoil": "-23",
     "node": "5b0e794b5acfc47a877359b2",

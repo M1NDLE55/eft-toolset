@@ -1,8 +1,8 @@
 {
   "title": "EOTech XPS3-0 holographic sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/EOTech_XPS3-0_holographic_sight",
-  "revisionId": 341657,
-  "lastEdited": "2026-04-26T20:53:18Z",
+  "revisionId": 375122,
+  "lastEdited": "2026-12-31T19:07:14Z",
   "kind": "weapon",
   "categories": [
     "Reflex sights"
@@ -12,7 +12,7 @@
     "type": "Reflex sight",
     "weight": "0.255 kg",
     "grid": "1x1",
-    "trader": "Skier LL4, Peacekeeper LL4",
+    "trader": "Peacekeeper LL4",
     "zeroing": "50, 100, 150, 200",
     "sightrange": "200",
     "ergonomics": "-2",

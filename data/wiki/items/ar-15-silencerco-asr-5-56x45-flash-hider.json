@@ -1,8 +1,8 @@
 {
   "title": "AR-15 SilencerCo ASR 5.56x45 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_SilencerCo_ASR_5.56x45_flash_hider",
-  "revisionId": 337774,
-  "lastEdited": "2026-03-06T02:09:22Z",
+  "revisionId": 375063,
+  "lastEdited": "2026-12-31T18:20:55Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.14 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Mechanic LL3",
     "ergonomics": "+0",
     "accuracy": "+3",
     "recoil": "-4",

@@ -8,15 +8,16 @@ import { isItemSlug } from "@/app/lib/item-links";
 import { ExtractList, TransitList } from "@/app/components/maps/map-guide";
 import { formatChance, isNamedBoss, type MapGuide, type MapKey } from "@/app/lib/seo/map";
 import { plural } from "@/app/lib/seo/format";
-import { undrawnMapCoverageText, type FloorPlan, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import { undrawnMapCoverageText, type FloorPlan, type LootContainerCount, type UndrawnMapCoverage } from "@/app/lib/maps/undrawn";
+import { curatedNote } from "@/app/lib/maps/extract-rules";
 import { FloorPlanFigure } from "@/app/components/maps/floor-plan";
-import type { MapBoss, MapTransit } from "@/app/lib/types/raidPlanner";
+import type { MapBoss, MapExtract, MapTransit } from "@/app/lib/types/raidPlanner";
 
 /**
  * A map tarkov.dev has raid data for but no drawing (End of the Line): the facts the data has, read on
  * the server from the PVP data, in place of the interactive map. Nothing here says where anything
  * is, and nothing says an extract is always open: tarkov.dev doesn't say what an extract needs
- * beyond an item to hand over.
+ * beyond an item to hand over, so the rest comes from the curated rules (extract-rules.ts).
  */
 export interface UndrawnMapPageData {
   kind: "undrawn";
@@ -34,6 +35,8 @@ export interface UndrawnMapPageData {
   keys: MapKey[];
   keylessLocks: number;
   allLocksAreDoors: boolean;
+  /** Each container type with how many there are, most common first. */
+  lootContainers: LootContainerCount[];
   /** What tarkov.dev has and lacks for the map, for the note at the top. */
   coverage: UndrawnMapCoverage;
   /** The game's floor plan picture, shown in place of a map while there is one. */
@@ -50,7 +53,8 @@ function escortText(boss: MapBoss) {
 }
 
 export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
-  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, coverage, floorPlan } = data;
+  const { mapKey, name, players, raidDuration, accessKeys, wiki, bosses, extracts, transits, keys, keylessLocks, allLocksAreDoors, lootContainers, coverage, floorPlan } = data;
+  const noteFor = (extract: MapExtract) => curatedNote(mapKey, extract.name);
   const lock = allLocksAreDoors ? "locked door" : "lock";
   const facts = [players ? `${players} players` : null, raidDuration ? `${raidDuration}-minute raids` : null].filter(Boolean);
   return (
@@ -119,9 +123,9 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
               {name} extracts
             </h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ExtractList title="PMC extracts" extracts={extracts.pmc} />
+              <ExtractList title="PMC extracts" extracts={extracts.pmc} noteFor={noteFor} />
               <ExtractList title="Scav extracts" extracts={extracts.scav} />
-              <ExtractList title="PMC and Scav" extracts={extracts.shared} />
+              <ExtractList title="PMC and Scav" extracts={extracts.shared} noteFor={noteFor} />
             </div>
           </section>
         )}
@@ -183,6 +187,26 @@ export function UndrawnMapPage({ data }: { data: UndrawnMapPageData }) {
               })}
             </ul>
             <p className="text-xs text-ink-muted">PVP chances. Spawn areas aren&apos;t named in the data yet.</p>
+          </section>
+        )}
+
+        {lootContainers.length > 0 && (
+          <section aria-labelledby="map-loot-containers" className="flex flex-col gap-2">
+            <h2 id="map-loot-containers" className={SECTION_HEADING}>
+              {name} loot containers
+            </h2>
+            <ul className={`${panel} grid grid-cols-1 gap-x-6 px-3 py-1 text-sm sm:grid-cols-2 md:grid-cols-3`}>
+              {lootContainers.map((container) => (
+                <li key={container.name} className="flex items-baseline justify-between gap-2 py-1">
+                  <span className="text-ink">{container.name}</span>
+                  <span className="shrink-0 tabular-nums text-ink-title">{container.count}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-ink-muted">
+              How many of each container the PVP data lists. It counts containers only, not loose loot, and without a drawn map we can&apos;t
+              show where they are.
+            </p>
           </section>
         )}
 

@@ -1,8 +1,8 @@
 {
   "title": "M700 Magpul Pro 700 chassis inline mount",
   "url": "https://escapefromtarkov.fandom.com/wiki/M700_Magpul_Pro_700_chassis_inline_mount",
-  "revisionId": 240064,
-  "lastEdited": "2023-07-29T20:52:47Z",
+  "revisionId": 375150,
+  "lastEdited": "2026-12-31T19:15:33Z",
   "kind": "weapon",
   "categories": [
     "Mounts"
@@ -13,7 +13,7 @@
     "weight": "0.28 kg",
     "grid": "2x1",
     "price": "₽2,340",
-    "trader": "Skier LL3",
+    "trader": "Mechanic LL3",
     "ergonomics": "-1",
     "loot xp": "10",
     "exam xp": "5",

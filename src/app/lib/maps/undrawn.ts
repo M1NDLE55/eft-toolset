@@ -1,11 +1,11 @@
 import { normalizeText } from "@/app/lib/search/normalize-text";
 import { list } from "@/app/lib/seo/map";
-import type { MapDetails } from "@/app/lib/types/raidPlanner";
+import type { MapDetails, MapLootContainer } from "@/app/lib/types/raidPlanner";
 import { getMapConfig } from "./maps-config";
 
 /**
- * A map tarkov.dev has raid data for (players, raid length, bosses, and maybe extracts, transits and
- * locks) but no drawn map: no tiles, SVG, bounds or floors in its maps.json. Its page lists that
+ * A map tarkov.dev has raid data for (players, raid length, bosses, and maybe extracts, transits, locks
+ * and loot containers) but no drawn map: no tiles, SVG, bounds or floors in its maps.json. Its page lists that
  * data instead of a map, and plans can't be drawn on it.
  */
 export interface UndrawnMap {
@@ -100,7 +100,7 @@ export function undrawnMapMessage(map: UndrawnMap) {
 }
 
 export interface UndrawnMapCoverage {
-  /** What tarkov.dev has for the map, for copy: "raid details", "bosses", "extracts", "a transit", "a locked door". */
+  /** What tarkov.dev has for the map, for copy: "raid details", "bosses", "extracts", "a transit", "a locked door", "loot containers". */
   has: string[];
   /**
    * What every map has but tarkov.dev hasn't published for this one yet: the drawing, and extracts
@@ -125,11 +125,27 @@ export function undrawnMapCoverage(
     details.extracts.length ? some(details.extracts.length, "an extract", "extracts") : null,
     details.transits.length ? some(details.transits.length, "a transit", "transits") : null,
     details.locks.length ? (doors ? some(details.locks.length, "a locked door", "locked doors") : some(details.locks.length, "a lock", "locks")) : null,
+    details.lootContainers.length ? some(details.lootContainers.length, "a loot container", "loot containers") : null,
   ].filter((entry): entry is string => entry !== null);
   const missing = ["map drawing", details.extracts.length ? null : "extracts", details.lootContainers.length ? null : "loot"].filter(
     (entry): entry is string => entry !== null
   );
   return { has, missing };
+}
+
+export interface LootContainerCount {
+  name: string;
+  count: number;
+}
+
+/**
+ * How many loot containers of each type there are, most common first. Several of tarkov.dev's types can
+ * share a name ("Weapon box"), so they count together under it.
+ */
+export function countLootContainers(containers: readonly Pick<MapLootContainer, "typeName">[]): LootContainerCount[] {
+  const counts = new Map<string, number>();
+  for (const { typeName } of containers) counts.set(typeName, (counts.get(typeName) ?? 0) + 1);
+  return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 /** "tarkov.dev has published End of the Line's raid details and bosses, but no map drawing or loot yet". */

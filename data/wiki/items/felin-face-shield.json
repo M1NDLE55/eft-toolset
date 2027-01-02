@@ -1,10 +1,12 @@
 {
   "title": "FELIN face shield",
   "url": "https://escapefromtarkov.fandom.com/wiki/FELIN_face_shield",
-  "revisionId": 374266,
-  "lastEdited": "2026-12-30T00:05:06Z",
+  "revisionId": 374808,
+  "lastEdited": "2026-12-31T00:40:23Z",
   "kind": "item",
-  "categories": [],
+  "categories": [
+    "Helmet mods"
+  ],
   "redirects": [],
   "infobox": {
     "type": "Visor",

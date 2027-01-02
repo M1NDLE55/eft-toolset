@@ -1,8 +1,8 @@
 {
   "title": "PK Hexagon handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/PK_Hexagon_handguard",
-  "revisionId": 356925,
-  "lastEdited": "2026-08-29T23:38:37Z",
+  "revisionId": 375129,
+  "lastEdited": "2026-12-31T19:08:50Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.225 kg",
     "grid": "2x1",
-    "trader": "Prapor LL3",
+    "trader": "Skier LL3",
     "ergonomics": "+8",
     "Cooling": "+4.5",
     "node": "6a182c0fae175e037a0be40c",

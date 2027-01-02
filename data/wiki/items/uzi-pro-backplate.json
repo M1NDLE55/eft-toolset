@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO backplate",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_backplate",
-  "revisionId": 306726,
-  "lastEdited": "2025-03-17T04:28:18Z",
+  "revisionId": 375041,
+  "lastEdited": "2026-12-31T18:13:59Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.041 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL2",
+    "trader": "Skier LL2",
     "ergonomics": "+1",
     "recoil": "+0",
     "node": "66881008f23233ee9a0742e7",

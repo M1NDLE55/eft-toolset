@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Magpul MOE SL-K buttstock (Coyote Tan)",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Magpul_MOE_SL-K_buttstock_(Coyote_Tan)",
-  "revisionId": 372366,
-  "lastEdited": "2026-12-26T23:53:12Z",
+  "revisionId": 375111,
+  "lastEdited": "2026-12-31T19:02:01Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.226 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "+8",
     "recoil": "-22",
     "node": "6529370c405a5f51dd023db8",

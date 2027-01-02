@@ -108,6 +108,8 @@ export interface MapDetails {
   /** Keys needed to enter the map, such as End of the Line's Tunnel map. Absent in older cached data. */
   accessKeys?: { name: string; normalizedName: string | null }[];
   extracts: MapExtract[];
+  /** Extracts tarkov.dev lists that the current season has turned off (co-op ones), so they aren't in extracts. */
+  disabledExtracts?: Pick<MapExtract, "name" | "faction" | "position">[];
   transits: MapTransit[];
   spawns: MapSpawn[];
   locks: MapLock[];

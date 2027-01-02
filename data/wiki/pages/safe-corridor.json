@@ -1,8 +1,8 @@
 {
   "title": "Safe Corridor",
   "url": "https://escapefromtarkov.fandom.com/wiki/Safe_Corridor",
-  "revisionId": 366149,
-  "lastEdited": "2026-10-29T03:35:08Z",
+  "revisionId": 374777,
+  "lastEdited": "2026-12-31T00:31:57Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -35,7 +35,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- Skier Rep +0.75\n- 1,650 Euros\n  - 1,733 Euros with Intelligence Center Level 1\n  - 1,898 Euros with Intelligence Center Level 2\n\"Already picked clean, you say? Fuck's sake!\""
+      "text": "- +28,000 EXP\n- Skier Rep +0.75\n- 1,900 Dollars\n  - 1,995 Dollars with Intelligence Center Level 1\n  - 2,185 Dollars with Intelligence Center Level 2\n\"Already picked clean, you say? Fuck's sake!\""
     },
     {
       "heading": "Guide",

@@ -1,8 +1,8 @@
 {
   "title": "The Cult",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Cult",
-  "revisionId": 367729,
-  "lastEdited": "2026-11-09T00:34:55Z",
+  "revisionId": 374735,
+  "lastEdited": "2026-12-30T23:45:01Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,100 Dollars\n  - 1,155 Dollars with Intelligence Center Level 1\n  - 1,265 Dollars with Intelligence Center Level 2\n\"Kurwa! This is far too strange... I will continue looking into it myself. Thanks!\""
+      "text": "- +10,000 EXP\n- Peacekeeper Rep +0.25\n- 1,000 Euros\n  - 1,050 Euros with Intelligence Center Level 1\n  - 1,150 Euros with Intelligence Center Level 2\n\"Kurwa! This is far too strange... I will continue looking into it myself. Thanks!\""
     },
     {
       "heading": "Guide",

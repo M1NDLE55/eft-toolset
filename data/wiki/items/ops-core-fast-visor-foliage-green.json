@@ -1,0 +1,26 @@
+{
+  "title": "Ops-Core FAST Visor (Foliage Green)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Ops-Core_FAST_Visor_(Foliage_Green)",
+  "revisionId": 374672,
+  "lastEdited": "2026-12-30T21:10:05Z",
+  "kind": "item",
+  "categories": [
+    "Helmet mods"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Visor",
+    "weight": "0.2 kg",
+    "grid": "2x1",
+    "material": "Glass",
+    "armor": "2",
+    "armor coverage": "Face, Eyes",
+    "durability": "20",
+    "blindness protect": "0%",
+    "penalties": "+0% turn speed, +0% Ergonomics",
+    "BlocksEyewear": "No",
+    "node": "6afc4e5465e3a0910e0a0436",
+    "id": "item_equipment_helmet_opsCore_fast_visor_fg_s2"
+  },
+  "sections": []
+}

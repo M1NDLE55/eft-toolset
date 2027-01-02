@@ -1,8 +1,8 @@
 {
   "title": "Classified Technologies",
   "url": "https://escapefromtarkov.fandom.com/wiki/Classified_Technologies",
-  "revisionId": 367414,
-  "lastEdited": "2026-11-03T13:18:07Z",
+  "revisionId": 374778,
+  "lastEdited": "2026-12-31T00:32:00Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,7 +32,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +28,000 EXP\n- Skier Rep +0.75\n- 1,650 Euros\n  - 1,733 Euros with Intelligence Center Level 1\n  - 1,898 Euros with Intelligence Center Level 2\n\"Knew you could handle it! Here, just like I promised.\""
+      "text": "- +28,000 EXP\n- Skier Rep +0.75\n- 1,900 Dollars\n  - 1,995 Dollars with Intelligence Center Level 1\n  - 2,185 Dollars with Intelligence Center Level 2\n\"Knew you could handle it! Here, just like I promised.\""
     },
     {
       "heading": "Guide",

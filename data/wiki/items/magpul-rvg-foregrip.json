@@ -1,8 +1,8 @@
 {
   "title": "Magpul RVG foregrip",
   "url": "https://escapefromtarkov.fandom.com/wiki/Magpul_RVG_foregrip",
-  "revisionId": 373787,
-  "lastEdited": "2026-12-29T15:12:29Z",
+  "revisionId": 375036,
+  "lastEdited": "2026-12-31T18:09:38Z",
   "kind": "weapon",
   "categories": [
     "Foregrips"
@@ -12,7 +12,7 @@
     "type": "Foregrip",
     "weight": "0.082 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL2: Black, FDE",
+    "trader": "Mechanic LL2: Black, FDE",
     "ergonomics": "+4",
     "recoil": "-1",
     "node": "59fc48e086f77463b1118392 5fce0cf655375d18a253eff0",

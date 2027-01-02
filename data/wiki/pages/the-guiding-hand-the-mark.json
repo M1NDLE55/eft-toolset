@@ -1,8 +1,8 @@
 {
   "title": "The Guiding Hand - The Mark",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guiding_Hand_-_The_Mark",
-  "revisionId": 372349,
-  "lastEdited": "2026-12-26T23:31:51Z",
+  "revisionId": 374985,
+  "lastEdited": "2026-12-31T17:47:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -37,7 +37,7 @@
     {
       "heading": "Initial Equipment",
       "level": 2,
-      "text": "Unlocks barter of Killer's knife at Jaeger LL1"
+      "text": "Unlocks barter for Killer's knife at Jaeger LL1."
     },
     {
       "heading": "Guide",

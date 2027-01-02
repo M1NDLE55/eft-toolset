@@ -1,8 +1,8 @@
 {
   "title": "Decapitate the Hydra",
   "url": "https://escapefromtarkov.fandom.com/wiki/Decapitate_the_Hydra",
-  "revisionId": 374076,
-  "lastEdited": "2026-12-29T19:53:00Z",
+  "revisionId": 375411,
+  "lastEdited": "2027-01-01T03:02:09Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,17 +32,17 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Locate and Neutralize any 3 Bosses"
+      "text": "- Locate and neutralize any 3 Bosses"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- Unlocks purchase of AFAK tactical individual first aid kit from Peacekeeper Loyalty Level 1\n- Unlocks purchase of Surv12 field surgical kit from Peacekeeper Loyalty Level 1\n- 35,000 Experience\n- ??? Euros\n  - 1,262 Euros with Intelligence Center Level 1\n  - ??? Euros with Intelligence Center Level 2\n- x2 Interceptor OTV body armor (UCP)\n\n\"TBA\""
+      "text": "- 35,000 EXP\n- 1,200 Euros\n  - 1,260 Euros with Intelligence Center Level 1\n  - 1,380 Euros with Intelligence Center Level 2\n- 2× Interceptor OTV body armor (UCP)\n- Unlocks purchase of AFAK tactical individual first aid kit from Peacekeeper LL1\n- Unlocks purchase of Surv12 field surgical kit from Peacekeeper LL1\n\"TBA\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "TBA"
+      "text": "In this quest you need to eliminate any 3 Bosses, excluding Santa Claus and Zryachiy."
     }
   ]
 }

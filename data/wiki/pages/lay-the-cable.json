@@ -1,8 +1,8 @@
 {
   "title": "Lay the Cable",
   "url": "https://escapefromtarkov.fandom.com/wiki/Lay_the_Cable",
-  "revisionId": 373357,
-  "lastEdited": "2026-12-27T23:11:52Z",
+  "revisionId": 374690,
+  "lastEdited": "2026-12-30T22:45:14Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -10,7 +10,7 @@
   "redirects": [],
   "infobox": {
     "given by": "Peacekeeper",
-    "location": "Customs, Interchange",
+    "location": "Interchange, Customs",
     "previous": "Peace Begins with Me",
     "leads to": "Rerouting..."
   },
@@ -23,7 +23,7 @@
     {
       "heading": "Dialogue",
       "level": 2,
-      "text": "\"We can continue working together. Marauders are attacking the UNTAR contingent less frequently now, but the checkpoints and communications between them have been damaged.\n\nWe can handle the repairs ourselves, but restoring coordination between units requires functioning electronics and power supplies. There are very few of those left after the explosion in the city center.\n\nIf you supply the checkpoints with everything they need, you'll receive your share of UNTAR'S successful operations. You didn't think a system this complex could run on official UN transfers alone, did you?\n\nLook for some vehicles and camps bearing our insignia. The peacekeepers weren't exactly welcomed at some of our positions, but we'll be returning there.\""
+      "text": "\"We can continue working together. Marauders are attacking the UNTAR contingent less frequently now, but the checkpoints and communications between them have been damaged. We can handle the repairs ourselves, but restoring coordination between units requires functioning electronics and power supplies. There are very few of those left after the explosion in the city center. If you supply the checkpoints with everything they need, you'll receive your share of UNTAR's successful operations. You didn't think a system this complex could run on official UN transfers alone, did you? Look for vehicles and camps bearing our insignia. The peacekeepers weren't exactly welcomed at some of the positions, but we'll be returning there.\""
     },
     {
       "heading": "Requirements",
@@ -33,27 +33,32 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Stash any Electronics or Energy Elements item at the tables near the Ural truck at the Customs transit on Interchange\n- Stash any Electronics or Energy Elements item in the storage area of the UNTAR camp south of ULTRA mall on Interchange\n- Stash any Electronics or Energy Elements item at the UN Checkpoint extract on Customs\n- Stash any Electronics or Energy Elements item in the shack at the UNTAR observation post above new gas station on Customs\n- Do not attack UNTAR officers"
+      "text": "- Stash any energy element item at the tables near the Ural truck at the Customs transit on Interchange\n- Stash any energy element item in the storage area of the UNTAR camp south of ULTRA mall on Interchange\n- Stash any energy element item at the UN Checkpoint extract on Customs\n- Stash any energy element item in the shack at the UNTAR observation post above new gas station on Customs\n- Do not attack UNTAR officers"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +13,000 EXP\n- 750 Euros\n  - 788 Euros with Intelligence Center Level 1\n  - 862 Euros with Intelligence Center Level 2\n- 2× Bottle of Dan Jackiel whiskey\n- 2× Salewa first aid kit\n\"TBA\""
+      "text": "- +13,000 EXP\n- 750 Euros\n  - 788 Euros with Intelligence Center Level 1\n  - 863 Euros with Intelligence Center Level 2\n- 2× Bottle of Dan Jackiel whiskey\n- 2× Salewa first aid kit\n\"Good job. A major peacekeeping evacuation operation is being planned in the region. I'll consider bringing you on board. This will be a job, not volunteer work. So I expect you to take the instructions you've been given seriously.\""
+    },
+    {
+      "heading": "Failure Dialogue",
+      "level": 2,
+      "text": "\"This is just ridiculous... Somehow, you managed to complete the previous task without showing up in any of my people's reports. Get a grip and act like a professional if you want to survive and get your business back on track.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "In this quest you have to stash any 4 items from either the Electronics or Energy elements categories on Interchange and Customs, without attacking UNTAR troops. Attacking any UNTAR soldiers will fail and auto restart the quest."
+      "text": "| Related Quest Items |\n| Item name | Amount | Requirement | Find in raid | Notes |\n| Any energy elements | 4 | Required | N/A | Stashed item |\nIn this quest you have to stash any 4 energy element items in the specified locations on Interchange and Customs without attacking any UNTAR soldiers. Attacking any UNTAR soldiers will fail and auto restart the quest."
     },
     {
-      "heading": "Interchange",
+      "heading": "Interchange locations",
       "level": 3,
-      "text": "The tables near the Ural truck are located near the Customs transit.\n\nThe storage area of the UNTAR camp is located at the south-eastern corner of Oli."
+      "text": ""
     },
     {
-      "heading": "Customs",
+      "heading": "Customs locations",
       "level": 3,
-      "text": "The shack at the UN Checkpoint extract is located at the former Crossroads extract east of Big Red.\n\nThe shack at the UNTAR observation post is located south-west of the new gas station on the hill."
+      "text": ""
     }
   ]
 }

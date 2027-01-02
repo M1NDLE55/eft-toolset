@@ -1,8 +1,8 @@
 {
   "title": "AR-10 AAC SCAR-SD 51T 7.62x51 flash hider",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-10_AAC_SCAR-SD_51T_7.62x51_flash_hider",
-  "revisionId": 337801,
-  "lastEdited": "2026-03-06T02:21:06Z",
+  "revisionId": 375075,
+  "lastEdited": "2026-12-31T18:26:35Z",
   "kind": "weapon",
   "categories": [
     "Flash hiders & muzzle brakes"
@@ -12,7 +12,7 @@
     "type": "Flash hider/muzzle brake",
     "weight": "0.16 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3",
+    "trader": "Mechanic LL3",
     "ergonomics": "-1",
     "accuracy": "+4",
     "recoil": "-5",

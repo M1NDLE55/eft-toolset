@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createStore, getMany, setMany } from "idb-keyval";
 import type { GameMode } from "@/components/game-mode/mode";
+import { CURRENT_SEASON } from "@/app/lib/prices/seasonal-market";
 
 export interface PricePoint {
   t: number;
@@ -24,11 +25,11 @@ function idb() {
 }
 
 /**
- * Seasonal PVP's flea trades in euros since Season 2, and its best sell prices are trader roubles
- * only since then (item-price.ts bestSell): points kept before can be flea prices, so they are left
- * behind under the old key rather than set against today's.
+ * Each season of seasonal PVP has its own economy, and maybe its own flea currency (euros since Season
+ * 2), so its points are kept under the season's own key: the last season's are left behind under
+ * theirs rather than set against today's.
  */
-const KEY_PREFIX: Record<GameMode, string> = { regular: "regular", pve: "pve", "pvp-season": "pvp-season@2" };
+const KEY_PREFIX: Record<GameMode, string> = { regular: "regular", pve: "pve", "pvp-season": `pvp-season@${CURRENT_SEASON.number}` };
 
 function key(gameMode: GameMode, name: string) {
   return `${KEY_PREFIX[gameMode]}:${name}`;

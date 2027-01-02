@@ -42,6 +42,11 @@ describe("wikitextToText", () => {
     );
   });
 
+  it("keeps every column when the only plain row is a note across the table", () => {
+    const table = '{|\n!Trade\n!Loyalty\n!Item\n|-\n!Bolts\n!Prapor LL1\n!Pistol\n|-\n|colspan=3|Seasonal only\n|-\n!Pliers\n!Skier LL2\n!Magazine\n|}';
+    expect(wikitextToText(table, "Barter trades")).toBe("| Trade | Loyalty | Item |\n| Bolts | Prapor LL1 | Pistol |\n| Seasonal only |\n| Pliers | Skier LL2 | Magazine |");
+  });
+
   it("writes tables as one row per line without attributes, image columns, or pipes from cells", () => {
     const text = wikitextToText(
       [

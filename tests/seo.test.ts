@@ -3,7 +3,7 @@ import type { ComposedItem } from "@/app/lib/cache/types";
 import type { MapDetails } from "@/app/lib/types/raidPlanner";
 import { itemLabel, itemPageDescription, itemPageTitle, itemSummary } from "@/app/lib/seo/item";
 import { buildMapGuide, isNamedBoss, mapDescription, mapFaq, mapIntro } from "@/app/lib/seo/map";
-import { undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
+import { MAPS_DESCRIPTION, undrawnMapDescription, undrawnMapTitle } from "@/app/lib/seo/site-copy";
 import { formatRoubles, plural } from "@/app/lib/seo/format";
 
 function item(overrides: Partial<ComposedItem> = {}): ComposedItem {
@@ -228,6 +228,7 @@ describe("map SEO copy", () => {
     expect(mapFaq("Customs", withSanta, guide)[1].answer).toMatch(/^Reshala \(38% spawn chance\)\. /);
     expect(isNamedBoss({ name: "Povodyr" })).toBe(true);
     expect(isNamedBoss({ name: "Povodyr Guard" })).toBe(false);
+    expect(isNamedBoss({ name: "Povodyr Follower" })).toBe(false);
     expect(isNamedBoss({ name: "UNTAR QRF" })).toBe(false);
     expect(isNamedBoss({ name: "Reshala" })).toBe(true);
   });
@@ -261,6 +262,13 @@ describe("map SEO copy", () => {
     expect(faq[0].answer).toMatch(/^Customs has 3 PMC extracts \(Crossroads, ZB-1011 and Dorms V-Ex\) and 2 Scav extracts\./);
     expect(faq[1].answer).toMatch(/^Reshala \(38% spawn chance\)\./);
     expect(faq[2].answer).toBe("A Customs raid lasts 40 minutes with 10-14 players.");
+  });
+});
+
+describe("the maps page's description", () => {
+  it("doesn't claim a map of every location, as End of the Line has no drawing", () => {
+    expect(MAPS_DESCRIPTION).toMatch(/^Interactive Escape from Tarkov maps with extracts/);
+    expect(MAPS_DESCRIPTION).not.toMatch(/\b(every|all)\b/i);
   });
 });
 

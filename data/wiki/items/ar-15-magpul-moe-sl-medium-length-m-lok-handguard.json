@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Magpul MOE SL medium length M-LOK handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Magpul_MOE_SL_medium_length_M-LOK_handguard",
-  "revisionId": 342024,
-  "lastEdited": "2026-04-28T00:10:23Z",
+  "revisionId": 375144,
+  "lastEdited": "2026-12-31T19:13:27Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.23 kg",
     "grid": "2x1",
-    "trader": "Skier LL2",
+    "trader": "Mechanic LL2",
     "ergonomics": "+16",
     "recoil": "+0",
     "Heat": "+6.4",

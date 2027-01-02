@@ -1,0 +1,47 @@
+{
+  "title": "Radio Silence",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Radio_Silence",
+  "revisionId": 374931,
+  "lastEdited": "2026-12-31T14:05:18Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Peacekeeper",
+    "previous": "Vanguard"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Radio Silence is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"Did you come alone? Good. The last thing we need to do before the evacuation begins is leave jammers at the designated locations. I hope you remember that this operation is secret and haven't drawn any unnecessary attention to yourself. The other contractors have already marked the required locations with GPS trackers. Now you need to visit each one and install the jammers. That's all.\""
+    },
+    {
+      "heading": "Requirements",
+      "level": 2,
+      "text": "- Must be playing in the Seasonal mode."
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Install a Signal jammer at the GPS-marked location near the Cardinal complex on Streets of Tarkov\n- Install a Signal jammer at the GPS-marked location on Razvedchikov St. on Streets of Tarkov\n- Install a Signal jammer at the GPS-marked location inside ULTRA mall on Interchange\n- Install a Signal jammer at the GPS-marked location near the road on Customs\n- Install a Signal jammer at the GPS-marked location near the med lab on Customs"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +40,000 EXP\n- 1,500 Euros\n  - 1,575 Euros with Intelligence Center Level 1\n  - 1,725 Euros with Intelligence Center Level 2\n- 1× GIAT FAMAS G2 5.56x45 assault rifle\n- 3× FN SCAR-L 5.56x45 30-round magazine\n- 2× 5.56x45mm M855A1 ammo pack (50 pcs)\n- 1× Money case\n- Unlocks purchase of PNB (Product 16) stimulant injector at Peacekeeper LL1\n- Unlocks purchase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper LL3\n\"Did you follow the instructions to the letter? Excellent. Want to know anything else about the locations you've marked? You definitely don't have the required clearance, so I can't tell you anything more about the operation.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Signal Jammer | 5 | Required | N/A | Can be purchased from Mechanic LL1. |\nTBA"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Magpul Enhanced Receiver Extension",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Magpul_Enhanced_Receiver_Extension",
-  "revisionId": 354981,
-  "lastEdited": "2026-08-18T02:02:46Z",
+  "revisionId": 375034,
+  "lastEdited": "2026-12-31T18:09:33Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.162 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL2",
+    "trader": "Mechanic LL2",
     "ergonomics": "-1.5",
     "recoil": "-1",
     "Dura Burn": "-1",

@@ -1,8 +1,8 @@
 {
   "title": "AK Magpul MOE AKM handguard",
   "url": "https://escapefromtarkov.fandom.com/wiki/AK_Magpul_MOE_AKM_handguard",
-  "revisionId": 352837,
-  "lastEdited": "2026-08-09T21:38:54Z",
+  "revisionId": 375152,
+  "lastEdited": "2026-12-31T19:16:56Z",
   "kind": "weapon",
   "categories": [
     "Handguards"
@@ -12,7 +12,7 @@
     "type": "Handguard",
     "weight": "0.221 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL2: FDE, Peacekeeper LL3: SG, Skier LL3: FDE, SG, OD, Black, Plum",
+    "trader": "Mechanic LL2: FDE, Mechanic LL3: Black, SG, OD, Plum",
     "ergonomics": "+17",
     "recoil": "+0",
     "Heat": "+5.3",
