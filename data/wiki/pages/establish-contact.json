@@ -1,8 +1,8 @@
 {
   "title": "Establish Contact",
   "url": "https://escapefromtarkov.fandom.com/wiki/Establish_Contact",
-  "revisionId": 368313,
-  "lastEdited": "2026-11-20T20:16:51Z",
+  "revisionId": 374700,
+  "lastEdited": "2026-12-30T23:06:07Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -32,12 +32,12 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Reach 5.0 standing with Fence"
+      "text": "- Reach 5.0 reputation with Fence"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +8,800 EXP\n- Fence Rep +0.02\n- 600 Euros\n  - 630 Euros with Intelligence Center Level 1\n  - 690 Euros with Intelligence Center Level 2\n\"Well, now we can talk about your job.\""
+      "text": "- +8,800 EXP\n- Fence Rep +0.02\n- 59,000 Roubles\n  - 61,950 Roubles with Intelligence center Level 1\n  - 67,850 Roubles with Intelligence center Level 2\n- 140 Dollars\n  - 147 Dollars with Intelligence Center Level 1\n  - 161 Dollars with Intelligence Center Level 2\n\"Well, now we can talk about your job.\""
     },
     {
       "heading": "Guide",

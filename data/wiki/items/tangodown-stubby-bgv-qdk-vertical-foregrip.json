@@ -1,8 +1,8 @@
 {
   "title": "TangoDown Stubby BGV-QDK vertical foregrip",
   "url": "https://escapefromtarkov.fandom.com/wiki/TangoDown_Stubby_BGV-QDK_vertical_foregrip",
-  "revisionId": 372371,
-  "lastEdited": "2026-12-26T23:54:18Z",
+  "revisionId": 375024,
+  "lastEdited": "2026-12-31T18:07:59Z",
   "kind": "weapon",
   "categories": [
     "Foregrips"
@@ -12,7 +12,7 @@
     "type": "Foregrip",
     "weight": "0.104 kg",
     "grid": "1x1",
-    "trader": "Skier LL2: Black, Peacekeeper LL2: FDE",
+    "trader": "Mechanic LL2: Black, FDE",
     "ergonomics": "-1",
     "recoil": "-2.5",
     "node": "661e52415be02310ed07a07a (Black) 661e52b5b099f32c28003586 (FDE)",

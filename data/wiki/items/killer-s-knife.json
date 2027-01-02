@@ -1,8 +1,8 @@
 {
   "title": "Killer's knife",
   "url": "https://escapefromtarkov.fandom.com/wiki/Killer's_knife",
-  "revisionId": 373554,
-  "lastEdited": "2026-12-28T18:22:55Z",
+  "revisionId": 375408,
+  "lastEdited": "2027-01-01T02:54:49Z",
   "kind": "weapon",
   "categories": [
     "Melee weapons",
@@ -15,7 +15,15 @@
     "weight": "0.253 kg",
     "grid": "2x1",
     "fire modes": "Chop 24 Damage, Stab 31 Damage",
-    "range": "0.4m"
+    "range": "Chop 0.4m, Stab 0.5m",
+    "node": "6afee583485e0a6ca804e6bc",
+    "id": "weapon_izhmash_6x5_ritual_endofline"
   },
-  "sections": []
+  "sections": [
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- Povodyr"
+    }
+  ]
 }

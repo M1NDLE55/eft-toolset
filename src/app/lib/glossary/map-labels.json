@@ -109,7 +109,7 @@
       "name": "Cardinal Apartments",
       "x": 99,
       "z": -71,
-      "meaning": "In the north of Streets of Tarkov, right by Cardinal. The nearest Scav extract, Cardinal Apartment Complex Parking, is about 90 m north. Nearby: locked doors for the TerraGroup security armory key.",
+      "meaning": "In the north of Streets of Tarkov, right by Cardinal. The nearest Scav extract, Cardinal Parking, is about 90 m north. Nearby: locked doors for the TerraGroup security armory key.",
       "source": "https://tarkov.dev/map/streets-of-tarkov"
     },
     {
@@ -179,7 +179,7 @@
       "name": "LERM Expo",
       "x": 239,
       "z": -60,
-      "meaning": "LERM expo hall, the former contemporary-art expo; one of the paintings for Ragman's Out of Time is found here. In the north-west of Streets of Tarkov, about 140 m west of Cardinal. The nearest PMC extract, Expo Checkpoint, is about 50 m north-east. Nearby: 2 dead Scavs within 30 m.",
+      "meaning": "LERM expo hall, the former contemporary-art expo; one of the paintings for Ragman's Out of Time is found here. In the north-west of Streets of Tarkov, about 140 m west of Cardinal. The nearest PMC extract, UN Expo Checkpoint, is about 50 m north-east. Nearby: 2 dead Scavs within 30 m.",
       "source": "https://escapefromtarkov.fandom.com/wiki/Out_of_Time#Painting_1"
     },
     {
@@ -235,7 +235,7 @@
       "name": "Pharmacy 3",
       "x": 90,
       "z": -277,
-      "meaning": "One of the three pharmacies Therapist asks you to locate in Pets Won't Need It (and Part 2); all three must be found in one raid for Part 2. In the north of Streets of Tarkov, about 200 m north of TerraGroup security post. The nearest Scav extract, Cardinal Apartment Complex Parking, is about 120 m south. Nearby: 2 medcases within 30 m.",
+      "meaning": "One of the three pharmacies Therapist asks you to locate in Pets Won't Need It (and Part 2); all three must be found in one raid for Part 2. In the north of Streets of Tarkov, about 200 m north of TerraGroup security post. The nearest Scav extract, Cardinal Parking, is about 120 m south. Nearby: 2 medcases within 30 m.",
       "source": "https://escapefromtarkov.fandom.com/wiki/Pets_Won't_Need_It_-_Part_2#Guide"
     },
     {
@@ -915,7 +915,7 @@
       "y": 4.5,
       "bottom": -1,
       "top": 10,
-      "meaning": "In the east of Interchange, about 160 m north-west of the Emercom Checkpoint PMC extract.",
+      "meaning": "In the east of Interchange, about 160 m north-west of the UN Checkpoint PMC extract.",
       "source": "https://tarkov.dev/map/interchange"
     },
     {
@@ -2500,7 +2500,7 @@
       "y": -3,
       "bottom": -4,
       "top": -2,
-      "meaning": "The bunker by the health resort. The quest Master Key has you take a key from a chair in it, and an RB-AO key can spawn on its bed. In the north of Shoreline, about 170 m north-west of Admin. The nearest PMC extract, Cliff Descent, is about 80 m north-east.",
+      "meaning": "The bunker by the health resort. The quest Master Key has you take a key from a chair in it, and an RB-AO key can spawn on its bed. In the north of Shoreline, about 170 m north-west of Admin. The nearest PMC extract, Rock Passage, is about 85 m north-east.",
       "source": "https://escapefromtarkov.fandom.com/wiki/Master_Key#Guide"
     },
     {
@@ -2570,7 +2570,7 @@
       "name": "Old Sawmill",
       "x": -517,
       "z": -210,
-      "meaning": "The Old Sawmill was added to Woods in patch 0.12.9. It was a standalone map in Contract Wars and Hired Ops, and was later added to Arena. In the east of Woods, about 180 m south of Eastern village. The nearest PMC extract, Northern UN Roadblock, is about 150 m south. Nearby: a weapon box, a technical supply crate and a ration supply crate within 30 m.",
+      "meaning": "The Old Sawmill was added to Woods in patch 0.12.9. It was a standalone map in Contract Wars and Hired Ops, and was later added to Arena. In the east of Woods, about 180 m south of Eastern village. The nearest PMC extract, UN Roadblock North, is about 150 m south. Nearby: a weapon box, a technical supply crate and a ration supply crate within 30 m.",
       "source": "https://escapefromtarkov.fandom.com/wiki/Woods#Trivia"
     },
     {

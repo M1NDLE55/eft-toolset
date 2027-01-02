@@ -244,7 +244,7 @@
       "Crossroads extract"
     ],
     "category": "landmark",
-    "meaning": "Extract at the far Big Red/Trailer Park end of Customs, available to PMCs and Scavs.",
+    "meaning": "Extract at the far Big Red/Trailer Park end of Customs, for Scavs only; PMCs leave there by the UN Checkpoint extract.",
     "map": "customs",
     "at": {
       "kind": "extract",
@@ -458,7 +458,7 @@
       "Old AZS"
     ],
     "category": "landmark",
-    "meaning": "The derelict old gas station on Customs; its basement holds the Old Gas Station extract (flare-gated for PMCs) and the Transit to Factory is next to it.",
+    "meaning": "The derelict old gas station on Customs; its basement holds the Old Gas Station extract (for PMCs, open only in raids where green flares are burning at it) and the Transit to Factory is next to it.",
     "map": "customs",
     "at": {
       "kind": "label",
@@ -538,7 +538,7 @@
       "RUAF"
     ],
     "category": "landmark",
-    "meaning": "Roadblock extract on Customs, usable by PMCs and Scavs.",
+    "meaning": "Roadblock extract on Customs, for Scavs only.",
     "map": "customs",
     "at": {
       "kind": "extract",
@@ -1698,7 +1698,7 @@
       "Emercom extract"
     ],
     "category": "landmark",
-    "meaning": "Extract on Interchange open to PMCs and Scavs.",
+    "meaning": "Extract on Interchange for Scavs only; PMCs leave there by the UN Checkpoint extract.",
     "map": "interchange",
     "at": {
       "kind": "extract",
@@ -3411,7 +3411,7 @@
       "Pier boat"
     ],
     "category": "landmark",
-    "meaning": "Boat pier on the Shoreline coast with the flare-activated Pier Boat PMC extract; Sanitar can spawn around the pier.",
+    "meaning": "Boat pier on the Shoreline coast with the Pier Boat PMC extract, open only in raids where a green flare is burning at it; Sanitar can spawn around the pier.",
     "map": "shoreline",
     "at": {
       "kind": "label",
@@ -5803,7 +5803,7 @@
     "map": "woods",
     "at": {
       "kind": "extract",
-      "name": "UN Roadblock"
+      "name": "UN Roadblock South"
     },
     "confidence": "high",
     "source": "https://escapefromtarkov.fandom.com/wiki/Woods",
@@ -5839,7 +5839,7 @@
       "ZB-014 bunker"
     ],
     "category": "landmark",
-    "meaning": "Underground bunker on Woods; the ZB-014 key opens a room with an extra PMC extract (needs a green flare).",
+    "meaning": "Underground bunker on Woods; the ZB-014 key opens a room with an extra PMC extract (open only in raids where green flares are burning at it).",
     "map": "woods",
     "at": {
       "kind": "lock",
@@ -5869,7 +5869,7 @@
       "ZB-016 bunker"
     ],
     "category": "landmark",
-    "meaning": "Bunker on Woods with a flare-activated PMC extract, near the twin rocks; quest spot for The Survivalist Path - Thrifty.",
+    "meaning": "Bunker on Woods with a PMC extract that is open only in raids where green flares are burning at it, near the twin rocks; quest spot for The Survivalist Path - Thrifty.",
     "map": "woods",
     "at": {
       "kind": "extract",
@@ -9025,7 +9025,7 @@
       "Co-Op"
     ],
     "category": "mechanic",
-    "meaning": "An extract that needs several players to use it, such as Pinewood Basement (Co-Op) on Streets of Tarkov.",
+    "meaning": "An extract that needs several players to use it, such as Pinewood Basement (Co-Op) on Streets of Tarkov. Disabled in Seasonal during Season 2.",
     "source": "https://escapefromtarkov.fandom.com/wiki/Streets_of_Tarkov"
   },
   {

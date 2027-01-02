@@ -1,0 +1,25 @@
+{
+  "title": "Note about the blind ones",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Note_about_the_blind_ones",
+  "revisionId": 374861,
+  "lastEdited": "2026-12-31T11:34:27Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.002 kg",
+    "grid": "1x1",
+    "node": "6b0842fe4c6058f4a1003e6b",
+    "ID": "item_info_note_povodyr_challenge_PMC"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Trails"
+    }
+  ]
+}

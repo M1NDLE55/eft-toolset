@@ -1,0 +1,39 @@
+{
+  "title": "Break the Leash",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Break_the_Leash",
+  "revisionId": 375578,
+  "lastEdited": "2027-01-01T22:09:13Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Price of Scientific Discovery",
+    "leads to": "No Knock Entry"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Break the Leash is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I can't take this anymore. Partisan and I have already mourned Borya and his men. But we can't just leave things as they are. Povodyr knows every hole and corridor in that bunker, so I can't send Partisan after him. But you know your way around there, and you're more familiar with that psychopath's methods than anyone else. I don't care how you do it, but Borya needs to be avenged. Stop this Povodyr.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Locate and neutralize Povodyr"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 1× Schmidt & Bender PM II 5-25x56 34mm riflescope\n- 1× Schmidt & Bender PM II 1-8x24 30mm riflescope\n\"How did it go? Huh... And no more hallucinations? Good. The important thing is that you got the job done and you're standing here alive in front of me. Even if this land is cursed and we can't rid it completely of those bastards, we still can't back down.\""
+    }
+  ]
+}

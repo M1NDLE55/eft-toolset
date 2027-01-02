@@ -1,0 +1,30 @@
+{
+  "title": "Radio repeater",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Radio_repeater",
+  "revisionId": 375558,
+  "lastEdited": "2027-01-01T21:34:04Z",
+  "kind": "item",
+  "categories": [
+    "Special equipment"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Special item",
+    "weight": "0.5 kg",
+    "grid": "2x2",
+    "node": "63a0b2eabea67a6d93009e52",
+    "id": "item_quest_radio_repeater"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market.\n- Cannot be placed in special item slots."
+    },
+    {
+      "heading": "Trivia",
+      "level": 2,
+      "text": "The radios, as well as the placement completion sound used for this item are based on \"Baofeng UV-5R\" radios with extended batteries and SRH805S antennas."
+    }
+  ]
+}

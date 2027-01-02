@@ -15,7 +15,7 @@ import { extractAvailability } from "@/app/lib/maps/extract-rules";
 import { lootClusters, resolveLootTypes } from "@/app/lib/maps/loot-classes";
 import { mapCompass, stashSummary } from "@/app/lib/maps/run-planner";
 import { mapConfigs } from "@/app/lib/maps/maps-config";
-import { findUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps, type UndrawnMap } from "@/app/lib/maps/undrawn";
+import { countLootContainers, findUndrawnMap, undrawnMapCoverage, undrawnMapCoverageText, undrawnMaps, type UndrawnMap } from "@/app/lib/maps/undrawn";
 import type { GamePoint, MapConfig } from "@/app/lib/maps/types";
 import type { MapBoss, MapDetails, SpawnKind } from "@/app/lib/types/raidPlanner";
 import { InputError, type GameMode, type Read, type ToolContext } from "./context";
@@ -442,7 +442,7 @@ export async function describeMap(
   }: MapQuery
 ) {
   const undrawn = findUndrawnMap(map);
-  if (undrawn) return describeUndrawnMap(context, read, undrawn, { sections, boss, gameMode });
+  if (undrawn) return describeUndrawnMap(context, read, undrawn, { sections, lootContainerTypes, boss, gameMode });
   const { config, dataKey, name, variant } = resolveMapData(map);
   const loaded = await read(() => getMapDetails(gameMode, dataKey));
   if (!loaded) throw new InputError(`tarkov.dev has no data for ${name} in ${gameMode} mode.`);
@@ -457,6 +457,9 @@ export async function describeMap(
   if (bossQuery) wanted.add("bosses");
   const bosses = wanted.has("bosses") ? describeBosses(config, details, bossQuery) : undefined;
   const bossSearch = bosses && bossQuery ? await searchBoss(context, read, gameMode, details, name, dataKey, bossQuery, bosses.length > 0) : null;
+
+  const disabledNames = wanted.has("extracts") ? [...new Set((details.disabledExtracts ?? []).map((extract) => extract.name))] : [];
+  const disabledNote = disabledNames.length ? `Co-op extracts are disabled in Seasonal, so these can't be used: ${disabledNames.join(", ")}.` : null;
 
   const listed = (["spawns", "locks", "lootContainers"] as const).filter((section) => wanted.has(section));
   const rowsPerSection = Math.floor(MAX_LISTED_ROWS / Math.max(1, listed.length));
@@ -503,6 +506,7 @@ export async function describeMap(
       : {}),
     ...(bosses ? { bosses } : {}),
     ...(bossSearch ?? {}),
+    ...(disabledNote ? { note: bossSearch ? `${bossSearch.note} ${disabledNote}` : disabledNote } : {}),
     ...(wanted.has("areas")
       ? {
           areas: lockAreas(details).map((area) => ({
@@ -588,14 +592,14 @@ export async function describeMap(
 
 /**
  * A map with raid data but no drawing yet (End of the Line): its facts, bosses, and the extracts,
- * transits and locks tarkov.dev lists, with nothing that needs a position on a map. Its zone ids are
- * no place names, so none are made up. The note says what tarkov.dev hasn't published, from the data.
+ * transits and locks tarkov.dev lists, with nothing that needs a position on a map. Loot containers have
+ * nothing but a type without one, so they come as a count of each. Its zone ids are no place names, so none are made up. The note says what tarkov.dev hasn't published, from the data.
  */
 async function describeUndrawnMap(
   context: ToolContext,
   read: Read,
   map: UndrawnMap,
-  { sections, boss, gameMode }: Pick<MapQuery, "sections" | "boss" | "gameMode">
+  { sections, lootContainerTypes = [], boss, gameMode }: Pick<MapQuery, "sections" | "lootContainerTypes" | "boss" | "gameMode">
 ) {
   const details = await read(() => getMapDetails(gameMode, map.key));
   if (!details) throw new InputError(`tarkov.dev has no data for ${map.name} in ${gameMode} mode.`);
@@ -608,6 +612,10 @@ async function describeUndrawnMap(
     url: key.normalizedName ? `${context.origin}/item/${key.normalizedName}` : null,
   }));
   const wanted = new Set<Section>(sections ?? DEFAULT_SECTIONS);
+  if (lootContainerTypes.length > 0) wanted.add("lootContainers");
+  // With no clusters to fall back on, a class ("stash") or a plural ("safes") names its types here too.
+  const lootTypeIds = new Set(resolveLootTypes(details, lootContainerTypes).typeIds);
+  const loot = details.lootContainers.filter((container) => matchesAny(container.typeName, lootContainerTypes) || lootTypeIds.has(container.typeId));
   const drawnNote = `${map.name} has no drawn map yet: ${undrawnMapCoverageText(map.name, undrawnMapCoverage(details))}. Without a drawing nothing has a place or level, its spawn zones have no names, and plans can't be drawn on it.${
     map.floorPlan
       ? ` Its page shows the game's own floor plan picture as a stopgap: rooms only, not an interactive map, so it gives no positions either.`
@@ -648,6 +656,9 @@ async function describeUndrawnMap(
             needsPower: lock.needsPower,
           })),
         }
+      : {}),
+    ...(wanted.has("lootContainers") && details.lootContainers.length
+      ? { lootContainerTotal: loot.length, lootContainers: countLootContainers(loot).map(({ name, count }) => ({ type: name, count })) }
       : {}),
     ...(bosses ? { bosses } : {}),
     ...(bossSearch ?? {}),

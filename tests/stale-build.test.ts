@@ -122,6 +122,61 @@ describe("an old version's page", () => {
     await expect(recoverFromStaleBuild(chunkError("/assets/other-x.js"), onReload)).resolves.toBe("reloading");
   });
 
+  describe("brought up again in a tab whose build already had its reload", () => {
+    const GONE = "/assets/_weapon-pd7bKgK5.js";
+    const MARK = `eft:stale-build-reload:${ENTRY}`;
+    const recover = () => recoverFromStaleBuild(chunkError(GONE), () => undefined);
+    /** How the browser says this document was loaded. */
+    const loadedBy = (type: string) => vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type } as unknown as PerformanceEntry]);
+
+    beforeEach(() => {
+      siteAnswers({ [GONE]: 404 });
+      sessionStorage.setItem(MARK, "1");
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each(["back_forward", "navigate"])("gets its own reload, once (%s)", async (type) => {
+      loadedBy(type);
+      await expect(recover()).resolves.toBe("reloading");
+      await expect(recover()).resolves.toBe("gone");
+      await settle();
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("gets it from the back/forward cache too, even if it was once loaded by a reload", async () => {
+      loadedBy("reload");
+      await expect(recover()).resolves.toBe("gone");
+      window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+      await expect(recover()).resolves.toBe("reloading");
+    });
+
+    it("doesn't reload when a reload loaded it, or the browser doesn't say", async () => {
+      loadedBy("reload");
+      await expect(recover()).resolves.toBe("gone");
+      vi.spyOn(performance, "getEntriesByType").mockReturnValue([]);
+      await expect(recover()).resolves.toBe("gone");
+      await settle();
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("can't loop, even if each reload lands on the other of two old builds", async () => {
+      loadedBy("back_forward");
+      const builds = [ENTRY, "/assets/index-BBBBbbbb.js"];
+      const results: string[] = [];
+      for (let load = 0; load < 6; load += 1) {
+        script.src = builds[load % 2];
+        results.push(await recover());
+        if (results.at(-1) === "gone") break;
+        // The reload: a new document, loaded by a reload, in the same tab.
+        const marks = Object.entries(sessionStorage) as [string, string][];
+        resetStaleBuildReloads();
+        for (const [key, value] of marks) sessionStorage.setItem(key, value);
+        loadedBy("reload");
+      }
+      expect(results).toEqual(["reloading", "reloading", "gone"]);
+    });
+  });
+
   it("keeps the mark in the window's name when storage is blocked", async () => {
     siteAnswers({ "/assets/routes-B5NDp1i5.js": 404 });
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {

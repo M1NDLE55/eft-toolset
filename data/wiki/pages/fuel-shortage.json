@@ -1,8 +1,8 @@
 {
   "title": "Fuel Shortage",
   "url": "https://escapefromtarkov.fandom.com/wiki/Fuel_Shortage",
-  "revisionId": 367452,
-  "lastEdited": "2026-11-03T14:30:54Z",
+  "revisionId": 374726,
+  "lastEdited": "2026-12-30T23:43:06Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -26,17 +26,17 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Hand over 5 items from the category with the Found in raid status\n- Hand over 5 items from the category with the Found in raid status"
+      "text": "- Hand over 5 items from the household goods category with the Found in raid status\n- Hand over 5 items from the flammable materials category with the Found in raid status"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 550 Dollars\n  - 578 Dollars with Intelligence Center Level 1\n  - 632 Dollars with Intelligence Center Level 2\n\"Everything collected? Splendid! Dziękuję, mercenary.\""
+      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 450 Euros\n  - 473 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"Everything collected? Splendid! Dziękuję, mercenary.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Amount | Requirement | Find in raid |\n| 5 | Handover item | Yes |\n| 5 | Handover item | Yes |\n\nIf you want to find these items in raid, or search for them in raid while you're crafting them, these are some spawns for these items."
+      "text": "| Related Quest Items |\n| Item name | Amount | Requirement | Find in raid |\n| Any Household materials | 5 | Handover item | Yes |\n| Any Flammable materials | 5 | Handover item | Yes |"
     }
   ]
 }

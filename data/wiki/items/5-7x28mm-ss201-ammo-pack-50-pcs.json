@@ -1,0 +1,18 @@
+{
+  "title": "5.7x28mm SS201 ammo pack (50 pcs)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/5.7x28mm_SS201_ammo_pack_(50_pcs)",
+  "revisionId": 375268,
+  "lastEdited": "2026-12-31T20:45:32Z",
+  "kind": "ammo",
+  "categories": [
+    "Ammo packs"
+  ],
+  "redirects": [],
+  "infobox": {
+    "weight": "0.01 kg",
+    "grid": "1x1",
+    "node": "6b210cd0377b2435ff05da08",
+    "ID": "item_ammo_box_57x28_50_ss201"
+  },
+  "sections": []
+}

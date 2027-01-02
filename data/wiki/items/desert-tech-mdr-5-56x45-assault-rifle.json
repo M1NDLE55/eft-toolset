@@ -1,8 +1,8 @@
 {
   "title": "Desert Tech MDR 5.56x45 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/Desert_Tech_MDR_5.56x45_assault_rifle",
-  "revisionId": 357005,
-  "lastEdited": "2026-08-30T17:27:55Z",
+  "revisionId": 375086,
+  "lastEdited": "2026-12-31T18:28:29Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.996 kg",
     "grid": "4x2",
-    "trader": "Peacekeeper LL3",
+    "trader": "Skier LL3",
     "fire modes": "Single, Full Auto",
     "sightrange": "100",
     "ergonomics": "70.5",

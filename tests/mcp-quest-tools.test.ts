@@ -413,6 +413,17 @@ describe("quest references in progress and raid briefings", () => {
     expect(matchQuest(rows, "Gunsmith Part 22")).toMatchObject({ problem: expect.stringMatching(/No quest matches/), rejection: { reason: "not_found" } });
   });
 
+  it.each(["Gunsmith P22", "Gunsmith - P22", "Gunsmith P262R", "Gunsmith Mastr Part 22"])("doesn't read %s as a quest with another number", (input) => {
+    expect(resolveQuest(list, input)).toBeNull();
+    expect(matchQuest(rows, input)).toMatchObject({ problem: expect.stringMatching(/No quest matches/), rejection: { reason: "not_found" } });
+  });
+
+  it("still forgives a misspelling around the right number, or with none given", () => {
+    for (const [input, id] of [["Gunsmth P226R", "p226"], ["Gunsmith Mastr Part 12", "g12"], ["Shortge", "sh"]]) {
+      expect(matchQuest(rows, input), input).toMatchObject({ quest: { id }, approximate: true });
+    }
+  });
+
   it("still refuses a name that filler words leave ambiguous", () => {
     expect(() => resolveQuest(list, "Chemical quest")).toThrow(/Several quests match "Chemical quest": Chemical - Part 1;/);
     expect(matchQuest(rows, "Chemical quest")).toMatchObject({ problem: expect.stringMatching(/matches several quests/) });

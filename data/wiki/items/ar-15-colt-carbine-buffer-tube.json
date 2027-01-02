@@ -1,8 +1,8 @@
 {
   "title": "AR-15 Colt Carbine buffer tube",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-15_Colt_Carbine_buffer_tube",
-  "revisionId": 343518,
-  "lastEdited": "2026-05-07T22:33:52Z",
+  "revisionId": 375051,
+  "lastEdited": "2026-12-31T18:14:45Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.162 kg",
     "grid": "2x1",
-    "trader": "Peacekeeper LL2, Skier LL2",
+    "trader": "Peacekeeper LL2",
     "ergonomics": "-2",
     "recoil": "-0.5",
     "Dura Burn": "-2",

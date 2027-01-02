@@ -1,8 +1,8 @@
 {
   "title": "DS Arms SA58 7.62x51 assault rifle",
   "url": "https://escapefromtarkov.fandom.com/wiki/DS_Arms_SA58_7.62x51_assault_rifle",
-  "revisionId": 362928,
-  "lastEdited": "2026-10-03T11:04:58Z",
+  "revisionId": 374826,
+  "lastEdited": "2026-12-31T01:10:52Z",
   "kind": "weapon",
   "categories": [
     "Assault rifles",
@@ -14,7 +14,7 @@
     "slot": "Primary",
     "weight": "3.951 kg",
     "grid": "5x2",
-    "trader": "Peacekeeper LL3: BEL variant, Ref LL3, Peacekeeper LL4: Standard, Mechanic LL4: Stripped variant",
+    "trader": "Peacekeeper LL3: BEL variant, Ref LL3, Peacekeeper LL4: Standard",
     "fire modes": "Single, Full Auto",
     "sightrange": "500",
     "ergonomics": "51.5",

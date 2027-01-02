@@ -1,8 +1,8 @@
 {
   "title": "Axion Kobra EKP-1S-03 reflex sight (Dovetail)",
   "url": "https://escapefromtarkov.fandom.com/wiki/Axion_Kobra_EKP-1S-03_reflex_sight_(Dovetail)",
-  "revisionId": 352235,
-  "lastEdited": "2026-08-07T20:59:46Z",
+  "revisionId": 375123,
+  "lastEdited": "2026-12-31T19:07:30Z",
   "kind": "weapon",
   "categories": [
     "Reflex sights"
@@ -12,7 +12,7 @@
     "type": "Reflex sight",
     "weight": "0.273 kg",
     "grid": "1x1",
-    "trader": "Prapor LL1",
+    "trader": "Skier LL1",
     "zeroing": "50, 100, 150, 200",
     "sightrange": "200",
     "ergonomics": "-3",

@@ -1,8 +1,8 @@
 {
   "title": "EMERCOM cap",
   "url": "https://escapefromtarkov.fandom.com/wiki/EMERCOM_cap",
-  "revisionId": 304912,
-  "lastEdited": "2025-01-31T14:40:51Z",
+  "revisionId": 375294,
+  "lastEdited": "2026-12-31T23:48:51Z",
   "kind": "item",
   "categories": [
     "Headwear"
@@ -13,7 +13,6 @@
     "slot": "Headwear",
     "weight": "0.1 kg",
     "grid": "1x1",
-    "price": "₽1,400",
     "node": "5aa2b89be5b5b0001569311f",
     "id": "cap_mhs"
   },

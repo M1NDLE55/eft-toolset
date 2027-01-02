@@ -1,8 +1,8 @@
 {
   "title": "Ground Zero",
   "url": "https://escapefromtarkov.fandom.com/wiki/Ground_Zero",
-  "revisionId": 372701,
-  "lastEdited": "2026-12-27T14:07:25Z",
+  "revisionId": 374829,
+  "lastEdited": "2026-12-31T01:49:20Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -44,7 +44,7 @@
     {
       "heading": "Extractions",
       "level": 2,
-      "text": "To locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Emercom Checkpoint | All | yes | no | - | |\n| Mira Ave (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; The Scav body leaned against the yellow bus at the extraction spawns one flare every raid.; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Nakatani Basement Stairs | All | yes | no | - | In the basement of the Nakatani building. |\n| Police Cordon V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Checkpoint (Co-op) | All | yes | no | Scav + PMC |\n| Tartowers Sales Office | All | yes | no | Note with code word Adaptation; Note with code word Adaptation | |"
+      "text": "Seasonal change: the fee for vehicle extractions is 200 Euros and co-op extractions are disabled.\nTo locate the extractions use the maps below the table.\n| Name | Faction | Always available | Single-Use | Requirements | Notes |\n| Emercom Checkpoint | All | yes | no | - | |\n| Mira Ave (Flare) | PMC | yes | no | Shoot a green flare into the sky while inside the signal flare area. If the flare doesn't reach a certain height, the extraction won't open.; Flares:; Handheld RSP-30 green flare; Signal pistol fired 26x75mm green flare; The Scav body leaned against the yellow bus at the extraction spawns one flare every raid.; Only one person amongst a lobby-made group needs to shoot a flare to open the extraction for all members of the group. | Upon entering the signal flare area, a notification will pop up in the bottom right corner of the screen:; If the flare was fired correctly, a new notification pops up:; Signal flare area and extract zone map |\n| Nakatani Basement Stairs | All | yes | no | - | In the basement of the Nakatani building. |\n| Police Cordon V-Ex | PMC | yes | yes | 5000 Roubles per player; Maximum of 4 players | The fee amount is influenced by your Scav karma.; There are border snipers beyond the vehicle. |\n| Scav Checkpoint (Co-op) | All | yes | no | Scav + PMC |\n| Tartowers Sales Office | All | yes | no | Note with code word Adaptation; Note with code word Adaptation | |"
     },
     {
       "heading": "Transits",

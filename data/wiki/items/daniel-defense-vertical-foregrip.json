@@ -1,8 +1,8 @@
 {
   "title": "Daniel Defense Vertical Foregrip",
   "url": "https://escapefromtarkov.fandom.com/wiki/Daniel_Defense_Vertical_Foregrip",
-  "revisionId": 357268,
-  "lastEdited": "2026-09-01T09:27:44Z",
+  "revisionId": 375060,
+  "lastEdited": "2026-12-31T18:20:40Z",
   "kind": "weapon",
   "categories": [
     "Foregrips"
@@ -12,7 +12,7 @@
     "type": "Foregrip",
     "weight": "0.048 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL3: Black, Cerakote",
+    "trader": "Mechanic LL3: Black, Cerakote",
     "ergonomics": "+6",
     "recoil": "-2",
     "node": "6a16f3711c209e26040a5410 6a16f3811c209e26040a5413",

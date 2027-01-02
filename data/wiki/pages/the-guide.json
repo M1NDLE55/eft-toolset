@@ -1,8 +1,8 @@
 {
   "title": "The Guide",
   "url": "https://escapefromtarkov.fandom.com/wiki/The_Guide",
-  "revisionId": 368374,
-  "lastEdited": "2026-11-20T21:37:11Z",
+  "revisionId": 375287,
+  "lastEdited": "2026-12-31T22:46:25Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -30,12 +30,12 @@
     {
       "heading": "Objectives",
       "level": 2,
-      "text": "- Survive and extract from Woods or Interchange with the \"Survived\" exit status\n- Survive and extract from Factory or Customs with the \"Survived\" exit status\n- Survive and extract from Shoreline or Reserve with the \"Survived\" exit status\n- Survive and extract from The Lab or Lighthouse with the \"Survived\" exit status\n- Survive and extract from Ground Zero or Streets of Tarkov with the \"Survived\" exit status\n- Eliminate any 15 targets"
+      "text": "- Survive and extract from Woods or Interchange with the \"Survived\" exit status (Without dying)\n- Survive and extract from Shoreline or Reserve with the \"Survived\" exit status (Without dying)\n- Survive and extract from Factory or Customs with the \"Survived\" exit status (Without dying)\n- Survive and extract from The Lab or Lighthouse with the \"Survived\" exit status (Without dying)\n- Survive and extract from Ground Zero or Streets of Tarkov with the \"Survived\" exit status (Without dying)\n- Eliminate any 15 targets (Without dying)"
     },
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +65,000 EXP\n- +2 Stress Resistance skill levels\n- +4 DMRs skill levels\n- Peacekeeper Rep +1.5\n- 2,750 Dollars\n  - 2,888 Dollars with Intelligence Center Level 1\n  - 3,162 Dollars with Intelligence Center Level 2\n- 1× Velocity Systems SLAAP Plate (Tan)\n- Unlocks purchase of Velocity Systems SLAAP Plate (Tan) at Peacekeeper LL4\n- Unlocks purchase of AR-15 Vltor MUR-1S 5.56x45 upper receiver at Peacekeeper LL4\n- Unlocks craft for 4.6x30mm AP SX at Workbench level 3\n\"Very good work. You really could become an excellent guide! I will contact you with further instructions once my clients are ready. Here is your advance payment.\""
+      "text": "- +65,000 EXP\n- +2 Stress Resistance skill levels\n- +4 DMRs skill levels\n- Peacekeeper Rep +1.5\n- 2,400 Euros\n  - 2,520 Euros with Intelligence Center Level 1\n  - 2,760 Euros with Intelligence Center Level 2\n- 1× Velocity Systems SLAAP Plate (Tan)\n- Unlocks purchase of Velocity Systems SLAAP Plate (Tan) at Peacekeeper LL4\n- Unlocks purchase of Velocity Systems SLAAP Plate (MultiCam) at Peacekeeper LL4\n- Unlocks purchase of AR-15 Vltor MUR-1S 5.56x45 upper receiver at Peacekeeper LL4\n- Unlocks craft for 4.6x30mm AP SX at Workbench level 3\n\"Very good work. You really could become an excellent guide! I will contact you with further instructions once my clients are ready. Here is your advance payment.\""
     },
     {
       "heading": "Failure Dialogue",

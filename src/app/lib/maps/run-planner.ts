@@ -486,11 +486,32 @@ interface EndChoice {
   availability: ExtractAvailability;
 }
 
+/** The extract an end place means, when the current season has turned it off and no working extract is meant. */
+function disabledEnd(context: Context, reference: string) {
+  const disabled = context.details.disabledExtracts ?? [];
+  if (disabled.length === 0) return null;
+  const working = context.details.extracts.filter((extract) => extract.faction !== "scav");
+  const named = (extracts: readonly Pick<MapExtract, "name" | "faction" | "position">[]) => {
+    const match = matchPlace(
+      extracts.map((extract) => ({ kind: `${extract.faction} extract`, name: extract.name, position: extract.position })),
+      reference,
+      { typos: false }
+    );
+    return "error" in match ? null : match.place;
+  };
+  if (named(working)) return null;
+  const place = named(disabled) ?? findLandmark(context.config.key, reference);
+  if (!place || working.some((extract) => distance(extract.position, place.position) <= 30)) return null;
+  return disabled.find((extract) => extract.name === place.name) ?? disabled.find((extract) => distance(extract.position, place.position) <= 30) ?? null;
+}
+
 /** Extracts to try for a run's end: the most reliable on the far side, furthest along first. */
 function endCandidates(context: Context, origin: Origin, end: RunEnd | undefined): { choices: EndChoice[]; warnings: string[] } {
   const { details, config } = context;
   const warnings: string[] = [];
-  if (end && end !== "best_guaranteed") {
+  const disabled = end && end !== "best_guaranteed" ? disabledEnd(context, end.place) : null;
+  if (disabled) warnings.push(`${disabled.name} is a co-op extract, which are disabled in Seasonal; the route ends at another extract.`);
+  if (end && end !== "best_guaranteed" && !disabled) {
     // An extract's own name wins over a landmark called after it ("Old Gas Station" is the extract, not Old Gas).
     const pmcExtracts = details.extracts.filter((candidate) => candidate.faction !== "scav");
     const byName = matchPlace(

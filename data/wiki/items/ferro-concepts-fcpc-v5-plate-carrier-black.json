@@ -1,0 +1,44 @@
+{
+  "title": "Ferro Concepts FCPC V5 Plate Carrier (Black)",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Ferro_Concepts_FCPC_V5_Plate_Carrier_(Black)",
+  "revisionId": 375490,
+  "lastEdited": "2027-01-01T19:17:55Z",
+  "kind": "item",
+  "categories": [
+    "Chest rigs"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Armored chest rig",
+    "slot": "Chest rig",
+    "weight": "2.9 kg",
+    "grid": "3x4",
+    "material": "Aramid",
+    "armor": "Chest, Back: 3",
+    "armor coverage": "Thorax, Back",
+    "default plates": "2x",
+    "default plates armor class": "4",
+    "default plates armor coverage": "Front Plate, Back Plate",
+    "durability": "80",
+    "penalties": "-1% movement speed, -1% turn speed",
+    "BlocksArmor": "Yes",
+    "slots": "24 Slots"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Cannot be listed for sale on the flea market."
+    },
+    {
+      "heading": "Location",
+      "level": 2,
+      "text": "- UNTAR"
+    },
+    {
+      "heading": "Armor Plates",
+      "level": 2,
+      "text": "Front Plate:\nFront Plate\n\nBack Plate:\nBack Plate"
+    }
+  ]
+}

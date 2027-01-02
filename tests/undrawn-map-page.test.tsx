@@ -57,7 +57,11 @@ const data: UndrawnMapPageData = {
   keys: [{ name: "Povodyr's key", normalizedName: "povodyrs-key", locks: 1 }],
   keylessLocks: 0,
   allLocksAreDoors: true,
-  coverage: { has: ["raid details", "bosses", "extracts", "a transit", "a locked door"], missing: ["map drawing", "loot"] },
+  lootContainers: [
+    { name: "Toolbox", count: 75 },
+    { name: "Safe", count: 7 },
+  ],
+  coverage: { has: ["raid details", "bosses", "extracts", "a transit", "a locked door", "loot containers"], missing: ["map drawing"] },
   floorPlan: null,
   metadata: { title: "End of the Line" },
 };
@@ -66,6 +70,7 @@ const before = {
   extracts: { pmc: [], scav: [], shared: [] },
   transits: [],
   keys: [],
+  lootContainers: [],
   coverage: { has: ["raid details", "bosses"], missing: ["map drawing", "extracts", "loot"] },
 } satisfies Partial<UndrawnMapPageData>;
 
@@ -76,7 +81,7 @@ describe("a map page with no drawing yet", () => {
     expect(html).toContain("End of the Line");
     expect(html).toContain("4-8 players · 40-minute raids");
     expect(html).toContain(
-      "No drawn map yet. tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet"
+      "No drawn map yet. tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit, a locked door and loot containers, but no map drawing yet"
     );
     expect(html).not.toMatch(/no map drawing, extracts/);
     expect(html).toMatch(/href="\/item\/tunnel-map"[^>]*>Tunnel map</);
@@ -91,13 +96,20 @@ describe("a map page with no drawing yet", () => {
     expect(html).toMatch(/Needs <a [^>]*href="\/item\/povodyrs-map"[^>]*>Povodyr&#x27;s map</);
     expect(html).toContain("PMC and Scav");
     expect(html).toContain("Flooded Basement");
-    // Nothing says what an extract needs beyond the data's item.
+    // What the wiki says it needs, which the data doesn't have.
+    expect(html).toMatch(/Flooded Basement<\/span><span[^>]*>Sink the water level in the train station control room\. No backpack\.</);
+    // A need takes as many lines as it has to rather than running past its column.
+    expect(html).not.toMatch(/shrink-0[^>]*>(Needs|Sink)/);
     expect(html).not.toMatch(/always|no requirements/i);
     expect(html).toContain("End of the Line transits");
     expect(html).toContain("Transit to Woods");
     expect(html).toContain("End of the Line locked doors and keys");
     expect(html).toMatch(/href="\/item\/povodyrs-key"[^>]*>Povodyr&#x27;s key</);
     expect(html).toContain("Opens 1 locked door");
+    // Container types with their counts, in the order given, and only what a count can say.
+    expect(html).toContain("End of the Line loot containers");
+    expect(html).toMatch(/Toolbox<\/span><span[^>]*>75<.*Safe<\/span><span[^>]*>7</);
+    expect(html).toContain("It counts containers only, not loose loot, and without a drawn map we can&#x27;t show where they are.");
     // Zone ids are no place names, and nothing links to pages a map without a drawing doesn't have.
     expect(html).not.toContain("Upper");
     expect(html).not.toMatch(/href="\/(briefing|keys)/);
@@ -110,7 +122,7 @@ describe("a map page with no drawing yet", () => {
     expect(html).not.toContain("No drawn map yet.");
     expect(html).toContain("Temporary floor plan. This is the in-game picture, not an interactive map");
     expect(html).toContain(
-      "tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit and a locked door, but no map drawing or loot yet, so nothing can be drawn or planned on it"
+      "tarkov.dev has published End of the Line&#x27;s raid details, bosses, extracts, a transit, a locked door and loot containers, but no map drawing yet, so nothing can be drawn or planned on it"
     );
     expect(html).toContain(`alt="${floorPlan.alt.replace(/'/g, "&#x27;")}"`);
     expect(html).toContain("Game image by Battlestate Games, via the");
@@ -132,6 +144,7 @@ describe("a map page with no drawing yet", () => {
     expect(html).not.toContain("extracts</h2>");
     expect(html).not.toContain("transits</h2>");
     expect(html).not.toContain("and keys</h2>");
+    expect(html).not.toContain("loot containers");
     expect(html).toContain("but no map drawing, extracts or loot yet");
   });
 });

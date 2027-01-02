@@ -1,0 +1,25 @@
+{
+  "title": "Note to Pyotr",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Note_to_Pyotr",
+  "revisionId": 374885,
+  "lastEdited": "2026-12-31T12:25:20Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.002 kg",
+    "grid": "1x1",
+    "node": "6b1033fb898e494eb505351a",
+    "ID": "item_info_note_end_of_line_scientist"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Price of Scientific Discovery"
+    }
+  ]
+}

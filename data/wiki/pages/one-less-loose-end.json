@@ -1,8 +1,8 @@
 {
   "title": "One Less Loose End",
   "url": "https://escapefromtarkov.fandom.com/wiki/One_Less_Loose_End",
-  "revisionId": 367725,
-  "lastEdited": "2026-11-09T00:29:53Z",
+  "revisionId": 374722,
+  "lastEdited": "2026-12-30T23:38:32Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -35,7 +35,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 550 Dollars\n  - 578 Dollars with Intelligence Center Level 1\n  - 632 Dollars with Intelligence Center Level 2\n- 3× CPU fan\n- Unlocks purchase of SIG MPX 9x19 submachine gun (variant Silenced) at Peacekeeper LL2\n\"Great! You know the saying \"What happens in Vegas, stays in Vegas\"? Everyone has their secrets, and prying into those secrets might be too dangerous...\""
+      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 450 Euros\n  - 473 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n- 3× CPU fan\n- Unlocks purchase of SIG MPX 9x19 submachine gun (variant Silenced) at Peacekeeper LL2\n\"Great! You know the saying \"What happens in Vegas, stays in Vegas\"? Everyone has their secrets, and prying into those secrets might be too dangerous...\""
     },
     {
       "heading": "Failure Dialogue",

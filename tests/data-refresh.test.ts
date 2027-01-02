@@ -15,6 +15,7 @@ import {
 } from "@/app/lib/api/tarkov-server";
 import { PRICE_SOCKET_EXPIRED, type PriceUpdate } from "@/app/lib/prices/live-protocol";
 import { PRICE_SOCKET_TTL_MS } from "@/app/lib/durable/data-refresh-do";
+import { CURRENT_SEASON } from "@/app/lib/prices/seasonal-market";
 import { MARKET_HISTORY_FLOOR_MS, MARKET_HISTORY_WINDOW_MS } from "@/app/lib/prices/market-history";
 import { createTarkovFixtures } from "./fixtures/tarkov";
 import { writeTarkovSnapshot } from "./fixtures/tarkov-snapshot";
@@ -525,6 +526,24 @@ describe("the market history", () => {
     vi.setSystemTime(state.alarm!);
     await durable.runAlarms(state.alarm!);
     expect(await history()).toHaveLength(2);
+  });
+
+  it("reads only the current season's recordings in Seasonal, without deleting the older ones", async () => {
+    const opened = CURRENT_SEASON.marketOpenedAt;
+    const times = [opened - 24 * 60 * MINUTE, opened - 30 * MINUTE, opened + MINUTE, opened + 24 * 60 * MINUTE];
+    for (const gameMode of ["pvp-season", "regular", "pve"] as const) {
+      for (const at of times) {
+        vi.setSystemTime(at);
+        publishItems();
+        await service(gameMode).prices(gameMode, null);
+      }
+      const all = times.map((at) => Math.floor(at / (60 * MINUTE)) * 60 * MINUTE);
+      const read = (await history(gameMode)).map((point) => point.t);
+      expect(read, gameMode).toEqual(gameMode === "pvp-season" ? all.slice(2) : all);
+      const stored = durable.DATA_REFRESH.state(gameMode)!.db.sql.exec<{ n: number }>("SELECT COUNT(DISTINCT bucket) AS n FROM market_history").one();
+      expect(stored.n, gameMode).toBe(times.length);
+      vi.setSystemTime(Date.UTC(2026, 10, 26, 8, 0, 30));
+    }
   });
 
   it("is kept per game mode", async () => {

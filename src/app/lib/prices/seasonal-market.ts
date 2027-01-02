@@ -5,18 +5,30 @@ import type { GameMode } from "@/components/game-mode/context";
 // is from the season before. Only `lastScan` (when tarkov.dev last scanned the item's flea listings)
 // tells them apart: `updated` moves with every publish. See DATA_ARCHITECTURE.md ("Price feed").
 
-/** The season whose flea market seasonal PVP prices are from. Move both for the next season. */
+/** The season seasonal PVP is in, and its flea market's. Update every field for the next season. */
 export const CURRENT_SEASON = {
   name: "Season 2",
+  /** Keeps what this browser recorded of each season's prices apart (price-history.ts). */
+  number: 2,
   /**
    * When its market opened: the start of update 1.4.0.0's installation, which starts the season
    * (https://t.me/escapefromtarkovEN/7081). tarkov.dev's season feed gives an earlier start, which is wrong.
    */
   marketOpenedAt: Date.UTC(2026, 11, 26, 7),
+  /** Whether co-op extracts work in it. Season 2 has them disabled (the wiki's map pages), though tarkov.dev lists them. */
+  coopExtracts: false,
 } as const;
 
 /** Said over seasonal price tables while no item has a flea price from the current season. */
 export const SEASON_FLEA_PENDING = `${CURRENT_SEASON.name} flea prices appear once tarkov.dev has scanned the new market.`;
+
+/**
+ * How far back a mode's recorded prices can be read from `since`: in seasonal PVP never past the
+ * current season's opening, as the season before had its own economy, and maybe another currency.
+ */
+export function historyStart(gameMode: GameMode, since: number, opensAt: number = CURRENT_SEASON.marketOpenedAt) {
+  return gameMode === "pvp-season" ? Math.max(since, opensAt) : since;
+}
 
 /** An item's flea fields as tarkov.dev's items file has them, all from the scan at `lastScan`. */
 export interface FleaScanFields {

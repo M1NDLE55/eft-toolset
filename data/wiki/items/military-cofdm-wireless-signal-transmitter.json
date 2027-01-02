@@ -1,8 +1,8 @@
 {
   "title": "Military COFDM Wireless Signal Transmitter",
   "url": "https://escapefromtarkov.fandom.com/wiki/Military_COFDM_Wireless_Signal_Transmitter",
-  "revisionId": 372826,
-  "lastEdited": "2026-12-27T15:40:16Z",
+  "revisionId": 374996,
+  "lastEdited": "2026-12-31T17:52:26Z",
   "kind": "item",
   "categories": [
     "Electronics"
@@ -13,8 +13,6 @@
     "weight": "2.0 kg",
     "grid": "2x1",
     "effect": "Generic loot item",
-    "loot xp": "45",
-    "exam xp": "5",
     "node": "5c052f6886f7746b1e3db148",
     "ID": "Item_barter_electr_wirelesstranmitter"
   },

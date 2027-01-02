@@ -1,8 +1,8 @@
 {
   "title": "Magpul MOE Carbine rubber buttpad",
   "url": "https://escapefromtarkov.fandom.com/wiki/Magpul_MOE_Carbine_rubber_buttpad",
-  "revisionId": 357663,
-  "lastEdited": "2026-09-05T01:31:34Z",
+  "revisionId": 375119,
+  "lastEdited": "2026-12-31T19:06:14Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.055 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL4 after completing Mechanic's task Gunsmith Master - Part 7, Skier LL4 after completing his task Night Sweep.",
+    "trader": "Mechanic LL4 after completing his task Gunsmith Master - Part 7, Skier LL4 after completing his task Night Sweep.",
     "ergonomics": "+3",
     "recoil": "+0",
     "node": "58d2912286f7744e27117493",

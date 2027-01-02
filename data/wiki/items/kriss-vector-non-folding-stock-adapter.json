@@ -1,8 +1,8 @@
 {
   "title": "KRISS Vector non-folding stock adapter",
   "url": "https://escapefromtarkov.fandom.com/wiki/KRISS_Vector_non-folding_stock_adapter",
-  "revisionId": 321674,
-  "lastEdited": "2025-11-16T18:54:33Z",
+  "revisionId": 375161,
+  "lastEdited": "2026-12-31T19:35:43Z",
   "kind": "weapon",
   "categories": [
     "Stocks & chassis"
@@ -12,7 +12,7 @@
     "type": "Stock",
     "weight": "0.28 kg",
     "grid": "1x1",
-    "trader": "Skier LL3",
+    "trader": "Skier LL2",
     "ergonomics": "-2",
     "node": "5fb655b748c711690e3a8d5a",
     "ID": "stock_vector_kriss_non_folding_adapter"

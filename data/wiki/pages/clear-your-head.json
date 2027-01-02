@@ -1,0 +1,43 @@
+{
+  "title": "Clear Your Head",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Clear_Your_Head",
+  "revisionId": 375576,
+  "lastEdited": "2027-01-01T22:01:37Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Prapor",
+    "location": "End of the Line",
+    "previous": "The Guiding Hand - Price of Scientific Discovery"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Clear Your Head is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"What, you say you're seeing things in that bunker of yours, warrior? Want me to teach you how to deal with that? Old-school method. Been working since '43! You're probably trying to get into that bunker with some light and easy to handle pea shooter. That's the wrong approach. When you've got a machine gun in your hands and you let it rip, all that unnecessary crap gets blown right out of your head.So if you don't want those ghosts haunting your hideout too, try my method. With a weapon like that in your hands, there'll only be room in your head for controlling recoil and keeping your target in sight.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Eliminate 10 Povodyr's followers with light machine guns on End of the Line"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +28,000 EXP\n- 275,000 Roubles\n  - 288,750 Roubles with Intelligence Center Level 1\n  - 316,250 Roubles with Intelligence Center Level 2\n- 1× Degtyarev RPD 7.62x39 machine gun\n- 2× RPD 7.62x39 Buben 100-round box\n- 5× 7.62x39mm PS gzh ammo pack (20 pcs)\n- 2× Bottle of Tarkovskaya vodka\n- 2× Can of sprats\n\"There you go, alive and well! At least you don't look as lost as you did last time. Hang in there. You can see all sorts of things in a war. Better have a drink and try not to think about those devils from the bunker too much.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "In this quest you have to eliminate 10 Povodyr's followers with Light Machine Guns."
+    }
+  ]
+}

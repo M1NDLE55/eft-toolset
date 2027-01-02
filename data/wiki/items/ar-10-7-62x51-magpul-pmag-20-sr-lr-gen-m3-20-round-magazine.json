@@ -1,8 +1,8 @@
 {
   "title": "AR-10 7.62x51 Magpul PMAG 20 SR-LR GEN M3 20-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/AR-10_7.62x51_Magpul_PMAG_20_SR-LR_GEN_M3_20-round_magazine",
-  "revisionId": 344199,
-  "lastEdited": "2026-05-23T23:48:33Z",
+  "revisionId": 375099,
+  "lastEdited": "2026-12-31T19:01:23Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.35 kg",
     "grid": "1x2",
-    "trader": "Peacekeeper LL4",
+    "trader": "Mechanic LL4",
     "ergonomics": "-1",
     "checkaccuracy": "No",
     "checkmodifier": "-10",

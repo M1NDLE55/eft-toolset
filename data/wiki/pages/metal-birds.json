@@ -1,8 +1,8 @@
 {
   "title": "Metal Birds",
   "url": "https://escapefromtarkov.fandom.com/wiki/Metal_Birds",
-  "revisionId": 367733,
-  "lastEdited": "2026-11-09T00:36:32Z",
+  "revisionId": 374720,
+  "lastEdited": "2026-12-30T23:38:26Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -33,7 +33,7 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 550 Dollars\n  - 578 Dollars with Intelligence Center Level 1\n  - 633 Dollars with Intelligence Center Level 2\n\"Wonderful, you found everything! Thank you for your work. Here is your share of the payment.\""
+      "text": "- +3,000 EXP\n- Peacekeeper Rep +0.1\n- 450 Euros\n  - 473 Euros with Intelligence Center Level 1\n  - 518 Euros with Intelligence Center Level 2\n\"Wonderful, you found everything! Thank you for your work. Here is your share of the payment.\""
     },
     {
       "heading": "Guide",

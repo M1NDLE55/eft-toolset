@@ -1,0 +1,25 @@
+{
+  "title": "Note about a path in the night",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Note_about_a_path_in_the_night",
+  "revisionId": 374865,
+  "lastEdited": "2026-12-31T11:37:40Z",
+  "kind": "item",
+  "categories": [
+    "Notes"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Note",
+    "weight": "0.002 kg",
+    "grid": "1x1",
+    "node": "6b08434ea8a0597a3f0ca482",
+    "ID": "item_info_note_povodyr_challenge_night"
+  },
+  "sections": [
+    {
+      "heading": "Usage",
+      "level": 2,
+      "text": "- Used in the quest The Guiding Hand - Trails"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "Burris FastFire 3 reflex sight",
   "url": "https://escapefromtarkov.fandom.com/wiki/Burris_FastFire_3_reflex_sight",
-  "revisionId": 356763,
-  "lastEdited": "2026-08-29T19:51:52Z",
+  "revisionId": 375020,
+  "lastEdited": "2026-12-31T18:06:03Z",
   "kind": "weapon",
   "categories": [
     "Compact reflex sights"
@@ -12,7 +12,7 @@
     "type": "Compact reflex sight",
     "weight": "0.025 kg",
     "grid": "1x1",
-    "trader": "Peacekeeper LL1, Skier LL2",
+    "trader": "Peacekeeper LL1",
     "zeroing": "25, 50, 100",
     "sightrange": "100",
     "ergonomics": "+0",

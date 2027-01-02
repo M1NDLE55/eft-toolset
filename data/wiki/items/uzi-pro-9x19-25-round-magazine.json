@@ -1,8 +1,8 @@
 {
   "title": "UZI PRO 9x19 25-round magazine",
   "url": "https://escapefromtarkov.fandom.com/wiki/UZI_PRO_9x19_25-round_magazine",
-  "revisionId": 339064,
-  "lastEdited": "2026-03-24T16:26:30Z",
+  "revisionId": 375012,
+  "lastEdited": "2026-12-31T18:04:54Z",
   "kind": "weapon",
   "categories": [
     "Magazines"
@@ -12,7 +12,7 @@
     "type": "Magazine",
     "weight": "0.227 kg",
     "grid": "1x2",
-    "trader": "Peacekeeper LL1",
+    "trader": "Skier LL1",
     "ergonomics": "+1",
     "checkaccuracy": "No",
     "checkmodifier": "-15",
