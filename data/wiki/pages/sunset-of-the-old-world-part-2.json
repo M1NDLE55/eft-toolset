@@ -1,0 +1,42 @@
+{
+  "title": "Sunset of the Old World - Part 2",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Sunset_of_the_Old_World_-_Part_2",
+  "revisionId": 375697,
+  "lastEdited": "2027-01-02T10:27:02Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Mechanic",
+    "previous": "Sunset of the Old World - Part 1"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Sunset of the Old World - Part 2 is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I don't know what condition the electronics in that bunker are in, but the data should've finished downloading by now. That means it's time for you to head back to the laboratory beneath the mountain and retrieve the flash drive before someone else gets to it. Are you ready?\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Retrieve the flash drive with server data from the TerraGroup meeting room on End of the Line\n- Hand over the retrieved item"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- ??? Roubles\n  - ??? Roubles with Intelligence Center Level 1\n  - ??? Roubles with Intelligence Center Level 2\n- 1× Steyr AUG A1 5.56x45 assault rifle\n- 3× Steyr AUG 5.56x45 30-round magazine\n- 3× 5.56x45mm M855 ammo pack (50 pcs)\n\"Gimme the flash drive, let's not put this off. The security protocols haven't been updated. Seems like the facility was cut off from TerraGroup's infrastructure for a long time... Done! We're in luck. There's information here that I've been looking for. This bunker in the forest was considered for \"Protocol Sunset\". According to these files, the program involves an entire list of corporations, and TerraGroup is just one of them. Under this protocol, someone was selecting and preparing large bunkers all over the planet, designed to accommodate dozens or even hundreds of people with special clearance. NODE-3 was considered, but it didn't pass approval due to several technical issues and TerraGroup Labs' priority on radiological research. But what bothers me most is that the protocol isn't even run by TerraGroup. It's run by someone above them.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Flash drive with meeting room data | 1 | Handover item | Yes | This quest item can only be found if the quest is active.; When picked up, this item is transferred to the player's quest item inventory.; If the player fails to extract with this item, they will lose it. |\nTBA"
+    }
+  ]
+}

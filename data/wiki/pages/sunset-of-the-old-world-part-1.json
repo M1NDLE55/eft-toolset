@@ -1,0 +1,48 @@
+{
+  "title": "Sunset of the Old World - Part 1",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Sunset_of_the_Old_World_-_Part_1",
+  "revisionId": 375695,
+  "lastEdited": "2027-01-02T10:26:11Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Mechanic",
+    "location": "End of the Line",
+    "leads to": "Sunset of the Old World - Part 2"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "Sunset of the Old World - Part 1 is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"You say you've found a secret TerraGroup facility in a bunker beneath the Priozersk mountain? Interesting. I've wanted to know what's behind those blast doors for a long time. This facility might be connected to a project I've been unable to find any reliable information about. Could you look around the TerraGroup complex and find a conference room? We need a room where data might've been stored locally. There could be a lot of equipment there, or perhaps a dedicated server rack. You'll need to connect a flash drive to the server and start downloading the data, then come back for it and hand it over to me. Naturally, I'll pay you for the work, and I'll share anything important I find on the flash drive.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Stash a secure flash drive in the server rack in one of the laboratory meeting rooms on End of the Line\n  - (Optional) Inspect the TerraGroup meeting room in the dead end next to the server room on End of the Line\n  - (Optional) Inspect the TerraGroup open-plan office on End of the Line\n  - (Optional) Inspect the TerraGroup meeting room next to the offices on End of the Line\n- Survive and extract from the location"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +56,000 EXP\n\"Good. I doubt the download will take long.\""
+    },
+    {
+      "heading": "Initial Equipment",
+      "level": 2,
+      "text": "| Item name | Amount |\n| Secure Flash drive | 1 |"
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Secure Flash drive | 1 | Required | N/A | Stashed item |\nTBA"
+    }
+  ]
+}

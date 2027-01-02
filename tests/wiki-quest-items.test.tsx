@@ -17,7 +17,7 @@ import { agent, setupMcp } from "./helpers/mcp";
 
 const MODES = ["regular", "pve", "pvp-season"] as const;
 const COMMS_CHECK = { name: "Strategic Reserve - Comms Check", slug: "strategic-reserve-comms-check", trader: "Prapor" };
-const NAMES = ["Radio repeater", "Signal Jammer", "Povodyr's map", "Unused thing"];
+const NAMES = ["Radio repeater", "Signal Jammer", "Povodyr's map", "Secure Flash drive", "Unused thing"];
 const SAFE = "Safe to sell";
 
 const slugOf = (name: string) => name.toLowerCase().replaceAll("'", "").replaceAll(" ", "-");
@@ -86,6 +86,16 @@ describe("an item only a wiki quest names", () => {
   it("counts when only the page's item table names it", async () => {
     setup();
     expect((await load("Povodyr's map", "pve")).wikiQuests).toMatchObject([{ name: "No Knock Entry", trader: "Jaeger" }]);
+  });
+
+  it("counts in every mode when the objective writes it in lower case, and not for a quest with a drive of its own", async () => {
+    setup();
+    for (const mode of MODES) {
+      const item = await load("Secure Flash drive", mode);
+      expect(item.wikiQuests).toEqual([{ name: "Sunset of the Old World - Part 1", slug: "sunset-of-the-old-world-part-1", trader: "Mechanic" }]);
+      expect(card("needs", item)).toContain("Check its quests");
+      expect(card("needs", item)).not.toMatch(/Safe to sell|Keep \d/);
+    }
   });
 
   it("is told by get_item and get_item_prices, signed in too", async () => {

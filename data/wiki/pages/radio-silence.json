@@ -1,8 +1,8 @@
 {
   "title": "Radio Silence",
   "url": "https://escapefromtarkov.fandom.com/wiki/Radio_Silence",
-  "revisionId": 375665,
-  "lastEdited": "2027-01-02T06:13:49Z",
+  "revisionId": 375666,
+  "lastEdited": "2027-01-02T07:36:47Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -36,12 +36,12 @@
     {
       "heading": "Rewards",
       "level": 2,
-      "text": "- +40,000 EXP\n- 1,500 Euros\n  - 1,575 Euros with Intelligence Center Level 1\n  - 1,725 Euros with Intelligence Center Level 2\n- 1× GIAT FAMAS G2 5.56x45 assault rifle\n- 3× FN SCAR-L 5.56x45 30-round magazine\n- 2× 5.56x45mm M855A1 ammo pack (50 pcs)\n- 1× Money case\n- Unlocks purchase of PNB (Product 16) stimulant injector at Peacekeeper LL1\n- Unlocks purhase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper LL3\n\"Did you follow the instructions to the letter? Excellent. Want to know anything else about the locations you've marked? You definitely don't have the required clearance, so I can't tell you anything more about the operation.\""
+      "text": "- +40,000 EXP\n- 1,500 Euros\n  - 1,575 Euros with Intelligence Center Level 1\n  - 1,725 Euros with Intelligence Center Level 2\n- 1× GIAT FAMAS G2 5.56x45 assault rifle\n- 3× FN SCAR-L 5.56x45 30-round magazine\n- 2× 5.56x45mm M855A1 ammo pack (50 pcs)\n- 1× Money case\n- Unlocks purchase of PNB (Product 16) stimulant injector at Peacekeeper LL1\n- Unlocks purchase of GIAT FAMAS G2 5.56x45 assault rifle at Peacekeeper LL3\n\"Did you follow the instructions to the letter? Excellent. Want to know anything else about the locations you've marked? You definitely don't have the required clearance, so I can't tell you anything more about the operation.\""
     },
     {
       "heading": "Guide",
       "level": 2,
-      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Signal Jammer | 5 | Required | N/A | Can be purchased from Mechanic LL1. |\n| EMERCOM Medical Unit Key | 1 | Required | N/A | Unlocks the Emercom Medical Unit in the ULTRA Mall on Interchange where the Spot is Located |\nTBA"
+      "text": "| Item name | Amount | Requirement | Find in raid | Notes |\n| Signal Jammer | 5 | Required | N/A | Can be purchased from Mechanic LL1. |\n| EMERCOM medical unit key | 1 | Required | N/A | Unlocks the Emercom Medical Unit in the ULTRA Mall on Interchange where the Spot is Located |\nTBA"
     }
   ]
 }
