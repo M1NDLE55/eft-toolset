@@ -9,10 +9,10 @@
   },
   "topUp": {
     "api": "https://escapefromtarkov.fandom.com/api.php",
-    "fetchedAt": "2027-01-02T07:01:28.043Z",
+    "fetchedAt": "2027-01-02T10:31:23.480Z",
     "afterRevision": 370508,
-    "added": 203,
-    "changed": 1169,
+    "added": 205,
+    "changed": 1170,
     "heldBack": [
       {
         "title": "Bars A-2607 95Kh18 knife",
@@ -29,22 +29,22 @@
       "Mandible"
     ]
   },
-  "snapshotDate": "2027-01-02T06:13:49Z",
+  "snapshotDate": "2027-01-02T10:27:02Z",
   "builtWith": "node scripts/build-wiki-snapshot.mjs --top-up",
-  "pages": 1072,
+  "pages": 1074,
   "kinds": {
     "character": 30,
     "container": 63,
     "game": 43,
     "key": 243,
     "location": 24,
-    "quest": 597,
+    "quest": 599,
     "skill": 60,
     "trader": 12
   },
   "redirects": 517,
   "leftOut": 6737,
-  "pageBytes": 5043460,
+  "pageBytes": 5048503,
   "itemPages": 4682,
   "itemIds": 5105,
   "itemPageBytes": 3409816,

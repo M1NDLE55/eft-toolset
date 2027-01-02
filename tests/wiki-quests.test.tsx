@@ -95,6 +95,31 @@ describe("reading a quest from its wiki page", () => {
     expect(page.sections.find((section) => section.heading === "Dialogue")?.text).toBe("First line.\n\nSecond line.");
   });
 
+  it("keeps objectives optional and amounts unknown when they're nested, and the map an empty location leaves to the objectives", () => {
+    const quest = wikiQuestFrom(
+      wikiPage(
+        [
+          ["Objectives", 2, "- Stash the drive on End of the Line\n  - (Optional) Inspect the office on End of the Line\n- Survive and extract"],
+          ["Rewards", 2, "- ??? Roubles\n  - ??? Roubles with Intelligence Center Level 1\n- 1× Test rifle"],
+        ],
+        { location: "" }
+      ),
+      "2027-01-02T00:00:00Z"
+    );
+    expect(quest.maps).toEqual(["End of the Line"]);
+    expect(quest.objectives.map((objective) => [objective.text, objective.optional])).toEqual([
+      ["Stash the drive on End of the Line", false],
+      ["Inspect the office on End of the Line", true],
+      ["Survive and extract", false],
+    ]);
+    expect(quest.rewards[0].lines).toEqual([
+      { text: "Roubles (amount not known yet)", detail: false },
+      { text: "Roubles with Intelligence Center Level 1 (amount not known yet)", detail: true },
+      { text: "1× Test rifle", detail: false },
+    ]);
+    expect(quest.unknown).toContain("rewards");
+  });
+
   it("reads headings written without their s", () => {
     const quest = wikiQuestFrom(
       wikiPage([
@@ -233,7 +258,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
-    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Break the Leash", "No Knock Entry", "Clear Your Head", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter", "Strategic Reserve - Comms Check"]);
+    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Break the Leash", "No Knock Entry", "Clear Your Head", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter", "Strategic Reserve - Comms Check", "Sunset of the Old World - Part 1", "Sunset of the Old World - Part 2"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
     expect(names({ map: "reserve", trader: "Skier" })).toEqual(["In and Out (2026)"]);
     expect(names({ kappa: true })).toEqual([]);
@@ -733,6 +758,69 @@ describe("No Knock Entry", () => {
       expect(html.replaceAll("&#x27;", "'")).toContain("Survive and extract from End of the Line through Povodyr's Path");
       expect([...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1])).toEqual(["break-the-leash"]);
       expect(html).toContain(">Invisible Thread<");
+    }
+  });
+});
+
+describe("the Sunset of the Old World quests", () => {
+  const PART_1 = "Sunset of the Old World - Part 1";
+  const PART_2 = "Sunset of the Old World - Part 2";
+
+  /** tarkov.dev with the Secure Flash drive, which Part 1 needs and Part 2's own drive isn't. */
+  function setup() {
+    const fixtures = createQuestFixtures() as Record<string, { data: Record<string, unknown> }>;
+    (fixtures.items.data.items as Record<string, unknown>).drive = { id: "drive", name: "drive-name", shortName: "drive-name", normalizedName: "secure-flash-drive", types: [] };
+    fixtures.items_en.data["drive-name"] = "Secure Flash drive";
+    setupMcp(fixtures);
+  }
+
+  async function render(mode: "regular" | "pve" | "pvp-season", name: string) {
+    const data = await loadQuestPage(mode, slugOf(name));
+    if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+    return renderToStaticMarkup(
+      <GameModeProvider>
+        <WikiQuestPage data={data} />
+      </GameModeProvider>
+    );
+  }
+
+  it("are Mechanic's on End of the Line in every mode, one after the other, linked both ways", async () => {
+    setup();
+    const { call } = await agent();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const listed = (await getQuestList(mode)).wikiQuests!.filter((quest) => [PART_1, PART_2].includes(quest.name));
+      expect(listed.map((quest) => quest.name)).toEqual([PART_1, PART_2]);
+      for (const quest of listed) expect(quest).toMatchObject({ trader: "Mechanic", maps: ["End of the Line"], event: false });
+      expect(await call("get_quest", { quest: PART_1, gameMode: mode })).toMatchObject({ id: null, unlocks: [{ name: PART_2 }], neededItems: [] });
+      expect(await call("get_quest", { quest: PART_2, gameMode: mode })).toMatchObject({ id: null, requires: [{ name: PART_1 }], neededItems: [] });
+      expect(await render(mode, PART_1)).toContain(`href="/quests/${slugOf(PART_2)}"`);
+      expect(await render(mode, PART_2)).toContain(`href="/quests/${slugOf(PART_1)}"`);
+    }
+  });
+
+  it("show Part 1's inspections as optional, and link only the drive that has a page", async () => {
+    setup();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const first = await render(mode, PART_1);
+      expect(first).toMatch(/<a [^>]*href="\/item\/secure-flash-drive"[^>]*>secure flash drive<\/a>/);
+      const objectives = first.replace(/<[^>]+>/g, "");
+      expect(objectives).toContain("Inspect the TerraGroup open-plan office on End of the Line (optional)");
+      expect(objectives).not.toContain("Survive and extract from the location (optional)");
+      // Part 2's drive is a quest item without a page, here or on the wiki.
+      const second = await render(mode, PART_2);
+      expect(second).toContain("Retrieve the flash drive with server data");
+      expect(second).not.toContain('href="/item/');
+      expect(second).not.toMatch(/href="[^"]*flash[^"]*"/i);
+    }
+  });
+
+  it("list Part 2's rewards without question marks, whether or not the wiki knows the amounts", async () => {
+    setup();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      const html = await render(mode, PART_2);
+      expect(html).toContain("1× Steyr AUG A1 5.56x45 assault rifle");
+      expect(html).toMatch(/>(Roubles \(amount not known yet\)|[\d,]+ Roubles)</);
+      expect(html).not.toMatch(/TBA|\?\?\?/);
     }
   });
 });

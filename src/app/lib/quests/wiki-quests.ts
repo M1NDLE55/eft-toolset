@@ -42,6 +42,8 @@ const WIKI_QUESTS: { title: string; formerly?: string[]; event?: true }[] = [
   { title: "Strategic Reserve - Bunker" },
   { title: "Strategic Reserve - Securing the Perimeter" },
   { title: "Strategic Reserve - Comms Check" },
+  { title: "Sunset of the Old World - Part 1" },
+  { title: "Sunset of the Old World - Part 2" },
   { title: "No One Walks Away from This Business" },
   { title: "Christmas Dinner (2026)", event: true },
   { title: "Cheer Up (2026)", event: true },
