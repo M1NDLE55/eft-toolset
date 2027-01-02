@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { customDecodeURI } from "@/app/lib/URIEncoding";
 import { isItemSlug, itemReference } from "@/app/lib/item-links";
-import { executeTarkovOperation, getItemPageIndex, releaseRenderSlot, runTarkovRead, waitForRenderSlot } from "@/app/lib/api/tarkov-server";
+import { executeTarkovOperation, getItemPageIndex, inRenderSlot, runTarkovRead, waitForRenderSlot } from "@/app/lib/api/tarkov-server";
 import type { ItemIndexing } from "@/app/lib/seo/item-index";
 import { livePriceReadOptions, RENDER_TIMEOUT_MS } from "@/app/lib/api/server-render";
 import { TARKOV_OPERATIONS } from "@/app/lib/api/operations";
@@ -59,16 +59,18 @@ export const loadItem = cache(async (segment: string, gameMode: GameMode): Promi
   let stale = false;
   let dataAgeMs = 0;
   try {
-    const item = (await executeTarkovOperation(
-      TARKOV_OPERATIONS.itemDetail,
-      { gameMode, ...reference },
-      {
-        signal,
-        staleWaitMs: ITEM_RENDER_STALE_WAIT_MS,
-        ...livePriceReadOptions(),
-        onStale: () => void (stale = true),
-        onDataAge: (ageMs) => void (dataAgeMs = ageMs),
-      }
+    const item = (await inRenderSlot(() =>
+      executeTarkovOperation(
+        TARKOV_OPERATIONS.itemDetail,
+        { gameMode, ...reference },
+        {
+          signal,
+          staleWaitMs: ITEM_RENDER_STALE_WAIT_MS,
+          ...livePriceReadOptions(),
+          onStale: () => void (stale = true),
+          onDataAge: (ageMs) => void (dataAgeMs = ageMs),
+        }
+      )
     )) as ComposedItem | null;
     const itemMs = performance.now() - started - slotMs;
     if (stale || slotMs + itemMs > SLOW_STEP_MS) {
@@ -84,8 +86,6 @@ export const loadItem = cache(async (segment: string, gameMode: GameMode): Promi
   } catch (error) {
     warnItemPage(segment, "item", performance.now() - started, signal.aborted ? undefined : error);
     return { item: undefined };
-  } finally {
-    releaseRenderSlot();
   }
 });
 

@@ -1,4 +1,4 @@
-import { sharedAcrossRequests } from "@/app/lib/server/platform";
+import { shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { buildMapLookup, isMapLookup, MAP_LOOKUP, type MapLookup } from "../../../../scripts/map-lookup.mjs";
 import { bundledOrHeld, type DatasetCopy, type SourceStamp } from "./item-index";
 import { readSnapshot } from "./tarkov-snapshot";
@@ -30,12 +30,12 @@ interface BundledLookup {
 }
 
 interface LookupState {
-  bundled: Map<string, Promise<BundledLookup | null>>;
+  bundled: Map<string, LoadCell<BundledLookup | null>>;
   derived: Map<string, { maps: unknown; translations: unknown; lookup: MapLookup }>;
 }
 
 // Shared through globalThis, like the item index, so every server chunk reads the bundled lookup once per instance.
-const STATE_KEY = "__eftMapLookup:1";
+const STATE_KEY = "__eftMapLookup:2";
 const shared = globalThis as typeof globalThis & { [STATE_KEY]?: LookupState };
 shared[STATE_KEY] ??= { bundled: new Map(), derived: new Map() };
 const state = shared[STATE_KEY];
@@ -83,15 +83,11 @@ export function clearMapLookupCache() {
 
 function readBundledLookup(gameMode: string): Promise<BundledLookup | null> {
   let bundled = state.bundled.get(gameMode);
-  if (!bundled) {
-    bundled = sharedAcrossRequests(
-      readSnapshot(gameMode, MAP_LOOKUP).then((copy) => {
-        const value = copy?.value as (MapLookup & { source?: { maps?: SourceStamp; maps_en?: SourceStamp } }) | undefined;
-        if (!copy || !isMapLookup(value) || !value.source?.maps || !value.source.maps_en) return null;
-        return { lookup: value, fetchedAt: copy.fetchedAt, maps: value.source.maps, translations: value.source.maps_en };
-      })
-    );
-    state.bundled.set(gameMode, bundled);
-  }
-  return bundled;
+  if (!bundled) state.bundled.set(gameMode, (bundled = {}));
+  return shareLoad(bundled, `${gameMode}/map-lookup`, async () => {
+    const copy = await readSnapshot(gameMode, MAP_LOOKUP);
+    const value = copy?.value as (MapLookup & { source?: { maps?: SourceStamp; maps_en?: SourceStamp } }) | undefined;
+    if (!copy || !isMapLookup(value) || !value.source?.maps || !value.source.maps_en) return null;
+    return { lookup: value, fetchedAt: copy.fetchedAt, maps: value.source.maps, translations: value.source.maps_en };
+  });
 }

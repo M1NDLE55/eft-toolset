@@ -1,6 +1,7 @@
 import type { GameMode } from "@/components/game-mode/context";
 import { GAME_MODES } from "@/components/game-mode/mode";
-import { platform, sharedAcrossRequests } from "@/app/lib/server/platform";
+import { platform } from "@/app/lib/server/platform";
+import { isLoading, LONG_LOAD_MS, shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { canonicalJson, TARKOV_OPERATIONS } from "./operations";
 import { isPriceVersion } from "@/app/lib/prices/live-input";
 import { devTimeScale, priceFeedStoreKey, refresher } from "./refresher";
@@ -304,8 +305,8 @@ interface FeedState {
   /** When a read last asked because it needed a newer version than the copy. */
   newerAskedAt: number;
   /** A cold instance's read of the copy in KV, once. */
-  storedRead?: Promise<void>;
-  inFlight?: Promise<void>;
+  storedRead: LoadCell<void>;
+  refresh: LoadCell<void>;
   /** A caller gave up waiting for the refresh in flight, so later ones don't wait for it either. */
   slowRefresh?: boolean;
   failures: number;
@@ -315,12 +316,12 @@ interface FeedState {
 }
 
 // Shared through globalThis like the resource cache, since this module is bundled into several chunks.
-const STATE_KEY = "__eftPriceFeed:1";
+const STATE_KEY = "__eftPriceFeed:2";
 const feedStates = ((globalThis as typeof globalThis & { [STATE_KEY]?: Map<GameMode, FeedState> })[STATE_KEY] ??= new Map());
 
 function stateOf(gameMode: GameMode) {
   let state = feedStates.get(gameMode);
-  if (!state) feedStates.set(gameMode, (state = { checkedAt: 0, nextAskAt: 0, newerAskedAt: 0, failures: 0 }));
+  if (!state) feedStates.set(gameMode, (state = { checkedAt: 0, nextAskAt: 0, newerAskedAt: 0, storedRead: {}, refresh: {}, failures: 0 }));
   return state;
 }
 
@@ -350,7 +351,7 @@ export async function readPriceFeed(gameMode: GameMode, waitMs: number, minVersi
   const wantsNewer = behind();
   const due = now >= state.nextAskAt;
   if (state.feed && !due && !wantsNewer) return { feed: state.feed, stale: false, failing: false };
-  if (!due && wantsNewer && state.feed && !state.inFlight) {
+  if (!due && wantsNewer && state.feed && !isLoading(state.refresh)) {
     // A version newer than any the origin knows (a made-up `p`) mustn't make every read ask again.
     if (now - state.newerAskedAt < MIN_ASK_INTERVAL_MS) return { feed: state.feed, stale: true, failing: false };
     state.newerAskedAt = now;
@@ -363,7 +364,7 @@ export async function readPriceFeed(gameMode: GameMode, waitMs: number, minVersi
   const wait = state.slowRefresh && Number.isFinite(limit) ? 0 : limit;
   if (wait > 0 && (await settled(refresh, wait))) return { feed: state.feed, stale: behind(), failing: false };
   if (state.failures > 0) return { feed: state.feed, stale: true, failing: true };
-  if (wait > 0 && state.inFlight) state.slowRefresh = true;
+  if (wait > 0 && isLoading(state.refresh)) state.slowRefresh = true;
   return { feed: state.feed, stale: true, failing: false };
 }
 
@@ -378,7 +379,7 @@ export function isCurrentPriceFeed(gameMode: GameMode, feed: unknown) {
 
 /** A cold instance's first copy: the one the refresher last wrote to KV, read once. A miss leaves it to the refresher. */
 function readStoredFeed(gameMode: GameMode, state: FeedState) {
-  state.storedRead ??= sharedAcrossRequests(
+  return shareLoad(state.storedRead, `${gameMode} stored price feed`, () =>
     (async () => {
       const store = platform().sharedStore;
       const body = store ? await store.get(priceFeedStoreKey(gameMode, PRICE_FEED_FORMAT)).catch(() => null) : null;
@@ -390,16 +391,18 @@ function readStoredFeed(gameMode: GameMode, state: FeedState) {
       state.nextAskAt = feed.nextCheckAt ?? 0;
     })().catch(() => undefined)
   );
-  return state.storedRead;
 }
 
 /** Refreshes the copy, sharing one request among callers; rejects at once while waiting out a failure. */
 function refreshPriceFeed(origin: string, gameMode: GameMode, state: FeedState): Promise<void> {
-  if (state.inFlight) return state.inFlight;
-  if (state.retryAt !== undefined && state.retryAt > Date.now()) {
+  if (!isLoading(state.refresh) && state.retryAt !== undefined && state.retryAt > Date.now()) {
     return Promise.reject(new PriceFeedError("The price feed will be retried shortly."));
   }
-  const inFlight = fetchPriceFeed(origin, gameMode, state.feed)
+  return shareLoad(state.refresh, `${gameMode} price feed`, () => loadPriceFeed(origin, gameMode, state), { abandonAfterMs: LONG_LOAD_MS, keep: false });
+}
+
+function loadPriceFeed(origin: string, gameMode: GameMode, state: FeedState): Promise<void> {
+  return fetchPriceFeed(origin, gameMode, state.feed)
     .then((feed) => {
       const held = state.feed;
       if (held && feed.version === held.version && feed.etag === held.etag && feed.lastModified === held.lastModified) {
@@ -428,11 +431,8 @@ function refreshPriceFeed(origin: string, gameMode: GameMode, state: FeedState):
       throw error;
     })
     .finally(() => {
-      state.inFlight = undefined;
       state.slowRefresh = undefined;
     });
-  state.inFlight = sharedAcrossRequests(inFlight);
-  return inFlight;
 }
 
 export class PriceFeedError extends Error {
@@ -600,7 +600,7 @@ export function priceFeedStatus(gameModes: readonly GameMode[] = GAME_MODES): Pr
         ? "off"
         : state?.failures
           ? "failing"
-          : state?.inFlight
+          : state && isLoading(state.refresh)
             ? "refreshing"
             : !feed
               ? "not loaded"
@@ -620,7 +620,7 @@ export function latestPriceFeed(gameMode: GameMode): PriceFeed | undefined {
 
 /** The feed refreshes in flight. For tests. */
 export function priceFeedRefreshes(): Promise<void>[] {
-  return [...feedStates.values()].flatMap((state) => (state.inFlight ? [state.inFlight] : []));
+  return [...feedStates.values()].flatMap((state) => (isLoading(state.refresh) ? [state.refresh.load!.promise] : []));
 }
 
 export function clearPriceFeedCache() {

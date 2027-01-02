@@ -1,4 +1,5 @@
 import { readDataText } from "@/app/lib/server/platform";
+import { shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { InputError } from "@/app/lib/input-error";
 import { WIKI_ORIGIN, wikiPageUrl } from "./wiki-url";
 import type { WikiSection } from "./wikitext";
@@ -73,18 +74,18 @@ const INVALID_TITLE = /[<>[\]{}|#\u0000-\u001F\u007F]/;
 
 /** A directory to read instead of the bundled snapshot (data/wiki); tests point it at fixtures. */
 let directory: string | null = null;
-let index: Promise<LoadedIndex> | null = null;
+let index: LoadCell<LoadedIndex> = {};
 let leftOut: Promise<{ title: string; kind: string; key: string }[]> | null = null;
-let itemIds: Promise<Record<string, string>> | null = null;
+let itemIds: LoadCell<Record<string, string>> = {};
 let imageCredits: Promise<WikiImageCredits> | null = null;
-const pages = new Map<string, Promise<WikiPageRecord>>();
+const pages = new Map<string, LoadCell<WikiPageRecord>>();
 
 /** Points the reader at another snapshot directory, or back at the bundled one with null; for tests. */
 export function setWikiSnapshotDirectory(path: string | null) {
   directory = path;
-  index = null;
+  index = {};
   leftOut = null;
-  itemIds = null;
+  itemIds = {};
   imageCredits = null;
   pages.clear();
 }
@@ -115,8 +116,8 @@ async function readJson<T>(path: string): Promise<T> {
 }
 
 function loadIndex() {
-  if (index) return index;
-  index = readJson<SnapshotIndex>("index.json").then((loaded) => {
+  return shareLoad(index, "wiki index", async () => {
+    const loaded = await readJson<SnapshotIndex>("index.json");
     const byNormalized = new Map<string, string[]>();
     const add = (title: string) => {
       const key = normalize(title);
@@ -126,8 +127,6 @@ function loadIndex() {
     for (const title of Object.keys(loaded.redirects)) add(title);
     return { ...loaded, byTitle: new Map(loaded.pages.map((entry) => [entry.title, entry])), byNormalized };
   });
-  index.catch(() => (index = null));
-  return index;
 }
 
 function readPage(entry: IndexEntry) {
@@ -135,16 +134,12 @@ function readPage(entry: IndexEntry) {
 }
 
 function readRecord(path: string) {
-  let page = pages.get(path);
-  if (page) {
-    pages.delete(path);
-  } else {
-    page = readJson<WikiPageRecord>(path);
-    page.catch(() => pages.delete(path));
-  }
+  const page = pages.get(path) ?? {};
+  // The most recently read last, so the oldest goes first.
+  pages.delete(path);
   pages.set(path, page);
   while (pages.size > MAX_CACHED_PAGES) pages.delete(pages.keys().next().value!);
-  return page;
+  return shareLoad(page, `wiki ${path}`, () => readJson<WikiPageRecord>(path));
 }
 
 const ITEM_PAGE_PATH = /^(pages|items)\/[a-z0-9-]+\.json$/;
@@ -152,11 +147,7 @@ const ITEM_PAGE_PATH = /^(pages|items)\/[a-z0-9-]+\.json$/;
 /** The wiki page for a tarkov.dev item id: an item, weapon, or ammo page, or a kept page such as a key's. */
 export async function findItemWikiPage(id: string): Promise<WikiPageRecord | null> {
   if (!/^[0-9a-f]{24}$/.test(id)) return null;
-  if (!itemIds) {
-    itemIds = readJson<Record<string, string>>("item-ids.json");
-    itemIds.catch(() => (itemIds = null));
-  }
-  const path = (await itemIds)[id];
+  const path = (await shareLoad(itemIds, "wiki item ids", () => readJson<Record<string, string>>("item-ids.json")))[id];
   return path && ITEM_PAGE_PATH.test(path) ? readRecord(path) : null;
 }
 

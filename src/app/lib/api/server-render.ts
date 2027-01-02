@@ -4,7 +4,7 @@ import { cacheAtEdge } from "@/app/lib/server/edge-response";
 import { EDGE_TTL } from "@/app/lib/server/edge-cache";
 import type { GameMode } from "@/components/game-mode/mode";
 import type { LivePricesInput } from "@/app/lib/prices/live-input";
-import { runTarkovRead, waitForRenderSlot, releaseRenderSlot, type TarkovReadOptions } from "./tarkov-server";
+import { runTarkovRead, waitForRenderSlot, inRenderSlot, type TarkovReadOptions } from "./tarkov-server";
 
 /**
  * Content pages are rendered once and cached for everyone, crawlers included, mostly in the
@@ -30,12 +30,10 @@ export async function readForRender<T>(label: string, work: () => Promise<T>, st
     return undefined;
   }
   try {
-    return await runTarkovRead(work, { signal, staleWaitMs, maxStaleMs, ...livePriceReadOptions() });
+    return await inRenderSlot(() => runTarkovRead(work, { signal, staleWaitMs, maxStaleMs, ...livePriceReadOptions() }));
   } catch (error) {
     console.warn(`${label} rendered without its data:`, error instanceof Error ? error.message : error);
     return undefined;
-  } finally {
-    releaseRenderSlot();
   }
 }
 

@@ -1,0 +1,9 @@
+// The Worker for tests/shared-loads-workerd.test.ts. Its compatibility date is set by the test, from wrangler.jsonc.
+{
+  "name": "shared-loads-worker-test",
+  "main": "shared-loads-worker.ts",
+  "compatibility_flags": ["nodejs_compat"],
+  "define": { "import.meta.env.DEV": "false", "import.meta.env.EFT_VALIDATION_STAMP": "\"test\"" },
+  // TanStack Start resolves only in the site's own build; the loads under test set no response headers.
+  "alias": { "@tanstack/react-start/server": "./no-start-server.ts" }
+}

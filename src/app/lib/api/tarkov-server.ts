@@ -115,6 +115,8 @@ import { hasValidationStamp, validationStampOf } from "./validation-stamp";
 import { USER_AGENT } from "./user-agent";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sharedAcrossRequests, type SharedStore } from "@/app/lib/server/platform";
+import { RequestSlots } from "@/app/lib/server/request-slots";
+import { isLoading, LONG_LOAD_MS, shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 
 // TARKOV_UPSTREAM_URL points a local build at a stand-in upstream (scripts/mcp-load.mjs); production never sets it.
 const UPSTREAM_BASE_URL = process.env.TARKOV_UPSTREAM_URL?.replace(/\/+$/, "") || "https://json.tarkov.dev";
@@ -545,9 +547,10 @@ interface ResourceCacheEntry {
   source?: DataSource;
   etag?: string;
   lastModified?: string;
-  inFlight?: Promise<UpstreamEnvelope<unknown>>;
+  /** The refresh in flight; absent before the first. */
+  refresh?: LoadCell<UpstreamEnvelope<unknown>>;
   /** Reading the deployment's snapshot: started once per entry. */
-  seed?: Promise<void>;
+  seed?: LoadCell<void>;
   /** A caller gave up waiting for the refresh in flight, so later ones don't wait for it either. */
   slowRefresh?: boolean;
   failedAt?: number;
@@ -656,7 +659,7 @@ export class TarkovRequestError extends Error {
   }
 }
 
-const CACHE_KEY = "__eftTarkovCache:2";
+const CACHE_KEY = "__eftTarkovCache:3";
 const sharedCache = globalThis as typeof globalThis & {
   [CACHE_KEY]?: { resources: Map<string, ResourceCacheEntry>; memos: Map<string, MemoEntry> };
 };
@@ -697,59 +700,43 @@ const operationContext = new AsyncLocalStorage<{
 const MIXED_COPIES = Symbol("mixed copies");
 
 const MAX_CONCURRENT_OPERATIONS = 16;
-let activeOperations = 0;
+/** Longer than any operation runs: an MCP tool call has 40 seconds (MCP_TOOL_DEADLINE_MS). */
+const OPERATION_MAX_HOLD_MS = 60_000;
+const operationSlots = new RequestSlots(MAX_CONCURRENT_OPERATIONS, OPERATION_MAX_HOLD_MS);
 
 export function tryAcquireOperationSlot() {
-  if (activeOperations >= MAX_CONCURRENT_OPERATIONS) return false;
-  activeOperations += 1;
-  return true;
+  return operationSlots.tryAcquire();
 }
 
 export function releaseOperationSlot() {
-  activeOperations = Math.max(0, activeOperations - 1);
-  grantRenderSlots();
+  operationSlots.release();
+  // A render may have been waiting for this one rather than for another render.
+  renderSlots.wakeNext();
 }
 
 // Page renders queue for a slot instead of giving up: a cached page waits for its data. They hold
 // at most RENDER_SLOTS at once, so /api/tarkov and MCP, which take a slot or answer busy, always
 // have some left.
 const RENDER_SLOTS = 12;
-let activeRenders = 0;
-const renderWaiters: Array<() => boolean> = [];
+/** Longer than a render holds one: RENDER_TIMEOUT_MS (server-render.ts). */
+const RENDER_MAX_HOLD_MS = 30_000;
+const renderSlots = new RequestSlots(RENDER_SLOTS, RENDER_MAX_HOLD_MS, operationSlots);
 
-function tryAcquireRenderSlot() {
-  if (activeRenders >= RENDER_SLOTS || !tryAcquireOperationSlot()) return false;
-  activeRenders += 1;
-  return true;
-}
-
-function grantRenderSlots() {
-  while (renderWaiters.length > 0 && tryAcquireRenderSlot()) renderWaiters.shift()!();
-}
-
-/** Waits for a render slot; release it with `releaseRenderSlot`. Rejects when the signal aborts first. */
+/** Waits for a render slot, for `inRenderSlot`, which releases it. Rejects when the signal aborts first. */
 export function waitForRenderSlot(signal: AbortSignal): Promise<void> {
-  if (tryAcquireRenderSlot()) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const grant = () => {
-      signal.removeEventListener("abort", abort);
-      resolve();
-      return true;
-    };
-    const abort = () => {
-      const index = renderWaiters.indexOf(grant);
-      if (index >= 0) renderWaiters.splice(index, 1);
-      reject(signal.reason);
-    };
-    if (signal.aborted) return abort();
-    signal.addEventListener("abort", abort, { once: true });
-    renderWaiters.push(grant);
-  });
+  return renderSlots.acquire(signal);
+}
+
+/**
+ * Runs a render's read in the slot it waited for, then releases it. The request stays alive until then:
+ * if its visitor leaves first, the runtime would stop it where it is and the slot would stay taken.
+ */
+export function inRenderSlot<T>(read: () => Promise<T>): Promise<T> {
+  return sharedAcrossRequests((async () => read())().finally(releaseRenderSlot));
 }
 
 export function releaseRenderSlot() {
-  activeRenders = Math.max(0, activeRenders - 1);
-  releaseOperationSlot();
+  renderSlots.release();
 }
 
 const OPERATION_VARIABLES: Record<TarkovOperation, readonly string[]> = {
@@ -899,7 +886,7 @@ function withLongestWait(error: TarkovUpstreamError, entries: Iterable<ResourceC
     if (entry.value && now - entry.fetchedAt < maxStaleMs) continue;
     if (entry.retryAt !== undefined) waitMs = Math.max(waitMs, entry.retryAt - now);
     // Still trying with nothing to fall back on: it may fail and start a wait of its own.
-    else if (entry.inFlight) waitMs = Math.max(waitMs, UNSETTLED_WAIT_MS);
+    else if (isRefreshing(entry)) waitMs = Math.max(waitMs, UNSETTLED_WAIT_MS);
   }
   return waitMs === error.retryAfterMs
     ? error
@@ -2560,7 +2547,7 @@ async function loadResource<T>(
   const waitMs = failing || (entry.slowRefresh && Number.isFinite(staleWaitMs)) ? 0 : staleWaitMs;
   const fresh = waitMs > 0 && (await settledWithin(refresh, waitMs));
   if (fresh) return recordUse(cacheKey, entry) as UpstreamEnvelope<T>;
-  if (waitMs > 0 && entry.inFlight === refresh) entry.slowRefresh = true;
+  if (waitMs > 0 && isRefreshing(entry)) entry.slowRefresh = true;
   return recordUse(cacheKey, entry, { ...fallback, stale: true }) as UpstreamEnvelope<T>;
 }
 
@@ -2584,7 +2571,8 @@ function settledWithin<T>(promise: Promise<T>, ms: number): Promise<T | undefine
 
 /** Starts an empty entry from the deployment's snapshot, once. Leaves it empty without one. */
 function seedFromSnapshot(gameMode: GameMode, resource: Resource, entry: ResourceCacheEntry) {
-  entry.seed ??= sharedAcrossRequests(readSnapshot(gameMode, resource)
+  entry.seed ??= {};
+  return shareLoad(entry.seed, `${gameMode}/${resource} snapshot`, () => readSnapshot(gameMode, resource)
     .then((copy) => {
       if (!copy || entry.value) return;
       const value = copy.value;
@@ -2599,7 +2587,6 @@ function seedFromSnapshot(gameMode: GameMode, resource: Resource, entry: Resourc
       entry.source = "deployment";
     })
     .catch(() => undefined));
-  return entry.seed;
 }
 
 /** Hands out the entry's current copy, or the given one, and notes it (with its age and source) for the read. */
@@ -2654,15 +2641,28 @@ function recordDerivedUse<T extends object>(key: string, value: T, fetchedAt: nu
  * once, without a request, while waiting out an earlier failure; callers with a copy fall back to it.
  */
 function refreshResource(gameMode: GameMode, resource: Resource, entry: ResourceCacheEntry, attempts = 1) {
-  if (entry.inFlight) return entry.inFlight;
-  const waitMs = entry.retryAt === undefined ? 0 : entry.retryAt - Date.now();
+  entry.refresh ??= {};
+  const waitMs = isRefreshing(entry) || entry.retryAt === undefined ? 0 : entry.retryAt - Date.now();
   if (waitMs > 0) {
     return Promise.reject(
       new TarkovUpstreamError(`Tarkov.dev is unavailable; ${resource} will be retried shortly.`, undefined, waitMs)
     );
   }
-  const inFlight = loadCurrent(gameMode, resource, entry, attempts)
+  const load = () => loadIntoEntry(gameMode, resource, entry, attempts);
+  return shareLoad(entry.refresh, `${gameMode}/${resource} refresh`, load, { abandonAfterMs: LONG_LOAD_MS, keep: false });
+}
+
+function isRefreshing(entry: ResourceCacheEntry) {
+  return entry.refresh !== undefined && isLoading(entry.refresh);
+}
+
+function loadIntoEntry(gameMode: GameMode, resource: Resource, entry: ResourceCacheEntry, attempts: number) {
+  const started = Date.now();
+  // Another refresh replaced this one (see shareLoad) and has confirmed the copy since.
+  const overtaken = () => entry.value !== undefined && entry.fetchedAt > started;
+  return loadCurrent(gameMode, resource, entry, attempts)
     .then((result) => {
+      if (overtaken() && result.checkedAt < entry.fetchedAt) return entry.value!;
       entry.value = result.value;
       entry.source = "tarkov.dev";
       entry.etag = result.etag;
@@ -2676,6 +2676,7 @@ function refreshResource(gameMode: GameMode, resource: Resource, entry: Resource
       return result.value;
     })
     .catch((error: unknown) => {
+      if (overtaken()) throw error;
       const now = Date.now();
       entry.failedAt = now;
       entry.failures = (entry.failures ?? 0) + 1;
@@ -2690,11 +2691,8 @@ function refreshResource(gameMode: GameMode, resource: Resource, entry: Resource
       );
     })
     .finally(() => {
-      entry.inFlight = undefined;
       entry.slowRefresh = undefined;
     });
-  entry.inFlight = sharedAcrossRequests(inFlight);
-  return inFlight;
 }
 
 function retryDelay(failures: number, error: unknown) {
@@ -2768,7 +2766,7 @@ export function tarkovDataStatus(gameModes: readonly GameMode[] = GAME_MODES): D
         ? entry?.failedAt !== undefined ? "failing" : "not loaded"
         : entry!.failedAt !== undefined
           ? "failing"
-          : entry!.inFlight
+          : isRefreshing(entry!)
             ? "refreshing"
             : age! < policy.freshMs
               ? "fresh"
@@ -2898,20 +2896,19 @@ async function readSharedBody(gameMode: GameMode, resource: Resource, version: s
 }
 
 // Shared like the resource cache, so the limit holds per instance, not per bundled copy of this module.
-const UPSTREAM_SLOTS_KEY = "__eftTarkovUpstreamSlots:1";
+const UPSTREAM_SLOTS_KEY = "__eftTarkovUpstreamSlots:2";
+/** Longer than a request can take: UPSTREAM_TIMEOUT_MS, then parsing the body. */
+const UPSTREAM_MAX_HOLD_MS = 2 * UPSTREAM_TIMEOUT_MS;
 const upstreamSlots = ((globalThis as typeof globalThis & {
-  [UPSTREAM_SLOTS_KEY]?: { active: number; queue: Array<() => void> };
-})[UPSTREAM_SLOTS_KEY] ??= { active: 0, queue: [] });
+  [UPSTREAM_SLOTS_KEY]?: RequestSlots;
+})[UPSTREAM_SLOTS_KEY] ??= new RequestSlots(MAX_UPSTREAM_REQUESTS, UPSTREAM_MAX_HOLD_MS));
 
 async function withUpstreamSlot<T>(work: () => Promise<T>): Promise<T> {
-  if (upstreamSlots.active < MAX_UPSTREAM_REQUESTS) upstreamSlots.active += 1;
-  else await new Promise<void>((resolve) => upstreamSlots.queue.push(resolve));
+  await upstreamSlots.acquire();
   try {
     return await work();
   } finally {
-    const next = upstreamSlots.queue.shift();
-    if (next) next();
-    else upstreamSlots.active -= 1;
+    upstreamSlots.release();
   }
 }
 
@@ -3963,7 +3960,7 @@ function readStringList(value: unknown, name: string, maxItems: number) {
 export async function settleTarkovRefreshes() {
   for (;;) {
     const running = [
-      ...[...resourceCache.values()].flatMap((entry) => (entry.inFlight ? [entry.inFlight] : [])),
+      ...[...resourceCache.values()].flatMap((entry) => (isRefreshing(entry) ? [entry.refresh!.load!.promise] : [])),
       ...priceFeedRefreshes(),
     ];
     if (running.length === 0) return;

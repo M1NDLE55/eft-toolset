@@ -11,7 +11,7 @@ vi.mock("@/app/lib/api/tarkov-server", () => ({
   executeTarkovOperation: (...args: unknown[]) => executeTarkovOperation(...args),
   getItemPageIndex: (...args: unknown[]) => getItemPageIndex(...args),
   waitForRenderSlot: (...args: unknown[]) => waitForRenderSlot(...args),
-  releaseRenderSlot: () => undefined,
+  inRenderSlot: (read: () => unknown) => read(),
   runTarkovRead: (work: () => unknown, options: unknown) => runTarkovRead(work, options),
 }));
 

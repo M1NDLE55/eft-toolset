@@ -1,6 +1,7 @@
 import { promisify } from "node:util";
 import { brotliDecompress } from "node:zlib";
-import { readDataText, platform, sharedAcrossRequests } from "@/app/lib/server/platform";
+import { readDataText, platform } from "@/app/lib/server/platform";
+import { shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { hasValidationStamp } from "./validation-stamp";
 
 // The tarkov.dev copy bundled with the deployment by scripts/build-tarkov-snapshot.mjs. The adapter
@@ -37,16 +38,16 @@ interface Manifest {
 // Tests opt in with setTarkovSnapshotDirForTests, so a local build's snapshot never leaks into them.
 // "bundled" reads data/tarkov through the platform (static assets in the Worker).
 let directory: string | null = process.env.VITEST ? null : "bundled";
-let manifest: Promise<Manifest | null> | undefined;
+let manifest: LoadCell<Manifest | null> = {};
 let warned = false;
 
 export function setTarkovSnapshotDirForTests(dir: string | null) {
   directory = dir;
-  manifest = undefined;
+  manifest = {};
 }
 
 function readManifest(): Promise<Manifest | null> {
-  manifest ??= sharedAcrossRequests((async () => {
+  return shareLoad(manifest, "snapshot manifest", async () => {
     if (!directory) return null;
     try {
       const text = await readSnapshotText(directory, "manifest.json");
@@ -56,8 +57,7 @@ function readManifest(): Promise<Manifest | null> {
     } catch {
       return null;
     }
-  })());
-  return manifest;
+  });
 }
 
 /** When the bundled snapshot was built, or null without one. Reads only the manifest. */
