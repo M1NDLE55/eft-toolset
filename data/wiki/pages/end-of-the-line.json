@@ -1,8 +1,8 @@
 {
   "title": "End of the Line",
   "url": "https://escapefromtarkov.fandom.com/wiki/End_of_the_Line",
-  "revisionId": 375501,
-  "lastEdited": "2027-01-01T20:40:50Z",
+  "revisionId": 375633,
+  "lastEdited": "2027-01-02T00:30:31Z",
   "kind": "location",
   "categories": [
     "Locations"
@@ -46,12 +46,12 @@
     {
       "heading": "Usable Keys",
       "level": 2,
-      "text": ""
+      "text": "| Key Name |\n| Povodyr's key |"
     },
     {
       "heading": "Boss",
       "level": 2,
-      "text": "| Name | Location | Notable equipment | Followers |\n| Povodyr | On the top floor | Povodyr's half-mask; WARTECH TV-110 plate carrier (Black); Povodyr's key; Povodyr's map | 2 heavily armed and armored guards |"
+      "text": "| Name | Location | Notable equipment | Followers |\n| Povodyr | On the second floor in the residential block | Povodyr's half-mask; WARTECH TV-110 plate carrier (Black); Povodyr's key; Povodyr's map | 2 heavily armed and armored guards |"
     },
     {
       "heading": "Extractions",

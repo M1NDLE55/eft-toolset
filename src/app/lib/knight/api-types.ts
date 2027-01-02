@@ -68,6 +68,8 @@ export interface KnightVisualItem {
   fleaStatus?: string | null;
   neededTotal?: number;
   neededFir?: number;
+  /** Quests only the wiki has so far that mention it, which the needed counts leave out. */
+  wikiQuests?: string[];
   neededQuests?: string[];
   completedQuests?: string[];
   progressKnown?: boolean;
@@ -85,6 +87,8 @@ export interface KnightVisualItemListRow {
   lineBuyRUB?: number | null;
   neededTotal?: number;
   neededFir?: number;
+  /** Quests only the wiki has so far that mention it, which the needed counts leave out. */
+  wikiQuests?: string[];
 }
 
 export interface KnightVisualItemList {

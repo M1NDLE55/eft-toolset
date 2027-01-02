@@ -93,6 +93,8 @@ export function itemPageDescription(item: ComposedItem, quests: ItemQuestUses | 
     named.length > 0 && named.length <= 2 ? `Needed for ${names(named.map((quest) => quest.name))}${fir}${hideout ? ` and ${hideout}` : ""}.` : null,
     tasks || hideout ? `Needed for ${[tasks, hideout].filter(Boolean).join(" and ")}.` : null,
   ]);
+  const fromWiki = item.wikiQuests ?? [];
+  if (fromWiki.length > 0) sentences.push([`Mentioned in the ${fromWiki.length === 1 ? "quest" : "quests"} ${names(fromWiki.map((quest) => quest.name), 1)}.`, `Mentioned in ${plural(fromWiki.length, "quest")}.`]);
   if (barters + crafts > 0) sentences.push([`Used in ${[barters && plural(barters, "barter"), crafts && plural(crafts, "craft")].filter(Boolean).join(" and ")}.`]);
   if (quests && quests.keys.length > 0) sentences.push([`Key for ${names(quests.keys.map((quest) => quest.name), 1)}.`, `Key for ${plural(quests.keys.length, "quest")}.`]);
   if (item.key && item.key.maps.length > 0) sentences.push([`Opens locks on ${names(item.key.maps.map((map) => map.name), 2)}.`]);
@@ -202,6 +204,11 @@ export function itemSummary(item: ComposedItem, quests: ItemQuestUses | null = n
   }
   if (needed.length > specific.length) uses.push(`${plural(needed.length - specific.length, "more quest")} ${needed.length - specific.length === 1 ? "accepts" : "accept"} it among other items.`);
   if (quests && quests.keys.length > 0) uses.push(`As a key, it's needed for ${names(quests.keys.map((quest) => quest.name))}.`);
+  const fromWiki = item.wikiQuests ?? [];
+  if (fromWiki.length > 0) {
+    const one = fromWiki.length === 1;
+    uses.push(`${names(fromWiki.map((quest) => quest.name))} ${one ? "mentions" : "mention"} it: only the wiki has ${one ? "this quest" : "these quests"} so far, so check ${one ? "it" : "them"} before you sell.`);
+  }
   if (item.hideoutRequirements.length > 0) {
     const upgrades = item.hideoutRequirements.map((entry) => `${entry.count} for ${entry.station.name} level ${entry.level}${entry.foundInRaid ? " (found in raid)" : ""}`);
     uses.push(`Hideout upgrades need ${names(upgrades)}.`);

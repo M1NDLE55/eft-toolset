@@ -79,6 +79,10 @@ export function neededSummary(uses: ItemUses, detailed = false) {
   };
 }
 
+/** What an item's wikiQuests are, said beside them: the needed counts leave them out. */
+export const WIKI_QUESTS_NOTE =
+  "Quests only the EFT Wiki has so far that mention the item. needed and neededByYou leave them out, and whether one takes the item, or how many, isn't worked out: never call the item unneeded or safe to sell, and read get_quest before giving an amount.";
+
 /** The user's quest needs for every item, from their saved progress, worked out once per call. */
 export interface PersonalQuestNeeds {
   gameMode: GameMode;
@@ -343,6 +347,14 @@ export function projectDetail(item: ComposedItem, context: ToolContext, include:
     ...(item.bartersFor?.length ? { buyByBarter: item.bartersFor.map(projectBarterFor) } : {}),
     sellTo: sellOffers(item).toSorted((a, b) => b.priceRUB - a.priceRUB),
     needed: neededSummary(item, true),
+    ...(item.wikiQuests?.length
+      ? {
+          wikiQuests: {
+            quests: item.wikiQuests.map((quest) => ({ name: quest.name, trader: quest.trader, url: `${context.origin}/quests/${quest.slug}` })),
+            note: WIKI_QUESTS_NOTE,
+          },
+        }
+      : {}),
     ...(include.has("tasks")
       ? { usedInTasks: item.usedInTasks.map((task) => projectTask(task, item)) }
       : { usedInTaskCount: item.usedInTasks.length }),

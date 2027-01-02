@@ -1,0 +1,44 @@
+{
+  "title": "No Knock Entry",
+  "url": "https://escapefromtarkov.fandom.com/wiki/No_Knock_Entry",
+  "revisionId": 375648,
+  "lastEdited": "2027-01-02T00:55:11Z",
+  "kind": "quest",
+  "categories": [
+    "Quests"
+  ],
+  "redirects": [],
+  "infobox": {
+    "given by": "Jaeger",
+    "location": "End of the Line",
+    "previous": "Break the Leash",
+    "leads to": "Invisible Thread"
+  },
+  "sections": [
+    {
+      "heading": "Introduction",
+      "level": 1,
+      "text": "No Knock Entry is a Quest in Escape from Tarkov."
+    },
+    {
+      "heading": "Dialogue",
+      "level": 2,
+      "text": "\"I've been wondering how Povodyr got out of the bunker without drawing attention or opening the bunker doors in the woods. Looks like there's a special passage there, or maybe some kind of maintenance tunnels. Partisan said he wants to check something out in the bunker himself, but he won't go through the blast doors – too conspicuous. Check whether there's an exit from the upper part of the bunker that we don't know about yet. Once you've scouted it out, come back to me. You can tell me all about it over some tea.\""
+    },
+    {
+      "heading": "Objectives",
+      "level": 2,
+      "text": "- Survive and extract from End of the Line through Povodyr's Path"
+    },
+    {
+      "heading": "Rewards",
+      "level": 2,
+      "text": "- +65,000 EXP\n- 400,000 Roubles\n  - 420,000 Roubles with Intelligence Center Level 1\n  - 460,000 Roubles with Intelligence Center Level 2\n- 1× SV-98 7.62x54R bolt-action sniper rifle (variant OV)\n- 3× SV-98 7.62x54R 10-round magazine\n- 2× 7.62x54mm R LPS gzh ammo pack (20 pcs)\n- 4× F-1 hand grenade (Reduced delay)\n\"Here, have a cup. You're covered in cobwebs. So you found the secret passage, then? Don't worry, you'll get it cleaned up. Now tell me how the place is laid out... Well, that's quite a complicated route. You could get completely lost without a map. Still, it's useful information. Partisan sent you an advance reward. Use it carefully.\""
+    },
+    {
+      "heading": "Guide",
+      "level": 2,
+      "text": "| Related Quest Items |\n| Icon | Item name | Amount | Requirement | Find in raid |\n| Povodyr map | Povodyr's map | 1 | Required item to use the extract | Yes |\nIn this quest you have to extract using the Povodyr's Path on End of the Line. The item can only be obtained by killing Povodyr."
+    }
+  ]
+}

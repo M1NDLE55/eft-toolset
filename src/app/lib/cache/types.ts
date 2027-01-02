@@ -191,6 +191,8 @@ export interface ComposedItem extends Omit<CachedItem, "usedInTasks"> {
   usedInTasks: CachedTask[];
   hideoutRequirements: CachedHideoutRequirement[];
   hideoutSlots: CachedHideoutSlot[];
+  /** The mode's quests only the wiki has so far that name the item; left out when there are none. */
+  wikiQuests?: ItemWikiQuest[];
   bartersUsing: CachedBarter[];
   /** Barters that give the item, with input prices, for the MCP tools. */
   bartersFor?: BarterOffer[];
@@ -203,9 +205,19 @@ export interface ComposedItem extends Omit<CachedItem, "usedInTasks"> {
   key?: CachedKeyInfo;
 }
 
+/** A quest only the wiki has so far that names the item, without saying here how many it takes. */
+export interface ItemWikiQuest {
+  name: string;
+  /** Its /quests/<slug> page. */
+  slug: string;
+  trader: string | null;
+}
+
 /** What an item is needed for, without prices: the input to the needs summary. */
 export interface ItemUses {
   usedInTasks: CachedTask[];
   hideoutRequirements: CachedHideoutRequirement[];
   hideoutSlots: CachedHideoutSlot[];
+  /** The mode's quests only the wiki has so far that name the item; left out when there are none. */
+  wikiQuests?: ItemWikiQuest[];
 }

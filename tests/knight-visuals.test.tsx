@@ -234,6 +234,14 @@ describe("Knight visual cards", () => {
     expect(card("item").textContent).toContain("Not needed for open quests");
   });
 
+  it("says to check the quests only the wiki has instead of calling an item not needed", () => {
+    const wikiQuests = ["Strategic Reserve - Comms Check"];
+    render([{ ...ITEM, neededTotal: 0, neededFir: 0, neededQuests: [], wikiQuests }]);
+    expect(card("item").textContent).toContain("Check quests");
+    expect(card("item").textContent).toContain("Mentioned in Strategic Reserve - Comms Check");
+    expect(card("item").textContent).not.toContain("Not needed");
+  });
+
   it("lists items with counts, thumbnails and the sell total", () => {
     render([ITEM_LIST]);
     const list = card("item_list");

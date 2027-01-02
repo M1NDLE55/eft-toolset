@@ -1,0 +1,26 @@
+{
+  "title": "Povodyr's map",
+  "url": "https://escapefromtarkov.fandom.com/wiki/Povodyr's_map",
+  "revisionId": 375630,
+  "lastEdited": "2027-01-02T00:26:36Z",
+  "kind": "item",
+  "categories": [
+    "Extraction intel"
+  ],
+  "redirects": [],
+  "infobox": {
+    "type": "Extraction intel",
+    "weight": "0.1 kg",
+    "grid": "1x1",
+    "effect": "Activates the \"Povodyr's Path\" extraction on End of the Line.",
+    "node": "6b1054ec890e372afd0ae56f",
+    "id": "item_info_secret_extraction_end_of_line"
+  },
+  "sections": [
+    {
+      "heading": "Notes",
+      "level": 2,
+      "text": "- Activates the \"Povodyr's Path \" extraction on End of the Line.\n- Cannot be taken out of a raid"
+    }
+  ]
+}

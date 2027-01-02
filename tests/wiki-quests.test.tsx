@@ -233,7 +233,7 @@ describe("wiki quests beside tarkov.dev's", () => {
     const list = await getQuestList("pvp-season");
     const names = (filter: Parameters<typeof filterWikiQuests>[1]) => filterWikiQuests(list, filter).map((quest) => quest.name);
     expect(names({ text: "cable" })).toEqual(["Lay the Cable"]);
-    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Break the Leash", "Clear Your Head", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter", "Strategic Reserve - Comms Check"]);
+    expect(names({ text: "end of the line" })).toEqual(["The Guiding Hand - Invitation", "The Guiding Hand - Price of Scientific Discovery", "Break the Leash", "No Knock Entry", "Clear Your Head", "Junction Station", "Risk Management", "Suspicious Med History", "Strategic Reserve - Reconnaissance", "Strategic Reserve - Bunker", "Strategic Reserve - Securing the Perimeter", "Strategic Reserve - Comms Check"]);
     expect(names({ trader: "Ragman" })).toEqual(["Junction Station", "No One Walks Away from This Business", "Shortage (Winter Drops 2027)"]);
     expect(names({ map: "reserve", trader: "Skier" })).toEqual(["In and Out (2026)"]);
     expect(names({ kappa: true })).toEqual([]);
@@ -603,15 +603,14 @@ describe("the quests after Price of Scientific Discovery", () => {
     for (const mode of ["regular", "pve", "pvp-season"] as const) {
       const listed = (await getQuestList(mode)).wikiQuests!.map((quest) => quest.name);
       expect(listed.filter((entry) => entry === name)).toHaveLength(1);
-      expect(listed.slice(listed.indexOf(before) + 1).slice(0, 2)).toEqual(["Break the Leash", "Clear Your Head"]);
+      expect(listed.slice(listed.indexOf(before) + 1).slice(0, 3)).toEqual(["Break the Leash", "No Knock Entry", "Clear Your Head"]);
       expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({
         id: null, trader, maps: ["End of the Line"], gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: before }], unlocks: after.map((entry) => ({ name: entry })), neededItems: [],
       });
       const html = await render(mode, name);
       expect(html).toContain(objective);
-      for (const entry of after) expect(html).toContain(`>${entry}<`);
       expect(html).not.toMatch(/TBD|TBA/);
-      expect(questLinks(html)).toEqual([slugOf(before)]);
+      expect(questLinks(html)).toEqual([before, ...after].map(slugOf));
       // The wiki names one more quest after it, which has no page yet, so it stays plain text.
       const previous = await render(mode, before);
       expect(questLinks(previous)).toEqual(["The Guiding Hand - Invitation", "Break the Leash", "Clear Your Head"].map(slugOf));
@@ -711,6 +710,29 @@ describe("the Season 2 quests after Decapitate the Hydra", () => {
       expect((await call<{ wikiQuests?: unknown[] }>("list_quests", { gameMode: mode, query: name })).wikiQuests ?? []).toHaveLength(once);
       expect(await call("get_quest", { quest: name, gameMode: mode })).toMatchObject({ id: null, name, trader: "Peacekeeper", gameModes: ["pvp-season"], requires: [{ name: before }] });
       expect(await call("get_quest", { quest: before, gameMode: mode })).toMatchObject({ unlocks: [{ name }] });
+    }
+  });
+});
+
+describe("No Knock Entry", () => {
+  it("follows Break the Leash in every mode, with what the wiki says and a next quest it has no page for yet", async () => {
+    setupMcp(createQuestFixtures());
+    const { call } = await agent();
+    for (const mode of ["regular", "pve", "pvp-season"] as const) {
+      expect((await getQuestList(mode)).wikiQuests!.filter((quest) => quest.name === "No Knock Entry")).toMatchObject([{ trader: "Jaeger", maps: ["End of the Line"], event: false }]);
+      expect(await call("get_quest", { quest: "No Knock Entry", gameMode: mode })).toMatchObject({
+        id: null, trader: "Jaeger", gameModes: ["regular", "pve", "pvp-season"], requires: [{ name: "Break the Leash" }], unlocks: [{ name: "Invisible Thread" }], neededItems: [],
+      });
+      const data = await loadQuestPage(mode, "no-knock-entry");
+      if (!("wikiQuest" in data)) throw new Error("expected the wiki's version");
+      const html = renderToStaticMarkup(
+        <GameModeProvider>
+          <WikiQuestPage data={data} />
+        </GameModeProvider>
+      );
+      expect(html.replaceAll("&#x27;", "'")).toContain("Survive and extract from End of the Line through Povodyr's Path");
+      expect([...html.matchAll(/href="\/quests\/([^"]+)"/g)].map((match) => match[1])).toEqual(["break-the-leash"]);
+      expect(html).toContain(">Invisible Thread<");
     }
   });
 });

@@ -9,7 +9,7 @@ import { normalizeText } from "@/app/lib/search/normalize-text";
 import { formatGroupPriceList } from "@/app/lib/item-groups/format";
 import { MAX_GROUP_NAME_LENGTH } from "@/app/lib/item-groups/limits";
 import { betweenItems, InputError, type GameMode, type Read, type ToolContext } from "./context";
-import { neededByYou, neededSummary, personalQuestNeeds, priceSummary, projectDetail, type PersonalQuestNeeds } from "./item-projection";
+import { neededByYou, neededSummary, personalQuestNeeds, priceSummary, projectDetail, WIKI_QUESTS_NOTE, type PersonalQuestNeeds } from "./item-projection";
 import { getItemOutput, getItemPricesOutput, searchItemsOutput } from "./output-schemas";
 import { toolDefiner } from "./define-tool";
 import { gameModeSchema, offsetSchema } from "./schemas";
@@ -329,6 +329,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
           needed: itemUses ? neededSummary(itemUses) : null,
           ...(personal ? { neededByYou: neededByYou(item.id, itemUses?.hideoutRequirements ?? [], personal) } : {}),
           usedInTasks: data ? Array.from(new Set(data.usedInTasks.map((task) => task.name))) : [],
+          ...(itemUses?.wikiQuests?.length ? { wikiQuests: itemUses.wikiQuests.map((quest) => quest.name) } : {}),
           ...(wikiById.get(item.id) ? { wikiNotes: wikiById.get(item.id)!.lines.slice(0, MAX_ROW_WIKI_LINES) } : {}),
         };
       });
@@ -349,6 +350,7 @@ export function registerItemTools(server: McpServer, context: ToolContext) {
         itemCount: rows.reduce((total, row) => total + row.count, 0),
         noBuyer: rows.filter((row) => !row.bestSell).map((row) => row.name),
         rows,
+        ...(rows.some((row) => row.wikiQuests) ? { wikiQuestsNote: WIKI_QUESTS_NOTE } : {}),
         ...(rows.some((row) => row.wikiNotes) ? { wikiNotesNote: WIKI_NOTES_NOTE } : {}),
         ...(rows.some((row) => row.fleaSale)
           ? { fleaNote: "This mode's flea market doesn't trade in roubles, so totals use trader sell prices; each row's fleaSale has its flea price." }

@@ -36,6 +36,7 @@ export async function loadMapKeysPage(gameMode: GameMode, mapKey: string): Promi
     if (!tasks.has(quest.name)) continue;
     questSlugs[quest.name] = quest.name in questSlugs ? null : quest.slug;
   }
+  Object.assign(questSlugs, keys.wikiQuestSlugs);
 
   const title = `Tarkov ${config.name} Keys: Every Key, Price & What It's For`;
   const top = keys.keys.find((key) => key.buyPrice !== null);

@@ -346,6 +346,12 @@ them, and what the wiki leaves empty or marks "TBA" or "???" is shown as not kno
 - `/quests` lists them above the others, narrowed by text, trader and map; a filter the wiki can't
   answer (level, Kappa, Lightkeeper, found in raid, status) hides them. `/quests/<slug>` renders
   `wiki-quest-page.tsx`, without wiki images.
+- An item such a quest names isn't "Safe to sell". `getWikiQuestsByItem` finds the items by full name, in the
+  objectives and in the page's item tables (`itemsNamedBy`), for the mode's quests tarkov.dev doesn't have yet, and
+  `itemUses` adds them to the item as `wikiQuests`. The item page, its description and summary, the rundown, the
+  keys pages, `get_item`, `get_item_prices` and Knight's cards name the quests and link them. They say only that
+  the quest mentions the item and no total counts it: the text can mean a key, a tool or one of several that will
+  do. An objective for a kind of item ("any 10 backpacks") names none, so it isn't matched.
 - `list_quests` returns them in `wikiQuests` on its first page, and `get_quest` finds them by name,
   slug or link, with a null `id` and `notKnownYet`. `update_quest_progress` refuses them.
 

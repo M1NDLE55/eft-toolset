@@ -139,6 +139,7 @@ const SANITIZERS: Record<KnightVisual["kind"], Sanitizer> = {
       fleaStatus: strOrNull(value.fleaStatus, 40),
       neededTotal: num(value.neededTotal),
       neededFir: num(value.neededFir),
+      wikiQuests: strs(value.wikiQuests, LIMITS.neededQuests),
       neededQuests: strs(value.neededQuests, LIMITS.neededQuests),
       completedQuests: strs(value.completedQuests, LIMITS.neededQuests),
       progressKnown: bool(value.progressKnown),
@@ -162,6 +163,7 @@ const SANITIZERS: Record<KnightVisual["kind"], Sanitizer> = {
           lineBuyRUB: numOrNull(row.lineBuyRUB),
           neededTotal: num(row.neededTotal),
           neededFir: num(row.neededFir),
+          wikiQuests: strs(row.wikiQuests, LIMITS.neededQuests),
         });
       })
       .filter((row) => row !== null);
@@ -428,6 +430,7 @@ async function itemVisual(data: Obj, session: VisualSession): Promise<KnightVisu
   const fee = num(data.fleaListingFeeRUB) ?? null;
   const mine = isObj(data.neededByYou) ? data.neededByYou : null;
   const id = text(data.id);
+  const wikiQuests = objs(isObj(data.wikiQuests) ? data.wikiQuests.quests : undefined, LIMITS.neededQuests).flatMap((quest) => text(quest.name) ?? []);
   return {
     kind: "item",
     name,
@@ -447,6 +450,7 @@ async function itemVisual(data: Obj, session: VisualSession): Promise<KnightVisu
     change48hPercent: numOrNull(data.change48hPercent) ?? null,
     fleaStatus: isObj(data.flea) ? (text(data.flea.status) ?? null) : null,
     ...neededCounts(data),
+    ...(wikiQuests.length ? { wikiQuests } : {}),
     ...(mine
       ? {
           neededQuests: objs(mine.quests, LIMITS.neededQuests).map((quest) => text(quest.name)).filter((entry): entry is string => !!entry),
@@ -479,6 +483,7 @@ async function itemListVisual(data: Obj, session: VisualSession): Promise<Knight
           unitBuyRUB: num(buy?.priceRUB) ?? null,
           lineBuyRUB: numOrNull(row.buyTotalRUB) ?? null,
           ...neededCounts(row),
+          ...(Array.isArray(row.wikiQuests) ? { wikiQuests: strs(row.wikiQuests, LIMITS.neededQuests) } : {}),
         };
       })
     ),

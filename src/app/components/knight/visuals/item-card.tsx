@@ -4,8 +4,17 @@ import { formatMoney } from "@/app/lib/currency";
 import { cn } from "@/lib/utils";
 import { ChangePill, OutLink, Pill, SnapshotTag, Thumb, VisualCard, eyebrowClass, has, headerLinkClass, nameLinkClass, rub } from "./shared";
 
-/** Keep (with how many found in raid) when open quests need the item; "not needed" when progress is known. */
-function KeepBadge({ neededTotal, neededFir, progressKnown, quests }: { neededTotal?: number; neededFir?: number; progressKnown?: boolean; quests?: string[] }) {
+/** For an item that no count covers but a quest only the wiki has so far mentions. */
+function CheckQuestsPill({ quests }: { quests: string[] }) {
+  return (
+    <Pill tone="gold" title={`Mentioned in ${quests.join(", ")}, only on the wiki so far`}>
+      Check quests
+    </Pill>
+  );
+}
+
+/** Keep (with how many found in raid) when open quests need the item; else "check quests" or, when progress is known, "not needed". */
+function KeepBadge({ neededTotal, neededFir, progressKnown, quests, wikiQuests }: { neededTotal?: number; neededFir?: number; progressKnown?: boolean; quests?: string[]; wikiQuests?: string[] }) {
   if (neededTotal && neededTotal > 0) {
     const fir = neededFir && neededFir > 0;
     return (
@@ -14,6 +23,7 @@ function KeepBadge({ neededTotal, neededFir, progressKnown, quests }: { neededTo
       </Pill>
     );
   }
+  if (wikiQuests?.length) return <CheckQuestsPill quests={wikiQuests} />;
   if (progressKnown) {
     return (
       <Pill tone="plain" title="None of your open quests need it" className="normal-case tracking-normal text-ink-dim">
@@ -74,9 +84,9 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
         </OutLink>
       }
       subtitle={
-        (visual.neededTotal && visual.neededTotal > 0) || visual.progressKnown || visual.fleaStatus ? (
+        (visual.neededTotal && visual.neededTotal > 0) || visual.wikiQuests?.length || visual.progressKnown || visual.fleaStatus ? (
           <span className="flex flex-wrap items-center gap-1.5">
-            <KeepBadge neededTotal={visual.neededTotal} neededFir={visual.neededFir} progressKnown={visual.progressKnown} quests={visual.neededQuests} />
+            <KeepBadge neededTotal={visual.neededTotal} neededFir={visual.neededFir} progressKnown={visual.progressKnown} quests={visual.neededQuests} wikiQuests={visual.wikiQuests} />
             {visual.fleaStatus && <Pill>{visual.fleaStatus}</Pill>}
           </span>
         ) : undefined
@@ -120,6 +130,12 @@ export function ItemCard({ visual, snapshot }: { visual: KnightVisualItem; snaps
           <span className={eyebrowClass}>For </span>
           {visual.neededQuests.slice(0, 4).join(" · ")}
           {visual.neededQuests.length > 4 ? ` +${visual.neededQuests.length - 4}` : ""}
+        </p>
+      )}
+      {visual.wikiQuests && visual.wikiQuests.length > 0 && (
+        <p className="text-ink-muted">
+          <span className={eyebrowClass}>Mentioned in </span>
+          {visual.wikiQuests.join(" · ")} (only on the wiki so far)
         </p>
       )}
     </VisualCard>
@@ -177,6 +193,8 @@ export function ItemListCard({ visual, snapshot }: { visual: KnightVisualItemLis
                     <Pill tone="gold" title="Needed for open quests">
                       Keep{row.neededFir ? ` · ${row.neededFir} FIR` : ""}
                     </Pill>
+                  ) : row.wikiQuests?.length ? (
+                    <CheckQuestsPill quests={row.wikiQuests} />
                   ) : null}
                 </span>
                 {has(unit) && row.count > 1 && <span className="text-3xs tabular-nums text-ink-faint">{rub(unit)} each</span>}

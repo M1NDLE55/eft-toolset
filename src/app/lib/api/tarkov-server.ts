@@ -15,6 +15,7 @@ import type {
   MarketBoard,
   MarketRow,
   ItemUses,
+  ItemWikiQuest,
   CachedItemInfo,
   CachedKeyInfo,
 } from "@/app/lib/cache/types";
@@ -71,7 +72,7 @@ import type {
   SpawnKind,
 } from "@/app/lib/types/raidPlanner";
 import { orderQuests, orderTraders } from "@/app/lib/quests/order";
-import { isSameQuest, readWikiQuests } from "@/app/lib/quests/wiki-quests";
+import { isSameQuest, itemsNamedBy, readWikiQuests } from "@/app/lib/quests/wiki-quests";
 import { projectSeason, type RawSeason, type Season } from "@/app/lib/season/season";
 import { TARKOV_OPERATIONS, type TarkovOperation } from "./operations";
 import { regionalCache } from "./shared-cache";
@@ -1216,7 +1217,7 @@ export async function getItemDetail(
   gameMode: GameMode,
   reference: ItemReference
 ): Promise<ComposedItem | null> {
-  const [itemContext, traderNames, taskContext, relations, hideout, offers] =
+  const [itemContext, traderNames, taskContext, relations, hideout, offers, wikiQuests] =
     await Promise.all([
       loadItems(gameMode),
       loadTraderNames(gameMode),
@@ -1224,6 +1225,7 @@ export async function getItemDetail(
       loadRelations(gameMode),
       loadHideout(gameMode),
       loadOfferContext(gameMode, true),
+      getWikiQuestsByItem(gameMode),
     ]);
   const stations = hideout.stationNames;
   throwIfRequestAborted();
@@ -1236,12 +1238,12 @@ export async function getItemDetail(
   const itemId = item.id;
   const details = memo(
     `${gameMode}/details`,
-    [itemContext, traderNames, taskContext, relations, hideout, offers],
+    [itemContext, traderNames, taskContext, relations, hideout, offers, wikiQuests],
     () => new Map<string, ComposedItem>()
   );
   const cached = details.get(itemId);
   if (cached) return cached;
-  const uses = itemUses(itemId, taskContext, traderNames, hideout);
+  const uses = itemUses(itemId, taskContext, traderNames, hideout, wikiQuests);
   const tasks = uses.usedInTasks;
   const bartersUsing = relatedBarters(relations.bartersByItem, itemId)
     .map((barter) =>
@@ -1392,14 +1394,17 @@ function itemUses(
   itemId: string,
   taskContext: TasksContext,
   traderNames: Map<string, string>,
-  hideout: HideoutContext
+  hideout: HideoutContext,
+  wikiQuests: WikiQuestsByItem
 ): ItemUses {
+  const fromWiki = wikiQuests.get(itemId);
   return {
     usedInTasks: (taskContext.byItem.get(itemId) ?? []).map(({ task, objectives }) =>
       projectTask(task, objectives, taskContext.translations, traderNames)
     ),
     hideoutRequirements: hideout.requirementsByItem.get(itemId) ?? [],
     hideoutSlots: hideout.slotsByItem.get(itemId) ?? [],
+    ...(fromWiki ? { wikiQuests: fromWiki } : {}),
   };
 }
 
@@ -1407,16 +1412,17 @@ function itemUses(
 export async function getItemUses(gameMode: GameMode, names: string[]): Promise<Map<string, ItemUses>> {
   const result = new Map<string, ItemUses>();
   if (names.length === 0) return result;
-  const [itemContext, traderNames, taskContext, hideout] = await Promise.all([
+  const [itemContext, traderNames, taskContext, hideout, wikiQuests] = await Promise.all([
     loadItems(gameMode),
     loadTraderNames(gameMode),
     loadTasks(gameMode),
     loadHideout(gameMode),
+    getWikiQuestsByItem(gameMode),
   ]);
   throwIfRequestAborted();
   for (const name of names) {
     const id = itemContext.byName.get(name)?.id;
-    if (id) result.set(name, itemUses(id, taskContext, traderNames, hideout));
+    if (id) result.set(name, itemUses(id, taskContext, traderNames, hideout, wikiQuests));
   }
   return result;
 }
@@ -2097,6 +2103,27 @@ function publishedTask(quest: WikiQuest, tasks: TasksContext, traderNames: Map<s
   });
 }
 
+/** The mode's quests that only the wiki has so far: one tarkov.dev has there gives way. */
+function unpublishedWikiQuests(gameMode: GameMode, fromWiki: WikiQuest[], tasks: TasksContext, traderNames: Map<string, string>) {
+  return fromWiki.filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks, traderNames));
+}
+
+type WikiQuestsByItem = ReadonlyMap<string, ItemWikiQuest[]>;
+
+/** The mode's quests that only the wiki has so far, by the id of each item they name (see `itemsNamedBy`). */
+export async function getWikiQuestsByItem(gameMode: GameMode): Promise<WikiQuestsByItem> {
+  const [items, tasks, traderNames, fromWiki] = await Promise.all([loadItems(gameMode), loadTasks(gameMode), loadTraderNames(gameMode), readWikiQuests()]);
+  return memo(`${gameMode}/wiki-quests-by-item`, [items, tasks, traderNames, fromWiki], () => {
+    const named = Array.from(items.nameById, ([id, name]) => ({ id, name }));
+    const byItem = new Map<string, ItemWikiQuest[]>();
+    for (const quest of unpublishedWikiQuests(gameMode, fromWiki, tasks, traderNames)) {
+      const { name, slug, trader } = quest;
+      for (const { id } of itemsNamedBy(quest, named)) byItem.set(id, [...(byItem.get(id) ?? []), { name, slug, trader }]);
+    }
+    return byItem;
+  });
+}
+
 /** tarkov.dev's version of a quest taken from the wiki, which wins over the wiki's; null while it has none. */
 export async function getPublishedQuest(gameMode: GameMode, quest: WikiQuest): Promise<QuestSummary | null> {
   const [tasks, traderNames, list] = await Promise.all([loadTasks(gameMode), loadTraderNames(gameMode), getQuestList(gameMode)]);
@@ -2125,8 +2152,7 @@ export async function getQuestList(gameMode: GameMode): Promise<QuestList> {
       quests.flatMap((quest) => [...quest.needs.flatMap((need) => need.items), ...quest.keys.flatMap((entry) => entry.keys)])
     );
     const mapKeys = new Set(quests.flatMap((quest) => [...quest.maps, ...quest.keys.flatMap((entry) => (entry.map ? [entry.map] : []))]));
-    const wikiQuests = fromWiki
-      .filter((quest) => quest.modes.includes(gameMode) && !publishedTask(quest, tasks, traderNames))
+    const wikiQuests = unpublishedWikiQuests(gameMode, fromWiki, tasks, traderNames)
       .map(
         ({ name, slug, wikiLink, trader, maps, after, modes, event, communityGoal, formerly }): WikiQuestSummary => ({
           name, slug, wikiLink, trader, maps, after, modes, event, ...(communityGoal ? { communityGoal } : {}), ...(formerly ? { formerly } : {}),

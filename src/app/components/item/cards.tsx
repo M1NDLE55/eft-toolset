@@ -11,6 +11,7 @@ import type { ItemCardId } from "@/app/lib/item-views/views";
 import { cn } from "@/lib/utils";
 import { BartersUsing, CraftsUsing, HideoutUses, UsedInTasks, WaysToGet } from "./item-relations";
 import { MarketHistoryChart, type LiveMarketPrice } from "./price-trend";
+import { WikiQuestNote } from "./wiki-quest-note";
 import { marketPointsIn, marketSeries } from "@/app/lib/prices/market-history";
 
 export interface CardContext {
@@ -142,7 +143,7 @@ function NeedsBody({ needs }: { needs: ItemNeeds | null }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="text-lg font-semibold text-ink-title">
-          {needs.total > 0 ? `Keep ${needs.total}` : needs.hideoutSlots > 0 ? "Keep for the hideout" : "Check its tasks"}
+          {needs.total > 0 ? `Keep ${needs.total}` : needs.hideoutSlots > 0 ? "Keep for the hideout" : needs.otherTaskCount > 0 ? "Check its tasks" : "Check its quests"}
         </p>
         {needs.foundInRaid > 0 && (
           <span className="border border-accent-line bg-accent-wash px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-accent-hi">
@@ -150,7 +151,8 @@ function NeedsBody({ needs }: { needs: ItemNeeds | null }) {
           </span>
         )}
       </div>
-      <Facts rows={rows} />
+      {rows.length > 0 && <Facts rows={rows} />}
+      <WikiQuestNote quests={needs.wikiQuests} />
     </div>
   );
 }
@@ -325,9 +327,14 @@ export const CARD_DEFINITIONS: Record<ItemCardId, CardDefinition> = {
   },
   tasks: {
     emptyText: "No task needs this item.",
-    empty: ({ item }) => item.usedInTasks.length === 0,
-    count: ({ item }) => item.usedInTasks.length,
-    render: ({ item }) => <UsedInTasks tasks={item.usedInTasks} />,
+    empty: ({ item }) => item.usedInTasks.length === 0 && !item.wikiQuests?.length,
+    count: ({ item }) => item.usedInTasks.length + (item.wikiQuests?.length ?? 0),
+    render: ({ item }) => (
+      <div className="flex flex-col gap-3">
+        {item.usedInTasks.length > 0 && <UsedInTasks tasks={item.usedInTasks} />}
+        <WikiQuestNote quests={item.wikiQuests} />
+      </div>
+    ),
   },
   hideout: {
     emptyText: "No hideout upgrade needs this item.",

@@ -1,8 +1,8 @@
 {
   "title": "Gunsmith Master - Part 3",
   "url": "https://escapefromtarkov.fandom.com/wiki/Gunsmith_Master_-_Part_3",
-  "revisionId": 369147,
-  "lastEdited": "2026-11-29T01:13:05Z",
+  "revisionId": 375652,
+  "lastEdited": "2027-01-02T00:59:30Z",
   "kind": "quest",
   "categories": [
     "Quests"
@@ -50,7 +50,7 @@
     {
       "heading": "Notes:",
       "level": 4,
-      "text": "- This build is based on a standard DVL-10 from Skier LL3.\n- Besides the scope listed below, you can also use the Schmidt & Bender PM II 5-25x56 34mm riflescope which can be bought at Jaeger LL3. Note that it is not compatible with the IEA Mil-Optics KH/F 34mm one-piece magmount.\n- The quest check mark is not consistent even when all requirements are met, it not being present doesn't mean the gun can't be handed over.\n\nShopping List:\nShopping List\n| Attachment | Sold By | Loyalty Level |\n| NcSTAR Tactical Blue Laser | Skier | LL1 |\n| Nightforce ATACR 7-35x56 34mm riflescope | Jaeger | LL2 (Barter); LL4 |\n| IEA Mil-Optics KH/F 34mm one-piece magmount | MechanicJaeger | LL2 (Barter)LL3 |\n| Nightforce Magmount 34mm ring scope mount | Jaeger | LL2 (Barter); LL4 |\n\nInspect View:\nInspect View\n\nModding Screen:\nModding Screen"
+      "text": "- This build is based on a standard DVL-10 from Jaeger LL3.\n- Besides the scope listed below, you can also use the Schmidt & Bender PM II 5-25x56 34mm riflescope which can be bought at Jaeger LL3. Note that it is not compatible with the IEA Mil-Optics KH/F 34mm one-piece magmount.\n- The quest check mark is not consistent even when all requirements are met, it not being present doesn't mean the gun can't be handed over.\n\nShopping List:\nShopping List\n| Attachment | Sold By | Loyalty Level |\n| NcSTAR Tactical Blue Laser | Skier | LL1 |\n| Nightforce ATACR 7-35x56 34mm riflescope | Jaeger | LL2 (Barter); LL4 |\n| IEA Mil-Optics KH/F 34mm one-piece magmount | MechanicJaeger | LL2 (Barter)LL3 |\n| Nightforce Magmount 34mm ring scope mount | Jaeger | LL2 (Barter); LL4 |\n\nInspect View:\nInspect View\n\nModding Screen:\nModding Screen"
     }
   ],
   "images": [

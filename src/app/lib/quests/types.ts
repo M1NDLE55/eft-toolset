@@ -131,6 +131,8 @@ export interface WikiQuest extends WikiQuestSummary {
   requirements: string[];
   leadsTo: string[];
   objectives: { text: string; optional: boolean }[];
+  /** The item names in its page's item tables. */
+  itemNames: string[];
   rewards: WikiQuestRewards[];
   /** What the wiki leaves empty or marks as to be announced. */
   unknown: WikiQuestPart[];
