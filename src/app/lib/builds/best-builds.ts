@@ -1,6 +1,6 @@
 import type { ForeignFleaPrice } from "@/app/lib/prices/flea-currency";
 import { getGunList, getGunPartLookup, getItemFacets, getPreset } from "@/app/lib/api/tarkov-server";
-import { sharedAcrossRequests } from "@/app/lib/server/platform";
+import { LONG_LOAD_MS, shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { WEAPON_CLASSES, type WeaponClass } from "./weapon-classes";
 import type { GameMode } from "@/components/game-mode/mode";
 import type { BuildNode, PriceSources } from "@/app/lib/types/gunBuilder";
@@ -228,7 +228,7 @@ async function computeBestBuilds(gameMode: GameMode, weapon: BestBuildWeapon, si
 
 const CACHE_TTL_MS = 60 * 60_000;
 const MAX_CACHED = 400;
-const cache = new Map<string, { at: number; lookup: PartLookup; value: Promise<WeaponBestBuilds> }>();
+const cache = new Map<string, { at: number; lookup: PartLookup; result: LoadCell<WeaponBestBuilds> }>();
 
 /**
  * A weapon's factory preset, lowest-recoil and max-ergonomics builds. Results are kept for an
@@ -243,13 +243,11 @@ export async function getWeaponBestBuilds(
   if (!weapon) return null;
   const lookup = await getGunPartLookup(gameMode);
   const key = `${gameMode}/${slug}`;
-  const cached = cache.get(key);
-  if (cached && cached.lookup === lookup && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
-  const value = sharedAcrossRequests(computeBestBuilds(gameMode, weapon, signal));
-  cache.set(key, { at: Date.now(), lookup, value });
-  value.catch(() => {
-    if (cache.get(key)?.value === value) cache.delete(key);
-  });
-  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
-  return value;
+  let cached = cache.get(key);
+  if (!cached || cached.lookup !== lookup || Date.now() - cached.at >= CACHE_TTL_MS) {
+    cached = { at: Date.now(), lookup, result: {} };
+    cache.set(key, cached);
+    if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
+  }
+  return shareLoad(cached.result, `best builds ${key}`, () => computeBestBuilds(gameMode, weapon, signal), { abandonAfterMs: LONG_LOAD_MS });
 }

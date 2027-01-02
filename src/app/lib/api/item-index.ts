@@ -1,5 +1,5 @@
 import type { CatalogEntry } from "@/app/lib/cache/types";
-import { sharedAcrossRequests } from "@/app/lib/server/platform";
+import { shareLoad, type LoadCell } from "@/app/lib/server/shared-load";
 import { buildItemIndex, isItemIndex, type IndexCategory, type ItemIndex } from "../../../../scripts/item-index.mjs";
 import type { ItemFacet, ItemFacets } from "./tarkov-server";
 import { readSnapshot } from "./tarkov-snapshot";
@@ -45,13 +45,13 @@ interface BundledIndex {
 }
 
 interface IndexState {
-  bundled: Map<string, Promise<BundledIndex | null>>;
+  bundled: Map<string, LoadCell<BundledIndex | null>>;
   derived: Map<string, { items: unknown; translations: unknown; index: ExpandedItemIndex }>;
 }
 
 // Shared through globalThis, like the adapter's resource cache, so every server chunk reads the
 // bundled index once per instance.
-const STATE_KEY = "__eftItemIndex:1";
+const STATE_KEY = "__eftItemIndex:2";
 const shared = globalThis as typeof globalThis & { [STATE_KEY]?: IndexState };
 shared[STATE_KEY] ??= { bundled: new Map(), derived: new Map() };
 const state = shared[STATE_KEY];
@@ -125,20 +125,18 @@ export function clearItemIndexCache() {
 
 function readBundledIndex(gameMode: string): Promise<BundledIndex | null> {
   let bundled = state.bundled.get(gameMode);
-  if (!bundled) {
-    bundled = sharedAcrossRequests(readSnapshot(gameMode, "item-index").then((copy) => {
-      const value = copy?.value as (ItemIndex & { source?: { items?: SourceStamp; items_en?: SourceStamp } }) | undefined;
-      if (!copy || !isItemIndex(value) || !value.source?.items || !value.source.items_en) return null;
-      return {
-        index: expandItemIndex(value),
-        fetchedAt: copy.fetchedAt,
-        items: value.source.items,
-        translations: value.source.items_en,
-      };
-    }));
-    state.bundled.set(gameMode, bundled);
-  }
-  return bundled;
+  if (!bundled) state.bundled.set(gameMode, (bundled = {}));
+  return shareLoad(bundled, `${gameMode}/item-index`, async () => {
+    const copy = await readSnapshot(gameMode, "item-index");
+    const value = copy?.value as (ItemIndex & { source?: { items?: SourceStamp; items_en?: SourceStamp } }) | undefined;
+    if (!copy || !isItemIndex(value) || !value.source?.items || !value.source.items_en) return null;
+    return {
+      index: expandItemIndex(value),
+      fetchedAt: copy.fetchedAt,
+      items: value.source.items,
+      translations: value.source.items_en,
+    };
+  });
 }
 
 /** The catalog and facets the adapter served from the items file, from the compact index. */

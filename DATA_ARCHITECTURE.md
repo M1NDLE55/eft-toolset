@@ -1148,6 +1148,13 @@ static data. "Bulk datasets" are the other tarkov.dev files, checked by the refr
   fresh. An instance whose copy is the current version keeps it; otherwise it reads the body. Reads
   are best effort: failures and slow reads read as misses, and the instance then asks tarkov.dev
   itself. It is off outside the Worker.
+- **Loads shared between requests.** Requests in an isolate share the files it reads, dataset and price
+  refreshes, and best builds through `shareLoad` (`src/app/lib/server/shared-load.ts`). In the Workers runtime
+  a promise can settle only while the request that created it is alive, and `waitUntil` adds at most 30
+  seconds, so a plain cached promise whose request ended would fail every later request. `shareLoad` starts
+  the load again, once for everyone waiting, when its request ended or was aborted, or when it is still
+  unfinished after 10 seconds (file reads) or 30 seconds (refreshes and best builds). Slots
+  (`src/app/lib/server/request-slots.ts`) run out after a while for the same reason.
 - **Memory guard.** A Worker isolate has 128 MB. One game mode's large datasets (items, maps, tasks,
   item names) parse to about 65 MB, so an isolate can't hold two modes'. Before a large dataset is
   loaded, if what's resident plus it would pass the budget (32 million characters of JSON), the other
